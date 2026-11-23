@@ -8,12 +8,12 @@ description: Launch and drive the WorkfitOffice app (Vite + React) to visually v
 Vite + React SPA. 헤드리스 브라우저로 dev 서버를 구동하고 로그인해 화면을 캡처한다.
 드라이버: `.claude/skills/run-app/drive.mjs` (playwright-core + 시스템 Chrome).
 
-## 1. dev 서버 (포트 3000)
+## 1. dev 서버 (포트 3050)
 
 ```bash
-npm run dev &                 # vite, 포트 3000 (vite.config.ts 고정)
+npm run dev &                 # vite, 포트 3050 (vite.config.ts 고정 — 3000 은 꽃샘 몫)
 echo $! > /tmp/wf-dev.pid
-until curl -sf http://localhost:3000 >/dev/null; do sleep 1; done   # 포트 폴링(sleep 금지)
+until curl -sf http://localhost:3050 >/dev/null; do sleep 1; done   # 포트 폴링(sleep 금지)
 ```
 
 중지: `kill $(cat /tmp/wf-dev.pid)` 또는 `pkill -f vite` (안 죽이면 다음 실행이 EADDRINUSE).
