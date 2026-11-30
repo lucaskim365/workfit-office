@@ -16,6 +16,8 @@ import { PastModal, TaskListModal } from './DashModals';
 import { SiteChips } from './OverviewView';
 import { AfterCard, AgreementCard, BidCard, Card, FlowCard, FnCard, GovWbsCard, InfoCard, UpdatesCard } from './SiteCards';
 import { AgreementModal, FixItemsModal, GovDateModal, GovLinkModal, GovResultModal } from './SiteModals';
+import { FlowTplCard } from './FlowTplCard';
+import { flowCardModel } from './flowCardModel';
 
 /**
  * 대시보드 › 통합 사업 현황 › 사업별 (데모 pSiteSum 7611) — 사업 하나의 흐름 단계 · 기한 · 필수 TASK · 계획서 약속 기능.
@@ -151,6 +153,8 @@ export function SiteView() {
     void smut.setBidResult.mutateAsync({ projectId: k, v });
   };
 
+  /** 사업 흐름 카드의 관문 줄 처리 버튼 = 위 기한 목록의 같은 항목 ctl 그대로 (새 입력 없음) */
+  const flowCtl = (govId: string) => { const x = dl.find((y) => y.id === govId && (y.src === '관리기준' || y.src === '점검 후속')); return x ? ctl(x) : null; };
   const gOf = (id: string) => G?.find((x) => x.id === id);
   /** 지적 사항 창 닫기 — 알림으로 열었으면 주소의 fix 도 지움 (다시 눌러도 열리게 · 새로 고침에 다시 안 뜨게) */
   const closeFix = () => {
@@ -168,6 +172,7 @@ export function SiteView() {
         docOf={d.docOf} onSetDoc={(taskId, st) => void smut.setDoc.mutateAsync({ taskId, st })} onGoDoc={() => go('doc/audit', { k })} />
       {stage.i === 0 && <BidCard c={c} nameOf={people.nameOf} onBidRes={bidRes} />}
       {stage.i === 4 && <AfterCard c={c} nameOf={people.nameOf} onAsAdd={() => modals.openIssue(null, k)} />}
+      <FlowTplCard key={k} m={flowCardModel(c, stage.i)} renderCtl={flowCtl} />
 
       <div className="grid gap-3 lg:grid-cols-3">
         <Card className="px-4 py-3">
