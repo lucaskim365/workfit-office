@@ -8,7 +8,6 @@ import type { WorkPlanItem } from '@/domain/workPlan/item';
 import { canMoveEntry, type DayCell, type MemoPlanRef } from '@/domain/workPlan/dayEntries';
 import { CellMemo } from './CellMemo';
 import { useHolidays } from '@/features/holiday/useHolidays';
-import { KOREA_STANDARD_HOLIDAYS } from '@/domain/holiday/koreaHolidays';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { useRosterOrder } from '@/features/user/useRosterOrder';
 import { EntryLine } from './EntryLine';
@@ -105,9 +104,7 @@ export function WorkPlanTeamWeekTable({
   const holidaysQuery = useHolidays();
   const holidayOf = useMemo(() => {
     const map = new Map<string, string>();
-    const db = holidaysQuery.data ?? [];
-    if (db.length > 0) db.forEach((h) => map.set(h.date, h.name));
-    else Object.values(KOREA_STANDARD_HOLIDAYS).flat().forEach((h) => map.set(h.date, h.name));
+    (holidaysQuery.data ?? []).forEach((h) => map.set(h.date, h.name));
     return map;
   }, [holidaysQuery.data]);
 
