@@ -1473,6 +1473,22 @@ const COLLECTIONS: CollectionDef[] = [
     ],
   },
   {
+    id: 'publicHolidays',
+    name: '공휴일(천문연)',
+    // 읽기만 공개, 쓰기는 Function holiday-sync 만 — 문서 ID YYYYMMDD — 2026-11-30 설계
+    permissions: [Permission.read(Role.any())],
+    attributes: [S('date', 10, true), S('name', 200, true), S('syncedAt', 40)],
+    indexes: [IX('phDate', ['date'])],
+  },
+  {
+    id: 'publicHolidayYears',
+    name: '공휴일 연도별 동기화 상태',
+    // 읽기만 공개, 쓰기는 Function holiday-sync 만 — 문서 ID YYYY, count 0 = 아직 공개 안 됨
+    permissions: [Permission.read(Role.any())],
+    attributes: [S('year', 4, true), INT('count', true), S('syncedAt', 40)],
+    indexes: [],
+  },
+  {
     id: 'surveys',
     name: '전자설문',
     // 읽기만 공개, 쓰기는 Function survey 만(API 키) — 2026-10-14 설계 §5

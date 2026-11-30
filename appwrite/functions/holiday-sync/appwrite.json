@@ -1,0 +1,17 @@
+{
+  "projectId": "6a8288390007f641306d",
+  "functions": [
+    {
+      "$id": "holiday-sync",
+      "name": "Holiday Sync",
+      "runtime": "node-22.0",
+      "entrypoint": "src/main.js",
+      "commands": "npm install",
+      "path": ".",
+      "execute": ["any"],
+      "schedule": "0 3 1 * *",
+      "scopes": ["documents.read", "documents.write"],
+      "timeout": 60
+    }
+  ]
+}
