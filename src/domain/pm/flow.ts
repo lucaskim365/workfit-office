@@ -195,7 +195,7 @@ export interface FlowRow {
   /** 같은 줄의 다른 날짜 (B-03 보험 기간 끝 …). 관리기준 항목이면 govId · 상태도 (C-01 의 최종재평가) */
   extra?: FlowExtra[];
 }
-export interface FlowExtra { label: string; due: string; govId?: string; state?: string; stateText?: string }
+export interface FlowExtra { label: string; due: string; govId?: string; state?: string; stateText?: string; codeNote?: string }
 type FlowCalc = Omit<FlowRow, 'row'>;
 
 /** 틀 줄 → 관리기준 항목 (설계 8.1). C-01 집중AS 는 최종재평가(g_reeval)를 extra 로 같이 보여 줌 */
@@ -250,7 +250,10 @@ const RULES: Readonly<Record<string, (x: Env) => FlowCalc>> = {
     const r = gov(x, 'g_as');
     if (r.state === '해당 없음') return { ...r, due: x.c.p.end ? addMonths(x.c.p.end, 6) : '', dueFrom: 'calc' };
     const re = x.G?.find((g) => g.id === 'g_reeval');
-    return re ? { ...r, extra: [{ label: '최종재평가 서류 제출', due: re.due, govId: re.id, ...govState(x.c, re) }] } : r;
+    if (!re) return r;
+    // 재평가도 서류 제출 항목 — 다른 관문 줄처럼 내부 마감을 '틀과 다름'으로 (R2 사소 9)
+    const note = govNote(re);
+    return { ...r, extra: [{ label: '최종재평가 서류 제출', due: re.due, govId: re.id, ...govState(x.c, re), ...(note ? { codeNote: note } : {}) }] };
   },
   'C-02': (x) => {
     if (!x.c.p.end) return { due: '', dueFrom: 'calc', missing: `${evName('E-종료')} 미입력` };

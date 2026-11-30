@@ -17,11 +17,13 @@ function Parts({ L }: { L: FlowPart[] }) {
 function DateText({ d }: { d: FlowDate }) {
   return (
     <span className="whitespace-nowrap" title={d.due}>
-      <b className="text-ink">{d.text}</b>
-      {d.dd && <span className={`ml-1 text-[11px] font-bold ${d.dd.startsWith('D+') ? 'text-danger' : 'text-ink3'}`}>{d.dd}</span>}
+      {d.tone === 'dim' ? <span className="text-ink3">{d.text}</span> : <b className="text-ink">{d.text}</b>}
+      {d.dd && <span className={`ml-1 text-[11px] font-bold ${d.tone === 'late' ? 'text-danger' : 'text-ink3'}`}>{d.dd}</span>}
     </span>
   );
 }
+
+const CodeNoteTag = () => <Tag tone="warn" title="지금 기한 목록의 계산이 틀 문서와 다르게 셈 — 틀과 다르다는 것만 표시 (설계 8.0-9)">지금 계산과 틀이 다름</Tag>;
 
 const TD = 'px-2 py-1.5 align-top';
 function Row({ l, renderCtl }: { l: FlowLine; renderCtl: (govId: string) => ReactNode }) {
@@ -35,17 +37,20 @@ function Row({ l, renderCtl }: { l: FlowLine; renderCtl: (govId: string) => Reac
           {l.docs && <div className="mt-0.5 text-[11px] text-ink3">서류 · 산출물: {l.docs}</div>}
         </td>
         <td className={TD}>
-          <div className="text-[11px] text-ink3">{l.dueText}</div>
+          {l.dueText && <div className="text-[11px] text-ink3">{l.dueText}</div>}
           {l.date ? <DateText d={l.date} /> : l.missing ? <span className="text-ink3">{l.missing}</span> : null}
           {l.extras.map((x) => (
-            <div key={x.label} className="mt-0.5 text-[11px] text-ink2">{x.label} {x.date ? <DateText d={x.date} /> : <span className="text-ink3">미입력</span>}</div>
+            <div key={x.label} className="mt-0.5 text-[11px] text-ink2">
+              {x.label} {x.date ? <DateText d={x.date} /> : <span className="text-ink3">미입력</span>}
+              {x.codeNote && <div className="mt-0.5 leading-snug text-ink3"><CodeNoteTag /> {x.codeNote}</div>}
+            </div>
           ))}
           {l.codeNote && (
-            <div className="mt-1 text-[11px] leading-snug text-ink3"><Tag tone="warn" title="지금 기한 목록의 계산이 틀 문서와 다르게 셈 — 틀과 다르다는 것만 표시 (설계 8.0-9)">지금 계산과 틀이 다름</Tag> {l.codeNote}</div>
+            <div className="mt-1 text-[11px] leading-snug text-ink3"><CodeNoteTag /> {l.codeNote}</div>
           )}
         </td>
         <td className={`${TD} text-ink2`}>
-          <div><Parts L={l.owner} /></div>
+          {l.owner.length > 0 && <div><Parts L={l.owner} /></div>}
           {l.party && <div className="mt-0.5 text-[11px] text-ink3">상대 {l.party}</div>}
         </td>
         <td className={`${TD} leading-relaxed text-ink3`}><Parts L={l.basis} /></td>
@@ -85,11 +90,10 @@ const COL_W = ['w-[52px]', '', 'w-[150px]', 'w-[100px]', 'w-[110px]', 'w-[190px]
 export function FlowTplCard({ m, renderCtl }: { m: FlowCardM; renderCtl: (govId: string) => ReactNode }) {
   const [pick, setPick] = useState<FlowPick>('now');
   const view = m.apply === 'ok' ? flowView(m, pick) : [];
-  const nowLabel = `지금 단계${m.stageName ? ` (${m.stageName})` : ''} + 기간 내내 ${m.nowNos.length}줄`;
   return (
     <Card>
       <CardHead title="사업 흐름 (2026 기준 · MES 계열)">
-        <span className="text-[11.5px] text-ink3">협약 이전부터 사후관리까지 틀 문서 그대로 · 날짜는 '기한' 목록과 같은 계산 · 관문 줄의 처리 버튼은 '기한' 목록 것과 같음</span>
+        {m.apply === 'ok' && <span className="text-[11.5px] text-ink3">협약 이전부터 사후관리까지 틀 문서 그대로 · 날짜는 '기한' 목록과 같은 계산 · 관문 줄의 처리 버튼은 '기한' 목록 것과 같음</span>}
       </CardHead>
       {m.apply !== 'ok' ? (
         <p className="px-4 py-4 text-[12px] text-ink2">{m.notice}</p>
@@ -105,7 +109,7 @@ export function FlowTplCard({ m, renderCtl }: { m: FlowCardM; renderCtl: (govId:
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-1.5 px-4 py-2">
-            <Button size="sm" variant={pick === 'now' ? 'primary' : 'secondary'} onClick={() => setPick('now')} title="사업 단계에 맞는 줄 + 기간 내내 도는 일">{nowLabel}</Button>
+            <Button size="sm" variant={pick === 'now' ? 'primary' : 'secondary'} onClick={() => setPick('now')} title="사업 단계에 맞는 줄 + 기간 내내 도는 일 + 묶음 밖이지만 지난 관문">{m.nowLabel}</Button>
             {m.sections.map((s) => (
               <Button key={s.sec} size="sm" variant={pick === s.sec ? 'primary' : 'secondary'} onClick={() => setPick(s.sec)} title={`${s.title} 묶음 전체 보기`}>{s.title} {s.lines.length}줄</Button>
             ))}
@@ -123,7 +127,7 @@ export function FlowTplCard({ m, renderCtl }: { m: FlowCardM; renderCtl: (govId:
                     <tr key={`h${s.sec}`} className="border-b border-border bg-panel-alt">
                       <td colSpan={6} className="px-2 py-1.5 text-[12px] font-bold text-ink">
                         {FLOW_SEC_TITLE[s.sec]}
-                        <span className="ml-2 text-[11px] font-normal text-ink3">{s.lines.length < all ? `지금 단계 ${s.lines.length}줄 / 전체 ${all}줄` : `${all}줄`}</span>
+                        <span className="ml-2 text-[11px] font-normal text-ink3">{s.head}</span>
                         {s.lines.length < all && <span className="ml-2"><Button size="sm" variant="secondary" onClick={() => setPick(s.sec)}>이 묶음 전체 {all}줄 보기</Button></span>}
                       </td>
                     </tr>,

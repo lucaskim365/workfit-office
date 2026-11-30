@@ -213,7 +213,9 @@ test('최종평가 보완: C-01 날짜 · 최종재평가 extra 의 상태 (판�
   const at = (today: string, more: PmGovRecord[] = []) => rowOf(ctx({}, [ev, ...more], [], today), 'C-01');
   const a = at('2027-05-01');
   assert.deepEqual([a.due, a.govId, a.state], ['2027-07-01', 'g_as', '남음']);
-  assert.deepEqual(a.extra, [{ label: '최종재평가 서류 제출', due: '2027-07-15', govId: 'g_reeval', state: '남음' }]);
+  // 재평가도 서류 제출 항목 — 기한 목록처럼 7일 전 내부 마감을 '틀과 다름'으로 (R2 사소 9)
+  assert.deepEqual(a.extra, [{ label: '최종재평가 서류 제출', due: '2027-07-15', govId: 'g_reeval', state: '남음', codeNote: '내부 마감 7/8 (기한 7일 전)' }]);
+  assert.equal(govItems(ctx({}, [ev], [], '2027-05-01'))!.find((g) => g.id === 'g_reeval')?.inner, '2027-07-08', '내부 마감은 govItems 값 그대로');
   // 재평가 기한이 지남
   assert.equal(at('2027-08-01').extra?.[0].state, '지남');
   // 재평가 '실패' 기록 → 그 판정
