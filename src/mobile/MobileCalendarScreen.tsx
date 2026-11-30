@@ -32,6 +32,7 @@ import { OutsideWorkDetailModal } from '@/modules/gw/outsideWork/OutsideWorkDeta
 import { OutsideWorkFormModal } from '@/modules/gw/outsideWork/OutsideWorkFormModal';
 import { buildCalendarMonth, calendarToday, moveCalendarMonth, isValidCalendarDate } from '@/domain/calendarEvent/calendarDate';
 import { useHolidays } from '@/features/holiday/useHolidays';
+import { UnpublishedYearNotice } from '@/features/holiday/UnpublishedYearNotice';
 import { useCompanyImportantByDate } from '@/features/workPlan/useCompanyImportant';
 import { useMyWorkPlans, useUpdateWorkPlan } from '@/features/workPlan/useWorkPlans';
 import { useWorkPlanConfig } from '@/features/workPlan/useWorkPlanConfig';
@@ -283,6 +284,8 @@ export default function MobileCalendarScreen() {
               </button>
             </div>
           </div>
+
+          <UnpublishedYearNotice years={[currentMonth.slice(0, 4)]} className="px-1 pb-1.5" />
 
           {/* 요일 헤더 */}
           <div className="grid grid-cols-7 text-center text-[11px] font-bold text-ink3 border-b border-border/40 pb-1.5 pt-0.5">
