@@ -10,8 +10,8 @@ import { FLOW_MES_2026, FLOW_PREREQ, flowApplies, flowCodeOnly, flowEvents, flow
  */
 const TODAY = '2026-11-30';
 const T = (o: Partial<PmTask> & { code: string }): PmTask => pmTaskSchema.parse({ id: `P9|${o.code}`, projectId: 'P9', name: `업무 ${o.code}`, stage: '구축', ...o });
-const rec = (itemId: string, v: string, date: string): PmGovRecord =>
-  ({ id: `P9|${itemId}`, projectId: 'P9', itemId, v, date, by: 'pm', memo: '', fix: '', items: [], bulk: '' });
+const rec = (itemId: string, v: string, date: string, fix = ''): PmGovRecord =>
+  ({ id: `P9|${itemId}`, projectId: 'P9', itemId, v, date, by: 'pm', memo: '', fix, items: [], bulk: '' });
 const proj = (o: Partial<PmProject> = {}) => pmProjectSchema.parse({ id: 'P9', company: '테스트', biz: '정부일반형', start: '2026-04-01', end: '2026-12-31', ...o });
 function ctx(o: Partial<PmProject> = {}, gov: PmGovRecord[] = [], tasks: PmTask[] = [], today = TODAY) {
   const liveMap = new Map<string, Live>(tasks.map((t) => [t.id, liveOf(t)]));
@@ -203,6 +203,46 @@ test('지금 코드에만 있는 항목 · 지금 묶음', () => {
   assert.equal(flowSectionOf(0).length, 18);
   assert.deepEqual(flowSectionOf(1), ['B-01', 'B-02', 'B-03', 'B-04', 'B-05']);
   assert.deepEqual([flowSectionOf(3)[0], flowSectionOf(3).at(-1)], ['B-20', 'B-30']);
-  assert.deepEqual(flowSectionOf(4), ['C-01', 'C-02', 'C-03', 'C-04', 'C-05', 'C-06']);
+  // 사후관리로 넘어가도 인수인계 · 정산이 남아 있을 수 있음 (R1 지적 3, 총괄 결정)
+  assert.deepEqual(flowSectionOf(4), ['B-28', 'B-29', 'B-30', 'C-01', 'C-02', 'C-03', 'C-04', 'C-05', 'C-06']);
   assert.deepEqual(flowSectionOf(9), []);
+});
+
+test('최종평가 보완: C-01 날짜 · 최종재평가 extra 의 상태 (판정 → 완료 → 지남 → 남음)', () => {
+  const ev = rec('g_eval', '보완', '2027-04-01');
+  const at = (today: string, more: PmGovRecord[] = []) => rowOf(ctx({}, [ev, ...more], [], today), 'C-01');
+  const a = at('2027-05-01');
+  assert.deepEqual([a.due, a.govId, a.state], ['2027-07-01', 'g_as', '남음']);
+  assert.deepEqual(a.extra, [{ label: '최종재평가 서류 제출', due: '2027-07-15', govId: 'g_reeval', state: '남음' }]);
+  // 재평가 기한이 지남
+  assert.equal(at('2027-08-01').extra?.[0].state, '지남');
+  // 재평가 '실패' 기록 → 그 판정
+  const f = at('2027-08-01', [rec('g_reeval', '실패', '2027-07-20')]).extra?.[0];
+  assert.deepEqual([f?.state, f?.stateText], ['실패', '2027-07-20 판정']);
+  // 판정 없이 완료 체크만
+  assert.equal(at('2027-08-01', [rec('g_reeval', '', '2027-07-10')]).extra?.[0].state, '완료');
+  // 지금 코드에만 있는 항목은 여전히 최종점검 준비 하나 (재평가는 C-01 에 붙음)
+  assert.deepEqual(flowCodeOnly(ctx({}, [ev])).map((x) => x.id), ['g_ready']);
+});
+
+test("codeNote: '직접 지정한 기한' 도 틀과 다른 날로 표시 (B-12 · B-26 · C-01)", () => {
+  const c = ctx({}, [rec('g_mid', '보완', '2026-07-05', '2026-07-25'), rec('g_audit', '보완', '2027-02-19', '2027-03-05'), rec('g_eval', '보완', '2027-04-01', '2027-05-31')]);
+  for (const [no, due] of [['B-12', '2026-07-25'], ['B-26', '2027-03-05'], ['C-01', '2027-05-31']]) {
+    const r = rowOf(c, no);
+    assert.equal(r.due, due, no);
+    assert.match(r.codeNote ?? '', /직접 지정한 기한/, no);
+  }
+  // 직접 지정하지 않으면 그 글은 없음
+  assert.doesNotMatch(rowOf(ctx({}, [rec('g_mid', '보완', '2026-07-05')]), 'B-12').codeNote ?? '', /직접 지정/);
+});
+
+test('경계: 기한 = 오늘이면 남음 · 최종평가 성공 + 재평가 기록이 같이 남은 경우의 E-성공', () => {
+  assert.equal(rowOf(ctx({}, [], [], '2026-04-15'), 'B-01').state, '남음');
+  assert.equal(rowOf(ctx({}, [], [], '2026-04-16'), 'B-01').state, '지남');
+  // 최종평가 성공이면 그 날 (남은 재평가 기록은 안 봄 — govItems 인수인계와 같게)
+  const s = ctx({}, [rec('g_eval', '성공', '2027-03-21'), rec('g_reeval', '성공', '2027-07-15')]);
+  assert.equal(flowEvents(s)['E-성공'].date, '2027-03-21');
+  assert.equal(rowOf(s, 'B-28').due, '2027-03-28');
+  // 최종평가가 보완이 아니면 재평가 성공은 인정 안 함
+  assert.equal(flowEvents(ctx({}, [rec('g_eval', '실패', '2027-03-21'), rec('g_reeval', '성공', '2027-07-15')]))['E-성공'].date, '');
 });

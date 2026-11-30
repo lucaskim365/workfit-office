@@ -130,7 +130,7 @@ export function flowApplies(p: PmProject): FlowApply {
 
 // ── 기준 사건 (틀 문서 1장) ──────────────────────────
 
-/** name = 틀 문서 1장 '기준 사건' 칸 그대로 (미입력 안내에 씀) */
+/** name = 틀 문서 1장 '기준 사건' 칸 글자 (미입력 안내에 씀). 설명 꼬리는 뺌 — E-협약 칸의 '— 협약 이후 모든 날짜의 기준점' */
 export const FLOW_EVENTS = [
   { code: 'E-공고', name: '공고 게시일', who: '공고' },
   { code: 'E-마감', name: '신청 접수 마감일', who: '공고' },
@@ -192,9 +192,10 @@ export interface FlowRow {
   stateText?: string;
   /** 지금 코드가 틀과 다르게 세는 곳 (8.0-9) */
   codeNote?: string;
-  /** 같은 줄의 다른 날짜 (B-03 보험 기간 끝 …) */
-  extra?: Array<{ label: string; due: string }>;
+  /** 같은 줄의 다른 날짜 (B-03 보험 기간 끝 …). 관리기준 항목이면 govId · 상태도 (C-01 의 최종재평가) */
+  extra?: FlowExtra[];
 }
+export interface FlowExtra { label: string; due: string; govId?: string; state?: string; stateText?: string }
 type FlowCalc = Omit<FlowRow, 'row'>;
 
 /** 틀 줄 → 관리기준 항목 (설계 8.1). C-01 집중AS 는 최종재평가(g_reeval)를 extra 로 같이 보여 줌 */
@@ -220,7 +221,7 @@ function govState(c: SiteCtx, g: GovItem): Pick<FlowCalc, 'state' | 'stateText'>
 }
 function govNote(g: GovItem): string | undefined {
   const n: string[] = [];
-  if (/예상|업무 목록 일정/.test(g.dueTxt)) n.push(g.dueTxt);
+  if (/예상|업무 목록 일정|직접 지정한 기한/.test(g.dueTxt)) n.push(g.dueTxt);
   if (g.inner) n.push(`내부 마감 ${monthDay(g.inner)} (기한 ${GOV_INNER}일 전)`);
   return n.length ? n.join(' · ') : undefined;
 }
@@ -240,6 +241,7 @@ const project = (due: string, missing: string): FlowCalc => (due ? { due, dueFro
 const RULES: Readonly<Record<string, (x: Env) => FlowCalc>> = {
   'A-12': (x) => project(x.c.p.annDue, `${evName('E-마감')} 미입력`),
   'A-13': (x) => ({ ...project(x.c.p.evalDate, '선정평가일 미입력'), codeNote: '참고 날짜 = 사업 정보의 선정평가일 (틀 기한은 E-마감 ~ E-선정 사이, 공고마다 다름)' }),
+  // A-18 · B-25: 지금은 기준 사건 칸이 없어 이 식이 돌지 않음 — 칸이 생기면 테스트 같이 넣을 것
   'A-18': (x) => calc(x, 'E-선정', (d) => addDays(d, 30)),
   'B-03': (x) => ({ ...gov(x, 'g_bond'), extra: [{ label: '보험 기간 끝', due: x.c.p.end ? addMonths(x.c.p.end, 3) : '' }] }),
   'B-20': (x) => project(x.c.p.end, `${evName('E-종료')} 미입력`),
@@ -248,7 +250,7 @@ const RULES: Readonly<Record<string, (x: Env) => FlowCalc>> = {
     const r = gov(x, 'g_as');
     if (r.state === '해당 없음') return { ...r, due: x.c.p.end ? addMonths(x.c.p.end, 6) : '', dueFrom: 'calc' };
     const re = x.G?.find((g) => g.id === 'g_reeval');
-    return re ? { ...r, extra: [{ label: '최종재평가 서류 제출', due: re.due }] } : r;
+    return re ? { ...r, extra: [{ label: '최종재평가 서류 제출', due: re.due, govId: re.id, ...govState(x.c, re) }] } : r;
   },
   'C-02': (x) => {
     if (!x.c.p.end) return { due: '', dueFrom: 'calc', missing: `${evName('E-종료')} 미입력` };
@@ -260,7 +262,10 @@ const RULES: Readonly<Record<string, (x: Env) => FlowCalc>> = {
   'C-05': (x) => calc(x, 'E-종료', (d) => addMonths(d, 60)),
 };
 
-/** 틀 줄마다 기한 · 상태 (틀 순서 그대로 59줄). 계획 · 주기 줄은 기한 없음 — 첫 범위는 보여 주기만 */
+/**
+ * 틀 줄마다 기한 · 상태 (틀 순서 그대로 59줄). 계획 · 주기 줄은 기한 없음 — 첫 범위는 보여 주기만.
+ * 대상 사업인지는 화면이 flowApplies 로 먼저 본다 (제조AI 는 날짜가 계산돼도 범위 밖).
+ */
 export function flowRows(c: SiteCtx): FlowRow[] {
   const x: Env = { c, G: govItems(c), E: flowEvents(c) };
   return FLOW_MES_2026.map((row) => {
@@ -284,7 +289,8 @@ const SECTION_OF: ReadonlyArray<(r: FlowRowDef) => boolean> = [
   (r) => r.sec === 'B' && r.no <= 'B-05',
   (r) => r.sec === 'B' && r.no >= 'B-06' && r.no <= 'B-19',
   (r) => r.sec === 'B' && r.no >= 'B-20',
-  (r) => r.sec === 'C',
+  // 사후관리: 인수인계 · 정산(B-28 ~ B-30)이 남아 있을 수 있어 같이 (R1 지적 3, 총괄 결정)
+  (r) => r.sec === 'C' || (r.sec === 'B' && r.no >= 'B-28'),
 ];
 /** 사업 단계(`siteStage(c).i`: 0 수주 · 1 착수 · 2 구축 · 3 마무리 · 4 사후관리) → 그 단계의 틀 줄 번호. R(주기 줄)은 늘 해당이라 목록에 넣지 않음 */
 export function flowSectionOf(stageIndex: number): string[] {
