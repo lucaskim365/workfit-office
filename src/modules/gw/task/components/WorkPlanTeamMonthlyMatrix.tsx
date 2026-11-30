@@ -27,7 +27,6 @@ import {
 } from 'lucide-react';
 
 import { useHolidays } from '@/features/holiday/useHolidays';
-import { KOREA_STANDARD_HOLIDAYS } from '@/domain/holiday/koreaHolidays';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 
 const WEEKDAYS_KO_MON = ['월', '화', '수', '목', '금', '토', '일'];
@@ -168,18 +167,9 @@ export function WorkPlanTeamMonthlyMatrix({
   const holidaysQuery = useHolidays();
   const holidayMap = useMemo(() => {
     const map = new Map<string, string>();
-    const dbHolidays = holidaysQuery.data ?? [];
-    if (dbHolidays.length > 0) {
-      // DB에 공휴일이 등록되어 있으면 DB만 사용 (삭제/수정이 반영되도록)
-      dbHolidays.forEach((h) => {
-        map.set(h.date, h.name);
-      });
-    } else {
-      // DB가 완전히 비어있을 때만 하드코딩 fallback 사용
-      Object.values(KOREA_STANDARD_HOLIDAYS).flat().forEach((h) => {
-        map.set(h.date, h.name);
-      });
-    }
+    (holidaysQuery.data ?? []).forEach((h) => {
+      map.set(h.date, h.name);
+    });
     return map;
   }, [holidaysQuery.data]);
 
