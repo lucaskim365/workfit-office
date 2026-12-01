@@ -3,7 +3,7 @@ import test from 'node:test';
 import type { IssueOrg } from '@/domain/pm/issue';
 import type { PmIssueInput } from '@/domain/pm/schema';
 import { issueConfirmMake, issueReplyMake } from '@/features/pm/usePm';
-import { issueFormResync } from '@/domain/pm/issue';
+import { issueFormResync, issueResyncBase } from '@/domain/pm/issue';
 import type { PmIssue } from '@/domain/pm/schema';
 import { createPmStore, pmBase, PmLatestError } from './pm.store';
 import { reread, seededDb } from './pmTestStores';
@@ -101,10 +101,10 @@ test("RI-1 꼭-2 (B-1 · B-3) 같은 창에서 '가능' 회신 뒤 [저장] — 
     let v = formOf(opened);
     let base = [pmBase('issues', opened.id, opened, KEYS)];
     await A.latest('updateIssue', reply(i.id, '가능', 'u2'));
-    // 창: 회신 저장 뒤 저장소의 최신 이슈로 상태 · 기준표를 다시 맞춤
+    // 창: 회신 저장 뒤 상태 값 · 기준표(처음 연 값 + 최신 상태)를 다시 맞춤
     const latest = A.peek().snap.issues.find((y) => y.id === i.id)!;
     v = issueFormResync(v, opened, latest);
-    base = [pmBase('issues', latest.id, latest, KEYS)];
+    base = [pmBase('issues', latest.id, issueResyncBase(opened, latest), KEYS)];
     await A.withBase(base).updateIssue(i.id, { ...v, action: '견적 검토 시작' });
     const x = mode === 'db' ? (await reread(db, TODAY)).issues.find((y) => y.id === i.id)! : (await A.snapshot()).issues[0];
     assert.deepEqual([x.status, x.action, x.replies.length], ['대응중', '견적 검토 시작', 1], mode);
@@ -118,4 +118,25 @@ test("RI-1 사소-3 updateIssue(…, 'take') 에 목록이 없으면 지금 목�
   const cur = (await s.snapshot()).issues[0];
   await s.updateIssue(i.id, formOf(cur), 'take');
   assert.equal((await s.snapshot()).issues[0].replies.length, 1);
+});
+
+test('RI-1 재확인 R-꼭-1 (K-3) 창을 열어 둔 사이 남이 제목 · 내용을 고침 → 같은 창에서 회신 · 확인 → [저장] = 막히고 남의 고침 남음 (DB 가짜)', async () => {
+  for (const act of ['가능 회신', '송수신 확인'] as const) {
+    const db = seededDb(TODAY);
+    const A = createPmStore(TODAY, { db });
+    const B = createPmStore(TODAY, { db });
+    await A.refresh();
+    const i0 = await A.addIssue(COOP, 'u1', TODAY);
+    await B.refresh();
+    const opened = (await B.snapshot()).issues.find((x) => x.id === i0.id)!; // B(수신 팀 u2)가 창을 엶
+    const cur = (await A.snapshot()).issues.find((x) => x.id === i0.id)!;
+    await A.updateIssue(i0.id, { ...formOf(cur), title: '견적 검토 요청 (A 가 고침)', desc: 'A 가 더 적은 내용' }); // 그 사이 요청자 A 가 고침
+    await B.latest('updateIssue', act === '가능 회신' ? reply(i0.id, '가능', 'u2') : issueConfirmMake(i0.id, { how: '통화', withId: 'u1', memo: '' }, 'u2', ORG, AT));
+    const latest = B.peek().snap.issues.find((x) => x.id === i0.id)!;
+    const v = issueFormResync(formOf(opened), opened, latest);
+    const base = [pmBase('issues', opened.id, issueResyncBase(opened, latest), KEYS)];
+    await assert.rejects(B.withBase(base).updateIssue(i0.id, { ...v, action: 'B 가 적은 조치' }), /먼저 고쳤습니다/, act);
+    const x = (await reread(db, TODAY)).issues.find((y) => y.id === i0.id)!;
+    assert.deepEqual([x.title, x.desc], ['견적 검토 요청 (A 가 고침)', 'A 가 더 적은 내용'], act);
+  }
 });

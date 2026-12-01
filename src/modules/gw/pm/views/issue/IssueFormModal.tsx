@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
 import { isDone } from '@/domain/pm/rules';
-import { ISSUE_CATS, ISSUE_FORM_SEVS, ISSUE_PRIO_LABEL, ISSUE_STATES, isCoop, issueCheck, issueFormResync, type DeptOpt } from '@/domain/pm/issue';
+import { ISSUE_CATS, ISSUE_FORM_SEVS, ISSUE_PRIO_LABEL, ISSUE_STATES, isCoop, issueCheck, issueFormResync, issueResyncBase, type DeptOpt } from '@/domain/pm/issue';
 import { pmStore } from '@/data/pm/pmStoreInstance';
 import { PM_ISSUE_PRIOS, type PmIssue, type PmIssueInput } from '@/domain/pm/schema';
 import type { PmDerived, usePmMutations } from '@/features/pm/usePm';
@@ -62,9 +62,11 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
   const resync = () => {
     const latest = issue ? pmStore().peek().snap.issues.find((x) => x.id === issue.id) : undefined;
     if (!latest || !opened) return;
+    // 기준표 = 처음 연 값 + 회신 · 확인이 바꾼 상태만 — 그 사이 남이 다른 칸을 고쳤으면 [저장]이 막힘 (R-꼭-1)
+    const next = issueResyncBase(opened, latest);
     setV((o) => issueFormResync(o, opened, latest));
-    setBase([pmBase('issues', latest.id, latest, BASE_KEYS)]);
-    setOpened(latest);
+    setBase([pmBase('issues', next.id, next, BASE_KEYS)]);
+    setOpened(next);
   };
   const [err, setErr] = useState<[string, string] | null>(null);
   const [say, setSay] = useState('');

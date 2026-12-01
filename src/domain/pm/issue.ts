@@ -199,11 +199,19 @@ export function issueFormResync<V extends { status: string }>(v: V, opened: Pick
   return v.status === opened.status ? { ...v, status: latest.status } : v;
 }
 
+/**
+ * 다시 맞출 때의 기준표 기록 = 처음 연 값 + 회신 · 확인 저장이 바꾼 칸(상태)만 최신으로 (회신 · 확인 · 첨부 목록은 비교 칸이 아님).
+ * 그 사이 남이 제목 · 내용 등 다른 칸을 고쳤으면 기준표와 달라 저장이 막힘 — 남의 고침을 창의 옛 값으로 덮지 않게 (RI-1 재확인 R-꼭-1)
+ */
+export const issueResyncBase = (opened: PmIssue, latest: Pick<PmIssue, 'status' | 'replies' | 'confirms' | 'files'>): PmIssue =>
+  ({ ...opened, status: latest.status, replies: latest.replies, confirms: latest.confirms, files: latest.files });
+
 /** 부서 고르기 목록 — 조직도 나무 순서, depth = 들여쓰기 */
 export interface DeptOpt { id: string; name: string; depth: number }
 /**
- * 부서 → 고르기 목록. recv(수신 팀) = 조직도 맨 위 부서(위 부서가 없고 아래 부서가 있는 부서 — 예: 대표이사)를 뺌 —
- * 실수로 전 직원에게 가지 않게 [결정 12/01 사용자]. keep = 이미 고른 값은 맨 위 부서여도 보임 (옛 이슈 값을 지우지 않음).
+ * 부서 → 고르기 목록. recv(수신 팀) = 조직도 맨 위 부서(= 회사 전체, 예: 대표이사)를 뺌 — 실수로 전 직원에게 가지 않게 [결정 12/01 사용자].
+ * 맨 위 부서 = 위 부서가 없고 아래 부서가 있는 부서가 **딱 하나**일 때 그 하나 (여럿이면 본부들이라 안 뺌). 뺀 뒤 그 아래 부서는 들여쓰기 한 단계 당김.
+ * keep = 이미 고른 값은 맨 위 부서여도 보임 (옛 이슈 값을 지우지 않음 — 그때는 들여쓰기 그대로).
  */
 export function deptOptions(depts: ReadonlyArray<{ id: string; name: string; parentId: string | null; order: number }>, o: { recv?: boolean; keep?: string } = {}): DeptOpt[] {
   const ids = new Set(depts.map((d) => d.id));
@@ -213,8 +221,11 @@ export function deptOptions(depts: ReadonlyArray<{ id: string; name: string; par
   const walk = (pid: string | null, depth: number) => { for (const d of kids(pid)) { if (out.some((x) => x.id === d.id)) continue; out.push({ id: d.id, name: d.name, depth }); walk(d.id, depth + 1); } };
   walk(null, 0);
   if (!o.recv) return out;
-  const top = (id: string) => { const d = depts.find((x) => x.id === id); return !!d && !parent(d) && depts.some((x) => parent(x) === id); };
-  return out.filter((x) => !top(x.id) || x.id === o.keep);
+  const tops = depts.filter((d) => !parent(d) && depts.some((x) => parent(x) === d.id));
+  if (tops.length !== 1 || tops[0].id === o.keep) return out;
+  const top = tops[0].id;
+  const under = (id: string) => { for (let x: string | null = id, n = 0; x && n < 50; n++) { const d = depts.find((y) => y.id === x); x = d ? parent(d) : null; if (x === top) return true; } return false; };
+  return out.filter((x) => x.id !== top).map((x) => (under(x.id) ? { ...x, depth: Math.max(0, x.depth - 1) } : x));
 }
 
 /** 입력 확인 칸 (등록 · 수정 창) */

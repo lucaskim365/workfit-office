@@ -4,7 +4,7 @@ import { PM_ISSUE_PRIOS, pmIssueSchema, type PmIssue } from './schema';
 import {
   ISSUE_COMMON, ISSUE_FILTER_ALL, ISSUE_PRIO_LABEL, canConfirm, canReply, deptLabel, isCoop, issueAck, issueAge, issueBoard, issueCheck, issueDue, issueGot, issueLate, issueReply,
   issueSameTeam, issueSent, issueSevLabel, issueUnack, issueWaitText, issueWithConfirm, issueWithReply, nextIssueId, replyCheck, type IssueFilter, type IssueOrg,
-  deptOptions, issueFormResync,
+  deptOptions, issueFormResync, issueResyncBase,
 } from './issue';
 
 /** 이슈 규칙 (데모 pRisk · issueForm) — 테스트용 작은 데이터 (§0.1-1). 오늘 = 2026-11-25 */
@@ -257,4 +257,31 @@ test('결정 12/01 수신 팀 목록에서 조직도 맨 위 부서를 뺌 · �
   assert.deepEqual(deptOptions(depts, { recv: true }).map((o) => o.name), ['경영기획팀', 'AX지능화본부', 'AX PMO팀', '외딴 팀'], '수신 팀 = 맨 위 부서 빼고');
   assert.deepEqual(deptOptions(depts, { recv: true, keep: 'D100' }).map((o) => o.name), ['대표이사', '경영기획팀', 'AX지능화본부', 'AX PMO팀', '외딴 팀'], '옛 이슈에 이미 들어 있으면 보임');
   assert.deepEqual(deptOptions([]), []);
+});
+
+test('RI-1 재확인 R-꼭-1 다시 맞출 때 기준표 = 처음 연 값 + 최신 상태만 (남이 고친 다른 칸은 그대로 두어 막히게)', () => {
+  const opened = R({ title: '처음 제목', desc: '처음 내용' });
+  const latest = { ...R({ title: '남이 고친 제목', desc: '남이 더 적은 내용' }), status: '대응중', replies: [rep({})] };
+  const b = issueResyncBase(opened, latest);
+  assert.deepEqual([b.title, b.desc, b.status], ['처음 제목', '처음 내용', '대응중']);
+});
+
+test('RI-1 재확인 맨 위 부서 판정: 아래 부서를 가진 맨 위 부서가 하나일 때만 뺌 · 그 아래 들여쓰기 한 단계 당김 · 여럿이면 안 뺌', () => {
+  const one = [
+    { id: 'D100', name: '대표이사', parentId: null, order: 1 },
+    { id: 'D200', name: 'AX지능화본부', parentId: 'D100', order: 5 },
+    { id: 'D230', name: 'AX PMO팀', parentId: 'D200', order: 8 },
+    { id: 'D900', name: '외딴 팀', parentId: null, order: 9 },
+  ];
+  assert.deepEqual(deptOptions(one, { recv: true }).map((o) => [o.name, o.depth]), [['AX지능화본부', 0], ['AX PMO팀', 1], ['외딴 팀', 0]], '대표이사 뺌 · 아래 부서 한 단계 당김');
+  assert.deepEqual(deptOptions(one, { recv: true, keep: 'D100' }).map((o) => [o.name, o.depth]), [['대표이사', 0], ['AX지능화본부', 1], ['AX PMO팀', 2], ['외딴 팀', 0]], '옛 값이면 그대로 보임 (들여쓰기도 그대로)');
+  const many = [
+    { id: 'D100', name: '대표이사', parentId: null, order: 1 },
+    { id: 'D110', name: '경영기획팀', parentId: 'D100', order: 2 },
+    { id: 'D500', name: '영업본부', parentId: null, order: 3 },
+    { id: 'D510', name: '영업1팀', parentId: 'D500', order: 4 },
+    { id: 'D600', name: '기술본부', parentId: 'D999', order: 5 }, // 위 부서가 지워짐 = 맨 위
+    { id: 'D610', name: '개발팀', parentId: 'D600', order: 6 },
+  ];
+  assert.deepEqual(deptOptions(many, { recv: true }).map((o) => o.name), ['대표이사', '경영기획팀', '영업본부', '영업1팀', '기술본부', '개발팀'], '아래 부서를 가진 맨 위 부서가 여럿 = 아무것도 안 뺌');
 });
