@@ -59,17 +59,18 @@ export interface DocSummary {
   stages: Array<{ name: string; n: number; d: number }>;
 }
 /**
- * 위 '감리 제출 n / 전체' · 상태 띠 · 단계 칸 (pDoc hero) — 협약 이후 산출물 업무 기준.
- * 협약 이전 업무는 뺌 (결정 11/30 사용자, 데모와 다름 — 공고 과정 틀의 서류가 감리 제출 수에 섞이지 않게, 설계 9.0)
+ * 위 '감리 제출 n / 전체' · 상태 띠 · 단계 칸 (pDoc hero).
+ * 합계(n · done · wip · none) = 협약 이후 산출물 업무만 — 협약 이전은 뺌 (결정 11/30 사용자, 데모와 다름 — 공고 과정 틀의 서류가 감리 제출 수에 섞이지 않게, 설계 9.0-8).
+ * 단계 칸(칩)은 데모처럼 협약 이전 단계도 둠 — 그 산출물 줄을 보고 제출 표시할 길 (R1 꼭-4, 결정 글 '합계에서 뺀다' 그대로)
  */
 export function docSummary(list: readonly PmTask[], st: (t: PmTask) => DocSt): DocSummary {
   const all = list.filter((t) => !isPre(t));
   const done = all.filter((t) => st(t) === '제출완료').length;
   const wip = all.filter((t) => st(t) === '작성중').length;
-  const names = [...new Set(all.map((t) => t.stage))];
+  const names = [...new Set(list.map((t) => t.stage))];
   return {
     n: all.length, done, wip, none: all.length - done - wip,
-    stages: names.map((name) => { const g = all.filter((t) => t.stage === name); return { name, n: g.length, d: g.filter((t) => st(t) === '제출완료').length }; }),
+    stages: names.map((name) => { const g = list.filter((t) => t.stage === name); return { name, n: g.length, d: g.filter((t) => st(t) === '제출완료').length }; }),
   };
 }
 
@@ -79,3 +80,6 @@ export function docDueTone(t: PmTask, st: DocSt, today: string): '' | 'warn' | '
   const left = diffDays(today, t.end);
   return left > 7 ? '' : left < 0 ? 'bad' : 'warn';
 }
+
+/** 위 '% 제출' · 막대 비율 — 합계(협약 이후)와 같은 분모 (R1 꼭-3) */
+export const docPct = (v: number, s: DocSummary) => (s.n ? (v / s.n) * 100 : 0);

@@ -46,10 +46,10 @@ test('산출물 목록: 산출물 칸 있는 업무만 · 미제출 기본 · �
   assert.deepEqual(docFilter(all, { ...DOC_FILTER_DEFAULT, st: 'all', q: '설계' }, st).map((t) => t.code), ['02'], '산출물 · 업무명 · 번호에서 찾음');
   assert.deepEqual(docFilter(all, { ...DOC_FILTER_DEFAULT, st: 'all', q: '05' }, st).map((t) => t.code), ['05']);
 
-  // 위 숫자 · 단계 칸 = 협약 이후 산출물 업무 기준 (결정 11/30 사용자 — 협약 이전 뺌, 데모와 다름 · 설계 9.0)
+  // 위 숫자(합계) = 협약 이후 산출물 업무 기준 (결정 11/30 사용자 — 협약 이전 뺌, 데모와 다름 · 설계 9.0-8). 단계 칸(칩)은 협약 이전 포함 — 그 줄을 볼 길 (R1 꼭-4)
   const s = docSummary(all, st);
   assert.deepEqual([s.n, s.done, s.wip, s.none], [3, 1, 1, 1]);
-  assert.deepEqual(s.stages, [{ name: '분석', n: 1, d: 1 }, { name: '설계', n: 1, d: 0 }, { name: '시험', n: 1, d: 0 }]);
+  assert.deepEqual(s.stages, [{ name: '분석', n: 1, d: 1 }, { name: '설계', n: 1, d: 0 }, { name: '협약 이전', n: 1, d: 0 }, { name: '시험', n: 1, d: 0 }]);
 });
 
 test('산출물 마감 색: 미제출 · 7일 안 = 주의, 지남 = 위험, 제출 · 협약 이전 · 날짜 없음 = 없음', () => {

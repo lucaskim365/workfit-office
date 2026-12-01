@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/shared/ui/Button';
 import { leftText, monthDay, shortName } from '@/domain/pm/rules';
 import { isPre } from '@/domain/pm/site';
-import { DOC_FILTER_DEFAULT, DOC_ST, docDueTone, docFilter, docSummary, docTasks, type DocFilter, type DocSt } from '@/domain/pm/doc';
+import { DOC_FILTER_DEFAULT, DOC_ST, docDueTone, docFilter, docPct, docSummary, docTasks, type DocFilter, type DocSt } from '@/domain/pm/doc';
 import type { PmTask } from '@/domain/pm/schema';
 import { usePmDerived, usePmMutations, usePmSiteMutations } from '@/features/pm/usePm';
 import { usePmPeople } from '../../usePmPeople';
@@ -59,7 +59,7 @@ export function DocView() {
   const pages = Math.max(1, Math.ceil(list.length / PER));
   const cur = Math.min(Math.max(1, pg), pages);
   const shown = list.slice((cur - 1) * PER, cur * PER);
-  const P0 = (v: number) => (all.length ? (v / all.length) * 100 : 0);
+  const P0 = (v: number) => docPct(v, sum);
   const setFilter = (x: Partial<DocFilter>) => { setF((o) => ({ ...o, ...x })); setPg(1); };
   const pick = (k: string) => { const n = new URLSearchParams(params); n.set('k', k); setParams(n); setF(DOC_FILTER_DEFAULT); setPg(1); setMsg(''); };
   const setDoc = async (t: PmTask, v: DocSt) => { await smut.setDoc.mutateAsync({ taskId: t.id, st: v }); setMsg(''); };

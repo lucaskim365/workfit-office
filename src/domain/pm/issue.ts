@@ -2,7 +2,7 @@ import { diffDays } from './rules';
 import type { PmIssue } from './schema';
 
 /**
- * 이슈 — 이슈 › 이슈 (데모 pRisk 4188 · issueForm 3182 · esc 5938).
+ * 이슈 — 이슈 메뉴 (화면 하나, 데모 pRisk 4188 · issueForm 3182 · esc 5938).
  * 처리 흐름 보드: 열림 → 대응 중 → 해결. 위 분류 칸은 눌러서 거르기.
  */
 export const ISSUE_CATS = ['설비 통신 장애', '네트워크 단절', '현장 협조 지연', '코드 버그', '설비업체 데이터 지연', '데이터 품질', '요구사항 변경', '기타'] as const;

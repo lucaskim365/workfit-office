@@ -8,7 +8,7 @@ import {
   type SiteCtx,
 } from './site';
 import { alignPre, prePast } from './master';
-import { docSummary, docTasks } from './doc';
+import { DOC_FILTER_DEFAULT, docFilter, docPct, docSummary, docTasks, type DocSt } from './doc';
 import { inspInfo } from './insp';
 import { myWork } from './my';
 import { loadWeeks } from './team';
@@ -62,9 +62,12 @@ test('묶음 이름: 모두 협약 이전 · ② 에만 신청 · ③ 에만 선
   assert.deepEqual(BID_GROUPS.map((g) => /선정평가/.test(g)), [false, false, true, false, false]);
 });
 
-test('신청 · 평가 관문 번호 = 틀 0.7 · 0.8 단계 줄 (FLOW_MES_2026 단계 칸과 맞음)', () => {
+test('신청 · 평가 관문 번호: 신청 = 틀 0.7 단계 줄 · 평가 = A-13 하나 (A-14 는 0.8 단계지만 ④ 묶음 · 끝 = 선정 통보 — R1 꼭-2)', () => {
   assert.deepEqual(A.filter((r) => /신청/.test(r.stage)).map((r) => r.no), [...BID_GATE.apply]);
-  assert.deepEqual(A.filter((r) => /선정평가/.test(r.stage)).map((r) => r.no), [...BID_GATE.eval]);
+  assert.deepEqual(A.filter((r) => /선정평가/.test(r.stage)).map((r) => r.no), ['A-13', 'A-14']);
+  assert.deepEqual([...BID_GATE.eval], ['A-13']);
+  assert.ok(BID_GATE.eval.every((no) => BID_PLACE[no].ms === 2), '평가 관문은 ③ 묶음 업무만');
+  assert.ok(BID_GATE.apply.every((no) => BID_PLACE[no].ms === 1), '신청 관문은 ② 묶음 업무만');
 });
 
 test('1-4 A 줄 글자를 다시 적지 않음 — bid.ts 에 틀 글자 없음 · 업무 = FLOW_MES_2026 값', () => {
@@ -207,6 +210,30 @@ test('S-22 날짜 다시 맞춤 (bidAlign): 사람이 고치지 않은 안 끝�
   assert.deepEqual(bidAlign(prev, prev, ts, () => false), [], '같은 날짜면 0');
 });
 
+test('R1-G bidAlign 여러 번: 새 날짜로 처음 만든 것과 같음 · 되돌리기 · 지웠다 다시 넣기 · 순서 틀린 날짜 · 다른 사업 · 협약 이후 0', () => {
+  const p0 = proj();
+  const p1 = proj({ annDue: '2026-02-27' });
+  const pe = proj({ annDue: '' });
+  const pw = proj({ annDate: '2026-02-25' });
+  let ts = made();
+  const apply = (items: Array<{ id: string; start: string; end: string }>) => { ts = ts.map((t) => { const x = items.find((i) => i.id === t.id); return x ? { ...t, start: x.start, end: x.end } : t; }); };
+  const dates = (xs: readonly PmTask[]) => xs.map((t) => [t.code, t.start, t.end]);
+  apply(bidAlign(p0, p1, ts, () => false));
+  assert.deepEqual(dates(ts), dates(made({ annDue: '2026-02-27' })));
+  apply(bidAlign(p1, p0, ts, () => false));
+  assert.deepEqual(dates(ts), dates(made()), '되돌리기');
+  apply(bidAlign(p0, pe, ts, () => false));
+  assert.deepEqual([by(ts, 'A-12').start, by(ts, 'A-12').end], ['', ''], '마감일 지움');
+  apply(bidAlign(pe, p0, ts, () => false));
+  assert.deepEqual(dates(ts), dates(made()), '다시 넣음');
+  apply(bidAlign(p0, pw, ts, () => false));
+  assert.equal(ts.filter((t) => t.start && t.end && t.start > t.end).length, 0, '게시 > 마감');
+  apply(bidAlign(pw, p0, ts, () => false));
+  assert.deepEqual(dates(ts), dates(made()), '바로잡음');
+  const other = [T({ code: 'A-12', stage: BID_GROUPS[1], group: BID_GROUPS[1], start: '2026-02-20', end: '2026-02-20' }, 'P8'), T({ code: 'A-04', stage: '구축', start: '2026-02-02', end: '2026-02-20' })];
+  assert.deepEqual(bidAlign(p0, p1, other, () => false), []);
+});
+
 // ── 7) 기존 함수와의 관계 ────────────────────────────
 
 test('7-4 alignPre: 틀 업무는 건너뜀 · 예전 모양 업무는 지금처럼', () => {
@@ -253,9 +280,45 @@ test('7-3 선정평가 판정: A-11 ~ A-14 완료 · 오늘 03-06 → 수주 기
   assert.equal(dlStat(c).past.length, 0);
 });
 
-test('S-40 순서대로 끝내지 않음: 평가까지 끝냈는데 사전 영업이 남음 → 지난 묶음 이름을 말하지 않음', () => {
+test('S-40 · R1 사소-1 순서대로 끝내지 않음: 평가까지 끝냈는데 사전 영업이 남음 → 선정 결과 대기 (지난 묶음 이름을 말하지 않음)', () => {
   const s = bidState(ctx({}, doneBy(made(), ['A-11', 'A-12', 'A-13', 'A-14']), '2026-03-06'));
-  assert.equal(s.sub, BID_GROUPS[4]);
+  assert.deepEqual([s.sub, s.next?.due], ['선정 결과 대기', '2026-04-01']);
+  // 신청만 끝냄 · 평가일 전 → 평가 준비 (지금 규칙 그대로)
+  assert.match(bidState(ctx({}, doneBy(made(), ['A-11', 'A-12']), '2026-03-01')).sub, /^선정평가 준비/);
+});
+
+test('R1 꼭-1 (S-15 · 3-6) 선정을 기록한 사업 = 신청 · 평가 끝 — 다음 기한 · 마일스톤 · 수주 기한 줄이 같은 판정', () => {
+  const sel = { bidRes: '선정' as const, bidAt: { date: '2026-03-10', by: 'pm' } };
+  // 틀 업무를 완료로 누르지 않음 (담당 없이 생기는 틀이라 흔한 경우)
+  const c = ctx(sel, made(), '2026-03-11');
+  const r = bidMilestones(c);
+  assert.deepEqual([r.next?.name, r.next?.date], ['협약', '2026-04-01']);
+  assert.deepEqual(r.ms.map((m) => m.state), ['끝남', '끝남', '끝남', '끝남', '남음']);
+  assert.deepEqual(sumDeadlines(c).filter((d) => d.src === '수주').map((d) => [d.due, d.done]), [['2026-02-20', true], ['2026-03-05', true]]);
+  assert.equal(dlStat(c).past.length, 0);
+  assert.equal(bidState(c).next?.due, '2026-04-01', '사업별 화면 머리 다음 = 협약 (같은 날)');
+  // 업무 0건 · 관문 업무 완료한 선정 사업도 다음 = 협약
+  assert.equal(bidNext(ctx({ bidRes: '선정' }, [], '2026-03-11'))?.name, '협약');
+  const apply = A.filter((r0) => BID_PLACE[r0.no].ms <= 1).map((r0) => r0.no);
+  assert.equal(bidNext(ctx({ bidRes: '선정' }, doneBy(made(), [...apply, 'A-13', 'A-14']), '2026-03-11'))?.name, '협약');
+  // 예전 모양 협약 이전 업무만 있는 선정 사업도 수주 기한 완료 (기준선에서 바뀌는 동작 — 9.3-2)
+  const old = [T({ code: '0.7.2', name: '[사업계획서 작성·신청] 온라인 신청·접수', stage: '협약 이전', start: '2026-02-10', end: '2026-02-20' })];
+  assert.deepEqual(sumDeadlines(ctx(sel, old, '2026-03-11')).filter((d) => d.src === '수주').map((d) => d.done), [true, true]);
+  // 선정 결과를 지우면 다시 업무로 판정
+  assert.deepEqual(sumDeadlines(ctx({}, made(), '2026-03-11')).filter((d) => d.src === '수주').map((d) => d.done), [false, false]);
+});
+
+test('R1 꼭-2 A-13 완료 · A-14 는 기한(03-10) 전 · 오늘 03-06 → 선정평가는 끝남 · 지난 기한 0 · 다음 = 선정 통보', () => {
+  const apply = A.filter((r0) => BID_PLACE[r0.no].ms <= 1).map((r0) => r0.no);
+  const ts = doneBy(made(), [...apply, 'A-13']);
+  const c = ctx({}, ts, '2026-03-06');
+  assert.deepEqual([by(ts, 'A-14').group, by(ts, 'A-14').end], [BID_GROUPS[3], '2026-03-10'], 'A-14 는 ④ 묶음 그대로');
+  const r = bidMilestones(c);
+  const dl = sumDeadlines(c).filter((d) => d.src === '수주');
+  assert.deepEqual([r.ms[2].state, dl[1].done, dlStat(c).past.length, r.next?.name], ['끝남', true, 0, '선정 통보']);
+  assert.equal(bidState(c).sub, '선정 결과 대기', '사업별 화면 머리도 같은 판정');
+  // A-13 을 안 끝냈으면 지남 (지금 규칙)
+  assert.deepEqual(bidMilestones(ctx({}, doneBy(made(), apply), '2026-03-06')).ms[2].state, '지남');
 });
 
 test('7-6 알림의 업무 찾기: 선정결과 → A-15 · 인수인계 → A-17 한 건씩', () => {
@@ -468,9 +531,18 @@ test('6-1 · 6-2 · 6-3 · 6-4 새 칸 2개 · flowEvents · A-18 · 선정 기�
 
 // ── 결정 11/30: 산출물 합계에서 협약 이전 뺌 ─────────
 
-test('S-42 틀 서류 글자는 산출물 칸에 · 산출물 화면 합계(docSummary)에는 안 들어감', () => {
+test('S-42 · R1 꼭-3 · 꼭-4 틀 서류 글자는 산출물 칸에 · 합계 · % 에는 안 들어감 · 단계 칩으로는 모든 줄을 볼 수 있음', () => {
   const ts = made();
   assert.equal(docTasks(ts).length, 18);
-  const s = docSummary(docTasks([...ts, T({ code: '2.1', output: '현행업무분석서', stage: '분석' })]), () => '미작성');
-  assert.deepEqual([s.n, s.none, s.stages.map((x) => x.name)], [1, 1, ['분석']]);
+  const all = docTasks([...ts, T({ code: '2.1', output: '현행업무분석서', stage: '분석' }), T({ code: '2.2', output: '요구사항정의서', stage: '분석' })]);
+  const st = (t: PmTask) => (t.code === '2.1' ? '제출완료' : '미작성') as DocSt;
+  const s = docSummary(all, st);
+  assert.deepEqual([s.done, s.n, s.wip, s.none], [1, 2, 0, 1], '합계 = 협약 이후만');
+  assert.equal(Math.round(docPct(s.done, s)), 50, '% 제출 = 합계와 같은 분모 (화면 DocView)');
+  assert.equal(docPct(0, docSummary([], st)), 0);
+  // 칩 = 협약 이후 단계 + 협약 이전 단계(묶음 이름) — 칩(전체 + 단계)으로 모든 산출물 줄에 닿음
+  assert.deepEqual(s.stages.map((x) => [x.name, x.n]), [...BID_GROUPS.map((g, i) => [g, [3, 9, 1, 1, 4][i]]), ['분석', 2]]);
+  const reach = new Set<string>();
+  for (const stage of ['main', ...s.stages.map((x) => x.name)]) for (const t of docFilter(all, { ...DOC_FILTER_DEFAULT, st: 'all', stage }, st)) reach.add(t.id);
+  assert.equal(reach.size, all.length);
 });

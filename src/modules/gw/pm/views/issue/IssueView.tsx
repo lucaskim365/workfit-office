@@ -11,7 +11,7 @@ import { Avatar, EmptyHint, ProjectTag, Tag } from '../wbs/parts';
 import { ScreenHead } from '../dash/parts';
 
 /**
- * 이슈 › 이슈 (데모 pRisk 4188) — 처리 흐름 보드: 열림 → 대응 중 → 해결. 위 분류 칸은 눌러서 거르기.
+ * 이슈 메뉴의 화면 (하나뿐, 데모 pRisk 4188) — 처리 흐름 보드: 열림 → 대응 중 → 해결. 위 분류 칸은 눌러서 거르기.
  * 주소 `?issue=I-001` = 그 이슈 창 (🔔 · 검색 · 내 업무에서), `?issue=new` = 등록 창 (검색 '이슈 등록'). `&k=` = 사업 거르기.
  */
 const inp = 'rounded border border-border bg-panel px-2 py-1 text-[12px] text-ink';

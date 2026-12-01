@@ -158,7 +158,7 @@ test('지난 날짜인데 빨강이 아닌 곳 (R2 지적 2): 끝난 줄 · 관�
   assert.deepEqual([lineOf(re, 'C-01').date?.tone, lineOf(re, 'C-01').extras[0].date?.tone, lineOf(re, 'C-01').extras[0].date?.dd], ['dim', 'late', 'D+17']);
 });
 
-test("미입력 글: 넣을 칸이 없는 사건은 '넣을 칸 없음' 을 붙임 (A-18 · B-25)", () => {
+test("미입력 글: 넣을 칸이 없는 사건은 '넣을 칸 없음' 을 붙임 (B-25) · 칸이 있는 사건은 미입력만 (A-18 — 선정 통보일 칸, 9장)", () => {
   const m = flowCardModel(ctx(), 2);
   assert.deepEqual([lineOf(m, 'A-18').date, lineOf(m, 'A-18').missing], [null, '선정 통보일 미입력']);
   assert.equal(lineOf(m, 'B-25').missing, '감리 최종점검이 끝난 날 미입력 · 넣을 칸 없음');
@@ -202,7 +202,7 @@ test("관문 전에 끝나 있어야 하는 것 (5장) — 관문 줄 아래 한
   assert.equal(lineOf(m, 'A-01').prereq, undefined);
 });
 
-test("기준 사건 띠: 10개 · '넣을 칸 없음' 3개 · 기록 전 사건은 '아직 그 기록 없음'", () => {
+test("기준 사건 띠: 10개 · '넣을 칸 없음' 1개(E-점검끝) · 기록 전 사건은 '아직 그 기록 없음'", () => {
   const m = flowCardModel(ctx(), 2);
   assert.equal(m.events.length, 10);
   const t = Object.fromEntries(m.events.map((e) => [e.code, e.text]));
