@@ -61,7 +61,7 @@ export function seedProjects(): PmProject[] {
       summary: s(p.summary),
       closed: false,
       order: i,
-      annDue: '', evalDate: '', bidRes: '', bidAt: null, warrantyM: null,
+      annDate: '', annDue: '', evalDate: '', selDate: '', bidRes: '', bidAt: null, warrantyM: null,
       // 업종 · 소재지는 계획서 값으로 한 번 채움 (데모 applyPlanInfo 6902 — 켤 때 빈 칸만)
       ceo: '', industry: s(PLANS[p.k]?.industry), region: s(PLANS[p.k]?.region), bizRegNo: '', contactName: '', contactPhone: '', contactEmail: '', lines: [], equip: [],
       // 총 사업비 · 정부 지원금 = 계획서 4.1 총괄 (천원 → 원, applyPlanInfo)

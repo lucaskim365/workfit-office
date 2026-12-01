@@ -42,10 +42,14 @@ export const pmProjectSchema = z.object({
   /** 화면 순서 */
   order: z.number().default(0),
   // ── 3단계(대시보드)가 쓰는 칸 — 데모 사업 정보(S.sites). 내장 데이터엔 없어 비어 있음 (state.json 값은 7단계 옮기기 때) ──
+  /** 공고 게시일 (수주 단계, 기준 사건 E-공고 — 설계 9.0-4) */
+  annDate: day.default(''),
   /** 공고 마감일 (수주 단계) */
   annDue: day.default(''),
   /** 선정평가일 */
   evalDate: day.default(''),
+  /** 선정 통보일 (운영기관이 선정을 통보한 날, 기준 사건 E-선정 — 설계 9.0-4). 선정 결과 기록일(bidAt)과 따로 — 서로 대신하지 않음 */
+  selDate: day.default(''),
   /** 선정 결과: '' | 선정 | 탈락 (탈락 = 현황·알림에서 빠짐) */
   bidRes: z.enum(['', '선정', '탈락']).default(''),
   bidAt: z.object({ date: z.string(), by: z.string() }).nullable().default(null),

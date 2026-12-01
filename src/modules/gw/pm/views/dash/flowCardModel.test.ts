@@ -160,7 +160,7 @@ test('지난 날짜인데 빨강이 아닌 곳 (R2 지적 2): 끝난 줄 · 관�
 
 test("미입력 글: 넣을 칸이 없는 사건은 '넣을 칸 없음' 을 붙임 (A-18 · B-25)", () => {
   const m = flowCardModel(ctx(), 2);
-  assert.deepEqual([lineOf(m, 'A-18').date, lineOf(m, 'A-18').missing], [null, '선정 통보일 미입력 · 넣을 칸 없음']);
+  assert.deepEqual([lineOf(m, 'A-18').date, lineOf(m, 'A-18').missing], [null, '선정 통보일 미입력']);
   assert.equal(lineOf(m, 'B-25').missing, '감리 최종점검이 끝난 날 미입력 · 넣을 칸 없음');
   assert.equal(lineOf(m, 'A-12').missing, '신청 접수 마감일 미입력', '칸이 있는 사건은 미입력만');
   assert.equal(lineOf(m, 'C-02').missing, '하자보증 개월 미입력');
@@ -206,7 +206,7 @@ test("기준 사건 띠: 10개 · '넣을 칸 없음' 3개 · 기록 전 사건�
   const m = flowCardModel(ctx(), 2);
   assert.equal(m.events.length, 10);
   const t = Object.fromEntries(m.events.map((e) => [e.code, e.text]));
-  assert.deepEqual(m.events.filter((e) => e.text === '넣을 칸 없음').map((e) => e.code), ['E-공고', 'E-선정', 'E-점검끝']);
+  assert.deepEqual(m.events.filter((e) => e.text === '넣을 칸 없음').map((e) => e.code), ['E-점검끝']);
   assert.deepEqual(m.events.filter((e) => e.text === '아직 그 기록 없음').map((e) => e.code), ['E-완료보고', 'E-점검통보', 'E-성공', 'E-중간보완']);
   assert.deepEqual([t['E-마감'], t['E-협약'], t['E-종료']], ['미입력', '4/1', '12/31']);
   assert.equal(m.events[0].name, '공고 게시일');

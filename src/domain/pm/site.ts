@@ -79,6 +79,15 @@ export const planSum = (p: PmPlan, i?: number) => Object.values(p.budget ?? {}).
 
 /** 협약 이전(영업·제안) 단계 — 지연·알림·부하 집계에서 제외 (isPre) */
 export const isPre = (t: PmTask) => /협약 이전/.test(t.stage);
+/**
+ * 수주 묶음 = 공고 과정 마일스톤 5개 (설계 9.2.1) — 공고 과정 틀(bid.ts)로 만든 업무의 묶음 · 단계 이름.
+ * 모두 '협약 이전' 을 넣음(업무 수정 창이 단계 ← 묶음으로 저장해도 isPre 유지), ② 에만 '신청' · ③ 에만 '선정평가'.
+ */
+export const BID_GROUPS = ['협약 이전 ① 공고 게시까지 (사전 영업)', '협약 이전 ② 신청 마감까지', '협약 이전 ③ 선정평가까지', '협약 이전 ④ 선정 통보까지', '협약 이전 ⑤ 협약까지'] as const;
+/** 수주 묶음 업무 (틀로 만든 업무 + 사람이 그 묶음에 더한 업무) */
+export const isBidTask = (t: PmTask) => isPre(t) && (BID_GROUPS as readonly string[]).includes(t.group);
+/** 신청 · 선정평가를 끝냈는지 보는 틀 업무 번호 = 틀 0.7 · 0.8 단계 줄 (bid.test 가 FLOW_MES_2026 단계 칸과 맞는지 확인) */
+export const BID_GATE = { apply: ['A-11', 'A-12'], eval: ['A-13', 'A-14'] } as const;
 /** '[FP] …' 묶음 줄 (isFP) — 새 업무 목록엔 없음 */
 export const isFP = (t: PmTask) => /^\[FP\]/.test(t.name);
 const EXEC_RE = /협약 이전|프로젝트관리/;
@@ -303,30 +312,57 @@ export const dutySide = (who: string): Side => (/도입기업/.test(who) ? (/PM|
 // ── 수주 · 사후관리 ───────────────────────────────────
 
 export interface PreStep { id: string; nm: string; ts: PmTask[]; n: number; a: string; z: string; st: '완료' | '지연' | '진행 중' | '시작 전' }
-/** 협약 이전 업무를 단계별로 묶음 (preSteps) */
+/**
+ * 협약 이전 업무를 단계별로 묶음 (preSteps) — 번호를 점으로 나눈 앞 두 마디, 이름 = 첫 업무 이름의 [괄호].
+ * 수주 묶음 업무(9장)는 묶음(마일스톤) 이름으로 묶고 마일스톤 순서로 (예전 모양 묶음은 그 앞에 지금 순서 그대로).
+ */
 export function preSteps(c: SiteCtx): PreStep[] {
   const ts = c.ts.filter(isPre);
   const G = new Map<string, { id: string; nm: string; ts: PmTask[] }>();
   for (const t of ts) {
-    const id = t.code.split('.').slice(0, 2).join('.');
-    const nm = t.name.match(/^\[([^\]]+)\]/)?.[1] ?? t.name;
+    const bid = isBidTask(t);
+    const id = bid ? t.group : t.code.split('.').slice(0, 2).join('.');
+    const nm = bid ? t.group : t.name.match(/^\[([^\]]+)\]/)?.[1] ?? t.name;
     if (!G.has(id)) G.set(id, { id, nm, ts: [] });
     G.get(id)!.ts.push(t);
   }
-  return [...G.values()].map((g) => {
+  const rank = (id: string) => (BID_GROUPS as readonly string[]).indexOf(id);
+  return [...G.values()].sort((a, b) => rank(a.id) - rank(b.id)).map((g) => {
     const n = g.ts.filter((t) => done(c, t)).length;
     const st: PreStep['st'] = n === g.ts.length ? '완료' : g.ts.some((t) => late(c, t)) ? '지연' : g.ts.some((t) => c.live(t).pct > 0 || nowOf(c, t)) ? '진행 중' : '시작 전';
     return { ...g, n, a: g.ts.map((t) => t.start).filter(Boolean).sort()[0] ?? '', z: g.ts.map((t) => t.end).filter(Boolean).sort().pop() ?? '', st };
   });
 }
 interface Gate { t: string; due: string; id?: string; inner?: string }
+type BidGateKey = keyof typeof BID_GATE;
+const GATE_RE: Record<BidGateKey, RegExp> = { apply: /신청|사업계획서/, eval: /선정평가/ };
+/**
+ * 신청 · 선정평가를 끝냈나 (협약 이전 업무가 있을 때). 수주 묶음 업무가 있으면 관문 번호 업무(BID_GATE)가 모두 완료 — 하나도 없으면 아님.
+ * 없으면 지금 규칙: 이름이 정규식에 맞는 첫 묶음이 완료 (9.2.5 — 묶음 = 마일스톤이라 ② 묶음 전체로 보면 A-11 · A-12 만 끝낸 사업이 '신청 기한 지남' 이 됨)
+ */
+function gateFin(c: SiteCtx, P: readonly PreStep[], k: BidGateKey): boolean {
+  if (!c.ts.some(isBidTask)) return P.find((g) => GATE_RE[k].test(g.nm))?.st === '완료';
+  const L = c.ts.filter((t) => isBidTask(t) && (BID_GATE[k] as readonly string[]).includes(t.code));
+  return L.length > 0 && L.every((t) => done(c, t));
+}
+/** 수주 기한(공고 마감 · 선정평가)의 완료 — sumDeadlines 수주 줄 · 마일스톤 ② · ③ 이 같이 씀 (협약 이전 업무가 없으면 날짜가 지남 = 완료) */
+export function bidPassed(c: SiteCtx, k: BidGateKey): boolean {
+  const P = preSteps(c);
+  const due = k === 'apply' ? c.p.annDue : c.p.evalDate;
+  return P.length ? gateFin(c, P, k) : !!due && due < c.today;
+}
+/** 관문 업무 (기한 줄의 [보기]) — 수주 묶음 업무에서 온라인 신청(A-12) · 평가 대응(A-13) 먼저 */
+const GATE_MAIN: Record<BidGateKey, readonly string[]> = { apply: ['A-12', 'A-11'], eval: ['A-13', 'A-14'] };
+const gateTask = (c: SiteCtx, k: BidGateKey) => {
+  const L = c.ts.filter(isBidTask);
+  return GATE_MAIN[k].map((code) => L.find((t) => t.code === code)).find(Boolean)?.id;
+};
 /** 수주 단계 상태 (bidState) */
 export function bidState(c: SiteCtx): { sub: string; next: Gate | null; bad?: boolean } {
   const s = c.p;
   const T = c.today;
   const P = preSteps(c);
   const cur = P.find((g) => g.st !== '완료');
-  const fin = (re: RegExp) => P.find((g) => re.test(g.nm))?.st === '완료';
   const AN = { t: '공고 마감 (사업계획서 신청)', due: s.annDue };
   const EV = { t: '선정평가', due: s.evalDate };
   const ST = s.start ? { t: '협약 시작 (예정)', due: s.start } : null;
@@ -334,10 +370,16 @@ export function bidState(c: SiteCtx): { sub: string; next: Gate | null; bad?: bo
   if (s.bidRes === '선정') return { sub: '선정 · 협약 준비', next: ST };
   const a = s.annDue;
   const e = s.evalDate;
-  const applied = P.length ? fin(/신청|사업계획서/) : !!(a && a < T);
-  const evaled = P.length ? fin(/선정평가/) : false;
+  const applied = P.length ? gateFin(c, P, 'apply') : !!(a && a < T);
+  const evaled = P.length ? gateFin(c, P, 'eval') : false;
   if (a && !applied) return a < T ? { sub: '신청 기한 지남', next: AN, bad: true } : { sub: `신청 준비 · 마감 ${dday(a, T)}`, next: AN };
   if (e && !evaled) return e >= T ? { sub: `선정평가 준비 · ${dday(e, T)}`, next: EV } : { sub: '선정 결과 대기', next: ST };
+  if (c.ts.some(isBidTask)) {
+    // 수주 묶음: 끝낸 관문 뒤 묶음 중 안 끝난 첫 묶음 (평가까지 끝냈는데 '사전 영업' 을 말하지 않게 — 장면 S-40)
+    const from = evaled ? 3 : applied ? 2 : 0;
+    const nx = P.find((g) => (BID_GROUPS as readonly string[]).indexOf(g.id) >= from && g.st !== '완료');
+    return { sub: nx ? nx.nm : '협약 준비', next: ST };
+  }
   return { sub: cur ? cur.nm : '협약 준비', next: ST };
 }
 /** 하자보증 끝 (warrEnd) */
@@ -375,14 +417,13 @@ export interface Deadline {
 function bidDeadlines(c: SiteCtx): Deadline[] {
   const s = c.p;
   if (!s.start || c.today >= s.start || isDrop(s)) return [];
-  const P = preSteps(c);
-  const fin = (re: RegExp) => P.find((g) => re.test(g.nm))?.st === '완료';
   const tk = (re: RegExp) => c.ts.filter(isPre).find((t) => re.test(t.name))?.id;
-  const L: Array<[string, string, RegExp, RegExp]> = [
-    [s.annDue, '공고 마감 — 사업계획서 온라인 신청', /신청|사업계획서/, /신청·접수|온라인 신청/],
-    [s.evalDate, '선정평가 (발표 · 현장평가)', /선정평가/, /평가 발표|발표·질의/],
+  const L: Array<[string, string, BidGateKey, RegExp]> = [
+    [s.annDue, '공고 마감 — 사업계획서 온라인 신청', 'apply', /신청·접수|온라인 신청/],
+    [s.evalDate, '선정평가 (발표 · 현장평가)', 'eval', /평가 발표|발표·질의/],
   ];
-  return L.filter((x) => x[0]).map(([due, t, re, re2]) => ({ src: '수주', taskId: tk(re2), due, t, sub: '수주 단계 · 사업 정보에서 입력한 날짜', side: 'us', done: P.length ? fin(re) : due < c.today }));
+  // 완료 = bidPassed (마일스톤 ② · ③ 과 같은 값). 업무 = 이름으로 찾고, 없으면 수주 묶음의 관문 업무
+  return L.filter((x) => x[0]).map(([due, t, k, re2]) => ({ src: '수주', taskId: tk(re2) ?? gateTask(c, k), due, t, sub: '수주 단계 · 사업 정보에서 입력한 날짜', side: 'us', done: bidPassed(c, k) }));
 }
 function afterDeadlines(c: SiteCtx): Deadline[] {
   const s = c.p;

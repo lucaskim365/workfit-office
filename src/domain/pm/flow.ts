@@ -148,7 +148,13 @@ export type FlowEventCode = (typeof FLOW_EVENTS)[number]['code'];
 export type FlowEvents = Record<FlowEventCode, { date: string; src: string }>;
 const evName = (code: FlowEventCode) => FLOW_EVENTS.find((e) => e.code === code)!.name;
 
-/** 기준 사건 날짜 — 사업 정보 · 관리기준 기록에서. 넣을 칸이 없는 사건(공고 · 선정 · 점검끝)은 다른 값으로 대신하지 않는다 (8.0-8) */
+/** A-18 협약 체결 기한 = 선정 통보일 +30일 (기준 22조, 틀 3장). 선정 통보일이 비면 '' — 빈 날짜에 addDays 를 부르지 않음. 수주 업무(bid.ts)도 같이 씀 */
+export const flowSignDue = (sel: string) => (sel ? addDays(sel, 30) : '');
+
+/**
+ * 기준 사건 날짜 — 사업 정보 · 관리기준 기록에서. 다른 값으로 대신하지 않는다 (8.0-8).
+ * E-공고 · E-선정은 11/30 9장 결정으로 사업 정보 새 칸(공고 게시일 · 선정 통보일)에서 읽음 — 선정 기록일(bidAt)로 대신하지 않음. 넣을 칸이 없는 사건은 E-점검끝뿐.
+ */
 export function flowEvents(c: SiteCtx): FlowEvents {
   const R = c.gov;
   const v = (id: string) => R.get(id)?.v ?? '';
@@ -162,9 +168,9 @@ export function flowEvents(c: SiteCtx): FlowEvents {
     : v('g_eval') === '보완' && v('g_reeval') === '성공' ? has(rd('g_reeval'), '최종재평가 성공 판정일')
       : has('', '');
   return {
-    'E-공고': none,
+    'E-공고': has(c.p.annDate, '사업 정보 · 공고 게시일'),
     'E-마감': has(c.p.annDue, '사업 정보 · 공고 마감일'),
-    'E-선정': none,
+    'E-선정': has(c.p.selDate, '사업 정보 · 선정 통보일'),
     'E-협약': has(c.p.start, '사업 정보 · 협약 시작일'),
     'E-종료': has(c.p.end, '사업 정보 · 협약 종료일'),
     'E-완료보고': has(R.get('g_done')?.date, '관리기준 기록 · 완료보고 체크일'),
@@ -241,8 +247,8 @@ const project = (due: string, missing: string): FlowCalc => (due ? { due, dueFro
 const RULES: Readonly<Record<string, (x: Env) => FlowCalc>> = {
   'A-12': (x) => project(x.c.p.annDue, `${evName('E-마감')} 미입력`),
   'A-13': (x) => ({ ...project(x.c.p.evalDate, '선정평가일 미입력'), codeNote: '참고 날짜 = 사업 정보의 선정평가일 (틀 기한은 E-마감 ~ E-선정 사이, 공고마다 다름)' }),
-  // A-18 · B-25: 지금은 기준 사건 칸이 없어 이 식이 돌지 않음 — 칸이 생기면 테스트 같이 넣을 것
-  'A-18': (x) => calc(x, 'E-선정', (d) => addDays(d, 30)),
+  // A-18: 선정 통보일 칸(9장)에서 셈 — 테스트 bid.test 6-3. B-25: 기준 사건 칸이 없어 이 식이 돌지 않음 — 칸이 생기면 테스트 같이 넣을 것
+  'A-18': (x) => calc(x, 'E-선정', flowSignDue),
   'B-03': (x) => ({ ...gov(x, 'g_bond'), extra: [{ label: '보험 기간 끝', due: x.c.p.end ? addMonths(x.c.p.end, 3) : '' }] }),
   'B-20': (x) => project(x.c.p.end, `${evName('E-종료')} 미입력`),
   'B-25': (x) => calc(x, 'E-점검끝', (d) => addDays(d, 14)),

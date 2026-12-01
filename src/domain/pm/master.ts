@@ -1,5 +1,5 @@
 import { addDays, diffDays } from './rules';
-import { isFP, isPre } from './site';
+import { isBidTask, isFP, isPre } from './site';
 import { PM_ORG_TYPES, pmTaskSchema, type PmCode, type PmOrg, type PmProject, type PmStdTask, type PmTask, type PmTemplate } from './schema';
 
 /**
@@ -151,10 +151,13 @@ export function makeTasks(p: PmProject, ts: readonly TplTask[], keepPeople: bool
 // ── 협약 이전 업무 날짜 (alignPre 7467 · prePastDone 7480) ──
 const PRE_ANCHOR: ReadonlyArray<readonly [RegExp, 'annDue' | 'evalDate']> = [[/신청·접수|온라인 신청/, 'annDue'], [/평가 발표|발표·질의/, 'evalDate']];
 const wbsNum = (w: string) => String(w || '').split(/[.-]/).map((n) => String(+n || 0).padStart(4, '0')).join('.');
-/** 협약 이전 업무 일정을 공고 마감 · 선정평가일 · 협약일에 맞춤 → 바뀐 업무 [id, start, end] */
+/**
+ * 협약 이전 업무 일정을 공고 마감 · 선정평가일 · 협약일에 맞춤 → 바뀐 업무 [id, start, end].
+ * 수주 묶음 업무(공고 과정 틀, 설계 9장)는 건너뜀 — 그 날짜는 틀 자리에서 셈(bid.ts bidAlign). 거꾸로 이어 붙이면 틀 자리 · 빈 날짜가 깨짐
+ */
 export function alignPre(p: PmProject, tasks: readonly PmTask[], done: (t: PmTask) => boolean): Array<{ id: string; start: string; end: string }> {
   if (!p.start) return [];
-  const rows = tasks.filter((t) => t.projectId === p.id && isPre(t)).sort((a, b) => (wbsNum(b.code) < wbsNum(a.code) ? -1 : 1));
+  const rows = tasks.filter((t) => t.projectId === p.id && isPre(t) && !isBidTask(t)).sort((a, b) => (wbsNum(b.code) < wbsNum(a.code) ? -1 : 1));
   let cur = addDays(p.start, -1);
   const out: Array<{ id: string; start: string; end: string }> = [];
   for (const t of rows) {

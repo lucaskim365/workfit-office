@@ -58,8 +58,12 @@ export interface DocSummary {
   /** 단계 칸 — 산출물 업무가 있는 단계 (처음 나온 순) */
   stages: Array<{ name: string; n: number; d: number }>;
 }
-/** 위 '감리 제출 n / 전체' · 상태 띠 · 단계 칸 (pDoc hero) — 전체 산출물 업무 기준 (협약 이전 포함, 데모 그대로) */
-export function docSummary(all: readonly PmTask[], st: (t: PmTask) => DocSt): DocSummary {
+/**
+ * 위 '감리 제출 n / 전체' · 상태 띠 · 단계 칸 (pDoc hero) — 협약 이후 산출물 업무 기준.
+ * 협약 이전 업무는 뺌 (결정 11/30 사용자, 데모와 다름 — 공고 과정 틀의 서류가 감리 제출 수에 섞이지 않게, 설계 9.0)
+ */
+export function docSummary(list: readonly PmTask[], st: (t: PmTask) => DocSt): DocSummary {
+  const all = list.filter((t) => !isPre(t));
   const done = all.filter((t) => st(t) === '제출완료').length;
   const wip = all.filter((t) => st(t) === '작성중').length;
   const names = [...new Set(all.map((t) => t.stage))];

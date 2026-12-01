@@ -67,7 +67,7 @@ test('기준 사건: 칸이 없는 사건은 미입력 · bidAt 으로 대신하
   const e = flowEvents(c);
   assert.deepEqual(Object.keys(e), ['E-공고', 'E-마감', 'E-선정', 'E-협약', 'E-종료', 'E-완료보고', 'E-점검끝', 'E-점검통보', 'E-성공', 'E-중간보완']);
   assert.deepEqual([e['E-공고'].date, e['E-선정'].date, e['E-점검끝'].date], ['', '', '']);
-  assert.equal(e['E-선정'].src, '넣을 칸 없음');
+  assert.equal(e['E-선정'].src, '미입력');
   assert.deepEqual([e['E-마감'].date, e['E-협약'].date, e['E-종료'].date], ['2026-02-20', '2026-04-01', '2026-12-31']);
   assert.deepEqual([e['E-완료보고'].date, e['E-완료보고'].src], ['', '미입력']);
   // 기록이 있으면 — 점검통보는 보완 재확인 판정이 먼저
