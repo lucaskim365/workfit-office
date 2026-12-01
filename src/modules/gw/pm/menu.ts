@@ -1,5 +1,5 @@
 /**
- * 프로젝트 관리(PMS) 메뉴 구성 — 프관 PM 데모(`FactoryFlow_PM_데모.html`)의 `MENU_P1` 을 그대로 옮긴다.
+ * 프로젝트 관리(PMS) 메뉴 구성 — 프관 PM 데모(`FactoryFlow_PM_데모.html`)의 `MENU_P1` 을 옮긴다 (데모와 다른 곳: 이슈를 독립 메뉴로 — 12/01).
  *
  * 3단 구조: 메뉴(왼쪽 카드) → 화면(위쪽 탭) → 보기(화면 안 전환 버튼).
  * 화면 id 는 데모의 `p/t` 주소(`dash/overview` 등)를 그대로 써서, 데모 코드와 대조하기 쉽게 둔다.
@@ -70,13 +70,23 @@ export const PM_MENUS: PmMenuDef[] = [
       { id: 'doc/audit', label: '산출물' },
     ],
   },
+  // 데모의 '이슈 · 회의 · 보고' 한 메뉴를 둘로 나눔 (결정 12/01 사용자 — 사업 진행 · 구축 중 이슈를 바로 소통하는 창구).
+  // 이슈 메뉴가 옛 메뉴 id 'risk' 를 이어받아 옛 주소(?v=risk)는 지금처럼 이슈로 열림. 화면 id 는 그대로 (알림 · 검색 · 즐겨찾기 · ?issue=)
   {
     id: 'risk',
-    label: '이슈 · 회의 · 보고',
+    label: '이슈',
     icon: '💬',
-    desc: '현장 · 개발 이슈와 회의록, 주간 진행률 보고를 관리합니다.',
+    desc: '사업 진행 · 구축 중 생긴 현장 · 개발 이슈를 올리고 담당자와 바로 소통합니다.',
     screens: [
       { id: 'risk/issue', label: '이슈' },
+    ],
+  },
+  {
+    id: 'meet',
+    label: '회의 · 보고',
+    icon: '📝',
+    desc: '회의록 · 액션 아이템과 주간 진행률 보고를 관리합니다.',
+    screens: [
       { id: 'doc/meet', label: '회의록 · 액션 아이템' },
       { id: 'doc/check', label: '주간 진행률 · 보고서', views: [{ id: 'doc/check', label: '진행률 갱신' }, { id: 'doc/report', label: '주간 보고서' }] },
     ],

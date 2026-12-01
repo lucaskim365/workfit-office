@@ -13,7 +13,7 @@ import { ActFormModal, MeetFormModal } from './MeetModals';
 import { pmBase } from '@/data/pm/pm.store';
 
 /**
- * 이슈 · 회의 · 보고 › 회의록 · 액션 아이템 (데모 docMeet 5658).
+ * 회의 · 보고 › 회의록 · 액션 아이템 (데모 docMeet 5658).
  * 왼쪽 회의 기록(달마다) → 오른쪽 회의록(회사 양식처럼, 인쇄) → 아래 할 일 4칸(기한 지남 · 이번 주 · 그 뒤 · 끝낸 일).
  * 주소 `?mt=M…` = 그 회의 (🔔 새 회의록 · 검색), `?act=A…` = 그 액션 아이템 창 (🔔 · 검색), `&k=` = 사업.
  */

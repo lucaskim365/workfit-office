@@ -5,7 +5,7 @@ import { updInfoOf, updIndex, type UpdInputs, type UpdItem } from './my';
 import type { PmTicket } from './ticket';
 
 /**
- * 주간 진행률 · 보고서 — 이슈 · 회의 · 보고 › 주간 진행률 · 보고서 (데모 pWeekCheck 7915 · docReport 4317).
+ * 주간 진행률 · 보고서 — 회의 · 보고 › 주간 진행률 · 보고서 (데모 pWeekCheck 7915 · docReport 4317).
  * 진행률 갱신(이번 주 체크인): 사업마다 이번 주 갱신할 업무(updInfo — 3-5 와 같은 규칙) 중 갱신한 비율.
  * 주간 보고서: 업무 목록 · 티켓 · 이슈 · 회의록 · 특이사항으로 회사 양식 6항목을 자동으로 채움.
  */

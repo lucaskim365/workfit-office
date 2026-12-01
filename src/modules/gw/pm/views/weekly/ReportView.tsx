@@ -14,7 +14,7 @@ import { Avatar, EmptyHint } from '../wbs/parts';
 import { CardHead, ScreenHead } from '../dash/parts';
 
 /**
- * 이슈 · 회의 · 보고 › 주간 진행률 · 보고서 › 주간 보고서 (데모 docReport 4317) — 사업 · 주 고르기,
+ * 회의 · 보고 › 주간 진행률 · 보고서 › 주간 보고서 (데모 docReport 4317) — 사업 · 주 고르기,
  * 작성 항목(금주 특이사항 · 협조 요청, 주차별 저장) · 팀원 업무 기록(참고용) · 보고서 6항목(자동) · 인쇄.
  * 주소 `&k=` = 사업.
  */

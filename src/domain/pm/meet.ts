@@ -2,7 +2,7 @@ import { addDays } from './rules';
 import type { PmAction, PmMeeting } from './schema';
 
 /**
- * 회의록 · 액션 아이템 — 이슈 · 회의 · 보고 › 회의록 · 액션 아이템 (데모 docMeet 5658 · mtForm 3317 · actForm 3342).
+ * 회의록 · 액션 아이템 — 회의 · 보고 › 회의록 · 액션 아이템 (데모 docMeet 5658 · mtForm 3317 · actForm 3342).
  */
 export const actOpen = (a: PmAction) => !a.done;
 
