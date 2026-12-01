@@ -101,7 +101,6 @@ export function GroupwarePanel({ onClose, onNavigate }: { onClose: () => void; o
       // 2. 일반 모듈 8종 (2~3행 배치 & 사용자 순서 변경 가능)
       { l: '캘린더', icon: '📅', to: 'calendar' },
       { l: '게시판', icon: '📌', to: 'board' },
-      { l: '인명관리', icon: '👥', to: 'employee' },
       { l: '회사 갤러리', icon: '🖼️', to: 'gallery' },
       { l: '프로젝트', icon: '📗', to: 'task' },
       { l: '자원예약', icon: '📦', to: 'resource' },

@@ -70,7 +70,6 @@ const GwApprovalDraft = lazy(() => import('@/modules/gw/approval/ApprovalDraftSc
 const GwLeave = lazy(() => import('@/modules/gw/leave/LeaveScreen'));
 const GwBoard = lazy(() => import('@/modules/gw/board/BoardScreen'));
 const GwCommunity = lazy(() => import('@/modules/gw/community/CommunityScreen'));
-const GwEmployee = lazy(() => import('@/modules/gw/employee/EmployeeScreen'));
 const GwCalendar = lazy(() => import('@/modules/gw/calendar/CalendarScreen'));
 const GwResource = lazy(() => import('@/modules/gw/resource/ResourceScreen'));
 const GwTask = lazy(() => import('@/modules/gw/task/TaskScreen'));
@@ -257,7 +256,8 @@ export default function App() {
       <Route path="/gw/board" element={<ProtectedRoute url="/gw/board"><GwBoard /></ProtectedRoute>} />
       {/* 문서관리 — 보류(2026-10-21). 경로는 /gw/:app 준비 중 화면으로 */}
       <Route path="/gw/community" element={<ProtectedRoute url="/gw/community"><GwCommunity /></ProtectedRoute>} />
-      <Route path="/gw/employee" element={<ProtectedRoute url="/gw/employee"><GwEmployee /></ProtectedRoute>} />
+      {/* 인명관리 — 업무 화면에서 끔(2026-12-01). 예전 주소로 들어오면 조직도로 */}
+      <Route path="/gw/employee" element={<Navigate to="/gw/orgchart" replace />} />
       <Route path="/gw/calendar" element={<ProtectedRoute url="/gw/calendar"><GwCalendar /></ProtectedRoute>} />
       <Route path="/gw/resource" element={<ProtectedRoute url="/gw/resource"><GwResource /></ProtectedRoute>} />
       <Route path="/gw/task" element={<ProtectedRoute url="/gw/task"><GwTask /></ProtectedRoute>} />
