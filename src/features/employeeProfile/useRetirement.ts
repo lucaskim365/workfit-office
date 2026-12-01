@@ -28,8 +28,11 @@ export function useBlockingApprovals(userId: string | undefined) {
 }
 
 /** 퇴직 처리 실행. 계정 비활성화가 먼저 — 그게 실패하면 인사 상태도 바꾸지 않는다. */
-export async function retireEmployee(userId: string): Promise<{ reconnectedReports: number }> {
-  const result = await userRepo.resign(userId);
+export async function retireEmployee(
+  userId: string,
+  resignDate?: string,
+): Promise<{ reconnectedReports: number }> {
+  const result = await userRepo.resign(userId, resignDate);
   const user = await userRepo.get(userId);
   // 테스트 계정도 놓치지 않게 전체에서 찾는다 — 못 찾으면 기본값으로 새로 만들어 기존 인사 정보를 덮게 된다.
   const existing = (await employeeProfileRepo.listIncludingTestAccounts()).find((p) => p.id === userId || p.userId === userId);
@@ -62,7 +65,8 @@ export async function retireEmployee(userId: string): Promise<{ reconnectedRepor
 export function useRetireEmployee() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: retireEmployee,
+    mutationFn: ({ userId, resignDate }: { userId: string; resignDate?: string }) =>
+      retireEmployee(userId, resignDate),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['users'] });
       qc.invalidateQueries({ queryKey: ['employeeProfiles'] });
