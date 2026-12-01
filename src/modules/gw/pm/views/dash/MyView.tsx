@@ -82,7 +82,7 @@ export function MyView() {
     const X = { tasks: d.snap.tasks, liveMap: d.liveMap, projects: d.snap.projects, today: d.today };
     const laterIds = d.snap.later.find((x) => x.id === me)?.taskIds ?? [];
     const w = myWork(me, X, laterIds, sort, sortL);
-    const ib = myInbox(me, { ...X, tickets: d.snap.tickets, msOk: new Map(d.snap.msOk.map((x) => [x.id, x])), issues: d.snap.issues, actions: d.snap.actions, crs: d.snap.crs, pmOf });
+    const ib = myInbox(me, { ...X, tickets: d.snap.tickets, msOk: new Map(d.snap.msOk.map((x) => [x.id, x])), issues: d.snap.issues, actions: d.snap.actions, crs: d.snap.crs, pmOf, org: people.org });
     const sitePm = (id: string) => { const p = d.snap.projects.find((x) => x.id === id); return p ? pmOf(p)[0] ?? '' : ''; };
     // 업무계획에서 체크 · 메모한 날도 갱신으로 · 최근 7일 업무계획에 넣은 업무 = '최근 한 업무' (updIdx · planRecentIdx)
     const U = { ...X, logs: d.snap.logs, checks: d.snap.weekChecks, tickets: d.snap.tickets, baseDate: d.snap.baseDate, sitePm,

@@ -2,7 +2,12 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/shared/ui/Button';
 import { shortName } from '@/domain/pm/rules';
-import { ISSUE_TILES, issueAge, issueBoard, issueOpen, type IssueLane } from '@/domain/pm/issue';
+import {
+  ISSUE_COMMON, ISSUE_FILTER_ALL, ISSUE_PRIO_LABEL, ISSUE_TILES, deptLabel, isCoop, issueAge, issueBoard, issueDue, issueLate, issueOpen, issueRefused, issueReply, issueSameTeam, issueSevLabel,
+  issueUnack, issueWaitText, type IssueFilter, type IssueLane,
+} from '@/domain/pm/issue';
+import { monthDay } from '@/domain/pm/rules';
+import { PM_ISSUE_PRIOS } from '@/domain/pm/schema';
 import type { PmIssue } from '@/domain/pm/schema';
 import { usePmDerived, usePmMutations } from '@/features/pm/usePm';
 import { usePmPeople } from '../../usePmPeople';
@@ -12,6 +17,8 @@ import { ScreenHead } from '../dash/parts';
 
 /**
  * 이슈 메뉴의 화면 (하나뿐, 데모 pRisk 4188) — 처리 흐름 보드: 열림 → 대응 중 → 해결. 위 분류 칸은 눌러서 거르기.
+ * 2차 팀간 업무협조 (설계 11장 I-1): 보기 [받은 요청 | 보낸 요청 | 전체] (기본 = 받은 요청) · 우선순위 · 회신 · 송수신 · 기한 지남 · 사업(공통 포함) 거르기.
+ * 칸 안 순서 = 지연 → 우선순위 → 심각도 → 오래된 순 (옛 이슈끼리는 지금 순서).
  * 주소 `?issue=I-001` = 그 이슈 창 (🔔 · 검색 · 내 업무에서), `?issue=new` = 등록 창 (검색 '이슈 등록'). `&k=` = 사업 거르기.
  */
 const inp = 'rounded border border-border bg-panel px-2 py-1 text-[12px] text-ink';
@@ -31,7 +38,9 @@ export function IssueView() {
   const [cat, setCat] = useState('all');
   const [allDone, setAllDone] = useState(false);
   const [say, setSay] = useState('');
-  const shortOf = (id: string) => { const p = d?.snap.projects.find((x) => x.id === id); return p ? shortName(p, d!.snap.projects) : id; };
+  const [f, setF] = useState<Omit<IssueFilter, 'me' | 'org'>>({ ...ISSUE_FILTER_ALL, view: 'got' });
+  const setFv = <K extends keyof IssueFilter>(k: K, x: IssueFilter[K]) => setF((o) => ({ ...o, [k]: x }));
+  const shortOf = (id: string) => { if (!id) return ISSUE_COMMON; const p = d?.snap.projects.find((x) => x.id === id); return p ? shortName(p, d!.snap.projects) : id; };
   const modals = usePmModals({ d, people, mut, shortOf });
   const projects = useMemo(() => (d ? [...d.snap.projects].sort((a, b) => Number(a.id.replace(/\D/g, '')) - Number(b.id.replace(/\D/g, ''))) : []), [d]);
   const site = params.get('k') ?? 'all';
@@ -47,12 +56,15 @@ export function IssueView() {
   }, [issP, ready]);
 
   const head = (
-    <ScreenHead title="이슈" desc="현장 · 개발 이슈를 등록하고 해결까지 추적합니다. 카드를 누르면 내용 · 상태를 고치고, [윗선 보고]를 누르면 긴급으로 바뀌어 PM · 담당자에게 알림이 갑니다.">
-      <Button onClick={() => modals.openIssue(null, site !== 'all' ? site : '')} disabled={!projects.length}>+ 이슈 등록</Button>
+    <ScreenHead title="이슈" desc="현장 · 개발 이슈와 팀간 업무협조 요청을 올리고 해결까지 추적합니다. 협조 요청은 수신 팀 · 처리 우선순위를 고르고, 수신 팀이 처리 가능 여부를 회신합니다. 대면 · 통화로 주고받았으면 송수신 확인을 남기세요.">
+      <Button onClick={() => modals.openIssue(null, site !== 'all' && site !== ISSUE_COMMON ? site : '')}>+ 이슈 등록</Button>
     </ScreenHead>
   );
   if (!d) return <>{head}<EmptyHint title="이슈를 불러오는 중입니다" /></>;
-  const B = issueBoard(d.snap.issues, site, cat, d.today);
+  const B = issueBoard(d.snap.issues, site, cat, d.today, { ...f, me: people.me, org: people.org });
+  const nGot = issueBoard(d.snap.issues, 'all', 'all', d.today, { ...ISSUE_FILTER_ALL, view: 'got', me: people.me, org: people.org });
+  const gotOpen = nGot.lanes.열림.length + nGot.lanes.대응중.length;
+  const shown = B.lanes.열림.length + B.lanes.대응중.length + B.lanes.해결.length;
   const pickSite = (k: string) => { const n = new URLSearchParams(params); if (k === 'all') n.delete('k'); else n.set('k', k); setParams(n); };
   const esc = async (i: PmIssue) => {
     await mut.escalateIssue.mutateAsync(i.id);
@@ -73,11 +85,13 @@ export function IssueView() {
       <div key={i.id} role="button" tabIndex={0} onClick={() => modals.openIssue(i.id)} onKeyDown={(e) => { if (e.key === 'Enter') modals.openIssue(i.id); }}
         className={`cursor-pointer rounded-lg border bg-panel px-3 py-2.5 text-[12px] shadow-sm hover:border-teal ${sv === 'bad' ? 'border-danger/40' : sv === 'warn' ? 'border-amber/40' : 'border-border'}`}>
         <div className="flex items-center gap-1.5">
-          <ProjectTag>{shortOf(i.projectId)}</ProjectTag><Tag tone={sv}>{i.sev || '보통'}</Tag>
+          <ProjectTag>{shortOf(i.projectId)}</ProjectTag><Tag tone={sv} title="심각도">{isCoop(i) ? issueSevLabel(i.sev) : i.sev || '보통'}</Tag>
+          {i.prio && <Tag tone={i.prio === '즉시' ? 'bad' : i.prio === '당일' ? 'warn' : 'navy'} title="처리 우선순위">{ISSUE_PRIO_LABEL[i.prio]}</Tag>}
           {i.esc && <Tag tone="bad" title="윗선에 보고됨 (에스컬레이션)">보고됨</Tag>}
           <span className="flex-1" /><span className="text-[11px] text-ink3">{i.id}</span>
         </div>
         <div className="mt-1.5 font-bold text-ink">{i.title}</div>
+        {isCoop(i) && <CoopLine i={i} today={d.today} dept={(x) => deptLabel(x, people.org)} />}
         {t && <div className="mt-0.5 truncate text-[11px] text-ink3">↳ {t.code} {trunc(t.name, 26)}</div>}
         <div className="mt-1.5 flex items-center gap-2 text-[11px] text-ink2">
           <span>{i.cat || '분류 없음'}</span><span className="flex-1" />
@@ -97,6 +111,12 @@ export function IssueView() {
     <div className="space-y-4">
       {head}
       {say && <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-[12px] font-bold text-danger">{say}</div>}
+      <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="보기">
+        {([['got', `받은 요청${gotOpen ? ` ${gotOpen}` : ''}`, '우리 팀(본직 · 겸직 · 산하)이 받은 협조 요청 · 내가 수신 담당자인 요청'], ['sent', '보낸 요청', '우리 팀이 요청했거나 내가 올린 이슈'], ['all', '전체', '모든 이슈 (지금 보드)']] as const).map(([k, l, tip]) => (
+          <button key={k} type="button" role="tab" aria-selected={f.view === k} title={tip} onClick={() => setFv('view', k)}
+            className={`rounded-full border px-3 py-1 text-[12px] font-bold ${f.view === k ? 'border-navy bg-navy text-white' : 'border-border bg-panel text-ink2 hover:border-teal'}`}>{l}</button>
+        ))}
+      </div>
       <div className="flex flex-wrap gap-2">
         {tile('all', B.tile.all)}
         {ISSUE_TILES.map((c) => tile(c, B.tile[c]))}
@@ -116,14 +136,32 @@ export function IssueView() {
             <label className="flex items-center gap-1.5 text-[12px] text-ink2">사업
               <select className={inp} value={site} onChange={(e) => pickSite(e.target.value)} aria-label="사업">
                 <option value="all">전체 사업</option>
+                <option value={ISSUE_COMMON}>공통 (사업 없음)</option>
                 {projects.map((p) => <option key={p.id} value={p.id}>{shortOf(p.id)}</option>)}
               </select>
             </label>
+            <select className={inp} value={f.prio} onChange={(e) => setFv('prio', e.target.value as IssueFilter['prio'])} aria-label="우선순위">
+              <option value="">우선순위 전체</option>
+              {PM_ISSUE_PRIOS.map((x) => <option key={x} value={x}>{ISSUE_PRIO_LABEL[x]}</option>)}
+              <option value="old">옛 이슈 (우선순위 없음)</option>
+            </select>
+            <select className={inp} value={f.reply} onChange={(e) => setFv('reply', e.target.value as IssueFilter['reply'])} aria-label="회신">
+              <option value="">회신 전체</option><option value="wait">회신 대기</option><option value="가능">처리 가능</option><option value="불가">처리 불가</option>
+            </select>
+            <select className={inp} value={f.ack} onChange={(e) => setFv('ack', e.target.value as IssueFilter['ack'])} aria-label="송수신">
+              <option value="">송수신 전체</option><option value="yes">확인됨</option><option value="no">미확인</option>
+            </select>
+            <label className="flex items-center gap-1 text-[12px] text-ink2"><input type="checkbox" checked={f.late} onChange={(e) => setFv('late', e.target.checked)} />기한 지남만</label>
             {B.nHot > 0 && <Tag tone="bad">긴급 · 높음 {B.nHot}</Tag>}
             {B.nOld > 0 && <Tag tone="warn">7일 넘음 {B.nOld}</Tag>}
             <span className="flex-1" />
             <span className="text-[11px] text-ink3">카드를 누르면 내용 · 상태를 고칩니다</span>
           </div>
+          {shown === 0 && (
+            <p className="rounded-lg border border-dashed border-border bg-panel px-3 py-3 text-center text-[12px] text-ink2">
+              {f.view === 'got' ? '받은 협조 요청이 없습니다 — 다른 팀이 우리 팀에 협조를 요청하면 여기에 나옵니다. [보낸 요청] · [전체]도 볼 수 있습니다.' : f.view === 'sent' ? '보낸 요청이 없습니다 — [+ 이슈 등록]에서 수신 팀 · 처리 우선순위를 고르면 협조 요청이 됩니다.' : '조건에 맞는 이슈가 없습니다 — 위 거르기를 바꿔 보세요.'}
+            </p>
+          )}
           <div className="grid gap-3 lg:grid-cols-3">
             {LANES.map(([k, nm, sub, top]) => {
               const L = B.lanes[k];
@@ -152,4 +190,20 @@ export function IssueView() {
 
 function Step({ n, children }: { n: number; children: ReactNode }) {
   return <span className="flex items-center gap-1.5 rounded-full border border-border bg-panel-alt px-2.5 py-1"><b className="grid h-4 w-4 place-items-center rounded-full bg-navy text-[10px] text-white">{n}</b>{children}</span>;
+}
+
+/** 카드의 협조 줄 — 요청 팀 → 수신 팀 · 기한 · 회신 · 송수신 (빈 칸은 '미입력') */
+function CoopLine({ i, today, dept }: { i: PmIssue; today: string; dept: (id: string) => string }) {
+  const due = issueDue(i);
+  const late = issueLate(i, today);
+  const r = issueReply(i);
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-ink2">
+      <span>{dept(i.fromDept) === '미입력' ? '요청 팀 미입력' : dept(i.fromDept)} → {dept(i.toDept)}</span>
+      {issueSameTeam(i) && <Tag>팀 안</Tag>}
+      {issueRefused(i) ? <Tag tone="bad" title={r?.why}>처리 불가</Tag> : due ? <Tag tone={late ? 'bad' : 'plain'}>{late ? '기한 지남 ' : '기한 '}{monthDay(due)}</Tag> : <Tag tone="warn">{issueWaitText(i) || '기한 미입력'}</Tag>}
+      {r ? (r.ok === '가능' && <Tag tone="ok">처리 가능</Tag>) : <Tag tone="warn">회신 대기</Tag>}
+      {issueUnack(i) && <Tag tone="bad" title="회신도 송수신 확인 기록도 없음">송수신 미확인</Tag>}
+    </div>
+  );
 }

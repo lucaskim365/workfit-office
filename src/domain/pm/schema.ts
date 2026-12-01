@@ -156,9 +156,46 @@ export type PmMilestoneOk = z.infer<typeof pmMilestoneOkSchema>;
 
 /** 이슈 (`pmIssues`, 데모 S.issues) — id = 'I-001'. 등록 · 수정 화면은 5단계 (issueForm 3182) */
 export const PM_ISSUE_SEVS = ['긴급', '높음', '보통', '낮음'] as const;
+/** 처리 우선순위 (팀간 업무협조, 설계 11장 — 회사 특별지시 2). 화면 글자는 issue.ts ISSUE_PRIO_LABEL. 심각도와 따로 */
+export const PM_ISSUE_PRIOS = ['즉시', '당일', '긴급', '지정', '통보'] as const;
+/** 송수신 확인 방법 (원문 '대면, 통화 등') */
+export const PM_ISSUE_ACK_HOWS = ['대면', '통화', '메신저', '기타'] as const;
+/** 처리 가능 여부 회신 1줄 — dept = 회신할 때의 수신 팀 (수신 팀을 바꾸면 지금 회신이 아님), at = 날짜 + 시각 */
+export const pmIssueReplySchema = z.object({
+  ok: z.enum(['가능', '불가']),
+  why: z.string().default(''),
+  /** 처리 예정일 ('처리 일자 통보 요망' + 가능이면 필수) */
+  plan: day.default(''),
+  dept: z.string().default(''),
+  by: z.string().default(''),
+  at: z.string().default(''),
+});
+export type PmIssueReply = z.infer<typeof pmIssueReplySchema>;
+/** 송수신 확인 기록 1줄 (대면 · 통화 등으로 주고받았음을 확인) */
+export const pmIssueConfirmSchema = z.object({
+  how: z.enum(PM_ISSUE_ACK_HOWS),
+  /** 상대 (사용자 ID) */
+  withId: z.string().default(''),
+  by: z.string().default(''),
+  at: z.string().default(''),
+  memo: z.string().default(''),
+});
+export type PmIssueConfirm = z.infer<typeof pmIssueConfirmSchema>;
+/** 첨부 1줄 (I-4 — 파일 저장소 경로 pm/issues/<번호>/…) */
+export const pmIssueFileSchema = z.object({
+  name: z.string().default(''),
+  size: z.number().default(0),
+  mime: z.string().default(''),
+  path: z.string().default(''),
+  url: z.string().default(''),
+  by: z.string().default(''),
+  at: z.string().default(''),
+});
+export type PmIssueFile = z.infer<typeof pmIssueFileSchema>;
 export const pmIssueSchema = z.object({
   id: z.string().min(1),
-  projectId: z.string().min(1),
+  /** 사업 — 빈 값 = 공통 (사업과 무관한 팀간 협조, 설계 11장) */
+  projectId: z.string().default(''),
   title: z.string().min(1),
   cat: z.string().default(''),
   sev: z.enum(PM_ISSUE_SEVS).default('보통'),
@@ -180,8 +217,25 @@ export const pmIssueSchema = z.object({
   action: z.string().default(''),
   /** 윗선 보고됨 (에스컬레이션 — 긴급으로 등록하거나 [보고]) */
   esc: z.boolean().default(false),
+  // ── 팀간 업무협조 (설계 11장, I-1) — 모두 기본값: 옛 이슈 = 협조 칸 빈 '옛 이슈'. 대응 담당자(ownerId) = 수신 담당자 ──
+  /** 요청 팀 (부서 id, 선택 — 부서 없는 사람은 '') */
+  fromDept: z.string().default(''),
+  /** 수신 팀 (부서 id — 새 협조 요청은 필수) */
+  toDept: z.string().default(''),
+  /** 처리 우선순위 ('' = 옛 이슈) */
+  prio: z.union([z.literal(''), z.enum(PM_ISSUE_PRIOS)]).default(''),
+  /** 지정 일자 ('지정' 이면 필수) */
+  dueDate: day.default(''),
+  /** 처리 가능 여부 회신 — 더하기만 (다시 회신하면 한 줄 더함, 앞 회신 남음) */
+  replies: z.array(pmIssueReplySchema).default([]),
+  /** 송수신 확인 기록 — 더하기만 */
+  confirms: z.array(pmIssueConfirmSchema).default([]),
+  /** 사진 · 파일 (I-4) */
+  files: z.array(pmIssueFileSchema).default([]),
 });
 export type PmIssue = z.infer<typeof pmIssueSchema>;
+/** 등록 · 수정 창이 넘기는 값 — 회신 · 확인 · 첨부 목록은 따로 더하기만 (창이 남의 회신을 덮지 않게), 협조 칸은 없으면 기본값 */
+export type PmIssueInput = Omit<PmIssue, 'id' | 'by' | 'at' | 'esc' | 'replies' | 'confirms' | 'files' | 'fromDept' | 'toDept' | 'prio' | 'dueDate'> & Partial<Pick<PmIssue, 'fromDept' | 'toDept' | 'prio' | 'dueDate'>>;
 
 /** 액션 아이템 (`pmActions`, 데모 S.actions) — 회의에서 정한 후속 조치. 등록 · 수정은 회의록 화면 (actForm 3342) */
 export const pmActionSchema = z.object({

@@ -75,7 +75,7 @@ export function activityAll(X: ActInputs): ActRow[] {
 
   for (const w of X.weekChecks) { const t = taskById.get(w.taskId); if (t) add(w.date, w.by, '진행률', t.projectId, `${t.code} ${trunc(t.name, 30)} — 변동 없음 확인`, taskGo(t)); }
   for (const x of X.docs) { const t = taskById.get(x.id); if (x.date && t) add(x.date, x.by, '산출물', t.projectId, `${trunc(t.output || t.name, 30)} — ${x.st}${x.file ? ` · ${x.file}` : ''}`, taskGo(t)); }
-  for (const i of X.issues) add(i.at || i.date, i.by, '이슈', i.projectId, `${i.id} ${trunc(i.title, 40)} 등록 (${i.sev || '보통'})`, view('risk/issue', { issue: i.id }));
+  for (const i of X.issues) add(i.at || i.date, i.by, '이슈', i.projectId, `${i.id} ${trunc(i.title, 40)} 등록 (${i.sev || '보통'}${i.projectId ? '' : ' · 공통'})`, view('risk/issue', { issue: i.id }));
   for (const c of X.crs) {
     const go = view('site/cr', { cr: c.id });
     add(c.at, c.by, 'CR', c.projectId, `${c.id} ${trunc(c.title, 40)} 접수`, go);

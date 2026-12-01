@@ -7,6 +7,7 @@ import {
 import type { PmTicket } from './ticket';
 import { msReqOf, myUpdList, taskUpd, tkRevWho, updIndex, updInfoOf, type UpdInputs } from './my';
 import { workItemOf } from './team';
+import { ISSUE_PRIO_LABEL, deptLabel, isCoop, issueDue, issueGot, issueLate, issueReply, issueUnack, type IssueOrg } from './issue';
 
 /**
  * 🔔 내 알림 (데모 myAlerts 2744 · bellGroup 2813) — PM 화면 안 목록만 (메신저 · 푸시는 2차, 11/25 결정).
@@ -51,7 +52,10 @@ export interface AlertInputs extends UpdInputs {
   shortOf: (projectId: string) => string;
   /** 사람 이름 (성 빼지 않은 이름만) */
   nameOf: (id: string) => string;
+  /** 조직 (팀간 업무협조 받은 요청 — 11장). 없으면 수신 팀 줄은 안 셈 */
+  org?: IssueOrg;
 }
+const NO_ORG: IssueOrg = { deptsOf: () => [], parentOf: () => '', deptName: () => '' };
 
 const trunc = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
 const dow = (d: string) => new Date(`${d}T00:00:00`).getDay();
@@ -101,9 +105,16 @@ export function myAlerts(me: string, X: AlertInputs): PmAlert[] {
   for (const a of X.actions) if (actOpen(a) && a.whoId === me && a.by && a.by !== me && !(a.due && a.due <= T)) out.push({ lv: 'warn', txt: `새 액션 아이템 · ${trunc(a.text, 30)} (${short(a.by)} 등록${a.due ? ` · ${monthDay(a.due)}까지` : ''})`, go: view('doc/meet', { act: a.id }) });
   for (const a of X.actions) if (actOpen(a) && a.whoId === me && a.due && a.due <= T) out.push({ lv: a.due < T ? 'bad' : 'warn', txt: `액션 아이템 · ${trunc(a.text, 34)} (${dday(a.due, T)})`, go: view('doc/meet', { act: a.id }) });
 
-  // 이슈: 내 담당 · 관련 (남이 올린 것) · 내가 올린 이슈 해결됨 (30일)
-  for (const i of X.issues) if (i.status !== '해결' && (i.ownerId === me || i.watchIds.includes(me)) && i.by !== me) out.push({ lv: i.sev === '긴급' ? 'bad' : 'warn', txt: `${i.sev === '긴급' ? '긴급 ' : ''}이슈 · ${i.id} ${trunc(i.title, 26)} (${i.ownerId === me ? '내 담당' : '관련자'} · ${i.status})`, go: view('risk/issue', { issue: i.id }) });
-  for (const i of X.issues) if (i.status === '해결' && i.by === me && i.ownerId !== me && i.at && diffDays(i.at, T) <= 30) out.push({ lv: 'warn', txt: `내가 올린 이슈 해결됨 · ${i.id} ${trunc(i.title, 26)}`, go: view('risk/issue', { issue: i.id }) });
+  // 이슈: 내 담당 · 관련 (남이 올린 것) · 내가 올린 이슈 해결됨 (30일). 협조 요청(11장)은 한 사람에게 한 줄 — issueAlertOf
+  const issueGo = (i: PmIssue) => view('risk/issue', { issue: i.id });
+  const mineLine = (i: PmIssue): PmAlert | null => (i.status !== '해결' && (i.ownerId === me || i.watchIds.includes(me)) && i.by !== me
+    ? { lv: i.sev === '긴급' ? 'bad' : 'warn', txt: `${i.sev === '긴급' ? '긴급 ' : ''}이슈 · ${i.id} ${trunc(i.title, 26)} (${i.ownerId === me ? '내 담당' : '관련자'} · ${i.status})`, go: issueGo(i) } : null);
+  const doneLine = (i: PmIssue): PmAlert | null => (i.status === '해결' && i.by === me && i.ownerId !== me && i.at && diffDays(i.at, T) <= 30
+    ? { lv: 'warn', txt: `내가 올린 이슈 해결됨 · ${i.id} ${trunc(i.title, 26)}`, go: issueGo(i) } : null);
+  const org = X.org ?? NO_ORG;
+  for (const i of X.issues) if (!isCoop(i)) { const a = mineLine(i); if (a) out.push(a); }
+  for (const i of X.issues) if (!isCoop(i)) { const a = doneLine(i); if (a) out.push(a); }
+  for (const i of X.issues) if (isCoop(i)) { const a = issueAlertOf(i, me, org, T, mineLine, doneLine); if (a) out.push({ ...a, go: issueGo(i) }); }
 
   // 수주 → 착수: 선정평가 끝 · 영업→PM 인수인계
   for (const c of live.filter((c) => isPm(c) && c.p.start)) {
@@ -234,3 +245,25 @@ export function bellGroup(out: readonly PmAlert[]): PmAlert[] {
 
 /** 확인한 알림인가 (alertSeen) */
 export const alertSeen = (seen: Readonly<Record<string, string>> | undefined, a: PmAlert) => !!seen?.[a.txt];
+
+/**
+ * 협조 요청(11장) 한 건의 🔔 줄 — 한 사람에게 가장 급한 하나만 (RI-0 1-51):
+ * 기한 지남(수신 담당자 · 없으면 수신 팀 · 요청자) > 받은 요청 · 회신 전(수신 팀 · 담당자, 요청자 빼고) > 내 담당 · 관련 미해결(지금 줄) > 송수신 미확인(요청자) > 회신 옴(요청자, 30일) > 내가 올린 이슈 해결됨(지금 줄).
+ * 우선순위는 원문 글자(ISSUE_PRIO_LABEL) — 심각도 '긴급' 과 같은 두 글자만 나오지 않게.
+ */
+function issueAlertOf(i: PmIssue, me: string, org: IssueOrg, T: string, mineLine: (i: PmIssue) => PmAlert | null, doneLine: (i: PmIssue) => PmAlert | null): PmAlert | null {
+  const prio = i.prio ? ISSUE_PRIO_LABEL[i.prio] : '우선순위 미입력';
+  const got = issueGot(i, me, org);
+  const reply = issueReply(i);
+  const open = i.status !== '해결';
+  const recvSide = i.ownerId ? i.ownerId === me : got;
+  if (issueLate(i, T) && (me === i.by || recvSide)) return { lv: 'bad', txt: `협조 요청 기한 지남 · ${i.id} ${trunc(i.title, 26)} (${prio} · ${monthDay(issueDue(i))})` };
+  if (open && got && !reply && me !== i.by) return { lv: i.prio === '즉시' ? 'bad' : 'warn', txt: `받은 협조 요청 · ${i.id} ${trunc(i.title, 26)} (${deptLabel(i.fromDept, org) === '미입력' ? '요청 팀 미입력' : deptLabel(i.fromDept, org)} → ${prio})` };
+  const mine = mineLine(i);
+  if (mine) return mine;
+  if (me === i.by && issueUnack(i)) return { lv: 'warn', txt: `송수신 미확인 · ${i.id} ${trunc(i.title, 26)} (${deptLabel(i.toDept, org)} — 대면 · 통화로 받았는지 확인해 주세요)` };
+  if (me === i.by && open && reply && reply.by !== me && reply.at && diffDays(reply.at.slice(0, 10), T) <= 30) {
+    return { lv: 'warn', txt: `협조 회신 · ${i.id} ${trunc(i.title, 26)} (${deptLabel(i.toDept, org)} · ${reply.ok === '불가' ? `불가 — ${trunc(reply.why, 20)}` : '가능'})` };
+  }
+  return doneLine(i);
+}

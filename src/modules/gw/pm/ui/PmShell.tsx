@@ -183,9 +183,9 @@ export function PmBell({ people }: { people: People }) {
       more: planUpdDates(C), planRecent: planRecentIdx(C),
       subtasks: d.snap.subtasks, actions: d.snap.actions, issues: d.snap.issues,
       msOk: new Map(d.snap.msOk.map((x) => [x.id, x])), updReq: d.snap.updReq, crs: d.snap.crs, meetings: d.snap.meetings,
-      sites: S.all.map((r) => r.c), pmOf, shortOf, nameOf: people.nameOf,
+      sites: S.all.map((r) => r.c), pmOf, shortOf, nameOf: people.nameOf, org: people.org,
     });
-  }, [d, S, me, people.idByName, people.nameOf]);
+  }, [d, S, me, people.idByName, people.nameOf, people.org]);
   const seen = d?.snap.seen.find((r) => r.id === me)?.items;
   const nSeen = alerts.filter((a) => alertSeen(seen, a)).length;
   const n = alerts.length - nSeen;

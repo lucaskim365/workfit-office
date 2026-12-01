@@ -1,10 +1,10 @@
 import { addDays, applyProgress, diffDays as diffDaysLocal, makeBaseline, todayStr } from '@/domain/pm/rules';
 import type {
-  PmAction, PmAgreementChange, PmBaseline, PmChangeLog, PmChangeRequest, PmDoc, PmMeeting, PmReport, PmGovLink, PmCode, PmOrg, PmStdTask, PmTemplate, PmGovRecord, PmIssue, PmLater, PmMilestoneOk, PmPlanCheck,
+  PmAction, PmAgreementChange, PmBaseline, PmChangeLog, PmChangeRequest, PmDoc, PmMeeting, PmReport, PmGovLink, PmCode, PmOrg, PmStdTask, PmTemplate, PmGovRecord, PmIssue, PmIssueInput, PmLater, PmMilestoneOk, PmPlanCheck,
   PmPdfDraft, PmPlanDay, PmPlanItem, PmPlanRep, PmProject, PmSubtask, PmTask, PmTaskDone, PmTaskFunctions, PmUpdRequest, PmWeekCheck,
 } from '@/domain/pm/schema';
 import { wdOf } from '@/domain/pm/plan';
-import { pmTaskSchema } from '@/domain/pm/schema';
+import { pmIssueSchema, pmTaskSchema } from '@/domain/pm/schema';
 import type { PmPlan } from '@/domain/pm/site';
 import { LOAD_MAX_DEFAULT } from '@/domain/pm/team';
 import { SEED_BASE_DATE, SEED_VERSION, seedFunctions, seedItems, seedPlanFunctions, seedPlans, seedProjects, seedSubtasks, seedTasks } from './seed';
@@ -721,17 +721,24 @@ export function createPmStore(today = todayStr(), opts: PmStoreOpts = {}) {
     },
 
     // ── 5단계: 이슈 ──────────────────────────────────
-    /** 이슈 등록 (issueForm 새로) — 번호 붙여 맨 앞에, 긴급이면 보고됨 */
-    async addIssue(x: Omit<PmIssue, 'id' | 'by' | 'at' | 'esc'>, by: string, day = todayStr()): Promise<PmIssue> {
-      const i: PmIssue = { ...clone(x), id: nextIssueId(state.issues), by, at: day, esc: x.sev === '긴급' };
+    /** 이슈 등록 (issueForm 새로) — 번호 붙여 맨 앞에, 긴급이면 보고됨. 협조 칸은 없으면 기본값, 회신 · 확인 · 첨부는 빈 목록 (11장) */
+    async addIssue(x: PmIssueInput, by: string, day = todayStr()): Promise<PmIssue> {
+      const i: PmIssue = pmIssueSchema.parse({ ...clone(x), id: nextIssueId(state.issues), by, at: day, esc: x.sev === '긴급', replies: [], confirms: [], files: [] });
       state.issues.unshift(i);
       return clone(i);
     },
-    /** 이슈 수정 — 등록한 사람 · 등록일 · 보고됨은 그대로 */
-    async updateIssue(id: string, x: Omit<PmIssue, 'id' | 'by' | 'at' | 'esc'>) {
+    /**
+     * 이슈 수정 — 등록한 사람 · 등록일 · 보고됨은 그대로.
+     * lists 'keep'(수정 창) = 회신 · 송수신 확인 · 첨부 목록도 그대로 (창이 남의 회신을 덮지 않게) / 'take' = x 의 목록을 씀 —
+     * 최신 값 저장(latest)이 최신 이슈에 회신 · 확인 한 줄을 더해 넘길 때만 (11장)
+     */
+    async updateIssue(id: string, x: PmIssueInput | PmIssue, lists: 'keep' | 'take' = 'keep') {
       const i = state.issues.find((v) => v.id === id);
       if (!i) throw new Error('이슈를 찾을 수 없습니다');
-      Object.assign(i, clone(x));
+      const { id: _id, by: _by, at: _at, esc: _esc, ...keep } = i;
+      const { replies, confirms, files, id: _i2, by: _b2, at: _a2, esc: _e2, ...next } = clone(x) as PmIssueInput & Partial<PmIssue>;
+      const L = lists === 'take' ? { replies: replies ?? [], confirms: confirms ?? [], files: files ?? [] } : { replies: i.replies, confirms: i.confirms, files: i.files };
+      Object.assign(i, pmIssueSchema.parse({ ...keep, ...next, id: i.id, by: i.by, at: i.at, esc: i.esc, ...L }));
     },
     async removeIssue(id: string) {
       state.issues = state.issues.filter((v) => v.id !== id);

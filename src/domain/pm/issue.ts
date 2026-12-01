@@ -1,9 +1,10 @@
-import { diffDays } from './rules';
-import type { PmIssue } from './schema';
+import { addDays, diffDays } from './rules';
+import { PM_ISSUE_ACK_HOWS, type PmIssue, type PmIssueConfirm, type PmIssueReply } from './schema';
 
 /**
  * 이슈 — 이슈 메뉴 (화면 하나, 데모 pRisk 4188 · issueForm 3182 · esc 5938).
  * 처리 흐름 보드: 열림 → 대응 중 → 해결. 위 분류 칸은 눌러서 거르기.
+ * 2차 (설계 11장 — 회사 특별지시 2 '팀간 업무협조'): 요청 팀 · 수신 팀 · 처리 우선순위 · 회신 · 송수신 확인. 순수 함수 — 오늘 · 시각 · 조직은 인자로.
  */
 export const ISSUE_CATS = ['설비 통신 장애', '네트워크 단절', '현장 협조 지연', '코드 버그', '설비업체 데이터 지연', '데이터 품질', '요구사항 변경', '기타'] as const;
 /** 위 분류 칸 4개 (pRisk CATS) — 나머지는 '기타'로 거름 */
@@ -16,6 +17,117 @@ export const issueOpen = (i: PmIssue) => i.status !== '해결';
 export const issueAge = (i: PmIssue, today: string) => (i.date ? diffDays(i.date, today) : 0);
 const SEV: Record<string, number> = { 긴급: 0, 높음: 1, 보통: 2, 낮음: 3 };
 
+// ── 팀간 업무협조 (11장) ──────────────────────────────
+
+type Prio = Exclude<PmIssue['prio'], ''>;
+/** 우선순위 화면 · 알림 글자 = 원문 — '긴급' 은 늘 '(1~2일 내 처리)' 까지 써서 심각도 '긴급' 과 구분 (11.2 · RI-0 틀-6) */
+export const ISSUE_PRIO_LABEL: Readonly<Record<Prio, string>> = { 즉시: '즉시 처리', 당일: '당일 처리', 긴급: '긴급 (1~2일 내 처리)', 지정: '지정 일자까지 처리', 통보: '처리 일자 통보 요망' };
+const PRIO_RANK: Readonly<Record<string, number>> = { 즉시: 0, 당일: 1, 긴급: 2, 지정: 3, 통보: 4 };
+/** 심각도 태그 글자 — 우선순위와 같은 '긴급' 두 글자만 나오지 않게 */
+export const issueSevLabel = (sev: string) => `심각도 ${sev || '보통'}`;
+/** 사업 없는 이슈 (보드 사업 거르기 값) */
+export const ISSUE_COMMON = '공통';
+
+/** 협조 요청 = 수신 팀이나 우선순위가 있는 이슈. 둘 다 빈 이슈 = 옛 이슈 (지금 규칙 그대로) */
+export const isCoop = (i: Pick<PmIssue, 'toDept' | 'prio'>) => !!(i.toDept || i.prio);
+/** 요청 팀 = 수신 팀 ('팀 안') */
+export const issueSameTeam = (i: PmIssue) => !!i.toDept && i.toDept === i.fromDept;
+
+/** 조직 (그룹웨어 조직도 — 읽기만). 사람 목록에 없는 사람(퇴사 · 테스트 계정)은 deptsOf = [] */
+export interface IssueOrg {
+  /** 그 사람의 부서 id — 본직 먼저, 겸직 포함 */
+  deptsOf: (userId: string) => readonly string[];
+  /** 상위 부서 id (없으면 '') */
+  parentOf: (deptId: string) => string;
+  /** 지금 부서 이름 (없는 부서면 '') */
+  deptName: (deptId: string) => string;
+}
+/** 부서 이름 — 빈 칸 = '미입력', 없어진 부서 = '(없는 부서)' (빈 칸으로 숨기지 않음, 0.1) */
+export const deptLabel = (id: string, org: IssueOrg) => (id ? org.deptName(id) || '(없는 부서)' : '미입력');
+/** d 가 top 이거나 top 아래 부서인가 (본부로 온 요청 = 산하 부서도 — 총괄 결정 12/01) */
+function under(d: string, top: string, org: IssueOrg): boolean {
+  const seen = new Set<string>();
+  for (let x = d; x && !seen.has(x); x = org.parentOf(x)) {
+    if (x === top) return true;
+    seen.add(x);
+  }
+  return false;
+}
+/** 받은 요청 — 지금 수신 팀(또는 그 위 부서)이 내 부서들 중 하나 · 또는 내가 수신 담당자 */
+export function issueGot(i: PmIssue, me: string, org: IssueOrg): boolean {
+  if (!isCoop(i) || !me) return false;
+  if (i.ownerId === me) return true;
+  return !!i.toDept && org.deptsOf(me).some((d) => under(d, i.toDept, org));
+}
+/** 보낸 요청 — 내가 올림 · 또는 요청 팀이 내 부서들 중 하나 */
+export function issueSent(i: PmIssue, me: string, org: IssueOrg): boolean {
+  if (!me) return false;
+  return i.by === me || (!!i.fromDept && org.deptsOf(me).includes(i.fromDept));
+}
+/** 회신할 수 있나 — 수신 팀 사람(본직 · 겸직 · 산하) · 수신 담당자, 요청자 본인 아님 · 해결 아님 · 수신 팀 있음 */
+export function canReply(i: PmIssue, me: string, org: IssueOrg): boolean {
+  if (!i.toDept || i.status === '해결' || !me || me === i.by) return false;
+  return issueGot(i, me, org);
+}
+/** 송수신 확인을 기록할 수 있나 — 요청 쪽 · 수신 쪽 사람 */
+export const canConfirm = (i: PmIssue, me: string, org: IssueOrg) => isCoop(i) && (issueGot(i, me, org) || issueSent(i, me, org));
+
+/** 지금 회신 = 지금 수신 팀으로 온 마지막 회신 (수신 팀을 바꾸면 앞 팀 회신은 목록에만 — '회신 대기') */
+export function issueReply(i: PmIssue): PmIssueReply | null {
+  if (!i.toDept) return null;
+  for (let k = i.replies.length - 1; k >= 0; k--) if (i.replies[k].dept === i.toDept) return i.replies[k];
+  return null;
+}
+/** 처리 기한 — 기준일 = 등록일(at), 달력일. 정할 수 없으면 '' (빈 날짜에 addDays 를 부르지 않음) */
+export function issueDue(i: PmIssue): string {
+  if (!i.prio) return '';
+  if (i.prio === '지정') return i.dueDate;
+  if (i.prio === '통보') { const r = issueReply(i); return r?.ok === '가능' ? r.plan : ''; }
+  if (!i.at) return '';
+  return i.prio === '긴급' ? addDays(i.at, 2) : i.at;
+}
+/** 기한이 없을 때 보일 글 */
+export const issueWaitText = (i: PmIssue) => (i.prio === '통보' && !issueReply(i) ? '일자 통보 대기' : '');
+/** '불가' 회신 = 처리 불가 */
+export const issueRefused = (i: PmIssue) => issueReply(i)?.ok === '불가';
+/** 지연 = 해결 아님 · 불가 회신 아님 · 기한 < 오늘 (기한 = 오늘이면 아직) */
+export function issueLate(i: PmIssue, today: string): boolean {
+  if (i.status === '해결' || issueRefused(i)) return false;
+  const due = issueDue(i);
+  return !!due && due < today;
+}
+/** 송수신 확인됨 = 확인 기록 1건 이상 · 또는 지금 회신 있음 */
+export const issueAck = (i: PmIssue) => i.confirms.length > 0 || !!issueReply(i);
+/** 송수신 미확인 = 새 협조 요청(우선순위 있음) · 해결 아님 · 확인 · 회신 둘 다 없음 (옛 이슈는 안 셈) */
+export const issueUnack = (i: PmIssue) => !!i.prio && i.status !== '해결' && !issueAck(i);
+
+export type ReplyInput = { ok: '' | PmIssueReply['ok']; why: string; plan: string };
+/** 회신 확인 — [글, 칸] 또는 null */
+export function replyCheck(i: PmIssue, r: ReplyInput, today: string): [string, string] | null {
+  if (!r.ok) return ['처리 가능 / 불가를 골라 주세요', 'ok'];
+  if (r.ok === '불가' && !r.why.trim()) return ['처리 불가 사유를 적어 주세요', 'why'];
+  if (r.ok === '가능' && i.prio === '통보' && !r.plan) return ['처리 일자 통보 요망 — 처리 예정일을 적어 주세요', 'plan'];
+  if (r.plan && r.plan < today) return ['처리 예정일이 오늘보다 앞입니다', 'plan'];
+  return null;
+}
+/** 회신 한 줄 더한 이슈 — '가능' 이고 열림이면 대응중. 할 수 없으면 Error (저장 함수도 막음) */
+export function issueWithReply(i: PmIssue, r: ReplyInput, me: string, org: IssueOrg, at: string, today: string): PmIssue {
+  if (!canReply(i, me, org)) throw new Error(i.status === '해결' ? '해결된 요청에는 회신할 수 없습니다' : !i.toDept ? '수신 팀을 정하면 회신할 수 있습니다' : '수신 팀 사람 · 수신 담당자만 회신할 수 있습니다');
+  const e = replyCheck(i, r, today);
+  if (e) throw new Error(e[0]);
+  const reply: PmIssueReply = { ok: r.ok as PmIssueReply['ok'], why: r.ok === '불가' ? r.why.trim() : r.why.trim(), plan: r.plan, dept: i.toDept, by: me, at };
+  return { ...i, replies: [...i.replies, reply], status: r.ok === '가능' && i.status === '열림' ? '대응중' : i.status };
+}
+export type ConfirmInput = { how: PmIssueConfirm['how']; withId: string; memo: string };
+/** 송수신 확인 한 줄 더한 이슈 (상태는 안 바꿈) */
+export function issueWithConfirm(i: PmIssue, c: ConfirmInput, me: string, org: IssueOrg, at: string): PmIssue {
+  if (!canConfirm(i, me, org)) throw new Error('요청 쪽 · 수신 쪽 사람만 송수신 확인을 기록할 수 있습니다');
+  if (!(PM_ISSUE_ACK_HOWS as readonly string[]).includes(c.how)) throw new Error('확인 방법(대면 · 통화 · 메신저 · 기타)을 골라 주세요');
+  return { ...i, confirms: [...i.confirms, { how: c.how, withId: c.withId, by: me, at, memo: c.memo.trim() }] };
+}
+
+// ── 보드 ─────────────────────────────────────────────
+
 export type IssueLane = '열림' | '대응중' | '해결';
 export interface IssueBoard {
   lanes: Record<IssueLane, PmIssue[]>;
@@ -26,12 +138,42 @@ export interface IssueBoard {
   /** 분류 칸 숫자 (미해결) */
   tile: Record<string, number>;
 }
-/** 보드 (pRisk) — site 'all' · cat 'all' | 분류 | '기타'(칸 4개 밖) */
-export function issueBoard(all: readonly PmIssue[], site: string, cat: string, today: string): IssueBoard {
-  const inSite = all.filter((i) => site === 'all' || i.projectId === site);
+/** 보기 · 거르기 (11.2 보드) — 기본 = 전체 · 거르기 없음 = 지금 보드 */
+export interface IssueFilter {
+  view: 'all' | 'got' | 'sent';
+  me: string;
+  org?: IssueOrg;
+  /** '' = 전체 · 우선순위 · 'old' = 옛 이슈 */
+  prio: '' | Prio | 'old';
+  /** 회신: 대기 · 가능 · 불가 (협조 요청만) */
+  reply: '' | 'wait' | '가능' | '불가';
+  /** 송수신: 확인 · 미확인 (협조 요청만) */
+  ack: '' | 'yes' | 'no';
+  /** 기한 지남만 */
+  late: boolean;
+}
+export const ISSUE_FILTER_ALL: IssueFilter = { view: 'all', me: '', prio: '', reply: '', ack: '', late: false };
+function pass(i: PmIssue, f: IssueFilter, today: string): boolean {
+  if (f.view === 'got' && !(f.org && issueGot(i, f.me, f.org))) return false;
+  if (f.view === 'sent' && !(f.org && issueSent(i, f.me, f.org))) return false;
+  if (f.prio && (f.prio === 'old' ? !!i.prio : i.prio !== f.prio)) return false;
+  const r = issueReply(i);
+  if (f.reply && (!isCoop(i) || (f.reply === 'wait' ? !!r : r?.ok !== f.reply))) return false;
+  if (f.ack && (!isCoop(i) || (f.ack === 'yes' ? !issueAck(i) : !issueUnack(i)))) return false;
+  if (f.late && !issueLate(i, today)) return false;
+  return true;
+}
+/**
+ * 보드 (pRisk) — site 'all' · 사업 id · ISSUE_COMMON(사업 없음) / cat 'all' | 분류 | '기타'(칸 4개 밖) / f 보기 · 거르기.
+ * 칸 안 순서 = 지연 → 우선순위(즉시 → 통보 → 옛 이슈) → 심각도 → 오래된 순 — 옛 이슈끼리는 지금 순서. 해결 칸 = 발생일 최근 순.
+ */
+export function issueBoard(all: readonly PmIssue[], site: string, cat: string, today: string, f: IssueFilter = ISSUE_FILTER_ALL): IssueBoard {
+  const inSite = all.filter((i) => (site === 'all' || (site === ISSUE_COMMON ? !i.projectId : i.projectId === site)) && pass(i, f, today));
   const list = inSite.filter((i) => cat === 'all' || i.cat === cat || (cat === '기타' && !(ISSUE_TILES as readonly string[]).includes(i.cat)));
   const age = (i: PmIssue) => issueAge(i, today);
-  const srt = (x: PmIssue, y: PmIssue) => (SEV[x.sev] ?? 2) - (SEV[y.sev] ?? 2) || age(y) - age(x);
+  const late = (i: PmIssue) => (issueLate(i, today) ? 0 : 1);
+  const pr = (i: PmIssue) => (i.prio ? PRIO_RANK[i.prio] : 5);
+  const srt = (x: PmIssue, y: PmIssue) => late(x) - late(y) || pr(x) - pr(y) || (SEV[x.sev] ?? 2) - (SEV[y.sev] ?? 2) || age(y) - age(x);
   const lanes: Record<IssueLane, PmIssue[]> = {
     열림: list.filter((i) => i.status !== '해결' && i.status !== '대응중').sort(srt),
     대응중: list.filter((i) => i.status === '대응중').sort(srt),
@@ -48,11 +190,21 @@ export function nextIssueId(list: readonly PmIssue[]): string {
   const n = list.reduce((a, x) => Math.max(a, +x.id.split('-')[1] || 0), 0) + 1;
   return `I-${String(n).padStart(3, '0')}`;
 }
-/** 입력 확인 (issueForm validate) */
-export function issueCheck(v: { title: string; ownerId: string; date: string; status: string; action: string; projectId: string }): [string, string] | null {
-  if (!v.projectId) return ['사업을 골라 주세요', 'projectId'];
+/** 입력 확인 칸 (등록 · 수정 창) */
+export interface IssueCheckInput { title: string; ownerId: string; date: string; status: string; action: string; projectId: string; fromDept?: string; toDept?: string; prio?: string; dueDate?: string }
+/**
+ * 입력 확인 (issueForm validate) — [글, 칸] 또는 null.
+ * 협조 요청(수신 팀 · 우선순위 중 하나라도 있음) = 둘 다 필수 · '지정' 이면 일자 필수 · 새로 등록할 때 지정 일자 < 오늘 막음.
+ * 사업 · 대응(수신) 담당자 · 요청 팀은 선택 (11장 — 옛 이슈도 풂). 발생일 · 제목 · 해결이면 조치는 지금처럼 필수.
+ */
+export function issueCheck(v: IssueCheckInput, o: { isNew?: boolean; today?: string } = {}): [string, string] | null {
   if (!v.title.trim()) return ['이슈 제목을 입력해 주세요', 'title'];
-  if (!v.ownerId) return ['대응 담당자를 골라 주세요', 'ownerId'];
+  if (isCoop({ toDept: v.toDept ?? '', prio: (v.prio ?? '') as PmIssue['prio'] })) {
+    if (!v.toDept) return ['수신 팀을 골라 주세요', 'toDept'];
+    if (!v.prio) return ['처리 우선순위를 골라 주세요', 'prio'];
+    if (v.prio === '지정' && !v.dueDate) return ['지정 일자를 입력해 주세요', 'dueDate'];
+    if (v.prio === '지정' && o.isNew && o.today && v.dueDate && v.dueDate < o.today) return ['지정 일자가 오늘보다 앞입니다', 'dueDate'];
+  }
   if (!v.date) return ['발생일을 입력해 주세요', 'date'];
   if (v.status === '해결' && !v.action.trim()) return ['해결 처리 시 조치 내용을 입력해야 합니다', 'action'];
   return null;
