@@ -34,7 +34,7 @@ const EXTRA: Record<string, { url: string; row: Row }> = {
 const URL_OF: Record<string, string> = {
   S_GW_APPROVAL: '/gw/approval', S_GW_COMMUTE: '/gw/commute', S_GW_COMMUTE_ADMIN: '/gw/commute/admin', S_GW_LEAVE: '/gw/leave',
   S_GW_BOARD: '/gw/board', S_GW_CALENDAR: '/gw/calendar', S_GW_MAIL: '/gw/mail', S_GW_TASK: '/gw/task', S_GW_WORK_PLAN: '/gw/work-plan',
-  S_GW_WORK_PLAN_ADMIN: '/gw/work-plan/admin', S_GW_RESOURCE: '/gw/resource', S_GW_SURVEY: '/gw/survey', S_GW_EMPLOYEE: '/gw/employee',
+  S_GW_WORK_PLAN_ADMIN: '/gw/work-plan/admin', S_GW_RESOURCE: '/gw/resource', S_GW_SURVEY: '/gw/survey',
   S_GW_ORGCHART: '/gw/orgchart', S_GW_GALLERY: '/gw/gallery', S_EXEC_DASH: '/exec', S_BASE_USER: '/base/user', S_BASE_DEPT: '/base/department',
   S_BASE_POSITION: '/base/position', S_BASE_HOLIDAY: '/base/holiday', S_BASE_CODE: '/base/code', S_BASE_APFORM: '/base/approval-form',
   S_BASE_APPROC: '/base/approval-process', S_BASE_APMON: '/base/approval-monitor', S_SYS_LOG: '/sys/log', S_SYS_COMPANY: '/sys/company',
