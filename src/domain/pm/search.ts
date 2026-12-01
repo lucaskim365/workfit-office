@@ -86,7 +86,7 @@ export function gsFind(q0: string, X: SearchInputs): SearchHit[] {
     push('업무 목록', `${X.shortOf(p.id)} 업무 목록 보기`, `안 끝난 업무 ${n}건`, v('task/wbs', { k: p.id, period: 'now' }), 12);
   }
   for (const x of X.tickets) if (hit(x.no) || hit(x.title)) push('티켓', `${x.no} ${x.title}`, `${X.shortOf(x.projectId)} · ${x.status} · ${X.nameOf(x.assigneeId) || '담당 없음'}`, { kind: 'ticket', no: x.no }, 5);
-  for (const i of X.issues) if (hit(i.id) || hit(i.title)) push('이슈', `${i.id} ${i.title}`, `${i.projectId ? '' : '공통 · '}${i.sev} · ${i.status}`, v('risk/issue', { issue: i.id }), 5);
+  for (const i of X.issues) if (hit(i.id) || hit(i.title) || ((i.toDept || i.prio) && hit(i.desc))) push('이슈', `${i.id} ${i.title}`, `${i.projectId ? '' : '공통 · '}${i.sev} · ${i.status}`, v('risk/issue', { issue: i.id }), 5);
   for (const m of X.meetings ?? []) if (hit(m.title) || hit(m.content) || hit(m.decision)) push('회의록', m.title, `${m.date || ''}${m.projectId ? ` · ${X.shortOf(m.projectId)}` : ''}`, v('doc/meet', { mt: m.id }), 5);
   for (const a of X.actions) if (hit(a.text)) push('액션 아이템', a.text, `${X.nameOf(a.whoId) || '담당 없음'}${a.due ? ` · ~${monthDay(a.due)}` : ''}${a.done ? ' · 완료' : ''}`, v('doc/meet', { act: a.id }), 5);
   for (const c of X.crs ?? []) if (hit(c.id) || hit(c.title)) push('CR', `${c.id} ${c.title}`, c.status, v('site/cr', { cr: c.id }), 5);

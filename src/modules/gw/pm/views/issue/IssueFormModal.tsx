@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
 import { isDone } from '@/domain/pm/rules';
-import { ISSUE_CATS, ISSUE_FORM_SEVS, ISSUE_PRIO_LABEL, ISSUE_STATES, isCoop, issueCheck } from '@/domain/pm/issue';
+import { ISSUE_CATS, ISSUE_FORM_SEVS, ISSUE_PRIO_LABEL, ISSUE_STATES, isCoop, issueCheck, issueFormResync, type DeptOpt } from '@/domain/pm/issue';
+import { pmStore } from '@/data/pm/pmStoreInstance';
 import { PM_ISSUE_PRIOS, type PmIssue, type PmIssueInput } from '@/domain/pm/schema';
 import type { PmDerived, usePmMutations } from '@/features/pm/usePm';
 import type { usePmPeople } from '../../usePmPeople';
@@ -19,7 +20,7 @@ import { IssueCoopPanel } from './IssueDetail';
 const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[12.5px] text-ink';
 const trunc = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
 type V = PmIssueInput & Pick<PmIssue, 'fromDept' | 'toDept' | 'prio' | 'dueDate'>;
-/** 수정 창이 저장할 때 비교할 칸 — 회신 · 확인 · 첨부 목록은 따로 더하기만이라 빼서, 내 회신 뒤에도 저장이 막히지 않게 */
+/** 수정 창이 저장할 때 비교할 칸 — 회신 · 확인 · 첨부 목록은 따로 더하기만이라 뺌. '가능' 회신은 상태도 바꾸므로 같은 창에서 회신하면 기준표를 다시 만듦(resync) */
 const BASE_KEYS = ['projectId', 'title', 'cat', 'sev', 'status', 'ownerId', 'watchIds', 'by', 'date', 'at', 'equip', 'taskId', 'desc', 'action', 'esc', 'fromDept', 'toDept', 'prio', 'dueDate'] as const;
 
 function F({ label, req, full, bad, help, children }: { label: string; req?: boolean; full?: boolean; bad?: boolean; help?: string; children: ReactNode }) {
@@ -55,8 +56,16 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
       fromDept: people.myDeptId, toDept: '', prio: '', dueDate: '',
     };
   });
-  // 기준표 (F5) — 폼 처음 값. 회신 · 확인 · 첨부 칸은 비교하지 않음
-  const [base] = useState<PmBases>(() => (issue ? [pmBase('issues', issue.id, issue, BASE_KEYS)] : []));
+  // 기준표 (F5) — 폼 처음 값. 회신 · 확인 · 첨부 칸은 비교하지 않음. 같은 창에서 회신 · 확인을 저장하면 최신 이슈로 다시 맞춤 (RI-1 꼭-2)
+  const [base, setBase] = useState<PmBases>(() => (issue ? [pmBase('issues', issue.id, issue, BASE_KEYS)] : []));
+  const [opened, setOpened] = useState(issue);
+  const resync = () => {
+    const latest = issue ? pmStore().peek().snap.issues.find((x) => x.id === issue.id) : undefined;
+    if (!latest || !opened) return;
+    setV((o) => issueFormResync(o, opened, latest));
+    setBase([pmBase('issues', latest.id, latest, BASE_KEYS)]);
+    setOpened(latest);
+  };
   const [err, setErr] = useState<[string, string] | null>(null);
   const [say, setSay] = useState('');
   const set = <K extends keyof V>(k: K, x: V[K]) => setV((o) => ({ ...o, [k]: x }));
@@ -68,7 +77,7 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
   const owners = v.toDept ? people.peopleOfDept(v.toDept) : people.people;
   const ownerOpts = v.ownerId && !owners.some((u) => u.id === v.ownerId) ? [{ id: v.ownerId, label: people.labelOf(v.ownerId) }, ...owners] : owners;
   const save = async () => {
-    const e = issueCheck(v, { isNew, today: d.today });
+    const e = issueCheck(v, { isNew, wasCoop: !!issue && isCoop(issue), today: d.today });
     if (e) { setErr(e); return; }
     const x: PmIssueInput = v;
     if (issue) { await mut.updateIssue.mutateAsync({ id: issue.id, x, base }); onDone(`${issue.id} 수정 완료`); }
@@ -83,11 +92,11 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
   };
   const bad = (f: string) => err?.[1] === f;
   const toggleWatch = (id: string) => set('watchIds', v.watchIds.includes(id) ? v.watchIds.filter((x) => x !== id) : [...v.watchIds, id]);
-  const deptSel = (val: string, on: (id: string) => void, empty: string, label: string) => (
+  const deptSel = (val: string, on: (id: string) => void, empty: string, label: string, opts: DeptOpt[]) => (
     <select className={inp} value={val} onChange={(e) => on(e.target.value)} aria-label={label}>
       <option value="">{empty}</option>
-      {val && !people.deptOpts.some((o) => o.id === val) && <option value={val}>(없는 부서)</option>}
-      {people.deptOpts.map((o) => <option key={o.id} value={o.id}>{'　'.repeat(o.depth)}{o.name}</option>)}
+      {val && !opts.some((o) => o.id === val) && <option value={val}>(없는 부서)</option>}
+      {opts.map((o) => <option key={o.id} value={o.id}>{'　'.repeat(o.depth)}{o.name}</option>)}
     </select>
   );
   const coopOld = !!issue && !isCoop(issue);
@@ -106,10 +115,10 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
       {say && <p className="mb-3 rounded-lg bg-blue-soft px-3 py-2 text-[12px] font-bold text-ink" role="status">{say}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <F label="요청 팀" help={people.myDeptId ? '기본 = 내 본직 부서' : '내 부서가 없어 비어 있습니다 — 그대로 등록할 수 있습니다'}>
-          {deptSel(v.fromDept, (id) => set('fromDept', id), '부서 없음', '요청 팀')}
+          {deptSel(v.fromDept, (id) => set('fromDept', id), '부서 없음', '요청 팀', people.deptOpts)}
         </F>
         <F label="수신 팀" req={!coopOld || !!(v.toDept || v.prio)} bad={bad('toDept')} help={coopOld ? '옛 이슈 — 비워 두면 지금처럼 저장, 넣으면 우선순위도 필수' : '본부를 고르면 산하 팀 사람도 받습니다'}>
-          {deptSel(v.toDept, (id) => setV((o) => ({ ...o, toDept: id, ownerId: id === o.toDept ? o.ownerId : '' })), '— 고르세요 —', '수신 팀')}
+          {deptSel(v.toDept, (id) => setV((o) => ({ ...o, toDept: id, ownerId: id === o.toDept ? o.ownerId : '' })), '— 고르세요 —', '수신 팀', people.recvDeptOpts(issue?.toDept ?? ''))}
         </F>
         <F label="처리 우선순위" req={!coopOld || !!(v.toDept || v.prio)} bad={bad('prio')}>
           <select className={inp} value={v.prio} onChange={(e) => set('prio', e.target.value as V['prio'])} aria-label="처리 우선순위">
@@ -168,7 +177,7 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
         <F label="협조 요청 내용 / 현상" full><textarea className={`${inp} min-h-[70px]`} value={v.desc} onChange={(e) => set('desc', e.target.value)} /></F>
         <F label="조치 내용" full bad={bad('action')} help="해결로 바꿀 때는 꼭 적어 주세요"><textarea className={`${inp} min-h-[70px]`} value={v.action} onChange={(e) => set('action', e.target.value)} /></F>
       </div>
-      {issue && <IssueCoopPanel issue={issue} d={d} people={people} mut={mut} onSay={setSay} />}
+      {issue && <IssueCoopPanel issue={issue} d={d} people={people} mut={mut} onSay={setSay} onSaved={resync} />}
     </Modal>
   );
 }

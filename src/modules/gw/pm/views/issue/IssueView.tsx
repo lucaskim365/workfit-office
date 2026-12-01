@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/shared/ui/Button';
-import { shortName } from '@/domain/pm/rules';
+import { monthDay, shortName } from '@/domain/pm/rules';
 import {
   ISSUE_COMMON, ISSUE_FILTER_ALL, ISSUE_PRIO_LABEL, ISSUE_TILES, deptLabel, isCoop, issueAge, issueBoard, issueDue, issueLate, issueOpen, issueRefused, issueReply, issueSameTeam, issueSevLabel,
   issueUnack, issueWaitText, type IssueFilter, type IssueLane,
 } from '@/domain/pm/issue';
-import { monthDay } from '@/domain/pm/rules';
-import { PM_ISSUE_PRIOS } from '@/domain/pm/schema';
-import type { PmIssue } from '@/domain/pm/schema';
+import { PM_ISSUE_PRIOS, type PmIssue } from '@/domain/pm/schema';
 import { usePmDerived, usePmMutations } from '@/features/pm/usePm';
 import { usePmPeople } from '../../usePmPeople';
 import { usePmModals } from '../ticket/usePmModals';
@@ -91,7 +89,7 @@ export function IssueView() {
           <span className="flex-1" /><span className="text-[11px] text-ink3">{i.id}</span>
         </div>
         <div className="mt-1.5 font-bold text-ink">{i.title}</div>
-        {isCoop(i) && <CoopLine i={i} today={d.today} dept={(x) => deptLabel(x, people.org)} />}
+        {isCoop(i) ? <CoopLine i={i} today={d.today} dept={(x) => deptLabel(x, people.org)} /> : <div className="mt-1 text-[11px] text-ink3">수신 팀 · 우선순위 미입력 (옛 이슈)</div>}
         {t && <div className="mt-0.5 truncate text-[11px] text-ink3">↳ {t.code} {trunc(t.name, 26)}</div>}
         <div className="mt-1.5 flex items-center gap-2 text-[11px] text-ink2">
           <span>{i.cat || '분류 없음'}</span><span className="flex-1" />
@@ -159,7 +157,7 @@ export function IssueView() {
           </div>
           {shown === 0 && (
             <p className="rounded-lg border border-dashed border-border bg-panel px-3 py-3 text-center text-[12px] text-ink2">
-              {f.view === 'got' ? '받은 협조 요청이 없습니다 — 다른 팀이 우리 팀에 협조를 요청하면 여기에 나옵니다. [보낸 요청] · [전체]도 볼 수 있습니다.' : f.view === 'sent' ? '보낸 요청이 없습니다 — [+ 이슈 등록]에서 수신 팀 · 처리 우선순위를 고르면 협조 요청이 됩니다.' : '조건에 맞는 이슈가 없습니다 — 위 거르기를 바꿔 보세요.'}
+              {f.view === 'got' ? '받은 협조 요청이 없습니다 — 다른 팀이 우리 팀에 협조를 요청하면 여기에 나옵니다. [보낸 요청] · [전체]도 볼 수 있습니다.' : f.view === 'sent' ? '보낸 요청이 없습니다 — [+ 이슈 등록]으로 다른 팀에 협조를 요청하면 여기에 나옵니다.' : '조건에 맞는 이슈가 없습니다 — 위 거르기를 바꿔 보세요.'}
             </p>
           )}
           <div className="grid gap-3 lg:grid-cols-3">
@@ -201,7 +199,7 @@ function CoopLine({ i, today, dept }: { i: PmIssue; today: string; dept: (id: st
     <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-ink2">
       <span>{dept(i.fromDept) === '미입력' ? '요청 팀 미입력' : dept(i.fromDept)} → {dept(i.toDept)}</span>
       {issueSameTeam(i) && <Tag>팀 안</Tag>}
-      {issueRefused(i) ? <Tag tone="bad" title={r?.why}>처리 불가</Tag> : due ? <Tag tone={late ? 'bad' : 'plain'}>{late ? '기한 지남 ' : '기한 '}{monthDay(due)}</Tag> : <Tag tone="warn">{issueWaitText(i) || '기한 미입력'}</Tag>}
+      {issueRefused(i) ? <Tag tone="bad" title={r?.why}>처리 불가 · {r && r.why.length > 24 ? `${r.why.slice(0, 24)}…` : r?.why}</Tag> : due ? <Tag tone={late ? 'bad' : 'plain'}>{late ? '기한 지남 ' : '기한 '}{monthDay(due)}</Tag> : <Tag tone="warn">{issueWaitText(i) || '기한 미입력'}</Tag>}
       {r ? (r.ok === '가능' && <Tag tone="ok">처리 가능</Tag>) : <Tag tone="warn">회신 대기</Tag>}
       {issueUnack(i) && <Tag tone="bad" title="회신도 송수신 확인 기록도 없음">송수신 미확인</Tag>}
     </div>

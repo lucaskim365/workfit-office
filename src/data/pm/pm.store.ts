@@ -737,7 +737,7 @@ export function createPmStore(today = todayStr(), opts: PmStoreOpts = {}) {
       if (!i) throw new Error('이슈를 찾을 수 없습니다');
       const { id: _id, by: _by, at: _at, esc: _esc, ...keep } = i;
       const { replies, confirms, files, id: _i2, by: _b2, at: _a2, esc: _e2, ...next } = clone(x) as PmIssueInput & Partial<PmIssue>;
-      const L = lists === 'take' ? { replies: replies ?? [], confirms: confirms ?? [], files: files ?? [] } : { replies: i.replies, confirms: i.confirms, files: i.files };
+      const L = lists === 'take' ? { replies: replies ?? i.replies, confirms: confirms ?? i.confirms, files: files ?? i.files } : { replies: i.replies, confirms: i.confirms, files: i.files };
       Object.assign(i, pmIssueSchema.parse({ ...keep, ...next, id: i.id, by: i.by, at: i.at, esc: i.esc, ...L }));
     },
     async removeIssue(id: string) {

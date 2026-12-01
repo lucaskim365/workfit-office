@@ -3,7 +3,9 @@ import test from 'node:test';
 import type { IssueOrg } from '@/domain/pm/issue';
 import type { PmIssueInput } from '@/domain/pm/schema';
 import { issueConfirmMake, issueReplyMake } from '@/features/pm/usePm';
-import { createPmStore, PmLatestError } from './pm.store';
+import { issueFormResync } from '@/domain/pm/issue';
+import type { PmIssue } from '@/domain/pm/schema';
+import { createPmStore, pmBase, PmLatestError } from './pm.store';
 import { reread, seededDb } from './pmTestStores';
 
 /**
@@ -83,4 +85,37 @@ test('S-29 · S-30 두 창이 동시에: 회신 둘 다 남음 · 회신과 확�
   assert.deepEqual(x.replies.map((r) => [r.ok, r.by]), [['가능', 'u2'], ['불가', 'u3']]);
   assert.deepEqual(x.confirms.map((c) => c.by), ['u3']);
   assert.equal(x.status, '대응중');
+});
+
+/** 수정 창이 넘기는 값 · 비교 칸 (IssueFormModal 과 같음) */
+const formOf = (i: PmIssue): PmIssueInput => { const { id: _i, by: _b, at: _a, esc: _e, replies: _r, confirms: _c, files: _f, ...x } = i; return x; };
+const KEYS = ['projectId', 'title', 'cat', 'sev', 'status', 'ownerId', 'watchIds', 'by', 'date', 'at', 'equip', 'taskId', 'desc', 'action', 'esc', 'fromDept', 'toDept', 'prio', 'dueDate'] as const;
+
+test("RI-1 꼭-2 (B-1 · B-3) 같은 창에서 '가능' 회신 뒤 [저장] — 창이 최신 이슈로 다시 맞춰 막히지 않고 대응중 유지 (DB 가짜 · 메모리)", async () => {
+  for (const mode of ['db', 'memory'] as const) {
+    const db = seededDb(TODAY);
+    const A = mode === 'db' ? createPmStore(TODAY, { db }) : createPmStore(TODAY);
+    await A.refresh();
+    const i = await A.addIssue(COOP, 'u1', TODAY);
+    const opened = (await A.snapshot()).issues.find((y) => y.id === i.id)!;
+    let v = formOf(opened);
+    let base = [pmBase('issues', opened.id, opened, KEYS)];
+    await A.latest('updateIssue', reply(i.id, '가능', 'u2'));
+    // 창: 회신 저장 뒤 저장소의 최신 이슈로 상태 · 기준표를 다시 맞춤
+    const latest = A.peek().snap.issues.find((y) => y.id === i.id)!;
+    v = issueFormResync(v, opened, latest);
+    base = [pmBase('issues', latest.id, latest, KEYS)];
+    await A.withBase(base).updateIssue(i.id, { ...v, action: '견적 검토 시작' });
+    const x = mode === 'db' ? (await reread(db, TODAY)).issues.find((y) => y.id === i.id)! : (await A.snapshot()).issues[0];
+    assert.deepEqual([x.status, x.action, x.replies.length], ['대응중', '견적 검토 시작', 1], mode);
+  }
+});
+
+test("RI-1 사소-3 updateIssue(…, 'take') 에 목록이 없으면 지금 목록을 그대로 둠 (빈 목록으로 덮지 않음)", async () => {
+  const s = createPmStore(TODAY);
+  const i = await s.addIssue(COOP, 'u1', TODAY);
+  await s.latest('updateIssue', reply(i.id, '가능', 'u2'));
+  const cur = (await s.snapshot()).issues[0];
+  await s.updateIssue(i.id, formOf(cur), 'take');
+  assert.equal((await s.snapshot()).issues[0].replies.length, 1);
 });

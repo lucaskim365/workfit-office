@@ -4,6 +4,7 @@ import { PM_ISSUE_PRIOS, pmIssueSchema, type PmIssue } from './schema';
 import {
   ISSUE_COMMON, ISSUE_FILTER_ALL, ISSUE_PRIO_LABEL, canConfirm, canReply, deptLabel, isCoop, issueAck, issueAge, issueBoard, issueCheck, issueDue, issueGot, issueLate, issueReply,
   issueSameTeam, issueSent, issueSevLabel, issueUnack, issueWaitText, issueWithConfirm, issueWithReply, nextIssueId, replyCheck, type IssueFilter, type IssueOrg,
+  deptOptions, issueFormResync,
 } from './issue';
 
 /** 이슈 규칙 (데모 pRisk · issueForm) — 테스트용 작은 데이터 (§0.1-1). 오늘 = 2026-11-25 */
@@ -218,4 +219,42 @@ test('1-39 · 1-40 보드: 칸 안 순서 = 지연 → 우선순위 → 심각�
   assert.deepEqual(ids({ view: 'got', me: 'u2', org: ORG }), ['I-012', 'I-013', 'I-015', 'I-011', 'I-014', 'I-010']);
   assert.deepEqual(ids({ view: 'sent', me: 'u1', org: ORG }), ['I-012', 'I-013', 'I-015', 'I-011', 'I-014', 'I-010', 'I-004', 'I-003']);
   assert.deepEqual(ids({ view: 'got', me: 'u5', org: ORG }), [], '부서 없는 사람의 받은 = 0');
+});
+
+// ── RI-1 검토 반영 (reviewer-2 시험 A · B · F · 결정 12/01) ─────────────
+
+test('RI-1 꼭-1 (A-1 · A-3 · A-4) 새 등록 · 원래 협조 요청 = 수신 팀 · 우선순위 둘 다 비워도 막음 · 옛 이슈만 지금 규칙', () => {
+  const v = { projectId: '', title: '견적 검토', ownerId: '', date: D1, status: '열림', action: '', fromDept: 'D10', toDept: '', prio: '', dueDate: '' };
+  assert.deepEqual(issueCheck(v, { isNew: true, today: D1 })?.[1], 'toDept', 'A-1 새 이슈');
+  assert.deepEqual(issueCheck(v, { isNew: false, wasCoop: true, today: D1 })?.[1], 'toDept', 'A-3 협조 요청을 고치며 둘 다 지움');
+  assert.equal(issueCheck(v, { isNew: false, wasCoop: false, today: D1 }), null, '원래 옛 이슈는 둘 다 비워도 저장');
+  assert.deepEqual(issueCheck({ ...v, toDept: 'D20', prio: '당일', date: '' }, { isNew: true, today: D1 })?.[1], 'date', 'A-4 발생일 필수');
+});
+
+test('RI-1 사소-1 (F-3) 불가 회신은 처리 예정일을 묻지도 저장하지도 않음', () => {
+  assert.equal(replyCheck(R({ prio: '통보' }), { ok: '불가', why: '안 함', plan: '2026-11-20' }, D1), null);
+  const x = issueWithReply(R({ prio: '통보' }), { ok: '불가', why: ' 안 함 ', plan: '2026-11-20' }, 'u2', ORG, `${D1}T10:00:00`, D1);
+  assert.deepEqual([issueReply(x)?.why, issueReply(x)?.plan], ['안 함', '']);
+});
+
+test('RI-1 꼭-2 수정 창 다시 맞추기: 창이 상태를 안 바꿨으면 최신 상태로, 바꿨으면 창 값 그대로', () => {
+  const opened = R();
+  const latest = { ...R(), status: '대응중', replies: [rep({})] };
+  assert.equal(issueFormResync({ status: '열림', desc: '창에서 적음' }, opened, latest).status, '대응중');
+  assert.equal(issueFormResync({ status: '열림', desc: '창에서 적음' }, opened, latest).desc, '창에서 적음', '창에 적은 다른 칸은 그대로');
+  assert.equal(issueFormResync({ status: '해결', desc: '' }, opened, latest).status, '해결', '창에서 고른 상태는 그대로');
+});
+
+test('결정 12/01 수신 팀 목록에서 조직도 맨 위 부서를 뺌 · 옛 이슈 값은 보이고 남음', () => {
+  const depts = [
+    { id: 'D100', name: '대표이사', parentId: null, order: 1 },
+    { id: 'D200', name: 'AX지능화본부', parentId: 'D100', order: 5 },
+    { id: 'D230', name: 'AX PMO팀', parentId: 'D200', order: 8 },
+    { id: 'D130', name: '경영기획팀', parentId: 'D100', order: 3 },
+    { id: 'D900', name: '외딴 팀', parentId: null, order: 9 }, // 맨 위지만 아래 부서가 없는 부서 = 한 팀
+  ];
+  assert.deepEqual(deptOptions(depts).map((o) => [o.name, o.depth]), [['대표이사', 0], ['경영기획팀', 1], ['AX지능화본부', 1], ['AX PMO팀', 2], ['외딴 팀', 0]], '요청 팀 등 = 조직도 전부');
+  assert.deepEqual(deptOptions(depts, { recv: true }).map((o) => o.name), ['경영기획팀', 'AX지능화본부', 'AX PMO팀', '외딴 팀'], '수신 팀 = 맨 위 부서 빼고');
+  assert.deepEqual(deptOptions(depts, { recv: true, keep: 'D100' }).map((o) => o.name), ['대표이사', '경영기획팀', 'AX지능화본부', 'AX PMO팀', '외딴 팀'], '옛 이슈에 이미 들어 있으면 보임');
+  assert.deepEqual(deptOptions([]), []);
 });

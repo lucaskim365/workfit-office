@@ -107,7 +107,7 @@ export function replyCheck(i: PmIssue, r: ReplyInput, today: string): [string, s
   if (!r.ok) return ['처리 가능 / 불가를 골라 주세요', 'ok'];
   if (r.ok === '불가' && !r.why.trim()) return ['처리 불가 사유를 적어 주세요', 'why'];
   if (r.ok === '가능' && i.prio === '통보' && !r.plan) return ['처리 일자 통보 요망 — 처리 예정일을 적어 주세요', 'plan'];
-  if (r.plan && r.plan < today) return ['처리 예정일이 오늘보다 앞입니다', 'plan'];
+  if (r.ok === '가능' && r.plan && r.plan < today) return ['처리 예정일이 오늘보다 앞입니다', 'plan'];
   return null;
 }
 /** 회신 한 줄 더한 이슈 — '가능' 이고 열림이면 대응중. 할 수 없으면 Error (저장 함수도 막음) */
@@ -115,7 +115,8 @@ export function issueWithReply(i: PmIssue, r: ReplyInput, me: string, org: Issue
   if (!canReply(i, me, org)) throw new Error(i.status === '해결' ? '해결된 요청에는 회신할 수 없습니다' : !i.toDept ? '수신 팀을 정하면 회신할 수 있습니다' : '수신 팀 사람 · 수신 담당자만 회신할 수 있습니다');
   const e = replyCheck(i, r, today);
   if (e) throw new Error(e[0]);
-  const reply: PmIssueReply = { ok: r.ok as PmIssueReply['ok'], why: r.ok === '불가' ? r.why.trim() : r.why.trim(), plan: r.plan, dept: i.toDept, by: me, at };
+  // 불가 회신은 처리 예정일을 묻지도 남기지도 않음 (RI-1 사소-1)
+  const reply: PmIssueReply = { ok: r.ok as PmIssueReply['ok'], why: r.why.trim(), plan: r.ok === '불가' ? '' : r.plan, dept: i.toDept, by: me, at };
   return { ...i, replies: [...i.replies, reply], status: r.ok === '가능' && i.status === '열림' ? '대응중' : i.status };
 }
 export type ConfirmInput = { how: PmIssueConfirm['how']; withId: string; memo: string };
@@ -190,16 +191,43 @@ export function nextIssueId(list: readonly PmIssue[]): string {
   const n = list.reduce((a, x) => Math.max(a, +x.id.split('-')[1] || 0), 0) + 1;
   return `I-${String(n).padStart(3, '0')}`;
 }
+/**
+ * 수정 창 다시 맞추기 — 같은 창에서 회신 · 확인을 저장한 뒤, 창이 상태 칸을 안 바꿨으면 최신 이슈의 상태로 (가능 회신 = 대응중).
+ * 창에 적은 다른 칸 · 창에서 고른 상태는 그대로. 기준표도 최신 이슈로 다시 만들어야 함 (RI-1 꼭-2)
+ */
+export function issueFormResync<V extends { status: string }>(v: V, opened: Pick<PmIssue, 'status'>, latest: Pick<PmIssue, 'status'>): V {
+  return v.status === opened.status ? { ...v, status: latest.status } : v;
+}
+
+/** 부서 고르기 목록 — 조직도 나무 순서, depth = 들여쓰기 */
+export interface DeptOpt { id: string; name: string; depth: number }
+/**
+ * 부서 → 고르기 목록. recv(수신 팀) = 조직도 맨 위 부서(위 부서가 없고 아래 부서가 있는 부서 — 예: 대표이사)를 뺌 —
+ * 실수로 전 직원에게 가지 않게 [결정 12/01 사용자]. keep = 이미 고른 값은 맨 위 부서여도 보임 (옛 이슈 값을 지우지 않음).
+ */
+export function deptOptions(depts: ReadonlyArray<{ id: string; name: string; parentId: string | null; order: number }>, o: { recv?: boolean; keep?: string } = {}): DeptOpt[] {
+  const ids = new Set(depts.map((d) => d.id));
+  const parent = (d: { parentId: string | null }) => (d.parentId && ids.has(d.parentId) ? d.parentId : null);
+  const kids = (pid: string | null) => depts.filter((d) => parent(d) === pid).sort((a, b) => a.order - b.order);
+  const out: DeptOpt[] = [];
+  const walk = (pid: string | null, depth: number) => { for (const d of kids(pid)) { if (out.some((x) => x.id === d.id)) continue; out.push({ id: d.id, name: d.name, depth }); walk(d.id, depth + 1); } };
+  walk(null, 0);
+  if (!o.recv) return out;
+  const top = (id: string) => { const d = depts.find((x) => x.id === id); return !!d && !parent(d) && depts.some((x) => parent(x) === id); };
+  return out.filter((x) => !top(x.id) || x.id === o.keep);
+}
+
 /** 입력 확인 칸 (등록 · 수정 창) */
 export interface IssueCheckInput { title: string; ownerId: string; date: string; status: string; action: string; projectId: string; fromDept?: string; toDept?: string; prio?: string; dueDate?: string }
 /**
  * 입력 확인 (issueForm validate) — [글, 칸] 또는 null.
- * 협조 요청(수신 팀 · 우선순위 중 하나라도 있음) = 둘 다 필수 · '지정' 이면 일자 필수 · 새로 등록할 때 지정 일자 < 오늘 막음.
+ * 새 등록 · 원래 협조 요청 · 협조 칸을 하나라도 넣은 옛 이슈 = 수신 팀 · 우선순위 둘 다 필수 · '지정' 이면 일자 필수 · 새로 등록할 때 지정 일자 < 오늘 막음.
  * 사업 · 대응(수신) 담당자 · 요청 팀은 선택 (11장 — 옛 이슈도 풂). 발생일 · 제목 · 해결이면 조치는 지금처럼 필수.
  */
-export function issueCheck(v: IssueCheckInput, o: { isNew?: boolean; today?: string } = {}): [string, string] | null {
+export function issueCheck(v: IssueCheckInput, o: { isNew?: boolean; wasCoop?: boolean; today?: string } = {}): [string, string] | null {
   if (!v.title.trim()) return ['이슈 제목을 입력해 주세요', 'title'];
-  if (isCoop({ toDept: v.toDept ?? '', prio: (v.prio ?? '') as PmIssue['prio'] })) {
+  // 새 등록 · 원래 협조 요청이었던 이슈 = 둘 다 필수 (RI-1 꼭-1). 원래 옛 이슈만 둘 다 비워도 됨
+  if (o.isNew || o.wasCoop || isCoop({ toDept: v.toDept ?? '', prio: (v.prio ?? '') as PmIssue['prio'] })) {
     if (!v.toDept) return ['수신 팀을 골라 주세요', 'toDept'];
     if (!v.prio) return ['처리 우선순위를 골라 주세요', 'prio'];
     if (v.prio === '지정' && !v.dueDate) return ['지정 일자를 입력해 주세요', 'dueDate'];

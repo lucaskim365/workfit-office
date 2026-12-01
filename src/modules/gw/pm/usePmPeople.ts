@@ -3,7 +3,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { useUsers } from '@/features/user/useUsers';
 import { useDepartments } from '@/features/department/useDepartments';
 import { useDepartmentMembers } from '@/features/departmentMember/useDepartmentMembers';
-import type { IssueOrg } from '@/domain/pm/issue';
+import { deptOptions, type IssueOrg } from '@/domain/pm/issue';
 
 /**
  * PM 화면의 사람 — 그룹웨어 사용자(읽기만). 로그인한 사람 = '나' (데모의 사용자 선택 창 대신, §0).
@@ -39,7 +39,8 @@ export function usePmPeople() {
     return (q.data ?? [])
       .filter((u) => u.status !== '미사용')
       .map((u) => {
-        // 본직 = 사용자 부서 이름(인명관리 기준) → 부서 id, 없으면 소속 목록의 본직. 겸직 = 소속 목록의 본직 아닌 줄 (퇴사 · 테스트 계정은 이 목록에 없어 저절로 빠짐 — 11.2)
+        // 본직 = 사용자 부서 이름(인명관리 기준) → 부서 id, 없으면 소속 목록의 본직. 겸직 = 소속 목록의 본직 아닌 줄.
+        // 퇴사(미사용)는 위에서 빠짐. 테스트 계정은 지금 목록(useUsers — 테스트 계정 보기 설정을 따름)대로 — 알림 대상에서 빼는 것은 I-3
         const primary = byName.get(u.dept ?? '') ?? mem.find((m) => m.userId === u.id && m.isPrimary && known.has(m.deptId))?.deptId ?? '';
         const extra = mem.filter((m) => m.userId === u.id && !m.isPrimary && known.has(m.deptId)).map((m) => m.deptId);
         return {
@@ -64,13 +65,9 @@ export function usePmPeople() {
     return { deptsOf: (id) => byId.get(id)?.deptIds ?? [], parentOf: (d) => D.get(d)?.parentId ?? '', deptName: (d) => D.get(d)?.name ?? '' };
   }, [depts, byId]);
   /** 부서 고르기 목록 — 조직도 나무 순서 (본부 · 위원회 · 연구소 포함, 결정 11.5-5) */
-  const deptOpts = useMemo<PmDeptOpt[]>(() => {
-    const kids = (pid: string | null) => depts.filter((d) => (d.parentId ?? null) === pid || (pid === null && d.parentId && !depts.some((x) => x.id === d.parentId))).sort((a, b) => a.order - b.order);
-    const out: PmDeptOpt[] = [];
-    const walk = (pid: string | null, depth: number) => { for (const d of kids(pid)) { if (out.some((x) => x.id === d.id)) continue; out.push({ id: d.id, name: d.name, depth }); walk(d.id, depth + 1); } };
-    walk(null, 0);
-    return out;
-  }, [depts]);
+  const deptOpts = useMemo<PmDeptOpt[]>(() => deptOptions(depts), [depts]);
+  /** 수신 팀 목록 — 조직도 맨 위 부서(대표이사) 빼고, 이미 고른 값(keep)은 보임 [결정 12/01] */
+  const recvDeptOpts = useCallback((keep = '') => deptOptions(depts, { recv: true, keep }), [depts]);
   /** 그 부서(산하 포함) 사람 — 수신 담당자 고르기 */
   const peopleOfDept = useCallback((deptId: string) => {
     if (!deptId) return [];
@@ -78,5 +75,5 @@ export function usePmPeople() {
     const under = (d: string) => { for (let x = d, n = 0; x && n < 20; x = D.get(x) ?? '', n++) if (x === deptId) return true; return false; };
     return people.filter((p) => p.deptIds.some(under));
   }, [people, depts]);
-  return { me: user?.id ?? '', people, nameOf, labelOf, idByName, org, deptOpts, peopleOfDept, myDeptId: byId.get(user?.id ?? '')?.deptId ?? '' };
+  return { me: user?.id ?? '', people, nameOf, labelOf, idByName, org, deptOpts, recvDeptOpts, peopleOfDept, myDeptId: byId.get(user?.id ?? '')?.deptId ?? '' };
 }

@@ -17,12 +17,14 @@ import { Tag } from '../wbs/parts';
 const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[12.5px] text-ink';
 const when = (at: string) => (at ? `${monthDay(at.slice(0, 10))} ${at.slice(11, 16)}` : '');
 
-export function IssueCoopPanel({ issue, d, people, mut, onSay }: {
+export function IssueCoopPanel({ issue, d, people, mut, onSay, onSaved }: {
   issue: PmIssue;
   d: PmDerived;
   people: ReturnType<typeof usePmPeople>;
   mut: ReturnType<typeof usePmMutations>;
   onSay: (msg: string) => void;
+  /** 회신 · 확인이 저장된 뒤 — 같은 창의 상태 값 · 기준표를 최신 이슈로 다시 맞춤 (RI-1 꼭-2) */
+  onSaved: () => void;
 }) {
   const { org, me } = people;
   const [r, setR] = useState<ReplyInput>({ ok: '', why: '', plan: '' });
@@ -43,6 +45,7 @@ export function IssueCoopPanel({ issue, d, people, mut, onSay }: {
     setBusy(true);
     try {
       await mut.replyIssue.mutateAsync({ id: issue.id, r, org });
+      onSaved();
       onSay(`${issue.id} 회신 — 처리 ${r.ok}`);
       setR({ ok: '', why: '', plan: '' }); setRErr(null);
     } catch (x) { setRErr([(x as Error).message, '']); } finally { setBusy(false); }
@@ -51,6 +54,7 @@ export function IssueCoopPanel({ issue, d, people, mut, onSay }: {
     setBusy(true);
     try {
       await mut.confirmIssue.mutateAsync({ id: issue.id, c, org });
+      onSaved();
       onSay(`${issue.id} 송수신 확인 기록 (${c.how})`);
       setC({ how: '통화', withId: '', memo: '' });
     } catch (x) { onSay((x as Error).message); } finally { setBusy(false); }
@@ -86,7 +90,9 @@ export function IssueCoopPanel({ issue, d, people, mut, onSay }: {
               ))}
             </div>
             <input className={`${inp} ${rErr?.[1] === 'why' ? 'ring-2 ring-danger' : ''}`} placeholder={r.ok === '불가' ? '처리 불가 사유 (필수)' : '메모 (선택)'} value={r.why} onChange={(e) => setR((v) => ({ ...v, why: e.target.value }))} aria-label="사유 · 메모" />
-            <input type="date" className={`${inp} ${rErr?.[1] === 'plan' ? 'ring-2 ring-danger' : ''}`} value={r.plan} onChange={(e) => setR((v) => ({ ...v, plan: e.target.value }))} aria-label="처리 예정일" title={issue.prio === '통보' ? '처리 예정일 (처리 일자 통보 요망 — 가능이면 필수)' : '처리 예정일 (선택)'} />
+            <label className="grid gap-0.5 text-[11px] text-ink3">처리 예정일{issue.prio === '통보' ? ' (가능이면 필수)' : ' (선택)'}
+              <input type="date" className={`${inp} ${rErr?.[1] === 'plan' ? 'ring-2 ring-danger' : ''}`} value={r.plan} disabled={r.ok === '불가'} onChange={(e) => setR((v) => ({ ...v, plan: e.target.value }))} aria-label="처리 예정일" />
+            </label>
             <Button size="sm" disabled={busy} onClick={() => void reply()}>회신</Button>
             {rErr && <span className="text-[11.5px] font-bold text-danger sm:col-span-4" role="alert">{rErr[0]}</span>}
             {issue.prio === '통보' && <small className="text-ink3 sm:col-span-4">처리 일자 통보 요망 — '처리 가능' 이면 처리 예정일을 꼭 적어 주세요</small>}

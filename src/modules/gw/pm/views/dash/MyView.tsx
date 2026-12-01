@@ -379,7 +379,7 @@ export function MyView() {
 const INBOX: ReadonlyArray<{ nm: string; ds: string; go: string; goOk: boolean; goNote?: string }> = [
   { nm: '내 티켓', ds: '배정받은 진행 중 티켓', go: 'task/ticket', goOk: true },
   { nm: '승인 대기', ds: '내가 검토 · 승인할 티켓 · 마일스톤 · CR', go: 'task/ticket', goOk: true },
-  { nm: '이슈', ds: '내 담당 · 관련 미해결 이슈', go: 'risk/issue', goOk: true },
+  { nm: '이슈', ds: '내 담당 · 관련 미해결 이슈 · 우리 팀이 받은 협조 요청(회신 전)', go: 'risk/issue', goOk: true },
   { nm: '액션 아이템', ds: '회의에서 맡은 후속 조치', go: 'doc/meet', goOk: true },
 ];
 type IbRow = Inbox['tickets'][number] | Approval | Inbox['issues'][number] | Inbox['actions'][number];
