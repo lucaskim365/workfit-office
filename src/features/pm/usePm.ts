@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { latestSnapshot, pmBase, PmLatestError, type PmBases, type PmMake, type PmSnapshot, type PmStore } from '@/data/pm/pm.store';
+import { latestSnapshot, pmBase, PmDbSaveError, PmLatestError, type PmBases, type PmMake, type PmSnapshot, type PmStore } from '@/data/pm/pm.store';
 import { pmStore } from '@/data/pm/pmStoreInstance';
 import { doneInfoOf, liveOf, todayStr, type FilterCtx, type Live } from '@/domain/pm/rules';
 import type { PmAgreementChange, PmDoc, PmPlanItem, PmProject, PmSubtask, PmTask, PmTaskDone, PmTaskFunctions } from '@/domain/pm/schema';
@@ -100,9 +100,10 @@ export async function addIssueNotify(s: PmStore, x: PmIssueInput, me: string, n:
 }
 /** 수정 창 저장 → 옛 이슈가 협조 요청이 되거나 수신 팀을 바꿨을 때만 새 요청 알림 (내용 · 상태만 고침 = 0, 3-9) */
 export async function updateIssueNotify(s: PmStore, base: PmBases, id: string, x: PmIssueInput, me: string, n: IssueNoticeOpts) {
-  // 다른 이슈의 기준표로 이 번호를 저장 = 창이 연 이슈와 저장할 번호가 다름 → 막음 (남의 이슈를 덮고 틀린 알림이 나가지 않게, RI-3 꼭-3 · 검토 시험 H)
+  // 다른 이슈의 기준표로 이 번호를 저장 = 창이 연 이슈와 저장할 번호가 다름 → 막음 (남의 이슈를 덮고 틀린 알림이 나가지 않게, RI-3 꼭-3 · 검토 시험 H).
+  // PM 저장 실패 종류라 화면 공통 안내가 이유를 띄움 (RI-3 2차사소-2)
   const issueBases = base.filter((b) => b.field === 'issues');
-  if (issueBases.length && !issueBases.some((b) => b.id === id)) throw new Error(`${id} 이슈가 아닌 창의 값입니다 — 창을 닫고 다시 열어 주세요`);
+  if (issueBases.length && !issueBases.some((b) => b.id === id)) throw new PmDbSaveError(`${id} 이슈가 아닌 창의 값입니다 — 창을 닫고 다시 열어 주세요`);
   const before = issueNow(s, id);
   await s.withBase(base).updateIssue(id, x, 'keep', me);
   return { notice: await noticeAfter(n, me, () => { const after = issueNow(s, id); return [before && after && issueEditNotice(before, after) ? { kind: '요청' } : null, after]; }) };

@@ -9,7 +9,8 @@ import { addIssueNotify, noteIssueNotify, replyIssueNotify, updateIssueNotify, i
 import { issueOpener, pmMsgBad, type IssueWin } from '@/features/pm/issueOpener';
 import { memoryNoticeRepo, noticeSay, pickNoticeRepo, pmNoticeRepo, sendIssueNotices, type PmNoticeInput, type PmNoticeRepo } from '@/features/pm/issueNotify';
 import { mobileNotificationLink, mobileOpenLinkTarget } from '@/mobile/notificationLink';
-import { createPmStore, latestSnapshot, pmBase } from './pm.store';
+import { clearPmSaveError, pmSaveBusState, reportPmSaveError } from '@/features/pm/pmSaveBus';
+import { createPmStore, isPmDbSaveError, latestSnapshot, pmBase } from './pm.store';
 import { seededDb } from './pmTestStores';
 
 /**
@@ -333,7 +334,13 @@ test('RI-3 꼭-3 · 검토 시험 H 저장 계층: 앞 이슈(A) 기준표로 �
   const a = (await addIssueNotify(s, { ...COOP, title: 'A — 내가 고치던 요청', toDept: 'D31' }, 'u1', opts(fakeRepo().repo))).issue;
   const b = (await addIssueNotify(s, { ...COOP, title: 'B — 방금 온 남의 요청', toDept: 'D20', fromDept: 'D31', desc: 'B 내용' }, 'u8', opts(fakeRepo().repo))).issue;
   const f = fakeRepo();
-  await assert.rejects(updateIssueNotify(s, [pmBase('issues', a.id, a)], b.id, { ...formOf(a), title: 'A — 내가 고치던 요청 (고침)' }, 'u1', opts(f.repo)), /창을 닫고 다시 열어/);
+  const err = await updateIssueNotify(s, [pmBase('issues', a.id, a)], b.id, { ...formOf(a), title: 'A — 내가 고치던 요청 (고침)' }, 'u1', opts(f.repo)).then(() => null, (e: unknown) => e);
+  assert.match(String((err as Error)?.message), /창을 닫고 다시 열어/);
+  // RI-3 2차사소-2: PM 저장 실패 종류 → 화면 공통 안내(PmSaveLayer)가 띄움 (말없이 [저장]이 안 되는 일 없음)
+  assert.equal(isPmDbSaveError(err), true);
+  reportPmSaveError(err);
+  assert.match(pmSaveBusState().last?.msg ?? '', /이슈가 아닌 창의 값입니다 — 창을 닫고 다시 열어 주세요/);
+  clearPmSaveError();
   const nb = s.peek().snap.issues.find((x) => x.id === b.id)!;
   assert.deepEqual([nb.title, nb.toDept, nb.fromDept, nb.desc, nb.by], ['B — 방금 온 남의 요청', 'D20', 'D31', 'B 내용', 'u8']);
   assert.equal(f.calls(), 0);
