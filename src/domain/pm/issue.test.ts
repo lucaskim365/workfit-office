@@ -6,7 +6,7 @@ import {
   issueSameTeam, issueSent, issueSevLabel, issueUnack, issueWaitText, issueWithConfirm, issueWithReply, nextIssueId, replyCheck, type IssueFilter, type IssueOrg,
   deptOptions, issueFormResync, issueResyncBase,
 } from './issue';
-import { ISSUE_FILES_MAX, issueDeleteBlock, issueFileKind, issueFilePathOk, issueFilesCheck, issueRecordNotes, issueWithFiles, issueWithoutFile } from './issue';
+import { ISSUE_FILES_MAX, issueDeleteBlock, issueFileKind, issueFilePathOk, issueFilesChangeCheck, issueFilesCheck, issueFileUrlOk, issueRecordNotes, issueWithFiles, issueWithoutFile } from './issue';
 import type { PmIssueFile } from './schema';
 
 /** 이슈 규칙 (데모 pRisk · issueForm) — 테스트용 작은 데이터 (§0.1-1). 오늘 = 2026-11-25 */
@@ -324,11 +324,12 @@ test('4-9 첨부 더하기 · 빼기 (latest 가 최신 이슈에 씀): 기록 �
   assert.deepEqual(i.files, [], '앞 이슈는 그대로 (새 이슈를 돌려줌)');
   assert.throws(() => issueWithFiles(x, Array.from({ length: 10 }, (_, k) => FL({ path: `pm/issues/I-012/z${k}.png` }))), /10개까지/);
   assert.throws(() => issueWithFiles(i, [FL({ path: 'pm/issues/I-012/a.png', url: 'data:,x' })]), /연결되지 않은/);
-  const y = issueWithoutFile(x, a.path);
+  assert.throws(() => issueWithoutFile(x, a.path, 'u3'), /올린 사람만 첨부를 지울 수 있습니다/, 'RI-4 사소-2');
+  const y = issueWithoutFile(x, a.path, 'u1');
   assert.deepEqual(y.files, []);
-  assert.throws(() => issueWithoutFile(x, 'pm/issues/I-012/nope.png'), /이 이슈의 첨부가 아닙니다/, '4-8 기록에 없는 경로');
+  assert.throws(() => issueWithoutFile(x, 'pm/issues/I-012/nope.png', 'u1'), /이 이슈의 첨부가 아닙니다/, '4-8 기록에 없는 경로');
   const bent = { ...x, files: [FL({ path: 'chat/r1/a.png' })] };
-  assert.throws(() => issueWithoutFile(bent, 'chat/r1/a.png'), /이 이슈의 첨부가 아닙니다/, 'S-47 기록의 경로 값이 바뀌어 있어도 막이에 걸림');
+  assert.throws(() => issueWithoutFile(bent, 'chat/r1/a.png', 'u1'), /이 이슈의 첨부가 아닙니다/, 'S-47 기록의 경로 값이 바뀌어 있어도 막이에 걸림');
 });
 
 test('4-9 첨부 기록 줄: 더하면 \'첨부\' 한 줄(이름들) · 빼면 \'첨부\' 한 줄(지움) · 첨부 그대로면 0', () => {
@@ -355,4 +356,16 @@ test('4-14 미리보기 종류 issueFileKind: 사진만 image — 0바이트 · 
   assert.equal(issueFileKind({ mime: 'application/pdf', size: 5, url: 'blob:x' }), 'file');
   assert.equal(issueFileKind({ mime: 'image/svg+xml', size: 5, url: 'blob:x' }), 'file', 'svg 는 사진 미리보기 안 함 (글자 파일)');
   assert.equal(issueFileKind({ mime: 'image/png', size: 5, url: '' }), 'file', '주소 없음');
+});
+
+test('RI-4 사소-3 · 사소-4 첨부 주소 = http(s) · blob 만 · take 저장의 바뀐 첨부도 확인 · 빠진 첨부는 올린 사람만', () => {
+  assert.deepEqual(['https://a/b', 'http://a', 'blob:http://x/1', ' HTTPS://A', 'javascript:alert(1)', 'data:,x', 'ftp://a', 'pm/issues/I-001/a.png', '', '//a/b'].map(issueFileUrlOk), [true, true, true, true, false, false, false, false, false, false]);
+  assert.equal(issueFilesCheck([FL({ path: 'pm/issues/I-012/a.png', url: 'javascript:alert(1)' })], 'I-012'), '파일 주소가 올바르지 않습니다');
+  const a = FL({ path: 'pm/issues/I-012/a.png', url: 'https://s/a' });
+  const b = FL({ path: 'pm/issues/I-012/b.png', url: 'https://s/b', by: 'u2' });
+  assert.equal(issueFilesChangeCheck([a, b], [a, b], 'I-012', 'u3'), null, '그대로면 통과');
+  assert.equal(issueFilesChangeCheck([a, b], [{ ...a, url: 'data:,x' }, b], 'I-012', 'u1'), '파일 저장소가 연결되지 않은 환경입니다 — 파일을 붙일 수 없습니다', '같은 경로의 주소가 바뀜');
+  assert.equal(issueFilesChangeCheck([a, b], [b], 'I-012', 'u1'), null, '내 첨부 빼기');
+  assert.equal(issueFilesChangeCheck([a, b], [a], 'I-012', 'u1'), '올린 사람만 첨부를 지울 수 있습니다', '남의 첨부 빼기');
+  assert.equal(issueFilesChangeCheck([a], [], 'I-012', ''), '올린 사람만 첨부를 지울 수 있습니다', '누군지 모름');
 });

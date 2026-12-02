@@ -8,7 +8,7 @@ import {
 import { PM_ISSUE_ACK_HOWS, type PmIssue, type PmIssueFile, type PmIssueNote } from '@/domain/pm/schema';
 import type { PmDerived, usePmMutations } from '@/features/pm/usePm';
 import { noticeSay, type PmNoticeResult } from '@/features/pm/issueNotify';
-import { PM_ISSUE_FILES_ON, filesBad, issueFileOpenUrl, pickedCheck, pmFileStore, type PickedFile } from '@/features/pm/issueFiles';
+import { ISSUE_FILE_MAX_TEXT, ISSUE_FILES_OFF_SAY, PM_ISSUE_FILES_ON, filesBad, issueFileOpenUrl, pickedCheck, pmFileStore, type PickedFile } from '@/features/pm/issueFiles';
 import type { usePmPeople } from '../../usePmPeople';
 import { Tag } from '../wbs/parts';
 
@@ -59,7 +59,7 @@ export function IssueTalk({ issue, notes, people, mut, onSay }: {
           <li key={x.id} className="rounded-lg border border-border bg-panel px-2.5 py-1.5">
             <div className="text-[11px] text-ink3"><b className="text-ink2">{people.labelOf(x.by) || '(알 수 없음)'}</b> · {when(x.at)}</div>
             {x.text && <div className="mt-0.5 whitespace-pre-wrap break-words text-ink">{x.text}</div>}
-            {x.files.length > 0 && <IssueFileList files={x.files} issueId={issue.id} people={people} />}
+            {x.files.length > 0 && <IssueFileList files={x.files} issueId={issue.id} people={people} onBad={setErr} />}
           </li>
         )))}
       </ol>
@@ -84,7 +84,7 @@ export function IssueTalk({ issue, notes, people, mut, onSay }: {
 
 // ── 사진 · 파일 첨부 (설계 11장 I-4) ─────────────────────
 
-/** 파일 고르기 버튼 — 고르자마자 크기 · 수를 확인(저장소 부르기 전, 10MB · 한 건 10개). 막히면 onBad(안내) */
+/** 파일 고르기 버튼 — 고르자마자 크기 · 수를 확인(저장소 부르기 전, 한 파일 한도 · 한 건 개수). 막히면 onBad(안내) */
 export function FilePick({ label, already, disabled, onPick, onBad }: { label: string; already: number; disabled?: boolean; onPick: (files: PickedFile[]) => void; onBad: (msg: string) => void }) {
   const ref = useRef<HTMLInputElement>(null);
   return (
@@ -97,7 +97,7 @@ export function FilePick({ label, already, disabled, onPick, onBad }: { label: s
         if (bad) { onBad(bad); return; }
         onPick(fs);
       }} />
-      <Button size="sm" variant="secondary" disabled={disabled} onClick={() => ref.current?.click()} title={`한 파일 10MB · 한 건 ${ISSUE_FILES_MAX}개까지`}>📎 {label}</Button>
+      <Button size="sm" variant="secondary" disabled={disabled} onClick={() => ref.current?.click()} title={`한 파일 ${ISSUE_FILE_MAX_TEXT} · 한 건 ${ISSUE_FILES_MAX}개까지`}>📎 {label}</Button>
     </>
   );
 }
@@ -118,9 +118,13 @@ export function PickedList({ files, onDrop }: { files: readonly PickedFile[]; on
   );
 }
 
-/** 첨부 열기 — 저장소가 주는 새 주소(만료되는 주소면 다시 받음)로, 사진은 새 창 · 그 밖은 원본 이름으로 내려받기 */
-async function openFile(f: PmIssueFile, issueId: string, download: boolean) {
+/**
+ * 첨부 열기 — 저장소가 주는 새 주소(만료되는 주소면 다시 받음)로, 사진은 새 창 · 그 밖은 원본 이름으로 내려받기.
+ * 주소를 못 받으면(첨부가 꺼진 모드 · http(s) · blob 아닌 주소) 열지 않고 안내 (RI-4 꼭-1 · 사소-4)
+ */
+async function openFile(f: PmIssueFile, issueId: string, download: boolean, onBad?: (msg: string) => void) {
   const u = await issueFileOpenUrl(f, issueId, pmFileStore);
+  if (!u) { onBad?.(PM_ISSUE_FILES_ON ? `파일 [${f.name}] 을(를) 열 수 없습니다 — 주소가 올바르지 않습니다` : ISSUE_FILES_OFF_SAY); return; }
   const a = document.createElement('a');
   a.href = u;
   a.target = '_blank';
@@ -129,27 +133,31 @@ async function openFile(f: PmIssueFile, issueId: string, download: boolean) {
   a.click();
 }
 
-/** 첨부 목록 — 사진은 미리보기, 그 밖은 파일 아이콘 · 이름 · 크기. 이름 = 원본 그대로(한글 포함). onRemove 가 있으면 올린 사람에게 [지우기] */
-export function IssueFileList({ files, issueId, people, onRemove, busy }: {
+/**
+ * 첨부 목록 — 사진은 미리보기, 그 밖은 파일 아이콘 · 이름 · 크기. 이름 = 원본 그대로(한글 포함). onRemove 가 있으면 올린 사람에게 [지우기].
+ * 첨부가 꺼진 모드면 미리보기도 안 함 (저장소 주소를 부르지 않게, RI-4 꼭-1) · 열 수 없으면 onBad(안내)
+ */
+export function IssueFileList({ files, issueId, people, onRemove, onBad, busy }: {
   files: readonly PmIssueFile[];
   issueId: string;
   people: ReturnType<typeof usePmPeople>;
   onRemove?: (f: PmIssueFile) => void;
+  onBad?: (msg: string) => void;
   busy?: boolean;
 }) {
   return (
     <ul className="mt-1.5 flex flex-wrap gap-2" aria-label="첨부 목록">
       {files.map((f) => (
         <li key={f.path || f.name} className="flex w-[180px] flex-col overflow-hidden rounded-lg border border-border bg-panel text-[11.5px]">
-          {issueFileKind(f) === 'image' ? (
-            <button type="button" className="block h-[110px] w-full bg-panel-alt" title={`${f.name} 크게 보기`} onClick={() => void openFile(f, issueId, false)}>
+          {PM_ISSUE_FILES_ON && issueFileKind(f) === 'image' ? (
+            <button type="button" className="block h-[110px] w-full bg-panel-alt" title={`${f.name} 크게 보기`} onClick={() => void openFile(f, issueId, false, onBad)}>
               <img src={f.url} alt={f.name} className="h-full w-full object-cover" loading="lazy" />
             </button>
           ) : (
             <div className="flex h-[52px] items-center justify-center bg-panel-alt text-[22px]" aria-hidden>📄</div>
           )}
           <div className="grid gap-0.5 px-2 py-1">
-            <button type="button" className="truncate text-left font-bold text-navy hover:underline" title={`${f.name} 내려받기`} onClick={() => void openFile(f, issueId, true)}>{f.name || '(이름 없음)'}</button>
+            <button type="button" className="truncate text-left font-bold text-navy hover:underline" title={`${f.name} 내려받기`} onClick={() => void openFile(f, issueId, true, onBad)}>{f.name || '(이름 없음)'}</button>
             <span className="flex items-center gap-1 text-[10.5px] text-ink3">
               {fileSizeText(f.size)} · {people.labelOf(f.by) || '(알 수 없음)'}{f.at ? ` · ${when(f.at)}` : ''}
               <span className="flex-1" />
@@ -164,7 +172,8 @@ export function IssueFileList({ files, issueId, people, onRemove, busy }: {
 
 /**
  * 이슈 창 안 첨부 칸 (I-4) — 첨부 목록 + [파일 · 사진 붙이기](고르면 바로 그 이슈 번호 폴더에 올리고 목록에 더함, 최신 값 위에서) · 올린 사람은 [지우기].
- * 첨부가 꺼진 모드(DB 모드 — ISSUE_FILES_DB_ON)면 버튼 없음. 로그인하지 않았으면 버튼 없음
+ * 첨부가 꺼진 모드(DB 모드 — ISSUE_FILES_DB_ON)면 칸을 숨김 — 기록이 있는 이슈만 목록(붙이기 · 지우기 · 미리보기 없음, 열면 '첨부는 아직 켜지지 않았습니다', RI-4 사소-9).
+ * 로그인하지 않았으면 버튼 없음
  */
 export function IssueFiles({ issue, people, mut, onSay }: {
   issue: PmIssue;
@@ -190,17 +199,18 @@ export function IssueFiles({ issue, people, mut, onSay }: {
       if (r.bad) setErr(r.say); else onSay(`${issue.id} ${r.say}`);
     } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
+  if (!PM_ISSUE_FILES_ON && !issue.files.length) return null;
   return (
     <section className="mt-4 rounded-xl border border-border p-3 text-[12px]">
       <div className="flex flex-wrap items-center gap-2">
         <b className="text-[13px] text-ink">사진 · 파일</b>
-        <small className="text-ink3">{issue.files.length} / {ISSUE_FILES_MAX}개 · 한 파일 10MB 까지</small>
+        <small className="text-ink3">{issue.files.length} / {ISSUE_FILES_MAX}개{PM_ISSUE_FILES_ON ? ` · 한 파일 ${ISSUE_FILE_MAX_TEXT} 까지` : ''}</small>
         <span className="flex-1" />
         {PM_ISSUE_FILES_ON && people.me && <FilePick label="파일 · 사진 붙이기" already={issue.files.length} disabled={busy || issue.files.length >= ISSUE_FILES_MAX} onPick={(fs) => void attach(fs)} onBad={setErr} />}
       </div>
       {err && <p className={`mt-1.5 text-[11.5px] font-bold ${filesBad(err) ? 'text-danger' : 'text-ink2'}`} role="alert">{err}</p>}
-      {issue.files.length ? <IssueFileList files={issue.files} issueId={issue.id} people={people} onRemove={(f) => void remove(f)} busy={busy} /> : <p className="mt-1 text-ink3">첨부 없음</p>}
-      {!PM_ISSUE_FILES_ON && <p className="mt-1 text-ink3">첨부는 아직 켜지지 않았습니다</p>}
+      {issue.files.length ? <IssueFileList files={issue.files} issueId={issue.id} people={people} onRemove={PM_ISSUE_FILES_ON ? (f) => void remove(f) : undefined} onBad={setErr} busy={busy} /> : <p className="mt-1 text-ink3">첨부 없음</p>}
+      {!PM_ISSUE_FILES_ON && <p className="mt-1 text-ink3">{ISSUE_FILES_OFF_SAY}</p>}
     </section>
   );
 }

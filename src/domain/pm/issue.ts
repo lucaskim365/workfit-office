@@ -247,8 +247,10 @@ export function issueFilePathOk(path: string, issueId: string): boolean {
   return new RegExp(`^pm/issues/${issueId}/[A-Za-z0-9]+(\\.[A-Za-z0-9]{1,5})?$`).test(path);
 }
 const isDataUrl = (url: string) => url.trim().toLowerCase().startsWith('data:');
+/** 첨부 주소 꼴 — `http(s):` · `blob:`(메모리 모드)만 (RI-4 사소-4 — `javascript:` 같은 주소를 기록 · 열기 둘 다 안 받음) */
+export const issueFileUrlOk = (url: string) => /^(https?:\/\/|blob:)/i.test((url || '').trim());
 /**
- * 첨부 목록 확인 — 안내 글 또는 null. 한 건 10개 · 주소 없음 · 파일 내용(`data:` 주소 — 저장소 미연결 환경)은 문서에 넣지 않음 · 경로 막이.
+ * 첨부 목록 확인 — 안내 글 또는 null. 한 건 10개 · 주소 없음 · 파일 내용(`data:` 주소 — 저장소 미연결 환경)은 문서에 넣지 않음 · `http(s)` · `blob` 아닌 주소 · 경로 막이.
  * 저장 함수(`updateIssue` 더한 첨부 · 댓글 첨부)도 이것으로 막음 — 화면을 거치지 않아도
  */
 export function issueFilesCheck(files: readonly PmIssueFile[], issueId: string): string | null {
@@ -256,6 +258,7 @@ export function issueFilesCheck(files: readonly PmIssueFile[], issueId: string):
   for (const f of files) {
     if (isDataUrl(f.url)) return '파일 저장소가 연결되지 않은 환경입니다 — 파일을 붙일 수 없습니다';
     if (!f.url.trim()) return '파일 주소가 없습니다';
+    if (!issueFileUrlOk(f.url)) return '파일 주소가 올바르지 않습니다';
     if (!issueFilePathOk(f.path, issueId)) return '첨부 경로가 이 이슈의 것이 아닙니다';
   }
   return null;
@@ -267,10 +270,25 @@ export function issueWithFiles(i: PmIssue, add: readonly PmIssueFile[]): PmIssue
   if (e) throw new Error(e);
   return { ...i, files };
 }
-/** 첨부 하나를 뺀 이슈 — 그 이슈 기록에 있고 막이를 통과한 경로만 (기록의 경로가 바뀌어 있어도 막이에 걸림, S-47) */
-export function issueWithoutFile(i: PmIssue, path: string): PmIssue {
-  if (!issueFilePathOk(path, i.id) || !i.files.some((f) => f.path === path)) throw new Error('이 이슈의 첨부가 아닙니다 — 다시 열어 확인해 주세요');
-  return { ...i, files: i.files.filter((f) => f.path !== path) };
+export const ISSUE_FILE_NOT_MINE = '올린 사람만 첨부를 지울 수 있습니다';
+/** 첨부 하나를 뺀 이슈 — 그 이슈 기록에 있고 막이를 통과한 경로만 (기록의 경로가 바뀌어 있어도 막이에 걸림, S-47) · 올린 사람만 (RI-4 사소-2) */
+export function issueWithoutFile(i: PmIssue, path: string, me: string): PmIssue {
+  const f = i.files.find((x) => x.path === path);
+  if (!issueFilePathOk(path, i.id) || !f) throw new Error('이 이슈의 첨부가 아닙니다 — 다시 열어 확인해 주세요');
+  if (!me || f.by !== me) throw new Error(ISSUE_FILE_NOT_MINE);
+  return { ...i, files: i.files.filter((x) => x.path !== path) };
+}
+/**
+ * 'take' 저장으로 바뀌는 첨부 확인 (저장 함수 막이) — 새로 더한 것 · 내용이 바뀐 것(같은 경로에 다른 주소 등, RI-4 사소-3)은 issueFilesCheck,
+ * 빠진 것은 올린 사람만 (RI-4 사소-2). 안내 글 또는 null
+ */
+export function issueFilesChangeCheck(before: readonly PmIssueFile[], after: readonly PmIssueFile[], issueId: string, by: string): string | null {
+  if (after.length > before.length && after.length > ISSUE_FILES_MAX) return issueFilesCheck(after, issueId);
+  const had = new Map(before.map((f) => [f.path, JSON.stringify(f)]));
+  const e = issueFilesCheck(after.filter((f) => had.get(f.path) !== JSON.stringify(f)), issueId);
+  if (e) return e;
+  const keep = new Set(after.map((f) => f.path));
+  return before.some((f) => !keep.has(f.path) && (!by || f.by !== by)) ? ISSUE_FILE_NOT_MINE : null;
 }
 /** 미리보기 종류 — 사진(주소 있음 · 0바이트 아님 · svg 아님)만 image, 그 밖은 파일 아이콘 (4-14 — 죽지 않게) */
 export function issueFileKind(f: Pick<PmIssueFile, 'mime' | 'size' | 'url'>): 'image' | 'file' {

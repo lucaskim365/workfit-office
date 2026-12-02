@@ -7,7 +7,7 @@ import type { PmIssue, PmIssueInput } from '@/domain/pm/schema';
 import { MAX_ATTACHMENT_BYTES } from '@/domain/chatMessage/schema';
 import { addIssueWithFiles, noteIssueNotify, type IssueNoticeOpts } from '@/features/pm/usePm';
 import {
-  ISSUE_FILE_MAX_BYTES, ISSUE_FILES_DB_ON, attachIssueFiles, detachIssueFile, filesSay, issueFileOpenUrl, issueFilePath, issueFilesOn, memoryFileStore, pickFileStore, pmFileStore,
+  ISSUE_FILE_MAX_BYTES, ISSUE_FILE_MAX_TEXT, ISSUE_FILES_DB_ON, ISSUE_FILES_OFF_SAY, attachIssueFiles, detachIssueFile, issueFileOpenUrl, issueFilePath, issueFilesOn, memoryFileStore, pickFileStore, pmFileStore,
   type PickedFile, type PmFileStore,
 } from '@/features/pm/issueFiles';
 import type { PmNoticeRepo } from '@/features/pm/issueNotify';
@@ -34,16 +34,18 @@ const pick = (name: string, size: number, type = 'application/octet-stream'): Pi
   return b as PickedFile;
 };
 /** 가짜 파일 저장소 — 부른 것을 모두 적음. failAt = 몇 번째 올리기(1부터)를 실패시킬지 · url = 돌려줄 주소 */
-function fakeStore(o: { failAt?: number[]; url?: (path: string) => string } = {}) {
+function fakeStore(o: { failAt?: number[]; url?: (path: string) => string; sign?: (path: string) => string } = {}) {
   const puts: Array<{ path: string; filename?: string; contentType?: string }> = [];
   const removes: string[] = [];
+  const signs: Array<[string, string]> = [];
   let n = 0;
+  let loads = 0;
   const store: PmFileStore = {
     async put(path, _data, opts) { n++; if (o.failAt?.includes(n)) throw new Error('서명 URL 발급 실패 (403)'); puts.push({ path, filename: opts?.filename, contentType: opts?.contentType }); return o.url ? o.url(path) : `https://files/${path}`; },
     async remove(path) { removes.push(path); },
-    async getSignUrl(path) { return `https://signed/${path}?t=1`; },
+    async getSignUrl(path, d) { signs.push([path, String(d)]); return o.sign ? o.sign(path) : `https://signed/${path}?t=1`; },
   };
-  return { store, puts, removes, load: async () => store, calls: () => n };
+  return { store, puts, removes, signs, load: async () => { loads++; return store; }, calls: () => n, loads: () => loads };
 }
 const PATH_RE = /^pm\/issues\/I-\d{3,}\/[A-Za-z0-9]{12}(\.[a-z0-9]{1,5})?$/;
 
@@ -85,7 +87,7 @@ test('4-2 · 4-10 · S-46 경로 = pm/issues/<번호>/<무작위 12자리>.<확�
   assert.deepEqual({ ...rec, path: '' }, { name: '견적서(최종).xlsx', size: 2048, mime: 'application/vnd.ms-excel', path: '', url: `https://files/${rec.path}`, by: 'u1', at: AT }, '4-9 기록 한 줄 = 이름 · 크기 · 종류 · 경로 · 주소 · 누가 · 언제');
   assert.match(rec.path, PATH_RE);
   assert.deepEqual(f.puts[0], { path: rec.path, filename: '견적서(최종).xlsx', contentType: 'application/vnd.ms-excel' }, '내려받는 이름 = 원본 이름 그대로');
-  assert.equal(filesSay(r), '파일 1개 첨부');
+  assert.equal(r.say, '파일 1개 첨부');
 });
 
 test('4-3 · S-48 같은 이름 파일을 두 번 · 한 번에 여러 개: 경로가 달라 둘 다 남음', async () => {
@@ -202,8 +204,8 @@ test('4-7 문서 저장이 막혀 기록을 못 빼면 저장소 파일도 안 �
   await attachIssueFiles(A, i.id, [pick('a.png', 5)], 'u1', f.load, AT);
   const p = A.peek().snap.issues.find((x) => x.id === i.id)!.files[0].path;
   await B.refresh();
-  // B 가 그 이슈의 첨부를 먼저 지움 → A 화면은 아직 그 경로가 있음
-  const r0 = await detachIssueFile(B, i.id, p, 'u2', f.load);
+  // 같은 사람(u1)이 다른 창 B 에서 먼저 지움 → A 화면은 아직 그 경로가 있음 (RI-4 사소-2: 남의 첨부는 못 지움)
+  const r0 = await detachIssueFile(B, i.id, p, 'u1', f.load);
   assert.equal(r0.bad, false);
   const r = await detachIssueFile(A, i.id, p, 'u1', f.load);
   assert.equal(r.bad, true, '최신 기록엔 없음 → 막힘');
@@ -260,10 +262,18 @@ test('댓글 첨부 (설계 11장 — 댓글 문서의 files): 이슈 문서 쓰
   assert.equal(A.peek().snap.issueNotes.filter((n) => n.issueId === i.id && !n.sys).length, 2);
   // 글도 파일도 없음 → 지금처럼 막힘
   await assert.rejects(noteIssueNotify(A, i.id, '  ', 'u2', nopt, [], f.load), /댓글을 입력해 주세요/);
-  // 댓글 저장이 막힘(로그인 안 함) → 올린 파일 지움
+  // 로그인 안 함 → 올리기 전에 막힘 (저장소 부르기 0)
   const g = fakeStore();
   await assert.rejects(noteIssueNotify(A, i.id, '글', '', nopt, [pick('c.png', 5)], g.load), /로그인/);
-  assert.deepEqual(g.removes, g.puts.map((x) => x.path));
+  assert.equal(g.calls(), 0);
+  // RI-4 C-8: 올린 뒤 댓글 저장이 막힘(가짜 DB 쓰기 실패) → 올린 것만 한 번씩 지움 · 댓글 0 · 안내에 지운 수
+  const h = fakeStore();
+  const before = A.peek().snap.issueNotes.filter((n) => n.issueId === i.id && !n.sys).length;
+  db.failAt(1);
+  await assert.rejects(noteIssueNotify(A, i.id, '글', 'u2', nopt, [pick('c.png', 5), pick('d.png', 5)], h.load), /올린 파일 2개를 지웠습니다/);
+  assert.equal(h.puts.length, 2);
+  assert.deepEqual(h.removes, h.puts.map((x) => x.path));
+  assert.equal((await createPmStore(TODAY, { db }).refresh()).snap.issueNotes.filter((n) => n.issueId === i.id && !n.sys).length, before);
   // 댓글 첨부가 붙은 옛 이슈 = 삭제 막음 (4-12)
   const o = await A.addIssue(OLD, 'u1');
   await noteIssueNotify(A, o.id, '', 'u1', nopt, [pick('d.png', 5)], f.load);
@@ -319,8 +329,10 @@ test('4-15 · 11.3-3 메모리 모드는 가짜 저장소(blob: 주소) — 실�
   assert.equal(mem, memoryFileStore);
   assert.equal(mem.fake, true);
   assert.equal(loaded, 0, '메모리 모드 = 실제 저장소 불러오기 0');
-  await pickFileStore('appwrite', loadReal)();
-  assert.equal(loaded, 1);
+  await assert.rejects(pickFileStore('appwrite', loadReal)(), (e: Error) => e.message === ISSUE_FILES_OFF_SAY);
+  assert.equal(loaded, 0, 'DB 모드 · 꺼짐 = 실제 저장소 불러오기 0 (RI-4 꼭-1)');
+  await pickFileStore('appwrite', loadReal, true)();
+  assert.equal(loaded, 1, '켠 뒤에만 실제 저장소');
   assert.equal(await pmFileStore(), memoryFileStore, '테스트 · 개발 서버 기본(VITE_PM_DRIVER 없음) = 가짜');
   // 메모리 모드로 올린 기록 = blob: 주소 · 문서에 data: 없음
   const s = createPmStore(TODAY);
@@ -330,7 +342,7 @@ test('4-15 · 11.3-3 메모리 모드는 가짜 저장소(blob: 주소) — 실�
   const rec = s.peek().snap.issues.find((x) => x.id === i.id)!.files[0];
   assert.ok(rec.url.startsWith('blob:'), rec.url);
   assert.ok(s.peek().snap.issues.every((x) => x.files.every((f) => !f.url.trim().toLowerCase().startsWith('data:'))), '문서에 파일 내용(data:) 없음');
-  assert.equal(filesSay(r), '파일 1개 첨부 (메모리 모드 — 실제 저장소에 올리지 않음)');
+  assert.equal(r.say, '파일 1개 첨부 (메모리 모드 — 실제 저장소에 올리지 않음)');
   // 실제 저장소는 늦게 불러오기만 (import 문 없음) · storage.ts 를 부르는 PM 파일은 issueFiles.ts 하나
   const src = readFileSync(join(process.cwd(), 'src/features/pm/issueFiles.ts'), 'utf8');
   assert.ok(!/^import[^\n]*shared\/lib\/storage/m.test(src));
@@ -365,4 +377,159 @@ test('첨부 실패 안내는 빨강 · 오래 (pmMsgBad) — 성공 안내는 �
   for (const r of bads) assert.equal(pmMsgBad(`${i.id} 이슈 등록 · ${r.say}`), true, r.say);
   const ok = await attachIssueFiles(s, i.id, [pick('a.png', 5)], 'u1', fakeStore().load, AT);
   assert.equal(pmMsgBad(`${i.id} 이슈 등록 · ${ok.say}`), false);
+});
+
+// ═══ RI-4 반영 (검토 시험 A-2 · C-5 ~ C-8 · D-5 · E-1 · F-3 ~ F-5) ═══════════════
+const recOf = async (db: ReturnType<typeof seededDb>, id: string) => (await createPmStore(TODAY, { db }).refresh()).snap.issues.find((x: PmIssue) => x.id === id)!;
+
+test('RI-4 꼭-1 DB 모드 · 첨부 꺼짐: 올리기 · 지우기 · 여는 주소 받기 전부 실제 저장소를 불러오지 않음 (막는 곳 = 저장소 고르기 하나)', async () => {
+  assert.equal(issueFilesOn('appwrite'), false);
+  const s = createPmStore(TODAY);
+  const i = await s.addIssue(OLD, 'u1');
+  await attachIssueFiles(s, i.id, [pick('a.png', 5, 'image/png'), pick('b.png', 5, 'image/png')], 'u1', fakeStore().load, AT); // 켰던 때 남은 첨부 기록
+  const real = fakeStore();
+  const off = pickFileStore('appwrite', real.load); // DB 모드 화면이 받는 저장소 (pmFileStore 와 같은 식)
+  const [fa, fb] = s.peek().snap.issues.find((x) => x.id === i.id)!.files;
+  assert.equal(await issueFileOpenUrl(fa, i.id, off), '', '열기 = 빈 주소 (화면은 안내)');
+  const r = await detachIssueFile(s, i.id, fb.path, 'u1', off);
+  assert.deepEqual([r.bad, r.say], [true, ISSUE_FILES_OFF_SAY]);
+  assert.equal(s.peek().snap.issues.find((x) => x.id === i.id)!.files.length, 2, '기록도 그대로');
+  const up = await attachIssueFiles(s, i.id, [pick('c.png', 5)], 'u1', off, AT);
+  assert.deepEqual([up.added, up.bad], [0, true]);
+  assert.ok(up.say.includes(ISSUE_FILES_OFF_SAY), up.say);
+  await noteIssueNotify(s, i.id, '글', 'u1', nopt, [pick('d.png', 5)], off).catch(() => null);
+  assert.deepEqual([real.loads(), real.puts.length, real.removes.length, real.signs.length], [0, 0, 0, 0]);
+  // 훅은 따로 막지 않음 — 꺼짐 확인은 저장소 고르기 하나 (pmFileStore = pickFileStore(PM_DRIVER, …))
+  const src = readFileSync(join(process.cwd(), 'src/features/pm/usePm.ts'), 'utf8');
+  assert.ok(!/PM_ISSUE_FILES_ON \?/.test(src));
+});
+
+test('RI-4 꼭-2 붙이기 저장이 일부만 됨(이슈 문서는 써지고 기록 줄에서 끊김): 다시 읽은 기록에 경로가 있으면 파일을 지우지 않음 — 죽은 첨부 0 (C-5)', async () => {
+  const db = seededDb(TODAY);
+  const A = createPmStore(TODAY, { db });
+  await A.refresh();
+  const i = await A.addIssue(OLD, 'u1');
+  const f = fakeStore();
+  db.failAt(2);
+  const r = await attachIssueFiles(A, i.id, [pick('a.png', 5), pick('b.png', 5)], 'u1', f.load, AT);
+  const left = (await recOf(db, i.id)).files.map((x) => x.path);
+  assert.equal(left.length, 2);
+  assert.deepEqual(f.removes, [], '기록에 남은 파일은 저장소에서 안 지움');
+  assert.deepEqual(A.peek().snap.issues.find((x) => x.id === i.id)!.files.map((x) => x.path), left, '화면도 다시 읽은 값');
+  assert.equal(r.added, 2);
+  assert.match(r.say, /^첨부는 저장됨 \(파일 2개\)/);
+});
+
+test('RI-4 꼭-2 새 이슈 등록 창 길도 같음 (C-6) · 다시 읽기도 실패하면 지우지 않음 · 통째로 막히면 지금처럼 지움', async () => {
+  const db = seededDb(TODAY);
+  const A = createPmStore(TODAY, { db });
+  await A.refresh();
+  const f = fakeStore();
+  db.failAt(4);
+  const a = await addIssueWithFiles(A, COOP, 'u1', nopt, [pick('a.png', 5)], f.load);
+  assert.equal((await recOf(db, a.issue.id)).files.length, 1);
+  assert.deepEqual(f.removes, []);
+  // 저장도 다시 읽기도 실패 → 확인 못 함 = 지우지 않음 (주인 없는 파일이 죽은 첨부보다 안전)
+  const B = createPmStore(TODAY, { db });
+  await B.refresh();
+  const k = await B.addIssue(OLD, 'u1');
+  const blind = { ...B, refresh: async () => { throw new Error('다시 읽기 실패'); } } as typeof B;
+  const g = fakeStore();
+  db.failAt(1);
+  const r = await attachIssueFiles(blind, k.id, [pick('c.png', 5)], 'u1', g.load, AT);
+  assert.deepEqual([g.puts.length, g.removes.length, r.bad], [1, 0, true]);
+  assert.match(r.say, /^첨부 기록이 저장됐는지 확인하지 못했습니다 — 올린 파일 1개는 지우지 않았습니다/);
+  // 통째로 막힘(기록 없음) → 지움
+  const h = fakeStore();
+  db.failAt(1);
+  const r2 = await attachIssueFiles(B, k.id, [pick('d.png', 5)], 'u1', h.load, AT);
+  assert.deepEqual(h.removes, h.puts.map((x) => x.path));
+  assert.match(r2.say, /^첨부 기록을 저장하지 못했습니다 — 올린 파일 1개를 지웠습니다/);
+});
+
+test('RI-4 꼭-2 댓글 길: 저장 뒤 오류가 와도 댓글 기록에 경로가 있으면 지우지 않음 · 다시 읽기 실패면 지우지 않음', async () => {
+  const s = createPmStore(TODAY);
+  const i = await s.addIssue(COOP, 'u1');
+  const late = { ...s, latest: (async (...a: Parameters<typeof s.latest>) => { await s.latest(...a); throw new Error('응답 끊김'); }) as typeof s.latest } as typeof s;
+  const f = fakeStore();
+  await assert.rejects(noteIssueNotify(late, i.id, '사진', 'u2', nopt, [pick('a.png', 5)], f.load), /댓글 · 첨부는 저장됨/);
+  assert.deepEqual(f.removes, []);
+  assert.equal(s.peek().snap.issueNotes.filter((n) => n.issueId === i.id && !n.sys)[0].files.length, 1);
+  const blind = { ...s, latest: (async () => { throw new Error('끊김'); }) as typeof s.latest, refresh: async () => { throw new Error('다시 읽기 실패'); } } as typeof s;
+  const g = fakeStore();
+  await assert.rejects(noteIssueNotify(blind, i.id, '사진', 'u2', nopt, [pick('b.png', 5)], g.load), /올린 파일 1개는 지우지 않았습니다/);
+  assert.deepEqual(g.removes, []);
+});
+
+test('RI-4 꼭-2 거울 — 첨부 지우기가 일부만 저장(기록은 빠짐): 저장소 파일도 지움 · 기록이 남았으면 안 지움 (C-7)', async () => {
+  const db = seededDb(TODAY);
+  const A = createPmStore(TODAY, { db });
+  await A.refresh();
+  const i = await A.addIssue(OLD, 'u1');
+  const f = fakeStore();
+  await attachIssueFiles(A, i.id, [pick('a.png', 5), pick('b.png', 5)], 'u1', f.load, AT);
+  const [p, q] = A.peek().snap.issues.find((x) => x.id === i.id)!.files.map((x) => x.path);
+  db.failAt(2);
+  const r = await detachIssueFile(A, i.id, p, 'u1', f.load);
+  assert.equal((await recOf(db, i.id)).files.length, 1);
+  assert.deepEqual(f.removes, [p], '기록이 빠졌으면 파일도 지움 (주인 없는 파일 0)');
+  assert.match(r.say, /^첨부 지움 — a\.png/);
+  db.failAt(1);
+  const r2 = await detachIssueFile(A, i.id, q, 'u1', f.load);
+  assert.equal(r2.bad, true);
+  assert.deepEqual(f.removes, [p], '기록이 남았으면 안 지움');
+});
+
+test('RI-4 사소-2 첨부 지우기 = 올린 사람만 — detachIssueFile · updateIssue 저장 함수도 막음 (E-1)', async () => {
+  const s = createPmStore(TODAY);
+  const i = await s.addIssue(COOP, 'u1');
+  const f = fakeStore();
+  await attachIssueFiles(s, i.id, [pick('a.png', 5)], 'u1', f.load, AT);
+  const cur = s.peek().snap.issues.find((x) => x.id === i.id)!;
+  const r = await detachIssueFile(s, i.id, cur.files[0].path, 'u3', f.load);
+  assert.deepEqual([r.bad, r.say, f.removes.length], [true, '올린 사람만 첨부를 지울 수 있습니다', 0]);
+  await assert.rejects(s.updateIssue(i.id, { ...cur, files: [] }, 'take', 'u3'), /올린 사람만 첨부를 지울 수 있습니다/);
+  assert.equal(s.peek().snap.issues.find((x) => x.id === i.id)!.files.length, 1);
+  await s.updateIssue(i.id, { ...cur, files: [] }, 'take', 'u1');
+  assert.equal(s.peek().snap.issues.find((x) => x.id === i.id)!.files.length, 0);
+});
+
+test('RI-4 사소-3 · 사소-4 저장 함수: 이미 있는 첨부의 주소를 data: 로 바꾸기 · http(s) · blob 이 아닌 주소 막음 (D-5 · F-4)', async () => {
+  const s = createPmStore(TODAY);
+  const i = await s.addIssue(OLD, 'u1');
+  await attachIssueFiles(s, i.id, [pick('a.png', 5)], 'u1', fakeStore().load, AT);
+  const cur = s.peek().snap.issues.find((x) => x.id === i.id)!;
+  await assert.rejects(s.updateIssue(i.id, { ...cur, files: cur.files.map((v) => ({ ...v, url: 'data:image/png;base64,AAAA' })) }, 'take', 'u1'), /파일 저장소가 연결되지 않은/);
+  const js = { name: 'x.png', size: 1, mime: 'image/png', path: `pm/issues/${i.id}/bbbbbbbbbbbb.png`, url: 'javascript:alert(1)', by: 'u1', at: AT };
+  await assert.rejects(s.updateIssue(i.id, { ...cur, files: [...cur.files, js] }, 'take', 'u1'), /파일 주소가 올바르지 않습니다/);
+  await assert.rejects(s.updateIssue(i.id, cur, 'take', 'u1', '', [{ ...js, url: 'ftp://x/a' }]), /파일 주소가 올바르지 않습니다/);
+  assert.ok(s.peek().snap.issues.find((x) => x.id === i.id)!.files.every((v) => v.url.startsWith('https://')));
+  // 저장소가 http(s) · blob 이 아닌 주소를 주면 기록하지 않음 (올린 그 파일은 한 번 지움)
+  const g = fakeStore({ url: () => 'javascript:alert(1)' });
+  const r = await attachIssueFiles(s, i.id, [pick('c.png', 5)], 'u1', g.load, AT);
+  assert.deepEqual([r.added, r.bad, g.removes], [0, true, g.puts.map((x) => x.path)]);
+  // 열기: 기록의 주소가 http(s) · blob 이 아니면 빈 주소 (새 창으로 안 엶)
+  const broken: PmFileStore = { ...g.store, async getSignUrl() { throw new Error('403'); } };
+  assert.equal(await issueFileOpenUrl({ ...js, path: 'chat/x.png' }, i.id, g.load), '');
+  assert.equal(await issueFileOpenUrl(js, i.id, async () => broken), '');
+  assert.equal(await issueFileOpenUrl({ ...js, url: 'blob:http://x/1' }, i.id, async () => broken), 'blob:http://x/1');
+});
+
+test('RI-4 사소-5 · 사소-6 열기: inline / 내려받기 = 미리보기 기준(issueFileKind) · 주소 꼴이 아닌 값이면 기록의 주소 (F-3 · F-5)', async () => {
+  const f = fakeStore();
+  const base = { name: 'a', size: 5, by: 'u1', at: AT, url: 'https://files/x' };
+  await issueFileOpenUrl({ ...base, path: 'pm/issues/I-001/cccccccccccc.svg', mime: 'image/svg+xml' }, 'I-001', f.load);
+  await issueFileOpenUrl({ ...base, path: 'pm/issues/I-001/dddddddddddd.html', mime: 'text/html' }, 'I-001', f.load);
+  await issueFileOpenUrl({ ...base, path: 'pm/issues/I-001/eeeeeeeeeeee.png', mime: 'image/png', size: 0 }, 'I-001', f.load);
+  await issueFileOpenUrl({ ...base, path: 'pm/issues/I-001/ffffffffffff.png', mime: 'image/png' }, 'I-001', f.load);
+  assert.deepEqual(f.signs.map((x) => x[1]), ['attachment', 'attachment', 'attachment', 'inline']);
+  const g = fakeStore({ sign: (p) => p }); // storage.ts dataurl 어댑터처럼 경로 글자를 그대로 돌려줌
+  assert.equal(await issueFileOpenUrl({ ...base, path: 'pm/issues/I-001/aaaaaaaaaaaa.xlsx', mime: '' }, 'I-001', g.load), 'https://files/x');
+});
+
+test('RI-4 사소-8 한도 글자도 상수에서 계산 — 화면 파일에 MB 숫자를 다시 적지 않음', () => {
+  assert.equal(ISSUE_FILE_MAX_TEXT, '10MB');
+  for (const f of ['src/modules/gw/pm/views/issue/IssueDetail.tsx', 'src/modules/gw/pm/views/issue/IssueFormModal.tsx']) {
+    assert.ok(!/\d+\s?MB/.test(readFileSync(join(process.cwd(), f), 'utf8')), f);
+  }
 });

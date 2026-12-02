@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
 import { isDone } from '@/domain/pm/rules';
-import { ISSUE_CATS, ISSUE_FORM_SEVS, ISSUE_PRIO_LABEL, ISSUE_STATES, isCoop, issueCheck, issueDeleteBlock, issueFormResync, issueResyncBase, type DeptOpt } from '@/domain/pm/issue';
+import { ISSUE_CATS, ISSUE_FILES_MAX, ISSUE_FORM_SEVS, ISSUE_PRIO_LABEL, ISSUE_STATES, isCoop, issueCheck, issueDeleteBlock, issueFormResync, issueResyncBase, type DeptOpt } from '@/domain/pm/issue';
 import { pmStore } from '@/data/pm/pmStoreInstance';
 import { PM_ISSUE_PRIOS, type PmIssue, type PmIssueInput } from '@/domain/pm/schema';
 import type { PmDerived, usePmMutations } from '@/features/pm/usePm';
@@ -11,7 +11,7 @@ import type { usePmPeople } from '../../usePmPeople';
 import { PARTIAL_LOCK_MSG, usePmPartialLock } from '@/features/pm/pmSaveBus';
 import { pmBase, type PmBases } from '@/data/pm/pm.store';
 import { FilePick, IssueCoopPanel, IssueFiles, IssueTalk, PickedList } from './IssueDetail';
-import { PM_ISSUE_FILES_ON, filesBad, type PickedFile } from '@/features/pm/issueFiles';
+import { ISSUE_FILE_MAX_TEXT, PM_ISSUE_FILES_ON, filesBad, type PickedFile } from '@/features/pm/issueFiles';
 
 /**
  * 이슈 등록 · 수정 창 (데모 issueForm 3182) + 2차 팀간 업무협조 칸 (설계 11장 I-1).
@@ -203,7 +203,7 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
         <F label="조치 내용" full bad={bad('action')} help="해결로 바꿀 때는 꼭 적어 주세요"><textarea className={`${inp} min-h-[70px]`} value={v.action} onChange={(e) => set('action', e.target.value)} /></F>
         {isNew && PM_ISSUE_FILES_ON && (
           <div className="grid gap-1.5 text-[11.5px] font-bold text-ink2 sm:col-span-2">
-            <span className="flex items-center gap-2">사진 · 파일 <small className="font-normal text-ink3">— 한 파일 10MB · 10개까지, 등록하면 이슈 번호가 정해진 뒤 올라갑니다</small><span className="flex-1" />
+            <span className="flex items-center gap-2">사진 · 파일 <small className="font-normal text-ink3">— 한 파일 {ISSUE_FILE_MAX_TEXT} · {ISSUE_FILES_MAX}개까지, 등록하면 이슈 번호가 정해진 뒤 올라갑니다</small><span className="flex-1" />
               <FilePick label="파일 · 사진 고르기" already={pend.length} disabled={busy} onPick={(fs) => { setPend((o) => [...o, ...fs]); if (err?.[1] === 'files') setErr(null); }} onBad={(m) => setErr([m, 'files'])} />
             </span>
             {pend.length > 0 && <PickedList files={pend} onDrop={(k) => setPend((o) => o.filter((_, j) => j !== k))} />}

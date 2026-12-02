@@ -13,7 +13,7 @@ import {
 import type { PmIssue, PmIssueFile, PmIssueInput } from '@/domain/pm/schema';
 import { clearPmSaveError, reportPmSaveError } from './pmSaveBus';
 import { pmNoticeRepo, sendIssueNotices, type PmNoticeRepo, type PmNoticeResult } from './issueNotify';
-import { attachIssueFiles, detachIssueFile, dropUploaded, pickedCheck, PM_ISSUE_FILES_ON, pmFileStore, uploadIssueFiles, uploadSay, type IssueFilesResult, type PickedFile, type PmFileStore } from './issueFiles';
+import { attachIssueFiles, detachIssueFile, pickedCheck, pmFileStore, settleUploaded, uploadIssueFiles, uploadSay, type IssueFilesResult, type PickedFile, type PmFileStore } from './issueFiles';
 import { nowLocalIso } from '@/shared/lib/datetime';
 
 /**
@@ -117,7 +117,8 @@ export async function replyIssueNotify(s: PmStore, id: string, r: ReplyInput, me
 }
 /**
  * 댓글 → 요청자 · 수신 담당자(없으면 수신 팀) · 관련자, 댓글마다 1줄.
- * 댓글 첨부 (I-4): 확인(크기 · 10개 · 글 · 로그인) → 그 이슈 번호 폴더에 올림 → 댓글 문서 1건에 첨부 기록 (이슈 문서 쓰기 0). 댓글 저장이 막히면 올린 파일을 한 번 지우려 함.
+ * 댓글 첨부 (I-4): 확인(크기 · 10개 · 글 · 로그인) → 그 이슈 번호 폴더에 올림 → 댓글 문서 1건에 첨부 기록 (이슈 문서 쓰기 0).
+ * 댓글 저장이 막히면 다시 읽어 댓글 기록에 없는 파일만 한 번 지우려 함 · 다시 읽기도 실패하면 안 지움 (RI-4 꼭-2).
  * 올리기가 거절되면 올라간 것만 붙여 댓글을 저장 · 글도 올라간 파일도 없으면 저장 안 함
  */
 export async function noteIssueNotify(s: PmStore, id: string, text: string, me: string, n: IssueNoticeOpts, list: readonly PickedFile[] = [], load: () => Promise<PmFileStore> = pmFileStore): Promise<{ notice: PmNoticeResult; files: IssueFilesResult | null }> {
@@ -137,8 +138,12 @@ export async function noteIssueNotify(s: PmStore, id: string, text: string, me: 
   try {
     await s.latest('updateIssue', issueNoteMake(id, text, me, up.files));
   } catch (x) {
-    await dropUploaded(id, up);
-    throw up.files.length ? new PmLatestError(`${(x as Error).message} — 올린 파일 ${up.files.length}개를 지웠습니다`) : x;
+    if (!up.files.length) throw x;
+    const msg = (x as Error).message;
+    const r = await settleUploaded(s, id, up, x, (snap) => snap.issueNotes.filter((v) => v.issueId === id).flatMap((v) => v.files ?? []));
+    if (r.unknown) throw new PmLatestError(`${msg} — 댓글이 저장됐는지 확인하지 못해 올린 파일 ${up.files.length}개는 지우지 않았습니다`);
+    if (r.kept) throw new PmLatestError(`${msg} — 댓글 · 첨부는 저장됨 (올린 파일은 지우지 않았습니다)`);
+    throw new PmLatestError(`${msg} — 올린 파일 ${up.files.length}개를 지웠습니다`);
   }
   return { notice: await noticeAfter(n, me, () => [{ kind: '댓글', text: text.trim() || `파일 ${up.files.length}개` }, issueNow(s, id)]), files };
 }
@@ -313,14 +318,14 @@ export function usePmMutations(me: string, nameOf?: (id: string) => string) {
     // 5단계: 이슈 (여러 화면에서 등록 창을 열어서 여기 둠)
     // 등록 · 수정 · 회신 · 댓글은 저장이 끝난 뒤 그룹웨어 알림 (11장 I-3) — 돌려받는 notice = 보낸 수 · 실패 수 (화면 안내)
     // 새 이슈의 파일 (I-4) = 등록이 끝나 최종 번호를 받은 뒤 올림. 첨부가 꺼진 모드(DB 모드 — ISSUE_FILES_DB_ON)면 파일을 받지 않음
-    addIssue: useM(({ x, notice, files = [] }: { x: PmIssueInput; notice: IssueNoticeHook; files?: PickedFile[] }) => addIssueWithFiles(s, x, me, { ...notice, repo: pmNoticeRepo }, PM_ISSUE_FILES_ON ? files : [], pmFileStore)),
+    addIssue: useM(({ x, notice, files = [] }: { x: PmIssueInput; notice: IssueNoticeHook; files?: PickedFile[] }) => addIssueWithFiles(s, x, me, { ...notice, repo: pmNoticeRepo }, files, pmFileStore)),
     updateIssue: useM(({ id, x, base, notice }: { id: string; x: PmIssueInput; base: PmBases; notice: IssueNoticeHook }) => updateIssueNotify(s, base, id, x, me, { ...notice, repo: pmNoticeRepo })),
     removeIssue: useM((id: string) => s.removeIssue(id)),
     escalateIssue: useM((id: string) => s.escalateIssue(id, me)),
     // 2차: 댓글 (11장 I-2 — 새 'note' 문서 1건, 막히지 않음)
-    addIssueNote: useM(({ id, text, notice, files = [] }: { id: string; text: string; notice: IssueNoticeHook; files?: PickedFile[] }) => noteIssueNotify(s, id, text, me, { ...notice, repo: pmNoticeRepo }, PM_ISSUE_FILES_ON ? files : [], pmFileStore)),
+    addIssueNote: useM(({ id, text, notice, files = [] }: { id: string; text: string; notice: IssueNoticeHook; files?: PickedFile[] }) => noteIssueNotify(s, id, text, me, { ...notice, repo: pmNoticeRepo }, files, pmFileStore)),
     // 2차: 이슈 첨부 더하기 · 지우기 (11장 I-4 — 최신 값 위에서 목록 칸 고침, 새 저장 함수 없음)
-    attachIssueFiles: useM(({ id, files }: { id: string; files: PickedFile[] }) => attachIssueFiles(s, id, PM_ISSUE_FILES_ON ? files : [], me, pmFileStore)),
+    attachIssueFiles: useM(({ id, files }: { id: string; files: PickedFile[] }) => attachIssueFiles(s, id, files, me, pmFileStore)),
     removeIssueFile: useM(({ id, path }: { id: string; path: string }) => detachIssueFile(s, id, path, me, pmFileStore)),
     // 2차: 협조 요청 회신 · 송수신 확인 (11장 — 최신 값 위에 한 줄 더함). 송수신 확인은 그룹웨어 알림 없음 (3-9)
     replyIssue: useM(({ id, r, notice }: { id: string; r: ReplyInput; notice: IssueNoticeHook }) => replyIssueNotify(s, id, r, me, nowLocalIso(), todayStr(), { ...notice, repo: pmNoticeRepo })),
