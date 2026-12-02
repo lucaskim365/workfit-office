@@ -5,6 +5,7 @@ import { useDepartments } from '@/features/department/useDepartments';
 import { useDepartmentMembers } from '@/features/departmentMember/useDepartmentMembers';
 import { deptOptions, type IssueOrg } from '@/domain/pm/issue';
 import { isTestAccount } from '@/domain/user/testAccount';
+import { isKnownTestUserId } from '@/data/_backend/testAccountVisibility';
 import type { IssueNoticeHook } from '@/features/pm/usePm';
 
 /**
@@ -81,6 +82,10 @@ export function usePmPeople() {
   }, [people, depts]);
   /** 그룹웨어 알림 계산 (11장 I-3) — 조직 · 사람 목록(퇴사 뺀 것, 테스트 계정 표시) · 보낸 사람 이름 */
   const me = user?.id ?? '';
-  const notice = useMemo<IssueNoticeHook>(() => ({ org, people: people.map((p) => ({ id: p.id, test: p.test })), senderName: byId.get(me)?.name ?? user?.name ?? '' }), [org, people, byId, me, user?.name]);
+  // isTest = 사람 목록에 안 보이는 테스트 계정(일반 직원 화면)도 알아봄 — 담당자가 테스트 계정이면 그 사람만 빠지고 팀으로 퍼지지 않게 (RI-3 사소-3)
+  const notice = useMemo<IssueNoticeHook>(() => ({
+    org, people: people.map((p) => ({ id: p.id, test: p.test })), senderName: byId.get(me)?.name ?? user?.name ?? '',
+    isTest: (id: string) => !!byId.get(id)?.test || isKnownTestUserId(id),
+  }), [org, people, byId, me, user?.name]);
   return { me, notice, people, nameOf, labelOf, idByName, org, deptOpts, recvDeptOpts, peopleOfDept, myDeptId: byId.get(user?.id ?? '')?.deptId ?? '' };
 }

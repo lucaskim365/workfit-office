@@ -12,7 +12,7 @@ import {
 } from '@/domain/pm/issue';
 import type { PmIssue, PmIssueInput } from '@/domain/pm/schema';
 import { clearPmSaveError, reportPmSaveError } from './pmSaveBus';
-import { pmNoticeRepo, sendIssueNotices, type PmNoticeRepo } from './issueNotify';
+import { pmNoticeRepo, sendIssueNotices, type PmNoticeRepo, type PmNoticeResult } from './issueNotify';
 import { nowLocalIso } from '@/shared/lib/datetime';
 
 /**
@@ -74,32 +74,63 @@ export const issueNoteMake = (id: string, text: string, me: string) => {
 export type IssueNoticeOpts = IssueNoticeCtx & { senderName: string; repo: () => Promise<PmNoticeRepo> };
 /** 화면이 넘기는 것 (usePmPeople().notice) — 알림 저장소는 훅이 모드에 맞게 붙임 */
 export type IssueNoticeHook = IssueNoticeCtx & { senderName: string };
-/** ev 나 i 가 없으면 보낼 것 없음 (0줄) */
-const noticeOf = (n: IssueNoticeOpts, ev: IssueNoticeEvent | null, i: PmIssue | undefined, me: string) => sendIssueNotices(ev && i ? issueNotices(ev, i, me, n) : [], n.senderName, n.repo);
+/**
+ * 저장 뒤 알림 단계 — 계산 · 보내기에서 무엇이 나도 '알림 실패' 로 끝남(저장 실패처럼 끝나 다시 눌러 이슈가 2건 되지 않게, RI-3 사소-1).
+ * 계산이 던지면 받는 사람 수를 몰라 1명으로 셈. pick 이 사건 · 이슈를 못 주면 보낼 것 없음(0줄).
+ * 협조 요청인데 받는 사람이 0명이면 none ('알림 받는 사람 없음', RI-3 사소-2)
+ */
+async function noticeAfter(n: IssueNoticeOpts, me: string, pick: () => [IssueNoticeEvent | null, PmIssue | undefined]): Promise<PmNoticeResult> {
+  try {
+    const [ev, i] = pick();
+    if (!ev || !i) return { sent: 0, failed: 0, fake: false };
+    const list = issueNotices(ev, i, me, n);
+    if (!list.length) return isCoop(i) ? { sent: 0, failed: 0, fake: false, none: true } : { sent: 0, failed: 0, fake: false };
+    return await sendIssueNotices(list, n.senderName, n.repo);
+  } catch {
+    return { sent: 0, failed: 1, fake: false };
+  }
+}
 const issueNow = (s: PmStore, id: string) => s.peek().snap.issues.find((x) => x.id === id);
 /** 새 이슈 등록 → 협조 요청이면 수신 쪽에 알림. 번호를 다시 받아도 저장이 끝난 뒤 한 번 (3-5 · 3-6) */
 export async function addIssueNotify(s: PmStore, x: PmIssueInput, me: string, n: IssueNoticeOpts) {
   const issue = await s.addIssue(x, me);
-  return { issue, notice: await noticeOf(n, isCoop(issue) ? { kind: '요청' } : null, issue, me) };
+  return { issue, notice: await noticeAfter(n, me, () => [isCoop(issue) ? { kind: '요청' } : null, issue]) };
 }
 /** 수정 창 저장 → 옛 이슈가 협조 요청이 되거나 수신 팀을 바꿨을 때만 새 요청 알림 (내용 · 상태만 고침 = 0, 3-9) */
 export async function updateIssueNotify(s: PmStore, base: PmBases, id: string, x: PmIssueInput, me: string, n: IssueNoticeOpts) {
   const before = issueNow(s, id);
   await s.withBase(base).updateIssue(id, x, 'keep', me);
-  const after = issueNow(s, id);
-  return { notice: await noticeOf(n, before && after && issueEditNotice(before, after) ? { kind: '요청' } : null, after, me) };
+  return { notice: await noticeAfter(n, me, () => { const after = issueNow(s, id); return [before && after && issueEditNotice(before, after) ? { kind: '요청' } : null, after]; }) };
 }
 /** 회신 → 요청자에게 */
 export async function replyIssueNotify(s: PmStore, id: string, r: ReplyInput, me: string, at: string, today: string, n: IssueNoticeOpts) {
   await s.latest('updateIssue', issueReplyMake(id, r, me, n.org, at, today));
-  const i = issueNow(s, id);
-  const reply = i ? issueReply(i) : null;
-  return { notice: await noticeOf(n, reply && { kind: '회신', reply }, i, me) };
+  return { notice: await noticeAfter(n, me, () => { const i = issueNow(s, id); const reply = i ? issueReply(i) : null; return [reply && { kind: '회신', reply }, i]; }) };
 }
 /** 댓글 → 요청자 · 수신 담당자(없으면 수신 팀) · 관련자, 댓글마다 1줄 */
 export async function noteIssueNotify(s: PmStore, id: string, text: string, me: string, n: IssueNoticeOpts) {
   await s.latest('updateIssue', issueNoteMake(id, text, me));
-  return { notice: await noticeOf(n, { kind: '댓글', text }, issueNow(s, id), me) };
+  return { notice: await noticeAfter(n, me, () => [{ kind: '댓글', text }, issueNow(s, id)]) };
+}
+
+/**
+ * 주소 · 🔔 로 연 이슈 번호 판정 (RI-3 꼭-1 · 3-11) — 화면 목록은 30초 · 화면이 새로 붙을 때만 다시 읽어서 방금 등록된 이슈가 아직 없을 수 있음.
+ * 목록에 없거나 알림 · 주소로 들어왔으면(fresh — 최신 댓글 · 회신이 보이게) 한 번 다시 읽고 판정: 있으면 'open' · 다시 읽어도 없으면 'gone'(안내) ·
+ * 다시 읽기가 실패하면 목록에 있으면 'open', 없으면 'fail'(없다고 단정하지 않음). 메모리 · DB 모드 같은 길(latestSnapshot)
+ */
+export async function issueOpenCheck(id: string, shown: PmSnapshot | null | undefined, reread: () => Promise<PmSnapshot>, fresh: boolean): Promise<'open' | 'gone' | 'fail'> {
+  const has = (s: PmSnapshot | null | undefined) => !!s?.issues.some((x) => x.id === id);
+  if (has(shown) && !fresh) return 'open';
+  try {
+    return has(await reread()) ? 'open' : 'gone';
+  } catch {
+    return has(shown) ? 'open' : 'fail';
+  }
+}
+/** 화면 목록을 지금 다시 읽음 (캐시에도 넣음 — 화면이 새 목록으로 다시 그려짐) */
+export function useRefetchPmSnapshot() {
+  const qc = useQueryClient();
+  return () => qc.fetchQuery({ queryKey: SNAP_KEY, queryFn: () => latestSnapshot(pmStore()), staleTime: 0 });
 }
 
 /** 저장 뒤 화면에 저장소 상태를 넣음 — 읽은 시각은 그대로라 30초 세기가 이어짐 */

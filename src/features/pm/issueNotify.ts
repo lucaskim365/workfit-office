@@ -17,8 +17,8 @@ export interface PmNoticeRepo {
   /** 가짜 보내기 (메모리 모드) */
   fake?: boolean;
 }
-/** 보낸 수 · 실패한 수 (화면 안내) */
-export interface PmNoticeResult { sent: number; failed: number; fake: boolean }
+/** 보낸 수 · 실패한 수 (화면 안내). none = 협조 요청인데 받는 사람이 0명 (RI-3 사소-2 — '알림 받는 사람 없음') */
+export interface PmNoticeResult { sent: number; failed: number; fake: boolean; none?: true }
 
 /** 받는 사람마다 1줄. 실패해도 나머지는 보내고 실패 수를 돌려줌 · 스스로 다시 보내지 않음 (3-7 · S-44). 0명이면 알림 저장소를 부르지도 않음 */
 export async function sendIssueNotices(list: readonly IssueNotice[], senderName: string, load: () => Promise<PmNoticeRepo>): Promise<PmNoticeResult> {
@@ -30,7 +30,9 @@ export async function sendIssueNotices(list: readonly IssueNotice[], senderName:
   return { sent: rs.length - failed, failed, fake: !!repo.fake };
 }
 
-/** 메모리 모드 가짜 보내기 — rows 에 적고 콘솔에 찍기만. failNext = 다음 n번 실패 (메모리 모드 화면 확인용 — '알림을 보내지 못했습니다' 안내) */
+/** 메모리 모드 가짜 보내기 기록 — 최근 이만큼만 (끝없이 쌓이지 않게, RI-3 사소-5) */
+const MEMORY_ROWS = 200;
+/** 메모리 모드 가짜 보내기 — rows(최근 200줄)에 적고 콘솔에 찍기만. failNext = 다음 n번 실패 (메모리 모드 화면 확인용 — '알림을 보내지 못했습니다' 안내) */
 export const memoryNoticeRepo = {
   fake: true as const,
   rows: [] as PmNoticeInput[],
@@ -38,6 +40,7 @@ export const memoryNoticeRepo = {
   async create(x: PmNoticeInput) {
     if (this.failNext > 0) { this.failNext--; throw new Error('메모리 모드 — 알림 실패 시험'); }
     this.rows.push(x);
+    if (this.rows.length > MEMORY_ROWS) this.rows.splice(0, this.rows.length - MEMORY_ROWS);
     console.info('[PM 메모리 모드] 알림 (실제로 보내지 않음)', x.userId, x.title, x.text, x.linkUrl);
     return x;
   },
@@ -55,6 +58,7 @@ export const NOTICE_FAIL = '알림을 보내지 못했습니다';
 /** 화면 안내 글 — 실패하면 '알림을 보내지 못했습니다 (n명)' (조용히 지나가지 않음, 3-7) */
 export function noticeSay(r: PmNoticeResult): string {
   if (r.failed) return `${NOTICE_FAIL} (${r.failed}명)`;
+  if (r.none) return '알림 받는 사람 없음';
   if (!r.sent) return '';
   return `알림 ${r.sent}명${r.fake ? ' (메모리 모드 — 실제로 보내지 않음)' : ''}`;
 }

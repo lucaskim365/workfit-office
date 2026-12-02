@@ -4,10 +4,10 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { IssueNoticeCtx, IssueOrg } from '@/domain/pm/issue';
 import type { PmIssue, PmIssueInput } from '@/domain/pm/schema';
-import { addIssueNotify, noteIssueNotify, replyIssueNotify, updateIssueNotify, issueConfirmMake, type IssueNoticeOpts } from '@/features/pm/usePm';
+import { addIssueNotify, noteIssueNotify, replyIssueNotify, updateIssueNotify, issueConfirmMake, issueOpenCheck, type IssueNoticeOpts } from '@/features/pm/usePm';
 import { memoryNoticeRepo, noticeSay, pickNoticeRepo, pmNoticeRepo, sendIssueNotices, type PmNoticeInput, type PmNoticeRepo } from '@/features/pm/issueNotify';
-import { mobileNotificationLink } from '@/mobile/notificationLink';
-import { createPmStore, pmBase } from './pm.store';
+import { mobileNotificationLink, mobileOpenLinkTarget } from '@/mobile/notificationLink';
+import { createPmStore, latestSnapshot, pmBase } from './pm.store';
 import { seededDb } from './pmTestStores';
 
 /**
@@ -167,6 +167,91 @@ test('3-12 · S-41 휴대폰: PM 이슈 링크는 휴대폰 주소로 바꾸지 
   assert.equal(mobileNotificationLink('/gw/task?v=dash/my'), '/m/task?v=dash/my');
   assert.equal(mobileNotificationLink('/gw/calendar?date=2026-11-03'), '/m/calendar?date=2026-11-03');
   assert.equal(mobileNotificationLink('/gw/approval?doc=DOC-1'), '/m/approval/DOC-1');
+});
+
+test('RI-3 꼭-1 · 3-11 방금 온 알림을 누름: 화면 목록에 없으면 한 번 다시 읽고 → 있으면 창 · 그래도 없을 때만 안내 (DB 가짜 · 메모리 둘 다)', async () => {
+  // DB 가짜: 받는 사람 화면이 먼저 읽어 둔 목록 → 보낸 사람이 등록
+  const db = seededDb(TODAY);
+  const sender = createPmStore(TODAY, { db });
+  const recv = createPmStore(TODAY, { db });
+  await sender.refresh();
+  const cached = (await recv.refresh()).snap;
+  const id = (await addIssueNotify(sender, COOP, 'u1', opts(fakeRepo().repo))).issue.id;
+  let reads = 0;
+  const reread = () => { reads++; return latestSnapshot(recv); };
+  assert.equal(cached.issues.some((x) => x.id === id), false, '화면 목록에는 아직 없음');
+  assert.equal(await issueOpenCheck(id, cached, reread, false), 'open');
+  assert.equal(reads, 1);
+  assert.equal(await issueOpenCheck('I-999', cached, reread, false), 'gone', '다시 읽어도 없음 → 안내');
+  assert.equal(reads, 2);
+  // 메모리: 저장소에만 들어간 이슈 (화면 캐시는 모름)
+  const m = createPmStore(TODAY);
+  const shown = m.peek().snap;
+  const mid = (await m.addIssue(COOP, 'u2', TODAY)).id;
+  assert.equal(await issueOpenCheck(mid, shown, () => latestSnapshot(m), false), 'open');
+  // 목록에 있으면: 그냥 열 땐 다시 안 읽음 · 알림 · 주소로 들어오면(fresh) 다시 읽어 최신 댓글 · 회신
+  const now = m.peek().snap;
+  let r2 = 0;
+  assert.equal(await issueOpenCheck(mid, now, async () => { r2++; return now; }, false), 'open');
+  assert.equal(r2, 0);
+  assert.equal(await issueOpenCheck(mid, now, async () => { r2++; return now; }, true), 'open');
+  assert.equal(r2, 1);
+  // 다시 읽기가 실패: 목록에 있으면 열고, 없으면 'fail' (없다고 단정하지 않음)
+  const boom = async (): Promise<never> => { throw new Error('끊김'); };
+  assert.equal(await issueOpenCheck(mid, now, boom, true), 'open');
+  assert.equal(await issueOpenCheck('I-998', now, boom, false), 'fail');
+  // 화면: openIssue 가 이 판정을 쓰고, 주소(🔔)로 들어오면 fresh
+  const modals = readFileSync(join(process.cwd(), 'src/modules/gw/pm/views/ticket/usePmModals.tsx'), 'utf8');
+  assert.match(modals.slice(modals.indexOf('const openIssue'), modals.indexOf('const openTask')), /issueOpenCheck\(/);
+  assert.match(readFileSync(join(process.cwd(), 'src/modules/gw/pm/views/issue/IssueView.tsx'), 'utf8'), /modals\.openIssue\(issP === 'new' \? null : issP, '', \{ fresh: true \}\)/);
+});
+
+test('RI-3 꼭-2 · 3-12 · S-41 휴대폰 푸시 배너 길 [총괄 결정 12/02 ㉮]: 서비스워커 · 휴대폰 앱도 PM 이슈 링크만 PC 주소 그대로, 다른 변환은 그대로', () => {
+  const PM = '/gw/task?v=risk/issue&issue=I-012';
+  const sw = readFileSync(join(process.cwd(), 'public/firebase-messaging-sw.js'), 'utf8');
+  const src = sw.slice(sw.indexOf('function swMobileLink('), sw.indexOf('// swMobileLink 끝'));
+  const swMobileLink = new Function('self', `${src}; return swMobileLink;`)({ location: { origin: 'https://intra.test' } }) as (u: string) => string;
+  assert.equal(swMobileLink(PM), PM);
+  assert.equal(swMobileLink(`${PM}#x`), `${PM}#x`);
+  // 다른 링크 = 지금 규칙(/gw → /m) 한 글자도 그대로
+  for (const u of ['/gw/task?date=2026-12-01', '/gw/task?v=dash/my', '/gw/calendar?date=2026-11-03', '/gw/approval?doc=D-1', '/gw/work-plan', '/gwx/a', '/other']) assert.equal(swMobileLink(u), u.replace(/^\/gw/, '/m'), u);
+  assert.equal(sw.split("data.linkUrl.replace(/^\\/gw/, '/m')").length - 1, 0, '두 곳 모두 swMobileLink 로');
+  assert.equal(sw.split('swMobileLink(data.linkUrl)').length - 1, 2);
+  // 휴대폰 앱이 서비스워커에게 받은 주소: /m 주소 그대로 · PM 이슈 링크도 받음 · 그 밖은 버림 (지금 규칙)
+  const o = 'https://intra.test';
+  assert.equal(mobileOpenLinkTarget(PM, o), PM);
+  assert.equal(mobileOpenLinkTarget('/m/task?v=risk/issue&issue=I-012', o), '/m/task?v=risk/issue&issue=I-012');
+  assert.equal(mobileOpenLinkTarget('/m/room/R1#a', o), '/m/room/R1#a');
+  assert.equal(mobileOpenLinkTarget('/m', o), '/m');
+  for (const u of ['/gw/calendar?date=1', '/gw/task?v=dash/my', 'https://evil.test/m/room/1', '/mx', '/']) assert.equal(mobileOpenLinkTarget(u, o), null, u);
+  assert.match(readFileSync(join(process.cwd(), 'src/mobile/MobileApp.tsx'), 'utf8'), /mobileOpenLinkTarget\(data\.linkUrl, window\.location\.origin\)/);
+});
+
+test('RI-3 사소-1 · 사소-2 저장 뒤 알림 단계는 무엇이 나도 실패 수로 끝남(저장 실패처럼 안 끝남) · 협조 요청인데 받는 사람 0명이면 안내', async () => {
+  const s = createPmStore(TODAY);
+  const badOrg: IssueOrg = { ...ORG, deptsOf: () => { throw new Error('조직 계산 오류'); } };
+  const r = await addIssueNotify(s, COOP, 'u1', opts(fakeRepo().repo, { org: badOrg }));
+  assert.equal(s.peek().snap.issues.length, 1, '이슈 1건 (다시 눌러 2건 생기지 않게 오류 없이 끝남)');
+  assert.ok(r.notice.failed >= 1 && r.notice.sent === 0);
+  assert.equal(noticeSay(r.notice), `알림을 보내지 못했습니다 (${r.notice.failed}명)`);
+  // 협조 요청 · 받는 사람 0명 (사람 없는 부서, S-18)
+  const z = await addIssueNotify(s, { ...COOP, toDept: 'D99' }, 'u1', opts(fakeRepo().repo));
+  assert.equal(noticeSay(z.notice), '알림 받는 사람 없음');
+  const zc = await noteIssueNotify(s, z.issue.id, '혼잣말', 'u1', opts(fakeRepo().repo));
+  assert.equal(noticeSay(zc.notice), '알림 받는 사람 없음');
+  // 옛 이슈(협조 칸 없음) 등록 · 받는 사람 없는 옛 이슈 댓글 → 안내 없음 (지금처럼)
+  const o = await addIssueNotify(s, { ...OLD, ownerId: '' }, 'u1', opts(fakeRepo().repo));
+  assert.equal(noticeSay(o.notice), '');
+  assert.equal(noticeSay((await noteIssueNotify(s, o.issue.id, '메모', 'u1', opts(fakeRepo().repo))).notice), '');
+});
+
+test('RI-3 사소-5 메모리 모드 가짜 보내기 기록은 최근 200줄만', async () => {
+  const mem = pickNoticeRepo('memory', async () => fakeRepo().repo);
+  memoryNoticeRepo.failNext = 0;
+  const list = Array.from({ length: 230 }, (_, k) => ({ userId: `x${k}`, title: 't', text: 'x', link: 'l' }));
+  await sendIssueNotices(list, '김개발', mem);
+  assert.equal(memoryNoticeRepo.rows.length, 200);
+  assert.equal(memoryNoticeRepo.rows.at(-1)?.userId, 'x229');
 });
 
 test('3-8 · 3-10 · 3-14 · N-5 PM 코드: 알림 함수는 create 만 · 알림 설정 · 종류 정의를 읽어 거르지 않음 · 결재 문서 · 서식을 부르지 않음 (글자 찾기)', () => {

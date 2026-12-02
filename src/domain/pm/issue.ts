@@ -267,7 +267,12 @@ export const issueResyncBase = (opened: PmIssue, latest: Pick<PmIssue, 'status' 
 // ── 그룹웨어 알림 · 푸시 (11장 I-3) ───────────────────
 
 /** 알림 받는 사람 계산 — 조직 + 사람 목록(usePmPeople: 퇴사 '미사용' 은 이미 빠짐 · test = 테스트 계정) */
-export interface IssueNoticeCtx { org: IssueOrg; people: ReadonlyArray<{ id: string; test?: boolean }> }
+export interface IssueNoticeCtx {
+  org: IssueOrg;
+  people: ReadonlyArray<{ id: string; test?: boolean }>;
+  /** 테스트 계정인가 — 사람 목록에 안 보이는 테스트 계정(일반 직원 화면)도 알아봄 (RI-3 사소-3) */
+  isTest?: (id: string) => boolean;
+}
 export type IssueNoticeKind = '요청' | '회신' | '댓글';
 export type IssueNoticeEvent = { kind: '요청' } | { kind: '회신'; reply: PmIssueReply } | { kind: '댓글'; text: string };
 /** 그룹웨어 알림 한 줄 (종류 '시스템' · 보낸 사람은 보내는 쪽이 붙임) */
@@ -280,16 +285,17 @@ const cut = (s: string, n: number) => { const t = s.replace(/\s+/g, ' ').trim();
  * 알림 받는 사람 (11.2 '알림' 표) — 새 요청 = 수신 담당자, 없으면 수신 팀 전원(겸직 · 본부면 산하 포함) · **즉시 처리는 담당자가 있어도 팀 전원 + 담당자** [총괄 결정 12/01] /
  * 회신 = 요청자 / 댓글 = 요청자 · 수신 담당자(없으면 수신 팀) · 관련자.
  * 빼는 사람: 나 · 사람 목록에 없는 사람(퇴사 · 모르는 id) · 테스트 계정 · 겹침. 담당자가 사람 목록에 없으면(퇴사 · 모르는 id) 담당자 없음으로 보고 팀에.
+ * 담당자가 테스트 계정이면 보내는 사람의 화면과 상관없이 그 사람만 빠짐 — 팀으로 퍼지지 않음 (RI-3 사소-3).
  */
 export function issueNoticeTargets(kind: IssueNoticeKind, i: PmIssue, me: string, ctx: IssueNoticeCtx): string[] {
   const known = new Map(ctx.people.map((p) => [p.id, p]));
   const team = () => (i.toDept ? ctx.people.filter((p) => ctx.org.deptsOf(p.id).some((d) => under(d, i.toDept, ctx.org))).map((p) => p.id) : []);
-  const owner = i.ownerId && known.has(i.ownerId) ? i.ownerId : '';
+  const owner = i.ownerId && (known.has(i.ownerId) || ctx.isTest?.(i.ownerId)) ? i.ownerId : '';
   const recv = () => (owner ? [owner] : team());
   const raw = kind === '회신' ? [i.by]
     : kind === '요청' ? (i.prio === '즉시' ? [...team(), owner] : recv())
     : [i.by, ...recv(), ...i.watchIds];
-  return [...new Set(raw)].filter((id) => id && id !== me && known.has(id) && !known.get(id)!.test);
+  return [...new Set(raw)].filter((id) => id && id !== me && known.has(id) && !known.get(id)!.test && !ctx.isTest?.(id));
 }
 /** 알림 줄 — 받는 사람마다 1줄 (댓글도 댓글마다 1줄 [총괄 결정 12/01]). 우선순위는 원문 글자 (심각도 '긴급' 과 구분, 1-9) */
 export function issueNotices(ev: IssueNoticeEvent, i: PmIssue, me: string, ctx: IssueNoticeCtx): IssueNotice[] {

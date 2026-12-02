@@ -9,6 +9,7 @@ import { shouldSuppressChatPopup } from '@/shared/lib/viewedChatRoom';
 import MobileLogin from './MobileLogin';
 import { ReconnectScreen } from '@/app/auth/AuthGate';
 import MobileNotificationsScreen from './MobileNotificationsScreen';
+import { mobileOpenLinkTarget } from './notificationLink';
 import MobilePushPermissionPrompt from './MobilePushPermissionPrompt';
 import MobileChatList from './MobileChatList';
 import MobileChatThread from './MobileChatThread';
@@ -64,13 +65,9 @@ export default function MobileApp() {
     const onMessage = (event: MessageEvent) => {
       const data = event.data;
       if (data?.type !== 'workfit-open-link' || typeof data.linkUrl !== 'string') return;
-      try {
-        const target = new URL(data.linkUrl, window.location.origin);
-        if (target.origin !== window.location.origin || !/^\/m(?:\/|$)/.test(target.pathname)) return;
-        navigate(`${target.pathname}${target.search}${target.hash}`);
-      } catch {
-        // 잘못된 링크는 현재 화면을 유지한다.
-      }
+      // /m 주소 + PM 이슈 링크(PC 화면 주소 그대로)만 받는다. 잘못된 링크는 현재 화면을 유지한다.
+      const target = mobileOpenLinkTarget(data.linkUrl, window.location.origin);
+      if (target) navigate(target);
     };
     navigator.serviceWorker.addEventListener('message', onMessage);
     return () => navigator.serviceWorker.removeEventListener('message', onMessage);

@@ -78,6 +78,18 @@ test('3-4 알림 한 줄: 제목 · 글(우선순위는 원문 글자) · 링크
   assert.equal(issueNotices({ kind: '요청' }, R({ title: '나'.repeat(70) }), 'u1', CTX)[0].text, `[긴급 (1~2일 내 처리)] ${'나'.repeat(60)}… · 개발팀`);
 });
 
+test('RI-3 사소-3 담당자가 테스트 계정이면 보내는 사람과 상관없이 그 사람만 빠짐 — 사람 목록에 안 보여도(일반 직원 화면) 수신 팀으로 퍼지지 않음', () => {
+  const isTest = (id: string) => id === 'u7';
+  const noTest: IssueNoticeCtx = { org: ORG, people: ['u1', 'u2', 'u3', 'u4', 'u8'].map((id) => ({ id })), isTest };
+  for (const ctx of [CTX, noTest]) {
+    assert.deepEqual(issueNoticeTargets('요청', R({ ownerId: 'u7' }), 'u1', ctx), []);
+    assert.deepEqual(issueNoticeTargets('댓글', R({ ownerId: 'u7', watchIds: ['u8'] }), 'u3', ctx), ['u1', 'u8'], '요청자 · 관련자만, 팀 아님');
+    assert.deepEqual(sorted(issueNoticeTargets('요청', R({ prio: '즉시', ownerId: 'u7' }), 'u1', ctx)), ['u2', 'u3', 'u4'], '즉시 = 팀 전원 (테스트 계정 빠짐)');
+  }
+  // 테스트 계정이 아닌 모르는 담당자는 지금처럼 팀에
+  assert.deepEqual(sorted(issueNoticeTargets('요청', R({ ownerId: 'zz' }), 'u1', noTest)), ['u2', 'u3', 'u4']);
+});
+
 test('3-9 수정 창 저장 → 새 요청 알림은 옛 이슈가 협조 요청이 될 때 · 수신 팀을 바꿔 다시 요청할 때만 (내용 · 담당자 · 상태 · 우선순위만 고침 = 없음)', () => {
   const r = R();
   assert.equal(issueEditNotice(r, { ...r, desc: '내용 고침', title: '제목 고침' }), false);

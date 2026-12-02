@@ -81,7 +81,7 @@ export function IssueTalk({ issue, notes, people, mut, onSay }: {
 const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[12.5px] text-ink';
 /** 그룹웨어 알림 결과 (11장 I-3) — 안내 글 끝에 ' · 알림 n명' / ' · 알림을 보내지 못했습니다 (n명)' */
 const sayTail = (n: PmNoticeResult) => (noticeSay(n) ? ` · ${noticeSay(n)}` : '');
-const when =(at: string) => (at ? `${monthDay(at.slice(0, 10))} ${at.slice(11, 16)}` : '');
+const when = (at: string) => (at ? `${monthDay(at.slice(0, 10))} ${at.slice(11, 16)}` : '');
 
 export function IssueCoopPanel({ issue, d, people, mut, onSay, onSaved }: {
   issue: PmIssue;

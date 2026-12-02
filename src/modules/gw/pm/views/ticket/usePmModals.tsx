@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { usePmSiteMutations, type PmDerived, type usePmMutations } from '@/features/pm/usePm';
+import { issueOpenCheck, usePmSiteMutations, useRefetchPmSnapshot, type PmDerived, type usePmMutations } from '@/features/pm/usePm';
 import { usePmAccess } from '@/features/pm/usePmAccess';
 import { SiteFormModal } from '../master/SiteFormModal';
 import type { usePmPeople } from '../../usePmPeople';
@@ -22,7 +22,7 @@ export function usePmModals({ d, people, mut, shortOf, onEditTask, onIssued }: {
   /** 업무 창 [수정] (업무 목록만) */
   onEditTask?: (id: string) => void;
   onIssued?: () => void;
-}): { openTask: (id: string) => void; openTicket: (no: string) => void; issue: (ids: string[]) => void; openIssue: (id: string | null, site?: string) => void; openSite: (id: string | null, presetTpl?: string) => void; node: ReactNode } {
+}): { openTask: (id: string) => void; openTicket: (no: string) => void; issue: (ids: string[]) => void; openIssue: (id: string | null, site?: string, o?: { fresh?: boolean }) => void; openSite: (id: string | null, presetTpl?: string) => void; node: ReactNode } {
   const [taskId, setTaskId] = useState<string | null>(null);
   const [ticketNo, setTicketNo] = useState<string | null>(null);
   const [issueIds, setIssueIds] = useState<string[] | null>(null);
@@ -36,12 +36,20 @@ export function usePmModals({ d, people, mut, shortOf, onEditTask, onIssued }: {
   const [siteF, setSiteF] = useState<{ id: string | null; tpl?: string } | null>(null);
   const smut = usePmSiteMutations(people.me);
   const access = usePmAccess();
+  const refetch = useRefetchPmSnapshot();
   const openSite = (id: string | null, presetTpl?: string) => { setTaskId(null); setTicketNo(null); setSiteF({ id, tpl: presetTpl }); };
-  const openIssue = (id: string | null, site = '') => {
+  /**
+   * 이슈 창 열기. fresh = 🔔 · 주소로 들어옴. 화면 목록에 없는 번호(방금 남이 등록)거나 fresh 면 한 번 다시 읽은 뒤 열고,
+   * 다시 읽어도 없을 때만 '찾을 수 없습니다' 안내 (11장 I-3, RI-3 꼭-1 · 3-11)
+   */
+  const openIssue = (id: string | null, site = '', o: { fresh?: boolean } = {}) => {
     setTaskId(null); setTicketNo(null);
-    // 🔔 · 주소로 연 번호가 없음(지워진 이슈) → 창 대신 안내 (11장 I-3 3-11)
-    if (id && d && !d.snap.issues.some((x) => x.id === id)) { setIss(null); setMsg(`${id} 이슈를 찾을 수 없습니다 — 지워졌거나 없는 번호입니다`); return; }
-    setIss({ id, site });
+    if (!id || (!o.fresh && d?.snap.issues.some((x) => x.id === id))) { setIss({ id, site }); return; }
+    void issueOpenCheck(id, d?.snap, refetch, !!o.fresh).then((r) => {
+      if (r === 'open') { setIss({ id, site }); return; }
+      setIss(null);
+      setMsg(r === 'gone' ? `${id} 이슈를 찾을 수 없습니다 — 지워졌거나 없는 번호입니다` : `${id} 이슈를 열지 못했습니다 — 연결을 확인하고 다시 눌러 주세요`);
+    });
   };
   const openTask = (id: string) => { setTicketNo(null); setTaskId(id); };
   const openTicket = (no: string) => { setTaskId(null); setTicketNo(no); };

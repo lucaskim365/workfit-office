@@ -48,7 +48,8 @@ export function IssueView() {
   const ready = !!d;
   useEffect(() => {
     if (!ready || !issP) return;
-    modals.openIssue(issP === 'new' ? null : issP);
+    // 🔔 · 주소로 들어옴 = 목록을 한 번 다시 읽고 엶 (방금 등록된 이슈 · 최신 댓글 — RI-3 꼭-1)
+    modals.openIssue(issP === 'new' ? null : issP, '', { fresh: true });
     const n = new URLSearchParams(params); n.delete('issue'); setParams(n, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [issP, ready]);
