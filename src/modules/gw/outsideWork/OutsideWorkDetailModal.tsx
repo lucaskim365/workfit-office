@@ -1,4 +1,5 @@
 import { useAuthz } from '@/features/authz/useAuthz';
+import { OUTSIDE_DIRECT_KEY } from '@/domain/authz/permissions';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Calendar, CalendarClock, Car, CheckCircle2, FileText, History, Link2, MapPin, Phone, Target, User as UserIcon, Users, StickyNote } from 'lucide-react';
@@ -82,8 +83,10 @@ export function OutsideWorkDetailModal({ view, viewer, users, onClose, onEdit, z
 
   const owner = users.find((u) => u.id === view.ownerUserId);
   const ownerLabel = [owner?.name ?? view.ownerName ?? '', owner?.position ?? ''].filter(Boolean).join(' ');
-  const { canManage } = useAuthz();
+  const { can, canManage } = useAuthz();
   const isAdmin = canManage('commute.manage');
+  // 직접 등록 권한이 없으면 올렸던 건을 고치지 못한다(지우기·결재 건과 연결은 된다)
+  const canModify = can(OUTSIDE_DIRECT_KEY) || isAdmin;
   const actor: OutsideWorkActor = { userId: viewer.userId, active: viewer.active, isAdmin };
   const isMine = view.ownerUserId === viewer.userId;
   // 직접 등록 건은 본인과 관리자가 고치고 지운다. 결재 건과 연결은 본인만.
@@ -190,7 +193,7 @@ export function OutsideWorkDetailModal({ view, viewer, users, onClose, onEdit, z
               </Button>
               )}
               <Button variant="danger" onClick={() => setConfirmDelete(true)}>삭제</Button>
-              <Button variant="primary" onClick={() => { onClose(); onEdit?.(view); }}>수정</Button>
+              {canModify && <Button variant="primary" onClick={() => { onClose(); onEdit?.(view); }}>수정</Button>}
             </>
           )}
           {canEdit && confirmDelete && (

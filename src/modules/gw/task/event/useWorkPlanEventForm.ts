@@ -7,6 +7,7 @@ import { resourceRepo } from '@/data/resource/resource.repo';
 import { isValidCalendarDate } from '@/domain/calendarEvent/calendarDate';
 import { findSimilarMeetings } from '@/domain/calendarEvent/meeting';
 import type { CalendarEvent, CalendarVisibility } from '@/domain/calendarEvent/schema';
+import { OUTSIDE_DIRECT_KEY } from '@/domain/authz/permissions';
 import { DEFAULT_COMMUTE_POLICY } from '@/domain/commutePolicy/schema';
 import type { Resource } from '@/domain/resource/schema';
 import type { User } from '@/domain/user/schema';
@@ -120,7 +121,8 @@ export function useWorkPlanEventForm(target: EventTarget, actor: User, deptId: s
   setRoutineScope: (scope: RoutineScope) => void;
 } {
   const queryClient = useQueryClient();
-  const { canManage } = useAuthz();
+  const { can, canManage } = useAuthz();
+  const canDirectOutside = can(OUTSIDE_DIRECT_KEY);
   const isSuperAdmin = canManage('calendar.company');
   const { policy = DEFAULT_COMMUTE_POLICY } = useCommutePolicy();
   const readOnly = target.mode === 'view';
@@ -158,6 +160,8 @@ export function useWorkPlanEventForm(target: EventTarget, actor: User, deptId: s
     [actor.id, actor.status, deptId],
   );
   const itemActor = useMemo(() => ({ userId: actor.id, active: actor.status === '사용' }), [actor.id, actor.status]);
+  const isCommuteAdmin = canManage('commute.manage');
+  const outsideActor = useMemo(() => ({ ...itemActor, canDirect: canDirectOutside, isAdmin: isCommuteAdmin }), [itemActor, canDirectOutside, isCommuteAdmin]);
   const meetingActors = useMemo<MeetingActors>(
     () => ({ calendar: calendarActor, user: actor, isAdmin: isSuperAdmin }),
     [calendarActor, actor, isSuperAdmin],
@@ -433,8 +437,8 @@ export function useWorkPlanEventForm(target: EventTarget, actor: User, deptId: s
     const draft = toOutsideDraft(state, actor.id);
     const invalid = validateOutsideDraft(draft, outsideSelf?.ownerUserId ?? actor.id);
     if (invalid) return fail(invalid);
-    if (outsideSelf) await updateOutside.mutateAsync({ actor: itemActor, id: outsideSelf.id, draft });
-    else await createOutside.mutateAsync({ actor: itemActor, draft });
+    if (outsideSelf) await updateOutside.mutateAsync({ actor: outsideActor, id: outsideSelf.id, draft });
+    else await createOutside.mutateAsync({ actor: outsideActor, draft });
     return true;
   };
 

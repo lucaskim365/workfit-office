@@ -17,7 +17,11 @@ test('주소의 company 값 — 아는 값만', () => {
 test('루미팹 서식 — 코드나 이름으로', () => {
   assert.ok(isLumefabForm({ code: '지출결의', name: '아무개' }));
   assert.ok(isLumefabForm({ code: 'X1', name: '품의서' }));
-  assert.ok(!isLumefabForm({ code: '휴일근무', name: '휴일근무 신청서' }));
+  assert.ok(!isLumefabForm({ code: '국내출장', name: '국내출장 신청서' }));
+  // 휴일근무 신청서·사전 신청서
+  assert.ok(isLumefabForm({ code: '휴일근무', name: '휴일근무 신청서' }));
+  assert.ok(isLumefabForm({ code: '휴일근무사전', name: '아무 이름' }));
+  assert.ok(isLumefabForm({ code: 'X2', name: '휴일근무 사전신청서' }));
   // 법인카드 사용 내역서 — 코드가 달라도 이름으로
   assert.ok(isLumefabForm({ code: '품의_사본', name: '법인카드 사용 내역서' }));
   assert.ok(isLumefabForm({ code: '법인카드', name: '아무 이름' }));

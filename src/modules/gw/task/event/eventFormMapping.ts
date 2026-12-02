@@ -21,7 +21,8 @@ export type EventKind = 'ITEM' | 'MEETING' | 'OUTSIDE' | 'TRIP';
 
 export type EventTarget =
   // 남의 칸이면 allowed = ['MEETING']. initialRange = 처음 시간 구간(주면 종일 아님으로 시작)
-  | { mode: 'create'; date: string; owner: User; allowed: EventKind[]; initialRange?: MinuteRange }
+  // outsideByApproval = 내 칸인데 직접 등록 권한이 없다 — 외근·출장을 누르면 신청서 안내를 보인다
+  | { mode: 'create'; date: string; owner: User; allowed: EventKind[]; initialRange?: MinuteRange; outsideByApproval?: boolean }
   | { mode: 'edit'; entry: DayEntry } // ITEM·MEETING·OUTSIDE(본인 등록)
   | { mode: 'view'; entry: DayEntry };
 

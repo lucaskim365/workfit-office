@@ -28,6 +28,7 @@ import { useOrgTree } from '@/features/gw/useOrgTree';
 import { useLeave } from '@/features/gw/useLeave';
 import { ApprovalLineBuilder } from '@/modules/gw/approval/ApprovalLineBuilder';
 import { RelatedDocSearchModal } from '@/modules/gw/approval/RelatedDocSearchModal';
+import { RelatedDocDetailModal } from '@/modules/gw/approval/RelatedDocDetailModal';
 import { DraftConfirmDialog } from './components/DraftConfirmDialog';
 import { DraftFormSelectModal } from './components/DraftFormSelectModal';
 import { FormChangeConfirmDialog } from './components/FormChangeConfirmDialog';
@@ -67,7 +68,7 @@ import { TAB_HEARTBEAT_MS, draftAutosaveKeys, findOrphanNewDraft, getDraftTabId,
 import { isEditableStatus } from '@/domain/approvalDoc/engine';
 import { OvertimeAutoFill } from './components/OvertimeAutoFill';
 import { useSheetHolidayWork } from './sheetForm/useSheetHolidayWork';
-import { clockOf, markOvertimeTimes, OVERTIME_AUTOFILL_FIELD, type OvertimeFill } from '@/domain/commute/overtimeDraft';
+import { clockOf, HOLIDAY_PLAN_DATE_KEY, markOvertimeTimes, OVERTIME_AUTOFILL_FIELD, type OvertimeFill } from '@/domain/commute/overtimeDraft';
 import { isRestDay } from '@/shared/ui/form/datePickerGrid';
 import { nowLocalIso } from '@/shared/lib/datetime';
 import { formatMinutes, substituteUseMinutes } from '@/domain/leave/substituteLedger';
@@ -325,6 +326,9 @@ function ApprovalDraftInner({
   const [showRelatedModal, setShowRelatedModal] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  /** 같은 날 이미 낸 휴일근로 문서 — 오류 띠에서 눌러 볼 수 있게 */
+  const [dupDoc, setDupDoc] = useState<{ id: string; docNo: string } | null>(null);
+  const [dupPreviewId, setDupPreviewId] = useState<string | null>(null);
   const [recipients, setRecipients] = useState<ApprovalRecipient[]>(editDoc?.recipients ?? []);
   const [isAgreementEnabled, setIsAgreementEnabled] = useState(false);
 
@@ -1458,6 +1462,14 @@ function ApprovalDraftInner({
     if (forSubmit && isHolidayWorkDoc && !isRestDay(String(values['workDate'] ?? ''), new Set(holidayList.map((h) => h.date)))) {
       return '근무 일자는 주말이나 공휴일만 선택할 수 있습니다.';
     }
+    // 휴일근무 사전 신청서 — 근무 예정 일자는 주말·공휴일, 오늘부터
+    const planDate = form?.fields.some((f) => f.key === HOLIDAY_PLAN_DATE_KEY) ? String(values[HOLIDAY_PLAN_DATE_KEY] ?? '') : '';
+    if (forSubmit && planDate) {
+      if (!isRestDay(planDate, new Set(holidayList.map((h) => h.date)))) return '근무 예정 일자는 주말이나 공휴일만 선택할 수 있습니다.';
+      if (planDate < nowLocalIso().slice(0, 10)) return '사전 신청서는 근무하기 전에 냅니다. 이미 근무한 날은 휴일근무 신청서로 신청해 주세요.';
+      const planHours = Number(values['planHours']);
+      if (form?.fields.some((f) => f.key === 'planHours') && !(planHours > 0 && planHours <= 24)) return '예정 근무 시간은 0보다 크고 24 이하인 숫자로 적어 주세요.';
+    }
     // 휴일근로는 사후 신청·승인만 — 지난 날(오늘 포함)·근태 기록의 출근·퇴근 시각이 있어야 상신(시각은 기안자가 고칠 수 없음)
     if (forSubmit && isHolidayWorkDoc && String(values['workDate'] ?? '') > nowLocalIso().slice(0, 10)) {
       return '휴일근로는 근무를 마친 뒤(사후)에만 신청할 수 있습니다. 근무 일자를 오늘이나 지난 날로 골라 주세요.';
@@ -1699,6 +1711,7 @@ function ApprovalDraftInner({
 
   /** [상신 발송] — 검증을 통과하면 바로 보내지 않고 확인창을 띄운다 */
   const onSubmit = async () => {
+    setDupDoc(null);
     const err = validate(true);
     if (err) {
       alert(err);
@@ -1714,6 +1727,7 @@ function ApprovalDraftInner({
         if (dup) {
           const msg = holidayWorkDuplicateMessage(workDate, dup);
           alert(msg);
+          setDupDoc({ id: dup.id, docNo: dup.docNo ?? '' });
           return setError(msg);
         }
       } catch {
@@ -1885,11 +1899,19 @@ function ApprovalDraftInner({
           <span className="flex items-center gap-1.5">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
+            {dupDoc && (
+              <button type="button" onClick={() => setDupPreviewId(dupDoc.id)} className="ml-1 shrink-0 underline underline-offset-2 hover:text-rose-800">
+                신청한 문서 보기{dupDoc.docNo ? ` (${dupDoc.docNo})` : ''}
+              </button>
+            )}
           </span>
           <button type="button" onClick={() => setError('')} className="text-rose-500 hover:text-rose-700">
             <X className="h-4 w-4" />
           </button>
         </div>
+      )}
+      {dupPreviewId && (
+        <RelatedDocDetailModal docId={dupPreviewId} onClose={() => setDupPreviewId(null)} title="같은 날 신청한 문서" closeLabel="닫기" />
       )}
       {/* 기안 워크스페이스 본문 메인 레이아웃 (세로 완전 분리: 좌측 #878d90 공문서 캔버스 + 우측 세로 고정 결재선 사이드바) */}
       <div className="flex flex-1 w-full bg-[#878d90] min-h-[calc(100vh/var(--font-scale,1)-53px)]">

@@ -20,7 +20,7 @@ export const LEGACY_MAP: Record<string, LegacyRow> = {
   S_GW_CALENDAR: { access: ['calendar.use'] },
   S_GW_MAIL: {},
   S_GW_TASK: { access: ['workplan.use'], create: ['project.create'] },
-  S_GW_WORK_PLAN: { access: ['workplan.use'] },
+  S_GW_WORK_PLAN: { access: ['workplan.use', 'outside.direct'] },
   S_GW_WORK_PLAN_ADMIN: { update: ['workplan.manage'] },
   S_GW_RESOURCE: { access: ['resource.use'], update: ['resource.manage'] },
   S_GW_SURVEY: { access: ['survey.use'], create: ['survey.manage'] },

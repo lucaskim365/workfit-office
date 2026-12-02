@@ -77,6 +77,38 @@ test('대조 — 빠진 지급·차감만, 두 번 돌려도 그대로', () => {
   assert.deepEqual(missingLedgerEntries(docs, [g2, ...first], policy, NOW), []);
 });
 
+const planDoc = (over: Record<string, unknown> = {}, fv: Record<string, unknown> = {}) => ({
+  id: 'P1', docNo: 'AP-261201-001', docType: '휴일근무사전', status: '완료', drafterId: 'U1',
+  fieldValues: { planDate: '2026-12-25', planHours: '4', planStart: '09:00', planEnd: '13:00', ...fv },
+  ...over,
+});
+
+test('사전 신청서 — 결재 완료면 예정 근무 시간 × 1.5 지급(평일 공휴일도)', () => {
+  assert.equal(isHolidayWorkDoc(planDoc()), true); // 2026-12-25 는 금요일(공휴일)
+  assert.equal(isHolidayWorkDoc(planDoc({}, { planDate: '' })), false);
+  const g = grantEntryOf(planDoc(), policy, NOW)!;
+  assert.equal(g.id, 'SHL-G-P1');
+  assert.equal(g.workDate, '2026-12-25');
+  assert.equal(g.workMinutes, 240);
+  assert.equal(g.minutes, 360);
+  assert.equal(g.expiresOn, '2027-12-25');
+  assert.equal(grantEntryOf(planDoc({}, { planHours: '' }), policy, NOW), null);
+  assert.equal(grantEntryOf(planDoc({ status: '진행중' }), policy, NOW), null);
+});
+
+test('같은 사람·같은 근무일은 한 번만 지급 — 사전·사후 둘 다 완료, 먼저 지급된 쪽이 취소되면 남은 쪽 지급', () => {
+  const pre = planDoc({}, { planDate: '2026-11-08' });
+  const post = doc();
+  assert.deepEqual(missingLedgerEntries([pre, post], [], policy, NOW).map((e) => e.id), ['SHL-G-P1']);
+  const preGrant = grantEntryOf(pre, policy, NOW)!;
+  assert.deepEqual(missingLedgerEntries([post], [preGrant], policy, NOW), []);
+  // 다른 사람·다른 날은 따로 지급
+  assert.equal(missingLedgerEntries([doc({ drafterId: 'U2' })], [preGrant], policy, NOW).length, 1);
+  // 사전 문서가 취소되어 차감까지 들어갔으면 사후 문서로 지급
+  const revoked = [preGrant, revokeEntryOf(preGrant, NOW)];
+  assert.deepEqual(missingLedgerEntries([{ ...pre, status: '취소완료' }, post], revoked, policy, NOW).map((e) => e.id), ['SHL-G-D1']);
+});
+
 test('사용 분 — 종일 480·반차 240·반반차 120', () => {
   assert.equal(substituteUseMinutes(1), 480);
   assert.equal(substituteUseMinutes(0.5), 240);

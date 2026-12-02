@@ -1,4 +1,5 @@
 import { useAuthz } from '@/features/authz/useAuthz';
+import { OUTSIDE_DIRECT_KEY } from '@/domain/authz/permissions';
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
@@ -90,6 +91,7 @@ function MobileTaskBody({ actor }: { actor: User }) {
   const { userRoles } = usePermission();
   const { can: canAuthz } = useAuthz();
   const canManageTags = canAuthz('workplan.manage');
+  const canDirectOutside = canAuthz(OUTSIDE_DIRECT_KEY);
   const org = useOrgTree();
   const usersQuery = useUsers();
   const departmentsQuery = useDepartments();
@@ -188,12 +190,12 @@ function MobileTaskBody({ actor }: { actor: User }) {
 
   /** [+] — 오늘이면 지금 다음 30분, 아니면 09:00~09:30. 다른 사람이면 회의 초대만 */
   const handleCreate = (member: User) => {
-    openSheet(createTarget(selectedDate, member, actor, today, new Date()));
+    openSheet(createTarget(selectedDate, member, actor, today, new Date(), canDirectOutside));
   };
 
   /** 항목 탭 — PC 표와 같은 규칙([[entryRouting]]) */
   const handleOpenEntry = (entry: DayEntry) => {
-    const route = routeEntry(entry, actor, actorActive);
+    const route = routeEntry(entry, actor, actorActive, canDirectOutside);
     if (!route) return;
     if ('sheet' in route) openSheet(route.sheet);
     else if ('calendar' in route) setCalendarEvent(route.calendar);

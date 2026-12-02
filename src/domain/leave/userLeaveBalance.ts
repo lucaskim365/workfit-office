@@ -74,6 +74,8 @@ export interface UserLeaveBalance {
   // 이력 데이터
   leaveHistory: Array<{
     docId: string;
+    /** 화면에 보이는 문서번호 */
+    docNo: string;
     title: string;
     leaveType: string;
     startDate: string;
@@ -227,6 +229,7 @@ export function calculateUserLeaveBalance(
 
     leaveHistory.push({
       docId: record.docId,
+      docNo: record.docNo || '',
       title: record.reason || `${record.leaveType} 신청의 건`,
       leaveType: record.leaveType,
       startDate: record.startDate,

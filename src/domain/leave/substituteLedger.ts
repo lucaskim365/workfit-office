@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { clockOf } from '@/domain/commute/overtimeDraft';
-import { HOLIDAY_WORK_DOC_TYPES } from '@/domain/approvalDoc/holidayWorkDuplicate';
+import { HOLIDAY_PLAN_DOC_TYPE, HOLIDAY_WORK_DOC_TYPES } from '@/domain/approvalDoc/holidayWorkDuplicate';
 import { docLinkType } from '@/domain/approvalDoc/linkType';
 
 /**
  * 대체휴무 원장 — 결재 완료된 휴일근로를 분 × 1.5 로 지급(GRANT), 그 문서가 취소완료되면 같은 분을 차감(REVOKE).
  * 결재 문서는 읽기만 하고, 원장 줄의 id 를 근거 문서로 정해 같은 문서로 두 번 들어가지 않는다.
+ * 사전 신청서도 결재가 끝나면 바로 지급한다(예정 근무 시간 기준). 같은 사람·같은 근무일은 한 번만 지급한다.
  * 설계: docs/superpowers/specs/2026-11-13-substitute-holiday-minutes-design.md
  */
 export const SUBSTITUTE_RATE = 1.5;
@@ -44,13 +45,21 @@ const toMin = (clock: string) => {
   return h * 60 + m;
 };
 
+const isPlanDoc = (doc: DocLike) => docLinkType(doc) === HOLIDAY_PLAN_DOC_TYPE;
+
 const workDateOf = (doc: DocLike) => {
-  const d = String(doc.fieldValues?.workDate ?? '').trim();
+  const d = String(doc.fieldValues?.[isPlanDoc(doc) ? 'planDate' : 'workDate'] ?? '').trim();
   return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
 };
 
-/** 휴일근로 문서 — 서식이 휴일근로이고 근무 구분이 휴일(값이 없으면 근무일이 주말). */
+const hoursToMinutes = (value: unknown) => {
+  const hours = Number(value);
+  return Number.isFinite(hours) && hours > 0 ? Math.round(hours * 60) : 0;
+};
+
+/** 휴일근로 문서 — 서식이 휴일근로이고 근무 구분이 휴일(값이 없으면 근무일이 주말). 사전 신청서는 작성 화면이 주말·공휴일만 받는다. */
 export function isHolidayWorkDoc(doc: DocLike): boolean {
+  if (isPlanDoc(doc)) return workDateOf(doc) !== '';
   // 시트 서식은 서식 코드가 달라도 연동 유형(__link)이 휴일근무면 휴일근로 문서다
   if (!HOLIDAY_WORK_DOC_TYPES.includes(docLinkType(doc))) return false;
   const kind = String(doc.fieldValues?.workKind ?? '').trim();
@@ -63,15 +72,15 @@ export function isHolidayWorkDoc(doc: DocLike): boolean {
 
 /**
  * 휴일근로 분 — 출근~퇴근(퇴근이 이르면 자정 넘김) − 휴게시간과 겹친 분.
- * 시각이 없는 예전 문서는 근무 시간(시간) 칸 × 60.
+ * 시각이 없는 예전 문서는 근무 시간(시간) 칸 × 60. 사전 신청서는 예정 근무 시간(시간) 칸 × 60.
  */
 export function holidayWorkMinutes(doc: DocLike, policy: BreakPolicy): number {
+  if (isPlanDoc(doc)) return Math.min(hoursToMinutes(doc.fieldValues?.planHours), 24 * 60);
   const start = clockOf(doc.fieldValues?.workStart);
   const end = clockOf(doc.fieldValues?.workEnd);
   if (!start || !end) {
     if (doc.fieldValues?.workStart || doc.fieldValues?.workEnd) return 0;
-    const hours = Number(doc.fieldValues?.workHours);
-    return Number.isFinite(hours) && hours > 0 ? Math.round(hours * 60) : 0;
+    return hoursToMinutes(doc.fieldValues?.workHours);
   }
   const from = toMin(start);
   const to = toMin(end) + (toMin(end) < from ? 1440 : 0);
@@ -103,7 +112,7 @@ export function grantEntryOf(doc: DocLike, policy: BreakPolicy, now: string): Su
     workMinutes,
     createdAt: now,
     createdBy: '시스템',
-    note: '',
+    note: isPlanDoc(doc) ? '사전 신청(예정 근무 시간)' : '',
   };
 }
 
@@ -112,14 +121,24 @@ export function revokeEntryOf(grant: SubstituteLedgerEntry, now: string): Substi
   return { ...grant, id: `SHL-R-${grant.sourceDocId}`, kind: 'REVOKE', minutes: -Math.abs(grant.minutes), createdAt: now, note: '휴일근로 취소' };
 }
 
-/** 원장에 빠진 줄 — 완료 문서인데 지급이 없으면 지급, 취소완료 문서인데 지급만 있고 차감이 없으면 차감. */
+/**
+ * 원장에 빠진 줄 — 완료 문서인데 지급이 없으면 지급, 취소완료 문서인데 지급만 있고 차감이 없으면 차감.
+ * 같은 사람·같은 근무일에 살아 있는(취소되지 않은) 지급이 다른 문서로 이미 있으면 지급하지 않는다(사전·사후 신청서를 둘 다 낸 날).
+ */
 export function missingLedgerEntries(docs: readonly DocLike[], ledger: readonly SubstituteLedgerEntry[], policy: BreakPolicy, now: string): SubstituteLedgerEntry[] {
   const ids = new Set(ledger.map((e) => e.id));
+  const dayKey = (e: Pick<SubstituteLedgerEntry, 'userId' | 'workDate'>) => `${e.userId}|${e.workDate}`;
+  // 이번에 취소완료로 넘어온 문서의 지급은 곧 차감되므로 살아 있는 지급으로 세지 않는다
+  const cancelled = new Set(docs.filter((d) => d.status === '취소완료').map((d) => d.id));
+  const alive = (e: SubstituteLedgerEntry) => e.kind === 'GRANT' && !ids.has(`SHL-R-${e.sourceDocId}`) && !cancelled.has(e.sourceDocId);
+  const grantedDays = new Set(ledger.filter(alive).map(dayKey));
   const out: SubstituteLedgerEntry[] = [];
   for (const doc of docs) {
     if (doc.status === '완료') {
       const g = grantEntryOf(doc, policy, now);
-      if (g && !ids.has(g.id)) out.push(g);
+      if (!g || ids.has(g.id) || grantedDays.has(dayKey(g))) continue;
+      grantedDays.add(dayKey(g));
+      out.push(g);
     } else if (doc.status === '취소완료') {
       const grant = ledger.find((e) => e.id === `SHL-G-${doc.id}`);
       if (grant && !ids.has(`SHL-R-${doc.id}`)) out.push(revokeEntryOf(grant, now));

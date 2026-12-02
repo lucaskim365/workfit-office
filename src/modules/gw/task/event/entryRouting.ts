@@ -7,8 +7,9 @@ import type { EventKind, EventTarget } from './eventFormMapping';
 
 /* 업무계획 칸·목록에서 일정 창을 여는 규칙(PC 표·모바일 목록 공용, 순수 함수). */
 
-/** 본인 칸은 모든 종류, 다른 사람 칸은 회의 초대만 */
+/** 본인 칸은 모든 종류(외근·출장은 직접 등록 권한이 있을 때만), 다른 사람 칸은 회의 초대만 */
 export const OWN_CELL_KINDS: EventKind[] = ['ITEM', 'MEETING', 'OUTSIDE', 'TRIP'];
+export const OWN_CELL_KINDS_BY_APPROVAL: EventKind[] = ['ITEM', 'MEETING'];
 export const OTHER_CELL_KINDS: EventKind[] = ['MEETING'];
 /** 오늘이 아닌 날의 새 일정 기본 시간 09:00~09:30 */
 export const DEFAULT_CREATE_RANGE: MinuteRange = { start: 540, end: 570 };
@@ -19,19 +20,25 @@ export type EntryRoute =
   | { outside: { view: OutsideScheduleView; entry: DayEntry } }
   | null;
 
-/** 새 일정 — 그 날짜·그 사람 칸. 오늘이면 지금 다음 30분, 아니면 09:00~09:30 */
+/**
+ * 새 일정 — 그 날짜·그 사람 칸. 오늘이면 지금 다음 30분, 아니면 09:00~09:30.
+ * canDirectOutside = 결재 없이 외근·출장을 올릴 수 있나(권한 'outside.direct').
+ */
 export function createTarget(
   date: string,
   member: User,
   actor: User,
   today: string,
   now: Date,
+  canDirectOutside: boolean,
 ): Extract<EventTarget, { mode: 'create' }> {
+  const own = member.id === actor.id;
   return {
     mode: 'create',
     date,
     owner: member,
-    allowed: member.id === actor.id ? OWN_CELL_KINDS : OTHER_CELL_KINDS,
+    allowed: !own ? OTHER_CELL_KINDS : canDirectOutside ? OWN_CELL_KINDS : OWN_CELL_KINDS_BY_APPROVAL,
+    outsideByApproval: own && !canDirectOutside,
     initialRange: date === today ? quickDefaultRange(now) : { ...DEFAULT_CREATE_RANGE },
   };
 }
@@ -39,8 +46,9 @@ export function createTarget(
 /**
  * 칩·항목 누르기 — 고칠 수 있는 것(내 일반 항목, 내가 주최한 회의, 내가 등록한 외근·출장)은 수정, 그 외는 보기.
  * 결재 건·동행 외근은 기존 외근 상세, 회의 외 캘린더 일정은 캘린더 일정 창. 결재 휴가는 상세가 없다(null).
+ * 직접 등록 권한이 없으면 내가 올렸던 외근·출장도 상세로 연다(지우기·결재 건과 연결만).
  */
-export function routeEntry(entry: DayEntry, actor: User, actorActive: boolean): EntryRoute {
+export function routeEntry(entry: DayEntry, actor: User, actorActive: boolean, canDirectOutside: boolean): EntryRoute {
   const mode = (canEdit: boolean): 'edit' | 'view' => (canEdit && actorActive ? 'edit' : 'view');
   switch (entry.source) {
     case 'ITEM':
@@ -50,7 +58,7 @@ export function routeEntry(entry: DayEntry, actor: User, actorActive: boolean): 
     case 'CALENDAR':
       return entry.event ? { calendar: entry.event } : null;
     case 'OUTSIDE':
-      if (entry.companionOf) return entry.outside ? { outside: { view: entry.outside, entry } } : null;
+      if (entry.companionOf || !canDirectOutside) return entry.outside ? { outside: { view: entry.outside, entry } } : null;
       return { sheet: { mode: mode(entry.outside?.self?.ownerUserId === actor.id), entry } };
     case 'APPROVAL':
       // 휴가는 사유 비공개라 상세가 없다

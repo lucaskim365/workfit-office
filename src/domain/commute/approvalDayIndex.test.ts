@@ -97,6 +97,13 @@ test('완료된 연장근로(휴일근무) 신청은 근무 일자에 HOLIDAY_WO
   assert.deepEqual(entries.map((e) => e.category), ['HOLIDAY_WORK']);
 });
 
+test('완료된 휴일근무 사전 신청서는 근무 예정 일자에 HOLIDAY_WORK 로 연결된다', () => {
+  const index = buildApprovalDayIndex([
+    doc({ id: 'AP-2', docType: '휴일근무사전', fieldValues: { planDate: '2026-09-20', planHours: '4' } }),
+  ]);
+  assert.deepEqual(index.lookup({ id: 'U010' }).get('2026-09-20')?.map((e) => e.category), ['HOLIDAY_WORK']);
+});
+
 test('반려된 휴일근무 신청은 연결하지 않는다', () => {
   const index = buildApprovalDayIndex([
     doc({ id: 'AP-1', docType: '연장근로', status: '반려', fieldValues: { workDate: '2026-09-19' } }),

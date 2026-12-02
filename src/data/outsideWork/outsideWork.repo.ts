@@ -8,6 +8,8 @@ export interface OutsideWorkActor {
   active: boolean;
   /** 관리자(슈퍼관리자)는 남의 직접 등록 건도 고치고 지울 수 있다 */
   isAdmin?: boolean;
+  /** 결재 없이 직접 올릴 수 있는 사람(권한 'outside.direct') — 없으면 새로 올리거나 고치지 못한다 */
+  canDirect?: boolean;
 }
 
 export interface OutsideWorkFilter {
@@ -44,6 +46,13 @@ const MAX_ID_ATTEMPTS = 5;
 
 function requireActive(actor: OutsideWorkActor): void {
   if (!actor.active) throw new OutsideWorkError('FORBIDDEN', '사용 중인 계정만 외근·출장을 등록할 수 있습니다.');
+}
+
+export const OUTSIDE_BY_APPROVAL_MESSAGE = '외근·출장은 신청서의 결재가 끝나면 업무계획에 올라갑니다. 전자결재에서 신청해 주세요.';
+
+/** 직접 등록 권한 — 새로 올리기는 권한이 있는 사람만, 고치기는 관리자의 정정도 된다. 지우기·결재 건과 연결은 막지 않는다 */
+function requireDirect(actor: OutsideWorkActor, allowAdmin: boolean): void {
+  if (!actor.canDirect && !(allowAdmin && actor.isAdmin)) throw new OutsideWorkError('FORBIDDEN', OUTSIDE_BY_APPROVAL_MESSAGE);
 }
 
 /**
@@ -97,6 +106,7 @@ export const outsideWorkRepo = {
 
   async create(actor: OutsideWorkActor, draft: OutsideWorkDraft): Promise<OutsideWork> {
     requireActive(actor);
+    requireDirect(actor, false);
     const rows = await backend.loadAll();
     const now = new Date().toISOString();
     for (let attempt = 0; attempt < MAX_ID_ATTEMPTS; attempt += 1) {
@@ -113,6 +123,7 @@ export const outsideWorkRepo = {
 
   async update(actor: OutsideWorkActor, id: string, draft: OutsideWorkDraft): Promise<OutsideWork> {
     requireActive(actor);
+    requireDirect(actor, true);
     const current = findOwned(await backend.loadAll(), actor, id);
     const updated = parseWork({ ...current, ...draft, id: current.id, ownerUserId: current.ownerUserId, createdAt: current.createdAt, updatedAt: new Date().toISOString() });
     await backend.save(updated);

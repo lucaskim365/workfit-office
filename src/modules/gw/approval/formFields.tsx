@@ -13,7 +13,7 @@ import { AutoResizeTextarea } from './formFields/AutoResizeTextarea';
 import { TableFieldEditor } from './formFields/TableFieldEditor';
 import { SelectFieldEditor } from './formFields/SelectFieldEditor';
 import { calculateLeaveDays } from '@/domain/leave/policy';
-import { acceptsDecimal, HOLIDAY_WORK_DATE_KEY, isHolidayWorkLocked, numberFieldInput } from '@/domain/commute/overtimeDraft';
+import { acceptsDecimal, isHolidayWorkLocked, isRestDayDateKey, numberFieldInput, restDayDateRange } from '@/domain/commute/overtimeDraft';
 import { nowLocalIso } from '@/shared/lib/datetime';
 import { splitUserIds } from '@/domain/approvalDoc/scheduleEngine';
 
@@ -243,9 +243,9 @@ export function DynamicField({
       return (
         <DateInput
           value={sv}
-          restDaysOnly={field.key === HOLIDAY_WORK_DATE_KEY}
-          // 휴일근로는 사후 신청 — 오늘까지만
-          max={field.key === HOLIDAY_WORK_DATE_KEY ? nowLocalIso().slice(0, 10) : undefined}
+          restDaysOnly={isRestDayDateKey(field.key)}
+          // 휴일근로는 사후 신청 — 오늘까지만, 사전 신청은 오늘부터
+          {...restDayDateRange(field.key, nowLocalIso().slice(0, 10))}
           onChange={(e) => set({ [field.key]: e.target.value })}
           className={inp}
         />

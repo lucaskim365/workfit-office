@@ -44,16 +44,7 @@ export interface LeaveLedgerEntry {
   substituteHoliday: import('./substituteLedger').SubstituteSummary;
 
   // 상세 이력 링크
-  leaveHistory: Array<{
-    docId: string;
-    title: string;
-    leaveType: string;
-    startDate: string;
-    endDate: string;
-    daysCount: number;
-    status: '완료' | '진행중';
-    createdAt: string;
-  }>;
+  leaveHistory: UserLeaveBalance['leaveHistory'];
   adjustmentHistory: LeaveAdjustmentTransaction[];
   /** 퇴사 여부 (기본값: false, 퇴사자는 기본 연차원장 화면에서 숨김) */
   isRetired?: boolean;

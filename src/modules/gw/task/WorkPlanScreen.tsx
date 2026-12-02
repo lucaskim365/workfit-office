@@ -1,4 +1,5 @@
 import { useAuthz } from '@/features/authz/useAuthz';
+import { OUTSIDE_DIRECT_KEY } from '@/domain/authz/permissions';
 import { useMemo, useState, useEffect } from 'react';
 import { useUpdateWorkPlanItem } from '@/features/workPlan/useWorkPlanItems';
 import { movedDraft, type WorkPlanItem } from '@/domain/workPlan/item';
@@ -86,6 +87,7 @@ export default function WorkPlanScreen() {
   // 전 직원 정렬 순서 편집 — 최고관리자·'팀·전사 업무 종합 현황' 수정 권한자 전용(전사 공통 설정)
   const { can: canAuthz } = useAuthz();
   const canEditRosterOrder = canAuthz('workplan.manage');
+  const canDirectOutside = canAuthz(OUTSIDE_DIRECT_KEY);
   const [isOrderOpen, setIsOrderOpen] = useState(false);
   const org = useOrgTree();
   const usersQuery = useUsers();
@@ -307,7 +309,7 @@ export default function WorkPlanScreen() {
   /** 칸 누르기·[+] — 오늘이면 지금 다음 30분, 아니면 09:00~09:30. 주간 시간표는 누른 시각(range) */
   const handleCreate = (date: string, member: User, range?: MinuteRange) => {
     if (!actor) return;
-    const target = createTarget(date, member, actor, today, new Date());
+    const target = createTarget(date, member, actor, today, new Date(), canDirectOutside);
     openEventModal(range ? { ...target, initialRange: range } : target);
   };
 
@@ -332,7 +334,7 @@ export default function WorkPlanScreen() {
   /** 칩 클릭 — 수정·보기 일정 창, 결재·동행 외근 상세, 회의 외 캘린더 일정 창([[entryRouting]]) */
   const handleOpenEntry = (entry: DayEntry) => {
     if (!actor) return;
-    const route = routeEntry(entry, actor, actorActive);
+    const route = routeEntry(entry, actor, actorActive, canDirectOutside);
     if (!route) return;
     if ('sheet' in route) openEventModal(route.sheet);
     else if ('calendar' in route) setCalendarEvent(route.calendar);

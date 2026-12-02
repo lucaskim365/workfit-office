@@ -11,6 +11,7 @@ import { Button } from '@/shared/ui/Button';
 import { EventFields, type EventForm } from './EventFields';
 import { FIXED_KINDS, dotClassOf, eventWhenLabel, generalTagOf, isOutsideKind, ownerOf, useEventActions, useEventBlocks } from './eventShared';
 import { kindEnabled } from './entryRouting';
+import { OutsideByApprovalNotice, useOutsideByApproval } from './OutsideByApprovalNotice';
 import { TimeGrid } from './TimeGrid';
 import { RoutineFields, RoutineScopeFields } from './RoutineFields';
 import { defaultRoutineRule } from '@/domain/workPlan/routine';
@@ -314,6 +315,7 @@ function KindRow({ form, target }: { form: EventForm; target: EventTarget }) {
   const [tagsOpen, setTagsOpen] = useState(false);
 
   const enabled = (kind: EventKind) => kindEnabled(kind, target, state.kind, readOnly);
+  const byApproval = useOutsideByApproval(target);
 
   const cellClass = (active: boolean) =>
     `flex min-w-0 items-center justify-center gap-1 rounded-lg border px-1 py-2 text-[12.5px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
@@ -326,6 +328,7 @@ function KindRow({ form, target }: { form: EventForm; target: EventTarget }) {
   const pickTag = (tagId: string) => {
     form.set('tagId', tagId);
     form.setKind('ITEM');
+    byApproval.hide();
     setTagsOpen(false);
   };
 
@@ -338,10 +341,14 @@ function KindRow({ form, target }: { form: EventForm; target: EventTarget }) {
             type="button"
             role="radio"
             aria-checked={state.kind === kind}
-            disabled={!enabled(kind)}
+            disabled={!enabled(kind) && !byApproval.covers(kind)}
             className={cellClass(state.kind === kind)}
             onClick={() => {
-              form.setKind(kind);
+              if (byApproval.covers(kind)) byApproval.show(kind);
+              else {
+                byApproval.hide();
+                form.setKind(kind);
+              }
               setTagsOpen(false);
             }}
           >
@@ -375,6 +382,8 @@ function KindRow({ form, target }: { form: EventForm; target: EventTarget }) {
           <ChevronDown size={13} className="shrink-0" />
         </button>
       </div>
+
+      {byApproval.shown && <OutsideByApprovalNotice kind={byApproval.shown} date={state.date} mobile />}
 
       {tagsOpen && (
         <div role="listbox" aria-label="일반 태그" className="mt-2 flex flex-wrap gap-1.5">

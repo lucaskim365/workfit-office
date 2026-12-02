@@ -4,6 +4,7 @@ import { effectiveLeaveKind, isQuarterDayLeave, QUARTER_LEAVE_SLOTS, type Quarte
 import type { ApprovedLeaveInfo } from './engine';
 import type { OutsideWork } from '@/domain/outsideWork/schema';
 import { outsideWorkToDayInfo } from '@/domain/outsideWork/view';
+import { HOLIDAY_PLAN_DOC_TYPE } from '@/domain/approvalDoc/holidayWorkDuplicate';
 import { docLinkType } from '@/domain/approvalDoc/linkType';
 import type { ScheduleChange } from '@/domain/scheduleChange/schema';
 
@@ -69,13 +70,14 @@ function toInfo(doc: ApprovalDoc, s: StandardScheduleInfo): ApprovedLeaveInfo {
  * 휴일근무 신청 서식 — 별도 서식이 생기면 그 code 를 여기에 더한다. 지금은 연장근로 신청서로 신청한다.
  * 근태 판정은 이 승인이 있는 **주말·공휴일**만 휴일근무로 인정한다(평일 연장근로는 근태 상태를 바꾸지 않는다).
  */
-export const HOLIDAY_WORK_DOC_TYPES: readonly string[] = ['휴일근무', '휴일근무신청', '연장근로'];
+export const HOLIDAY_WORK_DOC_TYPES: readonly string[] = ['휴일근무', '휴일근무신청', '연장근로', HOLIDAY_PLAN_DOC_TYPE];
 
 /** 휴일근무 신청 문서의 근무 일자 범위. 일자가 없거나 취소 기안이면 null. */
 function holidayWorkRange(doc: ApprovalDoc): { start: string; end: string } | null {
   if (doc.cancelTargetDocId || !HOLIDAY_WORK_DOC_TYPES.includes(docLinkType(doc))) return null;
   const f = doc.fieldValues ?? {};
-  const start = String(f['workDate'] || f['period'] || f['startDate'] || f['date'] || '');
+  // planDate — 사전 신청서의 근무 예정 일자
+  const start = String(f['workDate'] || f['planDate'] || f['period']|| f['startDate'] || f['date'] || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return null;
   const rawEnd = String(f['workDate__end'] || f['period__end'] || f['endDate'] || start);
   return { start, end: /^\d{4}-\d{2}-\d{2}$/.test(rawEnd) && rawEnd >= start ? rawEnd : start };

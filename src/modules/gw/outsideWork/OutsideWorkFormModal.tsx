@@ -1,4 +1,5 @@
 import { useAuthz } from '@/features/authz/useAuthz';
+import { OUTSIDE_DIRECT_KEY } from '@/domain/authz/permissions';
 import { useMemo, useState } from 'react';
 import type { User } from '@/domain/user/schema';
 import {
@@ -42,9 +43,9 @@ const textareaClass =
  */
 export function OutsideWorkFormModal({ actor: baseActor, initialDate, work, users, onClose, onSaved }: OutsideWorkFormModalProps) {
   // 관리자는 남의 직접 등록 건도 고칠 수 있다 — 그때 겹침 경고·동행자 판단은 등록한 사람 기준
-  const { canManage } = useAuthz();
+  const { can, canManage } = useAuthz();
   const isAdmin = canManage('commute.manage');
-  const actor: OutsideWorkActor = { ...baseActor, isAdmin };
+  const actor: OutsideWorkActor = { ...baseActor, isAdmin, canDirect: can(OUTSIDE_DIRECT_KEY) };
   const ownerId = work?.ownerUserId ?? actor.userId;
   // 같은 사람의 이미 잡힌 외근·출장(결재 완료 + 직접 등록) — 기간이 겹치면 경고만 한다(등록은 막지 않음)
   const existing = useOutsideSchedulesOf(ownerId, users.find((u) => u.id === ownerId)?.name ?? '');

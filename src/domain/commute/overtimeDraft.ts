@@ -8,6 +8,19 @@ import type { CommuteRecord } from './schema';
 export const OVERTIME_AUTOFILL_FIELD = 'workStart';
 /** 주말·공휴일만 고를 수 있는 근무 일자 칸 — 사후 신청만 받으므로 오늘까지 */
 export const HOLIDAY_WORK_DATE_KEY = 'workDate';
+/**
+ * 휴일근무 사전 신청서의 근무 예정 일자 칸 — 주말·공휴일만, 근무하기 전에 내는 문서라 오늘부터.
+ * 사전 신청서도 결재가 끝나면 근태(휴일근무 인정)·대체휴무 지급으로 바로 이어진다 — 지급은 예정 근무 시간(planHours) 기준
+ */
+export const HOLIDAY_PLAN_DATE_KEY = 'planDate';
+/** 주말·공휴일만 고르는 날짜 칸인지 */
+export const isRestDayDateKey = (key: string) => key === HOLIDAY_WORK_DATE_KEY || key === HOLIDAY_PLAN_DATE_KEY;
+/** 그 칸에서 고를 수 있는 날짜 범위 — 사후 신청은 오늘까지, 사전 신청은 오늘부터 */
+export function restDayDateRange(key: string, today: string): { min?: string; max?: string } {
+  if (key === HOLIDAY_WORK_DATE_KEY) return { max: today };
+  if (key === HOLIDAY_PLAN_DATE_KEY) return { min: today };
+  return {};
+}
 
 /**
  * 휴일근로 신청서는 사후 신청·승인만 한다(2026-11) — 출근·퇴근 시각과 근무 시간은 근태 기록에서만 채우고
@@ -19,7 +32,7 @@ export const isHolidayWorkLocked = (key: string) => HOLIDAY_WORK_LOCKED_KEYS.inc
 export type OvertimeMark = '예정' | '수동 입력';
 
 /** 소수점을 받는 숫자 칸 — 근무 시간(1.5시간 등). 다른 숫자·금액 칸은 지금처럼 정수만 받는다. */
-const DECIMAL_NUMBER_KEYS = ['workHours'];
+const DECIMAL_NUMBER_KEYS = ['workHours', 'planHours'];
 export const acceptsDecimal = (key: string) => DECIMAL_NUMBER_KEYS.includes(key);
 
 /** 결재서식 숫자 칸의 입력값을 거른다 — 숫자만, 소수점 칸은 점 하나까지 */

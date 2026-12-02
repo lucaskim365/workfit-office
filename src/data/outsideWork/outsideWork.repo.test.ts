@@ -3,7 +3,7 @@ import test from 'node:test';
 import type { OutsideWorkDraft } from '@/domain/outsideWork/schema';
 import { OutsideWorkError, outsideWorkRepo, type OutsideWorkActor } from './outsideWork.repo';
 
-const owner: OutsideWorkActor = { userId: 'U011', active: true };
+const owner: OutsideWorkActor = { userId: 'U011', active: true, canDirect: true };
 const other: OutsideWorkActor = { userId: 'U012', active: true };
 
 const draft = (over: Partial<OutsideWorkDraft> = {}): OutsideWorkDraft => ({
@@ -62,6 +62,17 @@ test('사용 중지 계정은 등록할 수 없다', async () => {
     () => outsideWorkRepo.create({ userId: 'U013', active: false }, draft()),
     (e) => e instanceof OutsideWorkError && e.code === 'FORBIDDEN',
   );
+});
+
+test('직접 등록 권한이 없으면 올리거나 고치지 못하지만, 올렸던 건을 지우고 결재 건과 연결할 수는 있다', async () => {
+  const noDirect: OutsideWorkActor = { userId: owner.userId, active: true };
+  const forbidden = (e: unknown) => e instanceof OutsideWorkError && e.code === 'FORBIDDEN';
+  await assert.rejects(outsideWorkRepo.create(noDirect, draft()), forbidden);
+  const first = await outsideWorkRepo.create(owner, draft({ startDate: '2026-12-07', endDate: '2026-12-07' }));
+  await assert.rejects(outsideWorkRepo.update(noDirect, first.id, draft({ startDate: '2026-12-08', endDate: '2026-12-08' })), forbidden);
+  assert.equal((await outsideWorkRepo.link(noDirect, first.id, 'AP-261207-001')).linkedApprovalDocId, 'AP-261207-001');
+  const second = await outsideWorkRepo.create(owner, draft({ startDate: '2026-12-09', endDate: '2026-12-09' }));
+  await outsideWorkRepo.remove(noDirect, second.id);
 });
 
 test('결재 건과 연결하면 목록에서 빠진다 — 본인만 연결할 수 있다', async () => {

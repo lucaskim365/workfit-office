@@ -40,6 +40,11 @@ export interface PermissionDef {
 const P = (d: PermissionDef) => d;
 /** 관리자 콘솔에 들어가는 권한 */
 export const ADMIN_CONSOLE_KEY = 'admin.console';
+/**
+ * 결재 없이 외근·출장을 올리는 권한 — 없는 사람은 외근·출장 신청서의 결재가 끝나야 업무계획에 올라간다.
+ * 전 직원에게 주면 누구나 직접 올리는 회사, 몇 사람에게만 주면 결재가 원칙인 회사가 된다.
+ */
+export const OUTSIDE_DIRECT_KEY = 'outside.direct';
 /** 보기·관리 짝 — 관리는 보기를 포함한다 */
 const pair = (base: string, name: string, area: AuthzAreaId, viewDesc: string, manageDesc: string, extra: Partial<PermissionDef> = {}): PermissionDef[] => [
   { key: `${base}.view`, name: `${name} 보기`, desc: viewDesc, area, ...extra },
@@ -59,6 +64,7 @@ export const PERMISSIONS: PermissionDef[] = [
 
   // 업무계획·프로젝트
   P({ key: 'workplan.use', name: '업무계획·프로젝트', desc: '내 업무계획을 쓰고 프로젝트에 참여한다', area: 'workplan' }),
+  P({ key: OUTSIDE_DIRECT_KEY, name: '외근·출장 직접 등록', desc: '결재 없이 업무계획에 외근·출장을 올린다(이 권한이 없으면 외근·출장 신청서의 결재가 끝나야 올라간다)', area: 'workplan' }),
   P({ key: 'workplan.manage', name: '명단 순서·태그 관리', desc: '업무계획 명단 순서와 공용 태그를 정한다', area: 'workplan' }),
   P({ key: 'project.create', name: '프로젝트 만들기', desc: '새 프로젝트를 만들고 담당자를 배정한다', area: 'workplan' }),
 

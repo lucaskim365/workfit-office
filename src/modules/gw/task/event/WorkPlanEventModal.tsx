@@ -11,6 +11,7 @@ import { Modal } from '@/shared/ui/Modal';
 import { EventFields, type EventForm } from './EventFields';
 import { FIXED_KINDS, dotClassOf, eventWhenLabel, generalTagOf, isOutsideKind, ownerOf, useEventActions, useEventBlocks } from './eventShared';
 import { kindEnabled } from './entryRouting';
+import { OutsideByApprovalNotice, useOutsideByApproval } from './OutsideByApprovalNotice';
 import { RoutineFields, RoutineScopeFields } from './RoutineFields';
 import { defaultRoutineRule } from '@/domain/workPlan/routine';
 import { TimeGrid } from './TimeGrid';
@@ -214,6 +215,7 @@ function KindToolbar({ form, target }: { form: EventForm; target: EventTarget })
   }, [menuOpen]);
 
   const enabled = (kind: EventKind) => kindEnabled(kind, target, state.kind, readOnly);
+  const byApproval = useOutsideByApproval(target);
   const routineAllowed = !readOnly && target.mode === 'create' && state.kind === 'ITEM';
 
   const segClass = (active: boolean) =>
@@ -227,10 +229,12 @@ function KindToolbar({ form, target }: { form: EventForm; target: EventTarget })
   const pickTag = (tagId: string) => {
     form.set('tagId', tagId);
     form.setKind('ITEM');
+    byApproval.hide();
     setMenuOpen(false);
   };
 
   return (
+    <>
     <div className="flex items-center gap-1.5 border-b border-border bg-panel-alt px-5 py-2">
       <div
         ref={menuRef}
@@ -249,9 +253,9 @@ function KindToolbar({ form, target }: { form: EventForm; target: EventTarget })
               type="button"
               role="radio"
               aria-checked={state.kind === kind}
-              disabled={!enabled(kind)}
+              disabled={!enabled(kind) && !byApproval.covers(kind)}
               className={segClass(state.kind === kind)}
-              onClick={() => form.setKind(kind)}
+              onClick={() => (byApproval.covers(kind) ? byApproval.show(kind) : (byApproval.hide(), form.setKind(kind)))}
             >
               <Icon size={13} />
               {label}
@@ -335,5 +339,7 @@ function KindToolbar({ form, target }: { form: EventForm; target: EventTarget })
         루틴
       </Button>
     </div>
+    {byApproval.shown && <OutsideByApprovalNotice kind={byApproval.shown} date={state.date} />}
+    </>
   );
 }

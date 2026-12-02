@@ -36,7 +36,7 @@ import { won } from '../utils/approvalUtils';
 import { DateInput } from '@/shared/ui/form/DateInput';
 import { SealFieldRow, SealMarkProvider } from './CompanySeal';
 import { sealMarkIdOf } from '@/domain/approvalForm/seal';
-import { acceptsDecimal, HOLIDAY_WORK_DATE_KEY, isHolidayWorkLocked, numberFieldInput } from '@/domain/commute/overtimeDraft';
+import { acceptsDecimal, isHolidayWorkLocked, isRestDayDateKey, numberFieldInput, restDayDateRange } from '@/domain/commute/overtimeDraft';
 import { nowLocalIso } from '@/shared/lib/datetime';
 import { DEFAULT_LETTERHEAD, headerShown, stampTableInHeader, titleFieldOf, titleRowShown } from '@/domain/approvalForm/headerItems';
 import type { SheetSlots } from '@/domain/approvalForm/sheet/approvalSheet';
@@ -1448,9 +1448,9 @@ function InlineFieldEditor({
       return (
         <DateInput
           value={sv}
-          restDaysOnly={field.key === HOLIDAY_WORK_DATE_KEY}
-          // 휴일근로는 사후 신청 — 오늘까지만
-          max={field.key === HOLIDAY_WORK_DATE_KEY ? nowLocalIso().slice(0, 10) : undefined}
+          restDaysOnly={isRestDayDateKey(field.key)}
+          // 휴일근로는 사후 신청 — 오늘까지만, 사전 신청은 오늘부터
+          {...restDayDateRange(field.key, nowLocalIso().slice(0, 10))}
           onChange={(e) => setVals({ [field.key]: e.target.value })}
           className="bg-transparent px-1 py-0.5 text-[12px] text-[#222] outline-none focus:bg-teal/5 rounded cursor-pointer"
         />
