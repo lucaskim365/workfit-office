@@ -35,7 +35,7 @@ export function ActLogView() {
     const s = d.snap;
     return activityAll({
       tasks: s.tasks, liveMap: d.liveMap, plans: s.plans, gov: s.gov, planChecks: s.planChecks, govLinks: s.govLinks, agreements: s.agreements,
-      baselines: s.baselines, issues: s.issues, reports: s.reports, projects: s.projects, logs: s.logs, tickets: s.tickets, subtasks: s.subtasks,
+      baselines: s.baselines, issues: s.issues, issueNotes: s.issueNotes, reports: s.reports, projects: s.projects, logs: s.logs, tickets: s.tickets, subtasks: s.subtasks,
       weekChecks: s.weekChecks, docs: s.docs, crs: s.crs, meetings: s.meetings, actions: s.actions, today: d.today, nameOf: people.nameOf,
     });
   }, [d, people.nameOf]);

@@ -234,6 +234,24 @@ export const pmIssueSchema = z.object({
   files: z.array(pmIssueFileSchema).default([]),
 });
 export type PmIssue = z.infer<typeof pmIssueSchema>;
+/** 기록 줄 종류 — '' = 사람이 쓴 댓글 (설계 11장 '댓글 · 기록 줄', I-2) */
+export const PM_ISSUE_NOTE_SYS = ['등록', '회신', '확인', '상태', '첨부'] as const;
+/**
+ * 이슈 댓글 · 기록 줄 1건 (`pmIssues` 의 종류 'note' 문서 — 스냅숏 따로 칸 issueNotes, 이슈 배열과 안 섞임).
+ * id = '<이슈 번호>#<무작위 8자리 영숫자>'. 더하기만 — 고치기 · 지우기 없음. at = 날짜 + 시각. projectId = 쓸 때의 이슈 사업 (DB 찾는 칸)
+ */
+export const pmIssueNoteSchema = z.object({
+  id: z.string().min(1),
+  issueId: z.string().min(1),
+  projectId: z.string().default(''),
+  by: z.string().default(''),
+  at: z.string().default(''),
+  text: z.string().default(''),
+  sys: z.union([z.literal(''), z.enum(PM_ISSUE_NOTE_SYS)]).default(''),
+  /** 댓글 첨부 (I-4) */
+  files: z.array(pmIssueFileSchema).default([]),
+});
+export type PmIssueNote = z.infer<typeof pmIssueNoteSchema>;
 /** 등록 · 수정 창이 넘기는 값 — 회신 · 확인 · 첨부 목록은 따로 더하기만 (창이 남의 회신을 덮지 않게), 협조 칸은 없으면 기본값 */
 export type PmIssueInput = Omit<PmIssue, 'id' | 'by' | 'at' | 'esc' | 'replies' | 'confirms' | 'files' | 'fromDept' | 'toDept' | 'prio' | 'dueDate'> & Partial<Pick<PmIssue, 'fromDept' | 'toDept' | 'prio' | 'dueDate'>>;
 

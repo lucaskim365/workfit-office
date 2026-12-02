@@ -1,5 +1,5 @@
 import { addDays, diffDays } from './rules';
-import { PM_ISSUE_ACK_HOWS, type PmIssue, type PmIssueConfirm, type PmIssueReply } from './schema';
+import { PM_ISSUE_ACK_HOWS, type PmIssue, type PmIssueConfirm, type PmIssueNote, type PmIssueReply } from './schema';
 
 /**
  * 이슈 — 이슈 메뉴 (화면 하나, 데모 pRisk 4188 · issueForm 3182 · esc 5938).
@@ -186,10 +186,68 @@ export function issueBoard(all: readonly PmIssue[], site: string, cat: string, t
   return { lanes, nOpen: open.length, nHot: open.filter((i) => i.sev === '긴급' || i.sev === '높음').length, nOld: open.filter((i) => age(i) >= 7).length, tile };
 }
 
-/** 다음 번호 I-001 */
-export function nextIssueId(list: readonly PmIssue[]): string {
-  const n = list.reduce((a, x) => Math.max(a, +x.id.split('-')[1] || 0), 0) + 1;
-  return `I-${String(n).padStart(3, '0')}`;
+const issueNo = (id: string) => Number(/^I-(\d+)/.exec(id)?.[1] ?? 0) || 0;
+/** 다음 번호 I-001 = 이슈 **와 댓글 기록**에 나온 번호 중 가장 큰 것 + 1 — 지운 이슈의 번호를 새 이슈가 받아 옛 기록이 붙지 않게 (11장, RI-0 2-7) */
+export function nextIssueId(list: readonly PmIssue[], notes: ReadonlyArray<Pick<PmIssueNote, 'issueId'>> = []): string {
+  let n = list.reduce((a, x) => Math.max(a, issueNo(x.id)), 0);
+  for (const x of notes) n = Math.max(n, issueNo(x.issueId));
+  return `I-${String(n + 1).padStart(3, '0')}`;
+}
+
+// ── 댓글 · 기록 줄 (11장 I-2) ─────────────────────────
+
+/** 한 댓글 글자 수 한도 — 문서 한도(1,000,000자)와 먼 값. 넘으면 저장 계층 오류 글 대신 이 안내 (RI-0 2-11) */
+export const ISSUE_NOTE_MAX = 2000;
+/** 댓글 확인 — 안내 글 또는 null. 공백뿐이면 막음 · 앞뒤 공백은 안 셈 */
+export function noteCheck(text: string): string | null {
+  const t = text.trim();
+  if (!t) return '댓글을 입력해 주세요';
+  if (t.length > ISSUE_NOTE_MAX) return `댓글은 ${ISSUE_NOTE_MAX.toLocaleString('en-US')}자까지 쓸 수 있습니다 (지금 ${t.length.toLocaleString('en-US')}자)`;
+  return null;
+}
+/** 저장 계층이 id 를 붙이기 전의 기록 줄 */
+export type IssueNoteDraft = Pick<PmIssueNote, 'issueId' | 'projectId' | 'by' | 'at' | 'text' | 'sys'>;
+const replyText = (r: PmIssueReply) => (r.ok === '불가' ? `처리 불가 · 사유: ${r.why}` : ['처리 가능', r.plan && `처리 예정일 ${r.plan}`, r.why].filter(Boolean).join(' · '));
+/**
+ * 저장 한 번이 만드는 기록 줄 (그 저장 안에서 같이 씀 — 막히면 0, 번호를 다시 받으면 최종 번호):
+ * 새 이슈 = 등록 · 늘어난 회신마다 회신 · 늘어난 확인마다 확인 · 상태가 바뀌면 상태 ('가능' 회신의 열림 → 대응중 포함). 내용만 고친 저장 = 0.
+ * by = 저장한 사람 (회신 · 확인 줄은 그 줄을 쓴 사람 · 시각), at = 저장 시각
+ */
+export function issueRecordNotes(before: PmIssue | null, after: PmIssue, by: string, at: string): IssueNoteDraft[] {
+  const base = { issueId: after.id, projectId: after.projectId };
+  if (!before) return [{ ...base, by, at, text: after.title, sys: '등록' }];
+  const out: IssueNoteDraft[] = [];
+  const rs = after.replies.slice(before.replies.length);
+  const cs = after.confirms.slice(before.confirms.length);
+  for (const r of rs) out.push({ ...base, by: r.by, at: r.at || at, text: replyText(r), sys: '회신' });
+  for (const c of cs) out.push({ ...base, by: c.by, at: c.at || at, text: [c.how, c.memo].filter(Boolean).join(' · '), sys: '확인' });
+  if ((before.status || '열림') !== (after.status || '열림')) {
+    const last = rs[rs.length - 1] ?? cs[cs.length - 1];
+    out.push({ ...base, by: by || last?.by || '', at: last?.at || at, text: `${before.status || '열림'} → ${after.status || '열림'}`, sys: '상태' });
+  }
+  return out;
+}
+/** 이슈 창 대화 줄 = 그 이슈의 댓글 · 기록 줄을 시각순 (같은 시각이면 먼저 쓴 것 먼저 — 저장소 배열은 최근이 앞) */
+export function issueTalk(notes: readonly PmIssueNote[], issueId: string): PmIssueNote[] {
+  return notes.map((n, k) => ({ n, k })).filter((x) => x.n.issueId === issueId)
+    .sort((a, b) => (a.n.at < b.n.at ? -1 : a.n.at > b.n.at ? 1 : b.k - a.k)).map((x) => x.n);
+}
+/** 카드 댓글 수 = 사람이 쓴 댓글만 (기록 줄 빼고, RI-0 2-12) — 이슈 번호 → 수 */
+export function issueCommentCounts(notes: readonly PmIssueNote[]): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const n of notes) if (!n.sys) m.set(n.issueId, (m.get(n.issueId) ?? 0) + 1);
+  return m;
+}
+/** 대화 줄 이름 */
+export const issueNoteLabel = (n: Pick<PmIssueNote, 'sys'>) => (n.sys === '확인' ? '송수신 확인' : n.sys || '댓글');
+/**
+ * 삭제 막기 [결정 12/01 사용자 ⓑ] — 막는 까닭 또는 null. 협조 요청은 [삭제] 없음('해결' 로만 닫음) · 댓글 · 첨부가 붙은 옛 이슈도 막음 · 그 밖의 옛 이슈는 지금처럼 삭제.
+ * 기록 줄(등록 · 상태)만 있는 옛 이슈는 지움 — 기록 줄은 지우지 않고 남아 번호를 지킴(nextIssueId)
+ */
+export function issueDeleteBlock(i: PmIssue, notes: readonly PmIssueNote[]): string | null {
+  if (isCoop(i)) return "협조 요청은 삭제하지 않습니다 — 처리가 끝나면 상태를 '해결'로 바꿔 닫아 주세요";
+  if (i.files.length || notes.some((n) => n.issueId === i.id && (!n.sys || n.files.length))) return "댓글 · 첨부가 있는 이슈는 삭제하지 않습니다 — 상태를 '해결'로 바꿔 닫아 주세요";
+  return null;
 }
 /**
  * 수정 창 다시 맞추기 — 같은 창에서 회신 · 확인을 저장한 뒤, 창이 상태 칸을 안 바꿨으면 최신 이슈의 상태로 (가능 회신 = 대응중).

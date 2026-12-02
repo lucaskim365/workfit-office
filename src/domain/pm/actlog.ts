@@ -1,13 +1,13 @@
 import type { AlertGo } from './alerts';
 import { addDays } from './rules';
-import type { PmAction, PmChangeLog, PmChangeRequest, PmDoc, PmMeeting, PmProject, PmSubtask, PmTask, PmWeekCheck } from './schema';
+import type { PmAction, PmChangeLog, PmChangeRequest, PmDoc, PmIssueNote, PmMeeting, PmProject, PmSubtask, PmTask, PmWeekCheck } from './schema';
 import { AGR_KINDS, govItems, planDuties, siteCtxOf, type SiteInputs } from './site';
 import type { PmTicket } from './ticket';
 
 /**
  * 기준정보 › 활동 기록 (데모 activityAll 8128 · pActLog 8156) — 흩어진 기록을 한곳에 모아 봄.
  * 새로 남기는 기록은 없고, 이미 남고 있는 기록만 모음: 업무 목록 변경 이력 · 티켓 처리 · 점검 결과 · 관리기준 / 약속 완료 체크 · 보완 지적 처리 ·
- * 협약변경 · 주간 특이사항 · 진행률 '변동 없음' · 산출물 제출 · 이슈 · CR · 회의록 · 액션 아이템 · 세부 작업 · 수주 결과.
+ * 협약변경 · 주간 특이사항 · 진행률 '변동 없음' · 산출물 제출 · 이슈(등록 · 회신 · 송수신 확인 · 상태 · 댓글) · CR · 회의록 · 액션 아이템 · 세부 작업 · 수주 결과.
  * (데모의 '계획서' 줄 = 사업계획서 PDF 등록은 PDF 보관이 7단계라 아직 기록이 생기지 않음)
  * 사람 칸 = 그룹웨어 사용자 ID (티켓의 'system' 포함).
  */
@@ -23,6 +23,8 @@ export interface ActInputs extends SiteInputs {
   crs: readonly PmChangeRequest[];
   meetings: readonly PmMeeting[];
   actions: readonly PmAction[];
+  /** 이슈 댓글 · 기록 줄 (11장 I-2) — 없으면 이슈 등록 줄만 (지금 그대로) */
+  issueNotes?: readonly PmIssueNote[];
   today: string;
   nameOf: (id: string) => string;
 }
@@ -76,6 +78,14 @@ export function activityAll(X: ActInputs): ActRow[] {
   for (const w of X.weekChecks) { const t = taskById.get(w.taskId); if (t) add(w.date, w.by, '진행률', t.projectId, `${t.code} ${trunc(t.name, 30)} — 변동 없음 확인`, taskGo(t)); }
   for (const x of X.docs) { const t = taskById.get(x.id); if (x.date && t) add(x.date, x.by, '산출물', t.projectId, `${trunc(t.output || t.name, 30)} — ${x.st}${x.file ? ` · ${x.file}` : ''}`, taskGo(t)); }
   for (const i of X.issues) add(i.at || i.date, i.by, '이슈', i.projectId, `${i.id} ${trunc(i.title, 40)} 등록 (${i.sev || '보통'}${i.projectId ? '' : ' · 공통'})`, view('risk/issue', { issue: i.id }));
+  // 이슈의 회신 · 송수신 확인 · 상태 · 댓글 줄 (11장 I-2 — 기록 줄에서). 등록 줄은 위 이슈에서 한 번만 · 없는(지운) 이슈의 기록은 안 나옴
+  const issueById = new Map(X.issues.map((i) => [i.id, i]));
+  for (const n of X.issueNotes ?? []) {
+    const i = issueById.get(n.issueId);
+    if (!i || n.sys === '등록') continue;
+    const what = n.sys === '확인' ? '송수신 확인' : n.sys || '댓글';
+    add(n.at.slice(0, 10), n.by, '이슈', i.projectId, `${i.id} ${trunc(i.title, 30)} — ${what} ${n.sys ? n.text : trunc(n.text, 40)}`, view('risk/issue', { issue: i.id }));
+  }
   for (const c of X.crs) {
     const go = view('site/cr', { cr: c.id });
     add(c.at, c.by, 'CR', c.projectId, `${c.id} ${trunc(c.title, 40)} 접수`, go);

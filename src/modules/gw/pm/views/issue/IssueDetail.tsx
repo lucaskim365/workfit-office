@@ -2,13 +2,76 @@ import { useState } from 'react';
 import { Button } from '@/shared/ui/Button';
 import { monthDay } from '@/domain/pm/rules';
 import {
-  ISSUE_PRIO_LABEL, canConfirm, canReply, deptLabel, isCoop, issueDue, issueLate, issueRefused, issueReply, issueSameTeam, issueUnack, issueWaitText, replyCheck,
-  type ConfirmInput, type ReplyInput,
+  ISSUE_NOTE_MAX, ISSUE_PRIO_LABEL, canConfirm, canReply, deptLabel, isCoop, issueDue, issueLate, issueNoteLabel, issueRefused, issueReply, issueSameTeam, issueTalk, issueUnack, issueWaitText,
+  noteCheck, replyCheck, type ConfirmInput, type ReplyInput,
 } from '@/domain/pm/issue';
-import { PM_ISSUE_ACK_HOWS, type PmIssue } from '@/domain/pm/schema';
+import { PM_ISSUE_ACK_HOWS, type PmIssue, type PmIssueNote } from '@/domain/pm/schema';
 import type { PmDerived, usePmMutations } from '@/features/pm/usePm';
 import type { usePmPeople } from '../../usePmPeople';
 import { Tag } from '../wbs/parts';
+
+/**
+ * 이슈 창 대화 줄 (설계 11장 I-2) — 회신 · 송수신 확인 · 상태 기록 줄과 사람이 쓴 댓글을 시각순으로.
+ * 댓글 = 새 'note' 문서 1건 (막히지 않음) · 고치기 · 지우기 없음 · 해결된 이슈 · 옛 이슈에도 됨 · 글자 그대로 보임(태그를 실행하지 않음, 줄바꿈 유지).
+ * 로그인하지 않았으면 쓰는 칸이 없음.
+ */
+export function IssueTalk({ issue, notes, people, mut, onSay }: {
+  issue: PmIssue;
+  notes: readonly PmIssueNote[];
+  people: ReturnType<typeof usePmPeople>;
+  mut: ReturnType<typeof usePmMutations>;
+  onSay: (msg: string) => void;
+}) {
+  const [text, setText] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const talk = issueTalk(notes, issue.id);
+  const n = text.trim().length;
+  const send = async () => {
+    if (busy) return;
+    const e = noteCheck(text);
+    if (e) { setErr(e); return; }
+    setBusy(true);
+    try {
+      await mut.addIssueNote.mutateAsync({ id: issue.id, text });
+      setText(''); setErr('');
+      onSay(`${issue.id} 댓글 등록`);
+    } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
+  };
+  return (
+    <section className="mt-4 rounded-xl border border-border p-3 text-[12px]">
+      <b className="text-[13px] text-ink">대화 · 기록</b> <small className="text-ink3">— 회신 · 송수신 확인 · 상태 바꿈은 자동으로 남고, 댓글은 고치거나 지울 수 없습니다</small>
+      <ol className="mt-2 space-y-1.5">
+        {!talk.length && <li className="text-ink3">아직 기록이 없습니다</li>}
+        {talk.map((x) => (x.sys ? (
+          <li key={x.id} className="flex flex-wrap items-baseline gap-1.5 px-1 text-[11.5px] text-ink2">
+            <Tag tone={x.sys === '회신' ? (x.text.startsWith('처리 불가') ? 'bad' : 'ok') : 'plain'}>{issueNoteLabel(x)}</Tag>
+            <span className="whitespace-pre-wrap break-words">{x.text}</span>
+            <span className="text-ink3">— {people.labelOf(x.by) || '(알 수 없음)'} · {when(x.at)}</span>
+          </li>
+        ) : (
+          <li key={x.id} className="rounded-lg border border-border bg-panel px-2.5 py-1.5">
+            <div className="text-[11px] text-ink3"><b className="text-ink2">{people.labelOf(x.by) || '(알 수 없음)'}</b> · {when(x.at)}</div>
+            <div className="mt-0.5 whitespace-pre-wrap break-words text-ink">{x.text}</div>
+          </li>
+        )))}
+      </ol>
+      {people.me ? (
+        <div className="mt-2 grid gap-1.5">
+          <textarea className={`${inp} min-h-[56px] ${err ? 'ring-2 ring-danger' : ''}`} placeholder="댓글 (Ctrl + Enter 로 등록)" value={text} aria-label="댓글"
+            onChange={(e) => { setText(e.target.value); if (err) setErr(''); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void send(); } }} />
+          <div className="flex items-center gap-2">
+            {err && <span className="text-[11.5px] font-bold text-danger" role="alert">{err}</span>}
+            <span className="flex-1" />
+            <small className={n > ISSUE_NOTE_MAX ? 'font-bold text-danger' : 'text-ink3'}>{n.toLocaleString()} / {ISSUE_NOTE_MAX.toLocaleString()}자</small>
+            <Button size="sm" disabled={busy} onClick={() => void send()}>댓글 등록</Button>
+          </div>
+        </div>
+      ) : <p className="mt-2 text-ink3">로그인하면 댓글을 달 수 있습니다</p>}
+    </section>
+  );
+}
 
 /**
  * 이슈 창 안 협조 요청 칸 (설계 11장 I-1): 요청 팀 → 수신 팀 · 우선순위 · 기한 / 처리 가능 여부 회신 (목록, 더하기만) / 송수신 확인 기록 (목록, 더하기만).

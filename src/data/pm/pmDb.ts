@@ -1,7 +1,7 @@
 import type { ZodTypeAny } from 'zod';
 import {
   pmActionSchema, pmAgreementChangeSchema, pmBaselineSchema, pmChangeLogSchema, pmChangeRequestSchema, pmCodeSchema, pmDocSchema, pmGovLinkSchema,
-  pmGovRecordSchema, pmIssueSchema, pmLaterSchema, pmMeetingSchema, pmMilestoneOkSchema, pmOrgSchema, pmPdfDraftSchema, pmPlanCheckSchema, pmPlanDaySchema,
+  pmGovRecordSchema, pmIssueNoteSchema, pmIssueSchema, pmLaterSchema, pmMeetingSchema, pmMilestoneOkSchema, pmOrgSchema, pmPdfDraftSchema, pmPlanCheckSchema, pmPlanDaySchema,
   pmPlanRepSchema, pmProjectSchema, pmReportSchema, pmStdTaskSchema, pmSubtaskSchema, pmTaskDoneSchema, pmTaskFunctionsSchema, pmTaskSchema, pmTemplateSchema,
   pmUpdRequestSchema, pmWeekCheckSchema,
 } from '@/domain/pm/schema';
@@ -12,7 +12,7 @@ import { pmCostSchema, pmOhSchema } from '@/domain/pm/pl';
 import type { PmSnapshot } from './pm.store';
 
 /**
- * PM DB 컬렉션 23개 — 스냅숏 칸 48개를 어느 컬렉션 · 어느 종류(kind)로 두는지 (설계 5.7.1).
+ * PM DB 컬렉션 23개 — 스냅숏 칸 49개를 어느 컬렉션 · 어느 종류(kind)로 두는지 (설계 5.7.1).
  * 한 문서 = `{ id, kind, 찾는 칸, at, seq, body }` — body 에 기록 전체를 JSON 글자로.
  * 7-3 의 스키마 정의(`appwrite-schema.ts`) · 7-5 옮기기도 이 표를 쓴다.
  */
@@ -107,7 +107,8 @@ export const PM_COLLS: readonly PmCollDef[] = [
   { name: 'pmSubtasks', kinds: one('subtasks', pmSubtaskSchema), idx: ['taskId', 'assigneeId'], sort: 'stamp' },
   { name: 'pmTickets', kinds: one('tickets', pmTicketSchema, { idOf: (r) => String(r.no) }), idx: ['projectId', 'taskId', 'assigneeId'], sort: 'stamp', numbered: true },
   { name: 'pmBaselines', kinds: one('baselines', pmBaselineSchema), idx: [], sort: 'stamp' },
-  { name: 'pmIssues', kinds: one('issues', pmIssueSchema), idx: ['projectId'], sort: 'stampDesc', numbered: true },
+  // 이슈 + 댓글 · 기록 줄(종류 'note' → 스냅숏 따로 칸 issueNotes, 11장 I-2) — 같은 컬렉션의 새 종류라 DB 구조 그대로. 둘 다 최근이 앞
+  { name: 'pmIssues', kinds: [K('', 'issues', pmIssueSchema), K('note', 'issueNotes', pmIssueNoteSchema)], idx: ['projectId'], sort: 'stampDesc', numbered: true },
   { name: 'pmChangeRequests', kinds: one('crs', pmChangeRequestSchema), idx: ['projectId'], sort: 'stampDesc', numbered: true },
   { name: 'pmMeetings', kinds: one('meetings', pmMeetingSchema), idx: ['projectId'], sort: 'stamp' },
   { name: 'pmActions', kinds: one('actions', pmActionSchema), idx: ['projectId', 'meetingId'], sort: 'stamp' },

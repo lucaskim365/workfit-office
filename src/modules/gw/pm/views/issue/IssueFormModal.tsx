@@ -2,19 +2,20 @@ import { useState, type ReactNode } from 'react';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
 import { isDone } from '@/domain/pm/rules';
-import { ISSUE_CATS, ISSUE_FORM_SEVS, ISSUE_PRIO_LABEL, ISSUE_STATES, isCoop, issueCheck, issueFormResync, issueResyncBase, type DeptOpt } from '@/domain/pm/issue';
+import { ISSUE_CATS, ISSUE_FORM_SEVS, ISSUE_PRIO_LABEL, ISSUE_STATES, isCoop, issueCheck, issueDeleteBlock, issueFormResync, issueResyncBase, type DeptOpt } from '@/domain/pm/issue';
 import { pmStore } from '@/data/pm/pmStoreInstance';
 import { PM_ISSUE_PRIOS, type PmIssue, type PmIssueInput } from '@/domain/pm/schema';
 import type { PmDerived, usePmMutations } from '@/features/pm/usePm';
 import type { usePmPeople } from '../../usePmPeople';
 import { PARTIAL_LOCK_MSG, usePmPartialLock } from '@/features/pm/pmSaveBus';
 import { pmBase, type PmBases } from '@/data/pm/pm.store';
-import { IssueCoopPanel } from './IssueDetail';
+import { IssueCoopPanel, IssueTalk } from './IssueDetail';
 
 /**
  * 이슈 등록 · 수정 창 (데모 issueForm 3182) + 2차 팀간 업무협조 칸 (설계 11장 I-1).
  * 협조 요청 = 요청 팀 · 수신 팀 · 처리 우선순위 · (지정 일자) — 수신 팀 · 우선순위 필수, 사업 · 수신 담당자 · 요청 팀은 선택.
- * 수정 창은 회신 · 송수신 확인 목록을 넘기지 않음(저장 계층이 그대로 둠). 회신 · 확인은 아래 칸(IssueCoopPanel)에서 바로 저장.
+ * 수정 창은 회신 · 송수신 확인 목록을 넘기지 않음(저장 계층이 그대로 둠). 회신 · 확인은 아래 칸(IssueCoopPanel)에서 바로 저장. 댓글 · 기록 줄은 그 아래 대화 줄(IssueTalk, I-2).
+ * 협조 요청은 [삭제] 없음 · 댓글 · 첨부가 붙은 옛 이슈는 삭제 막음 [결정 12/01 ⓑ].
  * 이슈 화면 · 통합 사업 현황 [+ 이슈 등록] · 내 업무 [+ 이슈] · 사업별 [+ 하자 · AS 접수] · 🔔 · 검색에서 같이 씀.
  */
 const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[12.5px] text-ink';
@@ -86,9 +87,14 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
     else { const i = await mut.addIssue.mutateAsync(x); onDone(v.sev === '긴급' ? `${i.id} 긴급 이슈 — 윗선에 보고됨` : isCoop(i) ? `${i.id} 협조 요청 등록` : `${i.id} 이슈 등록`); }
     onClose();
   };
+  // 삭제 [결정 12/01 사용자 ⓑ, 11장 I-2] — 협조 요청은 [삭제] 없음('해결' 로 닫음) · 댓글 · 첨부가 붙은 옛 이슈는 누르면 안내 · 그 밖의 옛 이슈만 지움 (저장 함수도 막음)
+  const delCoop = !!issue && isCoop(issue);
   const del = async () => {
-    if (!issue || !confirm(`${issue.id}를 삭제할까요?`)) return;
-    await mut.removeIssue.mutateAsync(issue.id);
+    if (!issue) return;
+    const why = issueDeleteBlock(issue, d.snap.issueNotes);
+    if (why) { setErr([why, '']); return; }
+    if (!confirm(`${issue.id}를 삭제할까요?`)) return;
+    try { await mut.removeIssue.mutateAsync(issue.id); } catch (e) { setErr([(e as Error).message, '']); return; }
     onDone(`${issue.id} 삭제됨`);
     onClose();
   };
@@ -106,7 +112,8 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
     <Modal open onClose={onClose} width={760} title={isNew ? '이슈 · 협조 요청 등록' : `이슈 수정 — ${issue.id}`}
       footer={(
         <div className="flex w-full items-center gap-2">
-          {!isNew && <Button variant="secondary" onClick={() => void del()}>삭제</Button>}
+          {!isNew && !delCoop && <Button variant="secondary" onClick={() => void del()}>삭제</Button>}
+          {delCoop && <small className="text-[11.5px] text-ink3" title="회사 지시 '팀간 업무협조' 기록(요청 · 회신 · 송수신 확인 · 댓글)이 지워지지 않게">협조 요청은 삭제하지 않고 상태를 '해결'로 바꿔 닫습니다</small>}
           <span className="flex-1 text-right text-[12px] font-bold text-danger" role="alert">{lock ? PARTIAL_LOCK_MSG : err?.[0]}</span>
           <Button variant="secondary" onClick={onClose}>취소</Button>
           <Button disabled={lock} onClick={() => void save()}>{isNew ? '등록' : '저장'}</Button>
@@ -180,6 +187,7 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
         <F label="조치 내용" full bad={bad('action')} help="해결로 바꿀 때는 꼭 적어 주세요"><textarea className={`${inp} min-h-[70px]`} value={v.action} onChange={(e) => set('action', e.target.value)} /></F>
       </div>
       {issue && <IssueCoopPanel issue={issue} d={d} people={people} mut={mut} onSay={setSay} onSaved={resync} />}
+      {issue && <IssueTalk issue={issue} notes={d.snap.issueNotes} people={people} mut={mut} onSay={setSay} />}
     </Modal>
   );
 }

@@ -7,7 +7,7 @@ import type { PmAgreementChange, PmDoc, PmPlanItem, PmProject, PmSubtask, PmTask
 import { isDrop, lastUpdate, siteBrief, siteCtxOf, siteStage, type SiteBrief, type SiteCtx, type SiteInputs, type SiteStage } from '@/domain/pm/site';
 import { setTicketProg, taskTicketIndex, ticketDoneInfo, type PmTicket } from '@/domain/pm/ticket';
 import { docOf, type DocState } from '@/domain/pm/doc';
-import { issueWithConfirm, issueWithReply, type ConfirmInput, type IssueOrg, type ReplyInput } from '@/domain/pm/issue';
+import { issueWithConfirm, issueWithReply, noteCheck, type ConfirmInput, type IssueOrg, type ReplyInput } from '@/domain/pm/issue';
 import type { PmIssue } from '@/domain/pm/schema';
 import { clearPmSaveError, reportPmSaveError } from './pmSaveBus';
 import { nowLocalIso } from '@/shared/lib/datetime';
@@ -39,16 +39,32 @@ export function ticketProgMake(no: string, pct: number, me: string): PmMake<[PmT
   };
 }
 
-/** 이슈 한 건을 최신 값에서 바꿈 (회신 · 송수신 확인 — 더하기만, 두 사람이 동시에 해도 덮지 않음, 11장) */
-function issueMake(id: string, f: (i: PmIssue) => PmIssue): PmMake<[string, PmIssue, 'take']> {
+/**
+ * 이슈 한 건을 최신 값에서 바꿈 (회신 · 송수신 확인 — 더하기만, 두 사람이 동시에 해도 덮지 않음, 11장).
+ * me = 저장한 사람 (기록 줄), note = 댓글 (I-2 — 이슈는 그대로 넘겨 이슈 문서 쓰기 0, 댓글 문서 1건만)
+ */
+function issueMake(id: string, f: (i: PmIssue) => PmIssue, me: string, note = ''): PmMake<[string, PmIssue, 'take', string, string]> {
   return (snap) => {
     const i = snap.issues.find((x) => x.id === id);
     if (!i) throw new PmLatestError(`이슈 ${id} 을(를) 찾을 수 없습니다`);
-    try { return [id, f(i), 'take']; } catch (e) { throw new PmLatestError((e as Error).message); }
+    try { return [id, f(i), 'take', me, note]; } catch (e) { throw new PmLatestError((e as Error).message); }
   };
 }
-export const issueReplyMake = (id: string, r: ReplyInput, me: string, org: IssueOrg, at: string, today: string) => issueMake(id, (i) => issueWithReply(i, r, me, org, at, today));
-export const issueConfirmMake = (id: string, c: ConfirmInput, me: string, org: IssueOrg, at: string) => issueMake(id, (i) => issueWithConfirm(i, c, me, org, at));
+export const issueReplyMake = (id: string, r: ReplyInput, me: string, org: IssueOrg, at: string, today: string) => issueMake(id, (i) => issueWithReply(i, r, me, org, at, today), me);
+export const issueConfirmMake = (id: string, c: ConfirmInput, me: string, org: IssueOrg, at: string) => issueMake(id, (i) => issueWithConfirm(i, c, me, org, at), me);
+/**
+ * 댓글 달기 (설계 11장 `addIssueNote`, I-2) — 새 저장 함수를 만들지 않고 `updateIssue` 다섯째 인자 + 최신 값 저장(latest).
+ * 새 저장 함수면 기존 테스트 '저장 함수 90개' 기대값이 바뀜(N-2). 확인 글(공백 · 2,000자 · 로그인)은 저장 전에 같은 글로
+ */
+export const issueNoteMake = (id: string, text: string, me: string) => {
+  const make = issueMake(id, (i) => i, me, text);
+  return (snap: PmSnapshot) => {
+    const e = noteCheck(text);
+    if (e) throw new PmLatestError(e);
+    if (!me) throw new PmLatestError('로그인한 사람만 댓글을 달 수 있습니다');
+    return make(snap);
+  };
+};
 
 /** 저장 뒤 화면에 저장소 상태를 넣음 — 읽은 시각은 그대로라 30초 세기가 이어짐 */
 export function applyPmSnapshot(qc: QueryClient) {
@@ -189,9 +205,11 @@ export function usePmMutations(me: string, nameOf?: (id: string) => string) {
     setTaskDates: useM(({ items, note, base }: { items: Array<{ id: string; start: string; end: string }>; note: string; base: PmBases }) => s.withBase(base).setTaskDates(items, note, me)),
     // 5단계: 이슈 (여러 화면에서 등록 창을 열어서 여기 둠)
     addIssue: useM((x: Parameters<typeof s.addIssue>[0]) => s.addIssue(x, me)),
-    updateIssue: useM(({ id, x, base }: { id: string; x: Parameters<typeof s.updateIssue>[1]; base: PmBases }) => s.withBase(base).updateIssue(id, x)),
+    updateIssue: useM(({ id, x, base }: { id: string; x: Parameters<typeof s.updateIssue>[1]; base: PmBases }) => s.withBase(base).updateIssue(id, x, 'keep', me)),
     removeIssue: useM((id: string) => s.removeIssue(id)),
-    escalateIssue: useM((id: string) => s.escalateIssue(id)),
+    escalateIssue: useM((id: string) => s.escalateIssue(id, me)),
+    // 2차: 댓글 (11장 I-2 — 새 'note' 문서 1건, 막히지 않음)
+    addIssueNote: useM(({ id, text }: { id: string; text: string }) => s.latest('updateIssue', issueNoteMake(id, text, me))),
     // 2차: 협조 요청 회신 · 송수신 확인 (11장 — 최신 값 위에 한 줄 더함)
     replyIssue: useM(({ id, r, org }: { id: string; r: ReplyInput; org: IssueOrg }) => s.latest('updateIssue', issueReplyMake(id, r, me, org, nowLocalIso(), todayStr()))),
     confirmIssue: useM(({ id, c, org }: { id: string; c: ConfirmInput; org: IssueOrg }) => s.latest('updateIssue', issueConfirmMake(id, c, me, org, nowLocalIso()))),

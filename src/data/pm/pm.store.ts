@@ -1,10 +1,10 @@
 import { addDays, applyProgress, diffDays as diffDaysLocal, makeBaseline, todayStr } from '@/domain/pm/rules';
 import type {
-  PmAction, PmAgreementChange, PmBaseline, PmChangeLog, PmChangeRequest, PmDoc, PmMeeting, PmReport, PmGovLink, PmCode, PmOrg, PmStdTask, PmTemplate, PmGovRecord, PmIssue, PmIssueInput, PmLater, PmMilestoneOk, PmPlanCheck,
+  PmAction, PmAgreementChange, PmBaseline, PmChangeLog, PmChangeRequest, PmDoc, PmMeeting, PmReport, PmGovLink, PmCode, PmOrg, PmStdTask, PmTemplate, PmGovRecord, PmIssue, PmIssueInput, PmIssueNote, PmLater, PmMilestoneOk, PmPlanCheck,
   PmPdfDraft, PmPlanDay, PmPlanItem, PmPlanRep, PmProject, PmSubtask, PmTask, PmTaskDone, PmTaskFunctions, PmUpdRequest, PmWeekCheck,
 } from '@/domain/pm/schema';
 import { wdOf } from '@/domain/pm/plan';
-import { pmIssueSchema, pmTaskSchema } from '@/domain/pm/schema';
+import { pmIssueNoteSchema, pmIssueSchema, pmTaskSchema } from '@/domain/pm/schema';
 import type { PmPlan } from '@/domain/pm/site';
 import { LOAD_MAX_DEFAULT } from '@/domain/pm/team';
 import { SEED_BASE_DATE, SEED_VERSION, seedFunctions, seedItems, seedPlanFunctions, seedPlans, seedProjects, seedSubtasks, seedTasks } from './seed';
@@ -15,7 +15,7 @@ import { moveTicket, nextTicketNo, setTicketProg, syncTicketWithTask, tkOpen, ty
 import { weekStart } from '@/domain/pm/site';
 import type { PmAiMeas, PmKpiDef, PmKpiMeas } from '@/domain/pm/kpi';
 import { nextCrId } from '@/domain/pm/cr';
-import { nextIssueId } from '@/domain/pm/issue';
+import { issueDeleteBlock, issueRecordNotes, nextIssueId, noteCheck, type IssueNoteDraft } from '@/domain/pm/issue';
 import { ORG_FIELD, baseTplTasks, deriveMaster, makeTasks, projectNo, stdTplTasks, type Master } from '@/domain/pm/master';
 import { codeDelBlock, nextCodeIn as nextCode, orgUse, stdOf } from '@/domain/pm/masterLink';
 import { PM_COLLS, type PmDb } from './pmDb';
@@ -59,6 +59,8 @@ export interface PmSnapshot {
   msOk: PmMilestoneOk[];
   /** 이슈·액션 — 화면은 5단계, 지금은 대시보드가 세기만 (0건) */
   issues: PmIssue[];
+  /** 이슈 댓글 · 기록 줄 (11장 I-2, `pmIssues` 의 종류 'note') — 최근이 앞. 더하기만, 이슈 배열과 따로 (번호 · 보드 · 보고서 · 검색 숫자에 안 섞임) */
+  issueNotes: PmIssueNote[];
   actions: PmAction[];
   // ── 3-4 (팀 현황) ──
   /** 화면 설정 (데모 S.loadMax — 모두가 같이 보는 값) */
@@ -120,6 +122,11 @@ const clone = <T>(v: T): T => structuredClone(v);
 let seq = 0;
 /** 새 id — 시각 + 순번 + 무작위 4글자 (두 사람이 같은 순간에 만들어도 안 겹치게, 5.7.2) */
 const defaultNid = (p: string) => `${p}${Date.now().toString(36)}${(++seq).toString(36)}${Math.random().toString(36).slice(2, 6).padEnd(4, '0')}`;
+const ALNUM = '0123456789abcdefghijklmnopqrstuvwxyz';
+/** 무작위 8자리 영숫자 (이슈 댓글 · 기록 줄 id — 같은 사람이 같은 시각에 두 번 눌러도 안 겹치게, 11장 RI-0 빠-15) */
+const rand8 = () => Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), (b) => ALNUM[b % 36]).join('');
+/** 지금 시각 'YYYY-MM-DDTHH:mm:ss' (로컬 — 날짜는 저장 함수가 받은 날) */
+const atOf = (day: string) => { const d = new Date(); const p = (n: number) => String(n).padStart(2, '0'); return `${day}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
 
 export interface PmStoreOpts {
   /** DB 모드 (설계 5.7.2) — 없으면 메모리 */
@@ -210,7 +217,7 @@ export const baseSame = (s: PmSnapshot, b: PmBase) => baseText(b.field, b.rec, b
 function emptyState(): PmSnapshot {
   return {
     projects: [], tasks: [], functions: [], subtasks: [], baselines: [], logs: [], done: [], tickets: [], sourceVersion: '', baseDate: '', lastProjectNo: 0,
-    plans: seedPlans(), planFunctions: seedPlanFunctions(), gov: [], planChecks: [], govLinks: [], agreements: [], msOk: [], issues: [], actions: [],
+    plans: seedPlans(), planFunctions: seedPlanFunctions(), gov: [], planChecks: [], govLinks: [], agreements: [], msOk: [], issues: [], issueNotes: [], actions: [],
     settings: { loadMax: LOAD_MAX_DEFAULT, carryFrom: '' }, weekChecks: [], later: [], updReq: [], planDays: [], planReps: [], pdfDrafts: [],
     kpiDefs: [], kpiMeas: [], aiMeas: [], seen: [], favs: [], docs: [], crs: [], meetings: [], reports: [],
     orgs: [], codes: [], stdTasks: [], templates: [], tlinks: [], moneyCfg: defaultMoneyCfg(), fundRules: [], items: [],
@@ -255,7 +262,7 @@ function seedState(today: string): PmSnapshot {
     .map(({ p, ts }) => makeBaseline(p.id, ts, label, today, ''));
   return { projects, tasks, functions, subtasks, baselines, logs: [], done: [], tickets: [], sourceVersion: SEED_VERSION, lastProjectNo: 0,
     baseDate: SEED_BASE_DATE, plans: seedPlans(), planFunctions: seedPlanFunctions(),
-    gov: [], planChecks: [], govLinks: [], agreements: [], msOk: [], issues: [], actions: [],
+    gov: [], planChecks: [], govLinks: [], agreements: [], msOk: [], issues: [], issueNotes: [], actions: [],
     settings: { loadMax: LOAD_MAX_DEFAULT, carryFrom: '' },
     weekChecks: [], later: [], updReq: [],
     planDays: [], planReps: [], pdfDrafts: [],
@@ -275,6 +282,13 @@ function seedState(today: string): PmSnapshot {
 export function createPmStore(today = todayStr(), opts: PmStoreOpts = {}) {
   const dbMode = !!(opts.db || opts.blocked);
   const nid = opts.nid ?? defaultNid;
+  /** 댓글 · 기록 줄 id 의 무작위 부분 — 테스트용 정해진 id(opts.nid)면 정해진 순서 (메모리판 = DB판 대조, pmSync.all) */
+  let noteSeq = 0;
+  const noteRand = opts.nid ? () => (++noteSeq).toString(36).padStart(8, '0') : rand8;
+  /** 기록 줄 · 댓글을 이슈 저장과 같은 저장 안에서 더함 (최근이 앞) — 저장이 막히면 같이 0, 번호를 다시 받으면 다시 계산돼 최종 번호 (11장 I-2) */
+  const addNotes = (drafts: readonly IssueNoteDraft[]) => {
+    for (const x of drafts) state.issueNotes.unshift(pmIssueNoteSchema.parse({ ...x, id: `${x.issueId}#${noteRand()}` }));
+  };
   /** 지금 상태. DB 모드 저장은 사본 위에서 계산한 뒤 다 쓰면 바꿔 끼움 (그래서 let) */
   let state: PmSnapshot = dbMode ? emptyState() : seedState(today);
   /** 끊긴 번호 바꾸기 (새 번호 → 옛 번호, DB 모드만) — 같은 새 번호로 다시 저장하면 이어서 마침 (5.7.2) */
@@ -723,33 +737,56 @@ export function createPmStore(today = todayStr(), opts: PmStoreOpts = {}) {
     // ── 5단계: 이슈 ──────────────────────────────────
     /** 이슈 등록 (issueForm 새로) — 번호 붙여 맨 앞에, 긴급이면 보고됨. 협조 칸은 없으면 기본값, 회신 · 확인 · 첨부는 빈 목록 (11장) */
     async addIssue(x: PmIssueInput, by: string, day = todayStr()): Promise<PmIssue> {
-      const i: PmIssue = pmIssueSchema.parse({ ...clone(x), id: nextIssueId(state.issues), by, at: day, esc: x.sev === '긴급', replies: [], confirms: [], files: [] });
+      // 번호 = 이슈와 댓글 기록에 나온 번호 중 가장 큰 것 + 1 (지운 이슈 번호를 다시 안 씀) · '등록' 기록 줄도 같은 저장 안에서 (11장 I-2)
+      const i: PmIssue = pmIssueSchema.parse({ ...clone(x), id: nextIssueId(state.issues, state.issueNotes), by, at: day, esc: x.sev === '긴급', replies: [], confirms: [], files: [] });
       state.issues.unshift(i);
+      addNotes(issueRecordNotes(null, i, by, atOf(day)));
       return clone(i);
     },
     /**
      * 이슈 수정 — 등록한 사람 · 등록일 · 보고됨은 그대로.
      * lists 'keep'(수정 창) = 회신 · 송수신 확인 · 첨부 목록도 그대로 (창이 남의 회신을 덮지 않게) / 'take' = x 의 목록을 씀 —
-     * 최신 값 저장(latest)이 최신 이슈에 회신 · 확인 한 줄을 더해 넘길 때만 (11장)
+     * 최신 값 저장(latest)이 최신 이슈에 회신 · 확인 한 줄을 더해 넘길 때만 (11장).
+     * by = 저장한 사람 (상태 기록 줄). 회신 · 확인 · 상태가 바뀌면 기록 줄을 같은 저장 안에서 더함 — 내용만 고치면 0 (I-2).
+     * note = 댓글 (I-2) — 최신 값 저장이 최신 이슈를 그대로 넘기며 붙임: 이슈는 안 바뀌어 이슈 문서 쓰기 0, 'note' 문서 1건만 새로 (막히지 않음).
+     * 댓글은 고치기 · 지우기 없음 (기록 성격). 저장 함수도 공백뿐 · 2,000자 넘음 · 로그인 안 함을 막음
      */
-    async updateIssue(id: string, x: PmIssueInput | PmIssue, lists: 'keep' | 'take' = 'keep') {
+    async updateIssue(id: string, x: PmIssueInput | PmIssue, lists: 'keep' | 'take' = 'keep', by = '', note = '') {
       const i = state.issues.find((v) => v.id === id);
       if (!i) throw new Error('이슈를 찾을 수 없습니다');
+      if (note) {
+        const e = noteCheck(note);
+        if (e) throw new PmLatestError(e);
+        if (!by) throw new PmLatestError('로그인한 사람만 댓글을 달 수 있습니다');
+      }
+      const before = clone(i);
       const { id: _id, by: _by, at: _at, esc: _esc, ...keep } = i;
       const { replies, confirms, files, id: _i2, by: _b2, at: _a2, esc: _e2, ...next } = clone(x) as PmIssueInput & Partial<PmIssue>;
       const L = lists === 'take' ? { replies: replies ?? i.replies, confirms: confirms ?? i.confirms, files: files ?? i.files } : { replies: i.replies, confirms: i.confirms, files: i.files };
       Object.assign(i, pmIssueSchema.parse({ ...keep, ...next, id: i.id, by: i.by, at: i.at, esc: i.esc, ...L }));
+      const at = atOf(todayStr());
+      addNotes(issueRecordNotes(before, i, by, at));
+      if (note) addNotes([{ issueId: i.id, projectId: i.projectId, by, at, text: note.trim(), sys: '' }]);
     },
+    /**
+     * 이슈 삭제 [결정 12/01 사용자 ⓑ] — 협조 요청 · 댓글 · 첨부가 붙은 옛 이슈는 막음('해결' 로 닫음, 저장 함수도 막음).
+     * 그 밖의 옛 이슈만 지움. 기록 줄(등록 · 상태)은 지우지 않음 — 남아서 그 번호를 새 이슈가 다시 받지 않게 함 (nextIssueId)
+     */
     async removeIssue(id: string) {
+      const i = state.issues.find((v) => v.id === id);
+      const why = i && issueDeleteBlock(i, state.issueNotes);
+      if (why) throw new PmLatestError(why);
       state.issues = state.issues.filter((v) => v.id !== id);
     },
-    /** 윗선 보고 (esc 5938) — 긴급으로, 열림이면 대응중으로 */
-    async escalateIssue(id: string) {
+    /** 윗선 보고 (esc 5938) — 긴급으로, 열림이면 대응중으로 (상태가 바뀌면 상태 기록 줄 — by = 보고한 사람) */
+    async escalateIssue(id: string, by = '') {
       const i = state.issues.find((v) => v.id === id);
       if (!i) throw new Error('이슈를 찾을 수 없습니다');
+      const before = clone(i);
       i.esc = true;
       i.sev = '긴급';
       if (i.status === '열림') i.status = '대응중';
+      addNotes(issueRecordNotes(before, i, by, atOf(todayStr())));
     },
 
     // ── 5단계: 회의록 · 액션 아이템 ──────────────────────
@@ -1205,6 +1242,8 @@ export function createPmStore(today = todayStr(), opts: PmStoreOpts = {}) {
     removeProject: () => true, removeStd: () => true, removeCode: () => true, removeMeeting: () => true,
     // F3: 딸린 것을 같이 지우거나 '쓰는 중이면 막음' 검사가 있는 지우기 — 옛 화면이면 남이 새로 단 것을 모르고 지우거나 검사가 틀림 (표 = 설계 5.7.2)
     removeContract: () => true, removeKpiDef: () => true, removeSubtask: () => true, removeOrg: () => true,
+    // 이슈 삭제 막기(댓글 · 첨부가 붙었나)는 남이 방금 단 댓글까지 보고 셈 (11장 I-2)
+    removeIssue: () => true,
     // 사업 등록 · 수정은 기준정보(기업 · 사업구분)를 이름으로 더함 (syncMaster) — 옛 화면이면 남이 방금 넣은 기업을 모르고 같은 이름을 또 만듦
     addProject: () => true,
     updateProject: (a) => { const n = a[0] as PmProject; const o = state.projects.find((x) => x.id === n?.id); return !o || (['company', 'supplier', 'org', 'biz'] as const).some((f) => (o[f] || '') !== (n[f] || '')); },

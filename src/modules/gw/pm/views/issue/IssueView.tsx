@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/shared/ui/Button';
 import { monthDay, shortName } from '@/domain/pm/rules';
 import {
-  ISSUE_COMMON, ISSUE_FILTER_ALL, ISSUE_PRIO_LABEL, ISSUE_TILES, deptLabel, isCoop, issueAge, issueBoard, issueDue, issueLate, issueOpen, issueRefused, issueReply, issueSameTeam, issueSevLabel,
+  ISSUE_COMMON, ISSUE_FILTER_ALL, ISSUE_PRIO_LABEL, ISSUE_TILES, deptLabel, isCoop, issueAge, issueBoard, issueCommentCounts, issueDue, issueLate, issueOpen, issueRefused, issueReply, issueSameTeam, issueSevLabel,
   issueUnack, issueWaitText, type IssueFilter, type IssueLane,
 } from '@/domain/pm/issue';
 import { PM_ISSUE_PRIOS, type PmIssue } from '@/domain/pm/schema';
@@ -63,6 +63,8 @@ export function IssueView() {
   const nGot = issueBoard(d.snap.issues, 'all', 'all', d.today, { ...ISSUE_FILTER_ALL, view: 'got', me: people.me, org: people.org });
   const gotOpen = nGot.lanes.열림.length + nGot.lanes.대응중.length;
   const shown = B.lanes.열림.length + B.lanes.대응중.length + B.lanes.해결.length;
+  // 카드 댓글 수 = 사람이 쓴 댓글만 (기록 줄 빼고, 11장 I-2)
+  const talks = issueCommentCounts(d.snap.issueNotes);
   const pickSite = (k: string) => { const n = new URLSearchParams(params); if (k === 'all') n.delete('k'); else n.set('k', k); setParams(n); };
   const esc = async (i: PmIssue) => {
     await mut.escalateIssue.mutateAsync(i.id);
@@ -92,7 +94,9 @@ export function IssueView() {
         {isCoop(i) ? <CoopLine i={i} today={d.today} dept={(x) => deptLabel(x, people.org)} /> : <div className="mt-1 text-[11px] text-ink3">수신 팀 · 우선순위 미입력 (옛 이슈)</div>}
         {t && <div className="mt-0.5 truncate text-[11px] text-ink3">↳ {t.code} {trunc(t.name, 26)}</div>}
         <div className="mt-1.5 flex items-center gap-2 text-[11px] text-ink2">
-          <span>{i.cat || '분류 없음'}</span><span className="flex-1" />
+          <span>{i.cat || '분류 없음'}</span>
+          {!!talks.get(i.id) && <span className="rounded-full bg-panel-alt px-1.5 text-ink2" title="댓글 수 (회신 · 확인 · 상태 기록 줄은 안 셈)">💬 {talks.get(i.id)}</span>}
+          <span className="flex-1" />
           {issueOpen(i) ? <span className={age >= 7 ? 'font-bold text-danger' : 'text-ink3'}>{age ? `${age}일째` : '오늘'}</span> : <span className="font-bold text-ok">해결</span>}
           {i.ownerId ? <span className="flex items-center gap-1" title={people.labelOf(i.ownerId)}><Avatar name={people.nameOf(i.ownerId) || '?'} />{people.nameOf(i.ownerId)}</span> : <Tag tone="warn">담당 없음</Tag>}
         </div>
