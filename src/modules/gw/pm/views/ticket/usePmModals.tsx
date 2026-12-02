@@ -7,6 +7,7 @@ import { TaskDetailModal } from '../wbs/TaskDetailModal';
 import { IssueModal } from './IssueModal';
 import { TicketDetailModal } from './TicketDetailModal';
 import { IssueFormModal } from '../issue/IssueFormModal';
+import { NOTICE_FAIL } from '@/features/pm/issueNotify';
 
 /**
  * 업무 상세 · 티켓 발행 · 티켓 상세 창을 한곳에서 — 업무 목록·간트·일정 변동·티켓 목록이 같이 쓴다.
@@ -28,13 +29,20 @@ export function usePmModals({ d, people, mut, shortOf, onEditTask, onIssued }: {
   /** 이슈 창: id = 수정, null = 새로 (site = 미리 고를 사업) */
   const [iss, setIss] = useState<{ id: string | null; site: string } | null>(null);
   const [msg, setMsg] = useState('');
-  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 3500); return () => clearTimeout(t); }, [msg]);
+  // 그룹웨어 알림을 못 보냈으면 빨강 · 오래 (조용히 지나가지 않게, 11장 I-3)
+  const msgBad = msg.includes(NOTICE_FAIL);
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), msgBad ? 10000 : 3500); return () => clearTimeout(t); }, [msg, msgBad]);
   /** 사업 창: id = 수정, null = 새로 등록 (presetTpl = 템플릿으로 새 사업) */
   const [siteF, setSiteF] = useState<{ id: string | null; tpl?: string } | null>(null);
   const smut = usePmSiteMutations(people.me);
   const access = usePmAccess();
   const openSite = (id: string | null, presetTpl?: string) => { setTaskId(null); setTicketNo(null); setSiteF({ id, tpl: presetTpl }); };
-  const openIssue = (id: string | null, site = '') => { setTaskId(null); setTicketNo(null); setIss({ id, site }); };
+  const openIssue = (id: string | null, site = '') => {
+    setTaskId(null); setTicketNo(null);
+    // 🔔 · 주소로 연 번호가 없음(지워진 이슈) → 창 대신 안내 (11장 I-3 3-11)
+    if (id && d && !d.snap.issues.some((x) => x.id === id)) { setIss(null); setMsg(`${id} 이슈를 찾을 수 없습니다 — 지워졌거나 없는 번호입니다`); return; }
+    setIss({ id, site });
+  };
   const openTask = (id: string) => { setTicketNo(null); setTaskId(id); };
   const openTicket = (no: string) => { setTaskId(null); setTicketNo(no); };
   const issue = (ids: string[]) => { setTaskId(null); setIssueIds(ids); };
@@ -64,7 +72,7 @@ export function usePmModals({ d, people, mut, shortOf, onEditTask, onIssued }: {
         <SiteFormModal s={siteF.id ? d.snap.projects.find((x) => x.id === siteF.id)! : null} presetTpl={siteF.tpl} d={d} people={people} mut={mut} smut={smut} money={access.money} shortOf={shortOf}
           onDone={setMsg} onClose={() => setSiteF(null)} />
       )}
-      {msg && <div role="status" className="fixed bottom-6 right-6 z-[60] rounded-lg bg-navy px-4 py-2.5 text-[12.5px] font-bold text-white shadow-lg">{msg}</div>}
+      {msg && <div role={msgBad ? 'alert' : 'status'} className={`fixed bottom-6 right-6 z-[60] rounded-lg px-4 py-2.5 text-[12.5px] font-bold text-white shadow-lg ${msgBad ? 'bg-danger' : 'bg-navy'}`}>{msg}</div>}
       {issueIds && <IssueModal ids={issueIds} d={d} people={people} mut={mut} shortOf={shortOf} onClose={() => setIssueIds(null)} onIssued={() => onIssued?.()} />}
     </>
   );

@@ -7,6 +7,7 @@ import {
 } from '@/domain/pm/issue';
 import { PM_ISSUE_ACK_HOWS, type PmIssue, type PmIssueNote } from '@/domain/pm/schema';
 import type { PmDerived, usePmMutations } from '@/features/pm/usePm';
+import { noticeSay, type PmNoticeResult } from '@/features/pm/issueNotify';
 import type { usePmPeople } from '../../usePmPeople';
 import { Tag } from '../wbs/parts';
 
@@ -33,9 +34,9 @@ export function IssueTalk({ issue, notes, people, mut, onSay }: {
     if (e) { setErr(e); return; }
     setBusy(true);
     try {
-      await mut.addIssueNote.mutateAsync({ id: issue.id, text });
+      const { notice } = await mut.addIssueNote.mutateAsync({ id: issue.id, text, notice: people.notice });
       setText(''); setErr('');
-      onSay(`${issue.id} 댓글 등록`);
+      onSay(`${issue.id} 댓글 등록${sayTail(notice)}`);
     } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
   return (
@@ -78,7 +79,9 @@ export function IssueTalk({ issue, notes, people, mut, onSay }: {
  * 회신 · 확인은 누르는 즉시 저장 — 최신 이슈 위에 한 줄 더함(저장 계층 latest). 버튼을 숨기는 것과 같이 저장 함수도 막음.
  */
 const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[12.5px] text-ink';
-const when = (at: string) => (at ? `${monthDay(at.slice(0, 10))} ${at.slice(11, 16)}` : '');
+/** 그룹웨어 알림 결과 (11장 I-3) — 안내 글 끝에 ' · 알림 n명' / ' · 알림을 보내지 못했습니다 (n명)' */
+const sayTail = (n: PmNoticeResult) => (noticeSay(n) ? ` · ${noticeSay(n)}` : '');
+const when =(at: string) => (at ? `${monthDay(at.slice(0, 10))} ${at.slice(11, 16)}` : '');
 
 export function IssueCoopPanel({ issue, d, people, mut, onSay, onSaved }: {
   issue: PmIssue;
@@ -107,9 +110,9 @@ export function IssueCoopPanel({ issue, d, people, mut, onSay, onSaved }: {
     if (e) { setRErr(e); return; }
     setBusy(true);
     try {
-      await mut.replyIssue.mutateAsync({ id: issue.id, r, org });
+      const { notice } = await mut.replyIssue.mutateAsync({ id: issue.id, r, notice: people.notice });
       onSaved();
-      onSay(`${issue.id} 회신 — 처리 ${r.ok}`);
+      onSay(`${issue.id} 회신 — 처리 ${r.ok}${sayTail(notice)}`);
       setR({ ok: '', why: '', plan: '' }); setRErr(null);
     } catch (x) { setRErr([(x as Error).message, '']); } finally { setBusy(false); }
   };

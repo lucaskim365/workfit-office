@@ -4,6 +4,8 @@ import { useUsers } from '@/features/user/useUsers';
 import { useDepartments } from '@/features/department/useDepartments';
 import { useDepartmentMembers } from '@/features/departmentMember/useDepartmentMembers';
 import { deptOptions, type IssueOrg } from '@/domain/pm/issue';
+import { isTestAccount } from '@/domain/user/testAccount';
+import type { IssueNoticeHook } from '@/features/pm/usePm';
 
 /**
  * PM 화면의 사람 — 그룹웨어 사용자(읽기만). 로그인한 사람 = '나' (데모의 사용자 선택 창 대신, §0).
@@ -22,6 +24,8 @@ export interface PmPerson {
   deptId: string;
   /** 본직 + 겸직 부서 id */
   deptIds: string[];
+  /** 테스트 계정 — 그룹웨어 알림 받는 사람에서 뺌 (11장 I-3) */
+  test: boolean;
 }
 /** 부서 고르기 줄 — 조직도 순서, depth = 들여쓰기 */
 export interface PmDeptOpt { id: string; name: string; depth: number }
@@ -40,12 +44,12 @@ export function usePmPeople() {
       .filter((u) => u.status !== '미사용')
       .map((u) => {
         // 본직 = 사용자 부서 이름(인명관리 기준) → 부서 id, 없으면 소속 목록의 본직. 겸직 = 소속 목록의 본직 아닌 줄.
-        // 퇴사(미사용)는 위에서 빠짐. 테스트 계정은 지금 목록(useUsers — 테스트 계정 보기 설정을 따름)대로 — 알림 대상에서 빼는 것은 I-3
+        // 퇴사(미사용)는 위에서 빠짐. 테스트 계정은 지금 목록(useUsers — 테스트 계정 보기 설정을 따름)대로 두고 test 표시 — 알림 받는 사람에서만 뺌 (I-3)
         const primary = byName.get(u.dept ?? '') ?? mem.find((m) => m.userId === u.id && m.isPrimary && known.has(m.deptId))?.deptId ?? '';
         const extra = mem.filter((m) => m.userId === u.id && !m.isPrimary && known.has(m.deptId)).map((m) => m.deptId);
         return {
           id: u.id, name: u.name, label: u.position ? `${u.name} ${u.position}` : u.name, dept: u.dept ?? '', position: u.position ?? '', jobTitle: u.jobTitle ?? '',
-          deptId: primary, deptIds: [...new Set([primary, ...extra].filter(Boolean))],
+          deptId: primary, deptIds: [...new Set([primary, ...extra].filter(Boolean))], test: isTestAccount(u),
         };
       })
       .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
@@ -75,5 +79,8 @@ export function usePmPeople() {
     const under = (d: string) => { for (let x = d, n = 0; x && n < 20; x = D.get(x) ?? '', n++) if (x === deptId) return true; return false; };
     return people.filter((p) => p.deptIds.some(under));
   }, [people, depts]);
-  return { me: user?.id ?? '', people, nameOf, labelOf, idByName, org, deptOpts, recvDeptOpts, peopleOfDept, myDeptId: byId.get(user?.id ?? '')?.deptId ?? '' };
+  /** 그룹웨어 알림 계산 (11장 I-3) — 조직 · 사람 목록(퇴사 뺀 것, 테스트 계정 표시) · 보낸 사람 이름 */
+  const me = user?.id ?? '';
+  const notice = useMemo<IssueNoticeHook>(() => ({ org, people: people.map((p) => ({ id: p.id, test: p.test })), senderName: byId.get(me)?.name ?? user?.name ?? '' }), [org, people, byId, me, user?.name]);
+  return { me, notice, people, nameOf, labelOf, idByName, org, deptOpts, recvDeptOpts, peopleOfDept, myDeptId: byId.get(user?.id ?? '')?.deptId ?? '' };
 }

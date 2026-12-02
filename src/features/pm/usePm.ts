@@ -1,15 +1,18 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { latestSnapshot, pmBase, PmLatestError, type PmBases, type PmMake, type PmSnapshot } from '@/data/pm/pm.store';
+import { latestSnapshot, pmBase, PmLatestError, type PmBases, type PmMake, type PmSnapshot, type PmStore } from '@/data/pm/pm.store';
 import { pmStore } from '@/data/pm/pmStoreInstance';
 import { doneInfoOf, liveOf, todayStr, type FilterCtx, type Live } from '@/domain/pm/rules';
 import type { PmAgreementChange, PmDoc, PmPlanItem, PmProject, PmSubtask, PmTask, PmTaskDone, PmTaskFunctions } from '@/domain/pm/schema';
 import { isDrop, lastUpdate, siteBrief, siteCtxOf, siteStage, type SiteBrief, type SiteCtx, type SiteInputs, type SiteStage } from '@/domain/pm/site';
 import { setTicketProg, taskTicketIndex, ticketDoneInfo, type PmTicket } from '@/domain/pm/ticket';
 import { docOf, type DocState } from '@/domain/pm/doc';
-import { issueWithConfirm, issueWithReply, noteCheck, type ConfirmInput, type IssueOrg, type ReplyInput } from '@/domain/pm/issue';
-import type { PmIssue } from '@/domain/pm/schema';
+import {
+  isCoop, issueEditNotice, issueNotices, issueReply, issueWithConfirm, issueWithReply, noteCheck, type ConfirmInput, type IssueNoticeCtx, type IssueNoticeEvent, type IssueOrg, type ReplyInput,
+} from '@/domain/pm/issue';
+import type { PmIssue, PmIssueInput } from '@/domain/pm/schema';
 import { clearPmSaveError, reportPmSaveError } from './pmSaveBus';
+import { pmNoticeRepo, sendIssueNotices, type PmNoticeRepo } from './issueNotify';
 import { nowLocalIso } from '@/shared/lib/datetime';
 
 /**
@@ -65,6 +68,39 @@ export const issueNoteMake = (id: string, text: string, me: string) => {
     return make(snap);
   };
 };
+
+// ── 그룹웨어 알림 (11장 I-3) — 저장이 끝난 뒤, 돌려받은 최종 번호로 보냄 ──
+/** 알림 계산 · 보내기에 필요한 것 — 조직 · 사람 목록(usePmPeople.notice) + 알림 저장소(모드별, issueNotify.pmNoticeRepo) */
+export type IssueNoticeOpts = IssueNoticeCtx & { senderName: string; repo: () => Promise<PmNoticeRepo> };
+/** 화면이 넘기는 것 (usePmPeople().notice) — 알림 저장소는 훅이 모드에 맞게 붙임 */
+export type IssueNoticeHook = IssueNoticeCtx & { senderName: string };
+/** ev 나 i 가 없으면 보낼 것 없음 (0줄) */
+const noticeOf = (n: IssueNoticeOpts, ev: IssueNoticeEvent | null, i: PmIssue | undefined, me: string) => sendIssueNotices(ev && i ? issueNotices(ev, i, me, n) : [], n.senderName, n.repo);
+const issueNow = (s: PmStore, id: string) => s.peek().snap.issues.find((x) => x.id === id);
+/** 새 이슈 등록 → 협조 요청이면 수신 쪽에 알림. 번호를 다시 받아도 저장이 끝난 뒤 한 번 (3-5 · 3-6) */
+export async function addIssueNotify(s: PmStore, x: PmIssueInput, me: string, n: IssueNoticeOpts) {
+  const issue = await s.addIssue(x, me);
+  return { issue, notice: await noticeOf(n, isCoop(issue) ? { kind: '요청' } : null, issue, me) };
+}
+/** 수정 창 저장 → 옛 이슈가 협조 요청이 되거나 수신 팀을 바꿨을 때만 새 요청 알림 (내용 · 상태만 고침 = 0, 3-9) */
+export async function updateIssueNotify(s: PmStore, base: PmBases, id: string, x: PmIssueInput, me: string, n: IssueNoticeOpts) {
+  const before = issueNow(s, id);
+  await s.withBase(base).updateIssue(id, x, 'keep', me);
+  const after = issueNow(s, id);
+  return { notice: await noticeOf(n, before && after && issueEditNotice(before, after) ? { kind: '요청' } : null, after, me) };
+}
+/** 회신 → 요청자에게 */
+export async function replyIssueNotify(s: PmStore, id: string, r: ReplyInput, me: string, at: string, today: string, n: IssueNoticeOpts) {
+  await s.latest('updateIssue', issueReplyMake(id, r, me, n.org, at, today));
+  const i = issueNow(s, id);
+  const reply = i ? issueReply(i) : null;
+  return { notice: await noticeOf(n, reply && { kind: '회신', reply }, i, me) };
+}
+/** 댓글 → 요청자 · 수신 담당자(없으면 수신 팀) · 관련자, 댓글마다 1줄 */
+export async function noteIssueNotify(s: PmStore, id: string, text: string, me: string, n: IssueNoticeOpts) {
+  await s.latest('updateIssue', issueNoteMake(id, text, me));
+  return { notice: await noticeOf(n, { kind: '댓글', text }, issueNow(s, id), me) };
+}
 
 /** 저장 뒤 화면에 저장소 상태를 넣음 — 읽은 시각은 그대로라 30초 세기가 이어짐 */
 export function applyPmSnapshot(qc: QueryClient) {
@@ -204,14 +240,15 @@ export function usePmMutations(me: string, nameOf?: (id: string) => string) {
     completeTasks: useM(({ ids, note }: { ids: string[]; note: string }) => s.completeTasks(ids, note, me)),
     setTaskDates: useM(({ items, note, base }: { items: Array<{ id: string; start: string; end: string }>; note: string; base: PmBases }) => s.withBase(base).setTaskDates(items, note, me)),
     // 5단계: 이슈 (여러 화면에서 등록 창을 열어서 여기 둠)
-    addIssue: useM((x: Parameters<typeof s.addIssue>[0]) => s.addIssue(x, me)),
-    updateIssue: useM(({ id, x, base }: { id: string; x: Parameters<typeof s.updateIssue>[1]; base: PmBases }) => s.withBase(base).updateIssue(id, x, 'keep', me)),
+    // 등록 · 수정 · 회신 · 댓글은 저장이 끝난 뒤 그룹웨어 알림 (11장 I-3) — 돌려받는 notice = 보낸 수 · 실패 수 (화면 안내)
+    addIssue: useM(({ x, notice }: { x: PmIssueInput; notice: IssueNoticeHook }) => addIssueNotify(s, x, me, { ...notice, repo: pmNoticeRepo })),
+    updateIssue: useM(({ id, x, base, notice }: { id: string; x: PmIssueInput; base: PmBases; notice: IssueNoticeHook }) => updateIssueNotify(s, base, id, x, me, { ...notice, repo: pmNoticeRepo })),
     removeIssue: useM((id: string) => s.removeIssue(id)),
     escalateIssue: useM((id: string) => s.escalateIssue(id, me)),
     // 2차: 댓글 (11장 I-2 — 새 'note' 문서 1건, 막히지 않음)
-    addIssueNote: useM(({ id, text }: { id: string; text: string }) => s.latest('updateIssue', issueNoteMake(id, text, me))),
-    // 2차: 협조 요청 회신 · 송수신 확인 (11장 — 최신 값 위에 한 줄 더함)
-    replyIssue: useM(({ id, r, org }: { id: string; r: ReplyInput; org: IssueOrg }) => s.latest('updateIssue', issueReplyMake(id, r, me, org, nowLocalIso(), todayStr()))),
+    addIssueNote: useM(({ id, text, notice }: { id: string; text: string; notice: IssueNoticeHook }) => noteIssueNotify(s, id, text, me, { ...notice, repo: pmNoticeRepo })),
+    // 2차: 협조 요청 회신 · 송수신 확인 (11장 — 최신 값 위에 한 줄 더함). 송수신 확인은 그룹웨어 알림 없음 (3-9)
+    replyIssue: useM(({ id, r, notice }: { id: string; r: ReplyInput; notice: IssueNoticeHook }) => replyIssueNotify(s, id, r, me, nowLocalIso(), todayStr(), { ...notice, repo: pmNoticeRepo })),
     confirmIssue: useM(({ id, c, org }: { id: string; c: ConfirmInput; org: IssueOrg }) => s.latest('updateIssue', issueConfirmMake(id, c, me, org, nowLocalIso()))),
     // 5단계: 회의록 · 액션 아이템
     addMeeting: useM((x: Parameters<typeof s.addMeeting>[0]) => s.addMeeting(x, me)),

@@ -6,6 +6,7 @@ import { ISSUE_CATS, ISSUE_FORM_SEVS, ISSUE_PRIO_LABEL, ISSUE_STATES, isCoop, is
 import { pmStore } from '@/data/pm/pmStoreInstance';
 import { PM_ISSUE_PRIOS, type PmIssue, type PmIssueInput } from '@/domain/pm/schema';
 import type { PmDerived, usePmMutations } from '@/features/pm/usePm';
+import { NOTICE_FAIL, noticeSay } from '@/features/pm/issueNotify';
 import type { usePmPeople } from '../../usePmPeople';
 import { PARTIAL_LOCK_MSG, usePmPartialLock } from '@/features/pm/pmSaveBus';
 import { pmBase, type PmBases } from '@/data/pm/pm.store';
@@ -83,8 +84,13 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
     const e = issueCheck(v, { isNew, wasCoop: !!issue && isCoop(issue), today: d.today });
     if (e) { setErr(e); return; }
     const x: PmIssueInput = v;
-    if (issue) { await mut.updateIssue.mutateAsync({ id: issue.id, x, base }); onDone(`${issue.id} 수정 완료`); }
-    else { const i = await mut.addIssue.mutateAsync(x); onDone(v.sev === '긴급' ? `${i.id} 긴급 이슈 — 윗선에 보고됨` : isCoop(i) ? `${i.id} 협조 요청 등록` : `${i.id} 이슈 등록`); }
+    // 저장이 끝난 뒤 그룹웨어 알림 (11장 I-3) — 보낸 수 · 실패 수를 안내 글 끝에
+    const tail = (n: Parameters<typeof noticeSay>[0]) => (noticeSay(n) ? ` · ${noticeSay(n)}` : '');
+    if (issue) { const r = await mut.updateIssue.mutateAsync({ id: issue.id, x, base, notice: people.notice }); onDone(`${issue.id} 수정 완료${tail(r.notice)}`); }
+    else {
+      const { issue: i, notice } = await mut.addIssue.mutateAsync({ x, notice: people.notice });
+      onDone(`${v.sev === '긴급' ? `${i.id} 긴급 이슈 — 윗선에 보고됨` : isCoop(i) ? `${i.id} 협조 요청 등록` : `${i.id} 이슈 등록`}${tail(notice)}`);
+    }
     onClose();
   };
   // 삭제 [결정 12/01 사용자 ⓑ, 11장 I-2] — 협조 요청은 [삭제] 없음('해결' 로 닫음) · 댓글 · 첨부가 붙은 옛 이슈는 누르면 안내 · 그 밖의 옛 이슈만 지움 (저장 함수도 막음)
@@ -121,7 +127,9 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
       )}>
       {isNew && <p className="mb-3 rounded-lg bg-panel-alt px-3 py-2 text-[12px] text-ink2">다른 팀에 협조를 요청하면 <b>수신 팀 · 처리 우선순위</b>를 고르세요 (회사 지시 '팀간 업무협조'). 수신 팀이 처리 가능 여부를 회신합니다. 심각도 <b>긴급</b>으로 등록하면 PM과 담당자에게 바로 보고(에스컬레이션)됩니다.</p>}
       {!isNew && issue.esc && <p className="mb-3 rounded-lg bg-danger/10 px-3 py-2 text-[12px] font-bold text-danger">윗선에 보고된 이슈입니다</p>}
-      {say && <p className="mb-3 rounded-lg bg-blue-soft px-3 py-2 text-[12px] font-bold text-ink" role="status">{say}</p>}
+      {say && (say.includes(NOTICE_FAIL)
+        ? <p className="mb-3 rounded-lg bg-danger/10 px-3 py-2 text-[12px] font-bold text-danger" role="alert">{say}</p>
+        : <p className="mb-3 rounded-lg bg-blue-soft px-3 py-2 text-[12px] font-bold text-ink" role="status">{say}</p>)}
       <div className="grid gap-3 sm:grid-cols-2">
         <F label="요청 팀" help={people.myDeptId ? '기본 = 내 본직 부서' : '내 부서가 없어 비어 있습니다 — 그대로 등록할 수 있습니다'}>
           {deptSel(v.fromDept, (id) => set('fromDept', id), '부서 없음', '요청 팀', people.deptOpts)}
