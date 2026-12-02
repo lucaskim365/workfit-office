@@ -161,7 +161,7 @@ export function createPmSync(db: PmDb) {
   }
 
   /**
-   * 바뀐 문서 목록 → 쓰는 순서 (5.7.2): ① 번호 받는 문서 · 사업 문서 새로 → ② 새로 만들기 → ③ 고치기 → ④ 지우기(거꾸로)
+   * 바뀐 문서 목록 → 쓰는 순서 (5.7.2): ① 번호 받는 문서 · 사업 문서 새로 → ② 새로 만들기 → ③ 고치기 (late 종류 새 문서는 그 컬렉션 고치기 바로 뒤) → ④ 지우기(거꾸로)
    * → ⑤ 변경 이력 → ⑥ 번호 바꾸기 표시 지우기. 컬렉션 경계마다 끊어 쓴다.
    */
   function plan(draft: PmSnapshot, rekeyed: ReadonlyArray<readonly [string, string]>): PmPlan {
@@ -169,7 +169,7 @@ export function createPmSync(db: PmDb) {
     const rekeyNew = new Map(rekeyed.map(([o, n]) => [n, o]));
     for (const def of PM_COLLS) {
       const kn = known.get(def.name)!;
-      const ins: Op[] = []; const ups: Op[] = []; const rms: Op[] = []; const fin: Op[] = [];
+      const ins: Op[] = []; const ups: Op[] = []; const rms: Op[] = []; const fin: Op[] = []; const late: Op[] = [];
       const seen = new Set<string>();
       for (const kd of def.kinds) {
         const recs = recsOf(def, kd, draft);
@@ -197,7 +197,7 @@ export function createPmSync(db: PmDb) {
           const mark = def.name === 'pmTasks' ? rekeyNew.get(d.id) : undefined;
           if (!k) {
             const body = mark ? bodyOf({ ...d.rec, rekeyFrom: mark }) : norm;
-            ins.push(op(def, kd, d, 'insert', st, body, norm));
+            (kd.late ? late : ins).push(op(def, kd, d, 'insert', st, body, norm));
           } else if (!k.inState || k.norm !== norm || restamp || mark) {
             const body = withUnknown(kd, k.raw, d.rec, mark);
             ups.push({ ...op(def, kd, d, 'save', st, body, norm), expect: k.raw });
@@ -212,6 +212,8 @@ export function createPmSync(db: PmDb) {
       else {
         if (ins.length) (first ? P1 : P2).push(ins);
         if (ups.length) P3.push(ups);
+        // late 종류(이슈 기록 줄)의 새 문서 = 이 컬렉션의 넣기(①②) · 고치기(③) 뒤 — 끊겨도 틀린 기록 줄 0 (RI-2 꼭-2)
+        if (late.length) P3.push(late);
       }
       if (rms.length) P4.unshift(rms);
       if (fin.length) P6.push(fin);

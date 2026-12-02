@@ -1,4 +1,5 @@
 import type { AlertGo } from './alerts';
+import { issueNoteLabel } from './issue';
 import { addDays } from './rules';
 import type { PmAction, PmChangeLog, PmChangeRequest, PmDoc, PmIssueNote, PmMeeting, PmProject, PmSubtask, PmTask, PmWeekCheck } from './schema';
 import { AGR_KINDS, govItems, planDuties, siteCtxOf, type SiteInputs } from './site';
@@ -83,8 +84,7 @@ export function activityAll(X: ActInputs): ActRow[] {
   for (const n of X.issueNotes ?? []) {
     const i = issueById.get(n.issueId);
     if (!i || n.sys === '등록') continue;
-    const what = n.sys === '확인' ? '송수신 확인' : n.sys || '댓글';
-    add(n.at.slice(0, 10), n.by, '이슈', i.projectId, `${i.id} ${trunc(i.title, 30)} — ${what} ${n.sys ? n.text : trunc(n.text, 40)}`, view('risk/issue', { issue: i.id }));
+    add(n.at.slice(0, 10), n.by, '이슈', i.projectId, `${i.id} ${trunc(i.title, 30)} — ${issueNoteLabel(n)} ${n.sys ? n.text : trunc(n.text, 40)}`, view('risk/issue', { issue: i.id }));
   }
   for (const c of X.crs) {
     const go = view('site/cr', { cr: c.id });

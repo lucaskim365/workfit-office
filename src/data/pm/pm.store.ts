@@ -883,7 +883,10 @@ export function createPmStore(today = todayStr(), opts: PmStoreOpts = {}) {
       state.aiMeas = state.aiMeas.filter((x) => x.projectId !== id);
       state.updReq = state.updReq.filter((x) => x.projectId !== id);
       state.lastProjectNo = Math.max(state.lastProjectNo, projectNo(id), ...state.projects.map((p) => projectNo(p.id)));
-      state.issues = state.issues.filter((x) => x.projectId !== id);
+      // [결정 12/02 사용자 (가), 11장 I-2] 협조 요청 · 댓글 · 첨부가 붙은 이슈는 지우지 않고 '공통'으로 옮김 (회의록과 같은 길, 연관 업무 · 설비 비움 — S-10).
+      // 그 밖의 옛 이슈는 같이 지움 (기록 줄은 남겨 번호를 지킴)
+      state.issues = state.issues.filter((x) => x.projectId !== id || !!issueDeleteBlock(x, state.issueNotes));
+      for (const x of state.issues) if (x.projectId === id) Object.assign(x, { projectId: '', taskId: '', equip: '' });
       state.crs = state.crs.filter((x) => x.projectId !== id);
       state.actions = state.actions.filter((x) => x.projectId !== id);
       for (const m of state.meetings) if (m.projectId === id) m.projectId = '';

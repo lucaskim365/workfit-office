@@ -95,7 +95,7 @@ export function IssueView() {
         {t && <div className="mt-0.5 truncate text-[11px] text-ink3">↳ {t.code} {trunc(t.name, 26)}</div>}
         <div className="mt-1.5 flex items-center gap-2 text-[11px] text-ink2">
           <span>{i.cat || '분류 없음'}</span>
-          {!!talks.get(i.id) && <span className="rounded-full bg-panel-alt px-1.5 text-ink2" title="댓글 수 (회신 · 확인 · 상태 기록 줄은 안 셈)">💬 {talks.get(i.id)}</span>}
+          <span className={`rounded-full bg-panel-alt px-1.5 ${talks.get(i.id) ? 'text-ink2' : 'text-ink3'}`} title="댓글 수 (회신 · 확인 · 상태 기록 줄은 안 셈) — 0건이어도 자리를 둠 (0.1-5)">💬 {talks.get(i.id) ?? 0}</span>
           <span className="flex-1" />
           {issueOpen(i) ? <span className={age >= 7 ? 'font-bold text-danger' : 'text-ink3'}>{age ? `${age}일째` : '오늘'}</span> : <span className="font-bold text-ok">해결</span>}
           {i.ownerId ? <span className="flex items-center gap-1" title={people.labelOf(i.ownerId)}><Avatar name={people.nameOf(i.ownerId) || '?'} />{people.nameOf(i.ownerId)}</span> : <Tag tone="warn">담당 없음</Tag>}

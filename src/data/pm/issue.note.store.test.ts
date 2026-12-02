@@ -249,3 +249,63 @@ test('S-39 댓글 1,000건 쌓인 뒤 화면 열기: 죽지 않음 · 읽는 시
   assert.deepEqual(s.notices(), []);
   t.diagnostic(`S-39 댓글 1,000건: 전체 읽기 ${ms.toFixed(0)}ms (읽기 요청 ${db.stats.reads}번) · 대화 줄 · 댓글 수 계산 ${ms2.toFixed(1)}ms`);
 });
+
+// ── RI-2 반영 (reviewer-3 시험 E · C13 · B1 을 옮김) ─────────────────
+
+for (const [label, mk] of MODES) {
+  test(`RI-2 꼭-1 [결정 12/02 사용자 (가)] 사업을 지우면 협조 요청 · 댓글 붙은 이슈는 '공통'으로 옮김 (연관 업무 · 설비 비움, 회신 · 확인 · 댓글 그대로) · 그 밖의 옛 이슈는 같이 지움 [${label}]`, async () => {
+    const s = mk();
+    const t = (await s.snapshot()).tasks[0];
+    const P = t.projectId;
+    const c = await s.addIssue({ ...COOP, projectId: P, title: '사업에 딸린 협조 요청', taskId: t.id, equip: '1라인' }, 'u1', TODAY);
+    await s.latest('updateIssue', issueReplyMake(c.id, { ok: '가능', why: '', plan: '' }, 'u2', ORG, AT, TODAY));
+    await s.latest('updateIssue', issueConfirmMake(c.id, { how: '대면', withId: 'u2', memo: '' }, 'u1', ORG, AT));
+    await note(s, c.id, '협조 요청 댓글', 'u2');
+    const o = await s.addIssue({ ...OLD, projectId: P, title: '댓글 붙은 옛 이슈', taskId: t.id }, 'u1', '2026-11-20');
+    await note(s, o.id, '옛 이슈 댓글', 'u3');
+    const z = await s.addIssue({ ...OLD, projectId: P, title: '댓글 없는 옛 이슈' }, 'u1', '2026-11-21');
+    await s.removeProject(P, 'u1', TODAY);
+    const snap = await s.snapshot();
+    assert.deepEqual(snap.issues.map((x) => [x.id, x.projectId, x.taskId, x.equip, x.replies.length, x.confirms.length, x.status]).sort(), [
+      [c.id, '', '', '', 1, 1, '대응중'],
+      [o.id, '', '', '', 0, 0, '열림'],
+    ]);
+    assert.ok(!snap.issues.some((x) => x.id === z.id), '댓글 · 첨부 없는 옛 이슈는 같이 지움');
+    assert.equal(snap.issueNotes.filter((n) => !n.sys && !snap.issues.some((x) => x.id === n.issueId)).length, 0, '주인 없는 댓글 0');
+    assert.deepEqual(issueTalk(snap.issueNotes, z.id).map((n) => n.sys), ['등록'], '지운 옛 이슈의 기록 줄은 남음 (번호 지킴)');
+    assert.equal(nextIssueId(snap.issues, snap.issueNotes), 'I-004');
+  });
+}
+
+test('RI-2 꼭-2 저장이 중간에 끊겨도 틀린 기록 줄이 안 남음 — 기록 줄(note 새 문서)은 이슈 문서 고치기 뒤에 씀 (DB 가짜)', async () => {
+  for (const n of [1, 2, 3]) {
+    const db = seededDb(TODAY);
+    const A = createPmStore(TODAY, { db });
+    const i = await A.addIssue(COOP, 'u1', TODAY);
+    db.failAt(n);
+    await assert.rejects(A.latest('updateIssue', issueReplyMake(i.id, { ok: '가능', why: '', plan: '' }, 'u2', ORG, AT, TODAY)));
+    const s = await reread(db, TODAY);
+    const x = s.issues[0];
+    const sys = s.issueNotes.filter((v) => v.sys && v.sys !== '등록').map((v) => v.sys).sort();
+    // 쓰는 순서 = 이슈 문서(회신 · 상태) → 기록 줄 2건(같은 묶음). 끊긴 곳까지만 남음 — 기록 줄이 있으면 이슈에 그 회신 · 상태가 꼭 있음
+    if (n === 1) assert.deepEqual([x.replies.length, x.status, sys], [0, '열림', []], '이슈 문서에서 끊김 → 기록 줄 0');
+    else {
+      assert.deepEqual([x.replies.length, x.status], [1, '대응중'], `${n}번째 쓰기에서 끊김 → 이슈는 이미 저장됨`);
+      assert.equal(sys.length, 1, '기록 줄은 1건만 (빠질 수는 있어도 틀린 줄은 없음)');
+    }
+  }
+});
+
+test('RI-2 B1 두 사람이 쓰기까지 겹쳐 동시에 등록: 번호가 다르고 기록 줄은 이슈마다 자기 번호로 1건 · 다시 받기 전 번호로 쓴 문서가 안 남음 (DB 가짜)', async () => {
+  const db = seededDb(TODAY);
+  const A = createPmStore(TODAY, { db });
+  const B = createPmStore(TODAY, { db });
+  await A.refresh(); await B.refresh();
+  db.setWriteDelay(5);
+  const [a, b] = await Promise.all([A.addIssue({ ...COOP, title: 'A 요청' }, 'u1', TODAY), B.addIssue({ ...COOP, title: 'B 요청' }, 'u2', TODAY)]);
+  db.setWriteDelay(0);
+  const s = await reread(db, TODAY);
+  assert.deepEqual([a.id, b.id].sort(), ['I-001', 'I-002']);
+  assert.deepEqual(s.issueNotes.map((n) => [n.issueId, n.id.split('#')[0], n.sys, n.text, n.by]).sort(), [[a.id, a.id, '등록', 'A 요청', 'u1'], [b.id, b.id, '등록', 'B 요청', 'u2']].sort());
+  assert.equal(noteRows(db).length, 2);
+});

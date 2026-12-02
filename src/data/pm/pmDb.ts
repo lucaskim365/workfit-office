@@ -79,6 +79,8 @@ export interface PmKindDef {
   idOf?: (rec: Record<string, unknown>) => string;
   /** 읽을 때 모양 확인 · 빈 칸 채우기 (zod 기본값). 없으면 그대로 */
   schema?: ZodTypeAny;
+  /** 새 문서를 같은 컬렉션의 고치기 · 넣기 뒤에 씀 (이슈 기록 줄 — 저장이 끊겨도 '회신 없는 회신 줄' 같은 틀린 기록이 안 남게, RI-2 꼭-2) */
+  late?: true;
 }
 export interface PmCollDef {
   name: string;
@@ -108,7 +110,7 @@ export const PM_COLLS: readonly PmCollDef[] = [
   { name: 'pmTickets', kinds: one('tickets', pmTicketSchema, { idOf: (r) => String(r.no) }), idx: ['projectId', 'taskId', 'assigneeId'], sort: 'stamp', numbered: true },
   { name: 'pmBaselines', kinds: one('baselines', pmBaselineSchema), idx: [], sort: 'stamp' },
   // 이슈 + 댓글 · 기록 줄(종류 'note' → 스냅숏 따로 칸 issueNotes, 11장 I-2) — 같은 컬렉션의 새 종류라 DB 구조 그대로. 둘 다 최근이 앞
-  { name: 'pmIssues', kinds: [K('', 'issues', pmIssueSchema), K('note', 'issueNotes', pmIssueNoteSchema)], idx: ['projectId'], sort: 'stampDesc', numbered: true },
+  { name: 'pmIssues', kinds: [K('', 'issues', pmIssueSchema), K('note', 'issueNotes', pmIssueNoteSchema, { late: true })], idx: ['projectId'], sort: 'stampDesc', numbered: true },
   { name: 'pmChangeRequests', kinds: one('crs', pmChangeRequestSchema), idx: ['projectId'], sort: 'stampDesc', numbered: true },
   { name: 'pmMeetings', kinds: one('meetings', pmMeetingSchema), idx: ['projectId'], sort: 'stamp' },
   { name: 'pmActions', kinds: one('actions', pmActionSchema), idx: ['projectId', 'meetingId'], sort: 'stamp' },
