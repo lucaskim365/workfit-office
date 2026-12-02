@@ -31,7 +31,7 @@ type SurveyQueryOptions = { background?: boolean };
 export function useRespondentSurveys(actor: User | null, actorDeptId: string | null, opts: SurveyQueryOptions = {}) {
   return useQuery({
     queryKey: [RESPONDENT_KEY, actor?.id ?? null, actorDeptId],
-    queryFn: () => surveyRepo.listForRespondent(actor as User, actorDeptId),
+    queryFn: () => surveyRepo.listForRespondent(actor as User, actorDeptId, { silent: opts.background }),
     enabled: actor !== null,
     ...(opts.background ? BACKGROUND_OPTIONS : {}),
   });
@@ -41,7 +41,7 @@ export function useRespondentSurveys(actor: User | null, actorDeptId: string | n
 export function useMyParticipations(actor: User | null, opts: SurveyQueryOptions = {}) {
   return useQuery({
     queryKey: [PARTICIPATION_KEY, actor?.id ?? null],
-    queryFn: () => surveyResponseRepo.participatedSurveyIds(actor?.id as string),
+    queryFn: () => surveyResponseRepo.participatedSurveyIds(actor?.id as string, { silent: opts.background }),
     enabled: actor !== null,
     ...(opts.background ? BACKGROUND_OPTIONS : {}),
   });

@@ -36,8 +36,8 @@ export const surveyRepo = {
   },
 
   /** 참여할 설문 — 대상인 진행 중 설문과 이미 참여한 설문. */
-  listForRespondent(_actor: User, _actorDeptId: string | null): Promise<Survey[]> {
-    return callSurvey<Survey[]>('listForRespondent');
+  listForRespondent(_actor: User, _actorDeptId: string | null, opts: { silent?: boolean } = {}): Promise<Survey[]> {
+    return callSurvey<Survey[]>('listForRespondent', {}, opts);
   },
 
   createDraft: (_actor: User, draft: SurveyDraft) => callSurvey<Survey>('createDraft', { draft }),
