@@ -117,7 +117,8 @@ function DatePopup({ input, onClose, restDaysOnly }: { input: React.RefObject<HT
     };
   }, [input, onClose, place]);
 
-  const { data: holidays = [] } = useHolidays(String(view.year));
+  // 연도를 가리지 않고 읽는다 — 12월 화면 끝에 걸친 1월 1일처럼 다른 해의 날짜 칸도 공휴일로 알아봐야 한다
+  const { data: holidays = [] } = useHolidays();
   const holidayMap = useMemo(() => new Map(holidays.map((h) => [h.date, h.name])), [holidays]);
   const canPick = (date: string): boolean => isDateSelectable(date, min, max) && (!restDaysOnly || isRestDay(date, holidayMap));
   const cells = useMemo(() => buildMonthGrid(view.year, view.month), [view]);

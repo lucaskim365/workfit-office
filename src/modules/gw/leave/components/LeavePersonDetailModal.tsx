@@ -5,7 +5,6 @@ import type { AdjustmentType } from '@/domain/leave/adjustmentStore';
 import { formatMinutes, substituteUseMinutes, type SubstituteDetail } from '@/domain/leave/substituteLedger';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
-import { useAuth } from '@/app/auth/AuthProvider';
 
 const ADJUSTMENT_LABEL: Record<AdjustmentType, string> = {
   REWARD: '포상휴가',
@@ -48,9 +47,8 @@ function Stat({ label, value, tone = 'text-ink' }: { label: string; value: strin
   );
 }
 
-/** 문서 번호 — 누르면 그 문서를 창으로 띄운다. onOpen 이 없으면(남의 원장) 글자로만 보인다 */
-function DocLink({ docId, docNo, onOpen }: { docId: string; docNo: string; onOpen?: (docId: string) => void }) {
-  if (!onOpen) return <span>{docNo || docId}</span>;
+/** 문서 번호 — 누르면 그 문서를 창으로 띄운다 */
+function DocLink({ docId, docNo, onOpen }: { docId: string; docNo: string; onOpen: (docId: string) => void }) {
   return (
     <button type="button" onClick={() => onOpen(docId)} title="문서 보기" className="font-semibold text-teal underline-offset-2 hover:underline">
       {docNo || docId}
@@ -63,7 +61,7 @@ const td = 'px-2 py-1.5 text-[11.5px] tabular-nums';
 
 /**
  * 직원 한 명의 연차 상세 — 지금 연차 기간 숫자, 지난 기간별 발생·사용·소멸, 대체휴무 발생·잔여, 사용·조정 내역.
- * 내 원장이면 내역의 문서 번호를 눌러 그 결재 문서를 창으로 띄운다(남의 원장에서는 번호만 보인다).
+ * 내역의 문서 번호를 누르면 그 결재 문서를 창으로 띄운다 — 이 원장을 볼 수 있는 사람(본인, 근태 열람 권한자)은 근거 문서도 본다.
  * 업무 화면(보기 전용)과 관리자 콘솔(onAdjust 가 있으면 '연차 조정' 단추)이 같이 쓴다.
  */
 export function LeavePersonDetailModal({
@@ -76,10 +74,8 @@ export function LeavePersonDetailModal({
   onAdjust?: (entry: LeaveLedgerEntry) => void;
 }) {
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
-  const { user } = useAuth();
   if (!entry) return null;
   const e = entry;
-  const openDoc = user?.empNo && user.empNo === e.empNo ? setPreviewDocId : undefined;
   const sub = e.substituteHoliday;
   // 문서 창이 떠 있을 때의 닫기(Esc 포함)는 문서 창만 닫는다
   const close = () => (previewDocId ? setPreviewDocId(null) : onClose());
@@ -221,7 +217,7 @@ export function LeavePersonDetailModal({
                           <td className={td}>{d.entry.expiresOn}</td>
                           <td className={`${td} font-semibold ${status.tone}`}>{status.label}</td>
                           <td className={`${td} text-right`}>
-                            <DocLink docId={d.entry.sourceDocId} docNo={d.entry.sourceDocNo} onOpen={openDoc} />
+                            <DocLink docId={d.entry.sourceDocId} docNo={d.entry.sourceDocNo} onOpen={setPreviewDocId} />
                           </td>
                         </tr>
                       );
@@ -258,7 +254,7 @@ export function LeavePersonDetailModal({
                           <span className={h.status === '완료' ? 'text-emerald-600' : 'text-amber-600'}>{h.status === '완료' ? '승인' : '결재 중'}</span>
                         </td>
                         <td className={`${td} text-right`}>
-                          <DocLink docId={h.docId} docNo={h.docNo} onOpen={openDoc} />
+                          <DocLink docId={h.docId} docNo={h.docNo} onOpen={setPreviewDocId} />
                         </td>
                       </tr>
                     );
@@ -295,7 +291,7 @@ export function LeavePersonDetailModal({
     {/* 상세 창 밖에 둔다 — 안에 두면 상세 창 크기에 잘린다 */}
     {previewDocId && (
       <Suspense fallback={null}>
-        <DocPreviewModal docId={previewDocId} onClose={() => setPreviewDocId(null)} title="문서 보기" closeLabel="닫기" onlyDrafterId={user?.id} />
+        <DocPreviewModal docId={previewDocId} onClose={() => setPreviewDocId(null)} title="문서 보기" closeLabel="닫기" />
       </Suspense>
     )}
     </>

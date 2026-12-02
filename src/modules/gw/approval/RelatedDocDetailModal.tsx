@@ -11,11 +11,9 @@ interface RelatedDocDetailModalProps {
   title?: string;
   /** 닫기 단추 글 — 없으면 '닫고 원본으로 복귀' */
   closeLabel?: string;
-  /** 이 사람이 기안한 문서만 띄운다 — 관련 문서로 엮이지 않은 문서를 여는 화면(연차 원장)에서 쓴다 */
-  onlyDrafterId?: string;
 }
 
-export function RelatedDocDetailModal({ docId, onClose, title = '관련 문서 상세 보기', closeLabel = '닫고 원본으로 복귀', onlyDrafterId }: RelatedDocDetailModalProps) {
+export function RelatedDocDetailModal({ docId, onClose, title = '관련 문서 상세 보기', closeLabel = '닫고 원본으로 복귀' }: RelatedDocDetailModalProps) {
   const [doc, setDoc] = useState<ApprovalDoc | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,7 +23,7 @@ export function RelatedDocDetailModal({ docId, onClose, title = '관련 문서 �
       setLoading(true);
       try {
         const data = await approvalDocRepo.get(docId);
-        if (active) setDoc(data && onlyDrafterId && data.drafterId !== onlyDrafterId ? null : data);
+        if (active) setDoc(data);
       } catch (err) {
         console.error('Failed to load related document:', err);
       } finally {
@@ -36,7 +34,7 @@ export function RelatedDocDetailModal({ docId, onClose, title = '관련 문서 �
     return () => {
       active = false;
     };
-  }, [docId, onlyDrafterId]);
+  }, [docId]);
 
   return (
     <div
