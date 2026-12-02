@@ -4,7 +4,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { IssueNoticeCtx, IssueOrg } from '@/domain/pm/issue';
 import type { PmIssue, PmIssueInput } from '@/domain/pm/schema';
-import { addIssueNotify, noteIssueNotify, replyIssueNotify, updateIssueNotify, issueConfirmMake, issueOpenCheck, type IssueNoticeOpts } from '@/features/pm/usePm';
+import { QueryClient } from '@tanstack/react-query';
+import { addIssueNotify, noteIssueNotify, replyIssueNotify, updateIssueNotify, issueConfirmMake, issueOpenCheck, refetchPmSnapshot, PM_SNAP_KEY, type IssueNoticeOpts } from '@/features/pm/usePm';
+import { issueOpener, pmMsgBad, type IssueWin } from '@/features/pm/issueOpener';
 import { memoryNoticeRepo, noticeSay, pickNoticeRepo, pmNoticeRepo, sendIssueNotices, type PmNoticeInput, type PmNoticeRepo } from '@/features/pm/issueNotify';
 import { mobileNotificationLink, mobileOpenLinkTarget } from '@/mobile/notificationLink';
 import { createPmStore, latestSnapshot, pmBase } from './pm.store';
@@ -252,6 +254,116 @@ test('RI-3 사소-5 메모리 모드 가짜 보내기 기록은 최근 200줄만
   await sendIssueNotices(list, '김개발', mem);
   assert.equal(memoryNoticeRepo.rows.length, 200);
   assert.equal(memoryNoticeRepo.rows.at(-1)?.userId, 'x229');
+});
+
+/** 이슈 창 여는 일 (가짜 화면) — 지금 열린 창 · 안내 · '여는 중' 을 적음. check 는 손으로 끝내는 약속 */
+function fakeWin(list: string[]) {
+  const st = { win: null as IssueWin, says: [] as string[], busy: null as string | null, shows: [] as IssueWin[] };
+  const waits: Array<(r: 'open' | 'gone' | 'fail') => void> = [];
+  const op = issueOpener({
+    current: () => st.win,
+    inList: (id) => list.includes(id),
+    check: () => new Promise((res) => waits.push(res)),
+    show: (w) => { st.win = w; st.shows.push(w); },
+    say: (m) => st.says.push(m),
+    busy: (id) => { st.busy = id; },
+  });
+  return { st, op, waits };
+}
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+test('RI-3 꼭-3 [총괄 결정 12/02 ㉮] 이슈 창이 열린 채 알림 · 주소로 다른 이슈가 오면 지금 창 그대로(쓰던 내용 지킴) · 안내만 — 창이 다른 이슈로 바뀌는 길 0', async () => {
+  const { st, op, waits } = fakeWin(['I-001', 'I-002']);
+  op.open('I-001', '', false);
+  assert.deepEqual(st.win, { id: 'I-001', site: '' });
+  op.open('I-002', '', true); // 🔔 · 푸시 배너 → ?issue=I-002
+  assert.deepEqual(st.win, { id: 'I-001', site: '' }, '지금 창 그대로');
+  assert.equal(waits.length, 0, '다시 읽지도 않음');
+  assert.equal(st.says.at(-1), 'I-002 이슈 알림이 왔습니다 — 지금 창을 닫은 뒤 다시 눌러 주세요');
+  op.open(null, '', true); // ?issue=new
+  op.open('I-002', '', false); // 다른 길(카드 등)로 와도
+  assert.deepEqual(st.shows, [{ id: 'I-001', site: '' }], '창은 한 번만 — 번호가 바뀌는 길 0');
+  // 새 등록 창을 쓰던 중이어도 같음
+  const n = fakeWin(['I-001']);
+  n.op.open(null, 'P2', false);
+  n.op.open('I-001', '', true);
+  assert.deepEqual(n.st.win, { id: null, site: 'P2' });
+  assert.match(n.st.says.at(-1)!, /^I-001 이슈 알림이 왔습니다/);
+});
+
+test('RI-3 꼭-3 다시 읽기를 기다리는 사이 다른 창을 열었으면 늦게 끝난 읽기는 창을 바꾸지 않음(마지막 요청만) · 여는 중 표시 · 열지 못함은 빨강', async () => {
+  const { st, op, waits } = fakeWin(['I-001', 'I-003']);
+  op.open('I-009', '', true); // 알림 → 다시 읽는 중
+  assert.equal(st.busy, 'I-009', '여는 중 표시');
+  assert.equal(st.win, null);
+  op.open('I-003', '', false); // 기다리는 사이 카드 C 를 누름
+  assert.deepEqual(st.win, { id: 'I-003', site: '' });
+  assert.equal(st.busy, null);
+  waits[0]('open'); await tick();
+  assert.deepEqual(st.win, { id: 'I-003', site: '' }, '늦게 끝난 읽기는 C 창을 B 로 안 바꿈');
+  assert.deepEqual(st.shows, [{ id: 'I-003', site: '' }]);
+  // 다른 창(업무 · 티켓 · 사업 · 발행)을 열면 stop → 늦게 끝나도 이슈 창 안 뜸 · 안내도 없음
+  const b = fakeWin([]);
+  b.op.open('I-004', '', true);
+  b.op.stop();
+  assert.equal(b.st.busy, null);
+  b.waits[0]('gone'); await tick();
+  assert.equal(b.st.win, null);
+  assert.deepEqual(b.st.says, []);
+  // 알림 두 번 연달아 → 마지막 것만
+  const c = fakeWin([]);
+  c.op.open('I-005', '', true);
+  c.op.open('I-006', '', true);
+  c.waits[1]('open'); await tick();
+  c.waits[0]('open'); await tick();
+  assert.deepEqual(c.st.shows, [{ id: 'I-006', site: '' }]);
+  // 결과 안내 · 빨강
+  const d = fakeWin([]);
+  d.op.open('I-007', '', true); d.waits[0]('fail'); await tick();
+  d.op.open('I-008', '', true); d.waits[1]('gone'); await tick();
+  assert.deepEqual(d.st.says, ['I-007 이슈를 열지 못했습니다 — 연결을 확인하고 다시 눌러 주세요', 'I-008 이슈를 찾을 수 없습니다 — 지워졌거나 없는 번호입니다']);
+  assert.equal(pmMsgBad(d.st.says[0]), true, "'열지 못했습니다' = 빨강 · 10초");
+  assert.equal(pmMsgBad('알림을 보내지 못했습니다 (2명)'), true);
+  assert.equal(pmMsgBad(d.st.says[1]), false);
+  assert.equal(pmMsgBad('I-001 수정 완료 · 알림 2명'), false);
+});
+
+test('RI-3 꼭-3 · 검토 시험 H 저장 계층: 앞 이슈(A) 기준표로 다른 번호(B)를 저장하면 막힘 — B 그대로 · 틀린 업무협조 요청 0줄 · 창에 key(이슈 번호)', async () => {
+  const s = createPmStore(TODAY);
+  const a = (await addIssueNotify(s, { ...COOP, title: 'A — 내가 고치던 요청', toDept: 'D31' }, 'u1', opts(fakeRepo().repo))).issue;
+  const b = (await addIssueNotify(s, { ...COOP, title: 'B — 방금 온 남의 요청', toDept: 'D20', fromDept: 'D31', desc: 'B 내용' }, 'u8', opts(fakeRepo().repo))).issue;
+  const f = fakeRepo();
+  await assert.rejects(updateIssueNotify(s, [pmBase('issues', a.id, a)], b.id, { ...formOf(a), title: 'A — 내가 고치던 요청 (고침)' }, 'u1', opts(f.repo)), /창을 닫고 다시 열어/);
+  const nb = s.peek().snap.issues.find((x) => x.id === b.id)!;
+  assert.deepEqual([nb.title, nb.toDept, nb.fromDept, nb.desc, nb.by], ['B — 방금 온 남의 요청', 'D20', 'D31', 'B 내용', 'u8']);
+  assert.equal(f.calls(), 0);
+  // 제 기준표면 지금처럼 저장
+  await updateIssueNotify(s, [pmBase('issues', b.id, b)], b.id, { ...formOf(b), desc: 'B 내용 더함' }, 'u8', opts(f.repo));
+  assert.equal(s.peek().snap.issues.find((x) => x.id === b.id)!.desc, 'B 내용 더함');
+  // 화면: 창에 key = 이슈 번호 (닫혔다 다른 이슈로 열리면 입력값 · 기준표를 새로 만듦) · openIssue 는 issueOpener
+  const modals = readFileSync(join(process.cwd(), 'src/modules/gw/pm/views/ticket/usePmModals.tsx'), 'utf8');
+  const k = modals.indexOf('<IssueFormModal issue=');
+  assert.match(modals.slice(k, modals.indexOf('/>', k)), /key=\{issShown\.id \?\? 'new'\}/);
+  assert.match(modals, /issueOpener\(/);
+});
+
+test('RI-3 새사소-1 다시 읽기: 방금(3초 안) 읽은 목록이면 다시 안 읽음(PM 을 처음 열며 알림 주소로 들어와도 한 번) · 오래됐으면 한 번 읽음', async () => {
+  const qc = new QueryClient();
+  let reads = 0;
+  const load = async () => { reads++; return createPmStore(TODAY).peek().snap; };
+  await refetchPmSnapshot(qc, load); // 처음 = 읽음
+  assert.equal(reads, 1);
+  await refetchPmSnapshot(qc, load); // 바로 또 = 안 읽음
+  assert.equal(reads, 1);
+  qc.setQueryData(PM_SNAP_KEY, createPmStore(TODAY).peek().snap, { updatedAt: Date.now() - 10_000 });
+  await refetchPmSnapshot(qc, load);
+  assert.equal(reads, 2);
+  // 목록에 없는 번호(방금 등록된 이슈)는 방금 읽었어도 새로 읽음 (꼭-1 — 화면이 freshMs 0 으로 부름)
+  await refetchPmSnapshot(qc, load, 0);
+  assert.equal(reads, 3);
+  qc.clear();
+  const modals = readFileSync(join(process.cwd(), 'src/modules/gw/pm/views/ticket/usePmModals.tsx'), 'utf8');
+  assert.match(modals, /refetch\(known \? PM_REREAD_FRESH_MS : 0\)/);
 });
 
 test('3-8 · 3-10 · 3-14 · N-5 PM 코드: 알림 함수는 create 만 · 알림 설정 · 종류 정의를 읽어 거르지 않음 · 결재 문서 · 서식을 부르지 않음 (글자 찾기)', () => {

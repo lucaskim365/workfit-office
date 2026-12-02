@@ -24,6 +24,8 @@ const KEY = ['pm'] as const;
 /** PM 저장 (진행 표시가 그룹웨어 다른 저장을 세지 않게 — 사소 3) */
 export const PM_MUTATION_KEY = ['pm', 'save'] as const;
 const SNAP_KEY = [...KEY, 'snapshot'] as const;
+/** 화면 목록(스냅숏) 캐시 키 — 시험용 */
+export const PM_SNAP_KEY = SNAP_KEY;
 
 export function usePmSnapshot() {
   // 네트워크가 끊겼다 다시 붙을 때 저절로 다시 읽지 않음 (7-6 N4): 수정 창을 연 채 다시 읽으면 저장 계층이 '마지막으로 아는 내용'을
@@ -98,6 +100,9 @@ export async function addIssueNotify(s: PmStore, x: PmIssueInput, me: string, n:
 }
 /** 수정 창 저장 → 옛 이슈가 협조 요청이 되거나 수신 팀을 바꿨을 때만 새 요청 알림 (내용 · 상태만 고침 = 0, 3-9) */
 export async function updateIssueNotify(s: PmStore, base: PmBases, id: string, x: PmIssueInput, me: string, n: IssueNoticeOpts) {
+  // 다른 이슈의 기준표로 이 번호를 저장 = 창이 연 이슈와 저장할 번호가 다름 → 막음 (남의 이슈를 덮고 틀린 알림이 나가지 않게, RI-3 꼭-3 · 검토 시험 H)
+  const issueBases = base.filter((b) => b.field === 'issues');
+  if (issueBases.length && !issueBases.some((b) => b.id === id)) throw new Error(`${id} 이슈가 아닌 창의 값입니다 — 창을 닫고 다시 열어 주세요`);
   const before = issueNow(s, id);
   await s.withBase(base).updateIssue(id, x, 'keep', me);
   return { notice: await noticeAfter(n, me, () => { const after = issueNow(s, id); return [before && after && issueEditNotice(before, after) ? { kind: '요청' } : null, after]; }) };
@@ -127,10 +132,15 @@ export async function issueOpenCheck(id: string, shown: PmSnapshot | null | unde
     return has(shown) ? 'open' : 'fail';
   }
 }
-/** 화면 목록을 지금 다시 읽음 (캐시에도 넣음 — 화면이 새 목록으로 다시 그려짐) */
+/** 방금 읽은 목록이면 다시 안 읽는 시간 — PM 을 처음 열며 알림 주소로 들어와도 읽기 한 번 (RI-3 새사소-1) */
+export const PM_REREAD_FRESH_MS = 3_000;
+/** 화면 목록을 다시 읽음 (캐시에도 넣음 — 화면이 새 목록으로 다시 그려짐). 마지막으로 읽은 지 freshMs 안이면 캐시 그대로 */
+export function refetchPmSnapshot(qc: QueryClient, load: () => Promise<PmSnapshot> = () => latestSnapshot(pmStore()), freshMs = PM_REREAD_FRESH_MS) {
+  return qc.fetchQuery({ queryKey: SNAP_KEY, queryFn: load, staleTime: freshMs });
+}
 export function useRefetchPmSnapshot() {
   const qc = useQueryClient();
-  return () => qc.fetchQuery({ queryKey: SNAP_KEY, queryFn: () => latestSnapshot(pmStore()), staleTime: 0 });
+  return (freshMs = PM_REREAD_FRESH_MS) => refetchPmSnapshot(qc, undefined, freshMs);
 }
 
 /** 저장 뒤 화면에 저장소 상태를 넣음 — 읽은 시각은 그대로라 30초 세기가 이어짐 */
