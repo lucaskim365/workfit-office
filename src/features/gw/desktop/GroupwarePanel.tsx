@@ -7,9 +7,9 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { usePermission } from '@/features/auth/usePermission';
 import { useGwSummary } from '@/features/gw/useGwSummary';
 import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from '@/features/notification/useNotifications';
-import { useUnseenCount } from '@/features/mail/useMailbox';
-import { isMailBackendReady, isMailSampleData } from '@/data/mail/mail.client';
 import { isGwAppReady } from '@/app/shell/gw-screens';
+import { useGwNewCounts } from '@/features/gw/useGwNewCounts';
+import { formatBadgeCount } from '@/domain/gwNew/gwNew';
 import { NOTIFICATION_TYPE_META } from '@/domain/liveNotification/schema';
 import { Pill } from '@/shared/ui/Pill';
 import { MenuGlyph } from '@/shared/ui/MenuGlyph';
@@ -60,19 +60,8 @@ export function GroupwarePanel({ onClose, onNavigate }: { onClose: () => void; o
   const [isEditing, setIsEditing] = useState(false);
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
 
-  /**
-   * 메일 타일 배지 — 전 계정 받은메일함 안 읽은 수.
-   *
-   * 메일 화면과 같은 캐시 키를 쓰므로 메일함에서 읽으면 도크 배지도 함께 내려간다.
-   * 서버가 안 붙었으면 아예 묻지 않는다 — 목업 숫자가 진짜 배지로 보이면 안 된다.
-   * 이 패널은 도크를 열었을 때만 그려져서 IMAP 왕복이 상시로 일어나지 않는다.
-   */
-  // 메일이 열린 앱일 때만 센다 — 미공개인데 세면 토큰이 만료된 사람에게 어느 화면에서든 재로그인 창이 뜬다
-  const mailUnseenQuery = useUnseenCount(isGwAppReady('mail') && (isMailBackendReady || isMailSampleData) ? user : null);
-  const mailUnseen = useMemo(
-    () => Object.values(mailUnseenQuery.data ?? {}).reduce((sum, count) => sum + count, 0),
-    [mailUnseenQuery.data],
-  );
+  // 모듈별 새 항목 수 — 상단 '그룹웨어' 메뉴의 N 표시와 같은 기준(features/gw/useGwNewCounts)
+  const newCounts = useGwNewCounts();
 
   const navigateTo = (url: string, state?: ShellNavState) => {
     if (onNavigate) {
@@ -93,23 +82,22 @@ export function GroupwarePanel({ onClose, onNavigate }: { onClose: () => void; o
   const rawApps = useMemo(
     () => [
       // 1. 필수 모듈 4종 (최상단 1행 고정)
-      { l: '전자결재', icon: '🖋️', to: 'approval', badge: summary.pendingCount ? String(summary.pendingCount) : undefined, hot: true },
-      { l: '메일', icon: '✉️', to: 'mail', badge: mailUnseen > 0 ? (mailUnseen > 99 ? '99+' : String(mailUnseen)) : undefined, hot: true },
+      { l: '전자결재', icon: '🖋️', to: 'approval', badge: formatBadgeCount(newCounts.approval), hot: true },
+      { l: '메일', icon: '✉️', to: 'mail', badge: formatBadgeCount(newCounts.mail), hot: true },
       { l: '업무계획', icon: '🗓️', to: 'work-plan', hot: true },
       { l: '근태·휴가', icon: '⏱️', to: 'commute', hot: true },
 
       // 2. 일반 모듈 8종 (2~3행 배치 & 사용자 순서 변경 가능)
       { l: '캘린더', icon: '📅', to: 'calendar' },
       { l: '게시판', icon: '📌', to: 'board' },
-      { l: '인명관리', icon: '👥', to: 'employee' },
       { l: '회사 갤러리', icon: '🖼️', to: 'gallery' },
       { l: '프로젝트', icon: '📗', to: 'task' },
       { l: '자원예약', icon: '📦', to: 'resource' },
-      { l: '전자설문', icon: '📋', to: 'survey' },
+      { l: '전자설문', icon: '📋', to: 'survey', badge: formatBadgeCount(newCounts.survey) },
       { l: '조직도', icon: '🏢', to: 'orgchart' },
       { l: '문서관리', icon: '🗂️', to: 'document' },
     ],
-    [summary.pendingCount, mailUnseen]
+    [newCounts.approval, newCounts.mail, newCounts.survey]
   );
 
   type AppItem = (typeof rawApps)[number];
@@ -400,6 +388,16 @@ export function GroupwarePanel({ onClose, onNavigate }: { onClose: () => void; o
                   <div className="grid flex-1 place-items-center pb-0.5">
                     <MenuGlyph glyph={a.icon} size={22} className="text-ink" />
                   </div>
+
+                  {/* 새 항목 수 — 필수 모듈 타일과 같은 모양 */}
+                  {enabled && 'badge' in a && a.badge && !isEditing && (
+                    <span
+                      className="absolute right-1 grid h-[14px] min-w-[14px] place-items-center rounded-full border-[1.5px] border-white bg-[#ff5b5b] px-[3px] text-[8px] font-extrabold text-white"
+                      style={{ top: 4 }}
+                    >
+                      {a.badge}
+                    </span>
+                  )}
 
                   {/* 편집 모드일 때 하단 좌우 이동 화살표 버튼 */}
                   {isEditing ? (

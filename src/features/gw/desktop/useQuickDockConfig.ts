@@ -7,7 +7,6 @@ export const REQUIRED_MODULE_KEYS = ['approval', 'mail', 'work-plan', 'commute']
 export const DEFAULT_NORMAL_MODULE_KEYS = [
   'calendar',   // 일정관리
   'board',      // 사내게시판
-  'employee',   // 인명관리
   'gallery',    // 회사 갤러리
   'task',       // 프로젝트
   'resource',   // 자원예약

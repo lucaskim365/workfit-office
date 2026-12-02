@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import { Calendar } from 'lucide-react';
 import { daysBetween } from './utils';
 import { useHolidays } from '@/features/holiday/useHolidays';
+import { UnpublishedYearNotice } from '@/features/holiday/UnpublishedYearNotice';
 import { dayTone, type DayTone } from '@/shared/ui/form/datePickerGrid';
 
 /** 달력 크기(w-72·높이 대략) — 고정 위치에서 화면 밖으로 나가지 않게 */
@@ -150,6 +151,8 @@ export function CalendarRangePicker({
         </span>
         <Calendar size={14} className="text-ink3" />
       </button>
+
+      <UnpublishedYearNotice years={[start, end].filter(Boolean).map((d) => d.slice(0, 4))} className="mt-1" />
 
       {open && (
         <div

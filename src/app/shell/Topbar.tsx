@@ -17,6 +17,7 @@ import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead 
 import { NOTIFICATION_TYPE_META } from '@/domain/liveNotification/schema';
 import { enablePushForUser, isPushConfigured, notificationPermission } from '@/shared/lib/messaging';
 import { useChatRooms, useUnreadCounts } from '@/features/chat/useChatRooms';
+import { useGwNewCounts } from '@/features/gw/useGwNewCounts';
 import { useOutboxResume } from '@/features/chat/useOutboxSender';
 import { requestOpenChatRoom } from './QuickDock';
 import { useMyPresence } from '@/features/userPresence/useUserPresence';
@@ -131,6 +132,9 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
     }, 0);
   }, [rooms, unreadMap]);
 
+  // 그룹웨어 새 항목(결재·메일·설문) — 있으면 메뉴에 N 표시, 모듈별 개수는 그룹웨어 패널 타일에
+  const gwNew = useGwNewCounts();
+
   // 결재·알림 푸시 opt-in(최초 권한 허용은 사용자 제스처 필요 — 이 버튼으로).
   const [pushPerm, setPushPerm] = useState<NotificationPermission | 'unsupported'>(() => notificationPermission());
   const showPushOptIn = isPushConfigured() && pushPerm === 'default';
@@ -181,7 +185,7 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
             if (m.area === 'admin') return false;
             if (m.id === 'M_MSG' || m.id === 'M_WIDDY') return true;
             if (m.id === 'M_GW') {
-              const gwScreens = ['/gw/approval', '/gw/leave', '/gw/calendar', '/gw/mail', '/gw/resource', '/gw/survey', '/gw/board', '/gw/community', '/gw/document', '/gw/employee', '/gw/task', '/gw/work-plan', '/gw/orgchart', '/gw/commute', '/gw/gallery'];
+              const gwScreens = ['/gw/approval', '/gw/leave', '/gw/calendar', '/gw/mail', '/gw/resource', '/gw/survey', '/gw/board', '/gw/community', '/gw/document', '/gw/task', '/gw/work-plan', '/gw/orgchart', '/gw/commute', '/gw/gallery'];
               return gwScreens.some((url) => canAccess(url));
             }
             const accessibleCount = (m.children ?? [])
@@ -239,6 +243,14 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
                   {m.id === 'M_MSG' && chatUnreadCount > 0 && (
                     <span className="absolute top-1 right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white shadow animate-pulse">
                       {chatUnreadCount > 99 ? '99+' : chatUnreadCount}
+                    </span>
+                  )}
+                  {m.id === 'M_GW' && gwNew.total > 0 && (
+                    <span
+                      aria-label="새 항목 있음"
+                      className="absolute top-1 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-extrabold leading-none text-white shadow animate-pulse"
+                    >
+                      N
                     </span>
                   )}
                 </button>

@@ -20,6 +20,7 @@ import type { CalendarSupervisorScope } from '@/domain/calendarEvent/engine';
 import { useDepartmentMembers } from '@/features/departmentMember/useDepartmentMembers';
 import { useCompanyImportantByDate } from '@/features/workPlan/useCompanyImportant';
 import { useHolidays } from '@/features/holiday/useHolidays';
+import { UnpublishedYearNotice } from '@/features/holiday/UnpublishedYearNotice';
 import { GwHead } from '@/modules/gw/_gw';
 import { Button } from '@/shared/ui/Button';
 import CalendarEventModal from './CalendarEventModal';
@@ -537,6 +538,8 @@ function LocalCalendarScreen() {
               </>
             )}
           </div>
+
+          <UnpublishedYearNotice years={[month.slice(0, 4)]} />
 
           {/* 팀 조회의 로딩·오류는 격자 자리에만 그린다 */}
           {isTeam && teamQuery.isLoading ? (

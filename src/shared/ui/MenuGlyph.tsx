@@ -75,7 +75,6 @@ const LUCIDE_GLYPHS: Record<string, ComponentType<LucideProps>> = {
   '🗂️': FolderArchive,
   'document': FolderArchive,
   '👥': Users,
-  'employee': Users,
   '📗': BookOpen,
   'task': BookOpen,
   '⏱': Clock,

@@ -1,0 +1,13 @@
+{
+  "name": "workfit-holiday-sync",
+  "version": "1.0.0",
+  "description": "Appwrite Function — 한국천문연구원 특일 정보로 공휴일 동기화(매월 + 지금 동기화)",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js"
+  },
+  "dependencies": {
+    "node-appwrite": "^17.0.0"
+  }
+}

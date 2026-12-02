@@ -19,8 +19,8 @@ export interface SurveySubmission {
  */
 export const surveyResponseRepo = {
   /** 현재 사용자가 이미 참여한 설문 ID 목록. 응답 내용은 담기지 않는다. */
-  participatedSurveyIds(_userId: string): Promise<string[]> {
-    return callSurvey<string[]>('myParticipations');
+  participatedSurveyIds(_userId: string, opts: { silent?: boolean } = {}): Promise<string[]> {
+    return callSurvey<string[]>('myParticipations', {}, opts);
   },
 
   async submit(_actor: User, _actorDeptId: string | null, submission: SurveySubmission): Promise<void> {

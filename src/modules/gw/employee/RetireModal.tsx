@@ -4,8 +4,10 @@ import { Modal } from '@/shared/ui/Modal';
 import { ActionButton } from '@/shared/ui/ActionBar';
 import type { User } from '@/domain/user/schema';
 import { useUsers } from '@/features/user/useUsers';
-import { useBlockingApprovals, useRetireEmployee } from '@/features/employeeProfile/useRetirement';
+import { useBlockingApprovals, useRetireEmployee, useRetireeChatRooms } from '@/features/employeeProfile/useRetirement';
 import { ErrorNotice } from '@/shared/ui/ErrorNotice';
+import { DateInput } from '@/shared/ui/form/DateInput';
+import { nowLocalIso } from '@/shared/lib/datetime';
 
 interface RetireModalProps {
   open: boolean;
@@ -22,8 +24,10 @@ interface RetireModalProps {
 export default function RetireModal({ open, user, onClose, onDone }: RetireModalProps) {
   const { data: all = [] } = useUsers();
   const { data: blocking = [], isLoading: loadingBlocking } = useBlockingApprovals(user?.id);
+  const { data: chatRooms = [], isLoading: loadingChatRooms } = useRetireeChatRooms(user?.id);
   const resign = useRetireEmployee();
   const [error, setError] = useState('');
+  const [resignDate, setResignDate] = useState(() => nowLocalIso().slice(0, 10));
 
   const reports = useMemo(
     () => (user ? all.filter((u) => u.managerId === user.id && u.id !== user.id) : []),
@@ -38,12 +42,19 @@ export default function RetireModal({ open, user, onClose, onDone }: RetireModal
 
   const handleConfirm = async () => {
     setError('');
+    if (!resignDate) {
+      setError('퇴직 일자를 입력하세요.');
+      return;
+    }
     try {
-      const res = await resign.mutateAsync(user.id);
-      onDone?.(
-        `${user.name} 님을 퇴직 처리했습니다.` +
-          (res.reconnectedReports > 0 ? ` (상급자 재연결 ${res.reconnectedReports}명)` : ''),
-      );
+      const res = await resign.mutateAsync({ userId: user.id, resignDate });
+      const notes = [
+        res.reconnectedReports > 0 ? `상급자 재연결 ${res.reconnectedReports}명` : '',
+        res.leftChatRooms === null
+          ? '대화방 정리 실패 — 인사 정보 › 퇴사자 탭의 메신저 대화방 정리로 다시 정리하세요'
+          : `대화방 ${res.leftChatRooms}곳에서 나감`,
+      ].filter(Boolean);
+      onDone?.(`${user.name} 님을 ${resignDate} 자로 퇴직 처리했습니다.\n${notes.join('\n')}`);
       onClose();
     } catch (e) {
       setError(`퇴직 처리에 실패했습니다: ${e instanceof Error ? e.message : String(e)}`);
@@ -80,6 +91,16 @@ export default function RetireModal({ open, user, onClose, onDone }: RetireModal
           </div>
         </div>
 
+        {/* 퇴직 일자 */}
+        <div className="flex items-center gap-3">
+          <label className="shrink-0 font-bold text-ink">퇴직 일자</label>
+          <DateInput
+            value={resignDate}
+            onChange={(e) => setResignDate(e.target.value)}
+            className="h-9 w-44 rounded-lg border border-border bg-panel px-3 text-[12px] outline-none focus:border-teal"
+          />
+        </div>
+
         {/* 처리 내역 요약 */}
         <div>
           <div className="mb-1.5 font-bold text-ink">이 처리로 수행되는 작업</div>
@@ -88,7 +109,7 @@ export default function RetireModal({ open, user, onClose, onDone }: RetireModal
               <span className="text-ink3">1.</span>
               <span>
                 계정 <b>비활성화</b> — 상태를 <b>미사용</b>으로 변경하여 로그인을 차단하고, 모바일
-                푸시 토큰을 제거합니다. (퇴사일 기록) 인사 재직 상태는 <b>퇴직</b>으로 바뀝니다.
+                푸시 토큰을 제거합니다. (퇴직 일자 기록) 인사 재직 상태는 <b>퇴직</b>으로 바뀝니다.
               </span>
             </li>
             <li className="flex gap-2">
@@ -104,6 +125,22 @@ export default function RetireModal({ open, user, onClose, onDone }: RetireModal
                   </>
                 ) : (
                   <span className="text-ink3">이 사용자를 상급자로 둔 직원이 없습니다.</span>
+                )}
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <span className="text-ink3">3.</span>
+              <span>
+                <b>메신저 대화방 나가기</b> —{' '}
+                {loadingChatRooms ? (
+                  <span className="text-ink3">확인 중…</span>
+                ) : chatRooms.length > 0 ? (
+                  <>
+                    참여 중인 부서방·단체방·공지방 <b>{chatRooms.length}곳</b>({chatRooms.map((r) => r.name).join(', ')})에서
+                    안내 없이 나갑니다. 1:1 대화방과 지난 대화 내용은 그대로 남습니다.
+                  </>
+                ) : (
+                  <span className="text-ink3">참여 중인 부서방·단체방·공지방이 없습니다.</span>
                 )}
               </span>
             </li>

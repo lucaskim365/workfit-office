@@ -13,11 +13,15 @@ import { requestRelogin } from '@/shared/lib/relogin';
  */
 const FUNCTION_ID = (import.meta.env?.VITE_SURVEY_FUNCTION_ID as string | undefined) || 'survey';
 
-export async function callSurvey<T>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
+/**
+ * silent: 화면 밖에서 개수만 셀 때(그룹웨어 새 항목 표시) — 토큰이 없거나 거절돼도 재로그인 창을 띄우지 않는다.
+ * 상단 메뉴는 모든 화면에 떠 있어서, 여기서 창을 띄우면 설문을 쓰지 않는 사람에게도 어느 화면에서든 뜬다.
+ */
+export async function callSurvey<T>(action: string, payload: Record<string, unknown> = {}, opts: { silent?: boolean } = {}): Promise<T> {
   if (!client) throw new SurveyError('INVALID_INPUT', '설문 서버가 설정되지 않았습니다.');
   const token = getWiddyToken();
   if (!token) {
-    requestRelogin();
+    if (!opts.silent) requestRelogin();
     throw new SurveyError('FORBIDDEN', RELOGIN);
   }
 
@@ -31,6 +35,6 @@ export async function callSurvey<T>(action: string, payload: Record<string, unkn
     throw new SurveyError('INVALID_INPUT', '설문 서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.');
   }
   // 서명 토큰이 무효(키 교체·만료) — 앱 셸이 다시 로그인하도록 안내한다.
-  if (status === 401) requestRelogin();
+  if (status === 401 && !opts.silent) requestRelogin();
   return parseSurveyResponse<T>(raw, status);
 }
