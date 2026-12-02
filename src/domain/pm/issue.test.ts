@@ -6,6 +6,8 @@ import {
   issueSameTeam, issueSent, issueSevLabel, issueUnack, issueWaitText, issueWithConfirm, issueWithReply, nextIssueId, replyCheck, type IssueFilter, type IssueOrg,
   deptOptions, issueFormResync, issueResyncBase,
 } from './issue';
+import { ISSUE_FILES_MAX, issueDeleteBlock, issueFileKind, issueFilePathOk, issueFilesCheck, issueRecordNotes, issueWithFiles, issueWithoutFile } from './issue';
+import type { PmIssueFile } from './schema';
 
 /** 이슈 규칙 (데모 pRisk · issueForm) — 테스트용 작은 데이터 (§0.1-1). 오늘 = 2026-11-25 */
 const TODAY = '2026-11-25';
@@ -284,4 +286,73 @@ test('RI-1 재확인 맨 위 부서 판정: 아래 부서를 가진 맨 위 부�
     { id: 'D610', name: '개발팀', parentId: 'D600', order: 6 },
   ];
   assert.deepEqual(deptOptions(many, { recv: true }).map((o) => o.name), ['대표이사', '경영기획팀', '영업본부', '영업1팀', '기술본부', '개발팀'], '아래 부서를 가진 맨 위 부서가 여럿 = 아무것도 안 뺌');
+});
+
+// ── I-4 사진 · 파일 첨부 (설계 11장 '첨부' · 통과 조건 4-7 · 4-8 · 4-9 · 4-11 · 4-12 · 4-14) ──
+const FL = (o: Partial<PmIssueFile> & { path: string }): PmIssueFile => ({ name: 'a.png', size: 10, mime: 'image/png', url: 'blob:x/1', by: 'u1', at: '2026-12-02T10:00:00', ...o });
+
+test('4-7 · 4-8 · S-46 · S-47 지우기 막이 issueFilePathOk: pm/issues/<그 이슈 번호>/<영숫자>[.<영숫자>] 꼴만 통과', () => {
+  assert.equal(issueFilePathOk('pm/issues/I-012/a1b2.png', 'I-012'), true);
+  assert.equal(issueFilePathOk('pm/issues/I-012/a1b2', 'I-012'), true, '확장자 없는 파일');
+  const bad = ['chat/r1/a.png', 'workProjects/1/a.pdf', '', 'pm/issues', 'pm/issuesX/a.png', '/pm/issues/I-012/a.png', 'PM/issues/I-012/a.png', 'pm/issues/../chat/r1/a.png',
+    'pm/issues/I-012/../../chat/r1/a.png', 'pm/issues/%2e%2e/chat/a.png', ' pm/issues/a.png', 'pm/issues/I-012/a.png ', 'pm/issues/I-012/', 'pm/issues/I-012/a b.png', 'pm/issues/I-012/견적.xlsx',
+    'pm/issues/I-012/a.png/b', 'pm/issues/I-012/a..png', 'pm/issues/I-012/a.toolong', 'pm/issues/I-012/a%2Fb.png', 'pm/issues/I-012//a.png', 'pm/issues/I-012\a.png'];
+  for (const p of bad) assert.equal(issueFilePathOk(p, 'I-012'), false, JSON.stringify(p));
+  assert.equal(issueFilePathOk('pm/issues/I-005/a1b2.png', 'I-012'), false, '4-8 다른 이슈의 파일');
+  assert.equal(issueFilePathOk('pm/issues/I-012/a1b2.png', ''), false, '이슈 번호 없음');
+  assert.equal(issueFilePathOk('pm/issues/I-012/a1b2.png', 'I-01'), false, '앞부분만 같은 번호');
+  assert.equal(issueFilePathOk('pm/issues/x/a.png', 'x'), false, '번호 모양이 아님 (I-숫자)');
+});
+
+test('4-9 · 4-11 첨부 확인 issueFilesCheck: 한 건 10개 · data: 주소 · 빈 주소 · 경로 막이', () => {
+  assert.equal(ISSUE_FILES_MAX, 10);
+  const ten = Array.from({ length: 10 }, (_, k) => FL({ path: `pm/issues/I-012/f${k}.png` }));
+  assert.equal(issueFilesCheck(ten, 'I-012'), null);
+  assert.equal(issueFilesCheck([...ten, FL({ path: 'pm/issues/I-012/g.png' })], 'I-012'), '파일은 한 건에 10개까지 붙일 수 있습니다');
+  assert.equal(issueFilesCheck([FL({ path: 'pm/issues/I-012/a.png', url: 'data:image/png;base64,AAAA' })], 'I-012'), '파일 저장소가 연결되지 않은 환경입니다 — 파일을 붙일 수 없습니다');
+  assert.equal(issueFilesCheck([FL({ path: 'pm/issues/I-012/a.png', url: ' DATA:x' })], 'I-012'), '파일 저장소가 연결되지 않은 환경입니다 — 파일을 붙일 수 없습니다', '앞 공백 · 대문자도');
+  assert.equal(issueFilesCheck([FL({ path: 'pm/issues/I-012/a.png', url: '' })], 'I-012'), '파일 주소가 없습니다');
+  assert.equal(issueFilesCheck([FL({ path: 'chat/r1/a.png' })], 'I-012'), '첨부 경로가 이 이슈의 것이 아닙니다');
+});
+
+test('4-9 첨부 더하기 · 빼기 (latest 가 최신 이슈에 씀): 기록 한 줄 = 이름 · 크기 · 종류 · 경로 · 주소 · 누가 · 언제 / 기록에 없는 경로 · 막이에 걸린 경로는 안 뺌', () => {
+  const i = I({ id: 'I-012' });
+  const a = FL({ path: 'pm/issues/I-012/abc.xlsx', name: '견적서(최종).xlsx', size: 2048, mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', url: 'https://s/abc' });
+  const x = issueWithFiles(i, [a]);
+  assert.deepEqual(x.files, [a]);
+  assert.deepEqual(Object.keys(x.files[0]).sort(), ['at', 'by', 'mime', 'name', 'path', 'size', 'url']);
+  assert.deepEqual(i.files, [], '앞 이슈는 그대로 (새 이슈를 돌려줌)');
+  assert.throws(() => issueWithFiles(x, Array.from({ length: 10 }, (_, k) => FL({ path: `pm/issues/I-012/z${k}.png` }))), /10개까지/);
+  assert.throws(() => issueWithFiles(i, [FL({ path: 'pm/issues/I-012/a.png', url: 'data:,x' })]), /연결되지 않은/);
+  const y = issueWithoutFile(x, a.path);
+  assert.deepEqual(y.files, []);
+  assert.throws(() => issueWithoutFile(x, 'pm/issues/I-012/nope.png'), /이 이슈의 첨부가 아닙니다/, '4-8 기록에 없는 경로');
+  const bent = { ...x, files: [FL({ path: 'chat/r1/a.png' })] };
+  assert.throws(() => issueWithoutFile(bent, 'chat/r1/a.png'), /이 이슈의 첨부가 아닙니다/, 'S-47 기록의 경로 값이 바뀌어 있어도 막이에 걸림');
+});
+
+test('4-9 첨부 기록 줄: 더하면 \'첨부\' 한 줄(이름들) · 빼면 \'첨부\' 한 줄(지움) · 첨부 그대로면 0', () => {
+  const i = I({ id: 'I-012' });
+  const a = FL({ path: 'pm/issues/I-012/a.xlsx', name: '견적서(최종).xlsx' });
+  const b = FL({ path: 'pm/issues/I-012/b.png', name: '현장.png' });
+  const add = issueRecordNotes(i, { ...i, files: [a, b] }, 'u1', '2026-12-02T10:00:00');
+  assert.deepEqual(add.map((n) => [n.sys, n.text, n.by]), [['첨부', '견적서(최종).xlsx · 현장.png', 'u1']]);
+  const del = issueRecordNotes({ ...i, files: [a, b] }, { ...i, files: [b] }, 'u2', '2026-12-02T11:00:00');
+  assert.deepEqual(del.map((n) => [n.sys, n.text, n.by]), [['첨부', '지움 · 견적서(최종).xlsx', 'u2']]);
+  assert.deepEqual(issueRecordNotes({ ...i, files: [a] }, { ...i, files: [a], desc: '내용만' }, 'u1', '2026-12-02T10:00:00'), []);
+});
+
+test('4-12 · S-37 첨부 붙은 이슈 = 삭제 막음 (I-2 [결정 ⓑ] 그대로 — 파일도 안 지움)', () => {
+  const i = I({ id: 'I-012', files: [FL({ path: 'pm/issues/I-012/a.png' })] });
+  assert.match(issueDeleteBlock(i, []) ?? '', /댓글 · 첨부가 있는 이슈는 삭제하지 않습니다/);
+  assert.match(issueDeleteBlock(I({ id: 'I-012' }), [{ id: 'I-012#x', issueId: 'I-012', projectId: '', by: 'u1', at: '', text: '', sys: '', files: [FL({ path: 'pm/issues/I-012/b.png' })] }]) ?? '', /첨부/);
+});
+
+test('4-14 미리보기 종류 issueFileKind: 사진만 image — 0바이트 · 확장자 없음 · 사진 아닌 파일 · 빈 종류에서 죽지 않음', () => {
+  assert.equal(issueFileKind({ mime: 'image/png', size: 10, url: 'blob:x' }), 'image');
+  assert.equal(issueFileKind({ mime: 'image/jpeg', size: 0, url: 'blob:x' }), 'file', '0바이트 사진은 미리보기 안 함');
+  assert.equal(issueFileKind({ mime: '', size: 5, url: 'blob:x' }), 'file');
+  assert.equal(issueFileKind({ mime: 'application/pdf', size: 5, url: 'blob:x' }), 'file');
+  assert.equal(issueFileKind({ mime: 'image/svg+xml', size: 5, url: 'blob:x' }), 'file', 'svg 는 사진 미리보기 안 함 (글자 파일)');
+  assert.equal(issueFileKind({ mime: 'image/png', size: 5, url: '' }), 'file', '주소 없음');
 });

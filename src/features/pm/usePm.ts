@@ -10,9 +10,10 @@ import { docOf, type DocState } from '@/domain/pm/doc';
 import {
   isCoop, issueEditNotice, issueNotices, issueReply, issueWithConfirm, issueWithReply, noteCheck, type ConfirmInput, type IssueNoticeCtx, type IssueNoticeEvent, type IssueOrg, type ReplyInput,
 } from '@/domain/pm/issue';
-import type { PmIssue, PmIssueInput } from '@/domain/pm/schema';
+import type { PmIssue, PmIssueFile, PmIssueInput } from '@/domain/pm/schema';
 import { clearPmSaveError, reportPmSaveError } from './pmSaveBus';
 import { pmNoticeRepo, sendIssueNotices, type PmNoticeRepo, type PmNoticeResult } from './issueNotify';
+import { attachIssueFiles, detachIssueFile, dropUploaded, pickedCheck, PM_ISSUE_FILES_ON, pmFileStore, uploadIssueFiles, uploadSay, type IssueFilesResult, type PickedFile, type PmFileStore } from './issueFiles';
 import { nowLocalIso } from '@/shared/lib/datetime';
 
 /**
@@ -46,13 +47,13 @@ export function ticketProgMake(no: string, pct: number, me: string): PmMake<[PmT
 
 /**
  * 이슈 한 건을 최신 값에서 바꿈 (회신 · 송수신 확인 — 더하기만, 두 사람이 동시에 해도 덮지 않음, 11장).
- * me = 저장한 사람 (기록 줄), note = 댓글 (I-2 — 이슈는 그대로 넘겨 이슈 문서 쓰기 0, 댓글 문서 1건만)
+ * me = 저장한 사람 (기록 줄), note = 댓글 (I-2 — 이슈는 그대로 넘겨 이슈 문서 쓰기 0, 댓글 문서 1건만) · files = 댓글 첨부 (I-4 — 이미 올린 파일의 기록)
  */
-function issueMake(id: string, f: (i: PmIssue) => PmIssue, me: string, note = ''): PmMake<[string, PmIssue, 'take', string, string]> {
+function issueMake(id: string, f: (i: PmIssue) => PmIssue, me: string, note = '', files: PmIssueFile[] = []): PmMake<[string, PmIssue, 'take', string, string, PmIssueFile[]]> {
   return (snap) => {
     const i = snap.issues.find((x) => x.id === id);
     if (!i) throw new PmLatestError(`이슈 ${id} 을(를) 찾을 수 없습니다`);
-    try { return [id, f(i), 'take', me, note]; } catch (e) { throw new PmLatestError((e as Error).message); }
+    try { return [id, f(i), 'take', me, note, files]; } catch (e) { throw new PmLatestError((e as Error).message); }
   };
 }
 export const issueReplyMake = (id: string, r: ReplyInput, me: string, org: IssueOrg, at: string, today: string) => issueMake(id, (i) => issueWithReply(i, r, me, org, at, today), me);
@@ -61,10 +62,11 @@ export const issueConfirmMake = (id: string, c: ConfirmInput, me: string, org: I
  * 댓글 달기 (설계 11장 `addIssueNote`, I-2) — 새 저장 함수를 만들지 않고 `updateIssue` 다섯째 인자 + 최신 값 저장(latest).
  * 새 저장 함수면 기존 테스트 '저장 함수 90개' 기대값이 바뀜(N-2). 확인 글(공백 · 2,000자 · 로그인)은 저장 전에 같은 글로
  */
-export const issueNoteMake = (id: string, text: string, me: string) => {
-  const make = issueMake(id, (i) => i, me, text);
+export const issueNoteMake = (id: string, text: string, me: string, files: PmIssueFile[] = []) => {
+  const make = issueMake(id, (i) => i, me, text, files);
   return (snap: PmSnapshot) => {
-    const e = noteCheck(text);
+    // 사진 · 파일만 있는 댓글은 글이 비어도 됨 (I-4)
+    const e = files.length && !text.trim() ? null : noteCheck(text);
     if (e) throw new PmLatestError(e);
     if (!me) throw new PmLatestError('로그인한 사람만 댓글을 달 수 있습니다');
     return make(snap);
@@ -113,10 +115,37 @@ export async function replyIssueNotify(s: PmStore, id: string, r: ReplyInput, me
   await s.latest('updateIssue', issueReplyMake(id, r, me, n.org, at, today));
   return { notice: await noticeAfter(n, me, () => { const i = issueNow(s, id); const reply = i ? issueReply(i) : null; return [reply && { kind: '회신', reply }, i]; }) };
 }
-/** 댓글 → 요청자 · 수신 담당자(없으면 수신 팀) · 관련자, 댓글마다 1줄 */
-export async function noteIssueNotify(s: PmStore, id: string, text: string, me: string, n: IssueNoticeOpts) {
-  await s.latest('updateIssue', issueNoteMake(id, text, me));
-  return { notice: await noticeAfter(n, me, () => [{ kind: '댓글', text }, issueNow(s, id)]) };
+/**
+ * 댓글 → 요청자 · 수신 담당자(없으면 수신 팀) · 관련자, 댓글마다 1줄.
+ * 댓글 첨부 (I-4): 확인(크기 · 10개 · 글 · 로그인) → 그 이슈 번호 폴더에 올림 → 댓글 문서 1건에 첨부 기록 (이슈 문서 쓰기 0). 댓글 저장이 막히면 올린 파일을 한 번 지우려 함.
+ * 올리기가 거절되면 올라간 것만 붙여 댓글을 저장 · 글도 올라간 파일도 없으면 저장 안 함
+ */
+export async function noteIssueNotify(s: PmStore, id: string, text: string, me: string, n: IssueNoticeOpts, list: readonly PickedFile[] = [], load: () => Promise<PmFileStore> = pmFileStore): Promise<{ notice: PmNoticeResult; files: IssueFilesResult | null }> {
+  if (!list.length) {
+    await s.latest('updateIssue', issueNoteMake(id, text, me));
+    return { notice: await noticeAfter(n, me, () => [{ kind: '댓글', text }, issueNow(s, id)]), files: null };
+  }
+  const none: PmNoticeResult = { sent: 0, failed: 0, fake: false };
+  const e = text.trim() ? noteCheck(text) : null;
+  if (e) throw new PmLatestError(e);
+  if (!me) throw new PmLatestError('로그인한 사람만 댓글을 달 수 있습니다');
+  const pe = pickedCheck(list, 0);
+  if (pe) return { notice: none, files: { added: 0, bad: true, say: pe } };
+  const up = await uploadIssueFiles(id, list, me, nowLocalIso(), load);
+  const files = uploadSay(up);
+  if (!up.files.length && !text.trim()) return { notice: none, files };
+  try {
+    await s.latest('updateIssue', issueNoteMake(id, text, me, up.files));
+  } catch (x) {
+    await dropUploaded(id, up);
+    throw up.files.length ? new PmLatestError(`${(x as Error).message} — 올린 파일 ${up.files.length}개를 지웠습니다`) : x;
+  }
+  return { notice: await noticeAfter(n, me, () => [{ kind: '댓글', text: text.trim() || `파일 ${up.files.length}개` }, issueNow(s, id)]), files };
+}
+/** 새 이슈 + 등록 창에서 고른 파일 (I-4) — 등록이 끝나 최종 번호를 받은 뒤 그 번호 폴더에 올리고 첨부 목록 더하기. 올리기가 실패해도 이슈는 저장된 채 안내 */
+export async function addIssueWithFiles(s: PmStore, x: PmIssueInput, me: string, n: IssueNoticeOpts, list: readonly PickedFile[], load: () => Promise<PmFileStore>) {
+  const r = await addIssueNotify(s, x, me, n);
+  return { ...r, files: list.length ? await attachIssueFiles(s, r.issue.id, list, me, load) : null };
 }
 
 /**
@@ -283,12 +312,16 @@ export function usePmMutations(me: string, nameOf?: (id: string) => string) {
     setTaskDates: useM(({ items, note, base }: { items: Array<{ id: string; start: string; end: string }>; note: string; base: PmBases }) => s.withBase(base).setTaskDates(items, note, me)),
     // 5단계: 이슈 (여러 화면에서 등록 창을 열어서 여기 둠)
     // 등록 · 수정 · 회신 · 댓글은 저장이 끝난 뒤 그룹웨어 알림 (11장 I-3) — 돌려받는 notice = 보낸 수 · 실패 수 (화면 안내)
-    addIssue: useM(({ x, notice }: { x: PmIssueInput; notice: IssueNoticeHook }) => addIssueNotify(s, x, me, { ...notice, repo: pmNoticeRepo })),
+    // 새 이슈의 파일 (I-4) = 등록이 끝나 최종 번호를 받은 뒤 올림. 첨부가 꺼진 모드(DB 모드 — ISSUE_FILES_DB_ON)면 파일을 받지 않음
+    addIssue: useM(({ x, notice, files = [] }: { x: PmIssueInput; notice: IssueNoticeHook; files?: PickedFile[] }) => addIssueWithFiles(s, x, me, { ...notice, repo: pmNoticeRepo }, PM_ISSUE_FILES_ON ? files : [], pmFileStore)),
     updateIssue: useM(({ id, x, base, notice }: { id: string; x: PmIssueInput; base: PmBases; notice: IssueNoticeHook }) => updateIssueNotify(s, base, id, x, me, { ...notice, repo: pmNoticeRepo })),
     removeIssue: useM((id: string) => s.removeIssue(id)),
     escalateIssue: useM((id: string) => s.escalateIssue(id, me)),
     // 2차: 댓글 (11장 I-2 — 새 'note' 문서 1건, 막히지 않음)
-    addIssueNote: useM(({ id, text, notice }: { id: string; text: string; notice: IssueNoticeHook }) => noteIssueNotify(s, id, text, me, { ...notice, repo: pmNoticeRepo })),
+    addIssueNote: useM(({ id, text, notice, files = [] }: { id: string; text: string; notice: IssueNoticeHook; files?: PickedFile[] }) => noteIssueNotify(s, id, text, me, { ...notice, repo: pmNoticeRepo }, PM_ISSUE_FILES_ON ? files : [], pmFileStore)),
+    // 2차: 이슈 첨부 더하기 · 지우기 (11장 I-4 — 최신 값 위에서 목록 칸 고침, 새 저장 함수 없음)
+    attachIssueFiles: useM(({ id, files }: { id: string; files: PickedFile[] }) => attachIssueFiles(s, id, PM_ISSUE_FILES_ON ? files : [], me, pmFileStore)),
+    removeIssueFile: useM(({ id, path }: { id: string; path: string }) => detachIssueFile(s, id, path, me, pmFileStore)),
     // 2차: 협조 요청 회신 · 송수신 확인 (11장 — 최신 값 위에 한 줄 더함). 송수신 확인은 그룹웨어 알림 없음 (3-9)
     replyIssue: useM(({ id, r, notice }: { id: string; r: ReplyInput; notice: IssueNoticeHook }) => replyIssueNotify(s, id, r, me, nowLocalIso(), todayStr(), { ...notice, repo: pmNoticeRepo })),
     confirmIssue: useM(({ id, c, org }: { id: string; c: ConfirmInput; org: IssueOrg }) => s.latest('updateIssue', issueConfirmMake(id, c, me, org, nowLocalIso()))),

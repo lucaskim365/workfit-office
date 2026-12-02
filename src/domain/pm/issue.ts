@@ -1,5 +1,5 @@
 import { addDays, diffDays } from './rules';
-import { PM_ISSUE_ACK_HOWS, type PmIssue, type PmIssueConfirm, type PmIssueNote, type PmIssueReply } from './schema';
+import { PM_ISSUE_ACK_HOWS, type PmIssue, type PmIssueConfirm, type PmIssueFile, type PmIssueNote, type PmIssueReply } from './schema';
 
 /**
  * 이슈 — 이슈 메뉴 (화면 하나, 데모 pRisk 4188 · issueForm 3182 · esc 5938).
@@ -206,7 +206,7 @@ export function noteCheck(text: string): string | null {
   return null;
 }
 /** 저장 계층이 id 를 붙이기 전의 기록 줄 */
-export type IssueNoteDraft = Pick<PmIssueNote, 'issueId' | 'projectId' | 'by' | 'at' | 'text' | 'sys'>;
+export type IssueNoteDraft = Pick<PmIssueNote, 'issueId' | 'projectId' | 'by' | 'at' | 'text' | 'sys'> & { files?: PmIssueFile[] };
 const replyText = (r: PmIssueReply) => (r.ok === '불가' ? `처리 불가 · 사유: ${r.why}` : ['처리 가능', r.plan && `처리 예정일 ${r.plan}`, r.why].filter(Boolean).join(' · '));
 /**
  * 저장 한 번이 만드는 기록 줄 (그 저장 안에서 같이 씀 — 막히면 0, 번호를 다시 받으면 최종 번호):
@@ -221,12 +221,70 @@ export function issueRecordNotes(before: PmIssue | null, after: PmIssue, by: str
   const cs = after.confirms.slice(before.confirms.length);
   for (const r of rs) out.push({ ...base, by: r.by, at: r.at || at, text: replyText(r), sys: '회신' });
   for (const c of cs) out.push({ ...base, by: c.by, at: c.at || at, text: [c.how, c.memo].filter(Boolean).join(' · '), sys: '확인' });
+  // 첨부 (I-4) — 더한 것 한 줄 · 뺀 것 한 줄 (경로로 견줌)
+  const had = new Set(before.files.map((f) => f.path));
+  const has = new Set(after.files.map((f) => f.path));
+  const added = after.files.filter((f) => !had.has(f.path));
+  const gone = before.files.filter((f) => !has.has(f.path));
+  if (added.length) out.push({ ...base, by, at, text: added.map((f) => f.name).join(' · '), sys: '첨부' });
+  if (gone.length) out.push({ ...base, by, at, text: `지움 · ${gone.map((f) => f.name).join(' · ')}`, sys: '첨부' });
   if ((before.status || '열림') !== (after.status || '열림')) {
     const last = rs[rs.length - 1] ?? cs[cs.length - 1];
     out.push({ ...base, by: by || last?.by || '', at: last?.at || at, text: `${before.status || '열림'} → ${after.status || '열림'}`, sys: '상태' });
   }
   return out;
 }
+// ── 사진 · 파일 첨부 (11장 I-4) ───────────────────────
+/** 이슈 한 건 · 댓글 한 건에 붙일 수 있는 파일 수 [총괄 결정 12/01] */
+export const ISSUE_FILES_MAX = 10;
+const ISSUE_NO_RE = /^I-\d{3,}$/;
+/**
+ * 지우기 막이 [결정 12/01 사용자 — 안전장치 ①] — `pm/issues/<그 이슈 번호>/<영숫자>[.<영숫자 1~5자>]` 꼴만 통과.
+ * 앞뒤 공백 · 대문자 앞머리 · `..` · `%` · 한글 · 다른 이슈 번호 · 빈 값은 거절. 저장소를 부르기 전에 (저장소 지우기는 실패해도 조용해서 잘못 지워도 알 길이 없음)
+ */
+export function issueFilePathOk(path: string, issueId: string): boolean {
+  if (!ISSUE_NO_RE.test(issueId)) return false;
+  return new RegExp(`^pm/issues/${issueId}/[A-Za-z0-9]+(\\.[A-Za-z0-9]{1,5})?$`).test(path);
+}
+const isDataUrl = (url: string) => url.trim().toLowerCase().startsWith('data:');
+/**
+ * 첨부 목록 확인 — 안내 글 또는 null. 한 건 10개 · 주소 없음 · 파일 내용(`data:` 주소 — 저장소 미연결 환경)은 문서에 넣지 않음 · 경로 막이.
+ * 저장 함수(`updateIssue` 더한 첨부 · 댓글 첨부)도 이것으로 막음 — 화면을 거치지 않아도
+ */
+export function issueFilesCheck(files: readonly PmIssueFile[], issueId: string): string | null {
+  if (files.length > ISSUE_FILES_MAX) return `파일은 한 건에 ${ISSUE_FILES_MAX}개까지 붙일 수 있습니다`;
+  for (const f of files) {
+    if (isDataUrl(f.url)) return '파일 저장소가 연결되지 않은 환경입니다 — 파일을 붙일 수 없습니다';
+    if (!f.url.trim()) return '파일 주소가 없습니다';
+    if (!issueFilePathOk(f.path, issueId)) return '첨부 경로가 이 이슈의 것이 아닙니다';
+  }
+  return null;
+}
+/** 첨부를 더한 이슈 (최신 값 저장이 최신 이슈에 더함 — 남이 방금 붙인 첨부를 덮지 않음). 안 되면 Error */
+export function issueWithFiles(i: PmIssue, add: readonly PmIssueFile[]): PmIssue {
+  const files = [...i.files, ...add];
+  const e = files.length > ISSUE_FILES_MAX ? issueFilesCheck(files, i.id) : issueFilesCheck(add, i.id);
+  if (e) throw new Error(e);
+  return { ...i, files };
+}
+/** 첨부 하나를 뺀 이슈 — 그 이슈 기록에 있고 막이를 통과한 경로만 (기록의 경로가 바뀌어 있어도 막이에 걸림, S-47) */
+export function issueWithoutFile(i: PmIssue, path: string): PmIssue {
+  if (!issueFilePathOk(path, i.id) || !i.files.some((f) => f.path === path)) throw new Error('이 이슈의 첨부가 아닙니다 — 다시 열어 확인해 주세요');
+  return { ...i, files: i.files.filter((f) => f.path !== path) };
+}
+/** 미리보기 종류 — 사진(주소 있음 · 0바이트 아님 · svg 아님)만 image, 그 밖은 파일 아이콘 (4-14 — 죽지 않게) */
+export function issueFileKind(f: Pick<PmIssueFile, 'mime' | 'size' | 'url'>): 'image' | 'file' {
+  const m = (f.mime || '').toLowerCase();
+  return m.startsWith('image/') && m !== 'image/svg+xml' && f.size > 0 && !!f.url ? 'image' : 'file';
+}
+/** 파일 크기 글자 */
+export function fileSizeText(n: number): string {
+  if (!(n > 0)) return '0 B';
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(n < 10 * 1024 ? 1 : 0)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
+
 /** 이슈 창 대화 줄 = 그 이슈의 댓글 · 기록 줄을 시각순 (같은 시각이면 먼저 쓴 것 먼저 — 저장소 배열은 최근이 앞) */
 export function issueTalk(notes: readonly PmIssueNote[], issueId: string): PmIssueNote[] {
   return notes.map((n, k) => ({ n, k })).filter((x) => x.n.issueId === issueId)

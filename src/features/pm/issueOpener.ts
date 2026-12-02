@@ -1,12 +1,13 @@
 import { NOTICE_FAIL } from './issueNotify';
+import { filesBad } from './issueFiles';
 
 /** 열린 이슈 창: id = 수정, null = 새로 (site = 미리 고를 사업). null = 이슈 창 없음 */
 export type IssueWin = { id: string | null; site: string } | null;
 
 /** 이슈를 열지 못함(다시 읽기 실패) — 알림 실패처럼 빨강 · 10초 (RI-3 새사소-2) */
 export const OPEN_FAIL = '이슈를 열지 못했습니다';
-/** 빨강 · 오래 보일 안내인가 — 알림 실패 · 열지 못함 */
-export const pmMsgBad = (msg: string) => msg.includes(NOTICE_FAIL) || msg.includes(OPEN_FAIL);
+/** 빨강 · 오래 보일 안내인가 — 알림 실패 · 열지 못함 · 첨부 실패 (I-4) */
+export const pmMsgBad = (msg: string) => msg.includes(NOTICE_FAIL) || msg.includes(OPEN_FAIL) || filesBad(msg);
 
 export interface IssueOpenerDeps {
   /** 지금 화면에 떠 있는 이슈 창 */

@@ -1,6 +1,6 @@
 import { addDays, applyProgress, diffDays as diffDaysLocal, makeBaseline, todayStr } from '@/domain/pm/rules';
 import type {
-  PmAction, PmAgreementChange, PmBaseline, PmChangeLog, PmChangeRequest, PmDoc, PmMeeting, PmReport, PmGovLink, PmCode, PmOrg, PmStdTask, PmTemplate, PmGovRecord, PmIssue, PmIssueInput, PmIssueNote, PmLater, PmMilestoneOk, PmPlanCheck,
+  PmAction, PmAgreementChange, PmBaseline, PmChangeLog, PmChangeRequest, PmDoc, PmMeeting, PmReport, PmGovLink, PmCode, PmOrg, PmStdTask, PmTemplate, PmGovRecord, PmIssue, PmIssueFile, PmIssueInput, PmIssueNote, PmLater, PmMilestoneOk, PmPlanCheck,
   PmPdfDraft, PmPlanDay, PmPlanItem, PmPlanRep, PmProject, PmSubtask, PmTask, PmTaskDone, PmTaskFunctions, PmUpdRequest, PmWeekCheck,
 } from '@/domain/pm/schema';
 import { wdOf } from '@/domain/pm/plan';
@@ -15,7 +15,7 @@ import { moveTicket, nextTicketNo, setTicketProg, syncTicketWithTask, tkOpen, ty
 import { weekStart } from '@/domain/pm/site';
 import type { PmAiMeas, PmKpiDef, PmKpiMeas } from '@/domain/pm/kpi';
 import { nextCrId } from '@/domain/pm/cr';
-import { issueDeleteBlock, issueRecordNotes, nextIssueId, noteCheck, type IssueNoteDraft } from '@/domain/pm/issue';
+import { ISSUE_FILES_MAX, issueDeleteBlock, issueFilesCheck, issueRecordNotes, nextIssueId, noteCheck, type IssueNoteDraft } from '@/domain/pm/issue';
 import { ORG_FIELD, baseTplTasks, deriveMaster, makeTasks, projectNo, stdTplTasks, type Master } from '@/domain/pm/master';
 import { codeDelBlock, nextCodeIn as nextCode, orgUse, stdOf } from '@/domain/pm/masterLink';
 import { PM_COLLS, type PmDb } from './pmDb';
@@ -749,24 +749,34 @@ export function createPmStore(today = todayStr(), opts: PmStoreOpts = {}) {
      * 최신 값 저장(latest)이 최신 이슈에 회신 · 확인 한 줄을 더해 넘길 때만 (11장).
      * by = 저장한 사람 (상태 기록 줄). 회신 · 확인 · 상태가 바뀌면 기록 줄을 같은 저장 안에서 더함 — 내용만 고치면 0 (I-2).
      * note = 댓글 (I-2) — 최신 값 저장이 최신 이슈를 그대로 넘기며 붙임: 이슈는 안 바뀌어 이슈 문서 쓰기 0, 'note' 문서 1건만 새로 (막히지 않음).
-     * 댓글은 고치기 · 지우기 없음 (기록 성격). 저장 함수도 공백뿐 · 2,000자 넘음 · 로그인 안 함을 막음
+     * 댓글은 고치기 · 지우기 없음 (기록 성격). 저장 함수도 공백뿐 · 2,000자 넘음 · 로그인 안 함을 막음.
+     * 첨부 (I-4): 'take' 로 더한 첨부 · noteFiles(댓글 첨부)는 `issueFilesCheck` 로 막음 — 한 건 10개 · `data:` 주소 · `pm/issues/<이 번호>/` 밖 경로.
+     * 사진만 있는 댓글은 글이 비어도 됨 (새 저장 함수 없이 — '저장 함수 90개' 그대로)
      */
-    async updateIssue(id: string, x: PmIssueInput | PmIssue, lists: 'keep' | 'take' = 'keep', by = '', note = '') {
+    async updateIssue(id: string, x: PmIssueInput | PmIssue, lists: 'keep' | 'take' = 'keep', by = '', note = '', noteFiles: PmIssueFile[] = []) {
       const i = state.issues.find((v) => v.id === id);
       if (!i) throw new Error('이슈를 찾을 수 없습니다');
-      if (note) {
-        const e = noteCheck(note);
+      const talk = !!note || noteFiles.length > 0;
+      if (talk) {
+        const e = noteFiles.length && !note.trim() ? null : noteCheck(note);
         if (e) throw new PmLatestError(e);
         if (!by) throw new PmLatestError('로그인한 사람만 댓글을 달 수 있습니다');
+        const fe = issueFilesCheck(noteFiles, i.id);
+        if (fe) throw new PmLatestError(fe);
       }
       const before = clone(i);
       const { id: _id, by: _by, at: _at, esc: _esc, ...keep } = i;
       const { replies, confirms, files, id: _i2, by: _b2, at: _a2, esc: _e2, ...next } = clone(x) as PmIssueInput & Partial<PmIssue>;
+      if (lists === 'take' && files) {
+        const had = new Set(i.files.map((f) => f.path));
+        const fe = files.length > i.files.length && files.length > ISSUE_FILES_MAX ? issueFilesCheck(files, i.id) : issueFilesCheck(files.filter((f) => !had.has(f.path)), i.id);
+        if (fe) throw new PmLatestError(fe);
+      }
       const L = lists === 'take' ? { replies: replies ?? i.replies, confirms: confirms ?? i.confirms, files: files ?? i.files } : { replies: i.replies, confirms: i.confirms, files: i.files };
       Object.assign(i, pmIssueSchema.parse({ ...keep, ...next, id: i.id, by: i.by, at: i.at, esc: i.esc, ...L }));
       const at = atOf(todayStr());
       addNotes(issueRecordNotes(before, i, by, at));
-      if (note) addNotes([{ issueId: i.id, projectId: i.projectId, by, at, text: note.trim(), sys: '' }]);
+      if (talk) addNotes([{ issueId: i.id, projectId: i.projectId, by, at, text: note.trim(), sys: '', files: clone(noteFiles) }]);
     },
     /**
      * 이슈 삭제 [결정 12/01 사용자 ⓑ] — 협조 요청 · 댓글 · 첨부가 붙은 옛 이슈는 막음('해결' 로 닫음, 저장 함수도 막음).

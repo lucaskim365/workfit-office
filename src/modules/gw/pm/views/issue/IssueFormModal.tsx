@@ -10,7 +10,8 @@ import { NOTICE_FAIL, noticeSay } from '@/features/pm/issueNotify';
 import type { usePmPeople } from '../../usePmPeople';
 import { PARTIAL_LOCK_MSG, usePmPartialLock } from '@/features/pm/pmSaveBus';
 import { pmBase, type PmBases } from '@/data/pm/pm.store';
-import { IssueCoopPanel, IssueTalk } from './IssueDetail';
+import { FilePick, IssueCoopPanel, IssueFiles, IssueTalk, PickedList } from './IssueDetail';
+import { PM_ISSUE_FILES_ON, filesBad, type PickedFile } from '@/features/pm/issueFiles';
 
 /**
  * 이슈 등록 · 수정 창 (데모 issueForm 3182) + 2차 팀간 업무협조 칸 (설계 11장 I-1).
@@ -72,6 +73,9 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
   };
   const [err, setErr] = useState<[string, string] | null>(null);
   const [say, setSay] = useState('');
+  // 새 이슈에 붙일 파일 (I-4) — 등록이 끝나 최종 번호를 받은 뒤 그 번호 폴더에 올림
+  const [pend, setPend] = useState<PickedFile[]>([]);
+  const [busy, setBusy] = useState(false);
   const set = <K extends keyof V>(k: K, x: V[K]) => setV((o) => ({ ...o, [k]: x }));
   const p = d.snap.projects.find((x) => x.id === v.projectId);
   const equips = p ? [...p.lines, ...p.equip] : [];
@@ -88,8 +92,12 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
     const tail = (n: Parameters<typeof noticeSay>[0]) => (noticeSay(n) ? ` · ${noticeSay(n)}` : '');
     if (issue) { const r = await mut.updateIssue.mutateAsync({ id: issue.id, x, base, notice: people.notice }); onDone(`${issue.id} 수정 완료${tail(r.notice)}`); }
     else {
-      const { issue: i, notice } = await mut.addIssue.mutateAsync({ x, notice: people.notice });
-      onDone(`${v.sev === '긴급' ? `${i.id} 긴급 이슈 — 윗선에 보고됨` : isCoop(i) ? `${i.id} 협조 요청 등록` : `${i.id} 이슈 등록`}${tail(notice)}`);
+      if (busy) return;
+      setBusy(true);
+      try {
+        const { issue: i, notice, files } = await mut.addIssue.mutateAsync({ x, notice: people.notice, files: pend });
+        onDone(`${v.sev === '긴급' ? `${i.id} 긴급 이슈 — 윗선에 보고됨` : isCoop(i) ? `${i.id} 협조 요청 등록` : `${i.id} 이슈 등록`}${files?.say ? ` · ${files.say}` : ''}${tail(notice)}`);
+      } finally { setBusy(false); }
     }
     onClose();
   };
@@ -122,12 +130,12 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
           {delCoop && <small className="text-[11.5px] text-ink3" title="회사 지시 '팀간 업무협조' 기록(요청 · 회신 · 송수신 확인 · 댓글)이 지워지지 않게">협조 요청은 삭제하지 않고 상태를 '해결'로 바꿔 닫습니다</small>}
           <span className="flex-1 text-right text-[12px] font-bold text-danger" role="alert">{lock ? PARTIAL_LOCK_MSG : err?.[0]}</span>
           <Button variant="secondary" onClick={onClose}>취소</Button>
-          <Button disabled={lock} onClick={() => void save()}>{isNew ? '등록' : '저장'}</Button>
+          <Button disabled={lock || busy} onClick={() => void save()}>{isNew ? (busy && pend.length ? '올리는 중…' : '등록') : '저장'}</Button>
         </div>
       )}>
       {isNew && <p className="mb-3 rounded-lg bg-panel-alt px-3 py-2 text-[12px] text-ink2">다른 팀에 협조를 요청하면 <b>수신 팀 · 처리 우선순위</b>를 고르세요 (회사 지시 '팀간 업무협조'). 수신 팀이 처리 가능 여부를 회신합니다. 심각도 <b>긴급</b>으로 등록하면 PM과 담당자에게 바로 보고(에스컬레이션)됩니다.</p>}
       {!isNew && issue.esc && <p className="mb-3 rounded-lg bg-danger/10 px-3 py-2 text-[12px] font-bold text-danger">윗선에 보고된 이슈입니다</p>}
-      {say && (say.includes(NOTICE_FAIL)
+      {say && (say.includes(NOTICE_FAIL) || filesBad(say)
         ? <p className="mb-3 rounded-lg bg-danger/10 px-3 py-2 text-[12px] font-bold text-danger" role="alert">{say}</p>
         : <p className="mb-3 rounded-lg bg-blue-soft px-3 py-2 text-[12px] font-bold text-ink" role="status">{say}</p>)}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -193,8 +201,17 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
         </div>
         <F label="협조 요청 내용 / 현상" full><textarea className={`${inp} min-h-[70px]`} value={v.desc} onChange={(e) => set('desc', e.target.value)} /></F>
         <F label="조치 내용" full bad={bad('action')} help="해결로 바꿀 때는 꼭 적어 주세요"><textarea className={`${inp} min-h-[70px]`} value={v.action} onChange={(e) => set('action', e.target.value)} /></F>
+        {isNew && PM_ISSUE_FILES_ON && (
+          <div className="grid gap-1.5 text-[11.5px] font-bold text-ink2 sm:col-span-2">
+            <span className="flex items-center gap-2">사진 · 파일 <small className="font-normal text-ink3">— 한 파일 10MB · 10개까지, 등록하면 이슈 번호가 정해진 뒤 올라갑니다</small><span className="flex-1" />
+              <FilePick label="파일 · 사진 고르기" already={pend.length} disabled={busy} onPick={(fs) => { setPend((o) => [...o, ...fs]); if (err?.[1] === 'files') setErr(null); }} onBad={(m) => setErr([m, 'files'])} />
+            </span>
+            {pend.length > 0 && <PickedList files={pend} onDrop={(k) => setPend((o) => o.filter((_, j) => j !== k))} />}
+          </div>
+        )}
       </div>
       {issue && <IssueCoopPanel issue={issue} d={d} people={people} mut={mut} onSay={setSay} onSaved={resync} />}
+      {issue && <IssueFiles issue={issue} people={people} mut={mut} onSay={setSay} />}
       {issue && <IssueTalk issue={issue} notes={d.snap.issueNotes} people={people} mut={mut} onSay={setSay} />}
     </Modal>
   );
