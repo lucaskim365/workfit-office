@@ -6,18 +6,16 @@ import { useApprovalBoxes } from '@/features/gw/useApprovals';
 import { useApprovalUnread } from '@/features/gw/useApprovalUnread';
 import { useUnseenCount } from '@/features/mail/useMailbox';
 import { isMailBackendReady, isMailSampleData } from '@/data/mail/mail.client';
-import { useDepartments } from '@/features/department/useDepartments';
-import { useMyParticipations, useRespondentSurveys, resolveUserDeptId } from '@/features/survey/useSurveyResponse';
-import { getWiddyToken } from '@/data/widdyChat/widdyAuth';
 import { UNREAD_TRACKED_BOXES } from '@/domain/approvalDoc/unread';
-import { countDistinct, countOpenSurveysToAnswer, gwNewTotal, type GwNewCounts } from '@/domain/gwNew/gwNew';
+import { countDistinct, gwNewTotal, type GwNewCounts } from '@/domain/gwNew/gwNew';
 
 /**
  * 그룹웨어 새 항목 수 — 상단 '그룹웨어' 메뉴의 N 표시와 그룹웨어 패널 타일 숫자가 같이 쓴다.
  * - 전자결재: 결재함 빨간 점과 같은 기준(대기·참조·수신·반려·후열의 안 읽은 문서 + 반려된 뒤 아직 안 연 내 기안)
  * - 메일: 받은메일함 안 읽은 수(메일이 열린 앱일 때만 — 미공개인데 세면 어디서든 재로그인 창이 뜬다)
- * - 전자설문: 진행 중인데 아직 참여하지 않은 설문. 설문 서버는 로그인 토큰으로 부르므로 토큰이 없으면 세지 않는다
- *   (상단 메뉴는 모든 화면에 떠 있어, 토큰 없는 사람에게 어느 화면에서든 재로그인 창이 뜨면 안 된다). 5분간 받아 둔 값을 쓴다.
+ * - 전자설문: 지금은 세지 않는다(항상 0). 설문은 서버 함수(`survey`)로만 읽는데 운영에는 그 함수가 배포되지 않았다
+ *   (2026-12-02 확인 — 운영 DB 에는 설문 데이터가 있음). 운영에 설문 서버를 올리면 그때
+ *   useRespondentSurveys·useMyParticipations({ background: true }) + countOpenSurveysToAnswer 로 다시 센다.
  * 볼 수 없는 모듈은 0 으로 센다.
  */
 export function useGwNewCounts(): GwNewCounts & { total: number } {
@@ -43,15 +41,7 @@ export function useGwNewCounts(): GwNewCounts & { total: number } {
     [mailOn, mailQuery.data],
   );
 
-  // 전자설문
-  const surveyOn = isGwAppReady('survey') && canAccess('/gw/survey') && Boolean(getWiddyToken());
-  const { data: departments = [] } = useDepartments();
-  const actor = surveyOn ? user ?? null : null;
-  const actorDeptId = useMemo(() => resolveUserDeptId(departments, actor), [departments, actor]);
-  const { data: inbox = [] } = useRespondentSurveys(actor, actorDeptId, { background: true });
-  const { data: participated = [] } = useMyParticipations(actor, { background: true });
-  const survey = surveyOn ? countOpenSurveysToAnswer(inbox, participated) : 0;
-
-  const counts = { approval, mail, survey };
+  // 전자설문 — 설문 서버를 쓰지 않는 동안 세지 않는다(위 설명)
+  const counts = { approval, mail, survey: 0 };
   return { ...counts, total: gwNewTotal(counts) };
 }
