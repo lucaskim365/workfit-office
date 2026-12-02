@@ -38,6 +38,7 @@ import { ProfileCardHost, useOpenProfileCard } from './ProfileCard';
 import { groupRoomFilesByDay, roomFilesOf, type RoomFile } from '@/domain/chatMessage/roomFiles';
 import { RoomPhotoGrid } from '@/features/chat/RoomPhotoGrid';
 import { FileKindIcon } from '@/features/chat/FileKindIcon';
+import { ReadStatusList } from '@/features/chat/ReadStatusList';
 
 /** ISO 시각 → 오늘 HH:MM / 어제 / MM/DD 표시. */
 export function fmtTime(iso?: string): string {
@@ -439,6 +440,9 @@ function MessengerThread({
   const [activeMenu, setActiveMenu] = useState<{ m: ChatMessage; x: number; y: number; mine: boolean } | null>(null);
   const [editingMsgId, setEditingMsgId] = useState<string | null>(null);
   const [forwardMessage, setForwardMessage] = useState<ChatMessage | null>(null);
+  /** 읽음 명단을 연 메시지 id — 메시지 자체는 최신 목록에서 다시 찾아 창을 연 동안 읽은 사람이 바로 반영되게 한다 */
+  const [readStatusMsgId, setReadStatusMsgId] = useState<string | null>(null);
+  const readStatusMsg = readStatusMsgId ? messages.find((x) => x.id === readStatusMsgId) ?? null : null;
   const [showScrollBtn, setShowScrollBtn] = useState(false);
 
   const [hasNewMsg, setHasNewMsg] = useState(false);
@@ -1037,6 +1041,7 @@ function MessengerThread({
                       onToggleEmoji={handleToggleEmoji}
                       showTime={showTime}
                       showProfile={!groupedWithPrev}
+                      onShowReadStatus={() => setReadStatusMsgId(m.id)}
                       onContextMenu={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
@@ -1065,6 +1070,7 @@ function MessengerThread({
                     isSearchActive={nav.search.activeId === m.id}
                     showTime={showTime}
                     showProfile={!groupedWithPrev}
+                    onShowReadStatus={() => setReadStatusMsgId(m.id)}
                     onContextMenu={(e) => {
                       if (m.type === 'system') return;
                       e.preventDefault();
@@ -1130,6 +1136,18 @@ function MessengerThread({
           onStartEdit={(msgId) => setEditingMsgId(msgId)}
           onDownload={(att) => downloadAttachment(att)}
           onDelete={(msg) => void handleDeleteMessage(msg)}
+          onShowReadStatus={(msg) => setReadStatusMsgId(msg.id)}
+        />
+      )}
+      {readStatusMsg && (
+        <ReadStatusDialog
+          message={readStatusMsg}
+          roomMembers={room.members}
+          onClose={() => setReadStatusMsgId(null)}
+          onPick={(uid, name, anchor) => {
+            setReadStatusMsgId(null);
+            openProfile?.(uid, anchor, name);
+          }}
         />
       )}
       {forwardMessage && createPortal(
@@ -1152,6 +1170,49 @@ function MessengerThread({
 }
 
 
+/** 메시지 읽음 명단 창 — 안 읽은 수를 누르거나 우클릭 메뉴 '읽음 확인'으로 연다. */
+function ReadStatusDialog({
+  message,
+  roomMembers,
+  onClose,
+  onPick,
+}: {
+  message: ChatMessage;
+  roomMembers: string[];
+  onClose: () => void;
+  onPick: (userId: string, name: string, anchor: HTMLElement) => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return createPortal(
+    <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/30 p-4" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-label="읽음 확인"
+        className="flex w-[300px] max-h-[calc(80vh/var(--font-scale,1))] flex-col overflow-hidden rounded-xl bg-white shadow-2xl select-none"
+        style={{ color: '#1c2536' }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex shrink-0 items-center justify-between px-4 pb-2 pt-3">
+          <span className="text-[12.5px] font-extrabold text-ink">읽음 확인</span>
+          <button type="button" onClick={onClose} aria-label="닫기" className="grid h-6 w-6 place-items-center rounded text-ink3 hover:bg-black/5">
+            <X size={14} />
+          </button>
+        </div>
+        <div className="mx-4 mb-2 truncate rounded-md bg-panel-alt px-2.5 py-1.5 text-[10.5px] text-ink2">{msgPreview(message)}</div>
+        <ReadStatusList message={message} roomMembers={roomMembers} variant="desktop" onPick={onPick} />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 function MessageContextMenuPortal({
   activeMenu,
   me,
@@ -1162,6 +1223,7 @@ function MessageContextMenuPortal({
   onStartEdit,
   onDownload,
   onDelete,
+  onShowReadStatus,
 }: {
   activeMenu: { m: ChatMessage; x: number; y: number; mine: boolean };
   me: string;
@@ -1172,8 +1234,17 @@ function MessageContextMenuPortal({
   onStartEdit: (msgId: string) => void;
   onDownload: (att: Attachment) => void;
   onDelete: (m: ChatMessage) => void;
+  onShowReadStatus: (m: ChatMessage) => void;
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
+  const readStatusButton = (
+    <button
+      onClick={() => onShowReadStatus(activeMenu.m)}
+      className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
+    >
+      읽음 확인
+    </button>
+  );
   // 삭제 가능 여부는 공용 규칙 하나로 판단(본인·24시간·일반/사진/파일)
   const canDelete = canDeleteMessage(activeMenu.m, me, new Date()).allowed;
   const deleteButton = canDelete ? (
@@ -1274,6 +1345,7 @@ function MessageContextMenuPortal({
           >
             전달
           </button>
+          {readStatusButton}
           {activeMenu.mine && (
             <button
               onClick={() => onStartEdit(activeMenu.m.id)}
@@ -1298,6 +1370,7 @@ function MessageContextMenuPortal({
           >
             전달
           </button>
+          {readStatusButton}
           {activeMenu.m.attachment && (
             <button
               onClick={() => onDownload(activeMenu.m.attachment!)}
@@ -1324,6 +1397,7 @@ function CompositeMessageBubble({
   onJumpToMessage,
   onContextMenu,
   onToggleEmoji,
+  onShowReadStatus,
   showTime = true,
   showProfile = true,
 }: {
@@ -1336,6 +1410,8 @@ function CompositeMessageBubble({
   onJumpToMessage?: (messageId: string) => void;
   onContextMenu: (e: React.MouseEvent) => void;
   onToggleEmoji?: (messageId: string, emoji: string) => void;
+  /** 안 읽은 수를 누르면 읽음 명단 */
+  onShowReadStatus?: () => void;
   showTime?: boolean;
   showProfile?: boolean;
 }) {
@@ -1357,9 +1433,15 @@ function CompositeMessageBubble({
   const bubbleMeta = hasMeta ? (
     <div className={`flex shrink-0 flex-col gap-0.5 pb-0.5 leading-none ${mine ? 'items-end' : 'items-start'}`}>
       {unreadCount > 0 && (
-        <span className="text-[9.5px] font-extrabold" style={{ color: '#1890ff' }}>
+        <button
+          type="button"
+          onClick={onShowReadStatus}
+          title="읽음 확인"
+          className="-m-1 cursor-pointer rounded p-1 text-[9.5px] font-extrabold leading-none hover:bg-black/5"
+          style={{ color: '#1890ff' }}
+        >
           {unreadCount}
-        </span>
+        </button>
       )}
       {showTime && <span className="text-[9.5px] tabular-nums text-ink3">{fmtBubbleTime(m.at)}</span>}
     </div>
@@ -1480,6 +1562,7 @@ function MessageBubble({
   onCancelEdit,
   onContextMenu,
   onToggleEmoji,
+  onShowReadStatus,
   searchQuery = '',
   isSearchActive = false,
   showTime = true,
@@ -1498,6 +1581,8 @@ function MessageBubble({
   onCancelEdit: () => void;
   onContextMenu: (e: React.MouseEvent) => void;
   onToggleEmoji?: (messageId: string, emoji: string) => void;
+  /** 안 읽은 수를 누르면 읽음 명단 */
+  onShowReadStatus?: () => void;
   searchQuery?: string;
   isSearchActive?: boolean;
   showTime?: boolean;
@@ -1658,9 +1743,15 @@ function MessageBubble({
   const bubbleMeta = hasMeta ? (
     <div className={`flex shrink-0 flex-col gap-0.5 pb-0.5 leading-none ${mine ? 'items-end' : 'items-start'}`}>
       {unreadCount > 0 && (
-        <span className="text-[9.5px] font-extrabold" style={{ color: '#1890ff' }}>
+        <button
+          type="button"
+          onClick={onShowReadStatus}
+          title="읽음 확인"
+          className="-m-1 cursor-pointer rounded p-1 text-[9.5px] font-extrabold leading-none hover:bg-black/5"
+          style={{ color: '#1890ff' }}
+        >
           {unreadCount}
-        </span>
+        </button>
       )}
       {m.isEdited && <span className="text-[8.5px] font-medium text-ink3/80 select-none">(수정됨)</span>}
       {showTime && <span className="text-[9.5px] tabular-nums text-ink3">{fmtBubbleTime(m.at)}</span>}

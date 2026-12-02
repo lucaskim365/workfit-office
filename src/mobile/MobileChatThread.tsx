@@ -33,6 +33,7 @@ import { RoomPhotoGrid } from '@/features/chat/RoomPhotoGrid';
 import { MobileActionSheet, type SheetAction } from './MobileActionSheet';
 import { MobileMemberPicker } from './MobileMemberPicker';
 import { MobileMemberSheet, MobileProfileSheet } from './MobileProfileSheet';
+import { MobileReadStatusSheet } from './MobileReadStatusSheet';
 import { CHAT_TEXT_SIZES, chatTextScaleStyle, setChatTextSize, useChatTextSize } from './chatTextSize';
 import { statusColor } from './MobileApprovalList';
 import { useAllUserPresences } from '@/features/userPresence/useUserPresence';
@@ -97,6 +98,9 @@ export default function MobileChatThread() {
   const [sheetMessage, setSheetMessage] = useState<ChatMessage | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [forwardMessage, setForwardMessage] = useState<ChatMessage | null>(null);
+  /** 읽음 명단을 연 메시지 id — 최신 목록에서 다시 찾아, 시트를 연 동안 읽은 사람이 바로 반영되게 한다 */
+  const [readStatusMsgId, setReadStatusMsgId] = useState<string | null>(null);
+  const readStatusMsg = readStatusMsgId ? messages.find((x) => x.id === readStatusMsgId) ?? null : null;
   const [showScrollBtn, setShowScrollBtn] = useState(false);
   const [hasNewMsg, setHasNewMsg] = useState(false);
   /** 맨 아래 메시지 — 바뀌면 새 메시지가 온 것(위로 올려 옛 메시지를 받아 길이만 늘어난 것과 구분) */
@@ -493,6 +497,7 @@ export default function MobileChatThread() {
                   onToggleEmoji={handleToggleEmoji}
                   onOpenProfile={openProfile}
                   onJumpToMessage={jumpToMessage}
+                  onShowReadStatus={setReadStatusMsgId}
                 />
               ) : (
                 <MessageBubble
@@ -509,6 +514,7 @@ export default function MobileChatThread() {
                   onToggleEmoji={handleToggleEmoji}
                   onOpenProfile={openProfile}
                   onJumpToMessage={jumpToMessage}
+                  onShowReadStatus={setReadStatusMsgId}
                   searchQuery={searchQuery}
                   isSearchActive={thread.search.activeId === m.id}
                 />
@@ -636,6 +642,15 @@ export default function MobileChatThread() {
               </button>
               <button
                 onClick={() => {
+                  setReadStatusMsgId(sheetMessage.id);
+                  setSheetMessage(null);
+                }}
+                className="w-full py-3.5 text-center text-[14px] font-semibold border-b border-black/5 text-ink active:bg-black/5"
+              >
+                읽음 확인
+              </button>
+              <button
+                onClick={() => {
                   copyToClipboard(sheetMessage.text || '');
                   setSheetMessage(null);
                 }}
@@ -678,6 +693,17 @@ export default function MobileChatThread() {
           </button>
         </div>,
         document.body
+      )}
+      {readStatusMsg && (
+        <MobileReadStatusSheet
+          message={readStatusMsg}
+          roomMembers={room?.members ?? []}
+          onClose={() => setReadStatusMsgId(null)}
+          onPick={(uid, name) => {
+            setReadStatusMsgId(null);
+            openProfile(uid, name);
+          }}
+        />
       )}
       {forwardMessage && createPortal(
         <MobileForwardModal
@@ -755,6 +781,7 @@ function CompositeMessageBubble({
   onToggleEmoji,
   onOpenProfile,
   onJumpToMessage,
+  onShowReadStatus,
 }: {
   item: RenderMessageItem;
   me: string;
@@ -769,6 +796,8 @@ function CompositeMessageBubble({
   onOpenProfile?: (userId: string, name?: string) => void;
   /** 답장 인용을 누르면 원본으로 이동 */
   onJumpToMessage?: (messageId: string) => void;
+  /** 안 읽은 수를 누르면 읽음 명단 */
+  onShowReadStatus?: (messageId: string) => void;
 }) {
   const m = item.message;
   const presenceMap = useAllUserPresences();
@@ -808,9 +837,15 @@ function CompositeMessageBubble({
   const bubbleMeta = unreadCount > 0 || showTime ? (
     <div className={`flex shrink-0 flex-col gap-0.5 pb-0.5 leading-none ${mine ? 'items-end' : 'items-start'}`}>
       {unreadCount > 0 && (
-        <span className="chat-text-[10px] font-extrabold" style={{ color: '#1890ff' }}>
+        <button
+          type="button"
+          onClick={() => onShowReadStatus?.(m.id)}
+          aria-label="읽음 확인"
+          className="-m-1.5 p-1.5 chat-text-[10px] font-extrabold leading-none"
+          style={{ color: '#1890ff' }}
+        >
           {unreadCount}
-        </span>
+        </button>
       )}
       {showTime && <span className="chat-text-[9.5px] tabular-nums text-ink3">{fmtBubbleTime(m.at)}</span>}
     </div>
@@ -924,6 +959,7 @@ function MessageBubble({
   isSearchActive = false,
   onOpenProfile,
   onJumpToMessage,
+  onShowReadStatus,
 }: {
   m: ChatMessage;
   me: string;
@@ -943,6 +979,8 @@ function MessageBubble({
   onOpenProfile?: (userId: string, name?: string) => void;
   /** 답장 인용을 누르면 원본으로 이동 */
   onJumpToMessage?: (messageId: string) => void;
+  /** 안 읽은 수를 누르면 읽음 명단 */
+  onShowReadStatus?: (messageId: string) => void;
 }) {
   const [editVal, setEditVal] = useState(m.text);
   const editMsg = useEditMessage(m.roomId);
@@ -1167,7 +1205,15 @@ function MessageBubble({
               // 안읽음 수·시간은 말풍선 바로 옆(아래 맞춤)에
               <div className={`flex shrink-0 flex-col gap-0.5 pb-0.5 leading-none ${mine ? 'items-end' : 'items-start'}`}>
                 {unreadCount > 0 && (
-                  <span className="chat-text-[9.5px] font-extrabold" style={{ color: '#1890ff' }}>{unreadCount}</span>
+                  <button
+                    type="button"
+                    onClick={() => onShowReadStatus?.(m.id)}
+                    aria-label="읽음 확인"
+                    className="-m-1.5 p-1.5 chat-text-[9.5px] font-extrabold leading-none"
+                    style={{ color: '#1890ff' }}
+                  >
+                    {unreadCount}
+                  </button>
                 )}
                 {m.isEdited && <span className="chat-text-[8.5px] font-medium text-ink3/80 select-none">(수정됨)</span>}
                 {showTime && <span className="chat-text-[9.5px] tabular-nums text-ink3">{fmtBubbleTime(m.at)}</span>}
