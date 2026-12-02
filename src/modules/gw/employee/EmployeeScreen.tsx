@@ -640,6 +640,35 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
     }
   };
 
+  // 퇴사자 메신저 정리 — 퇴사자가 아직 남아 있는 부서방·단체방·공지방에서 안내 없이 뺀다(1:1 방은 그대로).
+  // 퇴직 처리 때 자동으로 빠지지만, 예전에 퇴사했거나 빠뜨린 사람을 한 번에 정리한다.
+  const [cleaningChat, setCleaningChat] = useState(false);
+  const handleCleanupRetireeChat = async () => {
+    if (cleaningChat) return;
+    const retireeIds = employees.filter((e) => e.employmentStatus === 'RETIRED').map((e) => e.userId);
+    setCleaningChat(true);
+    try {
+      const preview = await chatRoomRepo.removeMembersFromSharedRooms(retireeIds, { dryRun: true });
+      if (preview.length === 0) {
+        window.alert('정리할 대화방이 없습니다. 퇴사자가 남아 있는 대화방이 없습니다.');
+        return;
+      }
+      const people = new Set(preview.flatMap((r) => r.removed)).size;
+      const ok = window.confirm(
+        `퇴사자 ${people}명이 남아 있는 대화방 ${preview.length}곳에서 안내 없이 내보냅니다.\n` +
+          '1:1 대화방과 지난 대화 내용은 그대로 남습니다.\n\n진행할까요?',
+      );
+      if (!ok) return;
+      const done = await chatRoomRepo.removeMembersFromSharedRooms(retireeIds);
+      qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
+      window.alert(`대화방 ${done.length}곳에서 퇴사자를 정리했습니다.`);
+    } catch (e) {
+      window.alert(`정리하지 못했습니다: ${(e as Error)?.message || e}`);
+    } finally {
+      setCleaningChat(false);
+    }
+  };
+
   // 4. 퇴직 처리 — 계정 비활성화·퇴사일·상급자 재연결·푸시 토큰 제거 + 재직 상태 '퇴직'(RetireModal)
   const handleRetireEmployee = (id: string) => {
     const targetUser = users.find((u) => u.id === id);
@@ -786,6 +815,16 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
+                {isAdmin && statusFilter === 'RETIRED' && (
+                  <button
+                    type="button"
+                    onClick={() => void handleCleanupRetireeChat()}
+                    disabled={cleaningChat}
+                    className="h-7.5 rounded-lg border border-border bg-panel px-2.5 text-[11px] font-bold text-ink2 hover:border-teal/50 hover:text-ink disabled:opacity-50"
+                  >
+                    {cleaningChat ? '확인 중…' : '메신저 대화방 정리'}
+                  </button>
+                )}
                 <div className="flex items-center gap-1.5">
                   <span className="text-[11px] font-semibold text-ink3">소속 부서:</span>
                   <select
