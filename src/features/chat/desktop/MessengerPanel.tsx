@@ -1143,10 +1143,12 @@ function MessengerThread({
         <ReadStatusDialog
           message={readStatusMsg}
           roomMembers={room.members}
+          me={me}
+          meName={meName}
           onClose={() => setReadStatusMsgId(null)}
-          onPick={(uid, name, anchor) => {
+          onOpenRoom={(id) => {
             setReadStatusMsgId(null);
-            openProfile?.(uid, anchor, name);
+            requestOpenChatRoom(id);
           }}
         />
       )}
@@ -1174,13 +1176,17 @@ function MessengerThread({
 function ReadStatusDialog({
   message,
   roomMembers,
+  me,
+  meName,
   onClose,
-  onPick,
+  onOpenRoom,
 }: {
   message: ChatMessage;
   roomMembers: string[];
+  me: string;
+  meName: string;
   onClose: () => void;
-  onPick: (userId: string, name: string, anchor: HTMLElement) => void;
+  onOpenRoom: (roomId: string) => void;
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1195,7 +1201,7 @@ function ReadStatusDialog({
       <div
         role="dialog"
         aria-label="읽음 확인"
-        className="flex w-[300px] max-h-[calc(80vh/var(--font-scale,1))] flex-col overflow-hidden rounded-xl bg-white shadow-2xl select-none"
+        className="flex w-[340px] max-h-[calc(80vh/var(--font-scale,1))] flex-col overflow-hidden rounded-xl bg-white shadow-2xl select-none"
         style={{ color: '#1c2536' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -1206,7 +1212,7 @@ function ReadStatusDialog({
           </button>
         </div>
         <div className="mx-4 mb-2 truncate rounded-md bg-panel-alt px-2.5 py-1.5 text-[10.5px] text-ink2">{msgPreview(message)}</div>
-        <ReadStatusList message={message} roomMembers={roomMembers} variant="desktop" onPick={onPick} />
+        <ReadStatusList message={message} roomMembers={roomMembers} variant="desktop" me={me} meName={meName} onOpenRoom={onOpenRoom} />
       </div>
     </div>,
     document.body,

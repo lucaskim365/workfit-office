@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MessageCircle } from 'lucide-react';
 import type { ChatMessage } from '@/domain/chatMessage/schema';
 import { readStatusOf, sortReaders } from '@/domain/chatMessage/readStatus';
 import { useUsers } from '@/features/user/useUsers';
@@ -6,6 +7,7 @@ import { useAllUserPresences } from '@/features/userPresence/useUserPresence';
 import { PresenceDot } from '@/features/userPresence/PresenceIndicator';
 import { ChatAvatarPhoto } from './ChatAvatarPhoto';
 import { getAvatarStyle } from './avatarStyle';
+import { useCreateRoom } from './useChatRooms';
 
 type Tab = 'unread' | 'read';
 
@@ -17,15 +19,35 @@ export function ReadStatusList({
   message,
   roomMembers,
   variant,
-  onPick,
+  me,
+  meName,
+  onOpenRoom,
 }: {
   message: ChatMessage;
   roomMembers: string[];
   variant: 'desktop' | 'mobile';
-  /** 사람을 누르면(명함 열기 등). 없으면 누를 수 없는 목록 */
-  onPick?: (userId: string, name: string, anchor: HTMLElement) => void;
+  me: string;
+  meName: string;
+  /** 1:1 대화방이 정해지면 그 방을 연다 */
+  onOpenRoom: (roomId: string) => void;
 }) {
   const { data: users = [] } = useUsers();
+  const createRoom = useCreateRoom();
+  const [openingId, setOpeningId] = useState<string | null>(null);
+
+  // 같은 두 사람의 1:1 방이 있으면 저장소가 그 방을 돌려준다(명함의 1:1 대화와 같은 규칙)
+  const startDirect = async (userId: string, name: string) => {
+    if (openingId) return;
+    setOpeningId(userId);
+    try {
+      const room = await createRoom.mutateAsync({ name: `${meName}, ${name}`, type: 'direct', members: [me, userId], createdBy: me });
+      onOpenRoom(room.id);
+    } catch (e) {
+      window.alert(`대화방을 열지 못했습니다: ${(e as Error)?.message || e}`);
+    } finally {
+      setOpeningId(null);
+    }
+  };
   const presenceMap = useAllUserPresences();
   const userById = useMemo(() => new Map(users.map((u) => [u.id, u])), [users]);
 
@@ -77,8 +99,10 @@ export function ReadStatusList({
             const name = u?.name ?? '알 수 없음';
             const avatar = getAvatarStyle(id);
             const p = presenceMap[id];
-            const content = (
-              <>
+            // 1:1 대화는 재직 중인 다른 사람에게만
+            const canDirect = Boolean(u && u.status === '사용' && id !== me);
+            return (
+              <div key={id} className={`flex w-full items-center gap-2.5 ${mobile ? 'px-4 py-2.5' : 'px-3 py-1.5 hover:bg-panel-alt'}`}>
                 <span className="relative shrink-0">
                   <span
                     style={{ backgroundColor: avatar.bg, color: avatar.text }}
@@ -96,16 +120,19 @@ export function ReadStatusList({
                   </span>
                   {u?.dept && <span className={`block truncate text-ink3 ${mobile ? 'text-[11px]' : 'text-[10px]'}`}>{u.dept}</span>}
                 </span>
-              </>
-            );
-            const rowClass = `flex w-full items-center gap-2.5 text-left ${mobile ? 'px-4 py-2.5 active:bg-panel-alt' : 'px-3 py-1.5 hover:bg-panel-alt'}`;
-            return onPick && u ? (
-              <button key={id} type="button" className={rowClass} onClick={(e) => onPick(id, name, e.currentTarget)}>
-                {content}
-              </button>
-            ) : (
-              <div key={id} className={rowClass}>
-                {content}
+                {canDirect && (
+                  <button
+                    type="button"
+                    onClick={() => void startDirect(id, name)}
+                    disabled={openingId !== null}
+                    className={`flex shrink-0 items-center gap-1 rounded-md border border-[#4ea8de]/40 font-bold text-[#2f8fcc] transition-colors disabled:opacity-50 ${
+                      mobile ? 'px-2.5 py-1.5 text-[11.5px] active:bg-[#4ea8de]/10' : 'px-2 py-1 text-[10.5px] hover:bg-[#4ea8de]/10'
+                    }`}
+                  >
+                    <MessageCircle size={mobile ? 13 : 12} />
+                    {openingId === id ? '여는 중…' : '1:1 대화'}
+                  </button>
+                )}
               </div>
             );
           })

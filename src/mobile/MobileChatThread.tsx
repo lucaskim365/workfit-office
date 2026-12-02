@@ -698,10 +698,12 @@ export default function MobileChatThread() {
         <MobileReadStatusSheet
           message={readStatusMsg}
           roomMembers={room?.members ?? []}
+          me={me}
+          meName={meName}
           onClose={() => setReadStatusMsgId(null)}
-          onPick={(uid, name) => {
+          onOpenRoom={(id) => {
             setReadStatusMsgId(null);
-            openProfile(uid, name);
+            nav(`/m/room/${id}`);
           }}
         />
       )}

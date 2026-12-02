@@ -7,14 +7,18 @@ import { msgPreview } from './chatUtils';
 export function MobileReadStatusSheet({
   message,
   roomMembers,
+  me,
+  meName,
   onClose,
-  onPick,
+  onOpenRoom,
 }: {
   message: ChatMessage;
   roomMembers: string[];
+  me: string;
+  meName: string;
   onClose: () => void;
-  /** 사람을 누르면 명함 */
-  onPick: (userId: string, name: string) => void;
+  /** 1:1 대화방이 정해지면 그 방을 연다 */
+  onOpenRoom: (roomId: string) => void;
 }) {
   return createPortal(
     <div className="fixed inset-0 z-[120] flex flex-col justify-end bg-black/40" onClick={onClose}>
@@ -30,7 +34,7 @@ export function MobileReadStatusSheet({
           <button type="button" onClick={onClose} className="text-[12px] font-semibold text-ink3">닫기</button>
         </div>
         <div className="mx-4 mb-2 truncate rounded-lg bg-panel-alt px-3 py-2 text-[12px] text-ink2">{msgPreview(message)}</div>
-        <ReadStatusList message={message} roomMembers={roomMembers} variant="mobile" onPick={(uid, name) => onPick(uid, name)} />
+        <ReadStatusList message={message} roomMembers={roomMembers} variant="mobile" me={me} meName={meName} onOpenRoom={onOpenRoom} />
       </div>
     </div>,
     document.body,
