@@ -317,7 +317,7 @@ export function usePmMutations(me: string, nameOf?: (id: string) => string) {
     setTaskDates: useM(({ items, note, base }: { items: Array<{ id: string; start: string; end: string }>; note: string; base: PmBases }) => s.withBase(base).setTaskDates(items, note, me)),
     // 5단계: 이슈 (여러 화면에서 등록 창을 열어서 여기 둠)
     // 등록 · 수정 · 회신 · 댓글은 저장이 끝난 뒤 그룹웨어 알림 (11장 I-3) — 돌려받는 notice = 보낸 수 · 실패 수 (화면 안내)
-    // 새 이슈의 파일 (I-4) = 등록이 끝나 최종 번호를 받은 뒤 올림. 첨부가 꺼진 모드(DB 모드 — ISSUE_FILES_DB_ON)면 파일을 받지 않음
+    // 새 이슈의 파일 (I-4) = 등록이 끝나 최종 번호를 받은 뒤 올림. 첨부가 꺼진 모드(DB 모드 — ISSUE_FILES_DB_ON)는 훅이 거르지 않고 저장소 고르기(pmFileStore)가 거절 — 실제 저장소 0
     addIssue: useM(({ x, notice, files = [] }: { x: PmIssueInput; notice: IssueNoticeHook; files?: PickedFile[] }) => addIssueWithFiles(s, x, me, { ...notice, repo: pmNoticeRepo }, files, pmFileStore)),
     updateIssue: useM(({ id, x, base, notice }: { id: string; x: PmIssueInput; base: PmBases; notice: IssueNoticeHook }) => updateIssueNotify(s, base, id, x, me, { ...notice, repo: pmNoticeRepo })),
     removeIssue: useM((id: string) => s.removeIssue(id)),
