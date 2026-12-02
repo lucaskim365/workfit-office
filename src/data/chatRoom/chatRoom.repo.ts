@@ -314,12 +314,27 @@ export const chatRoomRepo = {
     return true;
   },
 
-  /** 퇴직 — 살아있는 부서방에서 그 사람을 뺀다. 뺀 방 ID 목록을 돌려준다(시스템 메시지는 호출자 몫). */
-  async removeMemberFromDeptRooms(userId: string): Promise<string[]> {
-    const rows = await this.list(undefined, { includeDeleted: true });
-    const targets = rows.filter((r) => r.type === 'dept' && !r.deletedAt && r.members.includes(userId));
-    for (const r of targets) await this.save({ ...r, members: r.members.filter((m) => m !== userId) });
-    return targets.map((r) => r.id);
+  /**
+   * 퇴사자 정리 — 살아있는 여럿이 쓰는 방(부서방·단체방·공지방)에서 그 사람들을 뺀다. 안내 메시지는 남기지 않는다.
+   * 1:1 방은 남은 사람이 지난 대화를 계속 볼 수 있게 그대로 두고, 지운 방(보관)도 건드리지 않는다.
+   * 방마다 한 번만 저장하고, 실제로 뺀 방과 사람을 돌려준다. 대화 내용은 그대로 남는다.
+   * dryRun 이면 저장하지 않고 뺄 방과 사람만 돌려준다(실행 전 확인용).
+   */
+  async removeMembersFromSharedRooms(
+    userIds: string[],
+    opts: { dryRun?: boolean } = {},
+  ): Promise<{ roomId: string; removed: string[] }[]> {
+    const targets = new Set(userIds);
+    if (targets.size === 0) return [];
+    const result: { roomId: string; removed: string[] }[] = [];
+    for (const r of await backend.loadAll()) {
+      if (r.type === 'direct' || r.deletedAt) continue;
+      const removed = r.members.filter((m) => targets.has(m));
+      if (removed.length === 0) continue;
+      if (!opts.dryRun) await this.save({ ...r, members: r.members.filter((m) => !targets.has(m)) });
+      result.push({ roomId: r.id, removed });
+    }
+    return result;
   },
 
   /**

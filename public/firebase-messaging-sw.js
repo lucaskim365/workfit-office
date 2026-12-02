@@ -165,6 +165,19 @@ async function getClientMode() {
   return 'pwa'; // 기본: 설치형 PWA(start_url=/m)
 }
 
+// 휴대폰 창으로 열 주소: /gw → /m. 단 PM 이슈 알림(/gw/task?v=risk/issue…)은 휴대폰에 PM 화면이 없어 PC 화면 주소 그대로
+// (/m/task 는 업무계획 — PMS 설계 11장 I-3, [총괄 결정 12/02 ㉮]). 다른 링크 변환은 그대로.
+function swMobileLink(linkUrl) {
+  try {
+    const u = new URL(linkUrl, self.location.origin);
+    if (u.pathname === '/gw/task' && u.searchParams.get('v') === 'risk/issue') return linkUrl;
+  } catch (e) {
+    /* 아래 규칙대로 */
+  }
+  return linkUrl.replace(/^\/gw/, '/m');
+}
+// swMobileLink 끝
+
 // 알림 탭 → 창 종류별 처리. 데스크톱은 /m 으로 보내지 않고 그 창에서(도크/결재) 처리한다.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
@@ -208,7 +221,7 @@ self.addEventListener('notificationclick', (event) => {
         } else if (data.docId) {
           target = `/m/approval/${data.docId}`;
         } else if (data.linkUrl) {
-          target = data.linkUrl.replace(/^\/gw/, '/m');
+          target = swMobileLink(data.linkUrl);
         }
         pwa.postMessage({ type: 'workfit-open-link', linkUrl: target });
         return pwa.focus();
@@ -230,7 +243,7 @@ self.addEventListener('notificationclick', (event) => {
         } else if (data.docId) {
           fallback = `/m/approval/${data.docId}`;
         } else if (data.linkUrl) {
-          fallback = data.linkUrl.replace(/^\/gw/, '/m');
+          fallback = swMobileLink(data.linkUrl);
         }
       }
       return self.clients.openWindow(fallback);

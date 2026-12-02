@@ -218,16 +218,19 @@ export const userRepo = {
    * 2) 상급자 재연결: 대상을 managerId 로 둔 직원들을 대상의 상급자(차상위)로 재지정
    *    → 상신선 자동생성이 끊기지 않도록 함.
    * ⚠ 진행중 결재선 정체는 여기서 자동 해소하지 않는다(Phase 2). 화면에서 사전 경고.
+   * @param resignDate 퇴직 일자(YYYY-MM-DD). 비우거나 오늘이면 처리 시각을 그대로 기록한다.
    * @returns 재연결된 부하직원 수.
    */
-  async resign(userId: string): Promise<{ reconnectedReports: number }> {
+  async resign(userId: string, resignDate?: string): Promise<{ reconnectedReports: number }> {
     assertMasterAccountKept(userId, 'remove');
     const all = await this.listIncludingTestAccounts();
     const target = all.find((u) => u.id === userId);
     if (!target) throw new Error('사용자를 찾을 수 없습니다.');
 
     // 1) 계정 비활성화 + 퇴사 기록 + 푸시 토큰 무효화(모든 기기).
-    await this.save({ ...target, status: '미사용', resignedAt: nowLocalIso(), fcmToken: '' });
+    const now = nowLocalIso();
+    const resignedAt = resignDate && resignDate !== now.slice(0, 10) ? `${resignDate}T00:00:00` : now;
+    await this.save({ ...target, status: '미사용', resignedAt, fcmToken: '' });
     await patchPushTokens(userId, [], '');
 
     // 2) 상급자 체인 재연결(대상을 상급자로 둔 직원 → 대상의 상급자).

@@ -22,7 +22,6 @@ export const GW_APP_META: Record<string, GwAppMeta> = {
   board: { name: '게시판', icon: '📌', desc: '전사 공지·경조사·사내 규정 등을 게시하고 확인합니다.' },
   community: { name: '커뮤니티', icon: '💬', desc: '동호회·소모임 등 임직원 간 자유로운 소통 공간입니다.' },
   document: { name: '문서관리', icon: '🗂️', desc: '매뉴얼·서식·산출물 등 중요 문서를 분류·보관하는 문서고입니다.' },
-  employee: { name: '인명관리', icon: '👥', desc: '임직원·외부 거래처 연락처를 검색·관리하는 주소록입니다.' },
   task: { name: '프로젝트', icon: '📗', desc: '회사 전체 단위 프로젝트의 시작부터 마무리까지 유기적인 협업과 진행을 관리합니다.' },
   'work-plan': { name: '업무계획', icon: '🗓️', desc: '개인 업무 계획 & 실무 로스터: 직원별 일일 업무 계획(To-Do) 작성 및 부서별 일일 실무 진행 현황을 공유합니다.' },
   commute: { name: '근태·휴가', icon: '⏱️', desc: '출퇴근 기록 및 개인 연차·휴가 잔여 조회와 신청 내역을 통합 관리합니다.' },
@@ -44,13 +43,12 @@ export const GW_READY_APPS = new Set([
   'community',
   'calendar',
   'resource',
-  // 'task', // 프로젝트 - 준비중 비활성화
+  'task', // 프로젝트 — PM 이관(modules/gw/pm), 11/27 사용자 지시로 켬
   'survey',
   'gallery',
   'meal-ticket',
   // 메일 - 준비중 비활성화
   // 'mail',
-  'employee', // 인명관리 활성화
   // 'document', // 문서관리 — 보류(2026-10-21), 발주서 보관함은 사업관리 › 발주 현황으로 이동
   /*
     근태 — 브라우저 직접 조회(401)는 `caps-ingest` Function 경유로 해결했다(2026-08-25).

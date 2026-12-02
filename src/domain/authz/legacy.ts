@@ -24,7 +24,6 @@ export const LEGACY_MAP: Record<string, LegacyRow> = {
   S_GW_WORK_PLAN_ADMIN: { update: ['workplan.manage'] },
   S_GW_RESOURCE: { access: ['resource.use'], update: ['resource.manage'] },
   S_GW_SURVEY: { access: ['survey.use'], create: ['survey.manage'] },
-  S_GW_EMPLOYEE: { access: ['org.view'] },
   S_GW_ORGCHART: { access: ['org.view'] },
   S_GW_GALLERY: { access: ['gallery.use'] },
   S_EXEC_DASH: {},

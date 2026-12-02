@@ -52,10 +52,10 @@ if (appwriteConfig) {
   console.log(`[caps-ingest] Appwrite 이중 기록 활성: ${appwriteConfig.endpoint} (db=${appwriteConfig.databaseId})`);
 }
 
-/** 화면(:3000)이 파일 데이터를 읽어가는 개발용 조회 GET. 브라우저 호출이라 CORS를 연다. */
+/** 화면(:3050)이 파일 데이터를 읽어가는 개발용 조회 GET. 브라우저 호출이라 CORS를 연다. */
 const CORS = {
   'content-type': 'application/json',
-  'access-control-allow-origin': 'http://localhost:3000',
+  'access-control-allow-origin': 'http://localhost:3050',
 };
 
 const server = createServer((req, res) => {

@@ -36,7 +36,7 @@ export interface SystemScreenDef {
 }
 
 export const SYSTEM_SCREENS: SystemScreenDef[] = [
-  // 1. 그룹웨어 모듈 (13개)
+  // 1. 그룹웨어 모듈 (14개) — 인명관리(S_GW_EMPLOYEE)는 2026-12-01 업무 화면에서 빼며 삭제
   { id: 'S_GW_APPROVAL', name: '전자결재', url: '/gw/approval', category: 'GW', desc: '기안, 결재, 결재함 관리', supportedActions: ['access', 'create', 'update', 'delete'] },
   { id: 'S_GW_COMMUTE', name: '근태관리', url: '/gw/commute', category: 'GW', desc: '출퇴근 기록 및 개인 근태 현황', supportedActions: ['access', 'create', 'update'] },
   { id: 'S_GW_COMMUTE_ADMIN', name: '근태/휴가 관제 센터', url: '/gw/commute/admin', category: 'GW', desc: '전사/부서 임직원 실시간 출퇴근, 이상근태(지각) 및 연차 대장 관제', supportedActions: ['access', 'update'] },
@@ -49,7 +49,6 @@ export const SYSTEM_SCREENS: SystemScreenDef[] = [
   { id: 'S_GW_WORK_PLAN_ADMIN', name: '팀·전사 업무 종합 현황', url: '/gw/work-plan/admin', category: 'GW', desc: '팀원/전사원 주간 To-Do 매트릭스 및 진척률 모니터링', supportedActions: ['access', 'update'] },
   { id: 'S_GW_RESOURCE', name: '자원예약', url: '/gw/resource', category: 'GW', desc: '회의실, 법인차량, 비품 예약', supportedActions: ['access', 'create', 'update', 'delete'] },
   { id: 'S_GW_SURVEY', name: '전자설문', url: '/gw/survey', category: 'GW', desc: '사내 설문조사 생성 및 응답', supportedActions: ['access', 'create', 'update', 'delete'] },
-  { id: 'S_GW_EMPLOYEE', name: '인명관리', url: '/gw/employee', category: 'GW', desc: '임직원 연락처 및 프로필 검색', supportedActions: ['access', 'create', 'update', 'delete'] },
   { id: 'S_GW_ORGCHART', name: '조직도', url: '/gw/orgchart', category: 'GW', desc: '조직 계층도 및 부서원 조회', supportedActions: ['access'] },
   { id: 'S_GW_GALLERY', name: '회사 갤러리', url: '/gw/gallery', category: 'GW', desc: '사내 행사 및 전사 갤러리 공유', supportedActions: ['access', 'create', 'update', 'delete'] },
 

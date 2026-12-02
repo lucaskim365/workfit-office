@@ -1,15 +1,15 @@
 /**
  * WorkfitOffice 앱 스모크 드라이버 — 로그인 후 조직도·사용자관리를 캡처.
  *
- * 사전조건: dev 서버가 BASE(기본 http://localhost:3000)에서 떠 있어야 함.
- *   npm run dev &   (포트 3000, vite.config.ts)
+ * 사전조건: dev 서버가 BASE(기본 http://localhost:3050)에서 떠 있어야 함.
+ *   npm run dev &   (포트 3050, vite.config.ts)
  *
  * playwright-core + 시스템 Chrome 사용(브라우저 다운로드 불필요):
  *   npm i -D playwright-core --no-save
  *   node .claude/skills/run-app/drive.mjs
  *
  * 환경변수(선택):
- *   BASE       기본 http://localhost:3000
+ *   BASE       기본 http://localhost:3050
  *   SHOT_DIR   스크린샷 저장 경로(기본 ./.screenshots — gitignore 권장)
  *   LOGIN_ID   기본: login.local.json → seed seunggi.kim@workfit.co.kr
  *   LOGIN_PW   기본: login.local.json → seed mes1234
@@ -22,7 +22,7 @@
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
 
-const BASE = process.env.BASE ?? 'http://localhost:3000';
+const BASE = process.env.BASE ?? 'http://localhost:3050';
 const OUT = process.env.SHOT_DIR ?? './.screenshots';
 import { LOGIN_ID, LOGIN_PW } from './login.mjs';
 const CHROME = process.env.CHROME ?? (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');

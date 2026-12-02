@@ -1,6 +1,6 @@
 import { useUserLockoutGuard } from '@/features/authz/useUserLockoutGuard';
 import { useAuthz } from '@/features/authz/useAuthz';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, Fragment, type ReactNode } from 'react';
 import { Search, Plus, X, AlertTriangle } from 'lucide-react';
 import { useUsers } from '@/features/user/useUsers';
 import { useEmployeeProfiles, useUpsertEmployeeProfile } from '@/features/employeeProfile/useEmployeeProfiles';
@@ -154,7 +154,6 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
   };
 
   // 정보 수정 폼 상태
-  const [editModalTab, setEditModalTab] = useState<'work' | 'personal'>('work');
   const [editEmpName, setEditEmpName] = useState('');
   const [editEmpDept, setEditEmpDept] = useState('');
   const [editEmpPos, setEditEmpPos] = useState('');
@@ -175,7 +174,6 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
   const [editEmpEducation, setEditEmpEducation] = useState('');
 
   // 상세 보기 Drawer 내의 탭 상태 ('work': 인사/소속 | 'personal': 개인/신상)
-  const [detailTab, setDetailTab] = useState<'work' | 'personal'>('work');
   const [showRrn, setShowRrn] = useState(false);
 
 
@@ -206,6 +204,8 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
         phone: p?.phone || (u as any).phone || '',
         profileImage: u.photoUrl || '',
         hireDate: p?.hireDate || (u as any).hireDate || '',
+        /** 퇴직 일자(YYYY-MM-DD) — 퇴직 처리 때 계정에 기록된 날짜 */
+        resignDate: u.resignedAt ? u.resignedAt.slice(0, 10) : '',
         employmentStatus,
         isPending,
         isAttendanceTarget,
@@ -311,7 +311,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
 
   // 필터링된 임직원 리스트
   const filteredEmployees = useMemo(() => {
-    return employees.filter((e) => {
+    const list = employees.filter((e) => {
       const matchDept = deptFilter === 'all' || e.dept === deptFilter;
       const matchPos = posFilter === 'all' || e.position === posFilter;
 
@@ -345,6 +345,11 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
 
       return matchDept && matchPos && matchStatus && matchAttendance && matchQuery;
     });
+    // 퇴사자는 맨 아래로 모은다(전체 탭에서 따로 묶어 보여 줌) — 나머지 순서는 그대로
+    return [
+      ...list.filter((e) => e.employmentStatus !== 'RETIRED'),
+      ...list.filter((e) => e.employmentStatus === 'RETIRED'),
+    ];
   }, [employees, deptFilter, posFilter, statusFilter, attendanceTargetFilter, searchQuery]);
 
   const parseRrnInfo = (rrnVal: string) => {
@@ -458,7 +463,6 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
 
   // 2. 임직원 정보 편집 모달 활성화 및 초기값 바인딩
   const openEditModal = (emp: typeof employees[0]) => {
-    setEditModalTab('work');
     setEditEmpName(emp.name);
     setEditEmpDept(emp.dept);
     setEditEmpPos(emp.position);
@@ -636,6 +640,35 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
     }
   };
 
+  // 퇴사자 메신저 정리 — 퇴사자가 아직 남아 있는 부서방·단체방·공지방에서 안내 없이 뺀다(1:1 방은 그대로).
+  // 퇴직 처리 때 자동으로 빠지지만, 예전에 퇴사했거나 빠뜨린 사람을 한 번에 정리한다.
+  const [cleaningChat, setCleaningChat] = useState(false);
+  const handleCleanupRetireeChat = async () => {
+    if (cleaningChat) return;
+    const retireeIds = employees.filter((e) => e.employmentStatus === 'RETIRED').map((e) => e.userId);
+    setCleaningChat(true);
+    try {
+      const preview = await chatRoomRepo.removeMembersFromSharedRooms(retireeIds, { dryRun: true });
+      if (preview.length === 0) {
+        window.alert('정리할 대화방이 없습니다. 퇴사자가 남아 있는 대화방이 없습니다.');
+        return;
+      }
+      const people = new Set(preview.flatMap((r) => r.removed)).size;
+      const ok = window.confirm(
+        `퇴사자 ${people}명이 남아 있는 대화방 ${preview.length}곳에서 안내 없이 내보냅니다.\n` +
+          '1:1 대화방과 지난 대화 내용은 그대로 남습니다.\n\n진행할까요?',
+      );
+      if (!ok) return;
+      const done = await chatRoomRepo.removeMembersFromSharedRooms(retireeIds);
+      qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
+      window.alert(`대화방 ${done.length}곳에서 퇴사자를 정리했습니다.`);
+    } catch (e) {
+      window.alert(`정리하지 못했습니다: ${(e as Error)?.message || e}`);
+    } finally {
+      setCleaningChat(false);
+    }
+  };
+
   // 4. 퇴직 처리 — 계정 비활성화·퇴사일·상급자 재연결·푸시 토큰 제거 + 재직 상태 '퇴직'(RetireModal)
   const handleRetireEmployee = (id: string) => {
     const targetUser = users.find((u) => u.id === id);
@@ -782,6 +815,16 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
+                {isAdmin && statusFilter === 'RETIRED' && (
+                  <button
+                    type="button"
+                    onClick={() => void handleCleanupRetireeChat()}
+                    disabled={cleaningChat}
+                    className="h-7.5 rounded-lg border border-border bg-panel px-2.5 text-[11px] font-bold text-ink2 hover:border-teal/50 hover:text-ink disabled:opacity-50"
+                  >
+                    {cleaningChat ? '확인 중…' : '메신저 대화방 정리'}
+                  </button>
+                )}
                 <div className="flex items-center gap-1.5">
                   <span className="text-[11px] font-semibold text-ink3">소속 부서:</span>
                   <select
@@ -828,21 +871,47 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     <th className="py-2.5 px-3 min-w-[140px]">부서</th>
                     <th className="py-2.5 px-3 w-24">직급</th>
                     <th className="py-2.5 px-3 w-24">직책</th>
-                    <th className="hidden @min-[680px]:table-cell py-2.5 px-3 min-w-[180px]">업무 이메일</th>
-                    <th className="hidden @min-[1030px]:table-cell py-2.5 px-3 min-w-[180px]">개인 이메일</th>
+                    {/* 퇴사자는 업무 이메일 대신 개인 이메일, 근태관리 대신 퇴직일자를 보여 준다 */}
+                    <th className="hidden @min-[680px]:table-cell py-2.5 px-3 min-w-[180px]">{statusFilter === 'RETIRED' ? '개인 이메일' : '업무 이메일'}</th>
+                    {statusFilter !== 'RETIRED' && (
+                      <th className="hidden @min-[1030px]:table-cell py-2.5 px-3 min-w-[180px]">개인 이메일</th>
+                    )}
                     <th className="hidden @min-[820px]:table-cell py-2.5 px-3 w-36">연락처</th>
                     <th className="py-2.5 px-3 text-center w-20">재직상태</th>
-                    <th className="hidden @min-[820px]:table-cell py-2.5 px-3 text-center w-24">근태관리</th>
+                    <th className="hidden @min-[820px]:table-cell py-2.5 px-3 text-center w-24">{statusFilter === 'RETIRED' ? '퇴직일자' : '근태관리'}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredEmployees.length > 0 ? (
-                    filteredEmployees.map((e) => {
+                    filteredEmployees.map((e, i) => {
                       const isSelected = e.id === selectedUserId;
+                      // 전체 탭: 퇴사자 묶음이 시작되는 곳에 구분 줄
+                      const startsRetired =
+                        statusFilter === 'all' &&
+                        e.employmentStatus === 'RETIRED' &&
+                        (i === 0 || filteredEmployees[i - 1].employmentStatus !== 'RETIRED');
                       return (
+                        <Fragment key={e.id}>
+                        {startsRetired && (
+                          <tr className="border-y border-border bg-panel-alt/60 text-[11px] font-bold text-ink3">
+                            {/* 열 숨김 규칙을 머리글과 똑같이 맞춰 퇴직일자가 근태관리 열 위에 오게 한다 */}
+                            <td className="hidden @min-[1030px]:table-cell" />
+                            <td colSpan={5} className="py-1.5 px-3">
+                              퇴사자 {filteredEmployees.filter((x) => x.employmentStatus === 'RETIRED').length}명
+                            </td>
+                            <td className="hidden @min-[680px]:table-cell" />
+                            <td className="hidden @min-[1030px]:table-cell" />
+                            <td className="hidden @min-[820px]:table-cell" />
+                            <td />
+                            <td className="hidden @min-[820px]:table-cell py-1.5 px-3 text-center">퇴직일자</td>
+                          </tr>
+                        )}
                         <tr
                           key={e.id}
-                          onClick={() => setSelectedUserId(e.id)}
+                          onClick={() => {
+                            setSelectedUserId(e.id);
+                            setShowRrn(false);
+                          }}
                           className={`cursor-pointer border-b border-border transition-colors hover:bg-panel-alt/30 ${
                             isSelected ? 'bg-teal-soft/10 font-semibold' : ''
                           }`}
@@ -878,8 +947,12 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                           </td>
                           <td className="py-2 px-3 text-[11.5px] text-ink2 whitespace-nowrap">{e.position}</td>
                           <td className="py-2 px-3 text-[11.5px] text-ink3 whitespace-nowrap">{e.duty}</td>
-                          <td className="hidden @min-[680px]:table-cell py-2 px-3 font-mono text-[11px] text-ink2 whitespace-nowrap">{e.email || '-'}</td>
-                          <td className="hidden @min-[1030px]:table-cell py-2 px-3 font-mono text-[11px] text-ink3 whitespace-nowrap">{e.personalEmail || '-'}</td>
+                          <td className="hidden @min-[680px]:table-cell py-2 px-3 font-mono text-[11px] text-ink2 whitespace-nowrap">
+                            {(e.employmentStatus === 'RETIRED' ? e.personalEmail : e.email) || '-'}
+                          </td>
+                          {statusFilter !== 'RETIRED' && (
+                            <td className="hidden @min-[1030px]:table-cell py-2 px-3 font-mono text-[11px] text-ink3 whitespace-nowrap">{e.personalEmail || '-'}</td>
+                          )}
                           <td className="hidden @min-[820px]:table-cell py-2 px-3 font-mono text-[11px] text-ink3 whitespace-nowrap">{e.phone || '-'}</td>
                           <td className="py-2 px-3 text-center">
                             <span
@@ -903,6 +976,9 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                             </span>
                           </td>
                           <td className="hidden @min-[820px]:table-cell py-2 px-3 text-center">
+                            {e.employmentStatus === 'RETIRED' ? (
+                              <span className="font-mono text-[11px] text-ink3 whitespace-nowrap">{e.resignDate || '-'}</span>
+                            ) : (
                             <span
                               className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9.5px] font-bold ${
                                 e.isAttendanceTarget
@@ -912,8 +988,10 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                             >
                               {e.isAttendanceTarget ? '✓ 대상' : '✕ 제외'}
                             </span>
+                            )}
                           </td>
                         </tr>
+                        </Fragment>
                       );
                     })
                   ) : (
@@ -930,7 +1008,8 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
 
       </main>
 
-      {/* ==================== C. 임직원 상세 모달 패널 ==================== */}
+      {/* ==================== C. 임직원 상세 창 ====================
+          한 화면에 [인사·소속]과 [개인 신상(인사팀용)]을 나눠 보여 준다. 굵은 글씨는 이름·구역 제목에만. */}
       {selectedUserId && selectedEmp && (
         <>
           <div
@@ -938,277 +1017,143 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
             className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity"
           />
 
-          <div className="fixed inset-0 z-50 m-auto flex h-[560px] max-h-[calc(90vh/var(--font-scale,1))] w-[720px] max-w-[95vw] overflow-hidden rounded-3xl border border-border bg-panel shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            {/* 좌측 프로필 카드 영역 */}
-            <div className="flex w-[240px] shrink-0 flex-col items-center justify-between border-r border-border bg-gradient-to-b from-teal-soft/10 to-panel-alt/5 p-6 select-none">
-              <div className="mt-4 flex w-full flex-col items-center">
-                <div className="grid h-22 w-22 place-items-center rounded-full border-3 border-panel bg-teal text-3xl font-black text-white shadow-md">
-                  {selectedEmp.name[0]}
+          <div className="fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(90vh/var(--font-scale,1))] w-[720px] max-w-[95vw] flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            {/* 머리 — 누구인지 한 줄로 */}
+            <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3.5">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal text-[15px] font-semibold text-white">
+                {selectedEmp.name[0]}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-[14px] font-semibold text-ink">{selectedEmp.name}</span>
+                  <span className="font-mono text-[11px] text-ink3">{selectedEmp.employeeNo}</span>
+                  <span
+                    className={`rounded border px-1.5 py-px text-[10px] ${
+                      selectedEmp.employmentStatus === 'ACTIVE'
+                        ? 'border-teal/20 bg-teal-soft/20 text-teal'
+                        : selectedEmp.employmentStatus === 'LEAVE'
+                        ? 'border-amber/20 bg-amber-soft text-amber'
+                        : 'border-border bg-panel-alt text-ink3'
+                    }`}
+                  >
+                    {selectedEmp.employmentStatus === 'ACTIVE' ? '재직' : selectedEmp.employmentStatus === 'LEAVE' ? '휴직' : '퇴직'}
+                  </span>
                 </div>
-
-                <div className="mt-4 text-center text-base font-extrabold text-ink">
-                  {selectedEmp.name}
-                </div>
-                <div className="mt-1.5 rounded border border-border bg-panel-alt px-2 py-0.5 font-mono text-[10px] font-bold text-ink2">
-                  {selectedEmp.employeeNo}
-                </div>
-
-                <div className="mt-5 space-y-1 text-center">
-                  <div className="text-xs font-bold text-teal">{selectedEmp.dept}</div>
-                  <div className="text-[11px] font-semibold text-ink3">
-                    {selectedEmp.position} {selectedEmp.duty && `· ${selectedEmp.duty}`}
-                  </div>
+                <div className="mt-0.5 truncate text-[11.5px] text-ink2">
+                  {selectedEmp.dept} · {selectedEmp.position}
+                  {selectedEmp.duty && ` · ${selectedEmp.duty}`}
                 </div>
               </div>
-
-              <div className="w-full rounded-xl border border-border/40 bg-panel-alt/20 py-2.5 px-3 text-center text-[10.5px] leading-relaxed text-ink3">
-                소속 부서 및 보직 발령 완료
-              </div>
+              <button
+                onClick={() => setSelectedUserId(null)}
+                className="rounded p-1 text-ink3 transition-colors hover:bg-panel-alt hover:text-ink"
+                aria-label="닫기"
+              >
+                <X size={16} />
+              </button>
             </div>
 
-            {/* 우측 상세정보 탭 및 필드 영역 */}
-            <div className="flex flex-1 flex-col justify-between overflow-hidden bg-panel">
-              <div className="flex shrink-0 items-center justify-end border-b border-border bg-panel-alt/5 p-3.5">
-                <button
-                  onClick={() => setSelectedUserId(null)}
-                  className="rounded p-1 text-ink3 hover:bg-panel-alt hover:text-ink transition-colors"
-                >
-                  <X size={16} />
-                </button>
-              </div>
+            <div className="flex-1 overflow-y-auto px-5 py-4 text-[12px]">
+              {/* 인사·소속 */}
+              <section>
+                <SectionTitle>인사 · 소속</SectionTitle>
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+                  <InfoRow label="입사일" mono>{selectedEmp.hireDate || '-'}</InfoRow>
+                  {selectedEmp.employmentStatus === 'RETIRED' ? (
+                    <InfoRow label="퇴직일" mono>{selectedEmp.resignDate || '-'}</InfoRow>
+                  ) : (
+                    <InfoRow label="근태 관리">{selectedEmp.isAttendanceTarget ? '대상' : '제외'}</InfoRow>
+                  )}
+                  <InfoRow label="업무 이메일" mono>{selectedEmp.email || '-'}</InfoRow>
+                  <InfoRow label="업무 연락처" mono>{selectedEmp.phone || '-'}</InfoRow>
+                </dl>
 
-              <div className="flex shrink-0 border-b border-border bg-panel-alt/5 text-[11.5px] font-bold">
-                <button
-                  type="button"
-                  onClick={() => setDetailTab('work')}
-                  className={`flex-1 py-2.5 text-center transition-colors border-b-2 ${
-                    detailTab === 'work' ? 'border-teal text-teal' : 'border-transparent text-ink3 hover:text-ink'
-                  }`}
-                >
-                  💼 인사 및 소속 정보
-                </button>
-                {canSeePersonal && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDetailTab('personal');
-                    setShowRrn(false);
-                  }}
-                  className={`flex-1 py-2.5 text-center transition-colors border-b-2 ${
-                    detailTab === 'personal' ? 'border-teal text-teal' : 'border-transparent text-ink3 hover:text-ink'
-                  }`}
-                >
-                  🔒 개인 신상 정보 (인사팀용)
-                </button>
-                )}
-              </div>
-
-              <div className="flex-1 space-y-4 overflow-y-auto p-6 text-[12px]">
-                {detailTab === 'work' && (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-y-4 gap-x-3.5">
-                      <div>
-                        <span className="block text-[11px] text-ink3">재직 상태</span>
+                <div className="mt-3 overflow-hidden rounded-lg border border-border">
+                  {selectedEmpMembers.map((m) => {
+                    const deptObj = departments.find((d) => d.id === m.deptId || d.name === m.deptName);
+                    const isComm = isCommitteeDept(deptObj || m.deptName);
+                    return (
+                      <div
+                        key={m.id}
+                        className="flex items-center gap-2 border-b border-border px-3 py-1.5 text-[11.5px] last:border-b-0"
+                      >
                         <span
-                          className={`mt-1 inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold ${
-                            selectedEmp.employmentStatus === 'ACTIVE'
-                              ? 'border-teal/20 bg-teal-soft/20 text-teal'
-                              : selectedEmp.employmentStatus === 'LEAVE'
-                              ? 'border-amber/20 bg-amber-soft text-amber'
-                              : 'border-border bg-panel-alt text-ink3'
+                          className={`w-11 shrink-0 rounded px-1 py-px text-center text-[10px] ${
+                            'text-ink3'
                           }`}
                         >
-                          {selectedEmp.employmentStatus === 'ACTIVE' ? '재직 중' : selectedEmp.employmentStatus === 'LEAVE' ? '휴직' : '퇴직자'}
+                          {m.isPrimary ? '주소속' : '겸직'}
                         </span>
+                        <span className="flex-1 text-ink">{m.deptName}</span>
+                        <span className="text-ink3">{isComm ? '직책 없음(위원회)' : m.jobTitle || '팀원'}</span>
                       </div>
-
-                      <div>
-                        <span className="block text-[11px] text-ink3">근태 관리</span>
-                        <span
-                          className={`mt-1 inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold ${
-                            selectedEmp.isAttendanceTarget
-                              ? 'border-teal/20 bg-teal-soft/20 text-teal'
-                              : 'border-slate-300 bg-slate-100 text-slate-600'
-                          }`}
-                        >
-                          {selectedEmp.isAttendanceTarget ? '대상 (ON)' : '제외 (OFF)'}
-                        </span>
-                      </div>
-
-                      <div>
-                        <span className="block text-[11px] text-ink3">입사일</span>
-                        <span className="mt-1 block font-mono font-semibold text-ink">{selectedEmp.hireDate || '-'}</span>
-                      </div>
-
-                      <div>
-                        <span className="block text-[11px] text-ink3">사번</span>
-                        <span className="mt-1 block font-mono font-semibold text-ink">{selectedEmp.employeeNo}</span>
-                      </div>
-
-                      <div>
-                        <span className="block text-[11px] text-ink3">소속 부서</span>
-                        <span className="mt-1 block font-semibold text-ink">{selectedEmp.dept}</span>
-                      </div>
-
-                      <div>
-                        <span className="block text-[11px] text-ink3">직급 / 직책</span>
-                        <span className="mt-1 block font-semibold text-ink">
-                          {selectedEmp.position} {selectedEmp.duty && `(${selectedEmp.duty})`}
-                        </span>
-                      </div>
-
-                      <div>
-                        <span className="block text-[11px] text-ink3">업무 이메일</span>
-                        <span className="mt-1 block break-all font-mono font-semibold text-ink">{selectedEmp.email || '-'}</span>
-                      </div>
-
-                      <div className="col-span-2">
-                        <span className="block text-[11px] text-ink3">업무 연락처</span>
-                        <span className="mt-1 block font-mono font-semibold text-ink">{selectedEmp.phone || '-'}</span>
-                      </div>
-                    </div>
-
-                    {/* 소속 및 겸직 현황 섹션 */}
-                    <div className="mt-2 rounded-xl border border-border/80 bg-panel-alt/25 p-3.5">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-[11.5px] font-extrabold text-ink flex items-center gap-1.5">
-                          <span>🏢</span> 소속 및 겸직 현황
-                          <span className="rounded-full bg-teal-soft/60 px-1.5 py-0.2 text-[10px] font-bold text-teal">
-                            총 {selectedEmpMembers.length}개 소속
-                          </span>
-                        </span>
-                      </div>
-                      <div className="space-y-1.5">
-                        {selectedEmpMembers.map((m) => {
-                          const deptObj = departments.find((d) => d.id === m.deptId || d.name === m.deptName);
-                          const isComm = isCommitteeDept(deptObj || m.deptName);
-                          return (
-                            <div
-                              key={m.id}
-                              className="flex items-center justify-between rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px]"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={`rounded px-1.5 py-0.5 text-[9.5px] font-bold ${
-                                    m.isPrimary
-                                      ? 'bg-teal-soft text-teal border border-teal/20'
-                                      : 'bg-slate-200 text-slate-700 border border-slate-300'
-                                  }`}
-                                >
-                                  {m.isPrimary ? '주소속' : '겸직'}
-                                </span>
-                                <span className="font-bold text-ink">{m.deptName}</span>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                {isComm ? (
-                                  <span className="rounded bg-panel-alt px-2 py-0.5 text-[10px] font-medium text-ink3 border border-border">
-                                    직책 없음 (위원회)
-                                  </span>
-                                ) : m.jobTitle ? (
-                                  <span className="rounded bg-teal-soft/20 px-2 py-0.5 text-[10.5px] font-bold text-teal border border-teal/20">
-                                    {m.jobTitle}
-                                  </span>
-                                ) : (
-                                  <span className="text-[10.5px] text-ink3">팀원</span>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {canSeePersonal && detailTab === 'personal' && (
-                  <div className="space-y-4">
-                    <div className="rounded-xl border border-amber-500/10 bg-amber-500/5 p-3 text-[10.5px] font-bold leading-relaxed text-amber-800">
-                      🔒 본 정보는 개인 신상정보를 포함하고 있으므로 열람 및 취급에 주의를 요합니다. (인사관리 전용)
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-y-4 gap-x-3.5">
-                      <div>
-                        <span className="block text-[11px] text-ink3">생년월일</span>
-                        <span className="mt-1 block font-mono font-semibold text-ink">{selectedEmp.birthDate || '-'}</span>
-                        {selectedEmp.birthDate && (
-                          <span className="mt-0.5 block text-[10.5px] text-ink3">
-                            생일: {describeBirthday(selectedEmp, calendarToday())}
-                            {!selectedEmp.birthdayPublic && ' · 비공개'}
-                          </span>
-                        )}
-                      </div>
-
-                      <div>
-                        <span className="block text-[11px] text-ink3">성별</span>
-                        <span className="mt-1 block font-semibold text-ink">{selectedEmp.gender || '-'}</span>
-                      </div>
-
-                      <div className="col-span-2">
-                        <span className="block text-[11px] text-ink3">주민등록번호</span>
-                        <div className="mt-1 flex items-center gap-2">
-                          <span className="font-mono font-semibold tracking-wider text-ink">
-                            {showRrn
-                              ? selectedEmp.rrn || '-'
-                              : selectedEmp.rrn
-                              ? `${selectedEmp.rrn.split('-')[0]}-${selectedEmp.rrn.split('-')[1]?.charAt(0) || ''}******`
-                              : '-'}
-                          </span>
-                          {selectedEmp.rrn && (
-                            <button
-                              type="button"
-                              onClick={() => setShowRrn(!showRrn)}
-                              className="cursor-pointer border-none bg-transparent p-0 text-[10px] font-bold text-teal hover:underline"
-                            >
-                              {showRrn ? '🙈 숨기기' : '👁️ 전체보기'}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="col-span-2">
-                        <span className="block text-[11px] text-ink3">주소</span>
-                        <span className="mt-1 block leading-relaxed font-semibold text-ink">{selectedEmp.address || '-'}</span>
-                      </div>
-
-                      <div>
-                        <span className="block text-[11px] text-ink3">개인 이메일</span>
-                        <span className="mt-1 block break-all font-mono font-semibold text-ink">{selectedEmp.personalEmail || '-'}</span>
-                      </div>
-
-                      <div>
-                        <span className="block text-[11px] text-ink3">비상 연락처</span>
-                        <span className="mt-1 block font-mono font-semibold text-ink">{selectedEmp.emergencyPhone || '-'}</span>
-                      </div>
-
-                      <div className="col-span-2">
-                        <span className="block text-[11px] text-ink3">최종 학력</span>
-                        <span className="mt-1 block font-semibold text-ink">{selectedEmp.education || '-'}</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {isAdmin && selectedEmp.employmentStatus !== 'RETIRED' && (
-                <div className="flex shrink-0 gap-2 border-t border-border bg-panel-alt/10 p-4">
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(selectedEmp)}
-                    className="flex-1 rounded-lg bg-teal py-2 text-[11.5px] font-bold text-white transition-opacity hover:opacity-90"
-                  >
-                    ⚙️ 인사 발령 / 개인신상 수정
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleRetireEmployee(selectedEmp.id)}
-                    className="flex-1 rounded-lg border border-red/20 bg-red-soft/10 py-2 text-[11.5px] font-bold text-red transition-colors hover:bg-red-soft/20 flex items-center justify-center gap-1"
-                  >
-                    <AlertTriangle size={13} />
-                    <span>퇴직 처리</span>
-                  </button>
+                    );
+                  })}
+                  {selectedEmpMembers.length === 0 && (
+                    <div className="px-3 py-1.5 text-[11.5px] text-ink3">소속 없음</div>
+                  )}
                 </div>
+              </section>
+
+              {/* 개인 신상 — 인사팀용. 위 업무 정보와 섞이지 않게 따로 묶는다 */}
+              {canSeePersonal && (
+                <section className="mt-4 border-t border-border pt-4">
+                  <SectionTitle>개인 신상 · 인사팀용</SectionTitle>
+                  <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+                    <InfoRow label="생년월일" mono>
+                      {selectedEmp.birthDate || '-'}
+                      {selectedEmp.birthDate && (
+                        <span className="ml-1.5 font-sans text-[10.5px] text-ink3">
+                          ({describeBirthday(selectedEmp, calendarToday())}
+                          {!selectedEmp.birthdayPublic && ' · 비공개'})
+                        </span>
+                      )}
+                    </InfoRow>
+                    <InfoRow label="성별">{selectedEmp.gender || '-'}</InfoRow>
+                    <InfoRow label="주민등록번호" mono>
+                      {showRrn
+                        ? selectedEmp.rrn || '-'
+                        : selectedEmp.rrn
+                        ? `${selectedEmp.rrn.split('-')[0]}-${selectedEmp.rrn.split('-')[1]?.charAt(0) || ''}******`
+                        : '-'}
+                      {selectedEmp.rrn && (
+                        <button
+                          type="button"
+                          onClick={() => setShowRrn(!showRrn)}
+                          className="ml-2 font-sans text-[10.5px] text-teal hover:underline"
+                        >
+                          {showRrn ? '숨기기' : '전체 보기'}
+                        </button>
+                      )}
+                    </InfoRow>
+                    <InfoRow label="최종 학력">{selectedEmp.education || '-'}</InfoRow>
+                    <InfoRow label="개인 이메일" mono>{selectedEmp.personalEmail || '-'}</InfoRow>
+                    <InfoRow label="비상 연락처" mono>{selectedEmp.emergencyPhone || '-'}</InfoRow>
+                    <InfoRow label="주소" wide>{selectedEmp.address || '-'}</InfoRow>
+                  </dl>
+                </section>
               )}
             </div>
+
+            {isAdmin && selectedEmp.employmentStatus !== 'RETIRED' && (
+              <div className="flex shrink-0 justify-end gap-2 border-t border-border px-5 py-3">
+                <button
+                  type="button"
+                  onClick={() => handleRetireEmployee(selectedEmp.id)}
+                  className="flex items-center gap-1 rounded-lg border border-red/30 px-3 py-1.5 text-[11.5px] text-red transition-colors hover:bg-red-soft/20"
+                >
+                  <AlertTriangle size={13} />
+                  퇴직 처리
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openEditModal(selectedEmp)}
+                  className="rounded-lg bg-teal px-3 py-1.5 text-[11.5px] text-white transition-opacity hover:opacity-90"
+                >
+                  인사 발령 / 개인 신상 수정
+                </button>
+              </div>
+            )}
           </div>
         </>
       )}
@@ -1478,117 +1423,199 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
         </div>
       )}
 
-      {/* ==================== E. 관리자 전용 임직원 정보 편집 모달 (인사/신상 탭) ==================== */}
+      {/* ==================== E. 관리자 전용 임직원 정보 수정 창 ====================
+          상세 창과 같은 구성 — 한 화면에 [인사·소속]과 [개인 신상]을 구분선으로 나눈다. */}
       {isEditModalOpen && selectedEmp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="flex max-h-[calc(90vh/var(--font-scale,1))] w-[480px] flex-col gap-4 overflow-y-auto rounded-xl border border-border bg-panel p-5 shadow-2xl">
-            <div className="flex shrink-0 items-center justify-between border-b border-border pb-2">
-              <span className="text-[13px] font-extrabold text-navy">⚙️ {selectedEmp.name} 인사 및 신상 정보 수정</span>
-              <button onClick={() => setIsEditModalOpen(false)} className="text-ink3 hover:text-ink p-1">
-                <X size={15} />
+          <form
+            onSubmit={handleUpdateEmployee}
+            className="flex max-h-[calc(90vh/var(--font-scale,1))] w-[640px] max-w-[95vw] flex-col overflow-hidden rounded-2xl border border-border bg-panel text-[12px] shadow-2xl"
+          >
+            {/* 머리 — 이름·사번은 계정 정보라 여기서 바꾸지 않는다(사용자 관리에서) */}
+            <div className="flex shrink-0 items-center gap-2 border-b border-border px-5 py-3.5">
+              <span className="text-[14px] font-semibold text-ink">{editEmpName}</span>
+              <span className="font-mono text-[11px] text-ink3">{selectedEmp.employeeNo}</span>
+              <span className="text-[12px] text-ink3">정보 수정</span>
+              <button
+                type="button"
+                onClick={() => setIsEditModalOpen(false)}
+                className="ml-auto rounded p-1 text-ink3 hover:bg-panel-alt hover:text-ink"
+                aria-label="닫기"
+              >
+                <X size={16} />
               </button>
             </div>
 
-            {/* 편집 모달 서브 탭 */}
-            <div className="flex border-b border-border text-[11.5px] font-bold">
-              <button
-                type="button"
-                onClick={() => setEditModalTab('work')}
-                className={`flex-1 py-2 text-center transition-colors border-b-2 ${
-                  editModalTab === 'work' ? 'border-teal text-teal' : 'border-transparent text-ink3 hover:text-ink'
-                }`}
-              >
-                💼 인사 및 소속 정보
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditModalTab('personal')}
-                className={`flex-1 py-2 text-center transition-colors border-b-2 ${
-                  editModalTab === 'personal' ? 'border-teal text-teal' : 'border-transparent text-ink3 hover:text-ink'
-                }`}
-              >
-                🔒 개인 신상 정보
-              </button>
-            </div>
+            <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+              {/* 인사 · 소속 */}
+              <section>
+                <SectionTitle>인사 · 소속</SectionTitle>
+                <div className="grid grid-cols-3 gap-x-3 gap-y-3">
+                  <EditField label="소속 부서">
+                    <select
+                      value={editEmpDept}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setEditEmpDept(val);
+                        const dObj = departments.find((d) => d.name === val);
+                        if (isCommitteeDept(dObj || val)) {
+                          setEditEmpDuty('');
+                        } else if (!editEmpDuty) {
+                          setEditEmpDuty('팀원');
+                        }
+                      }}
+                      className={EDIT_INPUT}
+                    >
+                      {allDepts.map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                  </EditField>
+                  <EditField label="직급">
+                    <select value={editEmpPos} onChange={(e) => setEditEmpPos(e.target.value)} className={EDIT_INPUT}>
+                      {allPositions.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </EditField>
+                  <EditField label="직책">
+                    {(() => {
+                      const isComm = isCommitteeDept(departments.find((d) => d.name === editEmpDept) || editEmpDept);
+                      return (
+                        <select
+                          value={isComm ? '' : editEmpDuty}
+                          disabled={isComm}
+                          onChange={(e) => setEditEmpDuty(e.target.value)}
+                          className={EDIT_INPUT}
+                        >
+                          {isComm ? (
+                            <option value="">직책 없음(위원회)</option>
+                          ) : (
+                            allJobTitles.map((j) => (
+                              <option key={j} value={j}>
+                                {j}
+                              </option>
+                            ))
+                          )}
+                        </select>
+                      );
+                    })()}
+                  </EditField>
 
-            <form onSubmit={handleUpdateEmployee} className="space-y-4">
-              {editModalTab === 'work' && (
-                <div className="space-y-3.5">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">사번 (수정 불가)</label>
+                  <EditField label="재직 상태">
+                    <select
+                      value={editEmpStatus}
+                      onChange={(e) => setEditEmpStatus(e.target.value as EmploymentStatus)}
+                      className={EDIT_INPUT}
+                    >
+                      <option value="ACTIVE">재직</option>
+                      <option value="LEAVE">휴직</option>
+                      {/* 퇴직은 [퇴직 처리](계정 비활성화·상급자 재연결 포함)로만 한다 */}
+                    </select>
+                  </EditField>
+                  <EditField label="입사일">
+                    <DateInput value={editEmpHireDate} onChange={(e) => setEditEmpHireDate(e.target.value)} className={EDIT_INPUT} />
+                  </EditField>
+                  <EditField label="근태 관리">
+                    <label
+                      className="flex h-8 cursor-pointer items-center gap-1.5 text-ink"
+                      title="끄면 전사 근태·휴가 관리와 연차 원장에서 빠집니다(비상근·대표이사 등)"
+                    >
                       <input
-                        type="text"
-                        value={selectedEmp.employeeNo}
-                        disabled
-                        className="h-9 w-full rounded-lg border border-border bg-panel-alt/50 px-3 font-mono text-[12px] text-ink3 outline-none"
+                        type="checkbox"
+                        checked={editEmpIsAttendanceTarget}
+                        onChange={(e) => setEditEmpIsAttendanceTarget(e.target.checked)}
+                        className="accent-teal"
                       />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">이름</label>
-                      {/* 이름은 계정 정보라 사용자 관리에서만 바꾼다 — 여기서는 보여 주기만 한다 */}
-                      <input
-                        type="text"
-                        value={editEmpName}
-                        readOnly
-                        className="h-9 w-full rounded-lg border border-border bg-panel-alt px-3 text-[12px] text-ink2 outline-none"
-                      />
-                    </div>
-                  </div>
+                      대상
+                    </label>
+                  </EditField>
 
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">소속 부서 (본직)</label>
+                  <EditField label="업무 이메일" className="col-span-2">
+                    <input
+                      type="email"
+                      value={editEmpEmail}
+                      onChange={(e) => setEditEmpEmail(e.target.value)}
+                      className={`${EDIT_INPUT} font-mono`}
+                    />
+                  </EditField>
+                  <EditField label="업무 연락처">
+                    <input
+                      type="text"
+                      value={editEmpPhone}
+                      onChange={(e) => setEditEmpPhone(e.target.value)}
+                      className={`${EDIT_INPUT} font-mono`}
+                    />
+                  </EditField>
+                </div>
+
+                {/* 겸직 */}
+                <div className="mt-3">
+                  <div className="mb-1 text-[11px] text-ink3">겸직</div>
+                  <div className="overflow-hidden rounded-lg border border-border">
+                    {departmentMembers
+                      .filter((m) => m.userId === selectedEmp.userId && !m.isPrimary)
+                      .map((m) => {
+                        const deptObj = departments.find((d) => d.id === m.deptId || d.name === m.deptName);
+                        const isComm = isCommitteeDept(deptObj || m.deptName);
+                        return (
+                          <div key={m.id} className="flex items-center gap-2 border-b border-border px-3 py-1.5 text-[11.5px]">
+                            <span className="flex-1 text-ink">{m.deptName}</span>
+                            <span className="text-ink3">{isComm ? '직책 없음(위원회)' : m.jobTitle || '팀원'}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveConcurrentAffiliation(m.id, m.deptName)}
+                              className="ml-2 text-[11px] text-ink3 hover:text-red"
+                            >
+                              해제
+                            </button>
+                          </div>
+                        );
+                      })}
+                    {/* 겸직 추가 */}
+                    <div className="flex items-center gap-2 px-3 py-1.5">
                       <select
-                        value={editEmpDept}
+                        value={newConcDeptId}
                         onChange={(e) => {
                           const val = e.target.value;
-                          setEditEmpDept(val);
-                          const dObj = departments.find((d) => d.name === val);
-                          if (isCommitteeDept(dObj || val)) {
-                            setEditEmpDuty('');
-                          } else if (!editEmpDuty) {
-                            setEditEmpDuty('팀원');
+                          setNewConcDeptId(val);
+                          const dept = departments.find((d) => d.id === val);
+                          if (isCommitteeDept(dept)) {
+                            setNewConcJobTitle('');
+                          } else if (!newConcJobTitle) {
+                            setNewConcJobTitle('팀원');
                           }
                         }}
-                        className="h-9.5 rounded-lg border border-border bg-panel px-2 text-[12px] outline-none focus:border-teal"
+                        className={`${EDIT_INPUT} flex-1`}
                       >
-                        {allDepts.map((d) => (
-                          <option key={d} value={d}>
-                            {d}
-                          </option>
-                        ))}
+                        <option value="">겸직 부서 추가…</option>
+                        {departments
+                          .filter(
+                            (d) =>
+                              d.name !== editEmpDept &&
+                              !departmentMembers.some((m) => m.userId === selectedEmp.userId && (m.deptId === d.id || m.deptName === d.name))
+                          )
+                          .map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {d.name} {isCommitteeDept(d) ? '(위원회)' : ''}
+                            </option>
+                          ))}
                       </select>
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">직급</label>
-                      <select
-                        value={editEmpPos}
-                        onChange={(e) => setEditEmpPos(e.target.value)}
-                        className="h-9.5 rounded-lg border border-border bg-panel px-2 text-[12px] outline-none focus:border-teal"
-                      >
-                        {allPositions.map((p) => (
-                          <option key={p} value={p}>
-                            {p}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">직책</label>
                       {(() => {
-                        const isComm = isCommitteeDept(departments.find((d) => d.name === editEmpDept) || editEmpDept);
+                        const isComm = isCommitteeDept(departments.find((d) => d.id === newConcDeptId));
                         return (
                           <select
-                            value={isComm ? '' : editEmpDuty}
-                            disabled={isComm}
-                            onChange={(e) => setEditEmpDuty(e.target.value)}
-                            className="h-9.5 rounded-lg border border-border bg-panel px-2 text-[12px] outline-none focus:border-teal disabled:bg-panel-alt/50 disabled:text-ink3"
+                            value={isComm ? '' : newConcJobTitle}
+                            disabled={!newConcDeptId || isComm}
+                            onChange={(e) => setNewConcJobTitle(e.target.value)}
+                            className={`${EDIT_INPUT} !w-28`}
                           >
                             {isComm ? (
-                              <option value="">직책 없음 (위원회)</option>
+                              <option value="">직책 없음</option>
                             ) : (
                               allJobTitles.map((j) => (
                                 <option key={j} value={j}>
@@ -1599,318 +1626,152 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                           </select>
                         );
                       })()}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">재직 상태</label>
-                      <select
-                        value={editEmpStatus}
-                        onChange={(e) => setEditEmpStatus(e.target.value as EmploymentStatus)}
-                        className="h-9.5 rounded-lg border border-border bg-panel px-2 text-[12px] outline-none focus:border-teal"
+                      <button
+                        type="button"
+                        onClick={handleAddConcurrentAffiliation}
+                        disabled={!newConcDeptId}
+                        className="h-8 rounded-lg border border-border px-3 text-[11.5px] text-ink2 hover:bg-panel-alt disabled:opacity-40"
                       >
-                        <option value="ACTIVE">재직</option>
-                        <option value="LEAVE">휴직</option>
-                        {/* 퇴직은 [퇴직 처리](계정 비활성화·상급자 재연결 포함)로만 한다 */}
-                      </select>
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">입사일</label>
-                      <DateInput
-                        value={editEmpHireDate}
-                        onChange={(e) => setEditEmpHireDate(e.target.value)}
-                        className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[12px] outline-none focus:border-teal"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">업무 이메일</label>
-                      <input
-                        type="email"
-                        value={editEmpEmail}
-                        onChange={(e) => setEditEmpEmail(e.target.value)}
-                        className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[12px] outline-none focus:border-teal"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">업무 연락처</label>
-                      <input
-                        type="text"
-                        value={editEmpPhone}
-                        onChange={(e) => setEditEmpPhone(e.target.value)}
-                        className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[12px] outline-none focus:border-teal"
-                      />
-                    </div>
-                  </div>
-
-                  {/* 근태 관리 대상 여부 설정 */}
-                  <div className="flex items-center justify-between rounded-lg border border-border bg-panel-alt/30 p-2.5">
-                    <div>
-                      <span className="text-[11.5px] font-bold text-ink">근태 관리 대상</span>
-                      <p className="text-[10px] text-ink3">
-                        OFF 시 전사 근태/휴가 관리 및 연차 원장에서 제외됩니다 (비상근·대표이사 등).
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setEditEmpIsAttendanceTarget(!editEmpIsAttendanceTarget)}
-                      className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-extrabold transition-all cursor-pointer ${
-                        editEmpIsAttendanceTarget
-                          ? 'border-teal bg-teal text-white shadow-xs'
-                          : 'border-slate-300 bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      <span>{editEmpIsAttendanceTarget ? '✓ 대상 (ON)' : '✕ 제외 (OFF)'}</span>
-                    </button>
-                  </div>
-
-                  {/* 겸직 부서 관리 섹션 */}
-                  <div className="rounded-xl border border-border bg-panel-alt/25 p-3.5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <label className="text-[11.5px] font-extrabold text-ink flex items-center gap-1">
-                        <span>🔀</span> 겸직 부서 관리
-                      </label>
-                      <span className="text-[10px] text-ink3">
-                        본직 외 추가로 소속될 부서와 직책을 지정합니다.
-                      </span>
-                    </div>
-
-                    {/* 현재 지정된 겸직 목록 */}
-                    <div className="space-y-1.5">
-                      {departmentMembers
-                        .filter((m) => m.userId === selectedEmp.userId && !m.isPrimary)
-                        .map((m) => {
-                          const deptObj = departments.find((d) => d.id === m.deptId || d.name === m.deptName);
-                          const isComm = isCommitteeDept(deptObj || m.deptName);
-                          return (
-                            <div
-                              key={m.id}
-                              className="flex items-center justify-between rounded-lg border border-border bg-panel px-3 py-1.5 text-[11px]"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[9.5px] font-bold text-slate-700 border border-slate-300">
-                                  겸직
-                                </span>
-                                <span className="font-semibold text-ink">{m.deptName}</span>
-                                <span className="text-ink3 font-medium">
-                                  {isComm ? '(위원회 · 직책 없음)' : `[${m.jobTitle || '팀원'}]`}
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveConcurrentAffiliation(m.id, m.deptName)}
-                                className="text-red hover:underline text-[10.5px] font-bold cursor-pointer"
-                              >
-                                해제
-                              </button>
-                            </div>
-                          );
-                        })}
-                      {departmentMembers.filter((m) => m.userId === selectedEmp.userId && !m.isPrimary).length === 0 && (
-                        <div className="py-2 text-center text-[10.5px] text-ink3">
-                          지정된 겸직 부서가 없습니다.
-                        </div>
-                      )}
-                    </div>
-
-                    {/* 신규 겸직 추가 폼 */}
-                    <div className="border-t border-border/60 pt-2.5 space-y-2">
-                      <div className="text-[10.5px] font-bold text-ink2">+ 새로운 겸직 부서 추가</div>
-                      <div className="flex items-center gap-2">
-                        <select
-                          value={newConcDeptId}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setNewConcDeptId(val);
-                            const dept = departments.find((d) => d.id === val);
-                            if (isCommitteeDept(dept)) {
-                              setNewConcJobTitle('');
-                            } else if (!newConcJobTitle) {
-                              setNewConcJobTitle('팀원');
-                            }
-                          }}
-                          className="h-8 flex-1 rounded-lg border border-border bg-panel px-2 text-[11px] outline-none focus:border-teal"
-                        >
-                          <option value="">부서 선택...</option>
-                          {departments
-                            .filter(
-                              (d) =>
-                                d.name !== editEmpDept &&
-                                !departmentMembers.some((m) => m.userId === selectedEmp.userId && (m.deptId === d.id || m.deptName === d.name))
-                            )
-                            .map((d) => (
-                              <option key={d.id} value={d.id}>
-                                {d.name} {isCommitteeDept(d) ? '(위원회)' : ''}
-                              </option>
-                            ))}
-                        </select>
-
-                        {/* 직책 선택: 위원회 부서 선택 시 비활성화 & '직책 없음' 표시 */}
-                        {(() => {
-                          const selectedDeptObj = departments.find((d) => d.id === newConcDeptId);
-                          const isComm = isCommitteeDept(selectedDeptObj);
-                          return (
-                            <select
-                              value={isComm ? '' : newConcJobTitle}
-                              disabled={!newConcDeptId || isComm}
-                              onChange={(e) => setNewConcJobTitle(e.target.value)}
-                              className="h-8 w-28 rounded-lg border border-border bg-panel px-2 text-[11px] outline-none focus:border-teal disabled:bg-panel-alt/50 disabled:text-ink3"
-                            >
-                              {isComm ? (
-                                <option value="">직책 없음</option>
-                              ) : (
-                                allJobTitles.map((j) => (
-                                  <option key={j} value={j}>
-                                    {j}
-                                  </option>
-                                ))
-                              )}
-                            </select>
-                          );
-                        })()}
-
-                        <button
-                          type="button"
-                          onClick={handleAddConcurrentAffiliation}
-                          disabled={!newConcDeptId}
-                          className="h-8 rounded-lg bg-teal px-3 text-[11px] font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-40 cursor-pointer"
-                        >
-                          추가
-                        </button>
-                      </div>
+                        추가
+                      </button>
                     </div>
                   </div>
                 </div>
-              )}
+              </section>
 
-              {editModalTab === 'personal' && (
-                <div className="space-y-3.5">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">주민등록번호</label>
-                      <input
-                        type="text"
-                        value={editEmpRrn}
-                        onChange={(e) => {
-                          setEditEmpRrn(e.target.value);
-                          const parsed = parseRrnInfo(e.target.value);
-                          if (parsed.gender) setEditEmpGender(parsed.gender);
-                          if (parsed.birthDate) setEditEmpBirthDate(parsed.birthDate);
-                        }}
-                        placeholder="900101-1234567"
-                        className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[12px] outline-none focus:border-teal"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">생년월일</label>
-                      <DateInput
-                        value={editEmpBirthDate}
-                        onChange={(e) => setEditEmpBirthDate(e.target.value)}
-                        className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[12px] outline-none focus:border-teal"
-                      />
-                      <div className="flex items-center gap-3 text-[11px] font-semibold text-ink2">
-                        <label className="flex cursor-pointer items-center gap-1">
-                          <input type="checkbox" checked={editEmpBirthLunar} onChange={(e) => setEditEmpBirthLunar(e.target.checked)} className="accent-teal" />
-                          음력
-                        </label>
-                        <label className="flex cursor-pointer items-center gap-1">
-                          <input type="checkbox" checked={editEmpBirthdayPublic} onChange={(e) => setEditEmpBirthdayPublic(e.target.checked)} className="accent-teal" />
-                          생일 공개
-                        </label>
-                      </div>
-                    </div>
-                  </div>
+              {/* 개인 신상 — 구분선으로만 나눈다 */}
+              <section className="border-t border-border pt-4">
+                <SectionTitle>개인 신상 · 인사팀용</SectionTitle>
+                <div className="grid grid-cols-3 gap-x-3 gap-y-3">
+                  <EditField label="주민등록번호">
+                    <input
+                      type="text"
+                      value={editEmpRrn}
+                      onChange={(e) => {
+                        setEditEmpRrn(e.target.value);
+                        const parsed = parseRrnInfo(e.target.value);
+                        if (parsed.gender) setEditEmpGender(parsed.gender);
+                        if (parsed.birthDate) setEditEmpBirthDate(parsed.birthDate);
+                      }}
+                      placeholder="900101-1234567"
+                      className={`${EDIT_INPUT} font-mono`}
+                    />
+                  </EditField>
+                  <EditField label="생년월일">
+                    <DateInput value={editEmpBirthDate} onChange={(e) => setEditEmpBirthDate(e.target.value)} className={EDIT_INPUT} />
+                  </EditField>
+                  <EditField label="성별">
+                    <select value={editEmpGender} onChange={(e) => setEditEmpGender(e.target.value)} className={EDIT_INPUT}>
+                      <option value="">선택</option>
+                      <option value="남성">남성</option>
+                      <option value="여성">여성</option>
+                    </select>
+                  </EditField>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">성별</label>
-                      <select
-                        value={editEmpGender}
-                        onChange={(e) => setEditEmpGender(e.target.value)}
-                        className="h-9.5 rounded-lg border border-border bg-panel px-2 text-[12px] outline-none focus:border-teal"
-                      >
-                        <option value="">선택</option>
-                        <option value="남성">남성</option>
-                        <option value="여성">여성</option>
-                      </select>
+                  <EditField label="생일">
+                    <div className="flex h-8 items-center gap-3 text-ink">
+                      <label className="flex cursor-pointer items-center gap-1">
+                        <input type="checkbox" checked={editEmpBirthLunar} onChange={(e) => setEditEmpBirthLunar(e.target.checked)} className="accent-teal" />
+                        음력
+                      </label>
+                      <label className="flex cursor-pointer items-center gap-1">
+                        <input type="checkbox" checked={editEmpBirthdayPublic} onChange={(e) => setEditEmpBirthdayPublic(e.target.checked)} className="accent-teal" />
+                        공개
+                      </label>
                     </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">최종 학력</label>
-                      <input
-                        type="text"
-                        value={editEmpEducation}
-                        onChange={(e) => setEditEmpEducation(e.target.value)}
-                        placeholder="예: 대학교 학사"
-                        className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[12px] outline-none focus:border-teal"
-                      />
-                    </div>
-                  </div>
+                  </EditField>
+                  <EditField label="최종 학력" className="col-span-2">
+                    <input
+                      type="text"
+                      value={editEmpEducation}
+                      onChange={(e) => setEditEmpEducation(e.target.value)}
+                      placeholder="예: 대학교 학사"
+                      className={EDIT_INPUT}
+                    />
+                  </EditField>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">개인 이메일</label>
-                      <input
-                        type="email"
-                        value={editEmpPersonalEmail}
-                        onChange={(e) => setEditEmpPersonalEmail(e.target.value)}
-                        placeholder="personal@email.com"
-                        className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[12px] outline-none focus:border-teal"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="font-bold text-ink2">비상 연락처</label>
-                      <input
-                        type="text"
-                        value={editEmpEmergencyPhone}
-                        onChange={(e) => setEditEmpEmergencyPhone(e.target.value)}
-                        placeholder="010-9999-8888"
-                        className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[12px] outline-none focus:border-teal"
-                      />
-                    </div>
-                  </div>
+                  <EditField label="개인 이메일" className="col-span-2">
+                    <input
+                      type="email"
+                      value={editEmpPersonalEmail}
+                      onChange={(e) => setEditEmpPersonalEmail(e.target.value)}
+                      placeholder="personal@email.com"
+                      className={`${EDIT_INPUT} font-mono`}
+                    />
+                  </EditField>
+                  <EditField label="비상 연락처">
+                    <input
+                      type="text"
+                      value={editEmpEmergencyPhone}
+                      onChange={(e) => setEditEmpEmergencyPhone(e.target.value)}
+                      placeholder="010-9999-8888"
+                      className={`${EDIT_INPUT} font-mono`}
+                    />
+                  </EditField>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-bold text-ink2">자택 주소</label>
+                  <EditField label="자택 주소" className="col-span-3">
                     <input
                       type="text"
                       value={editEmpAddress}
                       onChange={(e) => setEditEmpAddress(e.target.value)}
                       placeholder="지번/도로명 주소 입력"
-                      className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[12px] outline-none focus:border-teal"
+                      className={EDIT_INPUT}
                     />
-                  </div>
+                  </EditField>
                 </div>
-              )}
+              </section>
+            </div>
 
-              <div className="flex shrink-0 justify-end gap-2 border-t border-border/40 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(false)}
-                  className="rounded-lg border px-4 py-2 font-bold text-ink2 hover:bg-panel-alt"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-lg bg-teal px-5 py-2 font-bold text-white hover:opacity-90"
-                >
-                  변경사항 저장
-                </button>
-              </div>
-            </form>
-          </div>
+            <div className="flex shrink-0 justify-end gap-2 border-t border-border px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setIsEditModalOpen(false)}
+                className="rounded-lg border border-border px-4 py-1.5 text-[11.5px] text-ink2 hover:bg-panel-alt"
+              >
+                취소
+              </button>
+              <button type="submit" className="rounded-lg bg-teal px-4 py-1.5 text-[11.5px] text-white hover:opacity-90">
+                저장
+              </button>
+            </div>
+          </form>
         </div>
       )}
       <RetireModal
+        key={retiring?.id ?? 'none'}
         open={retiring !== null}
         user={retiring}
         onClose={() => setRetiring(null)}
         onDone={(message) => alert(message)}
       />
+    </div>
+  );
+}
+
+/** 상세 창 한 줄 — 왼쪽 이름표, 오른쪽 값(보통 굵기) */
+function InfoRow({ label, children, mono, wide }: { label: string; children: ReactNode; mono?: boolean; wide?: boolean }) {
+  return (
+    <div className={`flex min-w-0 items-baseline gap-3 ${wide ? 'col-span-2' : ''}`}>
+      <dt className="w-[76px] shrink-0 text-[11px] text-ink3">{label}</dt>
+      <dd className={`min-w-0 break-all text-ink ${mono ? 'font-mono text-[11.5px]' : ''}`}>{children}</dd>
+    </div>
+  );
+}
+
+/** 상세·수정 창의 구역 제목 */
+function SectionTitle({ children }: { children: ReactNode }) {
+  return <h3 className="mb-2.5 text-[11.5px] font-semibold text-ink2">{children}</h3>;
+}
+
+const EDIT_INPUT =
+  'h-8 w-full rounded-md border border-border bg-panel px-2.5 text-[12px] text-ink outline-none focus:border-teal disabled:bg-panel-alt disabled:text-ink3';
+
+/** 수정 창 입력 칸 — 위 이름표(보통 굵기) + 입력 */
+function EditField({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
+      <span className="text-[11px] text-ink3">{label}</span>
+      {children}
     </div>
   );
 }

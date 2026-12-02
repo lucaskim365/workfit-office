@@ -6,17 +6,33 @@ import { chatRoomRepo } from './chatRoom.repo';
 const save = (over: Record<string, unknown>) => chatRoomRepo.save(chatRoomSchema.parse({ name: '방', ...over }));
 const find = async (id: string) => (await chatRoomRepo.list(undefined, { includeDeleted: true })).find((r) => r.id === id)!;
 
-test('퇴직자는 살아있는 부서방에서만 빠지고, 일반 단체방·지운 부서방은 그대로', async () => {
+test('퇴직자는 살아있는 부서방·단체방·공지방에서 빠지고, 1:1 방·지운 방은 그대로', async () => {
   await save({ id: 'RM-DEPT-T1', type: 'dept', members: ['R1', 'R2'] });
   await save({ id: 'RM-DEPT-T2', type: 'dept', members: ['R1'], deletedAt: '2026-10-01T00:00:00' });
   await save({ id: 'RM-T3', type: 'group', members: ['R1', 'R2', 'R3'] });
+  await save({ id: 'RM-T4', type: 'notice', members: ['R1', 'R2'] });
+  await save({ id: 'RM-DIR-R1-R2', type: 'direct', members: ['R1', 'R2'] });
 
-  const ids = await chatRoomRepo.removeMemberFromDeptRooms('R1');
+  const result = await chatRoomRepo.removeMembersFromSharedRooms(['R1']);
 
-  assert.deepEqual(ids, ['RM-DEPT-T1']);
+  assert.deepEqual(result.map((r) => r.roomId).sort(), ['RM-DEPT-T1', 'RM-T3', 'RM-T4']);
   assert.deepEqual((await find('RM-DEPT-T1')).members, ['R2']);
+  assert.deepEqual((await find('RM-T3')).members, ['R2', 'R3']);
+  assert.deepEqual((await find('RM-T4')).members, ['R2']);
   assert.deepEqual((await find('RM-DEPT-T2')).members, ['R1']);
-  assert.deepEqual((await find('RM-T3')).members, ['R1', 'R2', 'R3']);
+  assert.deepEqual((await find('RM-DIR-R1-R2')).members, ['R1', 'R2']);
+});
+
+test('여러 퇴사자를 한 번에 빼면 방마다 한 번만 저장하고, 뺀 사람을 방별로 돌려준다', async () => {
+  await save({ id: 'RM-T6', type: 'group', members: ['Q1', 'Q2', 'Q3', 'Q4'] });
+  await save({ id: 'RM-T7', type: 'group', members: ['Q3', 'Q4', 'Q5'] });
+
+  const result = await chatRoomRepo.removeMembersFromSharedRooms(['Q1', 'Q2', 'Q9']);
+
+  assert.deepEqual(result, [{ roomId: 'RM-T6', removed: ['Q1', 'Q2'] }]);
+  assert.deepEqual((await find('RM-T6')).members, ['Q3', 'Q4']);
+  assert.deepEqual((await find('RM-T7')).members, ['Q3', 'Q4', 'Q5']);
+  assert.deepEqual(await chatRoomRepo.removeMembersFromSharedRooms(['Q1', 'Q2']), []);
 });
 
 test('부서 삭제 시 그 부서방은 이름·참여자를 유지한 채 일반 단체방이 된다', async () => {
@@ -61,4 +77,13 @@ test('부서 발령 시 새 부서방에만 들어가고, 이전 부서방·지�
   assert.equal(await chatRoomRepo.addMemberToDeptRoom('T8', 'M'), null);
   assert.deepEqual((await find('RM-DEPT-T8')).members, ['Y']);
   assert.equal(await chatRoomRepo.addMemberToDeptRoom('T404', 'M'), null);
+});
+
+test('미리 보기(dryRun)는 뺄 방과 사람만 알려 주고 저장하지 않는다', async () => {
+  await save({ id: 'RM-T8', type: 'group', members: ['P1', 'P2', 'P3'] });
+
+  const preview = await chatRoomRepo.removeMembersFromSharedRooms(['P1'], { dryRun: true });
+
+  assert.deepEqual(preview, [{ roomId: 'RM-T8', removed: ['P1'] }]);
+  assert.deepEqual((await find('RM-T8')).members, ['P1', 'P2', 'P3']);
 });

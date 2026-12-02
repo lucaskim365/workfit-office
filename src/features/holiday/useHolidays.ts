@@ -1,9 +1,11 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { holidayRepo } from '@/data/holiday/holiday.repo';
-import type { Holiday } from '@/domain/holiday/schema';
+import { syncPublicHolidays } from '@/data/holiday/holidaySync.gateway';
 
 export const HOLIDAYS_QUERY_KEY = ['holidays'];
+export const HOLIDAY_YEARS_QUERY_KEY = ['holidayYears'];
 
+/** 공휴일 목록 — 연도를 주면 그 연도만 */
 export function useHolidays(year?: string) {
   return useQuery({
     queryKey: [...HOLIDAYS_QUERY_KEY, year ?? 'all'],
@@ -11,53 +13,22 @@ export function useHolidays(year?: string) {
   });
 }
 
-export function useCreateHoliday() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (data: Omit<Holiday, 'id' | 'createdAt'>) => holidayRepo.create(data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: HOLIDAYS_QUERY_KEY });
-    },
+/** 연도별 동기화 상태 — 아직 공개되지 않은 연도 안내에 쓴다 */
+export function useHolidayYearStatuses() {
+  return useQuery({
+    queryKey: HOLIDAY_YEARS_QUERY_KEY,
+    queryFn: () => holidayRepo.yearStatuses(),
   });
 }
 
-export function useUpdateHoliday() {
+/** 지금 동기화 — 천문연에서 다시 받아 온다 */
+export function useSyncPublicHolidays() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch: Partial<Omit<Holiday, 'id'>> }) =>
-      holidayRepo.update(id, patch),
-    onSuccess: () => {
+    mutationFn: (year?: string) => syncPublicHolidays(year),
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: HOLIDAYS_QUERY_KEY });
-    },
-  });
-}
-
-export function useDeleteHoliday() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => holidayRepo.delete(id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: HOLIDAYS_QUERY_KEY });
-    },
-  });
-}
-
-export function useResetHolidays() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (year?: string) => holidayRepo.resetToDefault(year),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: HOLIDAYS_QUERY_KEY });
-    },
-  });
-}
-
-export function useImportKoreaHolidays() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (year: string) => holidayRepo.importKoreaHolidays(year),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: HOLIDAYS_QUERY_KEY });
+      qc.invalidateQueries({ queryKey: HOLIDAY_YEARS_QUERY_KEY });
     },
   });
 }
