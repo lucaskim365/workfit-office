@@ -26,11 +26,30 @@ export function useBlockingApprovals(userId: string | undefined) {
   });
 }
 
-/** 퇴직 처리 실행. 계정 비활성화가 먼저 — 그게 실패하면 인사 상태도 바꾸지 않는다. */
+/** 퇴직하면 나가게 될 대화방(부서방·단체방·공지방, 1:1 제외) — 확인 창에 미리 보여 준다. 바꾸지 않는다. */
+export function useRetireeChatRooms(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['retireeChatRooms', userId ?? null],
+    queryFn: async (): Promise<{ id: string; name: string }[]> => {
+      if (!userId) return [];
+      const preview = await chatRoomRepo.removeMembersFromSharedRooms([userId], { dryRun: true });
+      if (preview.length === 0) return [];
+      const ids = new Set(preview.map((r) => r.roomId));
+      const rooms = await chatRoomRepo.list(undefined, { includeDeleted: true });
+      return rooms.filter((r) => ids.has(r.id)).map((r) => ({ id: r.id, name: r.name || '이름 없는 대화방' }));
+    },
+    enabled: !!userId,
+  });
+}
+
+/**
+ * 퇴직 처리 실행. 계정 비활성화가 먼저 — 그게 실패하면 인사 상태도 바꾸지 않는다.
+ * leftChatRooms: 실제로 나간 대화방 수. 메신저 쪽만 실패하면 null(퇴직 처리 자체는 끝난 상태).
+ */
 export async function retireEmployee(
   userId: string,
   resignDate?: string,
-): Promise<{ reconnectedReports: number }> {
+): Promise<{ reconnectedReports: number; leftChatRooms: number | null }> {
   const result = await userRepo.resign(userId, resignDate);
   const user = await userRepo.get(userId);
   // 테스트 계정도 놓치지 않게 전체에서 찾는다 — 못 찾으면 기본값으로 새로 만들어 기존 인사 정보를 덮게 된다.
@@ -50,12 +69,13 @@ export async function retireEmployee(
   });
   await employeeProfileRepo.save(profile, { keepAttendanceTarget: true });
   // 부서방·단체방·공지방에서 안내 없이 제외(1:1 방은 유지) — 메신저 쪽 실패가 퇴직 처리(계정·인사) 자체를 실패시키지 않게 한다.
+  let leftChatRooms: number | null = null;
   try {
-    await chatRoomRepo.removeMembersFromSharedRooms([userId]);
+    leftChatRooms = (await chatRoomRepo.removeMembersFromSharedRooms([userId])).length;
   } catch (e) {
     console.warn('퇴직자 대화방 제외 실패:', (e as Error)?.message || e);
   }
-  return result;
+  return { ...result, leftChatRooms };
 }
 
 export function useRetireEmployee() {
@@ -67,6 +87,7 @@ export function useRetireEmployee() {
       qc.invalidateQueries({ queryKey: ['users'] });
       qc.invalidateQueries({ queryKey: ['employeeProfiles'] });
       qc.invalidateQueries({ queryKey: ['blockingApprovals'] });
+      qc.invalidateQueries({ queryKey: ['retireeChatRooms'] });
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
     },
   });
