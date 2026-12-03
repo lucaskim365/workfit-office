@@ -29,7 +29,7 @@ export function TimeFieldInput({
   inputClassName?: string;
 }) {
   const { policy = DEFAULT_COMMUTE_POLICY } = useCommutePolicy();
-  const minute = minuteOf(value);
+  const minute = value ? minuteOf(value) : null;
   const options = useMemo(() => startTimeOptions(minute).map((m) => ({ minute: m, label: toHHmm(m) })), [minute]);
   const work = { start: toMinutes(policy.workStartTime), end: toMinutes(policy.workEndTime) };
   return (
@@ -42,6 +42,8 @@ export function TimeFieldInput({
       // 읽을 수 없는 예전 값은 지우지 않고 흐리게 보여 준다(새로 고르면 바뀐다)
       placeholder={minute === null && value ? value : placeholder}
       onChange={(m) => onChange(toHHmm(m))}
+      // 칸을 비우면 값도 비운다(종일이라 시각을 안 적는 경우)
+      onClear={() => onChange('')}
       inputClassName={inputClassName}
     />
   );

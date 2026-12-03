@@ -47,8 +47,8 @@ const SEED_RAW: any[] = [
     fields: [
       f({ key: 'outsideType', label: '외근 구분', type: '선택', required: true, width: 'half', options: ['종일 외근', '오전 외근', '오후 외근', '시간 외근'] }),
       f({ key: 'period', label: '외근 일자/기간', type: '기간', required: true, width: 'half' }),
-      f({ key: 'startTime', label: '외근 시작 시각', type: '텍스트', width: 'half', placeholder: '예: 14:00 (종일이면 비움)' }),
-      f({ key: 'endTime', label: '외근 복귀 시각', type: '텍스트', width: 'half', placeholder: '예: 18:00 (종일이면 비움)' }),
+      f({ key: 'startTime', label: '외근 시작 시각', type: '시각', width: 'half', placeholder: '종일이면 비움' }),
+      f({ key: 'endTime', label: '외근 복귀 시각', type: '시각', width: 'half', placeholder: '종일이면 비움' }),
       f({ key: 'destination', label: '외근지(방문처)', type: '텍스트', required: true, width: 'half', placeholder: '예: 판교 고객사' }),
       f({ key: 'transportation', label: '교통수단', type: '선택', width: 'half', options: ['대중교통', '자차', '회사차량', '도보/기타'] }),
       f({ key: 'substituteId', label: '업무대행자', type: '사용자', width: 'half', placeholder: '부재 시 업무대행자' }),

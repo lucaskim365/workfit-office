@@ -24,6 +24,8 @@ interface TimeComboProps {
   className?: string;
   /** 입력칸 모양 — 안 주면 기본 입력칸(결재 문서처럼 테두리 없는 칸에 넣을 때 바꾼다) */
   inputClassName?: string;
+  /** 칸을 비우고 확정하면 불린다 — 주면 시각을 지울 수 있다(안 주면 원래 값으로 돌아간다) */
+  onClear?: () => void;
 }
 
 /**
@@ -43,6 +45,7 @@ export function TimeCombo({
   touch = false,
   className = '',
   inputClassName = 'h-9 w-full rounded-md border border-border-hi bg-panel px-3 text-[13px] tabular-nums text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal disabled:bg-panel-alt',
+  onClear,
 }: TimeComboProps) {
   const [open, setOpen] = useState(false);
   // 입력 중인 글 — null 이면 값 그대로 보인다
@@ -63,6 +66,10 @@ export function TimeCombo({
     if (text === null) return;
     const minute = parseTimeInput(text);
     setText(null);
+    if (onClear && !text.trim()) {
+      onClear();
+      return;
+    }
     if (minute !== null && minute !== value) onChange(minute);
   };
   const pick = (minute: number) => {
