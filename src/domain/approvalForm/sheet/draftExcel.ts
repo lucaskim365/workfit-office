@@ -15,7 +15,7 @@
  */
 import { cellKey, parseNumber, sheetSignature, type Sheet, type XlsxDefinedName, type XlsxExportOptions, type XlsxNames } from '@/lib/sheet/core';
 import { APPROVAL_NS, CHECK_MARK, applyValues, approvalCellProps, cellCaption, draftInputOf, draftOptions, isDirectInputOption, type CellInput, type SheetValues } from './approvalSheet';
-import { MAX_EXTRA_ROWS, expandRepeats, extraRowCount, repeatSections, type RowExtras } from './repeatRows';
+import { MAX_EXTRA_ROWS, expandRepeats, extraRowCount, repeatSectionAt, repeatSections, type RowExtras } from './repeatRows';
 
 const NAME_FORM = '_wf_form';
 const NAME_ROWS = '_wf_rows';
@@ -43,6 +43,16 @@ export function fillable(s: Sheet, r: number, c: number, skipNames: readonly str
   // 병합에 가려진 칸은 값이 없다
   if (s.merges.some((m) => r >= m.startRow && r < m.startRow + m.rowSpan && c >= m.startCol && c < m.startCol + m.colSpan && (r !== m.startRow || c !== m.startCol))) return undefined;
   return input;
+}
+
+/**
+ * 올리기 안내에 쓸 칸 이름 — 표(반복 구간)의 줄은 '내역 3번째 줄'처럼 표 머리글과 줄 번호로 부른다.
+ * 표 안의 칸은 왼쪽·위쪽이 모두 입력 칸이라 보통 이름표(cellCaption)로는 표 밖의 엉뚱한 글자를 집는다
+ */
+function uploadCaption(s: Sheet, r: number, c: number): string {
+  const sec = repeatSectionAt(s, r);
+  const head = sec && sec.first > 0 ? String(s.rows[sec.first - 1]?.[s.cols[c]] ?? '').trim().replace(/s+/g, ' ') : '';
+  return sec && head ? `${head} ${r - sec.first + 1}번째 줄` : cellCaption(s, r, c);
 }
 
 export interface DraftXlsxExportInput {
@@ -93,6 +103,17 @@ export function draftXlsxExport({ sheet, template, extras, formKey, hiddenRows, 
     // 여러 줄 글 칸은 뺀다 — 엑셀은 텍스트 서식 칸의 긴 글(255자 넘음)을 '####'으로 보인다
     return type === 'text';
   };
+  /**
+   * 선택(하나) 칸 — 엑셀에서도 드롭다운으로 고른다. '직접입력' 항목이 있는 칸은 목록은 보이되 다른 글도 쓸 수 있게 하고,
+   * 다른 칸 값에 따라 항목이 바뀌는 칸(종속 선택)은 엑셀에서 기준 칸을 바꾸면 목록이 안 맞으므로 드롭다운을 붙이지 않는다(올릴 때 검사한다)
+   */
+  const listCell = (r: number, c: number) => {
+    const input = fillable(sheet, r, c, skipNames);
+    if (input?.type !== 'select' || input.depends) return undefined;
+    const options = input.options ?? [];
+    const direct = options.some(isDirectInputOption);
+    return { options: options.filter((o) => !isDirectInputOption(o)), strict: !direct };
+  };
   // 받을 때 값이 있던 칸(줄마다 열 번호) — 올릴 때 엑셀에서 비워 둔 칸이 '지운 것'인지 '원래 빈 칸'인지 가린다
   const filledNames: XlsxDefinedName[] = [];
   sheet.rows.forEach((row, r) => {
@@ -106,7 +127,7 @@ export function draftXlsxExport({ sheet, template, extras, formKey, hiddenRows, 
     ...sheet.cols.map((_, c) => ({ name: colName(c), col: c })),
     ...filledNames,
   ];
-  return { sheet: { ...sheet, styles }, options: { sheetName, formulas: true, hiddenRow: hiddenRows, cellText, textCell, textFormat, definedNames } };
+  return { sheet: { ...sheet, styles }, options: { sheetName, formulas: true, hiddenRow: hiddenRows, cellText, textCell, textFormat, listCell, definedNames } };
 }
 
 /** 펼친 시트의 줄마다 '틀의 어느 줄(구간이면 몇 번째 줄)'인지 — 줄 수가 다른 두 펼침 사이에서 같은 줄을 찾는 열쇠 */
@@ -418,7 +439,7 @@ export function fillFromXlsx({ template, formKey, extras, values, refs, xlsx, na
       }
       // 사람·부서 칸 — 엑셀에 쓴 이름으로 조직도에서 찾는다
       if (cellInput.type === 'user' || cellInput.type === 'users' || cellInput.type === 'dept') {
-        const caption = `${cellCaption(before, r, c)}(${text.trim()})`;
+        const caption = `${uploadCaption(before, r, c)}(${text.trim()})`;
         if (!people) {
           skipped.push(caption);
           continue;
@@ -445,7 +466,7 @@ export function fillFromXlsx({ template, formKey, extras, values, refs, xlsx, na
       }
       const v = convert(cellInput, text);
       if (v === null) {
-        unreadable.push(cellCaption(before, r, c));
+        unreadable.push(uploadCaption(before, r, c));
         continue;
       }
       if (cellInput.type === 'select') selects.push({ r, c, key, prev });
@@ -469,7 +490,7 @@ export function fillFromXlsx({ template, formKey, extras, values, refs, xlsx, na
     if (!v || !input) continue;
     const options = draftOptions(filled, input);
     if (options.includes(v) || options.some(isDirectInputOption)) continue;
-    badSelect.push(`${cellCaption(before, s.r, s.c)}(${v})`);
+    badSelect.push(`${uploadCaption(before, s.r, s.c)}(${v})`);
     out[s.key] = options.includes(s.prev) ? s.prev : '';
     if (v !== s.prev) changed--;
   }

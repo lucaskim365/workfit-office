@@ -3,7 +3,7 @@ import test from 'node:test';
 import { cellKey, createSheet, recalculate, type Sheet } from './model';
 import { applyBorder, applyStyle, mergeRange, setCellValue } from './ops';
 import { importXlsx } from './xlsx';
-import { exportXlsx } from './xlsxWrite';
+import { exportXlsx, listFormulaOf } from './xlsxWrite';
 import { unzip } from './zip';
 
 function sample(): Sheet {
@@ -134,4 +134,27 @@ test("시트 이름 앞뒤 작은따옴표·XML 금지 문자는 뺀다", async 
   const files = await unzip(await exportXlsx(s, { sheetName: "'발주'" }));
   assert.match(new TextDecoder().decode(files.get('xl/workbook.xml')), /name="발주"/);
   assert.match(new TextDecoder().decode(files.get('xl/worksheets/sheet1.xml')), />ab</);
+});
+
+test('목록 칸 — 드롭다운(데이터 유효성 검사)으로 담고, 한 열에서 이어진 줄은 범위로 묶는다', async () => {
+  const s = createSheet(6, 2);
+  const options = ['복리후생비', '소모품비', '여비교통비(기차)'];
+  const bytes = await exportXlsx(s, {
+    listCell: (r, c) => (c === 1 && r >= 1 && r <= 3 ? { options } : c === 0 && r === 5 ? { options: ['가', '나'], strict: false } : undefined),
+  });
+  const xml = new TextDecoder().decode((await unzip(bytes)).get('xl/worksheets/sheet1.xml'));
+  assert.match(xml, /<dataValidations count="2">/);
+  assert.match(xml, /showErrorMessage="1"[^>]*sqref="B2:B4"><formula1>&quot;복리후생비,소모품비,여비교통비\(기차\)&quot;<\/formula1>/);
+  assert.match(xml, /showErrorMessage="0"[^>]*sqref="A6">/); // 다른 글도 쓸 수 있는 목록
+  // 유효성 검사는 병합 뒤·쪽 여백 앞에 와야 엑셀이 파일을 연다
+  assert.ok(xml.indexOf('<dataValidations') < xml.indexOf('<pageMargins'));
+});
+
+test('목록 칸 — 엑셀이 받지 못하는 목록(쉼표가 든 항목, 255자 초과, 빈 목록)은 드롭다운 없이 담는다', async () => {
+  assert.equal(listFormulaOf(['가', '나']), '"가,나"');
+  assert.equal(listFormulaOf(['가,나', '다']), null);
+  assert.equal(listFormulaOf([]), null);
+  assert.equal(listFormulaOf(Array.from({ length: 40 }, (_, i) => `항목이름${i}`)), null);
+  const bytes = await exportXlsx(createSheet(2, 1), { listCell: () => ({ options: ['가,나'] }) });
+  assert.doesNotMatch(new TextDecoder().decode((await unzip(bytes)).get('xl/worksheets/sheet1.xml')), /dataValidation/);
 });

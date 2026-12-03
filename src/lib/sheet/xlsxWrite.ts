@@ -42,6 +42,11 @@ export interface XlsxExportOptions {
    * text 는 글자 값 그대로. 다시 읽을 때(xlsxDefinedNames) 어느 줄이 어디로 갔는지 찾는 표시로 쓴다. 뺀 행을 가리키는 이름은 담지 않는다
    */
   definedNames?: XlsxDefinedName[];
+  /**
+   * 목록에서만 고르는 칸 — 엑셀의 드롭다운(데이터 유효성 검사 '목록')으로 담는다. strict 가 아니면 목록은 보이되 다른 글도 쓸 수 있다.
+   * 엑셀은 목록을 칸에 직접 적을 때 255자까지만 받고 쉼표로 항목을 나누므로, 그보다 길거나 쉼표가 든 목록은 드롭다운 없이 담는다
+   */
+  listCell?: (r: number, c: number) => { options: readonly string[]; strict?: boolean } | undefined;
 }
 
 export type XlsxDefinedName = { name: string; row: number } | { name: string; col: number } | { name: string; text: string };
@@ -218,6 +223,17 @@ class StyleBook {
   }
 }
 
+/** 엑셀이 칸에 직접 적는 목록으로 받는 한도 */
+const LIST_FORMULA_MAX = 255;
+
+/** 드롭다운 목록을 엑셀 수식 글자("a,b,c")로 — 담을 수 없는 목록(비었거나, 쉼표가 들었거나, 너무 김)이면 null */
+export function listFormulaOf(options: readonly string[]): string | null {
+  const items = options.map((o) => o.trim()).filter(Boolean);
+  if (items.length === 0 || items.some((o) => o.includes(','))) return null;
+  const joined = items.join(',');
+  return joined.length > LIST_FORMULA_MAX ? null : `"${joined.replace(/"/g, '""')}"`;
+}
+
 /** 시트 → 엑셀 파일 바이트(.xlsx) */
 export async function exportXlsx(s: Sheet, opts: XlsxExportOptions = {}): Promise<Uint8Array> {
   const book = new StyleBook();
@@ -356,6 +372,41 @@ export async function exportXlsx(s: Sheet, opts: XlsxExportOptions = {}): Promis
   });
   const hasPics = pics.length > 0;
 
+  /*
+    드롭다운 — 같은 목록을 쓰는 칸끼리 묶고, 한 열에서 이어진 줄은 범위(B13:B27)로 적는다.
+    범위로 적어야 엑셀에서 그 사이에 줄을 넣었을 때 새 줄에도 드롭다운이 따라온다
+  */
+  const lists = new Map<string, { formula: string; strict: boolean; refs: string[] }>();
+  if (opts.listCell) {
+    for (let c = 0; c < s.cols.length; c++) {
+      let run: { key: string; from: number; to: number } | null = null;
+      const flush = () => {
+        if (!run) return;
+        const col = colLetter(c);
+        lists.get(run.key)!.refs.push(run.from === run.to ? `${col}${run.from + 1}` : `${col}${run.from + 1}:${col}${run.to + 1}`);
+        run = null;
+      };
+      keepRows.forEach((r, i) => {
+        const list = opts.listCell!(r, c);
+        const formula = list ? listFormulaOf(list.options) : null;
+        if (!formula) return flush();
+        const strict = list!.strict !== false;
+        const key = `${strict ? 1 : 0}|${formula}`;
+        if (!lists.has(key)) lists.set(key, { formula, strict, refs: [] });
+        if (run && run.key === key && run.to === i - 1) run.to = i;
+        else {
+          flush();
+          run = { key, from: i, to: i };
+        }
+      });
+      flush();
+    }
+  }
+  const validations = [...lists.values()].map(
+    (l) =>
+      `<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="${l.strict ? 1 : 0}" errorTitle="목록에 없는 값" error="목록에 있는 항목만 고를 수 있습니다." sqref="${l.refs.join(' ')}"><formula1>${esc(l.formula)}</formula1></dataValidation>`
+  );
+
   const lastRef = `${colLetter(Math.max(0, s.cols.length - 1))}${Math.max(1, keepRows.length)}`;
   const sheetXml =
     XML_HEAD +
@@ -368,6 +419,7 @@ export async function exportXlsx(s: Sheet, opts: XlsxExportOptions = {}): Promis
     (colXml ? `<cols>${colXml}</cols>` : '') +
     `<sheetData>${rowXml.join('')}</sheetData>` +
     (merges.length ? `<mergeCells count="${merges.length}">${merges.join('')}</mergeCells>` : '') +
+    (validations.length ? `<dataValidations count="${validations.length}">${validations.join('')}</dataValidations>` : '') +
     '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
     '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>' +
     (hasPics ? '<drawing r:id="rId1"/>' : '') +
