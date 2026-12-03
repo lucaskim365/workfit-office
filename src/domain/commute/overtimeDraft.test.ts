@@ -81,3 +81,12 @@ test('표시가 이미 붙은 값을 다시 상신해도 겹치지 않는다', (
   const fill = overtimeFillOf('2026-10-30', '2026-10-30', { inAt: '2026-10-30T09:00:00+09:00', outAt: null });
   assert.equal(markOvertimeTimes({ workStart: '09:00', workEnd: '20:00 (예정)' }, fill).workEnd, '20:00 (예정)');
 });
+
+test('사전 신청서 — 예정 출근·퇴근 시각·예정 근무 시간 칸이 모두 있어야 근무 시간을 계산하는 서식', async () => {
+  const { hasPlanHoursAuto, isPlanHoursKey } = await import('./overtimeDraft');
+  const keys = (...ks: string[]) => ks.map((key) => ({ key }));
+  assert.equal(hasPlanHoursAuto(keys('planDate', 'planHours', 'planStart', 'planEnd', 'body')), true);
+  assert.equal(hasPlanHoursAuto(keys('planDate', 'planHours')), false); // 시각 칸이 없는 서식은 근무 시간을 직접 적는다
+  assert.equal(isPlanHoursKey('planHours'), true);
+  assert.equal(isPlanHoursKey('workHours'), false);
+});

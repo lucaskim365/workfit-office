@@ -36,7 +36,8 @@ import { won } from '../utils/approvalUtils';
 import { DateInput } from '@/shared/ui/form/DateInput';
 import { SealFieldRow, SealMarkProvider } from './CompanySeal';
 import { sealMarkIdOf } from '@/domain/approvalForm/seal';
-import { acceptsDecimal, isHolidayWorkLocked, isRestDayDateKey, numberFieldInput, restDayDateRange } from '@/domain/commute/overtimeDraft';
+import { acceptsDecimal, hasPlanHoursAuto, isHolidayWorkLocked, isPlanHoursKey, isRestDayDateKey, numberFieldInput, restDayDateRange } from '@/domain/commute/overtimeDraft';
+import { TimeFieldInput } from './TimeFieldInput';
 import { nowLocalIso } from '@/shared/lib/datetime';
 import { DEFAULT_LETTERHEAD, headerShown, stampTableInHeader, titleFieldOf, titleRowShown } from '@/domain/approvalForm/headerItems';
 import type { SheetSlots } from '@/domain/approvalForm/sheet/approvalSheet';
@@ -53,6 +54,8 @@ interface LeavePickerCtx {
   kind: string;
 }
 const LeavePickerContext = createContext<LeavePickerCtx | null>(null);
+/** 예정 근무 시간을 예정 출근·퇴근 시각에서 계산하는 서식인지(휴일근무 사전 신청서) — 그 칸을 고칠 수 없게 그린다 */
+const PlanHoursAutoContext = createContext(false);
 
 let cachedLogoDataUrl: string | null = null;
 
@@ -671,6 +674,7 @@ export function ApprovalDraftDocumentSheet({
 
   return (
     <LeavePickerContext.Provider value={leavePickerCtx}>
+    <PlanHoursAutoContext.Provider value={hasPlanHoursAuto(form?.fields ?? [])}>
     <SealMarkProvider markId={sealMarkIdOf(form?.fields)}>
     <div className="mx-auto bg-white px-5 sm:px-8 py-7 text-[#1a1a1a] w-full max-w-[800px] min-w-0 shadow-2xl border border-black/15 rounded-xs box-border transition-all ring-1 ring-black/5" style={paperWidth ? { maxWidth: paperWidth, width: paperWidth } : undefined}>
       {/* 1. 상단 워크핏 로고 및 문서번호 바 */}
@@ -1347,6 +1351,7 @@ export function ApprovalDraftDocumentSheet({
       )}
     </div>
     </SealMarkProvider>
+    </PlanHoursAutoContext.Provider>
     </LeavePickerContext.Provider>
   );
 }
@@ -1370,6 +1375,7 @@ function InlineFieldEditor({
   const v = values[field.key];
   const sv = typeof v === 'string' ? v : v == null ? '' : String(v);
   const leavePicker = useContext(LeavePickerContext);
+  const planHoursAuto = useContext(PlanHoursAutoContext);
 
   // 휴가원 — 사용기간은 선택 창으로, 휴가종류는 선택 창 값이 자동으로 들어간다
   if (leavePicker && field.key === 'period') {
@@ -1398,6 +1404,15 @@ function InlineFieldEditor({
     return (
       <span className="block px-1 py-0.5 text-[12px] text-[#222]" title="근태 기록에서 불러옵니다(고칠 수 없음)">
         {sv || <span className="text-[11px] text-[#999]">근태 기록에서 불러옵니다</span>}
+      </span>
+    );
+  }
+
+  // 휴일근무 사전 신청서 — 예정 근무 시간은 예정 출근·퇴근 시각에서 계산한다(고칠 수 없음)
+  if (planHoursAuto && isPlanHoursKey(field.key)) {
+    return (
+      <span className="block px-1 py-0.5 text-[12px] text-[#222]" title="예정 출근·퇴근 시각에서 계산합니다(고칠 수 없음)">
+        {sv ? `${sv}시간` : <span className="text-[11px] text-[#999]">출근·퇴근 시각을 고르면 계산됩니다</span>}
       </span>
     );
   }
@@ -1453,6 +1468,17 @@ function InlineFieldEditor({
           {...restDayDateRange(field.key, nowLocalIso().slice(0, 10))}
           onChange={(e) => setVals({ [field.key]: e.target.value })}
           className="bg-transparent px-1 py-0.5 text-[12px] text-[#222] outline-none focus:bg-teal/5 rounded cursor-pointer"
+        />
+      );
+
+    case '시각':
+      return (
+        <TimeFieldInput
+          label={field.label}
+          value={sv}
+          placeholder={field.placeholder || '시각 선택'}
+          onChange={(val) => setVals({ [field.key]: val })}
+          inputClassName="w-full bg-transparent px-1 py-0.5 text-[12px] tabular-nums text-[#222] outline-none placeholder:text-[#999] focus:bg-teal/5 rounded cursor-pointer"
         />
       );
 

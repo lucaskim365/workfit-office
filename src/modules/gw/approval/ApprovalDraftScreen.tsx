@@ -68,7 +68,8 @@ import { TAB_HEARTBEAT_MS, draftAutosaveKeys, findOrphanNewDraft, getDraftTabId,
 import { isEditableStatus } from '@/domain/approvalDoc/engine';
 import { OvertimeAutoFill } from './components/OvertimeAutoFill';
 import { useSheetHolidayWork } from './sheetForm/useSheetHolidayWork';
-import { clockOf, HOLIDAY_PLAN_DATE_KEY, markOvertimeTimes, OVERTIME_AUTOFILL_FIELD, type OvertimeFill } from '@/domain/commute/overtimeDraft';
+import { clockOf, hasPlanHoursAuto, HOLIDAY_PLAN_DATE_KEY, HOLIDAY_PLAN_END_KEY, HOLIDAY_PLAN_HOURS_KEY, HOLIDAY_PLAN_START_KEY, markOvertimeTimes, overtimeHours, OVERTIME_AUTOFILL_FIELD, type OvertimeFill } from '@/domain/commute/overtimeDraft';
+import { DEFAULT_COMMUTE_POLICY } from '@/domain/commutePolicy/schema';
 import { isRestDay } from '@/shared/ui/form/datePickerGrid';
 import { nowLocalIso } from '@/shared/lib/datetime';
 import { formatMinutes, substituteUseMinutes } from '@/domain/leave/substituteLedger';
@@ -1184,6 +1185,16 @@ function ApprovalDraftInner({
   const [legacyOvertimeFill, setOvertimeFill] = useState<OvertimeFill | null>(null);
   /** 근태 기록에서 받아 온 휴일근무 시각 — 기존 양식은 OvertimeAutoFill, 시트는 useSheetHolidayWork 가 받아 온다 */
   const overtimeFill = isSheetHolidayWork ? sheetHoliday.fill : legacyOvertimeFill;
+  // 휴일근무 사전 신청서 — 예정 출근·퇴근 시각에서 예정 근무 시간을 계산해 넣는다(휴게시간과 겹친 만큼 뺀다, 사후 신청서와 같은 계산)
+  const isPlanHoursAuto = sheetVersion === null && hasPlanHoursAuto(form?.fields ?? []);
+  const planStart = String(values[HOLIDAY_PLAN_START_KEY] ?? '');
+  const planEnd = String(values[HOLIDAY_PLAN_END_KEY] ?? '');
+  useEffect(() => {
+    if (!isPlanHoursAuto) return;
+    const hours = overtimeHours('휴일', planStart, planEnd, commutePolicy ?? DEFAULT_COMMUTE_POLICY);
+    const next = hours === null ? '' : String(hours);
+    setValues((prev) => (String(prev[HOLIDAY_PLAN_HOURS_KEY] ?? '') === next ? prev : { ...prev, [HOLIDAY_PLAN_HOURS_KEY]: next }));
+  }, [isPlanHoursAuto, planStart, planEnd, commutePolicy]);
   const bodyKey = documentBodyKeyOf(form?.fields);
   const amountField = form ? amountFieldOf(form) : undefined;
 
@@ -1467,8 +1478,10 @@ function ApprovalDraftInner({
     if (forSubmit && planDate) {
       if (!isRestDay(planDate, new Set(holidayList.map((h) => h.date)))) return '근무 예정 일자는 주말이나 공휴일만 선택할 수 있습니다.';
       if (planDate < nowLocalIso().slice(0, 10)) return '사전 신청서는 근무하기 전에 냅니다. 이미 근무한 날은 휴일근무 신청서로 신청해 주세요.';
-      const planHours = Number(values['planHours']);
-      if (form?.fields.some((f) => f.key === 'planHours') && !(planHours > 0 && planHours <= 24)) return '예정 근무 시간은 0보다 크고 24 이하인 숫자로 적어 주세요.';
+      const planHours = Number(values[HOLIDAY_PLAN_HOURS_KEY]);
+      if (form?.fields.some((f) => f.key === HOLIDAY_PLAN_HOURS_KEY) && !(planHours > 0 && planHours <= 24)) {
+        return isPlanHoursAuto ? '예정 출근·퇴근 시각을 확인해 주세요. 예정 근무 시간이 계산되지 않았습니다.' : '예정 근무 시간은 0보다 크고 24 이하인 숫자로 적어 주세요.';
+      }
     }
     // 휴일근로는 사후 신청·승인만 — 지난 날(오늘 포함)·근태 기록의 출근·퇴근 시각이 있어야 상신(시각은 기안자가 고칠 수 없음)
     if (forSubmit && isHolidayWorkDoc && String(values['workDate'] ?? '') > nowLocalIso().slice(0, 10)) {

@@ -29,7 +29,19 @@ export function restDayDateRange(key: string, today: string): { min?: string; ma
 export const HOLIDAY_WORK_LOCKED_KEYS: readonly string[] = ['workStart', 'workEnd', 'workHours'];
 export const isHolidayWorkLocked = (key: string) => HOLIDAY_WORK_LOCKED_KEYS.includes(key);
 
-export type OvertimeMark = '예정' | '수동 입력';
+/**
+ * 휴일근무 사전 신청서 — 예정 출근·퇴근 시각을 넣으면 예정 근무 시간이 계산되어 들어간다(휴게시간과 겹친 만큼 뺀다).
+ * 세 칸이 모두 있는 서식만 계산하고, 그때 예정 근무 시간 칸은 기안자가 고칠 수 없다(시각과 어긋나지 않게)
+ */
+export const HOLIDAY_PLAN_START_KEY = 'planStart';
+export const HOLIDAY_PLAN_END_KEY = 'planEnd';
+export const HOLIDAY_PLAN_HOURS_KEY = 'planHours';
+export const isPlanHoursKey = (key: string) => key === HOLIDAY_PLAN_HOURS_KEY;
+/** 예정 근무 시간을 시각에서 계산하는 서식인지 — 예정 출근·퇴근 시각·예정 근무 시간 칸이 모두 있다 */
+export const hasPlanHoursAuto = (fields: ReadonlyArray<{ key: string }>) =>
+  [HOLIDAY_PLAN_START_KEY, HOLIDAY_PLAN_END_KEY, HOLIDAY_PLAN_HOURS_KEY].every((key) => fields.some((f) => f.key === key));
+
+export type OvertimeMark ='예정' | '수동 입력';
 
 /** 소수점을 받는 숫자 칸 — 근무 시간(1.5시간 등). 다른 숫자·금액 칸은 지금처럼 정수만 받는다. */
 const DECIMAL_NUMBER_KEYS = ['workHours', 'planHours'];

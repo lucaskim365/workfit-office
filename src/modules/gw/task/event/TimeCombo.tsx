@@ -22,6 +22,8 @@ interface TimeComboProps {
   /** 터치 화면 — 글자판을 띄우지 않고 큰 목록으로만 고른다 */
   touch?: boolean;
   className?: string;
+  /** 입력칸 모양 — 안 주면 기본 입력칸(결재 문서처럼 테두리 없는 칸에 넣을 때 바꾼다) */
+  inputClassName?: string;
 }
 
 /**
@@ -40,6 +42,7 @@ export function TimeCombo({
   disabled,
   touch = false,
   className = '',
+  inputClassName = 'h-9 w-full rounded-md border border-border-hi bg-panel px-3 text-[13px] tabular-nums text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal disabled:bg-panel-alt',
 }: TimeComboProps) {
   const [open, setOpen] = useState(false);
   // 입력 중인 글 — null 이면 값 그대로 보인다
@@ -82,7 +85,7 @@ export function TimeCombo({
         placeholder={placeholder}
         disabled={disabled}
         readOnly={touch}
-        className="h-9 w-full rounded-md border border-border-hi bg-panel px-3 text-[13px] tabular-nums text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal disabled:bg-panel-alt"
+        className={inputClassName}
         onFocus={(e) => {
           setOpen(true);
           if (!touch) e.target.select();

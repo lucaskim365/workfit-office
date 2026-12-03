@@ -300,6 +300,14 @@ const COMPONENT_PALETTE = [
     defaultLabel: '일자',
   },
   {
+    type: '시각' as FieldType,
+    label: '시각 선택',
+    icon: '🕘',
+    desc: '시각 고르기(목록·직접 입력)',
+    defaultWidth: 'half' as const,
+    defaultLabel: '시각',
+  },
+  {
     type: '기간' as FieldType,
     label: '기간 선택',
     icon: '🗓️',

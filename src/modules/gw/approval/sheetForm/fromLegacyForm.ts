@@ -51,6 +51,7 @@ const INPUT_OF: Partial<Record<FormField['type'], CellInputType>> = {
   숫자: 'number',
   금액: 'currency',
   날짜: 'date',
+  시각: 'text',
   기간: 'dateRange',
   선택: 'select',
   다중선택: 'multiSelect',

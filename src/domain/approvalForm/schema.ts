@@ -20,6 +20,7 @@ export const FIELD_TYPES = [
   '숫자',
   '금액', // isAmountKey 지정 시 결재선 금액매칭 amount 로 승격
   '날짜',
+  '시각', // 시각 고르기(목록·직접 입력) → 'HH:mm' 글자로 저장. 결재·인쇄에는 글자만 나온다
   '기간', // 시작~종료(+일수). 값은 key(시작)·keyEnd·keyDays 로 저장
   '선택', // 단일 select(options)
   '다중선택', // 체크 목록(options) → 콤마 결합 저장

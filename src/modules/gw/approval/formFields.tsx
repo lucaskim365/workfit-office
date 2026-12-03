@@ -30,6 +30,7 @@ export {
   type OrgLite,
 } from './formFields/utils';
 import { DateInput } from '@/shared/ui/form/DateInput';
+import { TimeFieldInput } from './components/TimeFieldInput';
 
 const inp = 'w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[12.5px] text-ink outline-none focus:border-teal';
 
@@ -250,6 +251,9 @@ export function DynamicField({
           className={inp}
         />
       );
+
+    case '시각':
+      return <TimeFieldInput label={field.label} value={sv} placeholder={field.placeholder || '시각 선택'} onChange={(val) => set({ [field.key]: val })} inputClassName={inp} />;
 
     case '기간': {
       const start = sv;
