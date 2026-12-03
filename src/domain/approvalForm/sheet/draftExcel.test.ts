@@ -464,3 +464,19 @@ test('엑셀에서 표를 정렬해 안 쓴 줄이 온 자리 — 틀에 미리 
   assert.deepEqual([res.values[at(4, 1)], res.values[at(4, 2)]], ['2026-10-01', '12000']);
   assert.deepEqual(res.notes, []);
 });
+
+test('엑셀에서 줄을 통째로 지우지 않고 칸만 지워 위로 당긴 파일 — 줄 표시가 옛 자리에 남아도 합계 줄의 글자로 표의 끝을 찾는다', async () => {
+  const tpl = template();
+  const got = await roundTrip(tpl, {}, extractValues(tpl));
+  // 표의 아래 두 줄(4·5)의 칸을 지워 합계 줄(6)이 4번 줄 자리로 올라온다 — 이름(줄 표시)은 그대로
+  let xlsx = setX(setX(got.xlsx, 3, 1, '점심'), 3, 2, '12000');
+  const total = { ...xlsx.rows[6] };
+  xlsx = { ...xlsx, rows: xlsx.rows.map((row, r) => (r === 4 ? total : r >= 5 ? Object.fromEntries(xlsx.cols.map((c) => [c, ''])) : row)) };
+  const res = fillFromXlsx({ template: tpl, formKey: KEY, extras: {}, values: extractValues(tpl), refs: {}, xlsx, names: got.names });
+  assert.ok(res.ok);
+  assert.deepEqual(res.extras, { items: -2 }, '표는 한 줄로 준다');
+  const after = applyValues(expandRepeats(tpl, res.extras), res.values, { recalc: true });
+  assert.equal(after.rows[3][tpl.cols[1]], '점심');
+  assert.equal(after.rows[4][tpl.cols[0]], '합계', '합계 줄이 표 바로 아래');
+  assert.equal(after.rows[4][tpl.cols[2]], '12000');
+});
