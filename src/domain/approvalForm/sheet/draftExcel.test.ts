@@ -480,3 +480,26 @@ test('엑셀에서 줄을 통째로 지우지 않고 칸만 지워 위로 당긴
   assert.equal(after.rows[4][tpl.cols[0]], '합계', '합계 줄이 표 바로 아래');
   assert.equal(after.rows[4][tpl.cols[2]], '12000');
 });
+
+test('옛 버전에서 받은 양식 — 칸 배치가 그대로면 받고(칸 종류만 바뀜), 줄·열 구성이 바뀌었으면 받지 않는다', async () => {
+  const old = template();
+  const got = await roundTrip(old, {}, extractValues(old));
+  const xlsx = setX(setX(got.xlsx, 3, 1, '식대'), 3, 2, '12000');
+  // 새 버전 — 내역 칸을 글에서 선택으로
+  let next = old;
+  for (let r = 3; r <= 5; r++) next = setCellMeta(next, APPROVAL_NS.input, r, 1, { type: 'select', options: ['식대', '교통'] });
+  const base = { formKey: 'expense@v4', extras: {}, values: extractValues(next), refs: {}, xlsx, names: got.names };
+  assert.equal(fillFromXlsx({ ...base, template: next }).ok, false, '옛 버전 틀을 주지 않으면 받지 않는다');
+  const res = fillFromXlsx({ ...base, template: next, from: { formKey: KEY, template: old } });
+  assert.ok(res.ok);
+  const after = applyValues(next, res.values, { recalc: true });
+  assert.equal(after.rows[3][next.cols[1]], '식대');
+  assert.equal(after.rows[6][next.cols[2]], '12000');
+  // 목록에 없는 값은 받지 않고 알린다
+  const bad = fillFromXlsx({ ...base, xlsx: setX(xlsx, 3, 1, '회식'), template: next, from: { formKey: KEY, template: old } });
+  assert.ok(bad.ok && bad.notes.some((n) => n.includes('고를 수 있는 항목이 아니라')));
+  // 입력 칸이 하나 늘어난 버전 — 배치가 달라 받지 않는다
+  const moved = setCellMeta(next, APPROVAL_NS.input, 6, 4, { type: 'text' });
+  const no = fillFromXlsx({ ...base, template: moved, from: { formKey: KEY, template: old } });
+  assert.ok(!no.ok && no.error.includes('줄·열 구성이 바뀌었습니다'));
+});

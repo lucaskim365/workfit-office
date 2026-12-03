@@ -33,6 +33,29 @@ export const isDraftXlsx = (names: XlsxNames) => names.texts[NAME_FORM] !== unde
 /** 파일이 어느 틀에서 나왔는지 — 서식 버전 + 틀 모양(기안자가 표 모양을 고친 문서는 모양이 다르다) */
 const markOf = (formKey: string, template: Sheet) => `${formKey}#${sheetSignature(template)}`;
 
+/** 파일이 받아진 서식 버전 키(versionKey) — 표시가 없으면 null. 지금 서식과 다른 버전이면 그 버전의 틀을 읽어 from 으로 넘긴다 */
+export function draftXlsxFormKey(names: XlsxNames): string | null {
+  const mark = names.texts[NAME_FORM];
+  const i = mark?.lastIndexOf('#') ?? -1;
+  return mark && i > 0 ? mark.slice(0, i) : null;
+}
+
+/**
+ * 두 틀의 칸 배치가 같은가 — 줄·열 수, 반복 구간, 병합, 엑셀로 주고받는 칸의 자리가 모두 같다.
+ * 칸 종류(글 → 선택)·색·테두리·라벨 글자·수식 내용은 달라도 된다 — 값은 칸 자리로 맞추고 종류는 올릴 때 검사한다.
+ * 같으면 옛 버전에서 받은 양식 파일을 새 버전에도 올릴 수 있다
+ */
+export function sameXlsxLayout(a: Sheet, b: Sheet, skipNames: readonly string[] = []): boolean {
+  if (a.cols.length !== b.cols.length || a.rows.length !== b.rows.length) return false;
+  const sections = (s: Sheet) => JSON.stringify(repeatSections(s).map((x) => [x.id, x.first, x.last]));
+  const merges = (s: Sheet) => JSON.stringify(s.merges.map((m) => [m.startRow, m.startCol, m.rowSpan, m.colSpan]).sort((x, y) => x[0] - y[0] || x[1] - y[1]));
+  if (sections(a) !== sections(b) || merges(a) !== merges(b)) return false;
+  for (let r = 0; r < a.rows.length; r++) {
+    for (let c = 0; c < a.cols.length; c++) if (!fillable(a, r, c, skipNames) !== !fillable(b, r, c, skipNames)) return false;
+  }
+  return true;
+}
+
 /** 엑셀로 주고받는 칸인가 — 기안자가 직접 쓰는 칸 중 시스템이 채우는 칸·선택 창 칸을 뺀 것 */
 export function fillable(s: Sheet, r: number, c: number, skipNames: readonly string[]): CellInput | undefined {
   const input = draftInputOf(s, r, c);
@@ -249,10 +272,13 @@ export interface DraftXlsxFillInput {
   skipNames?: readonly string[];
   /** 조직도 — 없으면 사람·부서 칸은 받지 않는다 */
   people?: XlsxPeople;
+  /** 파일이 받아진 옛 서식 버전 — 그 버전의 키와 틀. 칸 배치가 지금 틀과 같으면(sameXlsxLayout) 받는다 */
+  from?: { formKey: string; template: Sheet };
 }
 
 export type DraftXlsxFillResult =
-  | { ok: false; error: string }
+  /** byHeader — 칸 자리로는 못 맞추는 양식(서식 구성이 바뀜). 표만 열 제목으로 맞춰 받을 수 있다(listExcel.ts) */
+  | { ok: false; error: string; byHeader?: boolean }
   | {
       ok: true;
       extras: RowExtras;
@@ -277,10 +303,17 @@ export const listOf = (labels: string[]) => {
 };
 
 /** 올린 엑셀의 값을 문서 값으로 */
-export function fillFromXlsx({ template, formKey, extras, values, refs, xlsx, names, skipNames = [], people }: DraftXlsxFillInput): DraftXlsxFillResult {
+export function fillFromXlsx({ template, formKey, extras, values, refs, xlsx, names, skipNames = [], people, from }: DraftXlsxFillInput): DraftXlsxFillResult {
   const mark = names.texts[NAME_FORM];
   if (mark === undefined) return { ok: false, error: '이 화면의 [엑셀로 받기]로 받은 파일이 아닙니다. 먼저 [엑셀로 받기]로 양식을 받아 그 파일에 써 주세요.' };
-  if (mark !== markOf(formKey, template)) return { ok: false, error: '다른 서식이거나 서식이 바뀌기 전에 받은 파일입니다. [엑셀로 받기]로 양식을 다시 받아 써 주세요.' };
+  // 옛 버전에서 받은 파일 — 칸 배치가 그대로면 받는다(줄·열 구성이 바뀐 버전은 값이 엉뚱한 칸에 들어가므로 받지 않는다)
+  const older = from !== undefined && mark === markOf(from.formKey, from.template);
+  if (older && !sameXlsxLayout(from.template, template, skipNames)) {
+    return { ok: false, byHeader: true, error: '이 파일을 받은 뒤 서식의 줄·열 구성이 바뀌었습니다. [엑셀로 받기]로 양식을 다시 받아 써 주세요.' };
+  }
+  if (!older && mark !== markOf(formKey, template)) return { ok: false, byHeader: true, error: '다른 서식이거나 서식이 바뀌기 전에 받은 파일입니다. [엑셀로 받기]로 양식을 다시 받아 써 주세요.' };
+  /** 파일을 받을 때의 틀 — 줄 표시가 어긋난 파일에서 그때 써 있던 글자(라벨)로 줄을 찾는다 */
+  const gotTemplate = older ? from.template : template;
 
   // 받을 때의 줄 수 — 그때 펼친 모양(줄 번호)으로 이름을 심었다
   let gotExtras: RowExtras = {};
@@ -301,7 +334,7 @@ export function fillFromXlsx({ template, formKey, extras, values, refs, xlsx, na
   const xRow = (r: number) => xMap[r];
   const lastXRow = xlsx.rows.length - 1;
   /** 받을 때 모양 — 줄마다 서식이 써 둔 글자(라벨)를 읽는다 */
-  const gotShape = expandRepeats(template, gotExtras);
+  const gotShape = expandRepeats(gotTemplate, gotExtras);
   const flat = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim();
   /** 그 줄에 서식이 써 둔 글자 — 기안자가 쓰는 칸·수식·시스템이 채우는 칸은 뺀다(엑셀에서 바뀌지 않는 글자만) */
   const labelsOf = (g: number): { xc: number; text: string }[] =>

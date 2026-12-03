@@ -7,8 +7,8 @@ import { nowLocalIso } from '@/shared/lib/datetime';
 import { useOrgTree } from '@/features/gw/useOrgTree';
 import { CalendarRangePicker } from '../formFields/CalendarRangePicker';
 import { SelectorDialog } from '../components/DraftRecipientSection';
-import { useFormVersionSheet } from '@/features/gw/useApprovalFormVersions';
-import { versionKey } from '@/domain/approvalForm/sheetVersion';
+import { fetchFormVersionSheet, useFormVersionSheet } from '@/features/gw/useApprovalFormVersions';
+import { parseVersionKey, versionKey } from '@/domain/approvalForm/sheetVersion';
 import { docTitleLook } from '@/domain/approvalForm/docTitle';
 import { autoNumberPreview } from '@/domain/approvalForm/autoNumber';
 import {
@@ -53,7 +53,7 @@ import { SHEET_NAMED_KEY, collectNamed, sheetWith, type NamedValues } from '@/do
 import { RELATED_IMPORT_ENABLED, SHEET_LABELED_KEY, canImportRelated, collectLabeled, importRelated } from '@/domain/approvalForm/sheet/labelMatch';
 import { type RowExtras, SHEET_ROWS_KEY, addRepeatRow, expandRepeats, healRepeatSections, insertRepeatRowAfter, readRowExtras, removeRepeatRow, removeRepeatRowAt, repeatSections } from '@/domain/approvalForm/sheet/repeatRows';
 import { extrasAnchorRow, extrasHiddenRows } from '@/domain/approvalForm/sheet/docExtras';
-import { draftXlsxExport, fillFromXlsx, hasXlsxFillCells, isDraftXlsx } from '@/domain/approvalForm/sheet/draftExcel';
+import { draftXlsxExport, draftXlsxFormKey, fillFromXlsx, hasXlsxFillCells, isDraftXlsx } from '@/domain/approvalForm/sheet/draftExcel';
 import { fillFromListXlsx, type ListXlsxAliases } from '@/domain/approvalForm/sheet/listExcel';
 import { LogoMarkProvider } from '../components/CompanyLetterhead';
 import { XLSX_PREVIEW_ENABLED } from '@/domain/approvalForm/sheet/xlsxPreview';
@@ -826,14 +826,31 @@ export function SheetDraftForm({
     } catch (e) {
       return alert(e instanceof XlsxError ? e.message : '엑셀 파일을 읽지 못했습니다.');
     }
+    // 같은 서식의 옛 버전에서 받은 양식 — 그 버전의 틀을 읽어 칸 배치가 그대로인지 본다(그대로면 받는다)
+    let from: { formKey: string; template: Sheet } | undefined;
+    const fileKey = draftXlsxFormKey(read.names);
+    const fileVer = fileKey && fileKey !== key ? parseVersionKey(fileKey) : null;
+    if (fileKey && fileVer && fileVer.formId === formId) {
+      const old = await fetchFormVersionSheet(fileVer.formId, fileVer.version).catch(() => null);
+      if (old) from = { formKey: fileKey, template: old };
+    }
     // 파일을 읽는 동안 화면에서 쓴 값이 있을 수 있다 — 읽고 난 뒤의 값(latest)에 얹는다
     if (!latest.current?.tplSheet) return;
     const { tplSheet: tpl, extras: ex, rawValues: raw, refs: rf } = latest.current;
     // 사람·부서 칸은 엑셀에 쓴 이름으로 조직도에서 찾는다
     const people = { users: org.users.map((u) => ({ id: u.id, name: u.name, dept: u.dept })), depts: org.depts.map((d) => d.name) };
-    if (!isDraftXlsx(read.names)) {
-      const list = fillFromListXlsx({ template: tpl, extras: ex, values: readSheetValues(raw), refs: rf, skipNames: xlsxSkip, people, aliases: xlsxAliases, xlsx: read.xlsx });
-      if (!list.ok) return alert(list.error);
+    if (!isDraftXlsx(read.names)) return fillList(false);
+    const res = fillFromXlsx({ template: tpl, formKey: key, extras: ex, values: readSheetValues(raw), refs: rf, skipNames: xlsxSkip, people, from, ...read });
+    // 칸 자리로 못 맞추는 양식(서식 구성이 바뀐 옛 양식 등) — 표만 열 제목으로 맞춰 받는다
+    if (!res.ok) return res.byHeader ? fillList(true, res.error) : alert(res.error);
+    if (!res.changed && !res.rowDelta) return alert(`엑셀 파일에 화면과 다른 값이 없습니다.${res.notes.length ? `\n\n받지 않은 것\n- ${res.notes.join('\n- ')}` : ''}`);
+    const rows = res.rowDelta ? ` 표의 줄은 ${Math.abs(res.rowDelta)}줄 ${res.rowDelta > 0 ? '늘어납니다' : '줄어듭니다'}.` : '';
+    return preview(res, false, '엑셀 파일의 값을 채웠습니다.', [`[엑셀로 받기]로 받은 파일의 값을 칸 자리 그대로 채웁니다.${rows}`], res.notes);
+
+    /** 열 제목으로 맞춰 표에 채운다. draftFile — 칸 자리로 못 맞춘 양식(그 까닭 why)이라 표만 받는다 */
+    function fillList(draftFile: boolean, why = '') {
+      const list = fillFromListXlsx({ template: tpl, extras: ex, values: readSheetValues(raw), refs: rf, skipNames: xlsxSkip, people, aliases: xlsxAliases, xlsx: read.xlsx, draftFile });
+      if (!list.ok) return alert(draftFile ? why : list.error);
       const cols = list.columns.map((x) => (x.header && x.header !== x.label ? `${x.label} ← ${x.header}` : x.label)).join(', ');
       const order = [list.sortedBy ? `줄은 '${list.sortedBy}' 빠른 순으로 놓습니다.` : '', list.numbered ? '번호는 1부터 다시 매깁니다.' : ''].filter(Boolean).join(' ');
       const delta = list.rowDelta ? ` 표의 줄은 ${Math.abs(list.rowDelta)}줄 ${list.rowDelta > 0 ? '늘어납니다' : '줄어듭니다'}.` : '';
@@ -841,13 +858,8 @@ export function SheetDraftForm({
         `엑셀의 ${list.rows}줄을 '${list.table}' 표에 채웁니다.${delta} 표에 이미 쓴 내용은 엑셀 내용으로 바뀝니다(엑셀에 없는 열은 빈 칸).`,
         `맞춘 열: ${cols}`,
         ...(order ? [order] : []),
-      ], [...list.notes, ...cut]);
+      ], [...(draftFile ? ['서식 구성이 바뀌기 전에 받은 양식이라 표의 줄만 열 제목으로 맞춰 받았습니다. 표 밖의 칸(기간 등)은 화면에서 확인해 주세요.'] : []), ...list.notes, ...cut]);
     }
-    const res = fillFromXlsx({ template: tpl, formKey: key, extras: ex, values: readSheetValues(raw), refs: rf, skipNames: xlsxSkip, people, ...read });
-    if (!res.ok) return alert(res.error);
-    if (!res.changed && !res.rowDelta) return alert(`엑셀 파일에 화면과 다른 값이 없습니다.${res.notes.length ? `\n\n받지 않은 것\n- ${res.notes.join('\n- ')}` : ''}`);
-    const rows = res.rowDelta ? ` 표의 줄은 ${Math.abs(res.rowDelta)}줄 ${res.rowDelta > 0 ? '늘어납니다' : '줄어듭니다'}.` : '';
-    preview(res, false, '엑셀 파일의 값을 채웠습니다.', [`[엑셀로 받기]로 받은 파일의 값을 칸 자리 그대로 채웁니다.${rows}`], res.notes);
 
     /** 올린 값을 문서에 넣는다 — 미리보기를 켰으면(XLSX_PREVIEW_ENABLED) 창을 띄워 [적용]을 눌러야 들어간다 */
     function preview(got: { extras: RowExtras; values: Record<string, string>; refs: Record<string, string>; base: Record<string, string>; baseRefs: Record<string, string> }, /** 표를 통째로 엑셀 내용으로 바꾸는 올리기(목록 엑셀)인가 */ whole: boolean, done: string, summary: string[], notes: string[]) {

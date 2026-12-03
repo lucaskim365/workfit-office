@@ -14,6 +14,7 @@
  *   표 밖의 값, 표 안에서 엑셀로 못 받는 칸(선택 창 칸·시스템이 채우는 칸)의 값은 그대로
  * - 엑셀에서 숨긴 줄(필터로 가린 줄)은 받지 않고 알린다
  * - 내용 줄은 열 제목 아래로 이어진 줄까지 — 통째로 빈 줄을 만나면 멈춘다. 합계 줄('합계(2건)', '국내 소계')은 받지 않는다
+ * - 맞춘 열이 모두 비었거나 서식이 미리 써 둔 글자('2026.')뿐인 줄은 안 쓴 줄 — 받지 않는다
  * - 서식을 [엑셀로 받기]로 받은 모양인데 숨은 표시만 사라진 파일은 받지 않고 다시 받게 알린다(목록으로 받으면 표 밖 값이 버려진다)
  */
 import { cellKey, type Sheet } from '@/lib/sheet/core';
@@ -183,6 +184,8 @@ export interface ListXlsxFillInput {
   /** 조직도 — 없으면 사람·부서 칸은 받지 않는다 */
   people?: XlsxPeople;
   aliases?: ListXlsxAliases;
+  /** [엑셀로 받기]로 받은 양식인데 칸 자리로는 못 맞추는 파일(서식 구성이 바뀐 옛 양식) — 표만 열 제목으로 받는다 */
+  draftFile?: boolean;
 }
 
 export type ListXlsxFillResult =
@@ -210,7 +213,7 @@ export type ListXlsxFillResult =
     };
 
 /** 올린 엑셀의 줄들을 서식의 표에 */
-export function fillFromListXlsx({ template, extras, values, refs, xlsx, skipNames = [], people, aliases = {} }: ListXlsxFillInput): ListXlsxFillResult {
+export function fillFromListXlsx({ template, extras, values, refs, xlsx, skipNames = [], people, aliases = {}, draftFile = false }: ListXlsxFillInput): ListXlsxFillResult {
   const sections = repeatSections(template);
   if (sections.length === 0) return { ok: false, error: '이 서식에는 줄을 늘려 쓰는 표가 없어 목록 엑셀을 올릴 수 없습니다. [엑셀로 받기]로 양식을 받아 그 파일에 써 주세요.' };
 
@@ -219,7 +222,7 @@ export function fillFromListXlsx({ template, extras, values, refs, xlsx, skipNam
   const screenSections = repeatSections(screen);
   const columnsOf = (sec: RepeatSection) => formColumns(template, sec, skipNames, aliases, screen, screenSections.find((x) => x.id === sec.id)?.first ?? sec.first);
   const headerKeys = new Set(sections.flatMap((sec) => columnsOf(sec).map((f) => f.key)));
-  if (looksLikeDraftFile(template, xlsx, headerKeys)) {
+  if (!draftFile && looksLikeDraftFile(template, xlsx, headerKeys)) {
     return { ok: false, error: '이 서식을 [엑셀로 받기]로 받은 파일로 보이는데, 파일 안의 숨은 표시가 사라져 칸 자리를 찾을 수 없습니다. [엑셀로 받기]로 양식을 다시 받아 그 파일에 써 주세요.' };
   }
   // 열 제목 줄 — 표마다 머리글이 가장 많이 맞는 줄(같으면 위쪽 줄, 위쪽 표)
@@ -272,6 +275,9 @@ export function fillFromListXlsx({ template, extras, values, refs, xlsx, skipNam
   // 합계 줄과 맞춘 열이 모두 빈 줄은 뺀다
   const cell = (x: number, xc: number) => String(xlsx.rows[x]?.[xlsx.cols[xc]] ?? '');
   const mappedCols = [...mapped.values()];
+  /** 엑셀 열 → 서식이 그 열에 미리 써 둔 글자('2026.') — 받은 양식의 안 쓴 줄은 이 글자만 남아 있다 */
+  const presetAt = new Map([...mapped].map(([c, xc]) => [xc, String(template.rows[sec.first]?.[template.cols[c]] ?? '').trim()]));
+  const unused = (x: number) => mappedCols.every((xc) => ['', presetAt.get(xc)].includes(cell(x, xc).trim()));
   const notes: string[] = [];
   let data: number[] = [];
   let hidden = 0;
@@ -287,10 +293,11 @@ export function fillFromListXlsx({ template, extras, values, refs, xlsx, skipNam
       if (data.length === 0) continue;
       let below = 0;
       for (let y = x + 1; y < xlsx.rows.length; y++) if (xlsx.cols.some((col) => String(xlsx.rows[y]?.[col] ?? '').trim() !== '')) below++;
-      if (below) notes.push(`빈 줄 아래에 있는 ${below}줄은 받지 않았습니다. 받으려면 엑셀에서 빈 줄을 지워 주세요.`);
+      // 받은 양식의 표 아래 줄(맺음말·날짜)은 서식 것이라 알리지 않는다
+      if (below && !draftFile) notes.push(`빈 줄 아래에 있는 ${below}줄은 받지 않았습니다. 받으려면 엑셀에서 빈 줄을 지워 주세요.`);
       break;
     }
-    if (isTotalText(firstText, mappedCols.includes(firstCol)) || mappedCols.every((xc) => cell(x, xc).trim() === '')) continue;
+    if (isTotalText(firstText, mappedCols.includes(firstCol)) || unused(x)) continue;
     data.push(x);
   }
   if (data.length === 0) return { ok: false, error: '엑셀의 열 제목 아래에 받을 내용 줄이 없습니다.' };

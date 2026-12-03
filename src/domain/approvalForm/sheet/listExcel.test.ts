@@ -298,3 +298,16 @@ test('카드사 제목만 있는 엑셀 — 사용자는 참석자로, 거래처
   assert.deepEqual(res.columns.map((x) => x.label + '←' + x.header), ['날짜←이용일자', '사용처←가맹점명', '금액←매출금액', '참석자←사용자', '고객 및 협력사←거래처']);
   assert.deepEqual(table, [['1', '2026.10.01', '택시', '9300', '김승기', '씨엠텍', '']]);
 });
+
+test('서식 구성이 바뀌기 전에 받은 양식(draftFile) — 표의 쓴 줄만 열 제목으로 받는다. 안 쓴 줄(미리 쓴 글자뿐)·합계 줄은 받지 않는다', () => {
+  const tpl = template();
+  const rows = tpl.rows.map((row) => tpl.cols.map((col) => String(row[col] ?? '')));
+  rows[3][1] = '2026.11.03';
+  rows[3][2] = '식당';
+  rows[3][3] = '12000';
+  const { res, table, sheet } = fill(xlsxOf(rows), { template: tpl, draftFile: true });
+  assert.equal(res.rows, 1);
+  assert.deepEqual(table[0].slice(0, 4), ['1', '2026.11.03', '식당', '12000']);
+  assert.equal(sheet.rows[4][tpl.cols[0]], '합계', '표는 한 줄, 합계가 바로 아래');
+  assert.deepEqual(res.notes, []);
+});
