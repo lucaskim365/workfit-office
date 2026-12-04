@@ -107,6 +107,7 @@ const SCREEN_COMPONENTS: Record<string, ComponentType> = {
   '/biz/project': lazy(() => import('@/modules/biz/project/BizProjectScreen')),
   '/biz/po': lazy(() => import('@/modules/biz/po/BizPoScreen')),
   '/biz/purchase': lazy(() => import('@/modules/biz/purchase/BizPurchaseScreen')),
+  '/biz/build': lazy(() => import('@/modules/biz/build/BizBuildScreen')),
   '/base/code': lazy(() => import('@/modules/base/code/CodeScreen')),
   '/base/biz-category': lazy(() => import('@/modules/biz/company/BizCategoryScreen')),
   '/base/company-class': lazy(() => import('@/modules/base/companyClass/CompanyClassScreen')),
