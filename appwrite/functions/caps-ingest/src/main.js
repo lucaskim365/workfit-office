@@ -24,6 +24,10 @@ import { z } from 'zod';
 import { resolveUserId } from './token.js';
 import { affiliationOf, headDepts, matchesExecMapping, memberUserIds } from './scope.js';
 import { commuteScopeFromAuthz, givesCommuteView, toAssignment, toDept, toPosition, toRole, toUser } from './authz.js';
+import { createReads, isReadBusy } from './reads.js';
+
+/** 조회가 읽은 것을 잠깐 기억해 두는 곳 — 실행 사이에 남는다(같은 런타임 프로세스). reads.js */
+const reads = createReads();
 
 /* ------------------------------------------------------------------ 계약 §2 인증 */
 
@@ -299,6 +303,8 @@ async function authzViewerScope(dbs, DB, me, aff, myEmployees, myEmpId, myName, 
   try {
     roleDocs = await listAll(dbs, DB, 'authRoles', [Query.equal('kind', ['super', 'base', 'custom'])], log);
   } catch (err) {
+    // 서버가 바빠 못 읽은 것은 '역할 없음'이 아니다 — 예전 규칙으로 넘어가면 범위가 달라진다
+    if (isReadBusy(err)) throw err;
     log(`authRoles 조회 스킵/실패 — 예전 규칙: ${err?.message || err}`);
     return null;
   }
@@ -377,6 +383,7 @@ async function resolveViewerScope(dbs, DB, uid, log) {
       .listDocuments(DB, 'roleMappings', [Query.equal('roleCode', ['EXEC', 'OPERATOR']), Query.limit(100)])
       .then((r) => r.documents)
       .catch((err) => {
+        if (isReadBusy(err)) throw err;
         log(`roleMappings 조회 스킵/실패: ${err?.message || err}`);
         return [];
       }),
@@ -545,7 +552,7 @@ async function handleAppRead({ req, res, log, error, endpoint, projectId, apiKey
   if (!uid) return readFail(res, 'UNAUTHORIZED', '로그인이 필요합니다. 다시 로그인해 주세요.', 401);
 
   const payload = body.payload || {};
-  const dbs = new Databases(new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey));
+  const dbs = reads.wrap(new Databases(new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey)));
 
   try {
     /*
@@ -626,6 +633,11 @@ async function handleAppRead({ req, res, log, error, endpoint, projectId, apiKey
         return readFail(res, 'UNKNOWN_ACTION', `알 수 없는 요청입니다: ${action}`, 400);
     }
   } catch (e) {
+    // 서버가 바빠 되묻기가 제한 시간을 넘겼다 — 붙잡고 기다리지 않고 바로 돌려보낸다(화면이 한 번 다시 묻는다)
+    if (isReadBusy(e)) {
+      log(`read action=${action} busy`);
+      return readFail(res, 'BUSY', '근태 서버가 잠시 바쁩니다. 잠시 후 다시 시도해 주세요.', 503);
+    }
     // 원문에는 컬렉션·키 정보가 섞일 수 있어 로그에만 남긴다.
     error(`caps read(${action}): ${e?.message || e}`);
     return readFail(res, 'INTERNAL', '근태 조회 중 오류가 발생했습니다.', 500);
@@ -704,5 +716,8 @@ export default async ({ req, res, log, error }) => {
       /* noop — 대응은 5xx를 본 에이전트의 재시도가 한다. */
     }
     return res.json({ ok: false, error: 'internal' }, 500);
+  } finally {
+    // 적재로 바뀐 것은 조회가 기억해 둔 사본을 버린다 — 새 기록이 바로 보인다
+    reads.clear(['employees', 'attendance', 'holidays']);
   }
 };

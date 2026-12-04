@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
+import { isCommuteServerStuck } from '@/data/commute/commuteError';
 
 /**
  * 조직·기준 정보(부서·사용자·인명·직급·직책·겸직·역할·공휴일·공통코드)는 거의 바뀌지 않는데
@@ -10,6 +11,13 @@ export const MASTER_STALE_MS = 5 * 60_000;
 
 const MASTER_KEYS = ['users', 'departments', 'employeeProfiles', 'positions', 'jobTitles', 'departmentMembers', 'roleGroups', 'holidays', 'commonCodes'];
 
+/**
+ * 근태 조회 재시도 — 바로 끝난 실패(통신 끊김 등)는 한 번 다시 보내고, 서버가 막혀 난 실패는 다시 보내지 않는다.
+ * 막힌 서버에 다시 보내면 그 호출이 또 한도까지 서버를 붙잡는다(data/commute/callTurn 주석).
+ */
+export const commuteRetry = (failureCount: number, error: unknown): boolean => failureCount < 1 && !isCommuteServerStuck(error);
+
 export function applyQueryDefaults(client: QueryClient): void {
   for (const key of MASTER_KEYS) client.setQueryDefaults([key], { staleTime: MASTER_STALE_MS });
+  client.setQueryDefaults(['commute'], { retry: commuteRetry });
 }

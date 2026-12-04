@@ -2,6 +2,10 @@ import { Functions } from 'appwrite';
 import { client } from '@/shared/lib/appwrite';
 import { getWiddyToken } from '@/data/widdyChat/widdyAuth';
 import { RELOGIN_MESSAGE, requestRelogin } from '@/shared/lib/relogin';
+import { createCallTurn } from './callTurn';
+import { CommuteGatewayError, isCommuteServerStuck } from './commuteError';
+
+export { CommuteGatewayError, isCommuteServerStuck };
 import {
   commuteEmployeeSchema,
   commuteRecordSchema,
@@ -28,12 +32,8 @@ const FUNCTION_ID = (import.meta.env.VITE_CAPS_FUNCTION_ID as string | undefined
 /** Function이 붙어 있는지. 붙어 있지 않으면 화면은 fixture로 물러선다. */
 export const isCommuteBackendReady = Boolean(client);
 
-export class CommuteGatewayError extends Error {
-  constructor(public readonly code: string, message: string) {
-    super(message);
-    this.name = 'CommuteGatewayError';
-  }
-}
+/** 이보다 오래 기다리고도 답이 없으면 서버가 막힌 것으로 본다(동기 실행 한도는 30초). */
+const STUCK_AFTER_MS = 10_000;
 
 function getCurrentUserId(): string | null {
   try {
@@ -43,7 +43,12 @@ function getCurrentUserId(): string | null {
   }
 }
 
-async function call<T>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
+/** 한 번에 하나씩 보낸다. 서버가 막혀 실패한 호출 뒤에 줄 서 있던 것은 보내지 않는다(callTurn). */
+const inTurn = createCallTurn(isCommuteServerStuck);
+
+const call = <T>(action: string, payload: Record<string, unknown> = {}): Promise<T> => inTurn(() => send<T>(action, payload));
+
+async function send<T>(action: string, payload: Record<string, unknown>): Promise<T> {
   if (!client) throw new CommuteGatewayError('UNAVAILABLE', '근태 서버가 설정되지 않았습니다.');
 
   const token = getWiddyToken();
@@ -55,6 +60,8 @@ async function call<T>(action: string, payload: Record<string, unknown> = {}): P
 
   let raw: string;
   let status: number;
+  const startedAt = Date.now();
+  const stuck = () => Date.now() - startedAt >= STUCK_AFTER_MS;
   try {
     const execution = await new Functions(client).createExecution(
       FUNCTION_ID,
@@ -64,7 +71,7 @@ async function call<T>(action: string, payload: Record<string, unknown> = {}): P
     raw = execution.responseBody ?? '';
     status = execution.responseStatusCode ?? 0;
   } catch {
-    throw new CommuteGatewayError('UNAVAILABLE', '근태 서버에 연결하지 못했습니다.');
+    throw new CommuteGatewayError('UNAVAILABLE', '근태 서버에 연결하지 못했습니다.', { stuck: stuck() });
   }
 
   /*
@@ -72,7 +79,7 @@ async function call<T>(action: string, payload: Record<string, unknown> = {}): P
     그걸 `{}`로 읽으면 "조회는 됐는데 근태가 하나도 없다"로 보인다.
   */
   if (raw.trim() === '') {
-    throw new CommuteGatewayError('UNAVAILABLE', `근태 서버가 응답하지 않았습니다. (HTTP ${status})`);
+    throw new CommuteGatewayError('UNAVAILABLE', `근태 서버가 응답하지 않았습니다. (HTTP ${status})`, { stuck: stuck() });
   }
 
   let body: { data?: T; error?: { code: string; message: string } };

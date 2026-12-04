@@ -6,6 +6,7 @@ import vm from 'node:vm';
 /**
  * caps-ingest 조회의 열람 범위(resolveViewerScope) — 필요한 문서만 조건으로 묻고도 예전 규칙과 같은 결과를 내는지.
  * 가짜 DB 는 equal·limit·cursorAfter 를 실제처럼 적용하고, 조건 없는 전량 조회가 있었는지 기록한다.
+ * 조건은 실제 SDK 와 같은 모양(JSON 문자열)으로 만든다 — 화면 조회(handleAppRead)가 거치는 reads.js 가 그 모양을 읽는다.
  */
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -51,14 +52,14 @@ const DATA = {
   ],
 };
 
-function fixture(data = DATA) {
+function fixture(data = DATA, { busy = [] } = {}) {
   const calls = [];
   const Query = {
-    equal: (key, value) => ({ t: 'equal', key, values: Array.isArray(value) ? value : [value] }),
-    limit: (n) => ({ t: 'limit', n }),
-    cursorAfter: (id) => ({ t: 'after', id }),
-    greaterThanEqual: (key, value) => ({ t: 'gte', key, value }),
-    lessThanEqual: (key, value) => ({ t: 'lte', key, value }),
+    equal: (attribute, value) => JSON.stringify({ method: 'equal', attribute, values: Array.isArray(value) ? value : [value] }),
+    limit: (n) => JSON.stringify({ method: 'limit', values: [n] }),
+    cursorAfter: (id) => JSON.stringify({ method: 'cursorAfter', values: [id] }),
+    greaterThanEqual: (attribute, value) => JSON.stringify({ method: 'greaterThanEqual', attribute, values: [value] }),
+    lessThanEqual: (attribute, value) => JSON.stringify({ method: 'lessThanEqual', attribute, values: [value] }),
   };
   let uid = null;
   const extra = {
@@ -68,26 +69,30 @@ function fixture(data = DATA) {
   };
   // 적재 경로의 스키마(zod)는 이 테스트와 상관없다 — 어떤 호출·속성이든 받아 주는 자리 표시
   const anything = new Proxy(function () {}, { get: () => anything, apply: () => anything });
-  const context = vm.createContext({ z: anything, Query, console, ...extra });
+  const context = vm.createContext({ z: anything, Query, console, setTimeout, clearTimeout, ...extra });
   const scope = read('appwrite/functions/caps-ingest/src/scope.js').replace(/^export /gm, '');
   const authz = read('appwrite/functions/caps-ingest/src/authz.js').replace(/^export /gm, '');
+  const reads = read('appwrite/functions/caps-ingest/src/reads.js').replace(/^import [\s\S]*?;\r?\n/gm, '').replace(/^export /gm, '');
   const source = read('appwrite/functions/caps-ingest/src/main.js')
     .replace(/^import [\s\S]*?;\r?\n/gm, '')
     .replace('export default async', 'const entry = async');
-  vm.runInContext(`${scope}\n${authz}\n${source}\nglobalThis.resolveViewerScope = resolveViewerScope; globalThis.handleAppRead = handleAppRead;`, context);
+  vm.runInContext(`${scope}\n${authz}\n${reads}\n${source}\nglobalThis.resolveViewerScope = resolveViewerScope; globalThis.handleAppRead = handleAppRead;`, context);
   const dbs = {
-    listDocuments: async (_db, coll, queries) => {
-      const filters = queries.filter((q) => q.t === 'equal');
+    listDocuments: async (_db, coll, raw) => {
+      // 서버가 바빠 제한 시간 안에 못 읽은 경우(reads.js ReadBusyError)
+      if (busy.includes(coll)) throw Object.assign(new Error('read timed out'), { name: 'ReadBusyError' });
+      const queries = raw.map((q) => JSON.parse(q));
+      const filters = queries.filter((q) => q.method === 'equal');
       calls.push({ coll, filtered: filters.length > 0 });
-      let rows = (data[coll] ?? []).filter((r) => filters.every((f) => f.values.includes(r[f.key])));
+      let rows = (data[coll] ?? []).filter((r) => filters.every((f) => f.values.includes(r[f.attribute])));
       for (const q of queries) {
-        if (q.t === 'gte') rows = rows.filter((r) => r[q.key] >= q.value);
-        if (q.t === 'lte') rows = rows.filter((r) => r[q.key] <= q.value);
+        if (q.method === 'greaterThanEqual') rows = rows.filter((r) => r[q.attribute] >= q.values[0]);
+        if (q.method === 'lessThanEqual') rows = rows.filter((r) => r[q.attribute] <= q.values[0]);
       }
-      const after = queries.find((q) => q.t === 'after');
-      if (after) rows = rows.slice(rows.findIndex((r) => r.$id === after.id) + 1);
-      const limit = queries.find((q) => q.t === 'limit');
-      return { documents: limit ? rows.slice(0, limit.n) : rows };
+      const after = queries.find((q) => q.method === 'cursorAfter');
+      if (after) rows = rows.slice(rows.findIndex((r) => r.$id === after.values[0]) + 1);
+      const limit = queries.find((q) => q.method === 'limit');
+      return { documents: limit ? rows.slice(0, limit.values[0]) : rows };
     },
   };
   const resolve = async (uid) => {
@@ -243,4 +248,25 @@ test('새 체계에서도 조건 없는 전량 조회를 하지 않는다', asyn
     await resolve(uid);
     assert.deepEqual(calls.filter((c) => !c.filtered).map((c) => c.coll), [], uid);
   }
+});
+
+test('같은 조회를 다시 받아도 DB 에 다시 묻지 않는다(읽은 것을 기억)', async () => {
+  const { request, calls } = fixture(AUTHZ);
+  const first = await request('U033', 'bootstrap', { month: '2026-10', includeAll: true });
+  const asked = calls.length;
+  const again = await request('U033', 'bootstrap', { month: '2026-10', includeAll: true });
+  assert.deepEqual(again, first);
+  assert.equal(calls.length, asked);
+  // 다른 사람이 물어도 조직·권한·직원은 같은 사본을 쓴다 — 그 사람의 근태 기록만 새로 읽는다
+  await request('U001', 'listMonth', { empId: 11, month: '2026-10' });
+  assert.deepEqual(calls.slice(asked).map((c) => c.coll), ['attendance']);
+});
+
+test('서버가 바빠 권한을 못 읽으면 예전 규칙으로 넘어가지 않고 실패한다', async () => {
+  // U002 는 예전 임원 매핑으로는 전사 — 새 체계 역할을 못 읽었다고 그 규칙을 쓰면 안 된다
+  await assert.rejects(fixture(AUTHZ, { busy: ['authRoles'] }).resolve('U002'), { name: 'ReadBusyError' });
+  await assert.rejects(fixture(DATA, { busy: ['roleMappings'] }).resolve('U002'), { name: 'ReadBusyError' });
+  const out = await fixture(AUTHZ, { busy: ['authRoles'] }).request('U002', 'viewerScope');
+  assert.equal(out.status, 503);
+  assert.equal(out.body.error.code, 'BUSY');
 });
