@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { isCommuteServerStuck } from '@/data/commute/commuteError';
+import { isCommuteTransient } from '@/data/commute/commuteError';
 
 /**
  * 조직·기준 정보(부서·사용자·인명·직급·직책·겸직·역할·공휴일·공통코드)는 거의 바뀌지 않는데
@@ -12,12 +12,17 @@ export const MASTER_STALE_MS = 5 * 60_000;
 const MASTER_KEYS = ['users', 'departments', 'employeeProfiles', 'positions', 'jobTitles', 'departmentMembers', 'roleGroups', 'holidays', 'commonCodes'];
 
 /**
- * 근태 조회 재시도 — 바로 끝난 실패(통신 끊김 등)는 한 번 다시 보내고, 서버가 막혀 난 실패는 다시 보내지 않는다.
- * 막힌 서버에 다시 보내면 그 호출이 또 한도까지 서버를 붙잡는다(data/commute/callTurn 주석).
+ * 근태 조회 재시도 — 잠깐의 실패(서버가 바빠 빨리 돌려보냄·연결 끊김)만 세 번까지 다시 묻는다.
+ * 서버가 오래 붙잡혔다 실패한 것은 다시 묻지 않는다 — 그 호출이 또 한도까지 서버를 붙잡는다(data/commute/callTurn 주석).
  */
-export const commuteRetry = (failureCount: number, error: unknown): boolean => failureCount < 1 && !isCommuteServerStuck(error);
+export const COMMUTE_RETRIES = 3;
+export const commuteRetry = (failureCount: number, error: unknown): boolean => failureCount < COMMUTE_RETRIES && isCommuteTransient(error);
+
+/** 다시 묻기까지 — 1·2·4초를 기준으로 절반~1.5배 사이에서 어긋나게. 여러 화면이 같은 순간에 다시 몰리지 않는다. */
+export const commuteRetryDelay = (attempt: number, random: () => number = Math.random): number =>
+  Math.round(1000 * 2 ** attempt * (0.5 + random()));
 
 export function applyQueryDefaults(client: QueryClient): void {
   for (const key of MASTER_KEYS) client.setQueryDefaults([key], { staleTime: MASTER_STALE_MS });
-  client.setQueryDefaults(['commute'], { retry: commuteRetry });
+  client.setQueryDefaults(['commute'], { retry: commuteRetry, retryDelay: (attempt) => commuteRetryDelay(attempt) });
 }

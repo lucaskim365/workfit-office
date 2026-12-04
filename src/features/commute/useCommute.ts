@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import { commuteRepo } from '@/data/commute/commute.repo';
 
 /**
@@ -7,7 +7,7 @@ import { commuteRepo } from '@/data/commute/commute.repo';
  * 화면이 viewer·employees·month·month-all 을 따로 부르면 요청 4~5개가 동시에 서버를 붙잡고 기다려
  * 함수가 DB 를 읽을 서버 작업자가 모자라 30초씩 멈췄다(caps-ingest 'bootstrap' 주석). 이걸 먼저 부르고,
  * 끝나면(isSettled) 각 조회를 켠다 — 캐시가 채워져 있어 각 조회는 서버에 다시 묻지 않는다.
- * 실패하면(예: 아직 'bootstrap' 을 모르는 예전 함수) 각 조회가 예전처럼 따로 받는다.
+ * 끝내 실패하면 각 조회가 따로 받는다. 다시 묻는 규칙은 근태 조회 공통이다(app/queryDefaults commuteRetry).
  */
 export function useCommuteBootstrap(month: string, includeAll: boolean) {
   const qc = useQueryClient();
@@ -22,8 +22,6 @@ export function useCommuteBootstrap(month: string, includeAll: boolean) {
       return true;
     },
     staleTime: COMMUTE_REFETCH_INTERVAL_MS,
-    // 실패하면 바로 각 조회로 넘어간다 — 다시 시도하느라 화면을 더 붙잡지 않는다
-    retry: false,
   });
   return { isSettled: query.isSuccess || query.isError };
 }
@@ -88,4 +86,21 @@ export function useCommuteMonthAll(month: string | null, { enabled = true }: Com
     staleTime: COMMUTE_REFETCH_INTERVAL_MS,
     refetchInterval: COMMUTE_REFETCH_INTERVAL_MS,
   });
+}
+
+/**
+ * 근태를 끝내 받지 못했는가 — 받아 둔 값 없이 실패로 끝난 조회가 있고, 지금 다시 받는 중이 아닐 때.
+ * 화면이 "기록 없음"과 "못 불러옴"을 구분해 보여 주는 데 쓴다. retry 는 화면에 걸린 근태 조회를 다시 받는다.
+ */
+export function useCommuteLoadFailure() {
+  const qc = useQueryClient();
+  const fetching = useIsFetching({ queryKey: ['commute'] });
+  const failed =
+    fetching === 0 &&
+    qc
+      .getQueryCache()
+      .findAll({ queryKey: ['commute'], type: 'active' })
+      // 한 번에 받기(bootstrap)는 실패해도 각 조회가 대신 받는다 — 각 조회의 결과로 판단한다
+      .some((q) => q.queryKey[1] !== 'bootstrap' && q.state.status === 'error' && q.state.data === undefined);
+  return { failed, retry: () => void qc.refetchQueries({ queryKey: ['commute'], type: 'active' }) };
 }
