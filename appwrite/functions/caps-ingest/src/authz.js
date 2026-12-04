@@ -124,12 +124,15 @@ export const toAssignment = (d) => ({
 });
 export const toDept = (d) => ({ id: d.id ?? d.$id, name: d.name, parentId: d.parentId ?? null, headUserId: d.headUserId ?? null });
 export const toPosition = (d) => ({ id: d.id ?? d.$id, name: d.name, rank: Number(d.rank ?? 9) });
-/** 계정 + 인명관리 — 웹 앱(useOrgTree)과 같이 부서·직급 이름은 인명관리를 앞세운다 */
-export const toUser = (me, profile) => ({
+/**
+ * 계정 + 본직 소속 — 소속은 인명관리의 ID로 찾은 현재 이름(scope.js affiliationOf)만 쓴다.
+ * 계정·인명관리의 이름 칸은 부서 이동·이름 변경을 따라가지 않는 옛 사본이라 보지 않는다(웹 앱 저장소와 같은 규칙).
+ */
+export const toUser = (me, aff) => ({
   id: me.id,
   status: me.status,
-  deptId: me.deptId || undefined,
-  dept: profile?.dept || me.dept || '미지정',
-  position: profile?.position || me.position || '사원',
+  deptId: aff?.deptId || undefined,
+  dept: aff?.dept || '미지정',
+  position: aff?.position || '사원',
   assignments: json(me.assignments, []),
 });

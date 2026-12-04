@@ -289,7 +289,7 @@ async function mastersOf(dbs, DB, profiles, log) {
  * 새 권한 체계(authRoles·authAssignments)로 정한 열람 범위. 역할이 없거나(옮기기 전) 못 읽으면 null — 예전 규칙으로 간다.
  * 판정은 authz.js(웹 앱 판정 엔진과 같은 규칙)가 하고, 여기서는 범위 안 부서의 직원을 찾는다.
  */
-async function authzViewerScope(dbs, DB, me, myProfiles, myEmployees, myEmpId, myName, log) {
+async function authzViewerScope(dbs, DB, me, aff, myEmployees, myEmpId, myName, log) {
   /*
     전량 조회는 하지 않는다(요청이 몰리면 30초 한도에 걸린다 — caps-ingest-read.test). 판정에 쓰이는 것만 조건으로 묻는다.
     역할은 종류 조건으로 전부(웹 앱처럼 하나라도 있으면 새 체계), 지정은 열람을 주는 역할 것만,
@@ -306,7 +306,7 @@ async function authzViewerScope(dbs, DB, me, myProfiles, myEmployees, myEmpId, m
   const roles = roleDocs.map(toRole);
   const viewRoleIds = roles.filter((r) => r.use && r.kind !== 'base' && givesCommuteView(r)).map((r) => r.id);
   const assignments = (viewRoleIds.length ? await listWhereIn(dbs, DB, 'authAssignments', 'roleId', viewRoleIds, log) : []).map(toAssignment);
-  const user = toUser(me, myProfiles[0]);
+  const user = toUser(me, aff);
 
   const deptById = new Map();
   const keep = (docs) => {
@@ -357,12 +357,9 @@ async function authzViewerScope(dbs, DB, me, myProfiles, myEmployees, myEmpId, m
   }
   const deptIds = [...sc.deptIds];
   const deptNames = org.depts.filter((d) => sc.deptIds.has(d.id)).map((d) => d.name);
-  // 범위 안 부서의 인명관리 — 부서 ID 가 맞는 것 + ID 를 아직 안 채운 예전 프로필 중 부서 이름이 맞는 것
-  const [byId, byName] = await Promise.all([
-    listWhereIn(dbs, DB, 'employeeProfiles', 'deptId', deptIds, log),
-    listWhereIn(dbs, DB, 'employeeProfiles', 'dept', deptNames, log),
-  ]);
-  const memberIds = memberUserIds([...byId, ...byName], deptIds, { depts: deptDocs, positions: [], jobTitles: [] });
+  // 범위 안 부서의 인명관리 — 부서 ID 로만 찾는다(이름 칸은 옛 사본)
+  const profiles = await listWhereIn(dbs, DB, 'employeeProfiles', 'deptId', deptIds, log);
+  const memberIds = memberUserIds(profiles, deptIds, { depts: deptDocs, positions: [], jobTitles: [] });
   memberIds.add(uid);
   const members = await listWhereIn(dbs, DB, 'users', 'id', [...memberIds], log);
   const employees = await listWhereIn(dbs, DB, 'employees', 'name', members.map((u) => String(u.name).trim()), log);
@@ -396,7 +393,7 @@ async function resolveViewerScope(dbs, DB, uid, log) {
 
   // 0. 새 권한 체계로 옮겼으면(authRoles 에 역할이 있으면) 그것만 본다 — 화면과 같은 판정. 아래 예전 규칙은 쓰지 않는다
   if (me) {
-    const viaAuthz = await authzViewerScope(dbs, DB, me, myProfiles, myEmployees, myEmpId, myName, log);
+    const viaAuthz = await authzViewerScope(dbs, DB, me, aff, myEmployees, myEmpId, myName, log);
     if (viaAuthz) return viaAuthz;
   }
 
@@ -422,13 +419,10 @@ async function resolveViewerScope(dbs, DB, uid, log) {
     return { empIds, kind: 'self', deptNames: [], myEmpId, myName };
   }
 
-  // 맡은 부서의 인명관리 — 부서 ID 가 맞는 것 + ID 를 아직 안 채운 예전 프로필 중 부서 이름이 맞는 것
-  const [byId, byName] = await Promise.all([
-    listWhereIn(dbs, DB, 'employeeProfiles', 'deptId', deptIds, log),
-    listWhereIn(dbs, DB, 'employeeProfiles', 'dept', deptNames, log),
-  ]);
+  // 맡은 부서의 인명관리 — 부서 ID 로만 찾는다(이름 칸은 옛 사본)
+  const profiles = await listWhereIn(dbs, DB, 'employeeProfiles', 'deptId', deptIds, log);
   const headedMasters = { depts: [...headed, ...masters.depts], positions: [], jobTitles: [] };
-  const memberIds = memberUserIds([...byId, ...byName], deptIds, headedMasters);
+  const memberIds = memberUserIds(profiles, deptIds, headedMasters);
   const members = await listWhereIn(dbs, DB, 'users', 'id', [...memberIds], log);
   const memberNames = members.map((u) => String(u.name).trim());
   const employees = await listWhereIn(dbs, DB, 'employees', 'name', memberNames, log);

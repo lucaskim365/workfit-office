@@ -25,7 +25,7 @@ const DATA = {
     { $id: 'p4', userId: 'U004', deptId: 'D2', positionId: 'P1', jobTitleId: 'J1' },
     { $id: 'p5', userId: 'U005', deptId: 'D2', positionId: 'P1', jobTitleId: null },
     { $id: 'p6', userId: 'U006', deptId: 'D9', positionId: 'P9', jobTitleId: null },
-    // ID 를 아직 안 채운 예전 프로필 — 부서 이름으로 찾는다
+    // ID 를 아직 안 채운 예전 프로필 — 본인 소속은 이름 칸으로 풀지만, 부서 소속자 조회(ID 기준)에는 잡히지 않는다
     { $id: 'p7', userId: 'U007', dept: '개발1팀', position: '사원', jobTitle: '' },
   ],
   departments: [
@@ -120,9 +120,9 @@ test('직급이 임원 명칭(상무이사)이면 전사', async () => {
   assert.equal((await resolve('U006')).kind, 'admin');
 });
 
-test('부서장(headUserId): 맡은 부서 전원 — 인명관리 ID 가 없는 예전 프로필도 부서 이름으로 포함', async () => {
+test('부서장(headUserId): 맡은 부서 전원 — 소속자는 부서 ID 로만 찾는다(ID 없는 예전 프로필은 빠진다)', async () => {
   const { resolve } = fixture();
-  assert.deepEqual(await resolve('U033'), { kind: 'head', empIds: [11, 13, 17], deptNames: ['개발1팀'], myEmpId: 13 });
+  assert.deepEqual(await resolve('U033'), { kind: 'head', empIds: [11, 13], deptNames: ['개발1팀'], myEmpId: 13 });
 });
 
 test('부서장 지정이 없어도 팀장 직책이면 자기 부서 전원', async () => {
@@ -211,9 +211,17 @@ test('새 체계: 최고 관리자 부서 지정 — 그 부서 소속(U006, D9)
   assert.equal((await resolve('U006')).kind, 'admin');
 });
 
+test('새 체계: 소속은 부서 ID 로 본다 — 이름 칸이 옛 부서여도 지금 부서로 판정', async () => {
+  // 부서를 옮긴 사람 — 이름 칸은 옛 부서 그대로 남는다
+  const moved = (userId, deptId, dept) => ({ ...AUTHZ, employeeProfiles: AUTHZ.employeeProfiles.map((p) => (p.userId === userId ? { ...p, deptId, dept } : p)) });
+  // 최고 관리자 지정 부서(D9)로 옮겨 온 사람은 전사, 그 부서에서 나간 사람은 본인만
+  assert.equal((await fixture(moved('U001', 'D9', '개발1팀')).resolve('U001')).kind, 'admin');
+  assert.equal((await fixture(moved('U006', 'D2', '경영지원')).resolve('U006')).kind, 'self');
+});
+
 test('새 체계: 부서장 역할 — 맡은 부서만(하위 미포함)', async () => {
   const { resolve } = fixture(AUTHZ);
-  assert.deepEqual(await resolve('U033'), { kind: 'head', empIds: [11, 13, 17], deptNames: ['개발1팀'], myEmpId: 13 });
+  assert.deepEqual(await resolve('U033'), { kind: 'head', empIds: [11, 13], deptNames: ['개발1팀'], myEmpId: 13 });
 });
 
 test('새 체계: 지정 조직(하위 포함) — 관리 권한이 열람을 포함, 본인도 보인다', async () => {
@@ -221,7 +229,7 @@ test('새 체계: 지정 조직(하위 포함) — 관리 권한이 열람을 �
   const s = await resolve('U005');
   assert.equal(s.kind, 'head');
   assert.deepEqual(s.deptNames.sort(), ['개발1팀', '개발1팀 1파트']);
-  assert.deepEqual(s.empIds, [11, 13, 15, 17, 18]);
+  assert.deepEqual(s.empIds, [11, 13, 15, 18]);
 });
 
 test('새 체계: 아무 역할도 안 맞으면 본인만', async () => {

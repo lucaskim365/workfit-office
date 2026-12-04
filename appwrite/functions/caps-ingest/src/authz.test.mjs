@@ -84,11 +84,15 @@ test('전 직원 역할에 열람이 있으면 모두 전사', () => {
   assert.ok(resolveGrants(users[7], r, [], org).grants.get('commute.view').all);
 });
 
-test('Appwrite 문서 변환 — JSON 글자 칸을 풀고, 부서·직급 이름은 인명관리를 앞세운다', () => {
+test('Appwrite 문서 변환 — JSON 글자 칸을 풀고, 소속은 ID로 찾은 본직만 쓴다', () => {
   assert.deepEqual(toRole({ $id: 'R', kind: 'custom', use: true, permissions: '["commute.view"]' }).permissions, ['commute.view']);
   assert.deepEqual(toAssignment({ roleId: 'R', targetType: 'USER', targetId: 'u', scopeType: 'DEPTS', scopeDeptIds: '["D2"]', scopeSub: false }).scopeDeptIds, ['D2']);
-  const u = toUser({ id: 'u', dept: '옛부서', position: '사원', assignments: '[{"deptId":"D3"}]' }, { dept: '개발팀', position: '팀장' });
+  const u = toUser({ id: 'u', dept: '옛부서', position: '사원', assignments: '[{"deptId":"D3"}]' }, { deptId: 'D2', dept: '개발팀', position: '팀장' });
+  assert.equal(u.deptId, 'D2');
   assert.equal(u.dept, '개발팀');
   assert.equal(u.position, '팀장');
   assert.deepEqual(u.assignments, [{ deptId: 'D3' }]);
+  // 인명관리가 없으면(발령 전) 계정의 이름 칸으로 넘어가지 않는다
+  const none = toUser({ id: 'u', dept: '옛부서', position: '부장' }, { deptId: null, dept: undefined, position: undefined });
+  assert.deepEqual([none.deptId, none.dept, none.position], [undefined, '미지정', '사원']);
 });
