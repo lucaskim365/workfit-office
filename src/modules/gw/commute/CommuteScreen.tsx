@@ -17,6 +17,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { useSecurityContext } from '@/features/auth/useSecurityContext';
 import { commutePolicy } from '@/domain/security/policy/commutePolicy';
 import { useCommuteRoster, normName } from '@/features/commute/useCommuteRoster';
+import { CommuteLoadNotice } from '@/features/commute/CommuteLoadNotice';
 import { useLeaveLedger, type LeaveLedgerMode } from '@/features/commute/useLeaveLedger';
 import { GwHead } from '@/modules/gw/_gw';
 import { Button } from '@/shared/ui/Button';
@@ -877,6 +878,8 @@ export default function CommuteScreen() {
           </div>
         }
       />
+
+      <CommuteLoadNotice className="mt-4" />
 
       <div className="mt-4">
         {activeTab === TEAM_TAB ? (

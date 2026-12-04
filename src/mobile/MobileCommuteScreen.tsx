@@ -12,6 +12,7 @@ import { useMyPresence } from '@/features/userPresence/useUserPresence';
 import { PresenceBadge } from '@/features/userPresence/PresenceIndicator';
 import { useLeave } from '@/features/gw/useLeave';
 import { useCommuteBootstrap, useCommuteEmployees, useCommuteMonth, useCommuteViewer } from '@/features/commute/useCommute';
+import { CommuteLoadNotice } from '@/features/commute/CommuteLoadNotice';
 import { useCommuteEvaluation } from '@/features/commute/useCommuteEvaluation';
 import { getKoreanHoliday, requiredWorkSpan, timeToMinutes } from '@/domain/commute/engine';
 import type { CommuteRecord } from '@/domain/commute/schema';
@@ -228,6 +229,7 @@ export default function MobileCommuteScreen() {
       <MobileCommuteTabs active="me" />
 
       <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-4">
+        <CommuteLoadNotice />
         {/* 1. 디지털 시계 및 상태 카드 */}
         <div className="rounded-2xl border border-border/80 bg-white p-4 shadow-xs text-center">
           <span className="text-[11px] font-bold text-ink3">
