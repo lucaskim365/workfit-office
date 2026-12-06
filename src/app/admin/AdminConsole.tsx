@@ -66,11 +66,12 @@ export default function AdminConsole({ routes }: { routes: ReactNode }) {
   const activeUrl = pathname.startsWith(ADMIN_URL) ? pathname.slice(ADMIN_URL.length) || '/' : pathname;
   const atHome = activeUrl === '/' || activeUrl === '';
 
-  const [collapsed, setCollapsed] = useState<boolean>(() => readJson('admin_rail_collapsed', false));
+  /** 좌측 메뉴 — 기본은 닫힘(화면에 들어갈 때마다 닫힌 채로 시작, 펼치기는 사용자가) */
+  const [collapsed, setCollapsed] = useState(true);
   const [query, setQuery] = useState('');
   const [railOpen, setRailOpen] = useState<Record<string, boolean>>(() => readJson('admin_rail_open', {}));
   const [favs, setFavs] = useState<string[]>(() => readJson('admin_favs', []));
-  useEffect(() => { try { localStorage.setItem('admin_rail_collapsed', JSON.stringify(collapsed)); } catch { /* noop */ } }, [collapsed]);
+  useEffect(() => { setCollapsed(true); }, [activeUrl]);
   useEffect(() => { try { localStorage.setItem('admin_rail_open', JSON.stringify(railOpen)); } catch { /* noop */ } }, [railOpen]);
   useEffect(() => { try { localStorage.setItem('admin_favs', JSON.stringify(favs)); } catch { /* noop */ } }, [favs]);
   const toggleFav = (name: string) => setFavs((f) => (f.includes(name) ? f.filter((x) => x !== name) : [...f, name]));
