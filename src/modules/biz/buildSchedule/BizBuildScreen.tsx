@@ -16,8 +16,8 @@ import {
   isOverdue,
   nameOf,
   newBuildScheduleId,
+  datesReversed,
   sortSchedules,
-  validateBuildSchedule,
   visibleSchedules,
   type BuildSchedule,
 } from '@/domain/buildSchedule/schema';
@@ -52,8 +52,8 @@ const cell = `${bizTd} !px-2 !whitespace-normal break-keep align-middle`;
 
 /**
  * 사업관리 › 구축 일정관리 — 인프라팀이 표 칸에서 바로 고르고 적고, 임원이 진행 상태를 본다.
- * 새 줄은 필수 칸(사업구분·도입기업·발주처·구축 내용·시작일·종료일)이 다 차면 저장되고,
- * 저장된 줄은 칸을 고칠 때마다 저장된다. 고치는 동안 줄 순서는 그대로 둔다(거르기를 바꾸면 다시 정렬).
+ * [줄 추가]는 빈 줄을 바로 저장해 맨 아래에 다음 순번으로 붙이고, 칸을 고칠 때마다 저장된다.
+ * 고치는 동안 줄 순서는 그대로 둔다(거르기를 바꾸면 다시 정렬).
  */
 export default function BizBuildScreen() {
   const { user } = useAuth();
@@ -71,9 +71,9 @@ export default function BizBuildScreen() {
   const [cat, setCat] = useState(ALL);
   const [status, setStatus] = useState(ALL);
   const [q, setQ] = useState('');
-  /** 아직 저장 안 된 새 줄(필수 칸이 덜 참) */
-  const [drafts, setDrafts] = useState<BuildSchedule[]>([]);
-  /** 저장된 줄을 고쳤는데 필수 칸이 비었거나 날짜가 거꾸로라 저장을 미룬 값 */
+  /** 이번에 추가한 줄 — 거르기 조건에 안 맞아도 보인다(추가하자마자 사라지지 않게) */
+  const [added, setAdded] = useState<Set<string>>(() => new Set());
+  /** 종료일이 시작일보다 앞서 저장을 미룬 값 */
   const [held, setHeld] = useState<Record<string, BuildSchedule>>({});
   const setFrom = (v: string) => {
     setFromState(v);
@@ -89,10 +89,15 @@ export default function BizBuildScreen() {
   const filterKey = [from, cat, status, q].join('|');
   const shown = useMemo(() => {
     const kw = q.trim().toLowerCase();
-    const filtered = visibleSchedules(rows, from)
-      .filter((r) => cat === ALL || r.bizCategoryId === cat)
-      .filter((r) => status === ALL || r.status === status)
-      .filter((r) => !kw || [nameOf(coName, r.clientCompanyId), nameOf(coName, r.vendorCompanyId), r.content, r.note].some((s) => s.toLowerCase().includes(kw)));
+    const visible = new Set(visibleSchedules(rows, from).map((r) => r.id));
+    const filtered = rows.filter(
+      (r) =>
+        added.has(r.id) ||
+        (visible.has(r.id) &&
+          (cat === ALL || r.bizCategoryId === cat) &&
+          (status === ALL || r.status === status) &&
+          (!kw || [nameOf(coName, r.clientCompanyId), nameOf(coName, r.vendorCompanyId), r.content, r.note].some((s) => s.toLowerCase().includes(kw)))),
+    );
     const sorted = sortSchedules(filtered, catOrder, (id) => coName.get(id) ?? '').map((r) => r.id);
     const byId = new Map(rows.map((r) => [r.id, r]));
     const prev = order.current;
@@ -104,27 +109,26 @@ export default function BizBuildScreen() {
     }
     order.current = { key: filterKey, ids };
     return ids.map((id) => byId.get(id)!);
-  }, [rows, from, cat, status, q, coName, catOrder, canEdit, filterKey]);
+  }, [rows, from, cat, status, q, coName, catOrder, canEdit, filterKey, added]);
 
-  const addRow = () =>
-    setDrafts((d) => [...d, buildScheduleSchema.parse({ id: newBuildScheduleId(), status: 'plan', startDate: '', endDate: '' })]);
-
-  const changeDraft = (next: BuildSchedule) => {
-    if (validateBuildSchedule(next).length === 0) {
-      setDrafts((d) => d.filter((x) => x.id !== next.id));
-      saveM.mutate({ item: next, isNew: true, actorId });
-    } else {
-      setDrafts((d) => d.map((x) => (x.id === next.id ? next : x)));
-    }
+  /** 빈 줄을 바로 저장 — 거르기에서 고른 사업구분·상태가 있으면 그 값으로 시작한다. */
+  const addRow = () => {
+    const item = buildScheduleSchema.parse({
+      id: newBuildScheduleId(),
+      bizCategoryId: cat === ALL ? '' : cat,
+      status: status === ALL ? 'plan' : status,
+    });
+    setAdded((s) => new Set(s).add(item.id));
+    saveM.mutate({ item, isNew: true, actorId });
   };
 
-  const changeSaved = (next: BuildSchedule) => {
-    if (validateBuildSchedule(next).length === 0) {
-      setHeld(({ [next.id]: _, ...rest }) => rest);
-      saveM.mutate({ item: next, isNew: false, actorId });
-    } else {
+  const changeRow = (next: BuildSchedule) => {
+    if (datesReversed(next)) {
       setHeld((h) => ({ ...h, [next.id]: next }));
+      return;
     }
+    setHeld(({ [next.id]: _, ...rest }) => rest);
+    saveM.mutate({ item: next, isNew: false, actorId });
   };
 
   const removeSaved = (r: BuildSchedule) => {
@@ -134,7 +138,7 @@ export default function BizBuildScreen() {
   };
 
   const heads = ['순번', '사업구분', '도입기업', '발주처', '구축 내용', '시작일', '종료일', '상태', '비고', ...(canEdit ? [''] : [])];
-  const empty = !isLoading && shown.length === 0 && drafts.length === 0;
+  const empty = !isLoading && shown.length === 0;
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -206,9 +210,7 @@ export default function BizBuildScreen() {
                     companies={companies}
                     companyListId={COMPANY_LIST_ID}
                     today={today}
-                    draft={false}
-                    showErrors
-                    onChange={changeSaved}
+                    onChange={changeRow}
                     onRemove={() => removeSaved(r)}
                   />
                 ))
@@ -225,22 +227,6 @@ export default function BizBuildScreen() {
                     <td className={`${cell} text-ink2`}><div className="min-w-[100px] whitespace-pre-wrap">{r.note}</div></td>
                   </tr>
                 ))}
-            {canEdit &&
-              drafts.map((d) => (
-                <BuildScheduleRow
-                  key={d.id}
-                  no={null}
-                  row={d}
-                  categories={categories}
-                  companies={companies}
-                  companyListId={COMPANY_LIST_ID}
-                  today={today}
-                  draft
-                  showErrors={false}
-                  onChange={changeDraft}
-                  onRemove={() => setDrafts((x) => x.filter((y) => y.id !== d.id))}
-                />
-              ))}
           </tbody>
         </table>
       </BizListCard>

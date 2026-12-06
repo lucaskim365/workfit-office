@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   BUILD_STATUS_LABEL,
   buildScheduleSchema,
+  datesReversed,
   defaultDisplayFrom,
   isOverdue,
   nameOf,
@@ -47,6 +48,18 @@ test('표시 시작일 — 종료일이 그 날 이후만, 비면 전체', () =>
   const rows = [row({ id: 'a', endDate: '2026-10-14' }), row({ id: 'b', endDate: '2026-10-15' }), row({ id: 'c', endDate: '2026-12-01' })];
   assert.deepEqual(visibleSchedules(rows, '2026-10-15').map((r) => r.endDate), ['2026-10-15', '2026-12-01']);
   assert.equal(visibleSchedules(rows, '').length, 3);
+});
+
+test('표시 시작일 — 종료일을 아직 안 적은 새 줄은 늘 보인다', () => {
+  const rows = [row({ id: 'new', endDate: '' }), row({ id: 'old', endDate: '2026-10-01' })];
+  assert.deepEqual(visibleSchedules(rows, '2026-11-01').map((r) => r.id), ['new']);
+});
+
+test('날짜 거꾸로 — 둘 다 적었고 종료일이 앞설 때만', () => {
+  assert.equal(datesReversed({ startDate: '2026-12-10', endDate: '2026-12-09' }), true);
+  assert.equal(datesReversed({ startDate: '2026-12-10', endDate: '2026-12-10' }), false);
+  assert.equal(datesReversed({ startDate: '2026-12-10', endDate: '' }), false);
+  assert.equal(datesReversed({ startDate: '', endDate: '2026-12-09' }), false);
 });
 
 test('정렬 — 사업구분 순서 → 도입기업 이름 → 시작일, 모르는 사업구분은 뒤', () => {

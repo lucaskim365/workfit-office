@@ -52,8 +52,11 @@ export function validateBuildSchedule(s: BuildSchedule): string[] {
 export const isOverdue = (s: Pick<BuildSchedule, 'endDate' | 'status'>, today: string) =>
   !!s.endDate && s.status !== 'done' && s.endDate < today;
 
-/** 표시 시작일 — 종료일이 그 날 이후인 줄만. 비면 전체. */
-export const visibleSchedules = (rows: BuildSchedule[], from: string) => (from ? rows.filter((r) => r.endDate >= from) : rows);
+/** 표시 시작일 — 종료일이 그 날 이후인 줄만. 비면 전체. 종료일을 아직 안 적은 줄은 늘 보인다. */
+export const visibleSchedules = (rows: BuildSchedule[], from: string) => (from ? rows.filter((r) => !r.endDate || r.endDate >= from) : rows);
+
+/** 종료일이 시작일보다 앞선다(둘 다 적었을 때만). */
+export const datesReversed = (s: Pick<BuildSchedule, 'startDate' | 'endDate'>) => !!s.startDate && !!s.endDate && s.endDate < s.startDate;
 
 /** 사업구분 순서(모르면 뒤) → 도입기업 이름 → 시작일 → id */
 export function sortSchedules(rows: BuildSchedule[], catOrder: Map<string, number>, clientName: (id: string) => string): BuildSchedule[] {
