@@ -851,6 +851,28 @@ const COLLECTIONS: CollectionDef[] = [
     indexes: [],
   },
   {
+    id: 'buildSchedules',
+    name: '구축 일정',
+    /* 사업관리 › 구축 일정관리. 한 줄 = 구축 작업 한 건. 회사·사업구분은 ID(companies·bizCategories). */
+    attributes: [
+      S('id', 64, true),
+      /* id 만 필수 — [줄 추가]가 빈 줄을 바로 저장한다(운영·개발은 scripts/build-schedules-optional.ts 로 풀었음) */
+      S('bizCategoryId', 64),
+      S('clientCompanyId', 64),
+      S('vendorCompanyId', 64),
+      S('content', 2000),
+      S('startDate', 10),
+      S('endDate', 10),
+      S('status', 16),
+      S('note', 1000),
+      S('createdBy', 64),
+      S('createdAt', 40),
+      S('updatedBy', 64),
+      S('updatedAt', 40),
+    ],
+    indexes: [],
+  },
+  {
     id: 'items',
     name: '품목',
     attributes: [

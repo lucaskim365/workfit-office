@@ -105,7 +105,8 @@ export default function AppShell({ routes }: { routes: ReactNode }) {
     scrollByTab.current[activeTabId] = { win: window.scrollY, main: mainRef.current?.scrollTop ?? 0 };
   };
 
-  const [collapsed, setCollapsed] = useState(false);
+  /** 좌측 메뉴 — 기본은 닫힘(화면에 들어갈 때마다 닫힌 채로 시작, 펼치기는 사용자가) */
+  const [collapsed, setCollapsed] = useState(true);
   const [openModule, setOpenModule] = useState<string | null>(null);
   const [userOpen, setUserOpen] = useState(false);
   const [tabMenuOpen, setTabMenuOpen] = useState(false);
@@ -194,11 +195,9 @@ export default function AppShell({ routes }: { routes: ReactNode }) {
     return () => window.removeEventListener(COLLAPSE_SIDEBAR_EVENT, onRequest);
   }, []);
 
-  // 전자결재 화면(/gw/approval) 진입 시 좌측 사이드바 메뉴 기본 닫힘 처리
+  // 어느 화면이든 들어갈 때 좌측 메뉴는 닫힌 채로 시작한다
   useEffect(() => {
-    if (activeUrl === '/gw/approval') {
-      setCollapsed(true);
-    }
+    setCollapsed(true);
   }, [activeUrl]);
 
   const activeModuleId = activeScreen?.moduleId ?? MENU_TREE[0].id;

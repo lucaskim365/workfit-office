@@ -78,6 +78,7 @@ export const SYSTEM_SCREENS: SystemScreenDef[] = [
   { id: 'S_BIZ_PROJECT', name: '사업 현황', url: '/biz/project', category: 'BIZ', desc: '사업(프로젝트) 목록과 연결 도입기업', supportedActions: ['access', 'update'] },
   { id: 'S_BIZ_PO', name: '발주 현황', url: '/biz/po', category: 'BIZ', desc: '결재 완료 발주서 목록·PDF·회신 문서', supportedActions: ['access', 'update'] },
   { id: 'S_BIZ_PURCHASE', name: '매입 결제 관리', url: '/biz/purchase', category: 'BIZ', desc: '발주서 지급 조건별 세금계산서 발행·결제 관리(보여주기용 화면)', supportedActions: ['access', 'update'] },
+  { id: 'S_BIZ_BUILD', name: '구축 일정관리', url: '/biz/build', category: 'BIZ', desc: '스마트공장 구축 일정과 진행 상태', supportedActions: ['access', 'update'] },
 ];
 
 /** 화면별 액션 플래그 스키마 (표준 4대 CRUD: access, create, update, delete) */
