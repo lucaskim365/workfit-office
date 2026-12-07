@@ -10,6 +10,7 @@ import {
   EMAIL_FORMAT_ERROR,
   formatBizNo,
   HOMEPAGE_FORMAT_ERROR,
+  MANAGER_EMAIL_FORMAT_ERROR,
   newCompanyId,
   normalizeDefaultAccount,
   validateAccountDrafts,
@@ -30,7 +31,7 @@ let seq = 0;
 const key = () => `r${++seq}`;
 
 const blankCompany = (): Company => ({
-  id: newCompanyId(), name: '', bizNo: '', ceoName: '', phone: '', fax: '', email: '', homepage: '', address: '', addressDetail: '', use: true, note: '',
+  id: newCompanyId(), name: '', bizNo: '', ceoName: '', phone: '', fax: '', email: '', homepage: '', managerName: '', managerPhone: '', managerEmail: '', address: '', addressDetail: '', use: true, note: '',
   createdBy: '', createdAt: '', updatedBy: '', updatedAt: '',
 });
 
@@ -106,6 +107,7 @@ export function CompanyFormModal({
         : undefined;
   const emailError = shows('email') && !isValidEmail(form.email) ? EMAIL_FORMAT_ERROR : undefined;
   const homepageError = shows('homepage') && !isValidHomepage(form.homepage) ? HOMEPAGE_FORMAT_ERROR : undefined;
+  const managerEmailError = shows('managerEmail') && !isValidEmail(form.managerEmail) ? MANAGER_EMAIL_FORMAT_ERROR : undefined;
 
   const addRow = () => setRows((rs) => [...rs, { k: key(), bankCode: '', accountNo: '', holder: form.name.trim(), isDefault: rs.every((r) => !r.use), use: true, note: '' }]);
   /** 저장 안 된 줄은 빼고, 저장된 줄은 사용 안 함으로(지우지 않음). */
@@ -127,7 +129,7 @@ export function CompanyFormModal({
     }
     try {
       const saved = await save.mutateAsync({
-        company: { ...form, ceoName: form.ceoName.trim(), phone: form.phone.trim(), fax: form.fax.trim(), email: form.email.trim(), homepage: form.homepage.trim(), address: form.address.trim(), addressDetail: form.addressDetail.trim(), note: form.note.trim() },
+        company: { ...form, ceoName: form.ceoName.trim(), phone: form.phone.trim(), fax: form.fax.trim(), email: form.email.trim(), homepage: form.homepage.trim(), managerName: form.managerName.trim(), managerPhone: form.managerPhone.trim(), managerEmail: form.managerEmail.trim(), address: form.address.trim(), addressDetail: form.addressDetail.trim(), note: form.note.trim() },
         isNew,
         accounts: rows.map(({ k: _k, ...d }) => d),
         existing: accounts,
@@ -216,7 +218,7 @@ export function CompanyFormModal({
             <Field label="팩스">
               <FormattedTextField value={form.fax} format={formatPhoneTyping} onValue={(v) => set('fax', v)} maxLength={32} inputMode="tel" placeholder="예: 02-1234-5679" />
             </Field>
-            <Field label="이메일" error={emailError}>
+            <Field label="세금계산서 이메일" error={emailError}>
               <TextField
                 type="email"
                 value={form.email}
@@ -240,6 +242,26 @@ export function CompanyFormModal({
                 placeholder="예: www.company.co.kr"
               />
             </Field>
+            <div className="col-span-2 grid grid-cols-3 gap-x-4">
+              <Field label="담당자 성명">
+                <TextField value={form.managerName} onChange={(e) => set('managerName', e.target.value)} maxLength={64} placeholder="예: 홍길동" />
+              </Field>
+              <Field label="담당자 연락처">
+                <FormattedTextField value={form.managerPhone} format={formatPhoneTyping} onValue={(v) => set('managerPhone', v)} maxLength={32} inputMode="tel" placeholder="예: 010-1234-5678" />
+              </Field>
+              <Field label="담당자 이메일" error={managerEmailError}>
+                <TextField
+                  type="email"
+                  value={form.managerEmail}
+                  onChange={(e) => set('managerEmail', e.target.value)}
+                  onBlur={() => touch('managerEmail')}
+                  invalid={Boolean(managerEmailError)}
+                  aria-invalid={Boolean(managerEmailError)}
+                  maxLength={128}
+                  placeholder="예: name@company.co.kr"
+                />
+              </Field>
+            </div>
           </div>
         </StepSection>
 

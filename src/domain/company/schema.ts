@@ -29,8 +29,13 @@ export const companySchema = z.object({
   ceoName: text(),
   phone: text(),
   fax: text(),
+  /** 세금계산서 받는 이메일 */
   email: text(),
   homepage: text(),
+  /** 담당자 — 사업(프로젝트)을 추가할 때 기본값으로 불러온다(거기서 고칠 수 있음) */
+  managerName: text(),
+  managerPhone: text(),
+  managerEmail: text(),
   address: text(),
   addressDetail: text(),
   use: z.boolean().default(true),
@@ -75,9 +80,10 @@ export const newCompanyId = () => rid('CMP');
 export const newAccountId = () => rid('CBA');
 export const newCompanyFileId = () => rid('CFL');
 
-export type CompanyDraft = Pick<Company, 'name' | 'bizNo' | 'ceoName' | 'phone' | 'fax' | 'email' | 'homepage' | 'address' | 'addressDetail' | 'note' | 'use'>;
+export type CompanyDraft = Pick<Company, 'name' | 'bizNo' | 'ceoName' | 'phone' | 'fax' | 'email' | 'homepage' | 'managerName' | 'managerPhone' | 'managerEmail' | 'address' | 'addressDetail' | 'note' | 'use'>;
 
 export const EMAIL_FORMAT_ERROR = '이메일 형식을 확인하세요. (예: tax@company.co.kr)';
+export const MANAGER_EMAIL_FORMAT_ERROR = '담당자 이메일 형식을 확인하세요. (예: name@company.co.kr)';
 export const HOMEPAGE_FORMAT_ERROR = '홈페이지 주소를 확인하세요. (예: www.company.co.kr)';
 export interface AccountDraft {
   id?: string;
@@ -110,6 +116,7 @@ export function validateCompanyDraft(
   else if (!isValidBizNoChecksum(d)) warnings.push('사업자등록번호 검증식에 맞지 않습니다. 번호를 다시 확인하세요.');
   if (!isValidEmail(draft.email)) errors.push(EMAIL_FORMAT_ERROR);
   if (!isValidHomepage(draft.homepage)) errors.push(HOMEPAGE_FORMAT_ERROR);
+  if (!isValidEmail(draft.managerEmail)) errors.push(MANAGER_EMAIL_FORMAT_ERROR);
   const duplicate = d.length === 10 ? findCompanyByBizNo(all, d, excludeId) : undefined;
   if (duplicate) {
     errors.push(

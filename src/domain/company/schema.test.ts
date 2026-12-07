@@ -15,11 +15,11 @@ import {
 } from './schema';
 
 const co = (id: string, name: string, bizNo: string, use = true): Company => ({
-  id, name, bizNo, ceoName: '', phone: '', fax: '', email: '', homepage: '', address: '', addressDetail: '', use, note: '',
+  id, name, bizNo, ceoName: '', phone: '', fax: '', email: '', homepage: '', managerName: '', managerPhone: '', managerEmail: '', address: '', addressDetail: '', use, note: '',
   createdBy: '', createdAt: '', updatedBy: '', updatedAt: '',
 });
 const draft = (over: Partial<CompanyDraft> = {}): CompanyDraft => ({
-  name: '대성반도체', bizNo: '1248100998', ceoName: '', phone: '', fax: '', email: '', homepage: '', address: '', addressDetail: '', note: '', use: true, ...over,
+  name: '대성반도체', bizNo: '1248100998', ceoName: '', phone: '', fax: '', email: '', homepage: '', managerName: '', managerPhone: '', managerEmail: '', address: '', addressDetail: '', note: '', use: true, ...over,
 });
 const acc = (use: boolean, isDefault: boolean) => ({ use, isDefault });
 const accDraft: AccountDraft = { bankCode: '004', accountNo: '123-456-7890', holder: '대성반도체', isDefault: true, use: true, note: '' };
@@ -74,6 +74,18 @@ test('기업 검사 — 이메일·홈페이지는 비어 있어도 되지만 �
   assert.deepEqual(validateCompanyDraft(draft({ email: 'tax@daesung.co.kr', homepage: 'www.daesung.co.kr' }), []).errors, []);
   assert.deepEqual(validateCompanyDraft(draft({ email: 'tax@daesung' }), []).errors, ['이메일 형식을 확인하세요. (예: tax@company.co.kr)']);
   assert.deepEqual(validateCompanyDraft(draft({ homepage: '대성반도체' }), []).errors, ['홈페이지 주소를 확인하세요. (예: www.company.co.kr)']);
+});
+
+test('기업 검사 — 담당자 칸은 비어 있어도 되고, 담당자 이메일 모양이 틀리면 오류', () => {
+  assert.deepEqual(validateCompanyDraft(draft({ managerName: '홍길동', managerPhone: '010-1234-5678', managerEmail: 'hong@daesung.co.kr' }), []).errors, []);
+  assert.deepEqual(validateCompanyDraft(draft({ managerEmail: 'hong@' }), []).errors, ['담당자 이메일 형식을 확인하세요. (예: name@company.co.kr)']);
+});
+
+test('예전 기업 문서(담당자 칸 없음·null)도 읽힌다', () => {
+  const r = companySchema.safeParse({ id: 'CMP-1', name: '대성', bizNo: '1248100998', managerName: null });
+  assert.equal(r.success, true);
+  assert.equal(r.data?.managerName, '');
+  assert.equal(r.data?.managerEmail, '');
 });
 
 test('기업 스키마 — 예전 문서(팩스·이메일·홈페이지 없음)도 빈 값으로 읽는다', () => {
