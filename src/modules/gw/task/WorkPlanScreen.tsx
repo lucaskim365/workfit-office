@@ -298,7 +298,7 @@ export default function WorkPlanScreen() {
     if (!panelDate || base.includes(panelDate)) return base;
     return [...new Set([...base, ...monthGridDates(panelDate.slice(0, 7))])].sort();
   }, [dataMonth, panelDate]);
-  const { cellOf, workPlans } = useDayEntryIndex({ actor, deptId, members: scopedMembers, dates: monthDates });
+  const { cellOf, workPlans, loading: entriesLoading } = useDayEntryIndex({ actor, deptId, members: scopedMembers, dates: monthDates });
 
   const actorActive = actor?.status === '사용';
 
@@ -499,6 +499,7 @@ export default function WorkPlanScreen() {
         }
         onOpenDay={setPanelDate}
         selectedDate={panelDate}
+        loading={entriesLoading}
       />
       )}
 

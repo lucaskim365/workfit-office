@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 
 import { useHolidays } from '@/features/holiday/useHolidays';
+import { useScrollToRow } from './useScrollToRow';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 
 const WEEKDAYS_KO_MON = ['월', '화', '수', '목', '금', '토', '일'];
@@ -93,6 +94,8 @@ interface WorkPlanTeamMonthlyMatrixProps {
   onOpenDay?: (date: string) => void;
   /** 하루 상세에 열린 날짜 — 머리에 표시 */
   selectedDate?: string | null;
+  /** 칸 데이터(일정·외근·결재…)를 아직 받는 중 — 다 받은 뒤에 이번 주차로 옮긴다 */
+  loading?: boolean;
   /** 주 보기 — 주어지면 그 월요일이 든 한 주만 그리고 상단 바는 주 이동 */
   weekStart?: string | null;
   onWeekChange?: (monday: string) => void;
@@ -130,6 +133,7 @@ export function WorkPlanTeamMonthlyMatrix({
   filters,
   onOpenDay,
   selectedDate,
+  loading = false,
   weekStart = null,
   onWeekChange,
   viewSwitch,
@@ -153,8 +157,6 @@ export function WorkPlanTeamMonthlyMatrix({
   const setCurrentMonth = (next: string | ((prev: string) => string)) =>
     onMonthChange(typeof next === 'function' ? next(month) : next);
   const currentWeekRef = useRef<HTMLTableRowElement | null>(null);
-  /** 이번 주차에서 로그인한 사용자의 행. 업무계획 대상이 아니면 비어 있다. */
-  const myCurrentWeekRowRef = useRef<HTMLTableRowElement>(null);
   /** 고정 상단 바와 주차 머리행 — 스크롤 위치의 주차를 상단 바에 표시하는 데 쓴다 */
   const stickyBarRef = useRef<HTMLDivElement>(null);
   const weekHeaderRefs = useRef(new Map<number, HTMLTableRowElement>());
@@ -262,22 +264,26 @@ export function WorkPlanTeamMonthlyMatrix({
     return { bars, entryOf: (key: string) => sample.get(key)!, keys: new Set(views.keys()) };
   };
 
-  // 이번 주차로 부드럽게 스크롤 — 내 행이 있으면 내 입력칸, 없으면 주차 머리행
-  const scrollToCurrentWeek = () => {
-    if (myCurrentWeekRowRef.current) {
-      myCurrentWeekRowRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else if (currentWeekRef.current) {
-      currentWeekRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
+  // 이번 주차 날짜 머리줄을 화면 맨 위(고정 상단 바 바로 아래)로 — 늦게 온 데이터로 표가 길어져도 자리를 다시 맞춘다
+  const scrollToCurrentWeek = useScrollToRow({ targetRef: currentWeekRef, barRef: stickyBarRef, contentRef: tableScrollRef });
 
+  // 이번 달 월간을 열면 칸 데이터를 다 받은 뒤 한 번 옮긴다(같은 달을 보는 동안 다시 옮기지 않는다)
   const hasMembers = members.length > 0;
+  const autoScrolledFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!weekStart && currentMonth === todayStr.slice(0, 7)) {
-      const timer = setTimeout(scrollToCurrentWeek, 250);
-      return () => clearTimeout(timer);
+    const key = weekStart || currentMonth !== todayStr.slice(0, 7) ? null : currentMonth;
+    if (key === null) {
+      autoScrolledFor.current = null;
+      return;
     }
-  }, [currentMonth, todayStr, hasMembers, weekStart]);
+    if (loading || !hasMembers || autoScrolledFor.current === key) return;
+    // 그린 다음 프레임에 — 방금 들어온 데이터의 칸 높이가 잡힌 뒤
+    const frame = requestAnimationFrame(() => {
+      autoScrolledFor.current = key;
+      scrollToCurrentWeek();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [currentMonth, todayStr, hasMembers, weekStart, loading, scrollToCurrentWeek]);
 
   useEffect(() => {
     const update = () => {
@@ -591,7 +597,6 @@ export function WorkPlanTeamMonthlyMatrix({
                       return (
                         <Fragment key={`${week.weekNum}-${member.id}`}>
                         <tr
-                          ref={week.hasToday && isMe ? myCurrentWeekRowRef : undefined}
                           className={`border-b transition-colors last:border-b-0 ${isMe ? 'border-sky-200/80 dark:border-sky-900' : 'border-border/60 hover:bg-panel-alt/10'}`}
                         >
                           {/* 좌측 성명 열 — 내 행은 옅은 하늘 바탕 */}

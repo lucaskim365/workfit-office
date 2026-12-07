@@ -50,6 +50,8 @@ interface DayEntryIndexOptions {
 export function useDayEntryIndex({ actor, deptId, members, dates }: DayEntryIndexOptions): {
   cellOf: (userId: string, date: string) => DayCell;
   workPlans: WorkPlan[];
+  /** 칸을 만드는 데이터를 처음 받는 중 — 다 받으면 false(다시 받기는 포함하지 않음) */
+  loading: boolean;
 } {
   const from = dates[0] ?? '';
   const to = dates[dates.length - 1] ?? '';
@@ -103,5 +105,7 @@ export function useDayEntryIndex({ actor, deptId, members, dates }: DayEntryInde
     dates,
   ]);
 
-  return { cellOf, workPlans: plansQuery.data ?? NO_PLANS };
+  const loading = [plansQuery, itemsQuery, tagsQuery, approvalsQuery, calendarEventsQuery, outsideWorksQuery, reservationsQuery].some((q) => q.isLoading);
+
+  return { cellOf, workPlans: plansQuery.data ?? NO_PLANS, loading };
 }
