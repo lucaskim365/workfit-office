@@ -78,7 +78,6 @@ import { canSeeCcBox, isTeamLeadFinalDoc } from '@/domain/approvalDoc/teamLeadFi
  * 모든 전이는 features 훅(엔진 위임) → 성공 시 캐시 무효화로 함·배지 자동 갱신.
  */
 /** 검색 드롭다운에 한 번에 그리는 최대 건수 — 넘치면 건수만 알리고 검색어를 더 좁히게 한다 */
-const SEARCH_RESULT_LIMIT = 50;
 /** 왼쪽 함 개수 — 급하지 않은 것은 동그라미 없이 파란 글자만(급한 것은 빨간 동그라미) */
 const PLAIN_COUNT = 'text-teal';
 
@@ -170,6 +169,8 @@ export default function ApprovalScreen() {
   };
 
   const handleSelectBox = (newBox: ScreenBox, formCode: string | null = null) => {
+    setSearchQuery('');
+    setSearchBoxFilter('all');
     setBox(newBox);
     setFormFilter(formCode);
     setSelId(null);
@@ -221,54 +222,19 @@ export default function ApprovalScreen() {
   };
 
   // ── 상단 문서 검색 — 규칙은 domain/approvalDoc/search(PWA 와 공용) ──
+  // 검색어가 있으면 가운데 목록이 곧 검색 결과다(드롭다운 없음). 지우거나 왼쪽 함을 누르면 원래 함 목록으로 돌아간다.
   const [searchQuery, setSearchQuery] = useState('');
   const [searchBoxFilter, setSearchBoxFilter] = useState<ApprovalSearchScope>('all');
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const searching = searchQuery.trim() !== '';
 
   const searchResults = useMemo(
-    () => searchApprovalDocs(searchQuery, searchBoxFilter, byBox, deptArchiveDocs),
-    [searchQuery, searchBoxFilter, byBox, deptArchiveDocs],
+    () => (searching ? searchApprovalDocs(searchQuery, searchBoxFilter, byBox, deptArchiveDocs) : []),
+    [searching, searchQuery, searchBoxFilter, byBox, deptArchiveDocs],
   );
-  /** 드롭다운에 그리는 결과 — 검색어가 없으면 최근 6건 */
-  const visibleSearchResults = searchResults.slice(0, searchQuery.trim() ? SEARCH_RESULT_LIMIT : 6);
 
   const closeSearch = () => {
-    setIsSearchOpen(false);
     setSearchQuery('');
     setSearchBoxFilter('all');
-  };
-
-  // 검색 드롭다운 외부 클릭·ESC 시 닫기
-  useEffect(() => {
-    if (!isSearchOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
-        setIsSearchOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsSearchOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isSearchOpen]);
-
-  // 검색 결과 클릭 — 필터로 고른 함이 있으면 그 함, '전체'면 문서가 실제로 보이는 함으로 이동
-  const handleSelectSearchedDoc = (d: ApprovalDoc) => {
-    const target = searchBoxFilter === 'all' ? resolveDocBox(d, me, myDeptKey) : { box: searchBoxFilter };
-    applyBoxTarget(target);
-    widenViewFor(d);
-    setSelId(d.id);
-    const nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.set('box', target.box);
-    nextUrl.searchParams.set('doc', d.docNo || d.id);
-    window.history.replaceState(null, '', nextUrl.toString());
-    closeSearch();
   };
 
   // 문서를 열면(선택해 상세가 보이면) 읽음으로 기록 — 한 번 읽으면 끝
@@ -313,6 +279,7 @@ export default function ApprovalScreen() {
 
   // 완료함, 결재함 필터링 적용
   const filteredList = useMemo(() => {
+    if (searching) return searchResults.filter((d) => inCompanyView(d, companyView));
     if (box === '문서함') return deptArchiveDocs.filter((d) => inCompanyView(d, companyView));
     if (box === '수신참조') return ccBoxDocs.filter((d) => inCompanyView(d, companyView));
 
@@ -373,7 +340,7 @@ export default function ApprovalScreen() {
     }
     if (box === '수신') return formFilter ? list.filter((d: ApprovalDoc) => d.docType === formFilter) : list;
     return list;
-  }, [box, list, deptArchiveDocs, ccBoxDocs, doneFilter, todoFilter, rejectFilter, me, draftFilter, formFilter, companyView]);
+  }, [searching, searchResults, box, list, deptArchiveDocs, ccBoxDocs, doneFilter, todoFilter, rejectFilter, me, draftFilter, formFilter, companyView]);
 
   // 완료함 서식 바로가기 — 서식 이름은 서식 마스터(code)에서, 없으면 docType 그대로
   const completedDocs = useMemo(() => {
@@ -436,7 +403,7 @@ export default function ApprovalScreen() {
   // 함이나 필터가 바뀌면 다중 선택 초기화
   useEffect(() => {
     setSelectedIds([]);
-  }, [box, doneFilter, todoFilter, rejectFilter, draftFilter, formFilter]);
+  }, [box, doneFilter, todoFilter, rejectFilter, draftFilter, formFilter, searching]);
 
   // 딥링크(?box=BOX&doc=ID) → 결재함 및 문서 동기화.
   // **주소가 바뀔 때 한 번만** 적용한다. 결재 목록(allDocs)은 실시간으로 갱신되므로 그때마다
@@ -480,11 +447,13 @@ export default function ApprovalScreen() {
 
 
   // 지금 보이는 목록 — 툴바의 정렬·안읽음만 보기 반영(안읽음은 추적 결재함에서만)
-  const isTrackedBox = (UNREAD_TRACKED_BOXES as readonly string[]).includes(box);
+  // 검색 결과는 여러 함이 섞여 있어 안읽음만 보기·체크(일괄 동작)는 쓰지 않는다
+  const isTrackedBox = !searching && (UNREAD_TRACKED_BOXES as readonly string[]).includes(box);
+  const isRowUnread = (id: string) => (searching ? unreadState.isUnreadAnywhere(id) : unreadState.isUnreadInBox(box, id));
   const displayedList = arrangeList(filteredList, {
     order: listOrder,
     unreadOnly: unreadOnly && isTrackedBox,
-    isUnread: (id) => unreadState.isUnreadInBox(box, id),
+    isUnread: isRowUnread,
   });
   const position = selDoc ? docPosition(displayedList, selDoc.id) : null;
 
@@ -493,7 +462,7 @@ export default function ApprovalScreen() {
   const [pageSize, setPageSize] = useState(20);
   useEffect(() => {
     setPage(1);
-  }, [box, doneFilter, todoFilter, rejectFilter, draftFilter, formFilter, unreadOnly, listOrder, companyView]);
+  }, [box, doneFilter, todoFilter, rejectFilter, draftFilter, formFilter, unreadOnly, listOrder, companyView, searchQuery, searchBoxFilter]);
   const pageList = pageSlice(displayedList, page, pageSize);
   /** 쪽을 옮기면 체크한 문서는 풀린다(전체 선택이 지금 쪽 기준이라) */
   const goPage = (p: number) => {
@@ -524,6 +493,7 @@ export default function ApprovalScreen() {
   };
   /** 체크박스 선택 가능 — 일괄 승인·복원 대상이거나, 읽음 처리할 수 있는 문서 */
   const isDocSelectable = (d: ApprovalDoc) => {
+    if (searching) return false;
     if (box === '삭제') return true;
     if (box === '대기') return isApprovable(d) || unreadState.isUnreadInBox(box, d.id);
     return isTrackedBox;
@@ -870,12 +840,17 @@ export default function ApprovalScreen() {
           <div className="rounded-xl border border-border bg-panel shadow-sm text-[0.75rem] font-bold text-ink2">
             <div className="flex items-center gap-3 px-3.5 py-2">
                 <span className="shrink-0 text-[0.8125rem] font-extrabold text-ink">
+                  {searching ? (<>
+                  {companyView !== 'all' && <span className={companyView === 'lumefab' ? 'text-indigo-600' : 'text-teal'}>{COMPANY_VIEW_TITLE[companyView]}</span>}
+                  검색 결과<span className="text-ink3"> · {displayedList.length}</span>
+                  </>) : (<>
                   {companyView !== 'all' && <span className={companyView === 'lumefab' ? 'text-indigo-600' : 'text-teal'}>{COMPANY_VIEW_TITLE[companyView]}</span>}
                   {box === '문서함' ? '문서함' : box === '수신참조' ? '수신참조함' : BOX_LABEL[box as ApprovalBox]}
                   {hasFormFilter && formFilter && <span> · {formNameOf(formFilter)}</span>}
                   <span className="text-ink3"> · {displayedList.length}</span>
+                  </>)}
                 </span>
-              <div className="flex min-w-0 items-center gap-2">
+              {!searching && <div className="flex min-w-0 items-center gap-2">
               {/* 결재함별 상태 필터 — 글자 크기만큼의 작은 묶음 버튼(목록 폭에 따라 늘어나지 않게) */}
               {box === '대기' && (
                 <FilterSegment
@@ -962,109 +937,54 @@ export default function ApprovalScreen() {
                   안읽음만
                 </button>
               )}
-              </div>
-          {/* 검색 — 결과는 지금처럼 드롭다운 */}
-          <div ref={searchContainerRef} className="relative ml-auto w-[22rem] min-w-[12rem] shrink">
-            <div className="relative w-full">
+              </div>}
+          {/* 검색 — 입력하면 아래 목록이 바로 검색 결과로 바뀐다. ESC·✕ 로 지우면 원래 함 목록 */}
+          <div className="relative ml-auto w-[22rem] min-w-[12rem] shrink">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink3" />
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setIsSearchOpen(true);
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') closeSearch();
                 }}
-                onFocus={() => setIsSearchOpen(true)}
                 placeholder="결재 문서명, 문서번호, 기안자 검색..."
-                className="w-full rounded-lg border border-border bg-panel-alt/50 hover:bg-panel pl-8.5 pr-8 py-1.5 text-[0.75rem] text-ink placeholder:text-ink3 outline-none focus:border-teal focus:bg-panel focus:ring-1 focus:ring-teal/30 transition-all shadow-2xs"
+                className={`w-full rounded-lg border pl-8.5 pr-8 py-1.5 text-[0.75rem] text-ink placeholder:text-ink3 outline-none focus:border-teal focus:bg-panel focus:ring-1 focus:ring-teal/30 transition-all shadow-2xs ${searching ? 'border-teal bg-panel' : 'border-border bg-panel-alt/50 hover:bg-panel'}`}
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={closeSearch}
+                  title="검색 지우기"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink3 hover:text-ink p-0.5 rounded cursor-pointer"
                 >
                   <X size={12} />
                 </button>
               )}
+          </div>
+              {!hasSelectRow && !searching && sortSelect}
             </div>
-
-            {/* 검색 결과 드롭다운 */}
-            {isSearchOpen && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-[25rem] overflow-y-auto rounded-xl border border-border bg-panel shadow-2xl p-1.5 space-y-1 backdrop-blur-md animate-fadeIn">
-                {/* 드롭다운 내부 상단 문서함 필터 탭 칩 */}
-                <div className="flex items-center justify-between gap-1 overflow-x-auto px-2 py-1.5 border-b border-border/60 bg-panel-alt/30 rounded-t-lg">
-                  <div className="flex items-center gap-1 overflow-x-auto min-w-0 flex-1">
-                    <span className="text-[0.65625rem] font-bold text-ink3 shrink-0 mr-1">문서함 필터:</span>
-                    {APPROVAL_SEARCH_SCOPES.map((tab) => (
-                      <button
-                        key={tab.key}
-                        type="button"
-                        onClick={() => setSearchBoxFilter(tab.key)}
-                        className={`rounded-md px-2 py-0.5 text-[0.625rem] font-bold transition-all shrink-0 cursor-pointer ${
-                          searchBoxFilter === tab.key
-                            ? 'bg-teal text-white shadow-2xs'
-                            : 'bg-panel border border-border text-ink3 hover:text-ink hover:border-teal/40'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
-                  <span className="text-[0.59375rem] text-ink3 shrink-0 ml-2">ESC 닫기</span>
-                </div>
-
-                <div className="px-2 py-0.5 text-[0.625rem] font-bold text-ink3 flex items-center justify-between">
-                  <span>
-                    {searchBoxFilter !== 'all' ? `[${APPROVAL_SEARCH_SCOPES.find((t) => t.key === searchBoxFilter)?.label}] ` : ''}
-                    {searchQuery.trim() ? `검색 결과 (${searchResults.length}건)` : '최근 문서'}
-                    {visibleSearchResults.length < searchResults.length && searchQuery.trim() && (
-                      <span className="ml-1 font-semibold">— 최근 {visibleSearchResults.length}건만 표시, 검색어를 더 입력하세요</span>
-                    )}
-                  </span>
-                  <span className="text-[0.59375rem] text-ink3">결과를 클릭하면 해당 문서로 이동합니다</span>
-                </div>
-
-                {visibleSearchResults.map((d) => (
+            {searching && (
+            // 검색 중 둘째 줄 — 찾을 함(범위)과 정렬
+            <div className="flex min-h-[2.25rem] items-center gap-2 border-t border-border px-3.5 py-1">
+              <span className="shrink-0 text-[0.6875rem] font-semibold text-ink3">찾을 곳</span>
+              <div className="flex min-w-0 flex-wrap items-center gap-1">
+                {APPROVAL_SEARCH_SCOPES.map((tab) => (
                   <button
-                    key={d.id}
+                    key={tab.key}
                     type="button"
-                    onClick={() => handleSelectSearchedDoc(d)}
-                    className={`flex w-full items-start gap-2.5 rounded-lg p-2 text-left transition-colors cursor-pointer hover:bg-teal-soft/40 ${
-                      selId === d.id ? 'bg-teal-soft/60 border border-teal/20' : ''
+                    onClick={() => setSearchBoxFilter(tab.key)}
+                    className={`rounded-md px-2 py-0.5 text-[0.6875rem] font-bold transition-colors cursor-pointer ${
+                      searchBoxFilter === tab.key ? 'bg-teal text-white' : 'border border-border bg-panel text-ink3 hover:text-ink hover:border-teal/40'
                     }`}
                   >
-                    <div className="pt-0.5 shrink-0">
-                      <DocTypeIcon type={d.docType} size={15} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <DocStatusBadge doc={d} me={me} />
-                        <span className="truncate text-[0.71875rem] font-bold text-ink hover:text-teal transition-colors">
-                          {d.title}
-                        </span>
-                      </div>
-                      <div className="mt-0.5 flex items-center gap-1.5 text-[0.625rem] text-ink3 truncate">
-                        <span className="font-mono text-ink2">{d.docNo ? docNoOf(d) : '임시문서'}</span>
-                        <span>·</span>
-                        <span>{d.drafterName} ({d.drafterDept || d.docType})</span>
-                        <span>·</span>
-                        <span>{d.createdAt ? d.createdAt.slice(0, 10) : ''}</span>
-                      </div>
-                    </div>
+                    {tab.label}
                   </button>
                 ))}
-
-                {searchResults.length === 0 && (
-                  <div className="py-6 text-center text-[0.71875rem] text-ink3">
-                    선택된 문서함에 검색 조건과 일치하는 결재 문서가 없습니다.
-                  </div>
-                )}
               </div>
-            )}
-          </div>
-              {!hasSelectRow && sortSelect}
+              <div className="ml-auto flex shrink-0 items-center gap-2">{sortSelect}</div>
             </div>
+            )}
             {hasSelectRow && (
             <div className="flex min-h-[2.25rem] items-center gap-2 border-t border-border px-3.5 py-1">
               {selectableList.length > 0 && (
@@ -1135,12 +1055,12 @@ export default function ApprovalScreen() {
                 <div>
                   {isLoading && <div className="py-10 text-center text-[0.75rem] text-ink3">불러오는 중…</div>}
                   {!isLoading && displayedList.length === 0 && (
-                    <div className="py-14 text-center text-[0.75rem] text-ink3">{unreadOnly && isTrackedBox ? '안읽은 문서가 없습니다.' : '문서가 없습니다.'}</div>
+                    <div className="py-14 text-center text-[0.75rem] text-ink3">{searching ? '검색 조건과 일치하는 문서가 없습니다.' : unreadOnly && isTrackedBox ? '안읽은 문서가 없습니다.' : '문서가 없습니다.'}</div>
                   )}
                   {pageList.map((d: ApprovalDoc) => {
                     const isRecentCompleted = d.status === '완료' && d.completedAt && (Date.now() - new Date(d.completedAt).getTime() < 24 * 60 * 60 * 1000);
                     const isChecked = selectedIds.includes(d.id);
-                    const isUnread = unreadState.isUnreadInBox(box, d.id);
+                    const isUnread = isRowUnread(d.id);
                     const isActive = selDoc?.id === d.id || selDoc?.docNo === d.docNo;
                     const tone = isActive
                       ? 'bg-teal-soft/50 border-l-teal'
