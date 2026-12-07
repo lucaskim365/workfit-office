@@ -33,7 +33,7 @@ import {
   type CellRange,
 } from './sheetOps';
 import { SHEET_PALETTE, cellCss, defaultAlign, displayCellValue, isSecretCell } from './sheetStyle';
-import { len } from '@/shared/lib/uiScale';
+import { len, uiScale } from '@/shared/lib/uiScale';
 
 interface SheetEditorProps {
   isOpen: boolean;
@@ -456,9 +456,11 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
     e.stopPropagation();
     const th = (e.currentTarget as HTMLElement).parentElement as HTMLElement;
     const startX = e.clientX;
-    const startW = th.getBoundingClientRect().width;
+    // 화면 길이(px) ÷ 배율 = 디자인 단위 — 칸 너비는 rem 으로 그려진다
+    const scale = uiScale();
+    const startW = th.getBoundingClientRect().width / scale;
     const move = (ev: MouseEvent) => {
-      const w = Math.max(40, Math.round(startW + ev.clientX - startX));
+      const w = Math.max(40, Math.round(startW + (ev.clientX - startX) / scale));
       setSheet((s) => ({ ...s, colWidths: { ...s.colWidths, [col]: `${w}px` } }));
     };
     const up = () => {

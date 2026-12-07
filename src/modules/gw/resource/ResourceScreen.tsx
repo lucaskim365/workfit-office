@@ -185,7 +185,7 @@ function LocalResourceScreen() {
       </main>
       </GwSplit>
 
-      <Modal open={modalTarget !== null} onClose={() => setModalTarget(null)} title="예약 신청" width={Math.min(640, window.innerWidth - 32)}>
+      <Modal open={modalTarget !== null} onClose={() => setModalTarget(null)} title="예약 신청" width={640}>
         {modalTarget && <ReservationForm key={`${modalTarget.resource.id}-${modalTarget.date ?? ''}`} actor={actor} resources={resources} departments={departments} initialResourceId={modalTarget.resource.id} initialDate={modalTarget.date} onSuccess={reservationCreated} onCancel={() => setModalTarget(null)} />}
       </Modal>
       {selectedReservation && (

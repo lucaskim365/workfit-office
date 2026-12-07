@@ -241,7 +241,7 @@ export default function ResourceAdmin({ actor, resources, users, departments }: 
           </tbody>
         </table>
       </div>
-      <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? '자원 추가' : '자원 수정'} width={Math.min(720, window.innerWidth - 32)}>
+      <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? '자원 추가' : '자원 수정'} width={720}>
         {editing && <ResourceEditor key={editing === 'new' ? 'new' : editing.id} actor={actor} canManage={canManage} resource={editing === 'new' ? undefined : editing} users={users} departments={departments} onClose={() => setEditing(null)} />}
       </Modal>
     </div>

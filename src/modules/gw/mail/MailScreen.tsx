@@ -690,7 +690,7 @@ function LocalMailScreen() {
       )}
 
       {imagePreview && (
-        <Modal open onClose={() => setImagePreview(null)} title={imagePreview.filename} width={Math.min(880, window.innerWidth - 32)}>
+        <Modal open onClose={() => setImagePreview(null)} title={imagePreview.filename} width={880}>
           <img src={imagePreview.url} alt={imagePreview.filename} className="mx-auto max-h-[70vh] max-w-full rounded-lg" />
         </Modal>
       )}

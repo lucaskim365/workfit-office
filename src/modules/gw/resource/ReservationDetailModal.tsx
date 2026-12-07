@@ -48,7 +48,7 @@ export default function ReservationDetailModal({ reservation, resource, users, s
       open
       onClose={onClose}
       title={<span className="inline-flex flex-wrap items-center gap-2"><span>예약 상세</span><ReservationStatusBadge status={reservation.status} /></span>}
-      width={Math.min(640, window.innerWidth - 32)}
+      width={640}
       footer={(onRequestCancel || onRequestReschedule || onApprove || onRequestReject) && (
         <div className="flex w-full items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">

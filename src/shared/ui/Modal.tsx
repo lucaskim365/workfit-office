@@ -1,12 +1,14 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { rem } from '@/shared/lib/uiScale';
 
 interface ModalProps {
   open: boolean;
   onClose: () => void;
   title?: ReactNode;
   footer?: ReactNode;
+  /** 창 너비 — 디자인 단위(px 숫자), 글자 크기 설정과 함께 커지도록 rem 으로 그린다 */
   width?: number;
   /** 본문 안쪽 여백 없이 — 도구 막대·나뉜 칸처럼 본문이 가장자리까지 닿는 창 */
   flush?: boolean;
@@ -72,7 +74,7 @@ export function Modal({ open, onClose, title, footer, width = 480, flush = false
       <div
         role="dialog"
         aria-modal="true"
-        style={{ width }}
+        style={{ width: rem(width) }}
         className="flex max-h-[88vh] w-full max-w-full flex-col overflow-hidden rounded-xl border border-border bg-panel shadow-[0_1.25rem_3.75rem_rgba(16,24,48,0.32)]"
         onMouseDown={(e) => e.stopPropagation()}
       >

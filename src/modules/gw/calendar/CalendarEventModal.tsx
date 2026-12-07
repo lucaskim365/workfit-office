@@ -312,7 +312,7 @@ export default function CalendarEventModal({
           ? '사내행사 등록'
           : '새 일정 등록'
       }
-      width={Math.min(640, window.innerWidth - 32)}
+      width={640}
       footer={
         canEdit ? (
           <>
