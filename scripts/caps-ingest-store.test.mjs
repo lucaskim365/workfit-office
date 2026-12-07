@@ -133,3 +133,14 @@ test('서버가 바빠 읽거나 쓰지 못하면 실패로 끝난다 — 실행
   await assert.rejects(writing.ingest(payload()), { name: 'ReadBusyError' });
   assert.equal(writing.store.has('syncMeta/caps'), false);
 });
+
+test('같은 문서를 가리키는 줄이 두 번 오면 마지막 줄이 남는다 — 다시 받아도 그대로', async () => {
+  const { ingest, taken, store } = fixture();
+  const twice = () => payload({ attendance: [row(1, '2026-12-03', { status: 'late', lateMin: 5 }), row(1, '2026-12-03')] });
+  await ingest(twice());
+  assert.equal(store.get('attendance/1_20261203').status, 'normal');
+  taken();
+  await ingest(twice());
+  assert.equal(store.get('attendance/1_20261203').status, 'normal');
+  assert.deepEqual(taken(), ['update attendance/1_20261203', 'update attendance/1_20261203', 'update syncMeta/caps']);
+});

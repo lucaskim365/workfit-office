@@ -181,6 +181,8 @@ async function storePayload(dbs, DB, payload, now, log) {
     if (doc) await dbs.updateDocument(DB, collection, id, data);
     // 읽은 뒤에 생겼거나 조회 상한 밖에 있던 문서일 수 있다 — 생성이 겹치면 수정으로 넘어간다
     else await upsert(dbs, DB, collection, id, data, log);
+    // 같은 문서를 가리키는 줄이 한 번 더 오면 방금 쓴 것과 비교한다 — 마지막 줄이 남는다(줄마다 덮어쓸 때와 같은 결과)
+    existing.set(id, { ...doc, ...data });
     written++;
   };
 
