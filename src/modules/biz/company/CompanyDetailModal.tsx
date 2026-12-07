@@ -27,8 +27,9 @@ export function CompanyDetailModal({
     ['대표자', company.ceoName || '-'],
     ['대표번호', company.phone || '-'],
     ['팩스', company.fax || '-'],
-    ['이메일', company.email || '-'],
+    ['세금계산서 이메일', company.email || '-'],
     ['홈페이지', company.homepage || '-'],
+    ['담당자', [company.managerName, company.managerPhone, company.managerEmail].filter(Boolean).join(' · ') || '-', true],
     ['주소', [company.address, company.addressDetail].filter(Boolean).join(' ') || '-', true],
     ['메모', company.note || '-', true],
   ];
@@ -47,7 +48,7 @@ export function CompanyDetailModal({
             <div key={k} className={`flex flex-col gap-0.5 ${wide ? 'col-span-3' : ''}`}>
               <dt className="text-[11px] font-medium text-ink3">{k}</dt>
               <dd className={`min-w-0 whitespace-pre-wrap break-all text-ink ${k === '사업자등록번호' ? 'font-mono' : ''}`}>
-                {k === '이메일' && company.email ? (
+                {k === '세금계산서 이메일' && company.email ? (
                   <a href={`mailto:${company.email}`} className="text-teal hover:underline">{v}</a>
                 ) : k === '홈페이지' && company.homepage ? (
                   <a href={homepageHref(company.homepage)} target="_blank" rel="noopener noreferrer" className="text-teal hover:underline">{v}</a>

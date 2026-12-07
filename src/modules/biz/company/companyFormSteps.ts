@@ -35,8 +35,8 @@ export function companyFormSteps({
     summary: basicDone ? `${form.name.trim()} · ${formatBizNo(form.bizNo)}` : '',
   };
 
-  const contactParts = [form.phone, form.fax, form.email, form.homepage].map((v) => v.trim()).filter(Boolean);
-  const contactOk = isValidEmail(form.email) && isValidHomepage(form.homepage);
+  const contactParts = [form.phone, form.fax, form.email, form.homepage, form.managerName, form.managerPhone, form.managerEmail].map((v) => v.trim()).filter(Boolean);
+  const contactOk = isValidEmail(form.email) && isValidHomepage(form.homepage) && isValidEmail(form.managerEmail);
   const contact: StepView = {
     key: 'contact',
     title: '연락처',

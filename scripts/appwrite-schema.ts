@@ -730,6 +730,10 @@ const COLLECTIONS: CollectionDef[] = [
       S('fax', 32),
       S('email', 128),
       S('homepage', 256),
+      // 담당자 — 사업 추가 때 기본값으로 불러온다(2026-12-07)
+      S('managerName', 64),
+      S('managerPhone', 32),
+      S('managerEmail', 128),
       S('address', 256),
       S('addressDetail', 128),
       BOOL('use', true),

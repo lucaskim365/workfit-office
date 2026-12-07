@@ -3,7 +3,7 @@ import test from 'node:test';
 import type { AccountDraft, CompanyDraft } from '@/domain/company/schema';
 import { companyFormSteps, requiredProgress } from './companyFormSteps';
 
-const blank: CompanyDraft = { name: '', bizNo: '', ceoName: '', phone: '', fax: '', email: '', homepage: '', address: '', addressDetail: '', note: '', use: true };
+const blank: CompanyDraft = { name: '', bizNo: '', ceoName: '', phone: '', fax: '', email: '', homepage: '', managerName: '', managerPhone: '', managerEmail: '', address: '', addressDetail: '', note: '', use: true };
 const acc = (p: Partial<AccountDraft>): AccountDraft => ({ bankCode: '088', accountNo: '110-1', holder: '대성', isDefault: false, use: true, note: '', ...p });
 const bankName = (code: string) => (code === '088' ? '신한' : code === '004' ? '국민' : '');
 const run = (form: Partial<CompanyDraft>, accounts: AccountDraft[] = [], duplicate = false, submitted = false) =>
