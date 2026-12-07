@@ -69,6 +69,7 @@ import { draftCatalogForms } from '@/domain/approvalForm/schema';
 import { absenceRepo } from '@/data/absence/absence.repo';
 import { approvalProcessRepo } from '@/data/approvalProcess/approvalProcess.repo';
 import { docNoOf } from '@/domain/approvalDoc/docNo';
+import { canSeeCcBox, isTeamLeadFinalDoc } from '@/domain/approvalDoc/teamLeadFinal';
 
 
 /**
@@ -82,7 +83,7 @@ const SEARCH_RESULT_LIMIT = 50;
 const PLAIN_COUNT = 'text-teal';
 
 /** 화면의 함 — 저장된 결재함 + 부서 문서함 */
-type ScreenBox = ApprovalBox | '문서함';
+type ScreenBox = ApprovalBox | '문서함' | '수신참조';
 /** 결재함 회사 보기 — 들어올 때마다 '전체'(고른 보기는 그 화면에 있는 동안만) */
 const COMPANY_VIEW_OPTIONS: { key: CompanyView; label: string }[] = [
   { key: 'all', label: '전체' },
@@ -196,6 +197,12 @@ export default function ApprovalScreen() {
 
   // 부서 문서함 — 같은 부서의 결재 완료·공개 문서(목록과 검색이 같이 쓴다)
   const deptArchiveDocs = useDeptArchiveDocs(me);
+  // 수신참조함(완료함 아래) — 정해진 사람(손승원 상무이사)만, 결재 완료·팀장 전결 문서 전부(결재선과 상관없이)
+  const ccBoxVisible = canSeeCcBox(me);
+  const ccBoxDocs = useMemo(
+    () => (ccBoxVisible ? allDocs.filter((d) => isTeamLeadFinalDoc(d, (uid) => org.userById(uid)?.jobTitle)).sort(byRecent) : []),
+    [ccBoxVisible, allDocs, org],
+  );
 
   /** isReceivedBoxMatch 용 내 부서 표기('부서명||부서id') */
   const myDeptKey = useMemo(() => {
@@ -287,7 +294,7 @@ export default function ApprovalScreen() {
 
   // 본인 결재함 목록
   const list = useMemo(() => {
-    if (box === '문서함') return [];
+    if (box === '문서함' || box === '수신참조') return [];
 
     // 1. 본인의 기본 문서 목록
     const myDeptObj = org.depts.find((d) => d.name === userObj?.dept);
@@ -307,6 +314,7 @@ export default function ApprovalScreen() {
   // 완료함, 결재함 필터링 적용
   const filteredList = useMemo(() => {
     if (box === '문서함') return deptArchiveDocs.filter((d) => inCompanyView(d, companyView));
+    if (box === '수신참조') return ccBoxDocs.filter((d) => inCompanyView(d, companyView));
 
     if (box === '완료') {
       const byForm = formFilter ? list.filter((d: ApprovalDoc) => d.docType === formFilter) : list;
@@ -365,7 +373,7 @@ export default function ApprovalScreen() {
     }
     if (box === '수신') return formFilter ? list.filter((d: ApprovalDoc) => d.docType === formFilter) : list;
     return list;
-  }, [box, list, deptArchiveDocs, doneFilter, todoFilter, rejectFilter, me, draftFilter, formFilter, companyView]);
+  }, [box, list, deptArchiveDocs, ccBoxDocs, doneFilter, todoFilter, rejectFilter, me, draftFilter, formFilter, companyView]);
 
   // 완료함 서식 바로가기 — 서식 이름은 서식 마스터(code)에서, 없으면 docType 그대로
   const completedDocs = useMemo(() => {
@@ -819,6 +827,19 @@ export default function ApprovalScreen() {
                           <Settings size={13} />
                         </button>
                       </div>
+                      {/* 수신참조함 — 정해진 사람에게만, 설정 없이 늘 완료함 바로 아래 */}
+                      {ccBoxVisible && (() => {
+                        const count = ccBoxDocs.filter(inView).length;
+                        return (
+                          <button
+                            onClick={() => handleSelectBox('수신참조')}
+                            className={`flex w-full items-center justify-between gap-1 rounded-lg pl-8 pr-2.5 py-1 text-[0.75rem] transition-colors ${box === '수신참조' ? 'bg-teal-soft font-bold text-teal' : 'text-ink3 hover:bg-panel-alt hover:text-ink2'}`}
+                          >
+                            <span className="truncate whitespace-nowrap">수신참조함</span>
+                            {count > 0 && <span className="shrink-0 text-[0.625rem] font-bold">{count}</span>}
+                          </button>
+                        );
+                      })()}
                       {pinned.map((code) => {
                         const active = box === '완료' && formFilter === code;
                         const count = completedFormCounts.find((f) => f.code === code)?.count ?? 0;
@@ -850,7 +871,7 @@ export default function ApprovalScreen() {
             <div className="flex items-center gap-3 px-3.5 py-2">
                 <span className="shrink-0 text-[0.8125rem] font-extrabold text-ink">
                   {companyView !== 'all' && <span className={companyView === 'lumefab' ? 'text-indigo-600' : 'text-teal'}>{COMPANY_VIEW_TITLE[companyView]}</span>}
-                  {box === '문서함' ? '문서함' : BOX_LABEL[box as ApprovalBox]}
+                  {box === '문서함' ? '문서함' : box === '수신참조' ? '수신참조함' : BOX_LABEL[box as ApprovalBox]}
                   {hasFormFilter && formFilter && <span> · {formNameOf(formFilter)}</span>}
                   <span className="text-ink3"> · {displayedList.length}</span>
                 </span>
