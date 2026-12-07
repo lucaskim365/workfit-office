@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Home } from 'lucide-react';
+import { Home } from 'lucide-react';
+import { Pager } from '@/shared/ui/Pager';
 
 /**
  * 사업관리 화면 틀 — 상자(카드) 없이 흰 바탕 위에 머리말 → 도구 줄 → 표가 이어진다.
@@ -70,53 +71,17 @@ export function BizStats({ children }: { children: ReactNode }) {
 export const bizTh = 'border-y border-r border-border bg-panel-alt px-3 py-2.5 text-[0.6875rem] font-medium whitespace-nowrap text-ink2 last:border-r-0';
 export const bizTd = 'border-b border-r border-border px-3 py-2.5 text-[0.75rem] whitespace-nowrap last:border-r-0';
 
-export const PAGE_SIZES = [10, 20, 50];
+export { PAGE_SIZES } from '@/shared/lib/paging';
 
-/** 페이지 나누기 — n개씩 보기 + 범위 + 쪽 번호. */
-export function BizPager({
-  total,
-  page,
-  pageSize,
-  onPage,
-  onPageSize,
-}: {
+/** 페이지 나누기 — n개씩 보기 + 범위 + 쪽 번호. 공통 Pager 를 그대로 쓴다. */
+export function BizPager(props: {
   total: number;
   page: number;
   pageSize: number;
   onPage: (p: number) => void;
   onPageSize: (n: number) => void;
 }) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const to = Math.min(total, page * pageSize);
-  const btn = 'grid h-7 min-w-7 place-items-center rounded-md px-1.5 text-[0.6875rem] font-medium transition-colors disabled:opacity-40';
-  return (
-    <>
-      <div className="flex items-center gap-2 text-[0.6875rem] text-ink3">
-        <select
-          value={pageSize}
-          onChange={(e) => onPageSize(Number(e.target.value))}
-          className="h-7 rounded-md border border-border-hi bg-panel px-2 text-[0.6875rem] text-ink2 outline-none"
-        >
-          {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}개씩 보기</option>)}
-        </select>
-        <span>{from}–{to} / {total}</span>
-      </div>
-      <div className="flex items-center gap-1">
-        <button className={`${btn} text-ink3 hover:bg-panel-alt`} disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="이전 쪽">
-          <ChevronLeft size={13} />
-        </button>
-        {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-          <button key={p} className={`${btn} ${p === page ? 'bg-teal text-white' : 'text-ink2 hover:bg-panel-alt'}`} onClick={() => onPage(p)}>
-            {p}
-          </button>
-        ))}
-        <button className={`${btn} text-ink3 hover:bg-panel-alt`} disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="다음 쪽">
-          <ChevronRight size={13} />
-        </button>
-      </div>
-    </>
-  );
+  return <Pager {...props} className="w-full" />;
 }
 
 /** 표의 빈 줄/불러오는 중. */

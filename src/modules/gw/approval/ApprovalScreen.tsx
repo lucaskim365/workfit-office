@@ -7,10 +7,12 @@ import { useApplyDeepLinkOnce } from '@/shared/lib/deepLink';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useOrgTree } from '@/features/gw/useOrgTree';
 import { useDeptArchiveDocs } from '@/features/gw/useDeptArchiveDocs';
-import { X, Send, Folder, User as UserIcon, MessageSquare, Printer, Check, Eye, Share2, PenLine, RotateCcw, Search, Settings, FileSpreadsheet } from 'lucide-react';
+import { X, Send, Folder, User as UserIcon, MessageSquare, Printer, Check, Eye, Share2, RotateCcw, Search, Settings, FileSpreadsheet } from 'lucide-react';
 import { useApprovalUnread } from '@/features/gw/useApprovalUnread';
 import { correctSelection, resolveSelectedDoc } from './selection';
 import { arrangeList, docPosition, type ListOrder } from './listView';
+import { pageOfIndex, pageSlice } from '@/shared/lib/paging';
+import { Pager } from '@/shared/ui/Pager';
 import { UNREAD_TRACKED_BOXES } from '@/domain/approvalDoc/unread';
 import {
   useApprovalBoxes,
@@ -78,6 +80,8 @@ import { docNoOf } from '@/domain/approvalDoc/docNo';
 const SEARCH_RESULT_LIMIT = 50;
 
 /** 목록 상자: 고정된 툴바(--appr-bar) 바로 아래에 붙고, 화면 높이 안에서 따로 스크롤된다 (12px=툴바와의 간격, 16px=아래 여백) */
+/** 왼쪽 함 개수 — 급하지 않은 것은 동그라미 없이 파란 글자만(급한 것은 빨간 동그라미) */
+const PLAIN_COUNT = 'text-teal';
 const PANE_STICKY = 'sticky top-[calc(var(--shell-top)+var(--appr-bar)+0.75rem)]';
 const PANE_MAX_H = 'max-h-[calc(100vh-var(--shell-top)-var(--appr-bar)-1.75rem)]';
 
@@ -470,6 +474,24 @@ export default function ApprovalScreen() {
     isUnread: (id) => unreadState.isUnreadInBox(box, id),
   });
   const position = selDoc ? docPosition(displayedList, selDoc.id) : null;
+
+  // 쪽 나누기 — 함·필터·정렬이 바뀌면 1쪽부터
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  useEffect(() => {
+    setPage(1);
+  }, [box, doneFilter, todoFilter, rejectFilter, draftFilter, formFilter, unreadOnly, listOrder, companyView]);
+  const pageList = pageSlice(displayedList, page, pageSize);
+  /** 쪽을 옮기면 체크한 문서는 풀린다(전체 선택이 지금 쪽 기준이라) */
+  const goPage = (p: number) => {
+    setPage(p);
+    setSelectedIds([]);
+  };
+  // 열린 문서(알림으로 연 문서·이전/다음 이동)가 다른 쪽에 있으면 그 쪽을 보여 준다
+  const selIndex = selDoc ? displayedList.findIndex((d) => d.id === selDoc.id) : -1;
+  useEffect(() => {
+    if (selIndex >= 0) setPage(pageOfIndex(selIndex, pageSize));
+  }, [selIndex, pageSize]);
   // 내가 기안한 반려 문서를 열면 상신함 빨간 동그라미에서 뺀다(반려될 때마다 다시 켜진다)
   useEffect(() => {
     if (selDoc) markRejectionRead(selDoc);
@@ -489,7 +511,8 @@ export default function ApprovalScreen() {
   };
 
   // 다중 선택 처리 헬퍼
-  const selectableList = displayedList.filter(isDocSelectable);
+  // 전체 선택은 지금 보이는 쪽만
+  const selectableList = pageList.filter(isDocSelectable);
   // 선택 중 일괄 승인할 수 있는 것·안읽은 것만 각 동작의 대상이다(승인 못 하는 문서를 승인 요청하지 않게)
   const approvableSelectedIds = selectedIds.filter((id) => {
     const d = filteredList.find((x) => x.id === id);
@@ -557,6 +580,20 @@ export default function ApprovalScreen() {
     }
   };
 
+  // 정렬 — 고를 문서가 있으면 둘째 줄(전체 선택 줄) 오른쪽, 없으면 그 줄 없이 첫 줄 끝에
+  const hasSelectRow = selectableList.length > 0 || selectedIds.length > 0;
+  const sortSelect = (
+      <select
+        value={listOrder}
+        onChange={(e) => setListOrder(e.target.value as ListOrder)}
+        className="rounded-lg border border-border bg-panel px-2 py-1 text-[0.6875rem] font-bold text-ink2 cursor-pointer outline-none focus:border-teal"
+        title="정렬"
+      >
+        <option value="recent">최신순</option>
+        <option value="oldest">오래된순</option>
+      </select>
+  );
+
   if (!user) return <div className="p-10 text-center text-[0.8125rem] text-ink3">로그인이 필요합니다.</div>;
 
   return (
@@ -605,8 +642,7 @@ export default function ApprovalScreen() {
               <span>임시 저장함</span>
             </span>
             {(byBox['임시'] ?? []).filter(inView).length > 0 && (
-              <span className={`grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full px-1.5 text-[0.625rem] font-bold ${box === '임시' ? 'bg-teal text-white' : 'bg-ink3/15 text-ink2'
-                }`}>
+              <span className={`grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full px-1.5 text-[0.625rem] font-bold ${PLAIN_COUNT}`}>
                 {(byBox['임시'] ?? []).filter(inView).length}
               </span>
             )}
@@ -619,7 +655,6 @@ export default function ApprovalScreen() {
                 { key: '상신', label: '상신함' },
                 { key: '참조', label: '참조함' },
               ] as const,
-              titleBg: 'bg-blue-50/50 text-[#1e3a8a] border-l-2 border-[#1890ff] pl-2 font-extrabold dark:bg-blue-950/20 dark:text-blue-300',
             },
             {
               title: '결재함',
@@ -628,7 +663,6 @@ export default function ApprovalScreen() {
                 { key: '반려', label: '반려함' },
                 { key: '후열', label: '후열함' },
               ] as const,
-              titleBg: 'bg-blue-50/50 text-[#1e3a8a] border-l-2 border-[#1890ff] pl-2 font-extrabold dark:bg-blue-950/20 dark:text-blue-300',
             },
 
             {
@@ -637,7 +671,6 @@ export default function ApprovalScreen() {
                 { key: '수신', label: '수신함' },
                 { key: '문서함', label: '부서 문서함' },
               ] as const,
-              titleBg: 'bg-blue-50/50 text-[#1e3a8a] border-l-2 border-[#1890ff] pl-2 font-extrabold dark:bg-blue-950/20 dark:text-blue-300',
             },
             {
               title: '관리',
@@ -645,11 +678,11 @@ export default function ApprovalScreen() {
                 { key: '완료', label: '완료함' },
                 { key: '삭제', label: '휴지통' },
               ] as const,
-              titleBg: 'bg-blue-50/50 text-[#1e3a8a] border-l-2 border-[#1890ff] pl-2 font-extrabold dark:bg-blue-950/20 dark:text-blue-300',
             },
           ].map((g) => (
-            <div key={g.title} className="flex flex-col gap-1.5">
-              <div className={`px-2.5 py-1 rounded-md text-[0.625rem] font-extrabold tracking-wider uppercase ${g.titleBg}`}>
+            <div key={g.title} className="flex flex-col gap-0.5 border-t border-border/70 pt-2">
+              {/* 구역 이름 — 연한 글씨로만(띠·바탕 없이) */}
+              <div className="px-2.5 pb-0.5 text-[0.625rem] font-bold tracking-wide text-ink3">
                 {g.title}
               </div>
               <div className="space-y-0.5">
@@ -720,20 +753,20 @@ export default function ApprovalScreen() {
                   const badgeClass = b === '대기'
                     ? (pendingCount > 0
                       ? 'bg-red-500 text-white animate-pulse'
-                      : 'bg-ink3/15 text-ink2')
+                      : PLAIN_COUNT)
                     : b === '상신'
                       ? (badgeCount > 0
                         ? 'bg-red-500 text-white animate-pulse'
-                        : 'bg-ink3/15 text-ink2')
+                        : PLAIN_COUNT)
                       : b === '반려'
                         ? (badgeCount > 0
                           ? 'bg-rose-500 text-white animate-pulse'
-                          : 'bg-ink3/15 text-ink2')
+                          : PLAIN_COUNT)
                         : b === '후열'
                           ? (unconfirmedPostReadCount > 0
                             ? 'bg-amber-500 text-white animate-pulse'
-                            : 'bg-ink3/15 text-ink2')
-                          : (box === b ? 'bg-teal text-white' : 'bg-ink3/15 text-ink2');
+                            : PLAIN_COUNT)
+                          : PLAIN_COUNT;
 
                   const row = (
                     <button
@@ -798,78 +831,107 @@ export default function ApprovalScreen() {
 
         {/* 우측 영역: 타이틀 바 + (목록 & 상세) */}
         <div className="flex-1 flex flex-col gap-3">
-          {/* 상단 고정 통합 타이틀 바 ( GwHead 잘림 제거 대안 ) */}
-          <div className="flex items-center justify-between gap-4 border-b border-border pb-2.5">
-            <div className="flex items-center gap-2 shrink-0">
-              <PenLine size={20} className="text-teal" />
-              <h1 className="text-[1.25rem] font-extrabold tracking-tight text-ink">전자결재</h1>
-            </div>
-
-          </div>
-
-          {/* 목록 툴바(목록·상세 위 전체 너비): 선택·일괄 동작 | 검색 | 안읽음만·정렬 — 스크롤해도 상단에 고정 */}
+          {/* 목록 툴바(목록·상세 위 전체 너비) — 스크롤해도 상단에 고정
+              첫 줄: 함 이름·개수 | 상태 필터·안읽음만 | 검색,  둘째 줄: 전체 선택·일괄 동작 | 정렬 */}
           <div ref={setToolbarEl} className="sticky top-[var(--shell-top)] z-20 -mt-3 pt-3 bg-bg">
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-panel px-3.5 py-2 shadow-sm text-[0.75rem] font-bold text-ink2">
-            <div className="flex items-center gap-2 shrink-0">
-              {selectableList.length > 0 && (
-                <input
-                  type="checkbox"
-                  checked={isAllSelected}
-                  onChange={toggleSelectAll}
-                  className="rounded border-border text-teal focus:ring-teal cursor-pointer h-3.5 w-3.5"
-                  title="전체 선택/해제"
-                />
-              )}
-              {selectedIds.length > 0 ? (
-                <div className="flex items-center gap-1.5 animate-fadeIn">
-                  <span className="text-[0.6875rem] font-extrabold text-teal bg-teal/10 border border-teal/20 px-2 py-0.5 rounded-md">
-                    {selectedIds.length}개 선택
-                  </span>
-                  {box === '대기' && approvableSelectedIds.length > 0 && (
-                    <button
-                      onClick={() => setShowBatchApproveConfirm(true)}
-                      className="rounded-lg bg-gradient-to-r from-teal to-emerald-600 px-2.5 py-1 text-[0.6875rem] font-bold text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
-                    >
-                      일괄 승인 {approvableSelectedIds.length}
-                    </button>
-                  )}
-                  {box === '삭제' && (
-                    <>
-                      <button
-                        onClick={handleBatchRestore}
-                        className="rounded-lg bg-gradient-to-r from-emerald-500 to-teal px-2.5 py-1 text-[0.6875rem] font-bold text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
-                      >
-                        일괄 복원
-                      </button>
-                      <button
-                        onClick={handleBatchPermanentDelete}
-                        className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-[0.6875rem] font-bold text-rose-600 hover:bg-rose-500 hover:text-white transition-all cursor-pointer"
-                      >
-                        영구 삭제
-                      </button>
-                    </>
-                  )}
-                  {isTrackedBox && unreadSelectedIds.length > 0 && (
-                    <button
-                      onClick={handleMarkSelectedRead}
-                      className="rounded-lg border border-border bg-panel px-2.5 py-1 text-[0.6875rem] font-bold text-ink2 hover:border-teal hover:text-teal transition-all cursor-pointer"
-                    >
-                      읽음 처리 {unreadSelectedIds.length}
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <span>
+          <div className="rounded-xl border border-border bg-panel shadow-sm text-[0.75rem] font-bold text-ink2">
+            <div className="flex items-center gap-3 px-3.5 py-2">
+                <span className="shrink-0 text-[0.8125rem] font-extrabold text-ink">
                   {companyView !== 'all' && <span className={companyView === 'lumefab' ? 'text-indigo-600' : 'text-teal'}>{COMPANY_VIEW_TITLE[companyView]}</span>}
                   {box === '문서함' ? '문서함' : BOX_LABEL[box as ApprovalBox]}
                   {hasFormFilter && formFilter && <span> · {formNameOf(formFilter)}</span>}
                   <span className="text-ink3"> · {displayedList.length}</span>
                 </span>
+              <div className="flex min-w-0 items-center gap-2">
+              {/* 결재함별 상태 필터 — 글자 크기만큼의 작은 묶음 버튼(목록 폭에 따라 늘어나지 않게) */}
+              {box === '대기' && (
+                <FilterSegment
+                  value={todoFilter}
+                  onChange={setTodoFilter}
+                  activeClass="bg-teal text-white"
+                  options={[
+                    { key: 'all', label: '전체' },
+                    { key: 'pending', label: '결재대기중', count: activePendingCount },
+                    { key: 'progress', label: '진행중' },
+                    { key: 'done', label: '완료' },
+                  ]}
+                />
               )}
-            </div>
-
+              {box === '상신' && (
+                <FilterSegment
+                  value={draftFilter}
+                  onChange={setDraftFilter}
+                  activeClass="bg-blue-600 text-white"
+                  options={[
+                    { key: 'all', label: '전체' },
+                    { key: 'progress', label: '진행중' },
+                    {
+                      key: 'rejected',
+                      label: '반려',
+                      count: (byBox['상신'] ?? []).filter(
+                        (d) => d.status === '반려' || d.status === '긴급 조치 사후 검토 반려' || d.status === '시행반송',
+                      ).length,
+                    },
+                    { key: 'completed', label: '완료' },
+                  ]}
+                />
+              )}
+              {hasFormFilter && (
+                // 서식 — 지금 보는 함(완료함·수신함)에 있는 서식을 모두 고를 수 있다. 완료함은 사이드바 바로가기와 같은 값
+                <select
+                  value={formFilter ?? ''}
+                  onChange={(e) => setFormFilter(e.target.value || null)}
+                  title="서식"
+                  className={`h-[1.625rem] max-w-[10rem] rounded-lg border px-2 text-[0.71875rem] font-bold outline-none cursor-pointer transition-colors ${formFilter ? 'border-teal bg-teal-soft text-teal' : 'border-border bg-panel text-ink2 hover:border-teal'}`}
+                >
+                  <option value="">전체 서식</option>
+                  {formFilter && !boxFormCounts.some((f) => f.code === formFilter) && (
+                    <option value={formFilter}>{formNameOf(formFilter)} 0</option>
+                  )}
+                  {boxFormCounts.map((f) => (
+                    <option key={f.code} value={f.code}>
+                      {formNameOf(f.code)} {f.count}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {box === '완료' && (
+                <FilterSegment
+                  value={doneFilter}
+                  onChange={setDoneFilter}
+                  activeClass="bg-teal text-white"
+                  options={[
+                    { key: 'all', label: '전체' },
+                    { key: 'draft', label: '기안한 문서' },
+                    { key: 'approved', label: '결재한 문서' },
+                  ]}
+                />
+              )}
+              {box === '반려' && (
+                <FilterSegment
+                  value={rejectFilter}
+                  onChange={setRejectFilter}
+                  activeClass="bg-rose-500 text-white"
+                  options={[
+                    { key: 'all', label: '전체' },
+                    { key: 'rejected', label: '내가 직접 반려' },
+                    { key: 'chain', label: '결재참여 반려' },
+                  ]}
+                />
+              )}
+              {isTrackedBox && (
+                <button
+                  type="button"
+                  onClick={() => setUnreadOnly((v) => !v)}
+                  className={`rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-all cursor-pointer ${unreadOnly ? 'border-rose-500 bg-rose-500 text-white' : 'border-border text-ink3 hover:text-ink hover:border-rose-400'}`}
+                  title="안읽은 문서만 보기"
+                >
+                  안읽음만
+                </button>
+              )}
+              </div>
           {/* 검색 — 결과는 지금처럼 드롭다운 */}
-          <div ref={searchContainerRef} className="relative flex-1 min-w-0">
+          <div ref={searchContainerRef} className="relative ml-auto w-[22rem] min-w-[12rem] shrink">
             <div className="relative w-full">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink3" />
               <input
@@ -968,181 +1030,177 @@ export default function ApprovalScreen() {
               </div>
             )}
           </div>
-
-
-            <div className="flex items-center gap-2 shrink-0">
-              {/* 결재함별 상태 필터 — 글자 크기만큼의 작은 묶음 버튼(목록 폭에 따라 늘어나지 않게) */}
-              {box === '대기' && (
-                <FilterSegment
-                  value={todoFilter}
-                  onChange={setTodoFilter}
-                  activeClass="bg-teal text-white"
-                  options={[
-                    { key: 'all', label: '전체' },
-                    { key: 'pending', label: '결재대기중', count: activePendingCount },
-                    { key: 'progress', label: '진행중' },
-                    { key: 'done', label: '완료' },
-                  ]}
-                />
-              )}
-              {box === '상신' && (
-                <FilterSegment
-                  value={draftFilter}
-                  onChange={setDraftFilter}
-                  activeClass="bg-blue-600 text-white"
-                  options={[
-                    { key: 'all', label: '전체' },
-                    { key: 'progress', label: '진행중' },
-                    {
-                      key: 'rejected',
-                      label: '반려',
-                      count: (byBox['상신'] ?? []).filter(
-                        (d) => d.status === '반려' || d.status === '긴급 조치 사후 검토 반려' || d.status === '시행반송',
-                      ).length,
-                    },
-                    { key: 'completed', label: '완료' },
-                  ]}
-                />
-              )}
-              {hasFormFilter && (
-                // 서식 — 지금 보는 함(완료함·수신함)에 있는 서식을 모두 고를 수 있다. 완료함은 사이드바 바로가기와 같은 값
-                <select
-                  value={formFilter ?? ''}
-                  onChange={(e) => setFormFilter(e.target.value || null)}
-                  title="서식"
-                  className={`h-[1.625rem] max-w-[10rem] rounded-lg border px-2 text-[0.71875rem] font-bold outline-none cursor-pointer transition-colors ${formFilter ? 'border-teal bg-teal-soft text-teal' : 'border-border bg-panel text-ink2 hover:border-teal'}`}
-                >
-                  <option value="">전체 서식</option>
-                  {formFilter && !boxFormCounts.some((f) => f.code === formFilter) && (
-                    <option value={formFilter}>{formNameOf(formFilter)} 0</option>
-                  )}
-                  {boxFormCounts.map((f) => (
-                    <option key={f.code} value={f.code}>
-                      {formNameOf(f.code)} {f.count}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {box === '완료' && (
-                <FilterSegment
-                  value={doneFilter}
-                  onChange={setDoneFilter}
-                  activeClass="bg-teal text-white"
-                  options={[
-                    { key: 'all', label: '전체' },
-                    { key: 'draft', label: '기안한 문서' },
-                    { key: 'approved', label: '결재한 문서' },
-                  ]}
-                />
-              )}
-              {box === '반려' && (
-                <FilterSegment
-                  value={rejectFilter}
-                  onChange={setRejectFilter}
-                  activeClass="bg-rose-500 text-white"
-                  options={[
-                    { key: 'all', label: '전체' },
-                    { key: 'rejected', label: '내가 직접 반려' },
-                    { key: 'chain', label: '결재참여 반려' },
-                  ]}
-                />
-              )}
-              {isTrackedBox && (
-                <button
-                  type="button"
-                  onClick={() => setUnreadOnly((v) => !v)}
-                  className={`rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-all cursor-pointer ${unreadOnly ? 'border-rose-500 bg-rose-500 text-white' : 'border-border text-ink3 hover:text-ink hover:border-rose-400'}`}
-                  title="안읽은 문서만 보기"
-                >
-                  안읽음만
-                </button>
-              )}
-              <select
-                value={listOrder}
-                onChange={(e) => setListOrder(e.target.value as ListOrder)}
-                className="rounded-lg border border-border bg-panel px-2 py-1 text-[0.6875rem] font-bold text-ink2 cursor-pointer outline-none focus:border-teal"
-                title="정렬"
-              >
-                <option value="recent">최신순</option>
-                <option value="oldest">오래된순</option>
-              </select>
+              {!hasSelectRow && sortSelect}
             </div>
+            {hasSelectRow && (
+            <div className="flex min-h-[2.25rem] items-center gap-2 border-t border-border px-3.5 py-1">
+              {selectableList.length > 0 && (
+                <label className="flex cursor-pointer items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={isAllSelected}
+                    onChange={toggleSelectAll}
+                    className="rounded border-border text-teal focus:ring-teal cursor-pointer h-3.5 w-3.5"
+                    title="전체 선택/해제"
+                  />
+                  {selectedIds.length === 0 && <span className="text-[0.6875rem] font-semibold text-ink3">전체 선택</span>}
+                </label>
+              )}
+              {selectedIds.length > 0 && (
+                <div className="flex items-center gap-1.5 animate-fadeIn">
+                  <span className="text-[0.6875rem] font-extrabold text-teal bg-teal/10 border border-teal/20 px-2 py-0.5 rounded-md">
+                    {selectedIds.length}개 선택
+                  </span>
+                  {box === '대기' && approvableSelectedIds.length > 0 && (
+                    <button
+                      onClick={() => setShowBatchApproveConfirm(true)}
+                      className="rounded-lg bg-gradient-to-r from-teal to-emerald-600 px-2.5 py-1 text-[0.6875rem] font-bold text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
+                    >
+                      일괄 승인 {approvableSelectedIds.length}
+                    </button>
+                  )}
+                  {box === '삭제' && (
+                    <>
+                      <button
+                        onClick={handleBatchRestore}
+                        className="rounded-lg bg-gradient-to-r from-emerald-500 to-teal px-2.5 py-1 text-[0.6875rem] font-bold text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
+                      >
+                        일괄 복원
+                      </button>
+                      <button
+                        onClick={handleBatchPermanentDelete}
+                        className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-[0.6875rem] font-bold text-rose-600 hover:bg-rose-500 hover:text-white transition-all cursor-pointer"
+                      >
+                        영구 삭제
+                      </button>
+                    </>
+                  )}
+                  {isTrackedBox && unreadSelectedIds.length > 0 && (
+                    <button
+                      onClick={handleMarkSelectedRead}
+                      className="rounded-lg border border-border bg-panel px-2.5 py-1 text-[0.6875rem] font-bold text-ink2 hover:border-teal hover:text-teal transition-all cursor-pointer"
+                    >
+                      읽음 처리 {unreadSelectedIds.length}
+                    </button>
+                  )}
+                </div>
+              )}
+              <div className="ml-auto flex items-center gap-2">{sortSelect}</div>
+            </div>
+            )}
           </div>
           </div>
 
           <div className="flex items-start gap-4">
-            {/* 목록 — 문서를 열기 전에는 전체 너비, 열면 왼쪽 340px(여러 문서를 빠르게 넘겨보기 좋게 분할 유지) */}
+            {/* 목록 — 문서를 열기 전에는 전체 너비(한 줄 표), 열면 왼쪽 340px(두 줄 — 여러 문서를 빠르게 넘겨보기 좋게 분할 유지) */}
             {(
               <div className={`min-w-0 flex flex-col self-start ${PANE_STICKY} ${selDoc ? `w-[21.25rem] shrink-0 ${isListCollapsed ? 'hidden' : ''}` : 'flex-1'}`}>
-              <div className={`overflow-y-auto overscroll-contain rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn ${PANE_MAX_H}`}>
+              <div className={`rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn ${PANE_MAX_H}`}>
 
-                {/* 목록 데이터 영역 */}
-                <div>
+                {/* 목록 데이터 영역 — 이 안만 스크롤, 쪽 번호는 아래에 고정 */}
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                   {isLoading && <div className="py-10 text-center text-[0.75rem] text-ink3">불러오는 중…</div>}
                   {!isLoading && displayedList.length === 0 && (
                     <div className="py-14 text-center text-[0.75rem] text-ink3">{unreadOnly && isTrackedBox ? '안읽은 문서가 없습니다.' : '문서가 없습니다.'}</div>
                   )}
-                  {displayedList.map((d: ApprovalDoc) => {
+                  {pageList.map((d: ApprovalDoc) => {
                     const isRecentCompleted = d.status === '완료' && d.completedAt && (Date.now() - new Date(d.completedAt).getTime() < 24 * 60 * 60 * 1000);
                     const isChecked = selectedIds.includes(d.id);
-
+                    const isUnread = unreadState.isUnreadInBox(box, d.id);
                     const isActive = selDoc?.id === d.id || selDoc?.docNo === d.docNo;
-                    return (
-                      <button
-                        key={d.id}
-                        onClick={() => handleSelectDoc(d)}
-                        className={`relative flex w-full items-start gap-2 border-b border-border px-3.5 py-3 text-left transition-all ${isActive
-                          ? 'bg-teal-soft/50 border-l-4 border-l-teal shadow-2xs font-semibold'
-                          : isRecentCompleted
-                            ? 'bg-teal-soft/10 border-l-4 border-l-teal/30 hover:bg-teal-soft/20'
-                            : 'hover:bg-panel-alt border-l-4 border-l-transparent'
-                          }`}
-
-                      >
+                    const tone = isActive
+                      ? 'bg-teal-soft/50 border-l-teal'
+                      : isRecentCompleted
+                        ? 'bg-teal-soft/15 border-l-transparent hover:bg-teal-soft/25'
+                        : 'border-l-transparent hover:bg-panel-alt';
+                    // 체크 칸 — 고를 수 없는 문서도 자리를 비워 둬 칸이 줄 맞게
+                    const check = (
+                      <span className="flex w-3.5 shrink-0 items-center">
                         {isDocSelectable(d) && (
                           <input
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => { }}
                             onClick={(e) => toggleSelectOne(d.id, e)}
-                            className="mt-1 rounded border-border text-teal focus:ring-teal cursor-pointer h-3.5 w-3.5 shrink-0"
+                            className="rounded border-border text-teal focus:ring-teal cursor-pointer h-3.5 w-3.5"
                           />
                         )}
-                        <div className="flex flex-col gap-1 min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <DocTypeIcon type={d.docType} size={14} className="text-ink3 shrink-0" />
-                            {isLumefabDoc(d) && (
-                              <span className="shrink-0 rounded bg-indigo-500/10 px-1 text-[0.625rem] font-extrabold text-indigo-600">루미팹</span>
-                            )}
-                            <span className={`min-w-0 flex-1 truncate text-[0.78125rem] text-ink ${unreadState.isUnreadInBox(box, d.id) ? 'font-extrabold' : 'font-semibold'}`}>{d.title}</span>
-                            {isRecentCompleted && (
-                              <span className="flex items-center gap-1 bg-teal/10 text-teal text-[0.5625rem] px-1.5 py-0.5 rounded-full font-bold animate-pulse">
-                                <span className="h-1.5 w-1.5 rounded-full bg-teal"></span>
-                                최근 완료
-                              </span>
-                            )}
-                            {unreadState.isUnreadInBox(box, d.id) && (
-                              <span className="flex items-center gap-1 bg-rose-500/10 text-rose-600 text-[0.59375rem] px-1.5 py-0.5 rounded-full font-bold shrink-0">
-                                <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                                안읽음
-                              </span>
-                            )}
+                      </span>
+                    );
+                    // 제목 — 안읽음은 굵게 + 빨간 점(작은 점만), 루미팹 문서 표시, 최근 완료는 글자로
+                    const title = (
+                      <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                        {isUnread && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" title="안읽음" />}
+                        {isLumefabDoc(d) && (
+                          <span className="shrink-0 rounded bg-indigo-500/10 px-1 text-[0.625rem] font-extrabold text-indigo-600">루미팹</span>
+                        )}
+                        <span className={`min-w-0 truncate text-[0.78125rem] ${isUnread ? 'font-extrabold text-ink' : 'font-medium text-ink2'}`}>{d.title}</span>
+                        {isRecentCompleted && <span className="shrink-0 text-[0.625rem] font-bold text-teal">최근 완료</span>}
+                      </span>
+                    );
+                    const when = fmtDateTime(d.submittedAt ?? d.createdAt);
+
+                    // 넓은 목록 — 한 줄 표: 체크 · 서식 · 기안자 · 제목 · 문서번호 · 상태 · 날짜
+                    if (!selDoc) {
+                      return (
+                        <button
+                          key={d.id}
+                          onClick={() => handleSelectDoc(d)}
+                          className={`flex w-full items-center gap-3 border-b border-l-4 border-b-border px-3.5 py-2.5 text-left transition-colors ${tone}`}
+                        >
+                          {check}
+                          <DocTypeIcon type={d.docType} size={14} className="text-ink3 shrink-0" />
+                          <span className="flex w-[10rem] shrink-0 items-baseline gap-1.5 truncate text-[0.75rem]">
+                            <span className="shrink-0 font-semibold text-ink">{d.drafterName}</span>
+                            <span className="truncate text-[0.6875rem] text-ink3">{org_nameFallback(d)}</span>
+                          </span>
+                          {title}
+                          <span className="w-[8.5rem] shrink-0 truncate font-mono text-[0.6875rem] text-ink3">{docNoOf(d)}</span>
+                          <span className="flex w-[8rem] shrink-0 justify-end"><DocStatusBadge doc={d} me={me} /></span>
+                          <span className="w-[7.25rem] shrink-0 text-right text-[0.6875rem] tabular-nums text-ink3">{when}</span>
+                        </button>
+                      );
+                    }
+
+                    // 좁은 목록(상세 열림) — 두 줄: 제목·상태 / 기안자·문서번호·날짜
+                    return (
+                      <button
+                        key={d.id}
+                        onClick={() => handleSelectDoc(d)}
+                        className={`flex w-full items-start gap-2 border-b border-l-4 border-b-border px-3 py-2 text-left transition-colors ${tone}`}
+                      >
+                        <span className="mt-0.5 flex shrink-0">{check}</span>
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="flex items-center gap-1.5">
+                            <DocTypeIcon type={d.docType} size={13} className="text-ink3 shrink-0" />
+                            {title}
                             <DocStatusBadge doc={d} me={me} />
-                          </div>
-                          <div className="flex items-center justify-between text-[0.65625rem] text-ink3">
-                            <span className="truncate">{docNoOf(d)} · {org_nameFallback(d)}</span>
-                            <span>{fmtDateTime(d.submittedAt ?? d.createdAt)}</span>
-                          </div>
-                        </div>
+                          </span>
+                          <span className="flex items-center justify-between gap-2 text-[0.65625rem] text-ink3">
+                            <span className="truncate">{d.drafterName} · {org_nameFallback(d)} · {docNoOf(d)}</span>
+                            <span className="shrink-0 tabular-nums">{when}</span>
+                          </span>
+                        </span>
                       </button>
                     );
                   })}
                 </div>
 
+                {/* 쪽 번호 — 넓은 목록은 늘(n개씩 보기를 바꿀 수 있게), 좁은 목록은 한 쪽을 넘을 때만 */}
+                {(selDoc ? displayedList.length > pageSize : displayedList.length > 0) && (
+                  <Pager
+                    total={displayedList.length}
+                    page={page}
+                    pageSize={pageSize}
+                    onPage={goPage}
+                    onPageSize={selDoc ? undefined : (n) => { setPageSize(n); goPage(1); }}
+                    compact={Boolean(selDoc)}
+                    className="shrink-0 border-t border-border px-3 py-2"
+                  />
+                )}
               </div>
               </div>
             )}
-
             {/* 상세 — 문서를 눌렀을 때만, 목록 오른쪽 */}
             {selDoc && (
             <div className="rounded-xl border border-border bg-panel flex-1 min-w-0 shadow-sm">
