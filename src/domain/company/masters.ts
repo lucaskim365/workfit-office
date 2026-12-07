@@ -60,6 +60,22 @@ export function sortMasters<T extends MasterLike>(rows: T[]): T[] {
   return [...rows].sort((a, b) => Number(b.use) - Number(a.use) || a.order - b.order || a.name.localeCompare(b.name, 'ko'));
 }
 
+/**
+ * 순서 옮기기(위 −1 / 아래 +1) — 화면 순서(sortMasters)에서 이웃과 자리를 바꾸고 같은 사용 묶음 안에서 10, 20, 30… 으로 다시 매긴다.
+ * 순서 숫자를 사람이 직접 적지 않으므로 겹치거나 엉뚱한 값이 생기지 않는다. 저장할 것(순서가 바뀐 항목)만 돌려준다.
+ */
+export function moveMaster(rows: MasterLike[], id: string, dir: -1 | 1): { id: string; order: number }[] {
+  const list = sortMasters(rows);
+  const i = list.findIndex((r) => r.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length || list[j].use !== list[i].use) return [];
+  const group = list.filter((r) => r.use === list[i].use);
+  const gi = group.findIndex((r) => r.id === id);
+  const next = [...group];
+  [next[gi], next[gi + dir]] = [next[gi + dir], next[gi]];
+  return next.map((r, k) => ({ id: r.id, order: (k + 1) * 10 })).filter((x, k) => next[k].order !== x.order);
+}
+
 export function nextOrder(rows: MasterLike[]): number {
   return rows.reduce((m, r) => Math.max(m, r.order), 0) + 10;
 }
