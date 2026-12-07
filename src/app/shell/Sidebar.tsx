@@ -151,7 +151,7 @@ export function Sidebar(props: SidebarProps) {
                   className={`flex flex-col items-center gap-[0.1875rem] rounded-[0.5625rem] py-2.5 transition-colors ${a ? 'bg-teal-soft' : 'hover:bg-panel-alt'}`}
                 >
                   <MenuGlyph glyph={s.icon} size={18} color={a ? 'var(--color-teal)' : 'var(--color-ink3)'} />
-                  <span className={`text-[0.5rem] font-bold ${a ? 'text-teal' : 'text-ink3'}`}>{s.name.slice(0, 4)}</span>
+                  <span className={`text-[0.5rem] font-bold ${a ? 'text-teal' : 'text-ink3'}`}>{s.name.replace(/\s+/g, '').slice(0, 4)}</span>
                 </button>
               );
             })
