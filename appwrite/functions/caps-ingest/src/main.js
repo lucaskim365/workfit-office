@@ -24,7 +24,7 @@ import { z } from 'zod';
 import { resolveUserId } from './token.js';
 import { affiliationOf, headDepts, matchesExecMapping, memberUserIds } from './scope.js';
 import { commuteScopeFromAuthz, givesCommuteView, toAssignment, toDept, toPosition, toRole, toUser } from './authz.js';
-import { createReads, isReadBusy } from './reads.js';
+import { createReads, isReadBusy, withCallTimeout } from './reads.js';
 
 /** 조회가 읽은 것을 잠깐 기억해 두는 곳 — 실행 사이에 남는다(같은 런타임 프로세스). reads.js */
 const reads = createReads();
@@ -122,9 +122,13 @@ const holidayDocId = (h) =>
 /* ------------------------------------------------------------------ 저장 */
 
 /**
- * 멱등 upsert. 에이전트가 최근 N일 창을 통째로 다시 보내므로 몇 번을 받아도 결과가
- * 같아야 한다. 삭제는 하지 않는다(창 밖 데이터 보호).
+ * 멱등 저장. 에이전트가 최근 N일 창을 통째로 다시 보내므로 몇 번을 받아도 결과가 같아야 한다.
+ * 삭제는 하지 않는다(창 밖 데이터 보호).
  * Appwrite에는 map 타입이 없어 중첩 객체(raw·counts)는 JSON 문자열로 저장한다.
+ *
+ * 받은 줄의 대부분은 지난번과 같다. 저장된 것을 먼저 읽어 **새 줄·바뀐 줄만** 쓴다 — 줄마다 생성·수정을
+ * 시도하면 한 번 적재에 요청이 200번을 넘고, 그동안 실행이 서버 작업자를 붙잡아 다른 요청이 밀린다(reads.js).
+ * 그래서 `updatedAt` 은 "마지막으로 받은 때"가 아니라 "내용이 마지막으로 바뀐 때"다.
  */
 async function upsert(dbs, DB, collection, id, data, log) {
   try {
@@ -138,21 +142,60 @@ async function upsert(dbs, DB, collection, id, data, log) {
   }
 }
 
+const ISO_DATETIME = /^\d{4}-\d{2}-\d{2}T/;
+
+/** 저장된 값과 보낼 값이 같은가. 일시는 표기(시간대·밀리초)가 달라도 같은 순간이면 같다. */
+function sameStoredValue(stored, next) {
+  if (stored == null || next == null) return stored == null && next == null;
+  if (stored === next) return true;
+  if (typeof stored === 'string' && typeof next === 'string' && ISO_DATETIME.test(stored) && ISO_DATETIME.test(next)) {
+    return Date.parse(stored) === Date.parse(next);
+  }
+  return false;
+}
+
+/** 저장된 문서가 보낼 내용과 같은가 — `updatedAt` 은 내용이 아니다. */
+const sameStored = (doc, data) => Object.keys(data).every((key) => key === 'updatedAt' || sameStoredValue(doc[key], data[key]));
+
+/** 컬렉션의 문서를 $id 로 찾을 수 있게 */
+const byDocId = (docs) => new Map(docs.map((d) => [d.$id, d]));
+
 async function storePayload(dbs, DB, payload, now, log) {
   const stamp = now.toISOString();
+  const dates = payload.attendance.map((row) => row.date).sort();
+
+  // 이미 저장된 것 — 직원·공휴일은 전부, 근태는 받은 날짜 범위만
+  const [employees, attendance, holidays] = await Promise.all([
+    listAll(dbs, DB, 'employees', [], log).then(byDocId),
+    dates.length
+      ? listAll(dbs, DB, 'attendance', [Query.greaterThanEqual('date', dates[0]), Query.lessThanEqual('date', dates[dates.length - 1])], log, 20000).then(byDocId)
+      : new Map(),
+    listAll(dbs, DB, 'holidays', [], log).then(byDocId),
+  ]);
+
+  let written = 0;
+  /** 없으면 만들고, 내용이 다르면 고치고, 같으면 건너뛴다. */
+  const save = async (collection, existing, id, data) => {
+    const doc = existing.get(id);
+    if (doc && sameStored(doc, data)) return;
+    if (doc) await dbs.updateDocument(DB, collection, id, data);
+    // 읽은 뒤에 생겼거나 조회 상한 밖에 있던 문서일 수 있다 — 생성이 겹치면 수정으로 넘어간다
+    else await upsert(dbs, DB, collection, id, data, log);
+    written++;
+  };
 
   for (const row of payload.employees) {
-    await upsert(dbs, DB, 'employees', String(row.empId), {
+    await save('employees', employees, String(row.empId), {
       empId: row.empId,
       name: row.name,
       active: row.active,
       retireDate: row.retireDate,
       updatedAt: stamp,
-    }, log);
+    });
   }
 
   for (const row of payload.attendance) {
-    await upsert(dbs, DB, 'attendance', attendanceDocId(row.empId, row.date), {
+    await save('attendance', attendance, attendanceDocId(row.empId, row.date), {
       empId: row.empId,
       date: row.date,
       inAt: row.inAt,
@@ -165,19 +208,19 @@ async function storePayload(dbs, DB, payload, now, log) {
       status: row.status,
       raw: JSON.stringify(row.raw),
       updatedAt: stamp,
-    }, log);
+    });
   }
 
   for (const row of payload.holidays) {
     const id = holidayDocId(row);
     // 스키마가 걸러주지만 ID가 비면 저장하지 않는다.
     if (id === '' || id === 'md_') continue;
-    await upsert(dbs, DB, 'holidays', id, {
+    await save('holidays', holidays, id, {
       recurring: row.recurring,
       monthDay: row.monthDay,
       date: row.date,
       name: row.name,
-    }, log);
+    });
   }
 
   const counts = {
@@ -187,13 +230,16 @@ async function storePayload(dbs, DB, payload, now, log) {
   };
 
   // 실행 메타는 마지막에. 본문 저장이 실패하면 여기까지 오지 않아 lastRunAt이 남지 않는다.
-  await upsert(dbs, DB, 'syncMeta', 'caps', {
-    lastRunAt: stamp,
-    windowStart: payload.windowStart,
-    counts: JSON.stringify(counts),
-    lastError: null,
-  }, log);
+  const meta = { lastRunAt: stamp, windowStart: payload.windowStart, counts: JSON.stringify(counts), lastError: null };
+  try {
+    // 첫 적재가 아니면 이미 있다 — 수정부터 해서 요청을 하나로
+    await dbs.updateDocument(DB, 'syncMeta', 'caps', meta);
+  } catch (e) {
+    if (e?.code !== 404) throw e;
+    await upsert(dbs, DB, 'syncMeta', 'caps', meta, log);
+  }
 
+  log(`stored: 받은 ${counts.attendance + counts.employees + counts.holidays}줄 중 ${written}줄 씀`);
   return counts;
 }
 
@@ -701,13 +747,18 @@ export default async ({ req, res, log, error }) => {
   }
 
   const client = new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey);
-  const dbs = new Databases(client);
+  // 읽기·쓰기 한 번마다 제한 시간 — 서버가 막히면 한도까지 붙잡히지 않고 실패로 끝난다(다음 전송이 채운다)
+  const dbs = withCallTimeout(new Databases(client));
 
   try {
     const upserted = await storePayload(dbs, DB, parsed.data, new Date(), log);
     log(`ingested ${JSON.stringify(upserted)}`);
     return res.json({ ok: true, upserted });
   } catch (e) {
+    if (isReadBusy(e)) {
+      log('ingest busy');
+      return res.json({ ok: false, error: 'busy' }, 503);
+    }
     error(`ingest failed: ${e.message}`);
     // 실패 사유를 syncMeta에 남긴다(계약 §4). 이것마저 실패하면 응답만 남긴다.
     try {
