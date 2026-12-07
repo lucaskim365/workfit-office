@@ -78,7 +78,7 @@ export function MasterListView<T extends MasterRow>({
         count={`사용 ${rows.filter((r) => r.use).length} · 사용 안 함 ${rows.filter((r) => !r.use).length}`}
         actions={canEdit && <Button size="sm" variant="accent" onClick={() => setEditing({ item: newRow(nextOrder(rows)), isNew: true })}><Plus size={12} /> {label} 추가</Button>}
       >
-        {moveError && <p className="border-t border-border bg-danger/10 px-3 py-2 text-[12px] font-semibold text-danger">{moveError}</p>}
+        {moveError && <p className="border-t border-border bg-danger/10 px-3 py-2 text-[0.75rem] font-semibold text-danger">{moveError}</p>}
         <table className="w-full border-collapse text-left">
           <thead>
             <tr>{cols.map((h, i) => <th key={h} className={`${bizTh} ${i === 0 || ['프로젝트당', '순서', '사용', '관리'].includes(h) ? 'text-center' : ''}`}>{h}</th>)}</tr>
