@@ -7,13 +7,13 @@ export function BizHead({ group, title, desc }: { group: string; title: string; 
     <div className="flex flex-col gap-1.5">
       <nav className="flex items-center gap-1.5 text-[11px] text-ink3">
         <Home size={12} />
-        <span className="font-bold text-teal">사업관리</span>
+        <span className="font-medium text-teal">사업관리</span>
         <span>›</span>
         <span>{group}</span>
         <span>›</span>
-        <span className="font-bold text-ink2">{title}</span>
+        <span className="font-medium text-ink2">{title}</span>
       </nav>
-      <h1 className="text-xl font-extrabold tracking-tight text-ink">{title}</h1>
+      <h1 className="text-xl font-bold tracking-tight text-ink">{title}</h1>
       <p className="text-[12px] text-ink3">{desc}</p>
     </div>
   );
@@ -24,8 +24,8 @@ export function BizListCard({ title, count, footer, children }: { title: string;
   return (
     <div className="flex min-h-0 flex-col rounded-[10px] border border-border bg-panel shadow-[0_1px_2px_rgba(23,34,65,0.04)]">
       <div className="flex items-center justify-between px-4 py-3">
-        <h2 className="text-[13px] font-extrabold text-ink">{title}</h2>
-        <span className="text-[11px] font-bold text-teal">{count}</span>
+        <h2 className="text-[13px] font-semibold text-ink">{title}</h2>
+        <span className="text-[11px] font-medium text-teal">{count}</span>
       </div>
       <div className="overflow-x-auto">{children}</div>
       {footer && <div className="flex items-center justify-between border-t border-border px-4 py-2.5">{footer}</div>}
@@ -33,8 +33,9 @@ export function BizListCard({ title, count, footer, children }: { title: string;
   );
 }
 
-export const bizTh = 'border-y border-border bg-panel-alt px-3 py-2.5 text-[11px] font-bold whitespace-nowrap text-ink2';
-export const bizTd = 'border-b border-border px-3 py-2.5 text-[12px] whitespace-nowrap';
+/** 칸 사이 세로 구분선(border-r) — 줄의 마지막 칸은 목록 상자 테두리와 겹치지 않게 뺀다. */
+export const bizTh = 'border-y border-r border-border bg-panel-alt px-3 py-2.5 text-[11px] font-medium whitespace-nowrap text-ink2 last:border-r-0';
+export const bizTd = 'border-b border-r border-border px-3 py-2.5 text-[12px] whitespace-nowrap last:border-r-0';
 
 export const PAGE_SIZES = [10, 20, 50];
 
@@ -55,7 +56,7 @@ export function BizPager({
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
-  const btn = 'grid h-7 min-w-7 place-items-center rounded-md px-1.5 text-[11px] font-bold transition-colors disabled:opacity-40';
+  const btn = 'grid h-7 min-w-7 place-items-center rounded-md px-1.5 text-[11px] font-medium transition-colors disabled:opacity-40';
   return (
     <>
       <div className="flex items-center gap-2 text-[11px] text-ink3">

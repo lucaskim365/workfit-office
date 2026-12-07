@@ -218,11 +218,11 @@ export default function BizBuildScreen() {
                   <tr key={r.id}>
                     <td className={`${cell} text-center text-ink3`}>{i + 1}</td>
                     <td className={`${cell} text-center text-ink2`}>{nameOf(catName, r.bizCategoryId)}</td>
-                    <td className={`${cell} text-center font-semibold text-ink`}>{nameOf(coName, r.clientCompanyId)}</td>
+                    <td className={`${cell} text-center font-medium text-ink`}>{nameOf(coName, r.clientCompanyId)}</td>
                     <td className={`${cell} text-center text-ink2`}>{nameOf(coName, r.vendorCompanyId)}</td>
                     <td className={`${cell} text-center text-ink`}><div className="min-w-[160px] whitespace-pre-wrap">{r.content}</div></td>
                     <td className={`${cell} text-center tabular-nums !whitespace-nowrap text-ink2`}>{r.startDate}</td>
-                    <td className={`${cell} text-center tabular-nums !whitespace-nowrap ${isOverdue(r, today) ? 'font-bold text-danger' : 'text-ink2'}`}>{r.endDate}</td>
+                    <td className={`${cell} text-center tabular-nums !whitespace-nowrap ${isOverdue(r, today) ? 'font-semibold text-danger' : 'text-ink2'}`}>{r.endDate}</td>
                     <td className={`${cell} text-center !whitespace-nowrap ${STATUS_CELL[r.status]}`}>{BUILD_STATUS_LABEL[r.status]}</td>
                     <td className={`${cell} text-ink2`}><div className="min-w-[100px] whitespace-pre-wrap">{r.note}</div></td>
                   </tr>

@@ -152,7 +152,7 @@ export default function BizPurchaseScreen() {
         <BizListCard
           title="매입 결제 목록"
           count={
-            <span className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 font-semibold text-ink2">
+            <span className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 font-medium text-ink2">
               <span className="flex items-center gap-1.5">
                 <span className={`h-3 w-3 rounded-sm border border-ok/30 ${DONE_BG}`} />
                 끝난 칸
@@ -191,7 +191,7 @@ export default function BizPurchaseScreen() {
           {/* sticky — 표를 옆으로 밀어도 꼬리표는 제자리에 */}
           {chips.length > 0 && (
             <div className="sticky left-0 flex flex-wrap items-center gap-1.5 px-4 pb-3">
-              <span className="text-[11px] font-bold text-ink3">열 필터</span>
+              <span className="text-[11px] font-medium text-ink3">열 필터</span>
               {chips.map((c) => (
                 <button
                   key={c.key}
@@ -238,8 +238,8 @@ export default function BizPurchaseScreen() {
 function SummaryCard({ label, value, sub, bar }: { label: string; value: string; sub?: string; bar?: number }) {
   return (
     <div className="flex flex-col gap-1 rounded-[10px] border border-border bg-panel px-4 py-3 shadow-[0_1px_2px_rgba(23,34,65,0.04)]">
-      <span className="text-[11px] font-bold text-ink3">{label}</span>
-      <span className="text-lg font-extrabold tracking-tight text-ink tabular-nums">{value}</span>
+      <span className="text-[11px] font-medium text-ink3">{label}</span>
+      <span className="text-lg font-bold tracking-tight text-ink tabular-nums">{value}</span>
       {sub && <span className="text-[11px] text-ink3 tabular-nums">{sub}</span>}
       {bar !== undefined && (
         <span className="mt-1 h-1.5 overflow-hidden rounded-full bg-panel-alt">

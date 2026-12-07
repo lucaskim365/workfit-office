@@ -71,7 +71,7 @@ export function MasterListView<T extends MasterRow>({
             {list.map((r, i) => (
               <tr key={r.id} className={r.use ? '' : '[&_td]:opacity-60'}>
                 <td className={`${bizTd} text-center text-ink3`}>{i + 1}</td>
-                <td className={`${bizTd} font-bold text-ink`}>{r.name}</td>
+                <td className={`${bizTd} font-medium text-ink`}>{r.name}</td>
                 {withSingle && (
                   <td className={`${bizTd} text-center`}>
                     <Pill tone={r.singlePerProject ? 'info' : 'mute'}>{r.singlePerProject ? '한 곳만' : '여러 곳'}</Pill>

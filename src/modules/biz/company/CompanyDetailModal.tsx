@@ -45,7 +45,7 @@ export function CompanyDetailModal({
         <dl className="grid grid-cols-3 gap-x-6 gap-y-3 rounded-lg border border-border bg-panel-alt/40 p-4 text-[12px]">
           {info.map(([k, v, wide]) => (
             <div key={k} className={`flex flex-col gap-0.5 ${wide ? 'col-span-3' : ''}`}>
-              <dt className="text-[11px] font-bold text-ink3">{k}</dt>
+              <dt className="text-[11px] font-medium text-ink3">{k}</dt>
               <dd className={`min-w-0 whitespace-pre-wrap break-all text-ink ${k === '사업자등록번호' ? 'font-mono' : ''}`}>
                 {k === '이메일' && company.email ? (
                   <a href={`mailto:${company.email}`} className="text-teal hover:underline">{v}</a>
@@ -60,7 +60,7 @@ export function CompanyDetailModal({
         </dl>
 
         <section className="flex flex-col gap-2.5">
-          <h3 className="text-[13px] font-extrabold text-ink">계좌 <span className="text-teal">{list.filter((a) => a.use).length}</span></h3>
+          <h3 className="text-[13px] font-semibold text-ink">계좌 <span className="text-teal">{list.filter((a) => a.use).length}</span></h3>
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full border-collapse text-left">
               <thead>
@@ -72,7 +72,7 @@ export function CompanyDetailModal({
                 )}
                 {list.map((a) => (
                   <tr key={a.id} className={a.use ? '' : 'opacity-50'}>
-                    <td className={`${bizTd} font-bold text-ink`}>{bankNames.get(a.bankCode) ?? '-'}</td>
+                    <td className={`${bizTd} font-medium text-ink`}>{bankNames.get(a.bankCode) ?? '-'}</td>
                     <td className={`${bizTd} font-mono text-ink`}>{a.accountNo}</td>
                     <td className={`${bizTd} text-ink2`}>{a.holder}</td>
                     <td className={`${bizTd} text-ink3`}>{a.note || '-'}</td>

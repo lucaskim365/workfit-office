@@ -60,7 +60,7 @@ export default function CompanyScreen() {
     const more = (accountsOf.get(id) ?? []).filter((x) => x.use).length - 1;
     return (
       <div className="flex items-center gap-2">
-        <span className="rounded bg-panel-alt px-1.5 py-0.5 text-[11px] font-bold text-ink2">{bankNames.get(a.bankCode) ?? '-'}</span>
+        <span className="rounded bg-panel-alt px-1.5 py-0.5 text-[11px] font-medium text-ink2">{bankNames.get(a.bankCode) ?? '-'}</span>
         <span className="font-mono text-ink">{a.accountNo}</span>
         {more > 0 && <span className="text-[11px] text-ink3">외 {more}개</span>}
       </div>
@@ -101,7 +101,7 @@ export default function CompanyScreen() {
         count={
           <span className="flex items-center gap-3">
             <span>총 {rows.length}개 기업</span>
-            <span className="font-semibold text-ink3">사용 {inUse} · 사용 안 함 {companies.length - inUse}</span>
+            <span className="font-medium text-ink3">사용 {inUse} · 사용 안 함 {companies.length - inUse}</span>
           </span>
         }
         footer={<BizPager total={rows.length} page={page} pageSize={pageSize} onPage={setPage} onPageSize={(n) => { setPageSize(n); setPage(1); }} />}
@@ -120,7 +120,7 @@ export default function CompanyScreen() {
             {pageRows.map((c, i) => (
               <tr key={c.id} onClick={() => setDetailId(c.id)} className={`cursor-pointer transition-colors hover:bg-panel-alt/60 ${c.use ? '' : 'text-ink3 [&_td]:opacity-60'}`}>
                 <td className={`${bizTd} text-center text-ink3`}>{(page - 1) * pageSize + i + 1}</td>
-                <td className={`${bizTd} font-bold text-ink`}>{c.name}</td>
+                <td className={`${bizTd} font-medium text-ink`}>{c.name}</td>
                 <td className={`${bizTd} font-mono text-ink2`}>{formatBizNo(c.bizNo) || '-'}</td>
                 <td className={`${bizTd} text-ink2`}>{c.ceoName || '-'}</td>
                 <td className={`${bizTd} text-ink2`}>{c.phone || '-'}</td>

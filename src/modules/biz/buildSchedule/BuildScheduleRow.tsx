@@ -19,9 +19,9 @@ const bad = '!border-danger';
 /** 상태 칸 색 — 엑셀처럼 칸 전체를 칠한다(계획은 칠하지 않음). */
 export const STATUS_CELL: Record<BuildStatus, string> = {
   plan: 'text-ink2',
-  doing: 'bg-blue text-white font-bold',
-  done: 'bg-ok text-white font-bold',
-  delay: 'bg-danger text-white font-bold',
+  doing: 'bg-blue text-white font-medium',
+  done: 'bg-ok text-white font-medium',
+  delay: 'bg-danger text-white font-medium',
 };
 
 /** 고르기 목록 — 사용 중인 것 + (사용 안 함이어도) 지금 고른 값. */
@@ -91,7 +91,7 @@ export function BuildScheduleRow({ no, row, categories, companies, companyListId
 }) {
   const set = <K extends keyof BuildSchedule>(k: K, v: BuildSchedule[K]) => onChange({ ...row, [k]: v });
   const reversed = datesReversed(row);
-  const cell = 'border-b border-border px-1 py-1 align-middle';
+  const cell = 'border-b border-r border-border px-1 py-1 align-middle last:border-r-0';
   const sel = `${box} cursor-pointer text-center`;
 
   return (
@@ -120,10 +120,10 @@ export function BuildScheduleRow({ no, row, categories, companies, companyListId
           type="date"
           value={row.endDate}
           onChange={(e) => set('endDate', e.target.value)}
-          className={`${box} tabular-nums ${isOverdue(row, today) ? 'font-bold !text-danger' : ''} ${reversed ? bad : ''}`}
+          className={`${box} tabular-nums ${isOverdue(row, today) ? 'font-semibold !text-danger' : ''} ${reversed ? bad : ''}`}
         />
       </td>
-      <td className={`border-b border-border p-0 align-middle ${STATUS_CELL[row.status]}`}>
+      <td className={`border-b border-r border-border p-0 align-middle ${STATUS_CELL[row.status]}`}>
         <select
           value={row.status}
           onChange={(e) => set('status', e.target.value as BuildStatus)}

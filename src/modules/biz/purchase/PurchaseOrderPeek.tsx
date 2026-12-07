@@ -24,13 +24,13 @@ export function PurchaseOrderPeek({ row, siblings, onOpenDoc, onClose }: { row: 
           <Info label="공급가액 / 부가세">{won(supply)} / {won(vatOf(supply))}원</Info>
         </dl>
         <div>
-          <h3 className="mb-1.5 text-[11px] font-bold text-ink3">발주 품목</h3>
+          <h3 className="mb-1.5 text-[11px] font-semibold text-ink3">발주 품목</h3>
           <ul className="list-disc space-y-0.5 pl-5 text-ink">
             {row.items.map((it) => <li key={it}>{it}</li>)}
           </ul>
         </div>
         <div>
-          <h3 className="mb-1.5 text-[11px] font-bold text-ink3">지급 조건</h3>
+          <h3 className="mb-1.5 text-[11px] font-semibold text-ink3">지급 조건</h3>
           <table className="w-full border-collapse text-left">
             <thead>
               <tr>
@@ -44,7 +44,7 @@ export function PurchaseOrderPeek({ row, siblings, onOpenDoc, onClose }: { row: 
             <tbody>
               {siblings.map((r) => (
                 <tr key={r.id} className={r.id === row.id ? 'bg-teal/5' : undefined}>
-                  <td className={`${bizTd} font-semibold text-ink`}>{r.term}</td>
+                  <td className={`${bizTd} text-ink`}>{r.term}</td>
                   <td className={num}>{r.rate}%</td>
                   <td className={bizTd}>{r.planTaxDate}</td>
                   <td className={bizTd}>{r.planPayDate}</td>
@@ -62,8 +62,8 @@ export function PurchaseOrderPeek({ row, siblings, onOpenDoc, onClose }: { row: 
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-[11px] font-bold text-ink3">{label}</dt>
-      <dd className="font-semibold text-ink">{children}</dd>
+      <dt className="text-[11px] font-medium text-ink3">{label}</dt>
+      <dd className="font-medium text-ink">{children}</dd>
     </div>
   );
 }

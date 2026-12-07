@@ -90,7 +90,7 @@ export function VendorDetailModal({
         <dl className="grid grid-cols-2 gap-x-6 gap-y-2.5 rounded-lg border border-border bg-panel-alt/40 p-4 text-[12px]">
           {info.map(([k, v]) => (
             <div key={k} className={`flex gap-3 ${k === '주소' ? 'col-span-2' : ''}`}>
-              <dt className="w-24 shrink-0 font-bold text-ink3">{k}</dt>
+              <dt className="w-24 shrink-0 font-medium text-ink3">{k}</dt>
               <dd className={`min-w-0 text-ink ${k === '사업자번호' || k === '도입기업코드' ? 'font-mono' : ''}`}>{v}</dd>
             </div>
           ))}
@@ -98,7 +98,7 @@ export function VendorDetailModal({
 
         <section className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
-            <h3 className="text-[13px] font-extrabold text-ink">
+            <h3 className="text-[13px] font-semibold text-ink">
               진행 중인 사업 <span className="text-teal">{rows.length - doneCount}</span>
             </h3>
             {doneCount > 0 && (
@@ -124,9 +124,9 @@ export function VendorDetailModal({
                   const period = [dateOf(p.contractStartAt ?? p.startAt), dateOf(p.contractEndAt ?? p.dueAt)].filter(Boolean).join(' ~ ');
                   return (
                     <tr key={p.id} className={isOngoingProject(p) ? '' : 'opacity-60'}>
-                      <td className={`${bizTd} font-mono font-bold text-ink`}>{p.code}</td>
+                      <td className={`${bizTd} font-mono text-ink`}>{p.code}</td>
                       <td className={bizTd}>
-                        <div className="font-semibold text-ink">{p.name}</div>
+                        <div className="font-medium text-ink">{p.name}</div>
                         {p.contractNo && <div className="font-mono text-[10.5px] text-ink3">계약 {p.contractNo}</div>}
                       </td>
                       <td className={bizTd}>
@@ -157,7 +157,7 @@ export function VendorDetailModal({
 
           {canEdit && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-border p-3">
-              <span className="text-[11.5px] font-bold text-ink2">사업 연결</span>
+              <span className="text-[11.5px] font-semibold text-ink2">사업 연결</span>
               <div className="min-w-[280px] flex-1">
                 <SelectField
                   value={pick}

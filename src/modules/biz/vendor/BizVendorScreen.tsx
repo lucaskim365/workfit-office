@@ -120,13 +120,13 @@ export default function BizVendorScreen() {
                 <tr key={v.code} onClick={() => setDetailCode(v.code)} className="cursor-pointer transition-colors hover:bg-panel-alt/60">
                   <td className={`${bizTd} text-center text-ink3`}>{(page - 1) * pageSize + i + 1}</td>
                   <td className={bizTd}>
-                    <div className="font-bold text-ink">{v.name}</div>
+                    <div className="font-medium text-ink">{v.name}</div>
                     <div className="font-mono text-[10.5px] text-ink3">{v.code}</div>
                   </td>
                   <td className={`${bizTd} font-mono text-ink2`}>{v.bizNo || '-'}</td>
                   <td className={`${bizTd} text-ink2`}>{v.ceo || '-'}</td>
                   <td className={bizTd}><Pill tone={TYPE_TONE[v.type]}>{v.type}</Pill></td>
-                  <td className={`${bizTd} text-center font-bold ${n ? 'text-teal' : 'text-ink3'}`}>{n}건</td>
+                  <td className={`${bizTd} text-center font-medium ${n ? 'text-teal' : 'text-ink3'}`}>{n}건</td>
                   <td className={`${bizTd} text-center`}><Pill tone={v.use === '사용' ? 'ok' : 'mute'}>{v.use}</Pill></td>
                   <td className={`${bizTd} text-center`} onClick={(e) => e.stopPropagation()}>
                     {canUpdate ? (

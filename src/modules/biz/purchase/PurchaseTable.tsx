@@ -109,7 +109,7 @@ export function PurchaseTable({ rows, optionRows, filters, onFilters, groupMode,
   const renderRow = (r: PurchasePayment) => {
     const account = accounts[vendorKey(r.vendor)];
     const items = (
-      <button onClick={() => onPeek(r)} title={r.items.join(', ')} className="flex items-center gap-1 text-[11px] font-semibold text-ink2 hover:text-teal">
+      <button onClick={() => onPeek(r)} title={r.items.join(', ')} className="flex items-center gap-1 text-[11px] font-medium text-ink2 hover:text-teal">
         <FileText size={11} className="shrink-0 text-ink3" />
         <span className="underline decoration-border-hi underline-offset-2">{shortItems(r.items)}</span>
       </button>
@@ -119,19 +119,19 @@ export function PurchaseTable({ rows, optionRows, filters, onFilters, groupMode,
         <td className={`${bizTd} text-center text-ink3`}>{r.no}</td>
         {!grouped && (
           <td className={bizTd}>
-            <Two top={<span className="font-semibold text-ink">{r.client}</span>} bottom={<span className={sub}>{r.bizType}</span>} />
+            <Two top={<span className="font-medium text-ink">{r.client}</span>} bottom={<span className={sub}>{r.bizType}</span>} />
           </td>
         )}
         <td className={bizTd}>{vendorInHead ? items : <Two top={r.vendor} bottom={items} />}</td>
         <td className={bizTd}>
-          <span className="font-semibold text-ink">{r.term}</span> <span className="tabular-nums text-ink3">{r.rate}%</span>
+          <span className="text-ink">{r.term}</span> <span className="tabular-nums text-ink3">{r.rate}%</span>
         </td>
         <td className={bizTd}>
           <Two top={<DateLine label="발행" value={r.planTaxDate} />} bottom={<DateLine label="결제" value={r.planPayDate} />} />
         </td>
         <td className={num}>
           <Two
-            top={<span className="font-bold text-ink">{won(totalOf(r.supply))}</span>}
+            top={<span className="font-medium text-ink">{won(totalOf(r.supply))}</span>}
             bottom={<span className={sub}>{won(r.supply)} + {won(vatOf(r.supply))}</span>}
           />
         </td>
@@ -140,7 +140,7 @@ export function PurchaseTable({ rows, optionRows, filters, onFilters, groupMode,
             disabled={readOnly}
             onClick={() => onPatch(r.id, { salesVatCollected: !r.salesVatCollected })}
             title={readOnly ? undefined : '누르면 바뀝니다'}
-            className={`h-6 w-8 rounded-md text-[11px] font-extrabold ${r.salesVatCollected ? 'text-ok' : 'bg-danger/10 text-danger'}`}
+            className={`h-6 w-8 rounded-md text-[11px] font-semibold ${r.salesVatCollected ? 'text-ok' : 'bg-danger/10 text-danger'}`}
           >
             {r.salesVatCollected ? 'O' : 'X'}
           </button>
@@ -166,7 +166,7 @@ export function PurchaseTable({ rows, optionRows, filters, onFilters, groupMode,
                 disabled={readOnly}
                 onClick={() => onPatch(r.id, { taxRequested: !r.taxRequested })}
                 title={readOnly ? undefined : '누르면 바뀝니다'}
-                className={`rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${r.taxRequested ? 'bg-amber/10 text-amber' : 'bg-ink3/10 text-ink3'}`}
+                className={`rounded-full px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${r.taxRequested ? 'bg-amber/10 text-amber' : 'bg-ink3/10 text-ink3'}`}
               >
                 {r.taxRequested ? '발행 요청함' : '발행 요청'}
               </button>
@@ -196,7 +196,7 @@ export function PurchaseTable({ rows, optionRows, filters, onFilters, groupMode,
       <thead>
         <tr>
           {headGroups.map((g, i) => (
-            <th key={i} colSpan={g.span} className={`border-l border-panel px-3 py-1.5 text-center text-[10.5px] font-bold whitespace-nowrap first:border-l-0 ${g.tone}`}>
+            <th key={i} colSpan={g.span} className={`border-l border-panel px-3 py-1.5 text-center text-[10.5px] font-semibold whitespace-nowrap first:border-l-0 ${g.tone}`}>
               {g.label}
             </th>
           ))}
@@ -233,10 +233,10 @@ export function PurchaseTable({ rows, optionRows, filters, onFilters, groupMode,
       </tbody>
       {rows.length > 0 && (
         <tfoot>
-          <tr className="bg-panel-alt font-extrabold text-ink">
+          <tr className="bg-panel-alt font-semibold text-ink">
             <td colSpan={poCols - 1} className={`${bizTd} border-b-0 text-right`}>합계</td>
             <td className={`${num} border-b-0`}>
-              <Two top={won(summary.total)} bottom={<span className={`${sub} font-semibold`}>{won(summary.supply)} + {won(summary.vat)}</span>} />
+              <Two top={won(summary.total)} bottom={<span className={sub}>{won(summary.supply)} + {won(summary.vat)}</span>} />
             </td>
             <td colSpan={colCount - poCols} className={`${bizTd} border-b-0`} />
           </tr>
@@ -254,17 +254,17 @@ function GroupHead({ group, colCount, open, onToggle }: { group: PaymentGroup; c
       <td colSpan={colCount} className="border-b border-border px-3 py-2">
         <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-2 text-left text-[12px]">
           {open ? <ChevronDown size={14} className="shrink-0 text-ink3" /> : <ChevronRight size={14} className="shrink-0 text-ink3" />}
-          <span className="font-extrabold text-ink">{group.client}</span>
+          <span className="font-semibold text-ink">{group.client}</span>
           <span className="text-ink3">{group.bizType}</span>
           {group.vendor && (
             <>
               <span className="text-ink3">›</span>
-              <span className="font-bold text-ink2">{group.vendor}</span>
+              <span className="font-medium text-ink2">{group.vendor}</span>
             </>
           )}
           <Pill tone="mute">{s.count}건</Pill>
           <Pill tone={s.paidCount === s.count ? 'ok' : 'info'}>결제 완료 {s.paidCount}/{s.count}</Pill>
-          <span className="ml-auto font-bold text-ink tabular-nums">{won(s.total)}원</span>
+          <span className="ml-auto font-semibold text-ink tabular-nums">{won(s.total)}원</span>
         </button>
       </td>
     </tr>
@@ -287,7 +287,7 @@ function Th2({ top, bottom, right = false, topExtra, bottomExtra }: { top: strin
     <th className={`${bizTh} leading-tight ${right ? 'text-right' : ''}`}>
       {top}
       {topExtra}
-      <span className="block font-semibold text-ink3">
+      <span className="block font-medium text-ink3">
         {bottom}
         {bottomExtra}
       </span>

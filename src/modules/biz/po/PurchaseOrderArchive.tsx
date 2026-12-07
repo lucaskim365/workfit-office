@@ -29,6 +29,7 @@ import {
 import { poReplyRepo, poTaxInvoiceRepo } from '@/data/poArchive/poReply.repo';
 import { ApprovalDocumentView } from '@/modules/gw/approval/ApprovalDocumentView';
 import { useCompanyInfo } from '@/features/companyInfo/useCompanyInfo';
+import { bizTd, bizTh } from '../_biz';
 
 const REPLY_FILTERS: { key: PoReplyFilter; label: string }[] = [
   { key: 'all', label: '전체' },
@@ -210,7 +211,7 @@ export function PurchaseOrderArchive({
       {/* 상단: 제목 + 검색 */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3 shrink-0">
         <div>
-          <h1 className="text-base font-extrabold text-ink flex items-center gap-2">
+          <h1 className="text-base font-bold text-ink flex items-center gap-2">
             <PackageCheck size={18} className="text-teal" />
             <span>결재 보관함 / 발주서 보관함</span>
           </h1>
@@ -266,12 +267,12 @@ export function PurchaseOrderArchive({
             <col className="w-[27%]" />
           </colgroup>
           <thead>
-            <tr className="border-b border-border bg-panel-alt/50 font-bold text-ink2">
-              <th className="p-3">제목</th>
-              <th className="p-3">완료일자</th>
-              <th className="p-3 text-center">다운로드</th>
-              <th className="p-3">회신 문서</th>
-              <th className="p-3">매입 세금계산서</th>
+            <tr>
+              <th className={bizTh}>제목</th>
+              <th className={bizTh}>완료일자</th>
+              <th className={`${bizTh} text-center`}>다운로드</th>
+              <th className={bizTh}>회신 문서</th>
+              <th className={bizTh}>매입 세금계산서</th>
             </tr>
           </thead>
           <tbody>
@@ -298,8 +299,8 @@ export function PurchaseOrderArchive({
                   className={`border-b border-border transition-colors ${reply ? 'bg-emerald-500/[0.06] hover:bg-emerald-500/10' : 'hover:bg-panel-alt/30'}`}
                 >
                   {/* 회신 문서가 있는 행은 왼쪽 띠로 한눈에 구분한다 */}
-                  <td className={`p-3 min-w-0 border-l-[3px] ${reply ? 'border-l-emerald-500' : 'border-l-transparent'}`}>
-                    <button onClick={() => setViewDoc(d)} title={d.title} className="flex max-w-full items-center gap-1.5 text-left font-semibold text-ink hover:text-teal transition-colors">
+                  <td className={`${bizTd} !whitespace-normal min-w-0 border-l-[3px] ${reply ? 'border-l-emerald-500' : 'border-l-transparent'}`}>
+                    <button onClick={() => setViewDoc(d)} title={d.title} className="flex max-w-full items-center gap-1.5 text-left font-medium text-ink hover:text-teal transition-colors">
                       <FileText size={13} className="shrink-0 text-ink3" />
                       <span className="truncate">{d.title}</span>
                     </button>
@@ -308,8 +309,8 @@ export function PurchaseOrderArchive({
                       {(d.drafterName || d.drafterDept) && <span> · {[d.drafterDept, d.drafterName].filter(Boolean).join(' ')}</span>}
                     </div>
                   </td>
-                  <td className="p-3 font-mono text-ink2">{completedDateOf(d) || '-'}</td>
-                  <td className="p-3 text-center">
+                  <td className={`${bizTd} !whitespace-normal font-mono text-ink2`}>{completedDateOf(d) || '-'}</td>
+                  <td className={`${bizTd} !whitespace-normal text-center`}>
                     <button
                       onClick={() => setPdfDoc(d)}
                       disabled={pdfDoc !== null}
@@ -319,7 +320,7 @@ export function PurchaseOrderArchive({
                       PDF
                     </button>
                   </td>
-                  <td className="p-3">
+                  <td className={`${bizTd} !whitespace-normal`}>
                     <PoFileCell
                       files={reply ? [reply] : []}
                       multiple={MULTIPLE.reply}
@@ -337,7 +338,7 @@ export function PurchaseOrderArchive({
                       onDelete={(f) => deletePoFile('reply', f)}
                     />
                   </td>
-                  <td className="p-3">
+                  <td className={`${bizTd} !whitespace-normal`}>
                     <PoFileCell
                       files={taxes}
                       multiple={MULTIPLE.tax}

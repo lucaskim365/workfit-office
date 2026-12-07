@@ -133,9 +133,9 @@ export default function BizProjectScreen() {
                   className="cursor-pointer transition-colors hover:bg-panel-alt/60"
                 >
                   <td className={`${bizTd} text-center text-ink3`}>{(page - 1) * pageSize + i + 1}</td>
-                  <td className={`${bizTd} font-mono font-bold text-ink`}>{p.code}</td>
+                  <td className={`${bizTd} font-mono text-ink`}>{p.code}</td>
                   <td className={bizTd}>
-                    <div className="font-semibold text-ink">{p.name}</div>
+                    <div className="font-medium text-ink">{p.name}</div>
                     {p.contractNo && <div className="font-mono text-[10.5px] text-ink3">계약 {p.contractNo}</div>}
                   </td>
                   <td className={`${bizTd} text-ink2`}>{projectTypeLabel(p)}</td>
