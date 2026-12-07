@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
 import { Pill } from '@/shared/ui/Pill';
 import { Field } from '@/shared/ui/form/Field';
 import { TextField } from '@/shared/ui/form/TextField';
 import { SelectField } from '@/shared/ui/form/SelectField';
-import { nextOrder, sortMasters, validateMasterName } from '@/domain/company/masters';
+import { moveMaster, nextOrder, sortMasters, validateMasterName } from '@/domain/company/masters';
 import { BizEmptyRow, BizListCard, bizTd, bizTh } from '../_biz';
 
 export interface MasterRow {
@@ -24,6 +24,7 @@ export interface MasterRow {
 
 /**
  * 기준정보 목록(기업분류·사업구분 공용) — 목록 + 추가·수정 창. 지우지 않고 '사용 안 함'.
+ * 순서는 숫자를 직접 적지 않고 목록의 ▲▼ 로 옮긴다(10, 20, 30… 으로 다시 매김 — 겹치거나 틀린 값이 생기지 않게).
  * `withSingle` 이면 '프로젝트당' 칸(한 곳만 / 여러 곳)을 함께 다룬다(기업분류).
  */
 export function MasterListView<T extends MasterRow>({
@@ -46,8 +47,28 @@ export function MasterListView<T extends MasterRow>({
   onSave: (input: { item: T; isNew: boolean }) => Promise<unknown>;
 }) {
   const [editing, setEditing] = useState<{ item: T; isNew: boolean } | null>(null);
+  const [moving, setMoving] = useState(false);
+  const [moveError, setMoveError] = useState('');
   const list = sortMasters(rows);
-  const cols = ['No.', `${label} 이름`, ...(withSingle ? ['프로젝트당'] : []), '순서', '메모', '사용', ...(canEdit ? ['관리'] : [])];
+  const cols = ['No.', `${label} 이름`, ...(withSingle ? ['프로젝트당'] : []), ...(canEdit ? ['순서'] : []), '메모', '사용', ...(canEdit ? ['관리'] : [])];
+
+  /** ▲▼ — 이웃과 자리를 바꾸고 순서가 바뀐 항목만 저장 */
+  const move = async (id: string, dir: -1 | 1) => {
+    const changes = moveMaster(rows, id, dir);
+    if (!changes.length) return;
+    setMoving(true);
+    setMoveError('');
+    try {
+      for (const c of changes) {
+        const item = rows.find((r) => r.id === c.id);
+        if (item) await onSave({ item: { ...item, order: c.order }, isNew: false });
+      }
+    } catch {
+      setMoveError('순서를 저장하지 못했습니다. 잠시 뒤 다시 시도하세요.');
+    } finally {
+      setMoving(false);
+    }
+  };
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -57,6 +78,7 @@ export function MasterListView<T extends MasterRow>({
         count={`사용 ${rows.filter((r) => r.use).length} · 사용 안 함 ${rows.filter((r) => !r.use).length}`}
         actions={canEdit && <Button size="sm" variant="accent" onClick={() => setEditing({ item: newRow(nextOrder(rows)), isNew: true })}><Plus size={12} /> {label} 추가</Button>}
       >
+        {moveError && <p className="border-t border-border bg-danger/10 px-3 py-2 text-[12px] font-semibold text-danger">{moveError}</p>}
         <table className="w-full border-collapse text-left">
           <thead>
             <tr>{cols.map((h, i) => <th key={h} className={`${bizTh} ${i === 0 || ['프로젝트당', '순서', '사용', '관리'].includes(h) ? 'text-center' : ''}`}>{h}</th>)}</tr>
@@ -73,7 +95,18 @@ export function MasterListView<T extends MasterRow>({
                     <Pill tone={r.singlePerProject ? 'info' : 'mute'}>{r.singlePerProject ? '한 곳만' : '여러 곳'}</Pill>
                   </td>
                 )}
-                <td className={`${bizTd} text-center text-ink2`}>{r.order}</td>
+                {canEdit && (
+                  <td className={`${bizTd} text-center`}>
+                    <span className="inline-flex gap-0.5">
+                      <button type="button" title="위로" aria-label={`${r.name} 위로`} disabled={moving || !moveMaster(rows, r.id, -1).length} onClick={() => move(r.id, -1)} className="grid h-6 w-6 place-items-center rounded border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30">
+                        <ChevronUp size={13} />
+                      </button>
+                      <button type="button" title="아래로" aria-label={`${r.name} 아래로`} disabled={moving || !moveMaster(rows, r.id, 1).length} onClick={() => move(r.id, 1)} className="grid h-6 w-6 place-items-center rounded border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30">
+                        <ChevronDown size={13} />
+                      </button>
+                    </span>
+                  </td>
+                )}
                 <td className={`${bizTd} text-ink3`}>{r.note || '-'}</td>
                 <td className={`${bizTd} text-center`}><Pill tone={r.use ? 'ok' : 'mute'}>{r.use ? '사용' : '사용 안 함'}</Pill></td>
                 {canEdit && (
@@ -127,7 +160,6 @@ function MasterForm<T extends MasterRow>({
 
   const submit = async () => {
     const errs = validateMasterName(form.name, all, label, isNew ? undefined : form.id);
-    if (!Number.isInteger(form.order) || form.order < 0) errs.push('순서는 0 이상의 정수입니다.');
     setErrors(errs);
     if (errs.length) return;
     setSaving(true);
@@ -170,9 +202,6 @@ function MasterForm<T extends MasterRow>({
             </Field>
           </div>
         )}
-        <Field label="순서">
-          <TextField type="number" value={String(form.order)} onChange={(e) => set('order', Number(e.target.value))} min={0} step={10} />
-        </Field>
         <Field label="사용 여부">
           <SelectField value={form.use ? 'Y' : 'N'} onChange={(e) => set('use', e.target.value === 'Y')} options={[{ value: 'Y', label: '사용' }, { value: 'N', label: '사용 안 함' }]} />
         </Field>

@@ -4,6 +4,7 @@ import {
   INITIAL_COMPANY_CLASSES,
   newBizCategoryId,
   newCompanyClassId,
+  moveMaster,
   nextOrder,
   sortMasters,
   validateMasterName,
@@ -22,6 +23,21 @@ test('이름 검사 — 필수, 공백·대소문자 무시 중복(사용 안 �
 test('정렬 — 사용 중 먼저, 순서, 이름', () => {
   const s = sortMasters([row('a', '나', false, 1), row('b', '다', true, 20), row('c', '가', true, 20), row('d', '라', true, 10)]);
   assert.deepEqual(s.map((r) => r.id), ['d', 'c', 'b', 'a']);
+});
+
+test('순서 옮기기 — 화면 순서대로 10, 20, 30… 으로 다시 매기고 바뀐 것만 돌려준다', () => {
+  const rows = [row('a', '가', true, 10), row('b', '나', true, 20), row('c', '다', true, 30), row('z', '하', false, 5)];
+  // b 를 위로 → b·a·c
+  assert.deepEqual(moveMaster(rows, 'b', -1), [{ id: 'b', order: 10 }, { id: 'a', order: 20 }]);
+  // 맨 위는 더 못 올라가고, 사용 중 마지막은 사용 안 함 쪽으로 못 내려간다
+  assert.deepEqual(moveMaster(rows, 'a', -1), []);
+  assert.deepEqual(moveMaster(rows, 'c', 1), []);
+  assert.deepEqual(moveMaster(rows, 'nope', 1), []);
+});
+
+test('순서 옮기기 — 같은 순서가 겹친 예전 값도 한 번 옮기면 고르게 다시 매겨진다', () => {
+  const rows = [row('a', '가', true, 0), row('b', '나', true, 0), row('c', '다', true, 0)];
+  assert.deepEqual(moveMaster(rows, 'c', -1), [{ id: 'a', order: 10 }, { id: 'c', order: 20 }, { id: 'b', order: 30 }]);
 });
 
 test('다음 순서 — 가장 큰 순서 + 10, 없으면 10', () => {
