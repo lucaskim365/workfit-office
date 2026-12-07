@@ -15,6 +15,7 @@ import { newRoutineId, routineDates, validateRoutineRule, type Routine, type Rou
 import { selectableGeneralTags } from '@/domain/workPlan/tag';
 import { toHHmm, type MinuteRange } from '@/domain/workPlan/timeGrid';
 import { useCommutePolicy } from '@/features/commute/useCommutePolicy';
+import { useHolidayDates } from '@/features/holiday/useHolidays';
 import { CALENDAR_EVENTS_KEY, useCalendarEvents, useJoinMeeting, useLeaveMeeting } from '@/features/calendar/useCalendarEvents';
 import { useCreateOutsideWork, useRemoveOutsideWork, useUpdateOutsideWork } from '@/features/outsideWork/useOutsideWorks';
 import { RESERVATION_KEY } from '@/features/resource/useReservations';
@@ -174,6 +175,7 @@ export function useWorkPlanEventForm(target: EventTarget, actor: User, deptId: s
   const updateFollowing = useUpdateFollowingWorkPlanItems();
   const removeFollowing = useRemoveFollowingWorkPlanItems();
   const [routineRule, setRoutineRule] = useState<RoutineRule | null>(null);
+  const holidayDates = useHolidayDates();
   const editingRoutine = item?.routine ?? null;
   const [routineScope, setRoutineScope] = useState<RoutineScope>('one');
   const following = Boolean(editingRoutine) && routineScope === 'following';
@@ -394,7 +396,8 @@ export function useWorkPlanEventForm(target: EventTarget, actor: User, deptId: s
     } else if (routineRule) {
       const invalidRule = validateRoutineRule(draft.date, routineRule);
       if (invalidRule) return fail(invalidRule);
-      const drafts = routineDates(draft.date, routineRule).map((date) => ({ ...draft, date }));
+      // 공휴일은 빼고 만든다(누른 첫 날은 그대로)
+      const drafts = routineDates(draft.date, routineRule, (d) => holidayDates.has(d)).map((date) => ({ ...draft, date }));
       await createRoutine.mutateAsync({ actor: itemActor, ownerUserId: ownerId, drafts, routine: { ...routineRule, id: newRoutineId() } });
     } else {
       await createItem.mutateAsync({ actor: itemActor, ownerUserId: ownerId, draft });

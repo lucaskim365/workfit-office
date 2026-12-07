@@ -15,6 +15,17 @@ test('루틴 날짜 — 평일은 주말을 건너뛰고, 시작 날짜는 규�
   ]);
 });
 
+test('루틴 날짜 — 공휴일은 건너뛰고, 누른 시작 날짜는 공휴일이어도 넣는다', () => {
+  // 2026-12-25(금) 성탄절, 2027-01-01(금) 신정
+  const holidays = new Set(['2026-12-25', '2027-01-01']);
+  assert.deepEqual(routineDates('2026-12-21', { freq: 'WEEKLY', days: [5], until: '2027-01-08' }, (d) => holidays.has(d)), [
+    '2026-12-21', '2027-01-08',
+  ]);
+  assert.deepEqual(routineDates('2026-12-25', { freq: 'WEEKDAYS', days: [], until: '2026-12-29' }, (d) => holidays.has(d)), [
+    '2026-12-25', '2026-12-28', '2026-12-29',
+  ]);
+});
+
 test('루틴 날짜 — 매월 31일은 31일이 없는 달을 건너뛴다', () => {
   assert.deepEqual(routineDates('2026-10-31', { freq: 'MONTHLY', days: [], until: '2027-01-31' }), [
     '2026-10-31', '2026-12-31', '2027-01-31',

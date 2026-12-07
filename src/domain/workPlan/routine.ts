@@ -70,8 +70,9 @@ export function validateRoutineRule(start: string, rule: RoutineRule): string | 
 /**
  * 규칙에 맞는 날짜(시작 ~ 끝, 오름차순, 최대 ROUTINE_MAX_COUNT). 시작 날짜가 규칙에 안 맞아도
  * 첫 번째로 넣는다(누른 칸에는 항상 만든다). 매월은 그 날짜가 없는 달(31일 등)을 건너뛴다.
+ * 공휴일(isHoliday 가 참인 날)은 건너뛴다 — 시작 날짜만은 누른 칸이라 그대로 둔다.
  */
-export function routineDates(start: string, rule: RoutineRule): string[] {
+export function routineDates(start: string, rule: RoutineRule, isHoliday: (date: string) => boolean = () => false): string[] {
   if (validateRoutineRule(start, rule)) return [start];
   const dates = [start];
   const startDay = Number(start.slice(8));
@@ -82,7 +83,7 @@ export function routineDates(start: string, rule: RoutineRule): string[] {
       (rule.freq === 'WEEKDAYS' && dow >= 1 && dow <= 5) ||
       (rule.freq === 'WEEKLY' && rule.days.includes(dow)) ||
       (rule.freq === 'MONTHLY' && Number(date.slice(8)) === startDay);
-    if (hit) dates.push(date);
+    if (hit && !isHoliday(date)) dates.push(date);
   }
   return dates;
 }
