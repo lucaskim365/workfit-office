@@ -609,12 +609,13 @@ export default function ApprovalScreen() {
 
   return (
     <div
-      className="w-full px-6 pt-2 pb-6 min-w-[57.5rem]"
+      className="w-full px-4 pt-2 pb-6 min-w-[57.5rem]"
       style={{ '--appr-bar': `${toolbarH}px` } as CSSProperties}
     >
-      <div className="flex gap-4 items-start w-full">
+      {/* 너비 — 1906px 화면에서 문서를 열어도(왼쪽 함 + 목록 + 문서 종이 800) 가로 스크롤이 생기지 않게 여백·칸 폭을 맞췄다 */}
+      <div className="flex gap-3 items-start w-full">
         {/* 좌: 함 탭 (사이드바 - 상단 밀착형) */}
-        <div className="w-[11.25rem] rounded-xl border border-border bg-panel p-2 flex flex-col gap-1.5 self-start shadow-sm shrink-0 sticky top-[calc(var(--shell-top)+0.5rem)] z-10">
+        <div className="w-[10rem] rounded-xl border border-border bg-panel p-2 flex flex-col gap-1.5 self-start shadow-sm shrink-0 sticky top-[calc(var(--shell-top)+0.5rem)] z-10">
 
           <button
             onClick={() => setShowFormSelectModal(true)}
@@ -1102,10 +1103,10 @@ export default function ApprovalScreen() {
           </div>
           </div>
 
-          <div ref={contentRef} className="flex items-start gap-4">
-            {/* 목록 — 문서를 열기 전에는 전체 너비(한 줄 표), 열면 왼쪽 340px(두 줄 — 여러 문서를 빠르게 넘겨보기 좋게 분할 유지) */}
+          <div ref={contentRef} className="flex items-start gap-3">
+            {/* 목록 — 문서를 열기 전에는 전체 너비(한 줄 표), 열면 왼쪽 224px(두 줄 — 여러 문서를 빠르게 넘겨보기 좋게 분할 유지) */}
             {(
-              <div className={`min-w-0 flex flex-col self-start ${selDoc ? `w-[21.25rem] shrink-0 ${isListCollapsed ? 'hidden' : ''}` : 'flex-1'}`}>
+              <div className={`min-w-0 flex flex-col self-start ${selDoc ? `w-[14rem] shrink-0 ${isListCollapsed ? 'hidden' : ''}` : 'flex-1'}`}>
               {/* 목록 상자는 따로 스크롤하지 않는다(쪽 나누기로 한 쪽 최대 50건) — 화면 스크롤 하나로만 움직여 이중 스크롤이 생기지 않게 */}
               <div className="rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn">
 
@@ -1163,7 +1164,7 @@ export default function ApprovalScreen() {
                           {check}
                           <DocTypeIcon type={d.docType} size={14} className="text-ink3 shrink-0" />
                           <span className="flex w-[10rem] shrink-0 items-baseline gap-1.5 truncate text-[0.75rem]">
-                            <span className="shrink-0 font-semibold text-ink">{d.drafterName}</span>
+                            <span className="shrink-0 text-ink">{d.drafterName}</span>
                             <span className="truncate text-[0.6875rem] text-ink3">{org_nameFallback(d)}</span>
                           </span>
                           {title}
@@ -1531,7 +1532,7 @@ function DocDetail({
   return (
     <div className="flex h-full flex-col min-w-0">
       {/* 상세 헤더 & 미니 결재선 (너비 충분 시 우측 배치, 좁아지면 자연스럽게 아래로 래핑) */}
-      <div className="border-b border-border px-4 sm:px-5 py-3 min-w-0">
+      <div className="border-b border-border px-3 py-3 min-w-0">
         <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 min-w-0">
           {/* 좌측: 문서 기본 정보 */}
           <div className="min-w-0 flex-1 space-y-1">
@@ -1754,7 +1755,7 @@ function DocDetail({
       </div>
 
       {/* 헤더 아래 본문 영역 */}
-      <div className="px-4 sm:px-5 py-4 min-w-0 flex-1">
+      <div className="px-3 py-4 min-w-0 flex-1">
         {/* 수신/참조자 목록 (슬림 인라인 배치 & 수신/참조 태그 명시) */}
         {(() => {
           const effectiveRecipients = getEffectiveRecipients(doc);
@@ -1944,7 +1945,7 @@ function DocDetail({
             </button>
             </div>
           </div>
-          <div className="overflow-x-auto rounded-xl border border-border bg-white shadow-sm p-3 sm:p-4">
+          <div className="overflow-x-auto rounded-xl border border-border bg-white shadow-sm p-2">
             <ApprovalDocumentView doc={doc} currentUser={{ id: me, dept: org.userById(me)?.dept }} onSheetExportReady={onSheetExportReady} />
           </div>
         </div>
