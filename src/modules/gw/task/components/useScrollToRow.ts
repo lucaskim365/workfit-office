@@ -18,6 +18,7 @@ export function useScrollToRow({
   targetRef,
   barRef,
   contentRef,
+  extraOffset,
 }: {
   /** 맨 위에 올 줄 */
   targetRef: RefObject<HTMLElement | null>;
@@ -25,6 +26,8 @@ export function useScrollToRow({
   barRef: RefObject<HTMLElement | null>;
   /** 높이가 바뀌는지 지켜볼 표 */
   contentRef: RefObject<HTMLElement | null>;
+  /** 막대 아래에 더 띄울 거리(px) — 막대 밑에 떠 있는 다른 머리줄 등. 없으면 4px */
+  extraOffset?: () => number;
 }) {
   const stopRef = useRef<(() => void) | null>(null);
 
@@ -34,12 +37,14 @@ export function useScrollToRow({
       if (!row) return false;
       const bar = barRef.current;
       // 막대가 붙는 자리(top, 상단 바·탭 줄 높이) + 막대 높이 — 이만큼 띄워야 줄이 막대에 가리지 않는다
-      const offset = bar ? (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight : 0;
-      row.style.scrollMarginTop = `${offset + 4}px`;
+      // 문서 전체에 scroll-padding-top(상단 바·탭 줄 높이, index.css)이 이미 걸려 있어 scrollIntoView 가 그만큼 더 띄운다 — 두 번 띄우지 않게 뺀다
+      const rootPad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const offset = (bar ? (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight : 0) - rootPad;
+      row.style.scrollMarginTop = `${offset + (extraOffset ? extraOffset() : 4)}px`;
       row.scrollIntoView({ behavior, block: 'start', inline: 'nearest' });
       return true;
     },
-    [targetRef, barRef],
+    [targetRef, barRef, extraOffset],
   );
 
   const start = useCallback(() => {

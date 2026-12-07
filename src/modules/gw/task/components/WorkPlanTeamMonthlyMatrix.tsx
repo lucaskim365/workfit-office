@@ -29,7 +29,7 @@ import {
 import { useHolidays } from '@/features/holiday/useHolidays';
 import { useScrollToRow } from './useScrollToRow';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
-import { rem } from '@/shared/lib/uiScale';
+import { rem, uiScale } from '@/shared/lib/uiScale';
 
 const WEEKDAYS_KO_MON = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -158,6 +158,8 @@ export function WorkPlanTeamMonthlyMatrix({
   const setCurrentMonth = (next: string | ((prev: string) => string)) =>
     onMonthChange(typeof next === 'function' ? next(month) : next);
   const currentWeekRef = useRef<HTMLTableRowElement | null>(null);
+  /** 이번 주차의 '중요 일정' 줄 — 자동 이동 때 이 줄을 고정 날짜 머리줄 바로 아래에 맞춘다 */
+  const currentImportantRef = useRef<HTMLTableRowElement | null>(null);
   /** 고정 상단 바와 주차 머리행 — 스크롤 위치의 주차를 상단 바에 표시하는 데 쓴다 */
   const stickyBarRef = useRef<HTMLDivElement>(null);
   const weekHeaderRefs = useRef(new Map<number, HTMLTableRowElement>());
@@ -265,8 +267,21 @@ export function WorkPlanTeamMonthlyMatrix({
     return { bars, entryOf: (key: string) => sample.get(key)!, keys: new Set(views.keys()) };
   };
 
-  // 이번 주차 날짜 머리줄을 화면 맨 위(고정 상단 바 바로 아래)로 — 늦게 온 데이터로 표가 길어져도 자리를 다시 맞춘다
-  const scrollToCurrentWeek = useScrollToRow({ targetRef: currentWeekRef, barRef: stickyBarRef, contentRef: tableScrollRef });
+  // 이번 주차를 화면 맨 위로 — 고정 날짜 머리줄(상단 바 아래 mt-1, 테두리 1px)이 본표 머리줄 자리에 꼭 겹치고
+  // 그 바로 아래에 중요 일정·내 일정이 오도록 '중요 일정' 줄을 (머리줄 높이 + 틈)만큼 띄워 맞춘다.
+  // 거리는 화면에서 재므로 글자 크기 설정과 상관없이 맞는다. 늦게 온 데이터로 표가 길어져도 자리를 다시 맞춘다.
+  const scrollToCurrentWeek = useScrollToRow({
+    targetRef: currentImportantRef,
+    barRef: stickyBarRef,
+    contentRef: tableScrollRef,
+    extraOffset: () => {
+      const head = currentWeekRef.current?.getBoundingClientRect();
+      const important = currentImportantRef.current?.getBoundingClientRect();
+      const headerH = head && important ? important.top - head.top : 0;
+      // 1px 덜 띄워 본표 머리줄이 고정 머리줄 밑으로 완전히 숨게(반올림으로 머리줄 끝이 살짝 비치지 않게)
+      return 4 * uiScale() - 1 + headerH;
+    },
+  });
 
   // 이번 달 월간을 열면 칸 데이터를 다 받은 뒤 한 번 옮긴다(같은 달을 보는 동안 다시 옮기지 않는다)
   const hasMembers = members.length > 0;
@@ -291,7 +306,8 @@ export function WorkPlanTeamMonthlyMatrix({
       const barBottom = stickyBarRef.current?.getBoundingClientRect().bottom ?? 0;
       let current: number | null = null;
       weekHeaderRefs.current.forEach((row, weekNum) => {
-        if (row.getBoundingClientRect().top <= barBottom + 8 && (current === null || weekNum > current)) current = weekNum;
+        // 머리줄이 고정 머리줄 자리(상단 바 아래 틈 + 테두리)까지 올라오면 그 주차 — 자동 이동으로 꼭 그 자리에 놓였을 때도 잡히게 여유 4px
+        if (row.getBoundingClientRect().top <= barBottom + 4 * uiScale() + 1 + 4 && (current === null || weekNum > current)) current = weekNum;
       });
       // 표 끝을 지나 스크롤했으면 고정 날짜 머리행을 내린다
       const tableBottom = tableScrollRef.current?.getBoundingClientRect().bottom ?? Infinity;
@@ -527,7 +543,12 @@ export function WorkPlanTeamMonthlyMatrix({
                   </tr>
 
                   {/* ── 전사 공통 중요 일정 행 (사용자 요청: 모든 임직원이 작성 및 공유) ── */}
-                  <tr className="border-b border-border bg-amber-50/20 dark:bg-amber-950/10">
+                  <tr
+                    ref={(row) => {
+                      if (week.hasToday) currentImportantRef.current = row;
+                    }}
+                    className="border-b border-border bg-amber-50/20 dark:bg-amber-950/10"
+                  >
                     <th className="border-r border-border p-1.5 text-center bg-amber-100/60 dark:bg-amber-950/40 select-none">
                       <span className="text-[0.65625rem] font-black text-amber-800 dark:text-amber-300 tracking-tight">
                         중요 일정
