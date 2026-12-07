@@ -54,7 +54,7 @@ import {
 } from '@/domain/approvalDoc/search';
 import type { User } from '@/domain/user/schema';
 import { fmtDateTime, KIND_TONE, won } from './utils/approvalUtils';
-import { DocStatusBadge } from './components/ApprovalBadges';
+import { DocStatusBadge, STATUS_STRIPES, docStatusStripe } from './components/ApprovalBadges';
 import { DocTypeIcon } from './components/DocTypeIcon';
 import { useUsers } from '@/features/user/useUsers';
 
@@ -1051,6 +1051,21 @@ export default function ApprovalScreen() {
               {/* 목록 상자는 따로 스크롤하지 않는다(쪽 나누기로 한 쪽 최대 50건) — 화면 스크롤 하나로만 움직여 이중 스크롤이 생기지 않게 */}
               <div className="rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn">
 
+                {/* 좁은 목록의 색 띠 범례 — 지금 쪽에 있는 상태만 */}
+                {selDoc && pageList.length > 0 && (() => {
+                  const shown = new Set(pageList.map((d) => docStatusStripe(d, me).key));
+                  return (
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-border px-3 py-1.5 text-[0.625rem] text-ink3">
+                      {STATUS_STRIPES.filter((s) => shown.has(s.key)).map((s) => (
+                        <span key={s.key} className="flex items-center gap-1">
+                          <span className={`h-2.5 w-1 rounded-full ${s.bar}`} />
+                          {s.label}
+                        </span>
+                      ))}
+                    </div>
+                  );
+                })()}
+
                 {/* 목록 데이터 영역 */}
                 <div>
                   {isLoading && <div className="py-10 text-center text-[0.75rem] text-ink3">불러오는 중…</div>}
@@ -1116,23 +1131,26 @@ export default function ApprovalScreen() {
                       );
                     }
 
-                    // 좁은 목록(상세 열림) — 두 줄: 제목·상태 / 기안자·문서번호·날짜
+                    // 좁은 목록(상세 열림) — 정보는 최소로: 앞쪽 세로 색 띠(상태) · 제목 / 기안자 · 날짜
+                    const stripe = docStatusStripe(d, me);
+                    const day = (d.submittedAt ?? d.createdAt ?? '').slice(5, 10).replace('-', '.');
                     return (
                       <button
                         key={d.id}
                         onClick={() => handleSelectDoc(d)}
-                        className={`flex w-full items-start gap-2 border-b border-l-4 border-b-border px-3 py-2 text-left transition-colors ${tone}`}
+                        title={stripe.label}
+                        className={`flex w-full items-stretch gap-2.5 border-b border-b-border py-2 pl-2 pr-3 text-left transition-colors ${isActive ? 'bg-teal-soft/50' : 'hover:bg-panel-alt'}`}
                       >
-                        <span className="mt-0.5 flex shrink-0">{check}</span>
+                        <span className={`w-1 shrink-0 rounded-full ${stripe.bar}`} />
+                        {isDocSelectable(d) && <span className="mt-0.5 flex shrink-0">{check}</span>}
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                          <span className="flex items-center gap-1.5">
-                            <DocTypeIcon type={d.docType} size={13} className="text-ink3 shrink-0" />
-                            {title}
-                            <DocStatusBadge doc={d} me={me} />
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            {isUnread && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" title="안읽음" />}
+                            <span className={`min-w-0 truncate text-[0.78125rem] ${isUnread ? 'font-extrabold text-ink' : isActive ? 'font-bold text-ink' : 'font-medium text-ink2'}`}>{d.title}</span>
                           </span>
                           <span className="flex items-center justify-between gap-2 text-[0.65625rem] text-ink3">
-                            <span className="truncate">{d.drafterName} · {org_nameFallback(d)} · {docNoOf(d)}</span>
-                            <span className="shrink-0 tabular-nums">{when}</span>
+                            <span className="truncate">{d.drafterName}</span>
+                            <span className="shrink-0 tabular-nums">{day}</span>
                           </span>
                         </span>
                       </button>
