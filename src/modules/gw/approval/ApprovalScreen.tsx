@@ -78,12 +78,8 @@ import { docNoOf } from '@/domain/approvalDoc/docNo';
  */
 /** 검색 드롭다운에 한 번에 그리는 최대 건수 — 넘치면 건수만 알리고 검색어를 더 좁히게 한다 */
 const SEARCH_RESULT_LIMIT = 50;
-
-/** 목록 상자: 고정된 툴바(--appr-bar) 바로 아래에 붙고, 화면 높이 안에서 따로 스크롤된다 (12px=툴바와의 간격, 16px=아래 여백) */
 /** 왼쪽 함 개수 — 급하지 않은 것은 동그라미 없이 파란 글자만(급한 것은 빨간 동그라미) */
 const PLAIN_COUNT = 'text-teal';
-const PANE_STICKY = 'sticky top-[calc(var(--shell-top)+var(--appr-bar)+0.75rem)]';
-const PANE_MAX_H = 'max-h-[calc(100vh-var(--shell-top)-var(--appr-bar)-1.75rem)]';
 
 /** 화면의 함 — 저장된 결재함 + 부서 문서함 */
 type ScreenBox = ApprovalBox | '문서함';
@@ -405,6 +401,15 @@ export default function ApprovalScreen() {
   // 툴바(검색 줄)는 상단에 고정되고, 목록 상자는 그 아래에서 따로 스크롤된다(상세 본문은 페이지와 함께) — 툴바 높이를 재서 목록 위치·높이를 맞춘다
   const [toolbarEl, setToolbarEl] = useState<HTMLDivElement | null>(null);
   const [toolbarH, setToolbarH] = useState(60);
+  /** 목록·상세 칸 — 쪽을 옮기거나 문서를 열 때 그 윗부분이 고정 툴바 바로 아래 보이게 화면을 올린다(목록이 따로 스크롤되지 않으므로) */
+  const contentRef = useRef<HTMLDivElement>(null);
+  const revealContentTop = useCallback(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const barBottom = toolbarEl?.getBoundingClientRect().bottom ?? 0;
+    const gap = el.getBoundingClientRect().top - barBottom - 12;
+    if (gap < 0) window.scrollBy({ top: gap });
+  }, [toolbarEl]);
   useEffect(() => {
     if (!toolbarEl) return;
     const ro = new ResizeObserver(() => setToolbarH(toolbarEl.offsetHeight));
@@ -486,12 +491,18 @@ export default function ApprovalScreen() {
   const goPage = (p: number) => {
     setPage(p);
     setSelectedIds([]);
+    revealContentTop();
   };
   // 열린 문서(알림으로 연 문서·이전/다음 이동)가 다른 쪽에 있으면 그 쪽을 보여 준다
   const selIndex = selDoc ? displayedList.findIndex((d) => d.id === selDoc.id) : -1;
   useEffect(() => {
     if (selIndex >= 0) setPage(pageOfIndex(selIndex, pageSize));
   }, [selIndex, pageSize]);
+  // 문서를 열면(목록에서 누르기·◀ ▶·알림) 상세 첫머리가 보이게
+  const selDocId = selDoc?.id;
+  useEffect(() => {
+    if (selDocId) revealContentTop();
+  }, [selDocId, revealContentTop]);
   // 내가 기안한 반려 문서를 열면 상신함 빨간 동그라미에서 뺀다(반려될 때마다 다시 켜진다)
   useEffect(() => {
     if (selDoc) markRejectionRead(selDoc);
@@ -1091,14 +1102,15 @@ export default function ApprovalScreen() {
           </div>
           </div>
 
-          <div className="flex items-start gap-4">
+          <div ref={contentRef} className="flex items-start gap-4">
             {/* 목록 — 문서를 열기 전에는 전체 너비(한 줄 표), 열면 왼쪽 340px(두 줄 — 여러 문서를 빠르게 넘겨보기 좋게 분할 유지) */}
             {(
-              <div className={`min-w-0 flex flex-col self-start ${PANE_STICKY} ${selDoc ? `w-[21.25rem] shrink-0 ${isListCollapsed ? 'hidden' : ''}` : 'flex-1'}`}>
-              <div className={`rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn ${PANE_MAX_H}`}>
+              <div className={`min-w-0 flex flex-col self-start ${selDoc ? `w-[21.25rem] shrink-0 ${isListCollapsed ? 'hidden' : ''}` : 'flex-1'}`}>
+              {/* 목록 상자는 따로 스크롤하지 않는다(쪽 나누기로 한 쪽 최대 50건) — 화면 스크롤 하나로만 움직여 이중 스크롤이 생기지 않게 */}
+              <div className="rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn">
 
-                {/* 목록 데이터 영역 — 이 안만 스크롤, 쪽 번호는 아래에 고정 */}
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                {/* 목록 데이터 영역 */}
+                <div>
                   {isLoading && <div className="py-10 text-center text-[0.75rem] text-ink3">불러오는 중…</div>}
                   {!isLoading && displayedList.length === 0 && (
                     <div className="py-14 text-center text-[0.75rem] text-ink3">{unreadOnly && isTrackedBox ? '안읽은 문서가 없습니다.' : '문서가 없습니다.'}</div>
