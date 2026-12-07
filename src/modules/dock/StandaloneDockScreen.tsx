@@ -108,7 +108,7 @@ export default function StandaloneDockScreen() {
   // 로딩 상태 화면
   if (loading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-slate-50 text-[13px] font-semibold text-ink3">
+      <div className="flex h-screen w-full items-center justify-center bg-slate-50 text-[0.8125rem] font-semibold text-ink3">
         <div className="flex flex-col items-center gap-2">
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent" />
           <span>도크 인증 및 화면 로딩 중…</span>
@@ -122,8 +122,8 @@ export default function StandaloneDockScreen() {
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center bg-slate-50 p-6 text-center text-ink">
         <div className="mb-2 text-3xl">🔒</div>
-        <h3 className="text-[15px] font-bold">인증 정보가 필요합니다</h3>
-        <p className="mt-1 text-[12px] text-ink3">
+        <h3 className="text-[0.9375rem] font-bold">인증 정보가 필요합니다</h3>
+        <p className="mt-1 text-[0.75rem] text-ink3">
           MES 시스템에서 정상적으로 인증되지 않았거나 세션이 만료되었습니다.
         </p>
       </div>
@@ -155,7 +155,7 @@ export default function StandaloneDockScreen() {
         >
           <span className="flex items-center gap-2.5 text-ink">
             <MenuGlyph glyph="✦" size={18} />
-            <span className="text-[14.5px] font-extrabold">Widdy</span>
+            <span className="text-[0.90625rem] font-extrabold">Widdy</span>
           </span>
 
           <div className="flex items-center gap-1">
@@ -163,7 +163,7 @@ export default function StandaloneDockScreen() {
               type="button"
               onClick={handleClose}
               title="닫기"
-              className="grid h-[30px] w-[30px] place-items-center rounded-lg bg-black/10 text-ink hover:bg-black/15 transition-colors cursor-pointer"
+              className="grid h-[1.875rem] w-[1.875rem] place-items-center rounded-lg bg-black/10 text-ink hover:bg-black/15 transition-colors cursor-pointer"
             >
               <X size={15} />
             </button>
@@ -190,7 +190,7 @@ export default function StandaloneDockScreen() {
       >
         <span className="flex items-center gap-2.5 text-ink">
           <MenuGlyph glyph="👤" size={18} />
-          <span className="text-[14.5px] font-extrabold">
+          <span className="text-[0.90625rem] font-extrabold">
             {msgNotiView ? '메신저 알림' : '메신저'}
           </span>
         </span>
@@ -204,11 +204,11 @@ export default function StandaloneDockScreen() {
               setMsgNotis((list) => list.map((n) => ({ ...n, read: true })));
             }}
             title={msgNotiView ? '메신저로 돌아가기' : '알림 기록'}
-            className="relative grid h-[30px] w-[30px] place-items-center rounded-lg bg-black/10 text-ink hover:bg-black/15 transition-colors cursor-pointer"
+            className="relative grid h-[1.875rem] w-[1.875rem] place-items-center rounded-lg bg-black/10 text-ink hover:bg-black/15 transition-colors cursor-pointer"
           >
             {msgNotiView ? <ArrowLeft size={15} /> : <Bell size={15} />}
             {!msgNotiView && msgUnread > 0 && (
-              <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[9px] font-bold text-white">
+              <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[0.5625rem] font-bold text-white">
                 {msgUnread}
               </span>
             )}
@@ -219,7 +219,7 @@ export default function StandaloneDockScreen() {
             type="button"
             onClick={handleClose}
             title="닫기"
-            className="grid h-[30px] w-[30px] place-items-center rounded-lg bg-black/10 text-ink hover:bg-black/15 transition-colors cursor-pointer"
+            className="grid h-[1.875rem] w-[1.875rem] place-items-center rounded-lg bg-black/10 text-ink hover:bg-black/15 transition-colors cursor-pointer"
           >
             <X size={15} />
           </button>
@@ -238,27 +238,27 @@ export default function StandaloneDockScreen() {
           style={{ transform: msgNotiView ? 'translateX(0)' : 'translateX(100%)' }}
         >
           <div className="border-b border-border px-4 py-2.5">
-            <p className="text-[11px] text-ink3">메신저 알림 기록</p>
+            <p className="text-[0.6875rem] text-ink3">메신저 알림 기록</p>
           </div>
           <div className="menu-scroll flex-1 overflow-y-auto">
             {msgNotis.length === 0 ? (
-              <div className="py-12 text-center text-[12px] text-ink3">알림이 없습니다.</div>
+              <div className="py-12 text-center text-[0.75rem] text-ink3">알림이 없습니다.</div>
             ) : (
               msgNotis.map((n) => (
                 <div
                   key={n.id}
                   className={`flex items-start gap-3 border-b border-border px-4 py-3 ${n.read ? 'opacity-55' : ''}`}
                 >
-                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-[#bae0ff] text-ink">
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-[0.625rem] bg-[#bae0ff] text-ink">
                     <User size={16} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="truncate text-[11.5px] font-bold text-ink">{n.from}</span>
-                      <span className="shrink-0 text-[10px] text-ink3">{n.at}</span>
+                      <span className="truncate text-[0.71875rem] font-bold text-ink">{n.from}</span>
+                      <span className="shrink-0 text-[0.625rem] text-ink3">{n.at}</span>
                     </div>
-                    <div className="text-[10.5px] text-ink3">{n.roomName}</div>
-                    <div className="mt-0.5 truncate text-[11.5px] text-ink2">새로운 메시지가 도착했습니다.</div>
+                    <div className="text-[0.65625rem] text-ink3">{n.roomName}</div>
+                    <div className="mt-0.5 truncate text-[0.71875rem] text-ink2">새로운 메시지가 도착했습니다.</div>
                   </div>
                   {!n.read && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-danger" />}
                 </div>

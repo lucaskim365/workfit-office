@@ -79,7 +79,7 @@ export function ReadStatusList({
               role="tab"
               aria-selected={active}
               onClick={() => setTab(t.key)}
-              className={`flex-1 border-b-2 font-bold transition-colors ${mobile ? 'py-3 text-[13px]' : 'py-2 text-[11.5px]'} ${
+              className={`flex-1 border-b-2 font-bold transition-colors ${mobile ? 'py-3 text-[0.8125rem]' : 'py-2 text-[0.71875rem]'} ${
                 active ? 'border-[#1890ff] text-[#1890ff]' : 'border-transparent text-ink3 hover:text-ink2'
               }`}
             >
@@ -88,9 +88,9 @@ export function ReadStatusList({
           );
         })}
       </div>
-      <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 ${mobile ? '' : 'max-h-[320px]'}`}>
+      <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 ${mobile ? '' : 'max-h-[20rem]'}`}>
         {ids.length === 0 ? (
-          <div className={`py-10 text-center text-ink3 ${mobile ? 'text-[12.5px]' : 'text-[11px]'}`}>
+          <div className={`py-10 text-center text-ink3 ${mobile ? 'text-[0.78125rem]' : 'text-[0.6875rem]'}`}>
             {tab === 'unread' ? '모두 읽었습니다' : '아직 읽은 사람이 없습니다'}
           </div>
         ) : (
@@ -106,7 +106,7 @@ export function ReadStatusList({
                 <span className="relative shrink-0">
                   <span
                     style={{ backgroundColor: avatar.bg, color: avatar.text }}
-                    className={`relative grid place-items-center overflow-hidden rounded-full font-bold ${mobile ? 'h-8 w-8 text-[12px]' : 'h-7 w-7 text-[11px]'}`}
+                    className={`relative grid place-items-center overflow-hidden rounded-full font-bold ${mobile ? 'h-8 w-8 text-[0.75rem]' : 'h-7 w-7 text-[0.6875rem]'}`}
                   >
                     {name[0] ?? '?'}
                     <ChatAvatarPhoto userId={id} />
@@ -115,10 +115,10 @@ export function ReadStatusList({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1">
-                    <span className={`truncate font-semibold text-ink ${mobile ? 'text-[13px]' : 'text-[11.5px]'}`}>{name}</span>
-                    {u?.position && <span className={`shrink-0 text-ink3 ${mobile ? 'text-[11px]' : 'text-[10px]'}`}>{u.position}</span>}
+                    <span className={`truncate font-semibold text-ink ${mobile ? 'text-[0.8125rem]' : 'text-[0.71875rem]'}`}>{name}</span>
+                    {u?.position && <span className={`shrink-0 text-ink3 ${mobile ? 'text-[0.6875rem]' : 'text-[0.625rem]'}`}>{u.position}</span>}
                   </span>
-                  {u?.dept && <span className={`block truncate text-ink3 ${mobile ? 'text-[11px]' : 'text-[10px]'}`}>{u.dept}</span>}
+                  {u?.dept && <span className={`block truncate text-ink3 ${mobile ? 'text-[0.6875rem]' : 'text-[0.625rem]'}`}>{u.dept}</span>}
                 </span>
                 {canDirect && (
                   <button
@@ -126,7 +126,7 @@ export function ReadStatusList({
                     onClick={() => void startDirect(id, name)}
                     disabled={openingId !== null}
                     className={`flex shrink-0 items-center gap-1 rounded-md border border-[#4ea8de]/40 font-bold text-[#2f8fcc] transition-colors disabled:opacity-50 ${
-                      mobile ? 'px-2.5 py-1.5 text-[11.5px] active:bg-[#4ea8de]/10' : 'px-2 py-1 text-[10.5px] hover:bg-[#4ea8de]/10'
+                      mobile ? 'px-2.5 py-1.5 text-[0.71875rem] active:bg-[#4ea8de]/10' : 'px-2 py-1 text-[0.65625rem] hover:bg-[#4ea8de]/10'
                     }`}
                   >
                     <MessageCircle size={mobile ? 13 : 12} />

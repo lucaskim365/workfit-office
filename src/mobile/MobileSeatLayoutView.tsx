@@ -54,10 +54,10 @@ export default function MobileSeatLayoutView({
   };
 
   if (isLoading) {
-    return <div className="grid h-60 place-items-center text-[12px] font-semibold text-ink3">좌석배치도를 불러오는 중…</div>;
+    return <div className="grid h-60 place-items-center text-[0.75rem] font-semibold text-ink3">좌석배치도를 불러오는 중…</div>;
   }
   if (!active || !grid) {
-    return <div className="grid h-60 place-items-center text-[12px] text-ink3">등록된 좌석배치도가 없습니다.</div>;
+    return <div className="grid h-60 place-items-center text-[0.75rem] text-ink3">등록된 좌석배치도가 없습니다.</div>;
   }
 
   return (
@@ -70,7 +70,7 @@ export default function MobileSeatLayoutView({
                 key={l.id}
                 type="button"
                 onClick={() => setActiveId(l.id)}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-[12px] font-bold ${l.id === active.id ? 'bg-teal text-white' : 'bg-slate-100 text-ink3'}`}
+                className={`shrink-0 rounded-lg px-3 py-1.5 text-[0.75rem] font-bold ${l.id === active.id ? 'bg-teal text-white' : 'bg-slate-100 text-ink3'}`}
               >
                 {l.name}
               </button>
@@ -84,16 +84,16 @@ export default function MobileSeatLayoutView({
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="이름·부서 찾기"
-              className="h-9 w-full rounded-lg border border-border-hi bg-white pl-8 pr-2 text-[13px] text-ink outline-none focus:border-teal"
+              className="h-9 w-full rounded-lg border border-border-hi bg-white pl-8 pr-2 text-[0.8125rem] text-ink outline-none focus:border-teal"
             />
           </label>
           <div className="flex shrink-0 items-center rounded-lg border border-border">
             <button type="button" aria-label="축소" onClick={() => stepZoom(-1)} className="grid h-9 w-8 place-items-center text-ink3"><Minus size={14} /></button>
-            <span className="min-w-[38px] text-center text-[11px] font-bold text-ink2">{zoom}%</span>
+            <span className="min-w-[2.375rem] text-center text-[0.6875rem] font-bold text-ink2">{zoom}%</span>
             <button type="button" aria-label="확대" onClick={() => stepZoom(1)} className="grid h-9 w-8 place-items-center text-ink3"><Plus size={14} /></button>
           </div>
         </div>
-        <SeatStatusCounts blocks={grid.blocks} userMap={userMap} presences={presences} className="flex flex-wrap items-center gap-2.5 text-[10.5px] font-semibold text-ink3" />
+        <SeatStatusCounts blocks={grid.blocks} userMap={userMap} presences={presences} className="flex flex-wrap items-center gap-2.5 text-[0.65625rem] font-semibold text-ink3" />
       </div>
 
       <div ref={areaRef} className="min-h-0 flex-1 overflow-auto bg-white p-3">

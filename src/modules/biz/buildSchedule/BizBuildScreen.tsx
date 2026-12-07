@@ -144,7 +144,7 @@ export default function BizBuildScreen() {
       <BizHead group="사업 관리" title="구축 일정관리" desc="스마트공장 구축 일정과 진행 상태를 봅니다." />
 
       {(isError || saveM.isError || removeM.isError) && (
-        <p className="mb-3 rounded-md border border-danger/30 bg-danger/10 px-4 py-2.5 text-[12px] font-semibold text-danger">
+        <p className="mb-3 rounded-md border border-danger/30 bg-danger/10 px-4 py-2.5 text-[0.75rem] font-semibold text-danger">
           구축 일정을 불러오거나 저장하지 못했습니다. 잠시 뒤 새로 고쳐 주세요.
         </p>
       )}
@@ -208,11 +208,11 @@ export default function BizBuildScreen() {
                     <td className={`${cell} text-center text-ink2`}>{nameOf(catName, r.bizCategoryId)}</td>
                     <td className={`${cell} text-center font-medium text-ink`}>{nameOf(coName, r.clientCompanyId)}</td>
                     <td className={`${cell} text-center text-ink2`}>{nameOf(coName, r.vendorCompanyId)}</td>
-                    <td className={`${cell} text-center text-ink`}><div className="min-w-[160px] whitespace-pre-wrap">{r.content}</div></td>
+                    <td className={`${cell} text-center text-ink`}><div className="min-w-[10rem] whitespace-pre-wrap">{r.content}</div></td>
                     <td className={`${cell} text-center tabular-nums !whitespace-nowrap text-ink2`}>{r.startDate}</td>
                     <td className={`${cell} text-center tabular-nums !whitespace-nowrap ${isOverdue(r, today) ? 'font-semibold text-danger' : 'text-ink2'}`}>{r.endDate}</td>
                     <td className={`${cell} text-center !whitespace-nowrap ${STATUS_CELL[r.status]}`}>{BUILD_STATUS_LABEL[r.status]}</td>
-                    <td className={`${cell} text-ink2`}><div className="min-w-[100px] whitespace-pre-wrap">{r.note}</div></td>
+                    <td className={`${cell} text-ink2`}><div className="min-w-[6.25rem] whitespace-pre-wrap">{r.note}</div></td>
                   </tr>
                 ))}
           </tbody>

@@ -353,7 +353,7 @@ export default function WorkPlanScreen() {
           role="radio"
           aria-checked={view === option.id}
           onClick={() => setView(option.id)}
-          className={`border-r border-border px-2.5 py-1.5 text-[11.5px] font-bold transition-colors last:border-r-0 ${
+          className={`border-r border-border px-2.5 py-1.5 text-[0.71875rem] font-bold transition-colors last:border-r-0 ${
             view === option.id ? 'bg-teal text-white' : 'text-ink2 hover:bg-panel-alt'
           }`}
         >
@@ -370,7 +370,7 @@ export default function WorkPlanScreen() {
         value={deptFilter}
         onChange={(e) => setDeptFilter(e.target.value)}
         title="부서 필터"
-        className="h-8 rounded-lg border border-border bg-panel-alt/50 px-2.5 text-[11px] font-bold text-ink outline-none focus:border-teal/50"
+        className="h-8 rounded-lg border border-border bg-panel-alt/50 px-2.5 text-[0.6875rem] font-bold text-ink outline-none focus:border-teal/50"
       >
         <option value="all">전체 부서 ({roster.length}명)</option>
         {departments.map((d) => (
@@ -379,20 +379,20 @@ export default function WorkPlanScreen() {
           </option>
         ))}
       </select>
-      <div className="relative w-[180px]">
+      <div className="relative w-[11.25rem]">
         <input
           type="text"
           value={searchKeyword}
           onChange={(e) => setSearchKeyword(e.target.value)}
           placeholder="이름 또는 부서 검색..."
-          className="h-8 w-full rounded-lg border border-border bg-panel-alt/40 pl-7 pr-7 text-[11px] text-ink placeholder:text-ink3 outline-none focus:border-teal/50 focus:bg-panel"
+          className="h-8 w-full rounded-lg border border-border bg-panel-alt/40 pl-7 pr-7 text-[0.6875rem] text-ink placeholder:text-ink3 outline-none focus:border-teal/50 focus:bg-panel"
         />
-        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink3">🔍</span>
+        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[0.6875rem] text-ink3">🔍</span>
         {searchKeyword && (
           <button
             type="button"
             onClick={() => setSearchKeyword('')}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-[12px] text-ink3 hover:text-ink"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-[0.75rem] text-ink3 hover:text-ink"
           >
             ✕
           </button>
@@ -403,7 +403,7 @@ export default function WorkPlanScreen() {
           type="button"
           onClick={() => setIsOrderOpen(true)}
           title="인원 정렬 순서 편집 (관리자 전용, 전사 적용)"
-          className="h-8 rounded-lg border border-border bg-panel-alt/50 px-2.5 text-[11px] font-bold text-ink hover:border-teal/50"
+          className="h-8 rounded-lg border border-border bg-panel-alt/50 px-2.5 text-[0.6875rem] font-bold text-ink hover:border-teal/50"
         >
           ↕ 정렬 순서
         </button>
@@ -411,11 +411,11 @@ export default function WorkPlanScreen() {
     </>
   );
 
-  if (loading) return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center text-[12px] font-semibold text-ink3">불러오는 중…</div>;
-  if (!actor) return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center text-[12px] font-semibold text-ink3">사용자 정보를 불러올 수 없습니다.</div>;
+  if (loading) return <div className="grid min-h-[60vh] place-items-center text-[0.75rem] font-semibold text-ink3">불러오는 중…</div>;
+  if (!actor) return <div className="grid min-h-[60vh] place-items-center text-[0.75rem] font-semibold text-ink3">사용자 정보를 불러올 수 없습니다.</div>;
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6 sm:py-6 space-y-4">
+    <div className="mx-auto w-full max-w-[93.75rem] px-4 py-5 sm:px-6 sm:py-6 space-y-4">
       <GwHead
         icon="🗓️"
         name="업무계획"
@@ -426,7 +426,7 @@ export default function WorkPlanScreen() {
                 value={actor.id}
                 onChange={(event) => setDemoUserId(event.target.value)}
                 title="사용자 선택"
-                className="h-9 rounded-lg border border-amber/30 bg-amber-soft/30 px-3 text-[10.5px] font-bold text-ink outline-none"
+                className="h-9 rounded-lg border border-amber/30 bg-amber-soft/30 px-3 text-[0.65625rem] font-bold text-ink outline-none"
               >
                 {users.filter((user) => user.status === '사용').map((user) => (
                   <option key={user.id} value={user.id}>{user.name}</option>
@@ -439,16 +439,16 @@ export default function WorkPlanScreen() {
 
       {/* 첫 사용 안내 — 처음 한 번만, 닫으면 다시 뜨지 않는다 */}
       {guideOpen && (
-        <div role="complementary" aria-label="업무계획 사용법" className="fixed bottom-6 right-6 z-30 w-[300px] rounded-xl border border-border bg-panel p-4 shadow-xl">
-          <h3 className="mb-2 text-[13px] font-extrabold text-ink">업무계획 사용법</h3>
-          <ul className="space-y-1.5 text-[12px] leading-relaxed text-ink2">
+        <div role="complementary" aria-label="업무계획 사용법" className="fixed bottom-6 right-6 z-30 w-[18.75rem] rounded-xl border border-border bg-panel p-4 shadow-xl">
+          <h3 className="mb-2 text-[0.8125rem] font-extrabold text-ink">업무계획 사용법</h3>
+          <ul className="space-y-1.5 text-[0.75rem] leading-relaxed text-ink2">
             <li><b className="text-ink">내 칸 위쪽</b>을 누르면 새 일정</li>
             <li><b className="text-ink">칸 아래 메모</b>를 누르면 그 자리에서 메모</li>
             <li><b className="text-ink">날짜·남의 칸</b>을 누르면 그날 전체 일정</li>
             <li><b className="text-ink">루틴</b>으로 반복 업무를 한 번에</li>
           </ul>
           <div className="mt-3 flex justify-end">
-            <button type="button" onClick={closeGuide} className="rounded-lg bg-teal px-3 py-1.5 text-[12px] font-bold text-white">
+            <button type="button" onClick={closeGuide} className="rounded-lg bg-teal px-3 py-1.5 text-[0.75rem] font-bold text-white">
               알겠어요
             </button>
           </div>
@@ -458,7 +458,7 @@ export default function WorkPlanScreen() {
       {/* 저장 알림 — 화면 아래 가운데 토스트(화면을 밀지 않는다) */}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4">
         {notice && (
-          <div className="rounded-lg bg-ink px-4 py-2 text-[12px] font-semibold text-panel shadow-lg">{notice}</div>
+          <div className="rounded-lg bg-ink px-4 py-2 text-[0.75rem] font-semibold text-panel shadow-lg">{notice}</div>
         )}
       </div>
 

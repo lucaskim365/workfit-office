@@ -44,6 +44,7 @@ import {
   Check,
   Ticket,
 } from 'lucide-react';
+import { rem } from '@/shared/lib/uiScale';
 
 /** 유니코드 이모지/키 → Lucide SVG 아이콘 컴포넌트 매핑 */
 const LUCIDE_GLYPHS: Record<string, ComponentType<LucideProps>> = {
@@ -179,7 +180,7 @@ export function MenuGlyph({ glyph, size = 16, color, strokeWidth = 1.7, classNam
   if (glyph === '✦' || glyph === 'widdy') {
     return (
       <span
-        style={{ fontSize: `${size}px`, color, lineHeight: 1 }}
+        style={{ fontSize: rem(size), color, lineHeight: 1 }}
         className={`inline-flex items-center justify-center select-none font-bold shrink-0 ${className ?? ''}`}
       >
         ✦
@@ -200,6 +201,7 @@ export function MenuGlyph({ glyph, size = 16, color, strokeWidth = 1.7, classNam
       <svg
         width={size}
         height={size}
+        style={{ width: rem(size), height: rem(size) }}
         viewBox="0 0 24 24"
         fill="none"
         stroke={color || 'currentColor'}
@@ -217,7 +219,7 @@ export function MenuGlyph({ glyph, size = 16, color, strokeWidth = 1.7, classNam
 
   // 3) 폴백 (기본 텍스트/기호)
   return (
-    <span style={{ fontSize: size, color, lineHeight: 1 }} className={className}>
+    <span style={{ fontSize: rem(size), color, lineHeight: 1 }} className={className}>
       {glyph}
     </span>
   );

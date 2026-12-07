@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ActionButton } from './ActionBar';
 
 const CONTROL =
-  'h-8 rounded-md border border-border-hi bg-panel px-3 text-[12px] text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal';
+  'h-8 rounded-md border border-border-hi bg-panel px-3 text-[0.75rem] text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal';
 
 export interface Option {
   value: string;
@@ -13,7 +13,7 @@ export interface Option {
 export function FilterField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <span className="whitespace-nowrap text-[11px] font-semibold text-ink3">{label}</span>
+      <span className="whitespace-nowrap text-[0.6875rem] font-semibold text-ink3">{label}</span>
       {children}
     </div>
   );
@@ -42,7 +42,7 @@ export function Select({ value, onChange, options, width }: SelectProps) {
           </option>
         ))}
       </select>
-      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[8px] text-ink3">
+      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[0.5rem] text-ink3">
         ▾
       </span>
     </div>
@@ -88,7 +88,7 @@ interface FilterBarProps {
 export function FilterBar({ children, right, onSearch, className = '' }: FilterBarProps) {
   return (
     <div
-      className={`flex flex-wrap items-center gap-2.5 rounded-[10px] border border-border bg-panel p-3.5 ${className}`}
+      className={`flex flex-wrap items-center gap-2.5 rounded-[0.625rem] border border-border bg-panel p-3.5 ${className}`}
     >
       {children}
       {(right || onSearch) && (

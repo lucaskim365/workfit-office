@@ -25,7 +25,7 @@ export function PmScreenTabs({ items, activeId, onSelect }: {
             role="tab"
             aria-selected={active}
             onClick={() => onSelect(item.id)}
-            className={`-mb-px border-b-2 px-3.5 py-2.5 text-[12.5px] font-bold transition-colors ${
+            className={`-mb-px border-b-2 px-3.5 py-2.5 text-[0.78125rem] font-bold transition-colors ${
               active ? 'border-teal text-navy' : 'border-transparent text-ink3 hover:text-ink'
             }`}
           >
@@ -53,7 +53,7 @@ export function PmViewSwitch({ items, activeId, onSelect }: {
             type="button"
             aria-pressed={active}
             onClick={() => onSelect(item.id)}
-            className={`px-3 py-1.5 text-[11.5px] font-bold transition-colors ${i > 0 ? 'border-l border-border-hi' : ''} ${
+            className={`px-3 py-1.5 text-[0.71875rem] font-bold transition-colors ${i > 0 ? 'border-l border-border-hi' : ''} ${
               active ? 'bg-teal text-white' : 'text-ink2 hover:bg-panel-alt'
             }`}
           >

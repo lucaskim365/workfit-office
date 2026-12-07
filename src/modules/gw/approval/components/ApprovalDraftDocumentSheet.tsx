@@ -44,6 +44,7 @@ import type { SheetSlots } from '@/domain/approvalForm/sheet/approvalSheet';
 import { CompanyLetterhead, CompanyLetterheadBlock } from './CompanyLetterhead';
 import { splitUserIds } from '@/domain/approvalDoc/scheduleEngine';
 import { pickedUserIds } from '../formFields';
+import { rem } from '@/shared/lib/uiScale';
 
 /** 휴가원 사용기간 선택 창 — 휴가원일 때만 시트가 넣어 준다(사용기간·휴가종류 칸이 읽음) */
 interface LeavePickerCtx {
@@ -452,13 +453,13 @@ export function ApprovalDraftDocumentSheet({
       title={onStampTableClick ? (isDesignMode ? '클릭하여 결재선 규칙 설정' : '클릭하여 결재선 편집') : undefined}
     >
       {onStampTableClick && (
-        <div className="absolute -top-3 right-0 -translate-y-full opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap bg-panel text-teal font-bold text-[10.5px] px-2 py-0.5 rounded shadow-md border border-teal/40 pointer-events-none z-20 flex items-center gap-1">
+        <div className="absolute -top-3 right-0 -translate-y-full opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap bg-panel text-teal font-bold text-[0.65625rem] px-2 py-0.5 rounded shadow-md border border-teal/40 pointer-events-none z-20 flex items-center gap-1">
           <span>{isDesignMode ? '⚙️ 클릭하여 결재선 규칙 설정' : '✏️ 클릭하여 결재선 편집'}</span>
         </div>
       )}
       {/* 기안 작성 중 결재선이 비어 있으면 결재란 자리에 지정 안내를 그린다 */}
       {onStampTableClick && !isDesignMode && stampSteps.length === 0 && (
-        <div className="grid h-[76px] w-[160px] place-items-center border border-dashed border-[#999] text-[11px] font-semibold text-[#888]">
+        <div className="grid h-[4.75rem] w-[10rem] place-items-center border border-dashed border-[#999] text-[0.6875rem] font-semibold text-[#888]">
           + 결재선 지정
         </div>
       )}
@@ -478,30 +479,30 @@ export function ApprovalDraftDocumentSheet({
   const drafterSignBlock = (
     <div className="mt-1 flex items-center justify-center gap-1">
       기안자{' '}
-      <span className="mx-1 text-[14px] font-bold tracking-[0.2em]">{me.name}</span>
+      <span className="mx-1 text-[0.875rem] font-bold tracking-[0.2em]">{me.name}</span>
       {/* 본인 직인/서명 렌더링 */}
       {me.signType === 'signature' ? (
         me.signUrl ? (
           <span className="relative inline-flex h-9 w-9 items-center justify-center select-none bg-white">
-            <span className="text-[12.5px] font-bold text-[#c0392b] z-30 select-none">(인)</span>
+            <span className="text-[0.78125rem] font-bold text-[#c0392b] z-30 select-none">(인)</span>
             <img
               src={me.signUrl}
               alt="서명"
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-full w-[80px] max-w-none object-contain opacity-90 z-20 pointer-events-none mix-blend-multiply scale-125"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-full w-[5rem] max-w-none object-contain opacity-90 z-20 pointer-events-none mix-blend-multiply scale-125"
             />
           </span>
         ) : (
-          <span className="relative inline-flex h-7 w-[60px] items-center justify-center rounded border border-dashed border-danger/40 text-[9.5px] font-bold text-danger/80 select-none">
+          <span className="relative inline-flex h-7 w-[3.75rem] items-center justify-center rounded border border-dashed border-danger/40 text-[0.59375rem] font-bold text-danger/80 select-none">
             서명미등록
           </span>
         )
       ) : me.sealUrl ? (
-        <span className="relative inline-flex h-[44px] w-[44px] items-center justify-center select-none bg-white">
-          <span className="text-[12.5px] font-bold text-[#c0392b]/35 z-10 select-none">(인)</span>
+        <span className="relative inline-flex h-[2.75rem] w-[2.75rem] items-center justify-center select-none bg-white">
+          <span className="text-[0.78125rem] font-bold text-[#c0392b]/35 z-10 select-none">(인)</span>
           <img src={me.sealUrl} alt="인감" className="absolute inset-0 h-full w-full object-contain z-20 pointer-events-none" />
         </span>
       ) : (
-        <span className="grid h-[32px] w-[32px] place-items-center rounded-full border-[1.5px] border-[#c0392b] text-[9.5px] font-bold text-[#c0392b] select-none">
+        <span className="grid h-[2rem] w-[2rem] place-items-center rounded-full border-[0.09375rem] border-[#c0392b] text-[0.59375rem] font-bold text-[#c0392b] select-none">
           (인)
         </span>
       )}
@@ -511,10 +512,10 @@ export function ApprovalDraftDocumentSheet({
   const extrasBlock = (
     <>
       {/* 9. 첨부파일 영역 (ApprovalDocumentView와 100% 일치 표 규격 + 드래그앤드롭 업로더) */}
-      <table className="mt-4 w-full border-collapse text-[12px] table-fixed">
+      <table className="mt-4 w-full border-collapse text-[0.75rem] table-fixed">
         <tbody>
           <tr>
-            <th className="w-[80px] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[11px] font-bold text-[#444]">
+            <th className="w-[5rem] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[0.6875rem] font-bold text-[#444]">
               첨부파일
             </th>
             <td className="border border-[#bbb] px-2.5 py-2 text-left align-middle text-[#222]">
@@ -541,7 +542,7 @@ export function ApprovalDraftDocumentSheet({
                   }}
                   className="hidden"
                 />
-                <div className="flex items-center gap-2 text-[11.5px] text-[#555]">
+                <div className="flex items-center gap-2 text-[0.71875rem] text-[#555]">
                   <Upload size={14} className="text-[#888]" />
                   <span>
                     {uploading
@@ -549,7 +550,7 @@ export function ApprovalDraftDocumentSheet({
                       : '여기에 파일을 드래그하거나 클릭하여 추가'}
                   </span>
                 </div>
-                <span className="text-[10.5px] text-[#888]">
+                <span className="text-[0.65625rem] text-[#888]">
                   보존기한: {attachmentRetention === 'permanent' ? '영구' : attachmentRetention}
                 </span>
               </div>
@@ -560,13 +561,13 @@ export function ApprovalDraftDocumentSheet({
                   {attachments.map((file, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between text-[11.5px] bg-[#f7f7f7] px-2.5 py-1 rounded border border-[#eee]"
+                      className="flex items-center justify-between text-[0.71875rem] bg-[#f7f7f7] px-2.5 py-1 rounded border border-[#eee]"
                     >
                       <div className="flex items-center gap-1.5 truncate">
                         <Paperclip size={12} className="text-[#888] shrink-0" />
                         <span className="truncate font-medium text-[#222]">{file.name}</span>
                         {file.size && (
-                          <span className="text-[10.5px] text-[#888]">
+                          <span className="text-[0.65625rem] text-[#888]">
                             ({(file.size / 1024).toFixed(1)} KB)
                           </span>
                         )}
@@ -592,14 +593,14 @@ export function ApprovalDraftDocumentSheet({
 
       {/* 10. 수신처 영역 (선택된 수신처가 있을 경우 공문서 표로 표시) */}
       {recipients.length > 0 && (
-        <table className="mt-2 w-full border-collapse text-[12px] table-fixed">
+        <table className="mt-2 w-full border-collapse text-[0.75rem] table-fixed">
           <tbody>
             <tr>
-              <th className="w-[80px] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[11px] font-bold text-[#444]">
+              <th className="w-[5rem] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[0.6875rem] font-bold text-[#444]">
                 수 신 처
               </th>
               <td className="border border-[#bbb] px-2.5 py-1.5 text-left align-middle text-[#222]">
-                <div className="flex flex-wrap gap-x-2 gap-y-1 text-[11.5px]">
+                <div className="flex flex-wrap gap-x-2 gap-y-1 text-[0.71875rem]">
                   {recipients.map((r, idx) => (
                     <span key={r.id} className="font-semibold text-[#333]">
                       {r.name}
@@ -614,10 +615,10 @@ export function ApprovalDraftDocumentSheet({
       )}
 
       {/* 11. 관련 문서 영역 */}
-      <table className="mt-2 w-full border-collapse text-[12px] table-fixed">
+      <table className="mt-2 w-full border-collapse text-[0.75rem] table-fixed">
         <tbody>
           <tr>
-            <th className="w-[80px] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[11px] font-bold text-[#444]">
+            <th className="w-[5rem] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[0.6875rem] font-bold text-[#444]">
               관련 문서
             </th>
             <td className="border border-[#bbb] px-2.5 py-1.5 text-left align-middle text-[#222]">
@@ -625,11 +626,11 @@ export function ApprovalDraftDocumentSheet({
                 <button
                   type="button"
                   onClick={() => setShowRelatedModal(true)}
-                  className="rounded border border-dashed border-[#bbb] bg-white px-2 py-0.5 text-[11px] font-semibold text-teal hover:border-teal cursor-pointer transition-colors"
+                  className="rounded border border-dashed border-[#bbb] bg-white px-2 py-0.5 text-[0.6875rem] font-semibold text-teal hover:border-teal cursor-pointer transition-colors"
                 >
                   + 관련 결재 문서 연결
                 </button>
-                <span className="text-[10.5px] text-[#888]">
+                <span className="text-[0.65625rem] text-[#888]">
                   {relatedDocs.length}건 연결됨
                 </span>
               </div>
@@ -638,17 +639,17 @@ export function ApprovalDraftDocumentSheet({
                   {relatedDocs.map((rd, i) => (
                     <div
                       key={rd.docId}
-                      className="flex items-center justify-between text-[11.5px] bg-[#f7f7f7] px-2 py-0.5 rounded"
+                      className="flex items-center justify-between text-[0.71875rem] bg-[#f7f7f7] px-2 py-0.5 rounded"
                     >
                       <span className="truncate flex items-center gap-1.5">
                         <FileText size={12} className="text-[#888] shrink-0" />
-                        <span className="font-mono text-[11px] text-teal">[{rd.docNo}]</span>
+                        <span className="font-mono text-[0.6875rem] text-teal">[{rd.docNo}]</span>
                         <span className="font-semibold text-[#222] truncate">{rd.title}</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => setRelatedDocs((prev) => prev.filter((_, idx) => idx !== i))}
-                        className="text-[10.5px] text-rose-500 hover:underline ml-2 shrink-0 cursor-pointer"
+                        className="text-[0.65625rem] text-rose-500 hover:underline ml-2 shrink-0 cursor-pointer"
                       >
                         연결 해제
                       </button>
@@ -676,7 +677,7 @@ export function ApprovalDraftDocumentSheet({
     <LeavePickerContext.Provider value={leavePickerCtx}>
     <PlanHoursAutoContext.Provider value={hasPlanHoursAuto(form?.fields ?? [])}>
     <SealMarkProvider markId={sealMarkIdOf(form?.fields)}>
-    <div className="mx-auto bg-white px-5 sm:px-8 py-7 text-[#1a1a1a] w-full max-w-[800px] min-w-0 shadow-2xl border border-black/15 rounded-xs box-border transition-all ring-1 ring-black/5" style={paperWidth ? { maxWidth: paperWidth, width: paperWidth } : undefined}>
+    <div className="mx-auto bg-white px-5 sm:px-8 py-7 text-[#1a1a1a] w-full max-w-[50rem] min-w-0 shadow-2xl border border-black/15 rounded-xs box-border transition-all ring-1 ring-black/5" style={paperWidth ? { maxWidth: rem(paperWidth), width: rem(paperWidth) } : undefined}>
       {/* 1. 상단 워크핏 로고 및 문서번호 바 */}
       <div className={`mb-2 h-10 items-center justify-between border-b border-[#eee] pb-2 ${headerShown(form, 'topBar') || companyBar ? 'flex' : 'hidden'}`}>
         {company ? (
@@ -684,21 +685,21 @@ export function ApprovalDraftDocumentSheet({
         ) : (
         <div className="flex items-center gap-2 h-full">
           <img src={processedLogo} alt="WorkFit Logo" className="h-6 w-auto object-contain" />
-          <span className="text-[11px] font-semibold tracking-wide text-[#888] self-center">
+          <span className="text-[0.6875rem] font-semibold tracking-wide text-[#888] self-center">
             workfit 그룹웨어 · 전자결재
           </span>
         </div>
         )}
-        <div className="text-[11px] font-medium text-[#888] flex items-center gap-2 self-center">
+        <div className="text-[0.6875rem] font-medium text-[#888] flex items-center gap-2 self-center">
           {shownDocNo ? (
             <span className="font-mono text-teal">{shownDocNo}</span>
           ) : (
-            <span className="rounded bg-[#f0f0f0] px-2 py-0.5 text-[10px] text-[#666]">
+            <span className="rounded bg-[#f0f0f0] px-2 py-0.5 text-[0.625rem] text-[#666]">
               [기안 상신 시 자동 채번]
             </span>
           )}
           {lastSavedAt && (
-            <span className="text-[10px] text-[#aaa]">
+            <span className="text-[0.625rem] text-[#aaa]">
               (자동보관: {new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})
             </span>
           )}
@@ -714,13 +715,13 @@ export function ApprovalDraftDocumentSheet({
               if (next !== null && next.trim()) onUpdateDocTitle(next.trim());
             }
           }}
-          className={`mt-6 flex-1 text-center text-[26px] font-extrabold text-[#111] ${showDocTitle ? '' : 'hidden'} ${isDesignMode ? 'hover:bg-teal-soft/40 hover:text-teal rounded cursor-pointer transition-colors p-1' : ''
+          className={`mt-6 flex-1 text-center text-[1.625rem] font-extrabold text-[#111] ${showDocTitle ? '' : 'hidden'} ${isDesignMode ? 'hover:bg-teal-soft/40 hover:text-teal rounded cursor-pointer transition-colors p-1' : ''
             }`}
           title={isDesignMode ? '클릭하여 격식 문서명(인쇄) 수정' : undefined}
         >
           <DocTitleText title={docTitle} />
           {isDesignMode && (
-            <span className="block text-[10px] tracking-normal font-normal text-teal opacity-70 mt-0.5">
+            <span className="block text-[0.625rem] tracking-normal font-normal text-teal opacity-70 mt-0.5">
               (클릭하여 격식 문서명 수정)
             </span>
           )}
@@ -730,18 +731,18 @@ export function ApprovalDraftDocumentSheet({
 
       {/* 3. 긴급 후결(선조치 사후승인) 안내 및 입력 인포 박스 */}
       {isPostApproval && (
-        <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-[12px]">
+        <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-[0.75rem]">
           <div className="flex items-center justify-between border-b border-rose-500/20 pb-2 mb-2.5">
-            <span className="font-extrabold text-rose-700 flex items-center gap-1.5 text-[12.5px]">
+            <span className="font-extrabold text-rose-700 flex items-center gap-1.5 text-[0.78125rem]">
               <AlertTriangle size={14} className="shrink-0 text-rose-700" />
               <span>긴급 선조치 내용 (후결 사후 승인 문서)</span>
             </span>
-            <span className="px-2 py-0.5 rounded text-[10.5px] font-extrabold bg-rose-500/15 text-rose-700">
+            <span className="px-2 py-0.5 rounded text-[0.65625rem] font-extrabold bg-rose-500/15 text-rose-700">
               사후 감사 대상
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 text-[11.5px] mb-2.5">
+          <div className="grid grid-cols-2 gap-2.5 text-[0.71875rem] mb-2.5">
             <div className="flex items-center gap-1.5">
               <span className="font-bold text-[#555] shrink-0">선조치 일시:</span>
               {setPostApprovedAt ? (
@@ -749,7 +750,7 @@ export function ApprovalDraftDocumentSheet({
                   type="datetime-local"
                   value={postApprovedAt || ''}
                   onChange={(e) => setPostApprovedAt(e.target.value)}
-                  className="rounded border border-rose-300 bg-white px-2 py-0.5 text-[11px] font-bold text-ink outline-none"
+                  className="rounded border border-rose-300 bg-white px-2 py-0.5 text-[0.6875rem] font-bold text-ink outline-none"
                 />
               ) : (
                 <span className="font-semibold text-rose-700">{korToday()} (기안 시점)</span>
@@ -760,7 +761,7 @@ export function ApprovalDraftDocumentSheet({
               <select
                 value={postApprovedBy}
                 onChange={(e) => setPostApprovedBy(e.target.value)}
-                className="rounded border border-rose-300 bg-white px-2 py-0.5 text-[11px] font-bold text-ink outline-none"
+                className="rounded border border-rose-300 bg-white px-2 py-0.5 text-[0.6875rem] font-bold text-ink outline-none"
               >
                 <option value="">승인자 선택</option>
                 {users.map((u) => (
@@ -772,25 +773,25 @@ export function ApprovalDraftDocumentSheet({
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-rose-500/15 pt-2 text-[11.5px]">
+          <div className="flex flex-col gap-2 border-t border-rose-500/15 pt-2 text-[0.71875rem]">
             <div className="flex flex-col gap-0.5">
-              <span className="font-bold text-rose-800 text-[11px]">1. 선조치(긴급 조치) 내용 및 결과 *:</span>
+              <span className="font-bold text-rose-800 text-[0.6875rem]">1. 선조치(긴급 조치) 내용 및 결과 *:</span>
               <textarea
                 value={postApprovalActionTaken}
                 onChange={(e) => setPostApprovalActionTaken(e.target.value)}
                 rows={2}
                 placeholder="긴급 조치한 업무 내용 및 현재 처리 결과를 기술하세요."
-                className="w-full whitespace-pre-wrap rounded bg-white p-2 border border-rose-500/20 text-[11.5px] leading-relaxed text-[#222] outline-none focus:border-rose-500 resize-none"
+                className="w-full whitespace-pre-wrap rounded bg-white p-2 border border-rose-500/20 text-[0.71875rem] leading-relaxed text-[#222] outline-none focus:border-rose-500 resize-none"
               />
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="font-bold text-rose-800 text-[11px]">2. 긴급성 및 불가피성 소명 (Why?) *:</span>
+              <span className="font-bold text-rose-800 text-[0.6875rem]">2. 긴급성 및 불가피성 소명 (Why?) *:</span>
               <textarea
                 value={postApprovalNecessity}
                 onChange={(e) => setPostApprovalNecessity(e.target.value)}
                 rows={2}
                 placeholder="사전 결재를 진행하지 못하고 선조치해야만 했던 소명 사유를 기술하세요."
-                className="w-full whitespace-pre-wrap rounded bg-white p-2 border border-rose-500/20 text-[11.5px] leading-relaxed text-[#222] outline-none focus:border-rose-500 resize-none"
+                className="w-full whitespace-pre-wrap rounded bg-white p-2 border border-rose-500/20 text-[0.71875rem] leading-relaxed text-[#222] outline-none focus:border-rose-500 resize-none"
               />
             </div>
           </div>
@@ -813,7 +814,7 @@ export function ApprovalDraftDocumentSheet({
                     <select
                       value={preservationPeriod}
                       onChange={(e) => setPreservationPeriod(e.target.value)}
-                      className="w-full bg-transparent text-[11.5px] text-[#222] outline-none cursor-pointer"
+                      className="w-full bg-transparent text-[0.71875rem] text-[#222] outline-none cursor-pointer"
                     >
                       <option value="1년">1년</option>
                       <option value="3년">3년</option>
@@ -832,7 +833,7 @@ export function ApprovalDraftDocumentSheet({
                         <button
                           type="button"
                           onClick={() => setIsPostApproval(!isPostApproval)}
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-colors ml-2 shrink-0 ${isPostApproval
+                          className={`px-1.5 py-0.5 rounded text-[0.625rem] font-bold transition-colors ml-2 shrink-0 ${isPostApproval
                             ? 'bg-rose-500 text-white'
                             : 'bg-[#eee] text-[#666] hover:bg-[#e0e0e0]'
                             }`}
@@ -851,7 +852,7 @@ export function ApprovalDraftDocumentSheet({
                       <select
                         value={visibility}
                         onChange={(e) => setVisibility(e.target.value as any)}
-                        className="bg-transparent text-[11.5px] text-[#222] outline-none cursor-pointer flex-1"
+                        className="bg-transparent text-[0.71875rem] text-[#222] outline-none cursor-pointer flex-1"
                         disabled={docCode === '채용' || docCode === '인사'}
                       >
                         <option value="부서">부서 공개</option>
@@ -869,16 +870,16 @@ export function ApprovalDraftDocumentSheet({
         const rows: Array<typeof cells> = [];
         for (let i = 0; i < cells.length; i += 2) rows.push(cells.slice(i, i + 2));
         return (
-          <table className="w-full border-collapse text-[11.5px] sm:text-[12px] table-fixed">
+          <table className="w-full border-collapse text-[0.71875rem] sm:text-[0.75rem] table-fixed">
             <tbody>
               {rows.map((row, ri) => (
                 <tr key={ri}>
                   {row.map(([label, node, tone]) => (
                     <Fragment key={label}>
-                      <th className="w-[80px] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[11px] font-bold text-[#444]">
+                      <th className="w-[5rem] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[0.6875rem] font-bold text-[#444]">
                         {label}
                       </th>
-                      <td colSpan={row.length === 1 ? 3 : 1} className={`border border-[#bbb] px-2.5 py-1.5 text-left align-middle text-[11.5px] ${tone}`}>
+                      <td colSpan={row.length === 1 ? 3 : 1} className={`border border-[#bbb] px-2.5 py-1.5 text-left align-middle text-[0.71875rem] ${tone}`}>
                         {node}
                       </td>
                     </Fragment>
@@ -891,11 +892,11 @@ export function ApprovalDraftDocumentSheet({
       })()}
 
       {/* 5. 문서 제목 및 금액 표 (ApprovalDocMetaTable과 100% 일치 + 인라인 인풋) */}
-      <table className={`${sheetOnlyHead ? '' : 'mt-2'} w-full border-collapse text-[11.5px] sm:text-[12px] table-fixed`}>
+      <table className={`${sheetOnlyHead ? '' : 'mt-2'} w-full border-collapse text-[0.71875rem] sm:text-[0.75rem] table-fixed`}>
         <tbody>
           {titleRowShown(form) && (
           <tr>
-            <th className="w-[80px] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-2 text-left align-middle text-[11px] font-bold text-[#444]">
+            <th className="w-[5rem] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-2 text-left align-middle text-[0.6875rem] font-bold text-[#444]">
               제 목 <span className="text-rose-500">*</span>
             </th>
             <td colSpan={3} className="border border-[#bbb] px-2.5 py-1 text-left align-middle">
@@ -903,7 +904,7 @@ export function ApprovalDraftDocumentSheet({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="문서 제목을 입력하세요"
-                className="w-full bg-transparent px-1 py-1 text-[13px] font-bold text-[#111] placeholder:font-normal placeholder:text-[#aaa] outline-none focus:bg-teal/5 transition-colors rounded"
+                className="w-full bg-transparent px-1 py-1 text-[0.8125rem] font-bold text-[#111] placeholder:font-normal placeholder:text-[#aaa] outline-none focus:bg-teal/5 transition-colors rounded"
               />
             </td>
           </tr>
@@ -911,7 +912,7 @@ export function ApprovalDraftDocumentSheet({
           {/* 금액 필드가 서식에 지정되어 있고 동적 상세에 포함되지 않은 경우 */}
           {amountField && !isAmountInDetails && (
             <tr>
-              <th className="w-[80px] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[11px] font-bold text-[#444]">
+              <th className="w-[5rem] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[0.6875rem] font-bold text-[#444]">
                 {amountLabel}
               </th>
               <td colSpan={3} className="border border-[#bbb] px-2.5 py-1 text-left align-middle text-[#222]">
@@ -922,9 +923,9 @@ export function ApprovalDraftDocumentSheet({
                     onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ''))}
                     inputMode="numeric"
                     placeholder="0"
-                    className="w-48 bg-transparent px-1 py-0.5 text-[12px] font-bold text-[#111] outline-none focus:bg-teal/5 rounded"
+                    className="w-48 bg-transparent px-1 py-0.5 text-[0.75rem] font-bold text-[#111] outline-none focus:bg-teal/5 rounded"
                   />
-                  <span className="text-[11px] text-[#666]">
+                  <span className="text-[0.6875rem] text-[#666]">
                     ({amount ? `${won(Number(amount))} (부가세 포함)` : '부가세 포함'})
                   </span>
                 </div>
@@ -988,17 +989,17 @@ export function ApprovalDraftDocumentSheet({
                     }`}
                 >
                   {showSectionHeader && (
-                    <div className="text-[11px] font-bold text-teal mt-2.5">
+                    <div className="text-[0.6875rem] font-bold text-teal mt-2.5">
                       {block.section}
                     </div>
                   )}
-                  <div className="text-[11px] font-semibold text-[#444] mb-0.5 flex items-center justify-between">
+                  <div className="text-[0.6875rem] font-semibold text-[#444] mb-0.5 flex items-center justify-between">
                     <span className="flex items-center gap-1">
                       {f.label}
                       {f.required && <span className="text-rose-500">*</span>}
                     </span>
                     {isSelected && (
-                      <span className="rounded bg-teal px-1.5 py-0.2 text-[9px] font-bold text-white">
+                      <span className="rounded bg-teal px-1.5 py-0.2 text-[0.5625rem] font-bold text-white">
                         선택됨 (좌측에서 편집)
                       </span>
                     )}
@@ -1007,7 +1008,7 @@ export function ApprovalDraftDocumentSheet({
                     value={val}
                     onChange={(newVal) => setVals({ [f.key]: newVal })}
                     placeholder={f.placeholder || `${f.label} 내용을 입력하세요`}
-                    className="w-full min-h-[140px] border border-[#bbb] px-4 py-3 text-[12.5px] leading-[1.9] text-[#222] bg-white outline-none focus:border-teal rounded-none resize-y"
+                    className="w-full min-h-[8.75rem] border border-[#bbb] px-4 py-3 text-[0.78125rem] leading-[1.9] text-[#222] bg-white outline-none focus:border-teal rounded-none resize-y"
                   />
                 </div>
               );
@@ -1039,7 +1040,7 @@ export function ApprovalDraftDocumentSheet({
                   >
                     {hasLabel && (
                       <div
-                        className={`text-[11.5px] font-bold py-1.5 px-3 border-b border-[#bbb] flex items-center justify-between transition-colors ${
+                        className={`text-[0.71875rem] font-bold py-1.5 px-3 border-b border-[#bbb] flex items-center justify-between transition-colors ${
                           isSelected
                             ? 'bg-teal text-white'
                             : 'bg-[#f5f5f5] text-[#222]'
@@ -1052,7 +1053,7 @@ export function ApprovalDraftDocumentSheet({
                           )}
                         </span>
                         {isSelected && (
-                          <span className="rounded bg-white/20 px-1.5 py-0.2 text-[9px] font-bold text-white">
+                          <span className="rounded bg-white/20 px-1.5 py-0.2 text-[0.5625rem] font-bold text-white">
                             선택됨 (좌측에서 편집)
                           </span>
                         )}
@@ -1097,7 +1098,7 @@ export function ApprovalDraftDocumentSheet({
               return (
                 <div key={blockIdx} className="space-y-1">
                   {showSectionHeader && (
-                    <div className="text-[11px] font-bold text-teal mt-2.5">
+                    <div className="text-[0.6875rem] font-bold text-teal mt-2.5">
                       {block.section}
                     </div>
                   )}
@@ -1131,7 +1132,7 @@ export function ApprovalDraftDocumentSheet({
                     <tr key={f.key}>
                       <th
                         onClick={() => { if (isDesignMode) onSelectFieldKey?.(f.key); }}
-                        className={`w-[80px] shrink-0 border border-[#bbb] px-2 py-1.5 text-left align-middle text-[11px] font-bold ${isDesignMode
+                        className={`w-[5rem] shrink-0 border border-[#bbb] px-2 py-1.5 text-left align-middle text-[0.6875rem] font-bold ${isDesignMode
                           ? 'cursor-pointer ' + (isSelected ? 'bg-teal-soft text-teal font-extrabold ring-2 ring-teal' : 'bg-[#f2f2f2] text-[#444] hover:bg-teal-soft/30')
                           : 'bg-[#f2f2f2] text-[#444]'
                           }`}
@@ -1154,7 +1155,7 @@ export function ApprovalDraftDocumentSheet({
                       </td>
                       <th
                         onClick={() => { if (isDesignMode) onSelectFieldKey?.(next.key); }}
-                        className={`w-[80px] shrink-0 border border-[#bbb] px-2 py-1.5 text-left align-middle text-[11px] font-bold ${isDesignMode
+                        className={`w-[5rem] shrink-0 border border-[#bbb] px-2 py-1.5 text-left align-middle text-[0.6875rem] font-bold ${isDesignMode
                           ? 'cursor-pointer ' + (isNextSelected ? 'bg-teal-soft text-teal font-extrabold ring-2 ring-teal' : 'bg-[#f2f2f2] text-[#444] hover:bg-teal-soft/30')
                           : 'bg-[#f2f2f2] text-[#444]'
                           }`}
@@ -1183,7 +1184,7 @@ export function ApprovalDraftDocumentSheet({
                     <tr key={f.key}>
                       <th
                         onClick={() => { if (isDesignMode) onSelectFieldKey?.(f.key); }}
-                        className={`w-[80px] shrink-0 border border-[#bbb] px-2 py-1.5 text-left align-middle text-[11px] font-bold ${isDesignMode
+                        className={`w-[5rem] shrink-0 border border-[#bbb] px-2 py-1.5 text-left align-middle text-[0.6875rem] font-bold ${isDesignMode
                           ? 'cursor-pointer ' + (isSelected ? 'bg-teal-soft text-teal font-extrabold ring-2 ring-teal' : 'bg-[#f2f2f2] text-[#444] hover:bg-teal-soft/30')
                           : 'bg-[#f2f2f2] text-[#444]'
                           }`}
@@ -1204,7 +1205,7 @@ export function ApprovalDraftDocumentSheet({
                           holidays={holidays}
                         />
                       </td>
-                      <th className="w-[80px] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[11px] font-bold text-[#444]"></th>
+                      <th className="w-[5rem] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[0.6875rem] font-bold text-[#444]"></th>
                       <td className="border border-[#bbb] px-2.5 py-1 text-left align-middle text-[#222]"></td>
                     </tr>
                   );
@@ -1214,7 +1215,7 @@ export function ApprovalDraftDocumentSheet({
                   <tr key={f.key}>
                     <th
                       onClick={() => { if (isDesignMode) onSelectFieldKey?.(f.key); }}
-                      className={`w-[80px] shrink-0 border border-[#bbb] px-2 py-1.5 text-left align-middle text-[11px] font-bold ${isDesignMode
+                      className={`w-[5rem] shrink-0 border border-[#bbb] px-2 py-1.5 text-left align-middle text-[0.6875rem] font-bold ${isDesignMode
                         ? 'cursor-pointer ' + (isSelected ? 'bg-teal-soft text-teal font-extrabold ring-2 ring-teal' : 'bg-[#f2f2f2] text-[#444] hover:bg-teal-soft/30')
                         : 'bg-[#f2f2f2] text-[#444]'
                         }`}
@@ -1244,11 +1245,11 @@ export function ApprovalDraftDocumentSheet({
             return (
               <div key={blockIdx} className="space-y-1">
                 {showSectionHeader && (
-                  <div className="text-[11px] font-bold text-teal mt-2.5">
+                  <div className="text-[0.6875rem] font-bold text-teal mt-2.5">
                     {block.section}
                   </div>
                 )}
-                <table className="w-full border-collapse text-[12px] table-fixed">
+                <table className="w-full border-collapse text-[0.75rem] table-fixed">
                   <tbody>{tableRows}</tbody>
                 </table>
               </div>
@@ -1265,7 +1266,7 @@ export function ApprovalDraftDocumentSheet({
       {typeof sheetBody !== 'function' && extrasBlock}
 
       {/* 12. 공문서 하단 격식 맺음말 및 기안자 서명/직인란 (ApprovalDocumentView와 100% 일치) */}
-      <div className={`mt-8 text-center text-[12.5px] leading-loose text-[#222] ${headerShown(form, 'closing') ? '' : 'hidden'}`}>
+      <div className={`mt-8 text-center text-[0.78125rem] leading-loose text-[#222] ${headerShown(form, 'closing') ? '' : 'hidden'}`}>
         {closing.trim() && (
           <div
             onClick={() => {
@@ -1283,7 +1284,7 @@ export function ApprovalDraftDocumentSheet({
           >
             {closing}
             {isDesignMode && (
-              <span className="block text-[10px] tracking-normal font-normal text-teal opacity-70">
+              <span className="block text-[0.625rem] tracking-normal font-normal text-teal opacity-70">
                 (클릭하여 맺음말 수정)
               </span>
             )}
@@ -1383,7 +1384,7 @@ function InlineFieldEditor({
       <button
         type="button"
         onClick={leavePicker.open}
-        className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-[12px] transition-colors ${leavePicker.label ? 'border-[#bcd2f6] bg-[#f3f7fe] text-[#1f4fb0]' : 'border-[#d9dee8] bg-white text-[#8a93a5] hover:border-[#9db8ea]'}`}
+        className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-[0.75rem] transition-colors ${leavePicker.label ? 'border-[#bcd2f6] bg-[#f3f7fe] text-[#1f4fb0]' : 'border-[#d9dee8] bg-white text-[#8a93a5] hover:border-[#9db8ea]'}`}
       >
         <span>{leavePicker.label || '시작일 ~ 종료일을 선택하세요'}</span>
         <CalendarDays size={15} className="shrink-0 text-[#2f6fe4]" />
@@ -1392,9 +1393,9 @@ function InlineFieldEditor({
   }
   if (leavePicker && field.key === 'leaveType') {
     return (
-      <span className="flex items-center gap-2 px-1 py-0.5 text-[12px]" title="사용기간 선택 창에서만 바꿀 수 있습니다">
+      <span className="flex items-center gap-2 px-1 py-0.5 text-[0.75rem]" title="사용기간 선택 창에서만 바꿀 수 있습니다">
         <span className={leavePicker.kind ? 'text-[#222]' : 'text-[#999]'}>{leavePicker.kind || '선택'}</span>
-        <small className="rounded bg-[#eaf2ff] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#2f6fe4]">자동 연동</small>
+        <small className="rounded bg-[#eaf2ff] px-1.5 py-0.5 text-[0.65625rem] font-semibold text-[#2f6fe4]">자동 연동</small>
       </span>
     );
   }
@@ -1402,8 +1403,8 @@ function InlineFieldEditor({
   // 휴일근로 신청서 — 출근·퇴근 시각·근무 시간은 근태 기록에서만(고칠 수 없음, 사후 신청)
   if (isHolidayWorkLocked(field.key)) {
     return (
-      <span className="block px-1 py-0.5 text-[12px] text-[#222]" title="근태 기록에서 불러옵니다(고칠 수 없음)">
-        {sv || <span className="text-[11px] text-[#999]">근태 기록에서 불러옵니다</span>}
+      <span className="block px-1 py-0.5 text-[0.75rem] text-[#222]" title="근태 기록에서 불러옵니다(고칠 수 없음)">
+        {sv || <span className="text-[0.6875rem] text-[#999]">근태 기록에서 불러옵니다</span>}
       </span>
     );
   }
@@ -1411,15 +1412,15 @@ function InlineFieldEditor({
   // 휴일근무 사전 신청서 — 예정 근무 시간은 예정 출근·퇴근 시각에서 계산한다(고칠 수 없음)
   if (planHoursAuto && isPlanHoursKey(field.key)) {
     return (
-      <span className="block px-1 py-0.5 text-[12px] text-[#222]" title="예정 출근·퇴근 시각에서 계산합니다(고칠 수 없음)">
-        {sv ? `${sv}시간` : <span className="text-[11px] text-[#999]">출근·퇴근 시각을 고르면 계산됩니다</span>}
+      <span className="block px-1 py-0.5 text-[0.75rem] text-[#222]" title="예정 출근·퇴근 시각에서 계산합니다(고칠 수 없음)">
+        {sv ? `${sv}시간` : <span className="text-[0.6875rem] text-[#999]">출근·퇴근 시각을 고르면 계산됩니다</span>}
       </span>
     );
   }
 
   switch (field.type) {
     case '안내문':
-      return <span className="text-[11px] text-[#777]">{field.placeholder || field.label}</span>;
+      return <span className="text-[0.6875rem] text-[#777]">{field.placeholder || field.label}</span>;
 
     case '문서제목':
       return (
@@ -1427,7 +1428,7 @@ function InlineFieldEditor({
           value={sv}
           onChange={(e) => setVals({ [field.key]: e.target.value })}
           placeholder={field.placeholder || '문서 제목을 입력하세요'}
-          className="w-full bg-transparent px-1 py-1 text-[13px] font-bold text-[#111] placeholder:font-normal placeholder:text-[#aaa] outline-none focus:bg-teal/5 transition-colors rounded"
+          className="w-full bg-transparent px-1 py-1 text-[0.8125rem] font-bold text-[#111] placeholder:font-normal placeholder:text-[#aaa] outline-none focus:bg-teal/5 transition-colors rounded"
         />
       );
 
@@ -1436,23 +1437,23 @@ function InlineFieldEditor({
 
     case '자동번호':
       return sv
-        ? <span className="px-1 text-[12px] font-semibold text-[#222]">{sv}</span>
-        : <span className="px-1 text-[11px] text-[#999]">상신하면 자동으로 매겨집니다</span>;
+        ? <span className="px-1 text-[0.75rem] font-semibold text-[#222]">{sv}</span>
+        : <span className="px-1 text-[0.6875rem] text-[#999]">상신하면 자동으로 매겨집니다</span>;
 
     case '숫자':
     case '금액':
       return (
         <div className="flex items-center gap-1 w-full">
-          {field.type === '금액' && <span className="text-[11px] font-semibold text-[#666]">₩</span>}
+          {field.type === '금액' && <span className="text-[0.6875rem] font-semibold text-[#666]">₩</span>}
           <input
             value={sv}
             onChange={(e) => setVals({ [field.key]: numberFieldInput(field.key, e.target.value) })}
             inputMode={acceptsDecimal(field.key) ? 'decimal' : 'numeric'}
             placeholder={field.placeholder || (field.type === '금액' ? '0' : '')}
-            className="w-full bg-transparent px-1 py-0.5 text-[12px] text-[#222] outline-none focus:bg-teal/5 rounded"
+            className="w-full bg-transparent px-1 py-0.5 text-[0.75rem] text-[#222] outline-none focus:bg-teal/5 rounded"
           />
           {field.type === '금액' && sv && (
-            <span className="text-[10.5px] text-[#888] shrink-0">
+            <span className="text-[0.65625rem] text-[#888] shrink-0">
               ({Number(sv).toLocaleString()}원)
             </span>
           )}
@@ -1467,7 +1468,7 @@ function InlineFieldEditor({
           // 휴일근로는 사후 신청 — 오늘까지만, 사전 신청은 오늘부터
           {...restDayDateRange(field.key, nowLocalIso().slice(0, 10))}
           onChange={(e) => setVals({ [field.key]: e.target.value })}
-          className="bg-transparent px-1 py-0.5 text-[12px] text-[#222] outline-none focus:bg-teal/5 rounded cursor-pointer"
+          className="bg-transparent px-1 py-0.5 text-[0.75rem] text-[#222] outline-none focus:bg-teal/5 rounded cursor-pointer"
         />
       );
 
@@ -1478,7 +1479,7 @@ function InlineFieldEditor({
           value={sv}
           placeholder={field.placeholder || '시각 선택'}
           onChange={(val) => setVals({ [field.key]: val })}
-          inputClassName="w-full bg-transparent px-1 py-0.5 text-[12px] tabular-nums text-[#222] outline-none placeholder:text-[#999] focus:bg-teal/5 rounded cursor-pointer"
+          inputClassName="w-full bg-transparent px-1 py-0.5 text-[0.75rem] tabular-nums text-[#222] outline-none placeholder:text-[#999] focus:bg-teal/5 rounded cursor-pointer"
         />
       );
 
@@ -1521,7 +1522,7 @@ function InlineFieldEditor({
           field={field}
           sv={sv}
           set={setVals}
-          inp="w-full bg-transparent px-1 py-0.5 text-[12px] text-[#222] outline-none focus:bg-teal/5 rounded cursor-pointer border border-transparent focus:border-teal hover:border-[#ddd]"
+          inp="w-full bg-transparent px-1 py-0.5 text-[0.75rem] text-[#222] outline-none focus:bg-teal/5 rounded cursor-pointer border border-transparent focus:border-teal hover:border-[#ddd]"
           onCustomChange={(nextVal) => {
             if (field.key === 'leaveType') {
               const isPart = isPartDayLeave(nextVal);
@@ -1557,7 +1558,7 @@ function InlineFieldEditor({
               key={o}
               type="button"
               onClick={() => toggle(o)}
-              className={`rounded px-1.5 py-0.5 text-[10.5px] font-medium transition-colors cursor-pointer ${picked.has(o)
+              className={`rounded px-1.5 py-0.5 text-[0.65625rem] font-medium transition-colors cursor-pointer ${picked.has(o)
                 ? 'bg-teal text-white'
                 : 'bg-[#eee] text-[#444] hover:bg-[#e2e2e2]'
                 }`}
@@ -1571,7 +1572,7 @@ function InlineFieldEditor({
 
     case '체크':
       return (
-        <label className="flex items-center gap-1.5 text-[12px] text-[#222] cursor-pointer">
+        <label className="flex items-center gap-1.5 text-[0.75rem] text-[#222] cursor-pointer">
           <input
             type="checkbox"
             checked={v === true}
@@ -1588,7 +1589,7 @@ function InlineFieldEditor({
           <button
             type="button"
             onClick={() => onOpenUserPicker(field)}
-            className="flex items-center gap-1 rounded bg-[#f0f4f4] px-2 py-0.5 text-[11.5px] font-semibold text-teal hover:bg-[#e0ecec] cursor-pointer"
+            className="flex items-center gap-1 rounded bg-[#f0f4f4] px-2 py-0.5 text-[0.71875rem] font-semibold text-teal hover:bg-[#e0ecec] cursor-pointer"
           >
             <Building2 size={12} />
             <span>{targetUser ? `${targetUser.name} (${targetUser.dept})` : '임직원 검색'}</span>
@@ -1614,7 +1615,7 @@ function InlineFieldEditor({
           {ids.map((id) => {
             const u = org.users?.find((x: any) => x.id === id);
             return (
-              <span key={id} className="flex items-center gap-1 rounded bg-[#f0f4f4] px-1.5 py-0.5 text-[11.5px] font-semibold text-[#222]">
+              <span key={id} className="flex items-center gap-1 rounded bg-[#f0f4f4] px-1.5 py-0.5 text-[0.71875rem] font-semibold text-[#222]">
                 {u ? `${u.name} (${u.dept})` : id}
                 <button
                   type="button"
@@ -1630,7 +1631,7 @@ function InlineFieldEditor({
           <button
             type="button"
             onClick={() => onOpenUserPicker(field)}
-            className="flex cursor-pointer items-center gap-1 rounded bg-[#f0f4f4] px-2 py-0.5 text-[11.5px] font-semibold text-teal hover:bg-[#e0ecec]"
+            className="flex cursor-pointer items-center gap-1 rounded bg-[#f0f4f4] px-2 py-0.5 text-[0.71875rem] font-semibold text-teal hover:bg-[#e0ecec]"
           >
             <Building2 size={12} />
             <span>{ids.length ? '추가' : '임직원 검색'}</span>
@@ -1644,7 +1645,7 @@ function InlineFieldEditor({
         <select
           value={sv}
           onChange={(e) => setVals({ [field.key]: e.target.value })}
-          className="w-full bg-transparent px-1 py-0.5 text-[12px] text-[#222] outline-none focus:bg-teal/5 rounded cursor-pointer"
+          className="w-full bg-transparent px-1 py-0.5 text-[0.75rem] text-[#222] outline-none focus:bg-teal/5 rounded cursor-pointer"
         >
           <option value="">부서 선택</option>
           {(org?.depts ?? []).map((d: any) => (
@@ -1664,7 +1665,7 @@ function InlineFieldEditor({
           onChange={(val) => setVals({ [field.key]: val })}
           placeholder={field.placeholder || ''}
           rows={1}
-          className="block w-full resize-none bg-transparent px-1 py-0.5 text-[12px] leading-relaxed text-[#222] outline-none focus:bg-teal/5 rounded"
+          className="block w-full resize-none bg-transparent px-1 py-0.5 text-[0.75rem] leading-relaxed text-[#222] outline-none focus:bg-teal/5 rounded"
         />
       );
   }

@@ -30,6 +30,7 @@ import { poReplyRepo, poTaxInvoiceRepo } from '@/data/poArchive/poReply.repo';
 import { ApprovalDocumentView } from '@/modules/gw/approval/ApprovalDocumentView';
 import { useCompanyInfo } from '@/features/companyInfo/useCompanyInfo';
 import { bizTd, bizTh } from '../_biz';
+import { rem } from '@/shared/lib/uiScale';
 
 const REPLY_FILTERS: { key: PoReplyFilter; label: string }[] = [
   { key: 'all', label: '전체' },
@@ -56,7 +57,7 @@ function FilterGroup<K extends string>({
   onChange: (key: K) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex rounded-lg border border-border-hi overflow-hidden text-[11px] font-bold">
+    <div role="group" aria-label={label} className="flex rounded-lg border border-border-hi overflow-hidden text-[0.6875rem] font-bold">
       {items.map((f) => (
         <button
           key={f.key}
@@ -210,7 +211,7 @@ export function PurchaseOrderArchive({
     <section aria-label="발주서 목록" className="flex min-w-0 flex-1 flex-col">
       {/* 도구 줄: 건수 + 거르기 — 다른 사업관리 표와 같은 모양(상자 없이 위 선만) */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border py-2.5 shrink-0">
-        <span className="text-[12px] text-ink2">총 {rows.length}건</span>
+        <span className="text-[0.75rem] text-ink2">총 {rows.length}건</span>
         <div className="flex flex-wrap items-center gap-2">
           <FilterGroup label="회신 문서" items={REPLY_FILTERS} value={query.reply} onChange={(reply) => setQuery({ ...query, reply })} />
           <FilterGroup label="매입 세금계산서" items={TAX_FILTERS} value={query.tax} onChange={(tax) => setQuery({ ...query, tax })} />
@@ -219,7 +220,7 @@ export function PurchaseOrderArchive({
             value={query.from}
             onChange={(e) => setQuery({ ...query, from: e.target.value })}
             aria-label="완료일 시작"
-            className="h-8 rounded-lg border border-border-hi bg-panel px-2 text-[11px] outline-none focus:border-teal"
+            className="h-8 rounded-lg border border-border-hi bg-panel px-2 text-[0.6875rem] outline-none focus:border-teal"
           />
           <span className="text-ink3">~</span>
           <input
@@ -227,7 +228,7 @@ export function PurchaseOrderArchive({
             value={query.to}
             onChange={(e) => setQuery({ ...query, to: e.target.value })}
             aria-label="완료일 끝"
-            className="h-8 rounded-lg border border-border-hi bg-panel px-2 text-[11px] outline-none focus:border-teal"
+            className="h-8 rounded-lg border border-border-hi bg-panel px-2 text-[0.6875rem] outline-none focus:border-teal"
           />
           <div className="relative w-56">
             <input
@@ -235,14 +236,14 @@ export function PurchaseOrderArchive({
               value={query.keyword}
               onChange={(e) => setQuery({ ...query, keyword: e.target.value })}
               placeholder="제목·문서번호·기안자 검색"
-              className="h-8 w-full rounded-lg border border-border-hi bg-panel px-3 pr-7 text-[11px] outline-none focus:border-teal"
+              className="h-8 w-full rounded-lg border border-border-hi bg-panel px-3 pr-7 text-[0.6875rem] outline-none focus:border-teal"
             />
             <Search size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink3 pointer-events-none" />
           </div>
         </div>
       </div>
 
-      {err && <p className="mb-2 rounded-lg bg-red-500/10 px-3 py-2 text-[11.5px] font-semibold text-red-500 shrink-0">{err}</p>}
+      {err && <p className="mb-2 rounded-lg bg-red-500/10 px-3 py-2 text-[0.71875rem] font-semibold text-red-500 shrink-0">{err}</p>}
 
       {/* 목록 */}
       {/*
@@ -250,7 +251,7 @@ export function PurchaseOrderArchive({
         contain:inline-size — 표 내용 너비가 페이지 전체를 넓히지 않게(넓어지면 상단바 오른쪽이 빈다)
       */}
       <div className="bg-panel [contain:inline-size]">
-        <table className="w-full table-fixed border-collapse text-left text-[11.5px]">
+        <table className="w-full table-fixed border-collapse text-left text-[0.71875rem]">
           <colgroup>
             <col />
             <col className="w-[6.5rem]" />
@@ -291,12 +292,12 @@ export function PurchaseOrderArchive({
                   className={`border-b border-border transition-colors ${reply ? 'bg-emerald-500/[0.06] hover:bg-emerald-500/10' : 'hover:bg-panel-alt/30'}`}
                 >
                   {/* 회신 문서가 있는 행은 왼쪽 띠로 한눈에 구분한다 */}
-                  <td className={`${bizTd} !whitespace-normal min-w-0 border-l-[3px] ${reply ? 'border-l-emerald-500' : 'border-l-transparent'}`}>
+                  <td className={`${bizTd} !whitespace-normal min-w-0 border-l-[0.1875rem] ${reply ? 'border-l-emerald-500' : 'border-l-transparent'}`}>
                     <button onClick={() => setViewDoc(d)} title={d.title} className="flex max-w-full items-center gap-1.5 text-left font-medium text-ink hover:text-teal transition-colors">
                       <FileText size={13} className="shrink-0 text-ink3" />
                       <span className="truncate">{d.title}</span>
                     </button>
-                    <div className="mt-0.5 truncate pl-5 text-[10.5px] text-ink3">
+                    <div className="mt-0.5 truncate pl-5 text-[0.65625rem] text-ink3">
                       <span className="font-mono">{d.docNo}</span>
                       {(d.drafterName || d.drafterDept) && <span> · {[d.drafterDept, d.drafterName].filter(Boolean).join(' ')}</span>}
                     </div>
@@ -306,7 +307,7 @@ export function PurchaseOrderArchive({
                     <button
                       onClick={() => setPdfDoc(d)}
                       disabled={pdfDoc !== null}
-                      className="inline-flex items-center gap-1 rounded-lg border border-border-hi px-2.5 py-1 text-[11px] font-bold text-ink2 hover:border-teal hover:text-teal disabled:opacity-50 transition-colors"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border-hi px-2.5 py-1 text-[0.6875rem] font-bold text-ink2 hover:border-teal hover:text-teal disabled:opacity-50 transition-colors"
                     >
                       {making ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
                       PDF
@@ -354,7 +355,7 @@ export function PurchaseOrderArchive({
           </tbody>
         </table>
       </div>
-      <p className="text-[10.5px] text-ink3 shrink-0">총 {rows.length}건{rows.length !== docs.length && ` (전체 ${docs.length}건)`}</p>
+      <p className="text-[0.65625rem] text-ink3 shrink-0">총 {rows.length}건{rows.length !== docs.length && ` (전체 ${docs.length}건)`}</p>
 
       <input ref={fileRef} type="file" accept={REPLY_ACCEPT} className="hidden" onChange={(e) => void onFiles(e.target.files)} />
 
@@ -369,7 +370,7 @@ export function PurchaseOrderArchive({
             <button
               onClick={() => setPdfDoc(viewDoc)}
               disabled={pdfDoc !== null}
-              className="inline-flex items-center gap-1 rounded-lg bg-teal px-3.5 py-1.5 text-[11.5px] font-bold text-white hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg bg-teal px-3.5 py-1.5 text-[0.71875rem] font-bold text-white hover:opacity-90 disabled:opacity-50"
             >
               <Download size={13} /> PDF 다운로드
             </button>
@@ -385,7 +386,7 @@ export function PurchaseOrderArchive({
 
       {/* PDF 생성용 — 화면 밖에 A4 폭으로 그린다 */}
       {pdfDoc && (
-        <div ref={pdfHostRef} aria-hidden className="pointer-events-none fixed top-0" style={{ left: -10000, width: 800 }}>
+        <div ref={pdfHostRef} aria-hidden className="pointer-events-none fixed top-0" style={{ left: -10000, width: rem(800) }}>
           <ApprovalDocumentView doc={pdfDoc} currentUser={{ id: me.id, dept: me.dept }} external={pdfExternal} viewToggle={false} />
         </div>
       )}
@@ -439,7 +440,7 @@ function PoFileCell({
     emptyTone === 'teal'
       ? { box: 'border-teal/60 bg-teal/5 text-teal hover:bg-teal/10', badge: 'border-teal/60 text-teal', over: 'outline-teal/60 bg-teal/5' }
       : { box: 'border-amber-500/60 bg-amber-500/5 text-amber-600 hover:bg-amber-500/10', badge: 'border-amber-500/60 text-amber-600', over: 'outline-amber-500/60 bg-amber-500/5' };
-  const smallButton = 'inline-flex shrink-0 items-center gap-1 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[11px] font-bold text-ink2 disabled:opacity-50 transition-colors';
+  const smallButton = 'inline-flex shrink-0 items-center gap-1 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-bold text-ink2 disabled:opacity-50 transition-colors';
 
   // 끌어다 놓기 — 칸 안의 버튼 사이를 지날 때 꺼지지 않게, 칸 밖으로 나갈 때만 강조를 끈다
   const [over, setOver] = useState(false);
@@ -474,14 +475,14 @@ function PoFileCell({
             title="눌러서 파일을 고르거나, 파일을 끌어다 놓으세요"
             className={`flex w-full flex-col items-start gap-0.5 rounded-lg border border-dashed px-2.5 py-1.5 text-left disabled:opacity-50 transition-colors ${tone.box}`}
           >
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold">
+            <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold">
               {uploadIcon}
               {emptyLabel}
             </span>
-            <span className="text-[10px] opacity-75">클릭 또는 파일 끌어다 놓기{multiple && '(여러 개 가능)'}</span>
+            <span className="text-[0.625rem] opacity-75">클릭 또는 파일 끌어다 놓기{multiple && '(여러 개 가능)'}</span>
           </button>
         ) : (
-          <span className={`rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${tone.badge}`}>{emptyLabel}</span>
+          <span className={`rounded-full border px-2 py-0.5 text-[0.65625rem] font-bold ${tone.badge}`}>{emptyLabel}</span>
         )}
       </div>
     );
@@ -491,7 +492,7 @@ function PoFileCell({
     <button
       onClick={() => onDownload(file)}
       title={`${file.name} 내려받기`}
-      className={`inline-flex min-w-0 max-w-full items-center gap-1 rounded-lg border border-teal/40 bg-panel px-2 py-1 text-[11px] font-bold text-teal hover:bg-teal-soft transition-colors ${grow ? 'flex-1' : 'self-start'}`}
+      className={`inline-flex min-w-0 max-w-full items-center gap-1 rounded-lg border border-teal/40 bg-panel px-2 py-1 text-[0.6875rem] font-bold text-teal hover:bg-teal-soft transition-colors ${grow ? 'flex-1' : 'self-start'}`}
     >
       <Download size={12} className="shrink-0" />
       <span className="truncate">{file.name}</span>
@@ -499,7 +500,7 @@ function PoFileCell({
   );
   return (
     <div {...dropProps} className={`flex flex-col gap-1.5 ${overClass}`}>
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[10.5px]">
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[0.65625rem]">
         <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 font-bold text-white">
           {doneIcon} {doneLabel}
         </span>

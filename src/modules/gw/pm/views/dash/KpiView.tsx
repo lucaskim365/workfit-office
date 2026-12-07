@@ -22,11 +22,11 @@ import { pmBase } from '@/data/pm/pm.store';
  * 지표 = 사업계획서 1.5(내장) + 직접 등록, 달성도 = 지표별 (실측 개선율 ÷ 목표 개선율)의 가중 평균.
  */
 const sec = 'rounded-xl border border-border bg-panel shadow-sm';
-const th = 'px-3 py-2 text-left text-[11px] font-bold text-ink3 whitespace-nowrap';
+const th = 'px-3 py-2 text-left text-[0.6875rem] font-bold text-ink3 whitespace-nowrap';
 const thR = `${th} text-right`;
 const td = 'px-3 py-2 align-middle';
 const tdR = `${td} text-right tabular-nums`;
-const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[12.5px] text-ink';
+const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[0.78125rem] text-ink';
 const F_TONE: Record<string, 'warn' | 'run' | 'plain'> = { Q: 'warn', P: 'run' };
 
 function Bar({ pct }: { pct: number }) {
@@ -64,10 +64,10 @@ export function KpiView() {
     <section className={sec}>
       <CardHead title="사업별 성과지표">
         <span className="flex-1" />
-        <span className="text-[11px] text-ink3">줄을 누르면 아래에 그 사업 · 달성도 = 지표별 (실측 개선율 ÷ 목표 개선율)의 가중 평균</span>
+        <span className="text-[0.6875rem] text-ink3">줄을 누르면 아래에 그 사업 · 달성도 = 지표별 (실측 개선율 ÷ 목표 개선율)의 가중 평균</span>
       </CardHead>
       <div className="overflow-x-auto">
-        <table className="w-full text-[12px]">
+        <table className="w-full text-[0.75rem]">
           <thead className="border-b border-border bg-panel-alt"><tr>
             <th className={th}>사업</th><th className={th}>사업계획서</th><th className={th}>성과지표</th><th className={thR}>실측 기록</th><th className={`${th} w-[20%]`}>가중 달성도</th><th className={th}>AI 성능목표</th>
           </tr></thead>
@@ -80,10 +80,10 @@ export function KpiView() {
                 <tr key={x.id} onClick={() => pick(x.id)} className={`cursor-pointer border-b border-border last:border-b-0 hover:bg-panel-alt ${x.id === s.id ? 'bg-teal-soft/40' : ''}`}>
                   <td className={td}><ProjectTag>{shortOf(x)}</ProjectTag> <b className="ml-1 text-ink">{x.company}</b></td>
                   <td className={td}>{px ? <Tag tone="ok">반영</Tag> : <Tag>미등록</Tag>}</td>
-                  <td className={`${td} text-[11.5px] text-ink2`}>{dx.length ? dx.map((y) => `${y.f ?? ''} ${y.name}`).join(' · ') : <span className="text-ink3">-</span>}</td>
+                  <td className={`${td} text-[0.71875rem] text-ink2`}>{dx.length ? dx.map((y) => `${y.f ?? ''} ${y.name}`).join(' · ') : <span className="text-ink3">-</span>}</td>
                   <td className={tdR}>{sc ? `${sc.n} / ${sc.total}` : '-'}</td>
-                  <td className={td}>{sc && sc.n ? <div className="flex items-center gap-2"><Bar pct={sc.score} /><span className="text-[11px] tabular-nums">{Math.round(sc.score)}%</span></div> : <span className="text-[11px] text-ink3">실측 전</span>}</td>
-                  <td className={`${td} text-[11.5px]`}>{px && (px.ai ?? []).length ? `${px.ai!.length}개 항목` : '-'}</td>
+                  <td className={td}>{sc && sc.n ? <div className="flex items-center gap-2"><Bar pct={sc.score} /><span className="text-[0.6875rem] tabular-nums">{Math.round(sc.score)}%</span></div> : <span className="text-[0.6875rem] text-ink3">실측 전</span>}</td>
+                  <td className={`${td} text-[0.71875rem]`}>{px && (px.ai ?? []).length ? `${px.ai!.length}개 항목` : '-'}</td>
                 </tr>
               );
             })}
@@ -95,7 +95,7 @@ export function KpiView() {
 
   const top = (
     <div className="flex flex-wrap items-center gap-2">
-      <h3 className="flex-1 text-[14px] font-bold text-ink"><ProjectTag>{shortOf(s)}</ProjectTag> <span className="ml-1">{s.company} 성과지표</span></h3>
+      <h3 className="flex-1 text-[0.875rem] font-bold text-ink"><ProjectTag>{shortOf(s)}</ProjectTag> <span className="ml-1">{s.company} 성과지표</span></h3>
       <Button size="sm" variant="secondary" onClick={() => setForm({ kind: 'def' })}>+ 지표 직접 등록</Button>
       {ds.length > 0 && <Button size="sm" variant="primary" onClick={() => setForm({ kind: 'meas' })}>+ 실측 기록</Button>}
     </div>
@@ -140,12 +140,12 @@ export function KpiView() {
   const sc = kpiScore(ds, meas)!;
   const card = (l: string, v: ReactNode, sub: ReactNode) => (
     <div className="rounded-xl border border-border bg-panel px-4 py-3 shadow-sm">
-      <span className="text-[11.5px] font-bold text-ink2">{l}</span>
-      <b className="block text-[22px] leading-tight text-ink">{v}</b>
-      <small className="text-[10.5px] text-ink3">{sub}</small>
+      <span className="text-[0.71875rem] font-bold text-ink2">{l}</span>
+      <b className="block text-[1.375rem] leading-tight text-ink">{v}</b>
+      <small className="text-[0.65625rem] text-ink3">{sub}</small>
     </div>
   );
-  const sm = (x: ReactNode) => <small className="ml-0.5 text-[12px] font-bold text-ink3">{x}</small>;
+  const sm = (x: ReactNode) => <small className="ml-0.5 text-[0.75rem] font-bold text-ink3">{x}</small>;
   const measSorted = [...meas].sort((a, b) => (a.date < b.date ? 1 : -1));
 
   return (
@@ -154,7 +154,7 @@ export function KpiView() {
       {listCard}
       {top}
       {p?.post && (
-        <div className="rounded-lg border border-blue/25 bg-blue-soft/40 px-3 py-2 text-[12px] text-ink2">
+        <div className="rounded-lg border border-blue/25 bg-blue-soft/40 px-3 py-2 text-[0.75rem] text-ink2">
           <b className="text-ink">구축 후 측정 기준</b> — {p.post}. 기준 기간과 산식이 계획서와 다르면 최종평가에서 인정되지 않을 수 있습니다.
         </div>
       )}
@@ -162,13 +162,13 @@ export function KpiView() {
         {card('성과지표', <>{ds.length}{sm('개')}</>, p ? '사업계획서 1.5 기준' : '직접 등록')}
         {card('실측 기록', <>{sc.n}{sm(`/ ${sc.total}개 지표`)}</>, `기록 ${meas.length}건`)}
         {card('가중 달성도', <>{sc.n ? Math.round(sc.score) : '-'}{sm('%')}</>, '100% = 모든 지표 목표 달성')}
-        {card('사업 종료', <span className="text-[17px]">{s.end ? dday(s.end, today) : '-'}</span>, `${s.end || '-'} · 종료 전 실측 완료 필요`)}
+        {card('사업 종료', <span className="text-[1.0625rem]">{s.end ? dday(s.end, today) : '-'}</span>, `${s.end || '-'} · 종료 전 실측 완료 필요`)}
       </div>
 
       <section className={sec}>
-        <CardHead title="성과지표 · 목표"><span className="flex-1" /><span className="text-[11px] text-ink3">개선율 = 기준값 대비 변화율 (감소 지표는 줄어든 비율)</span></CardHead>
+        <CardHead title="성과지표 · 목표"><span className="flex-1" /><span className="text-[0.6875rem] text-ink3">개선율 = 기준값 대비 변화율 (감소 지표는 줄어든 비율)</span></CardHead>
         <div className="overflow-x-auto">
-          <table className="w-full text-[12px]">
+          <table className="w-full text-[0.75rem]">
             <thead className="border-b border-border bg-panel-alt"><tr>
               <th className={th}>분야</th><th className={th}>성과지표</th><th className={th}>단위</th><th className={thR}>구축 전</th><th className={thR}>목표</th><th className={thR}>목표 개선율</th><th className={thR}>가중치</th><th className={thR}>최근 실측</th><th className={thR}>개선율</th><th className={th}>판정</th><th className={th} />
             </tr></thead>
@@ -181,9 +181,9 @@ export function KpiView() {
 
       {ai.length > 0 && (
         <section className={sec}>
-          <CardHead title="AI 성능목표 · 검증"><span className="flex-1" /><span className="text-[11px] text-ink3">계획서 2.6 · 최종점검 때 검증 근거 제출</span></CardHead>
+          <CardHead title="AI 성능목표 · 검증"><span className="flex-1" /><span className="text-[0.6875rem] text-ink3">계획서 2.6 · 최종점검 때 검증 근거 제출</span></CardHead>
           <div className="overflow-x-auto">
-            <table className="w-full text-[12px]">
+            <table className="w-full text-[0.75rem]">
               <thead className="border-b border-border bg-panel-alt"><tr>
                 <th className={th}>#</th><th className={th}>AI 성능 항목</th><th className={th}>목표</th><th className={th}>검증 방법</th><th className={thR}>최근 측정</th><th className={th}>판정</th><th className={th} />
               </tr></thead>
@@ -196,9 +196,9 @@ export function KpiView() {
                     <tr key={i} className="border-b border-border last:border-b-0">
                       <td className={tdR}>{i + 1}</td>
                       <td className={td}><b className="text-ink">{x.n}</b></td>
-                      <td className={`${td} text-[11.5px] font-bold`}>{x.tt}</td>
-                      <td className={`${td} text-[11.5px] text-ink3`}>{x.m}</td>
-                      <td className={tdR}>{last ? <>{x.op === 'chk' ? last.ok : `${fmtNum(last.val)}${x.unit}`}<div className="text-[10.5px] text-ink3">{last.date}</div></> : <span className="text-ink3">-</span>}</td>
+                      <td className={`${td} text-[0.71875rem] font-bold`}>{x.tt}</td>
+                      <td className={`${td} text-[0.71875rem] text-ink3`}>{x.m}</td>
+                      <td className={tdR}>{last ? <>{x.op === 'chk' ? last.ok : `${fmtNum(last.val)}${x.unit}`}<div className="text-[0.65625rem] text-ink3">{last.date}</div></> : <span className="text-ink3">-</span>}</td>
                       <td className={td}>{ok == null ? <Tag>측정 전</Tag> : ok ? <Tag tone="ok">충족</Tag> : <Tag tone="warn">미충족</Tag>}</td>
                       <td className={td}><Button size="sm" variant="secondary" onClick={() => setForm({ kind: 'ai', i })}>기록</Button></td>
                     </tr>
@@ -213,7 +213,7 @@ export function KpiView() {
       <section className={sec}>
         <CardHead title="실측 기록"><span className="flex-1" /><Button size="sm" variant="primary" onClick={() => setForm({ kind: 'meas' })}>+ 실측 기록</Button></CardHead>
         <div className="overflow-x-auto">
-          <table className="w-full text-[12px]">
+          <table className="w-full text-[0.75rem]">
             <thead className="border-b border-border bg-panel-alt"><tr>
               <th className={th}>측정일</th><th className={th}>성과지표</th><th className={thR}>값</th><th className={thR}>개선율</th><th className={th}>측정 기간 · 근거</th><th className={th}>기록</th>
             </tr></thead>
@@ -222,12 +222,12 @@ export function KpiView() {
                 const x = ds.find((y) => y.id === m.kid);
                 return (
                   <tr key={m.id} onClick={() => setForm({ kind: 'meas', m })} title="눌러서 고치기" className="cursor-pointer border-b border-border last:border-b-0 hover:bg-panel-alt">
-                    <td className={`${td} tabular-nums text-[11.5px]`}>{m.date}</td>
+                    <td className={`${td} tabular-nums text-[0.71875rem]`}>{m.date}</td>
                     <td className={td}>{x ? x.name : '(삭제된 지표)'}</td>
-                    <td className={tdR}><b>{fmtNum(m.val)}</b> <span className="text-[11px] text-ink3">{x?.unit ?? ''}</span></td>
-                    <td className={`${tdR} text-[11.5px]`}>{x ? fmtPct(kImp(x, +m.val)) : '-'}</td>
-                    <td className={`${td} text-[11.5px]`}>{m.memo || '-'}</td>
-                    <td className={`${td} text-[11.5px] text-ink3`}>{people.labelOf(m.who)}</td>
+                    <td className={tdR}><b>{fmtNum(m.val)}</b> <span className="text-[0.6875rem] text-ink3">{x?.unit ?? ''}</span></td>
+                    <td className={`${tdR} text-[0.71875rem]`}>{x ? fmtPct(kImp(x, +m.val)) : '-'}</td>
+                    <td className={`${td} text-[0.71875rem]`}>{m.memo || '-'}</td>
+                    <td className={`${td} text-[0.71875rem] text-ink3`}>{people.labelOf(m.who)}</td>
                   </tr>
                 );
               })}
@@ -250,15 +250,15 @@ function KpiRow({ x, meas, onMeas, onEdit }: { x: KpiDef; meas: readonly PmKpiMe
       <td className={td}><Tag tone={F_TONE[x.f ?? ''] ?? 'plain'}>{x.f || '-'}</Tag></td>
       <td className={td}>
         <b className="text-ink">{x.name}</b>{x.src !== '계획서' && <span className="ml-1"><Tag>직접 등록</Tag></span>}
-        <div className="text-[10.5px] text-ink3">{x.period ? `기준 ${x.period}` : ''}{x.method ? ` · ${x.method}` : ''}</div>
+        <div className="text-[0.65625rem] text-ink3">{x.period ? `기준 ${x.period}` : ''}{x.method ? ` · ${x.method}` : ''}</div>
       </td>
-      <td className={`${td} text-[11.5px]`}>{x.unit}</td>
+      <td className={`${td} text-[0.71875rem]`}>{x.unit}</td>
       <td className={tdR}>{fmtNum(x.base)}</td>
       <td className={tdR}><b>{fmtNum(x.target)}</b></td>
-      <td className={`${tdR} text-[11.5px]`}>{fmtPct(e.tImp)}</td>
+      <td className={`${tdR} text-[0.71875rem]`}>{fmtPct(e.tImp)}</td>
       <td className={tdR}>{x.w ?? ''}</td>
-      <td className={tdR}>{e.last ? <><b>{fmtNum(e.last.val)}</b><div className="text-[10.5px] text-ink3">{e.last.date}</div></> : <span className="text-ink3">-</span>}</td>
-      <td className={`${tdR} text-[11.5px]`}>{e.last ? fmtPct(e.imp) : '-'}</td>
+      <td className={tdR}>{e.last ? <><b>{fmtNum(e.last.val)}</b><div className="text-[0.65625rem] text-ink3">{e.last.date}</div></> : <span className="text-ink3">-</span>}</td>
+      <td className={`${tdR} text-[0.71875rem]`}>{e.last ? fmtPct(e.imp) : '-'}</td>
       <td className={td}>{e.last ? <Tag tone={e.ok ? 'ok' : 'warn'}>{e.ok ? '목표 달성' : `달성률 ${Math.round(e.ach ?? 0)}%`}</Tag> : <Tag>실측 전</Tag>}</td>
       <td className={td}>
         <div className="flex gap-1">
@@ -273,7 +273,7 @@ function KpiRow({ x, meas, onMeas, onEdit }: { x: KpiDef; meas: readonly PmKpiMe
 function Field({ label, children, full }: { label: string; children: ReactNode; full?: boolean }) {
   return (
     <label className={`block ${full ? 'col-span-2' : ''}`}>
-      <span className="mb-1 block text-[11.5px] font-bold text-ink2">{label}</span>
+      <span className="mb-1 block text-[0.71875rem] font-bold text-ink2">{label}</span>
       {children}
     </label>
   );
@@ -282,7 +282,7 @@ function Foot({ err, onRemove, onClose, onSave, lock }: { err: string; onRemove?
   return (
     <div className="flex w-full items-center gap-2">
       {onRemove && <Button size="sm" variant="danger" onClick={onRemove}>삭제</Button>}
-      {lock ? <span className="flex-1 text-[11.5px] font-bold text-danger" role="alert">{PARTIAL_LOCK_MSG}</span> : <span className="flex-1 text-[11.5px] text-danger">{err}</span>}
+      {lock ? <span className="flex-1 text-[0.71875rem] font-bold text-danger" role="alert">{PARTIAL_LOCK_MSG}</span> : <span className="flex-1 text-[0.71875rem] text-danger">{err}</span>}
       <Button size="sm" variant="secondary" onClick={onClose}>취소</Button>
       <Button size="sm" variant="primary" disabled={lock} onClick={onSave}>저장</Button>
     </div>
@@ -310,7 +310,7 @@ function MeasModal({ ds, m, kid, short, today, onSave, onRemove, onClose }: {
   };
   return (
     <Modal open onClose={onClose} width={560} title={`성과지표 실측 ${m ? '수정' : '기록'} — ${short}`} footer={<Foot err={err} onRemove={onRemove} onClose={onClose} onSave={save} lock={lock} />}>
-      <p className="mb-3 text-[12px] text-ink2">MES 집계값이나 현장 측정값을 기록합니다. 계획서의 기준 기간 · 산식과 같은 방식으로 측정해야 최종평가에서 인정됩니다.</p>
+      <p className="mb-3 text-[0.75rem] text-ink2">MES 집계값이나 현장 측정값을 기록합니다. 계획서의 기준 기간 · 산식과 같은 방식으로 측정해야 최종평가에서 인정됩니다.</p>
       <div className="grid grid-cols-2 gap-3">
         <Field label="성과지표 *" full>
           <select className={inp} value={k} onChange={(e) => setK(e.target.value)}>
@@ -351,7 +351,7 @@ function DefModal({ x, short, onSave, onRemove, onClose }: {
   };
   return (
     <Modal open onClose={onClose} width={560} title={`성과지표 ${x ? '수정' : '직접 등록'} — ${short}`} footer={<Foot err={err} onRemove={onRemove} onClose={onClose} onSave={save} lock={lock} />}>
-      <p className="mb-3 text-[12px] text-ink2">사업계획서를 받기 전이거나 계획서에 없는 지표를 관리할 때 씁니다. 계획서 지표는 계획서 데이터에서 자동으로 나옵니다.</p>
+      <p className="mb-3 text-[0.75rem] text-ink2">사업계획서를 받기 전이거나 계획서에 없는 지표를 관리할 때 씁니다. 계획서 지표는 계획서 데이터에서 자동으로 나옵니다.</p>
       <div className="grid grid-cols-2 gap-3">
         <Field label="분야">
           <select className={inp} value={v.f} onChange={set('f')}>
@@ -393,7 +393,7 @@ function AiModal({ x, today, onSave, onClose }: {
   };
   return (
     <Modal open onClose={onClose} width={520} title={`AI 성능 측정 기록 — ${x.n.length > 30 ? `${x.n.slice(0, 30)}…` : x.n}`} footer={<Foot err={err} onClose={onClose} onSave={save} lock={lock} />}>
-      <p className="mb-3 text-[12px] text-ink2">목표 <b>{x.tt}</b> · 검증 방법: {x.m}</p>
+      <p className="mb-3 text-[0.75rem] text-ink2">목표 <b>{x.tt}</b> · 검증 방법: {x.m}</p>
       <div className="grid grid-cols-2 gap-3">
         <Field label="측정일 *"><input type="date" className={inp} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
         {chk ? (

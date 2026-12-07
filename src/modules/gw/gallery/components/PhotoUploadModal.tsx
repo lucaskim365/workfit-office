@@ -143,7 +143,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
         aria-modal={mobile ? true : undefined}
         aria-label={mobile ? '사진 업로드' : undefined}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full ${mobile ? 'max-w-lg max-h-[92dvh] rounded-2xl' : 'max-w-2xl max-h-[calc(90vh/var(--font-scale,1))] rounded-3xl'} flex flex-col border border-border bg-panel shadow-2xl overflow-hidden`}
+        className={`w-full ${mobile ? 'max-w-lg max-h-[92dvh] rounded-2xl' : 'max-w-2xl max-h-[90vh] rounded-3xl'} flex flex-col border border-border bg-panel shadow-2xl overflow-hidden`}
       >
         {/* 헤더 */}
         <div className={`flex items-center justify-between border-b border-border ${mobile ? 'px-4 py-3' : 'px-6 py-4'} bg-panel-alt shrink-0`}>
@@ -153,7 +153,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-extrabold text-ink">사진 업로드</h2>
-              {!mobile && <p className="text-[11px] text-ink3">선택한 폴더로 사진을 안전하게 업로드하고 전사 직원과 공유합니다.</p>}
+              {!mobile && <p className="text-[0.6875rem] text-ink3">선택한 폴더로 사진을 안전하게 업로드하고 전사 직원과 공유합니다.</p>}
             </div>
           </div>
           <button
@@ -170,7 +170,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
         {/* 폼 본문 */}
         <form onSubmit={handleSubmit} className={`min-h-0 flex-1 overflow-y-auto ${mobile ? 'p-4' : 'p-6'} space-y-4`}>
           {error && (
-            <div role="alert" className="rounded-xl bg-danger/10 p-3 text-[12.5px] font-medium text-danger">
+            <div role="alert" className="rounded-xl bg-danger/10 p-3 text-[0.78125rem] font-medium text-danger">
               {error}
             </div>
           )}
@@ -178,7 +178,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* 대상 폴더 선택 */}
             <div>
-              <label className="block text-[12px] font-bold text-ink mb-1.5">
+              <label className="block text-[0.75rem] font-bold text-ink mb-1.5">
                 저장할 폴더 <span className="text-danger">*</span>
               </label>
               <select
@@ -186,7 +186,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
                 disabled={mobile && isUploading}
                 value={selectedFolderId}
                 onChange={(e) => setSelectedFolderId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-border bg-panel px-3 text-[12.5px] text-ink outline-none focus:border-teal"
+                className="h-10 w-full rounded-xl border border-border bg-panel px-3 text-[0.78125rem] text-ink outline-none focus:border-teal"
               >
                 {folders.length === 0 ? (
                   <option value="">(생성된 폴더가 없습니다. 먼저 폴더를 생성하세요)</option>
@@ -202,7 +202,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
 
             {/* 촬영 / 행사 일자 */}
             <div>
-              <label className="block text-[12px] font-bold text-ink mb-1.5">
+              <label className="block text-[0.75rem] font-bold text-ink mb-1.5">
                 촬영 / 행사 일자 <span className="text-danger">*</span>
               </label>
               <DateInput
@@ -210,7 +210,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
                 disabled={mobile && isUploading}
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="h-10 w-full rounded-xl border border-border bg-panel px-3 text-[12.5px] text-ink outline-none focus:border-teal"
+                className="h-10 w-full rounded-xl border border-border bg-panel px-3 text-[0.78125rem] text-ink outline-none focus:border-teal"
               />
             </div>
           </div>
@@ -218,10 +218,10 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
           {/* 공통 제목 (옵셔널) */}
           <div>
             <div className={mobile ? 'mb-1.5 space-y-1' : 'flex items-center justify-between mb-1.5'}>
-              <label className="text-[12px] font-bold text-ink">
-                사진 제목 <span className="text-[11px] font-normal text-ink3">(선택 사항)</span>
+              <label className="text-[0.75rem] font-bold text-ink">
+                사진 제목 <span className="text-[0.6875rem] font-normal text-ink3">(선택 사항)</span>
               </label>
-              <span className={`${mobile ? 'block' : ''} text-[10.5px] text-ink3`}>미입력 시 원본 파일명 자동 사용</span>
+              <span className={`${mobile ? 'block' : ''} text-[0.65625rem] text-ink3`}>미입력 시 원본 파일명 자동 사용</span>
             </div>
             <input
               type="text"
@@ -231,7 +231,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
               onChange={(e) => setCommonTitle(e.target.value)}
               placeholder="예: 춘계 워크숍 단체사진 (여러 장 등록 시 자동으로 번호가 붙습니다)"
               maxLength={50}
-              className="h-10 w-full rounded-xl border border-border bg-panel px-3.5 text-[12.5px] text-ink outline-none focus:border-teal"
+              className="h-10 w-full rounded-xl border border-border bg-panel px-3.5 text-[0.78125rem] text-ink outline-none focus:border-teal"
             />
           </div>
 
@@ -258,10 +258,10 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
               <div className="grid h-12 w-12 place-items-center rounded-xl bg-teal/10 text-teal mb-2">
                 <Upload size={22} />
               </div>
-              <p className="text-[13px] font-bold text-ink">
+              <p className="text-[0.8125rem] font-bold text-ink">
                 {mobile ? '눌러서 사진을 선택하세요' : '사진 파일을 이곳으로 끌어다 놓거나 클릭하여 선택하세요'}
               </p>
-              <p className="text-[11px] text-ink3 mt-0.5">
+              <p className="text-[0.6875rem] text-ink3 mt-0.5">
                 JPG, PNG, GIF, WEBP 지원 (최대 50장 동시 업로드 가능)
               </p>
               <input
@@ -284,7 +284,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
           {previews.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11.5px] font-bold text-ink2">
+                <span className="text-[0.71875rem] font-bold text-ink2">
                   선택된 사진 ({previews.length}장)
                 </span>
                 <button
@@ -296,7 +296,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
                     setSelectedFiles([]);
                     setPreviews([]);
                   }}
-                  className="text-[11px] font-semibold text-danger hover:underline"
+                  className="text-[0.6875rem] font-semibold text-danger hover:underline"
                 >
                   전체 취소
                 </button>
@@ -321,7 +321,7 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
                     >
                       <X size={12} />
                     </button>
-                    <div className="absolute bottom-0 inset-x-0 bg-black/60 px-1 py-0.5 text-[9px] text-white truncate text-center">
+                    <div className="absolute bottom-0 inset-x-0 bg-black/60 px-1 py-0.5 text-[0.5625rem] text-white truncate text-center">
                       {item.size}
                     </div>
                   </div>
@@ -336,14 +336,14 @@ export const PhotoUploadModal: React.FC<PhotoUploadModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isUploading}
-              className="rounded-xl border border-border px-4 py-2 text-[12.5px] font-semibold text-ink hover:bg-panel-alt transition-colors"
+              className="rounded-xl border border-border px-4 py-2 text-[0.78125rem] font-semibold text-ink hover:bg-panel-alt transition-colors"
             >
               취소
             </button>
             <button
               type="submit"
               disabled={isUploading || selectedFiles.length === 0 || !selectedFolderId}
-              className="flex items-center gap-2 rounded-xl bg-teal px-6 py-2 text-[12.5px] font-bold text-white shadow-xs hover:bg-teal/90 disabled:opacity-50 transition-all"
+              className="flex items-center gap-2 rounded-xl bg-teal px-6 py-2 text-[0.78125rem] font-bold text-white shadow-xs hover:bg-teal/90 disabled:opacity-50 transition-all"
             >
               {isUploading ? (
                 <>

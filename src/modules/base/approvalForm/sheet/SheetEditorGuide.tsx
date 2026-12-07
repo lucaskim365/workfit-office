@@ -287,7 +287,7 @@ function Text({ children }: { children: string }) {
     <>
       {children.split(/(\[[^\]]+\])/).map((part, i) =>
         /^\[[^\]]+\]$/.test(part) ? (
-          <span key={i} className="mx-0.5 whitespace-nowrap rounded border border-border-hi bg-panel-alt px-1 py-px text-[11.5px] font-semibold text-ink">
+          <span key={i} className="mx-0.5 whitespace-nowrap rounded border border-border-hi bg-panel-alt px-1 py-px text-[0.71875rem] font-semibold text-ink">
             {part.slice(1, -1)}
           </span>
         ) : (
@@ -303,8 +303,8 @@ export function SheetEditorGuide({ onClose, onTour }: { onClose: () => void; /**
   const topic = GUIDE_TOPICS.find((t) => t.id === id) ?? GUIDE_TOPICS[0];
   return (
     <Modal open onClose={onClose} title="시트 서식 편집기 가이드북" width={880} flush>
-      <div className="flex h-[540px] text-[12.5px]">
-        <nav className="w-[230px] shrink-0 space-y-0.5 overflow-y-auto border-r border-border bg-panel-alt/50 p-2">
+      <div className="flex h-[33.75rem] text-[0.78125rem]">
+        <nav className="w-[14.375rem] shrink-0 space-y-0.5 overflow-y-auto border-r border-border bg-panel-alt/50 p-2">
           {GUIDE_TOPICS.map((t, n) => (
             <button
               key={t.id}
@@ -312,28 +312,28 @@ export function SheetEditorGuide({ onClose, onTour }: { onClose: () => void; /**
               onClick={() => setId(t.id)}
               className={`flex w-full items-baseline gap-1.5 rounded-lg px-2.5 py-1.5 text-left font-semibold ${t.id === id ? 'bg-teal-soft text-teal' : 'text-ink2 hover:bg-panel hover:text-ink'}`}
             >
-              <span className="w-4 shrink-0 text-[10.5px] opacity-60">{n + 1}</span>
+              <span className="w-4 shrink-0 text-[0.65625rem] opacity-60">{n + 1}</span>
               <span>{t.title}</span>
             </button>
           ))}
-          <button type="button" onClick={onTour} className="mt-2 w-full rounded-lg border border-dashed border-teal/50 px-2.5 py-1.5 text-left text-[12px] font-semibold text-teal hover:bg-teal-soft">
+          <button type="button" onClick={onTour} className="mt-2 w-full rounded-lg border border-dashed border-teal/50 px-2.5 py-1.5 text-left text-[0.75rem] font-semibold text-teal hover:bg-teal-soft">
             화면 둘러보기 시작 →
           </button>
         </nav>
         {/* key — 기능을 바꾸면 맨 위부터 보이게 */}
         <article key={topic.id} className="min-w-0 flex-1 space-y-3 overflow-y-auto px-5 py-4 leading-relaxed text-ink2">
-          <h2 className="text-[16px] font-extrabold text-ink">{topic.title}</h2>
+          <h2 className="text-[1rem] font-extrabold text-ink">{topic.title}</h2>
           <p className="rounded-lg bg-panel-alt px-3 py-2 text-ink">
             <Text>{topic.intro}</Text>
           </p>
           {topic.blocks.map((b, n) => (
             <section key={n} className="space-y-1.5">
-              {b.h && <h3 className="text-[13px] font-extrabold text-ink">{b.h}</h3>}
+              {b.h && <h3 className="text-[0.8125rem] font-extrabold text-ink">{b.h}</h3>}
               {b.ol && (
                 <ol className="space-y-1.5">
                   {b.ol.map((line, k) => (
                     <li key={k} className="flex gap-2">
-                      <span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-teal text-[11px] font-bold text-white">{k + 1}</span>
+                      <span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-teal text-[0.6875rem] font-bold text-white">{k + 1}</span>
                       <span>
                         <Text>{line}</Text>
                       </span>

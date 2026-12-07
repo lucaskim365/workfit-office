@@ -107,7 +107,7 @@ function AutosaveIndicator({ at }: { at: number | null }) {
 
   return (
     <span
-      className="flex items-center gap-1.5 px-1 text-[11px] font-semibold tabular-nums text-ink3"
+      className="flex items-center gap-1.5 px-1 text-[0.6875rem] font-semibold tabular-nums text-ink3"
       title="작성 중인 내용이 이 브라우저에 보관됩니다. 새로고침하거나 탭을 닫아도 복구할 수 있습니다."
     >
       <span className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${flash ? 'bg-ok' : 'bg-ink3/40'}`} />
@@ -129,7 +129,7 @@ export default function ApprovalDraftScreen() {
 
   if (!user) {
     return (
-      <div className="flex h-full items-center justify-center py-20 text-[13px] text-ink3">
+      <div className="flex h-full items-center justify-center py-20 text-[0.8125rem] text-ink3">
         로그인이 필요한 서비스입니다.
       </div>
     );
@@ -147,7 +147,7 @@ export default function ApprovalDraftScreen() {
    */
   if (editDocId && !fetchedDoc) {
     return (
-      <div className="flex h-full items-center justify-center py-20 text-[13px] text-ink3">
+      <div className="flex h-full items-center justify-center py-20 text-[0.8125rem] text-ink3">
         문서를 불러오는 중…
       </div>
     );
@@ -155,7 +155,7 @@ export default function ApprovalDraftScreen() {
 
   if (cancelTargetId && !cancelTargetDoc) {
     return (
-      <div className="flex h-full items-center justify-center py-20 text-[13px] text-ink3">
+      <div className="flex h-full items-center justify-center py-20 text-[0.8125rem] text-ink3">
         취소 대상 문서를 불러오는 중…
       </div>
     );
@@ -1776,26 +1776,26 @@ function ApprovalDraftInner({
   return (
     <div className="flex w-full flex-col bg-panel">
       {/* 상단 헤더 툴바 — 창(body) 스크롤 기준 고정. 최상단 바도 고정이라 그 바로 아래(--shell-top)에 붙는다 */}
-      <header className="sticky top-[var(--shell-top)] z-30 h-[53px] flex shrink-0 items-center justify-between border-b border-border bg-panel/95 backdrop-blur-md px-6 shadow-xs">
+      <header className="sticky top-[var(--shell-top)] z-30 h-[3.3125rem] flex shrink-0 items-center justify-between border-b border-border bg-panel/95 backdrop-blur-md px-6 shadow-xs">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={handleAttemptClose}
-            className="grid h-8 w-8 place-items-center rounded-lg text-[16px] text-ink3 hover:bg-panel-alt transition-colors"
+            className="grid h-8 w-8 place-items-center rounded-lg text-[1rem] text-ink3 hover:bg-panel-alt transition-colors"
             title="목록으로 돌아가기"
           >
             ←
           </button>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-[15px] font-extrabold text-ink flex items-center gap-2">
+            <h1 className="text-[0.9375rem] font-extrabold text-ink flex items-center gap-2">
               <span>{cancelTargetDoc ? '취소 결재(취소 기안) 작성' : isResubmit ? '반려 문서 수정·재상신' : editDoc ? '기안 문서 편집' : '기안 작성'}</span>
             </h1>
             {cancelTargetDoc && (
-              <span className="flex items-center gap-1 rounded-lg bg-rose-500/10 px-2.5 py-1 text-[11px] font-extrabold text-rose-600 border border-rose-500/30">
+              <span className="flex items-center gap-1 rounded-lg bg-rose-500/10 px-2.5 py-1 text-[0.6875rem] font-extrabold text-rose-600 border border-rose-500/30">
                 취소 대상: {cancelTargetDoc.docNo}
               </span>
             )}
-            <div className="flex items-center gap-1.5 rounded-lg bg-teal-soft/80 px-2.5 py-1 text-[11.5px] font-extrabold text-teal border border-teal/20 shadow-2xs">
+            <div className="flex items-center gap-1.5 rounded-lg bg-teal-soft/80 px-2.5 py-1 text-[0.71875rem] font-extrabold text-teal border border-teal/20 shadow-2xs">
               <span>{form?.icon || '📄'}</span>
               <span>{form?.name || code}</span>
             </div>
@@ -1803,7 +1803,7 @@ function ApprovalDraftInner({
               <button
                 type="button"
                 onClick={handleClickChangeForm}
-                className="flex items-center gap-1.5 rounded-lg border border-teal/40 bg-teal-soft/60 px-3 py-1.5 text-[11.5px] font-extrabold text-teal hover:bg-teal hover:text-white transition-all shadow-xs cursor-pointer ml-1"
+                className="flex items-center gap-1.5 rounded-lg border border-teal/40 bg-teal-soft/60 px-3 py-1.5 text-[0.71875rem] font-extrabold text-teal hover:bg-teal hover:text-white transition-all shadow-xs cursor-pointer ml-1"
                 title="다른 결재 양식으로 변경합니다"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
@@ -1819,16 +1819,16 @@ function ApprovalDraftInner({
             type="button"
             onClick={() => setLineModalOpen(true)}
             title="결재선·참조·수신처 편집 (문서의 결재란을 눌러도 열립니다)"
-            className="flex items-center gap-1.5 rounded-lg border border-teal/40 bg-teal-soft/50 px-3 py-1.5 text-[12px] font-bold text-teal hover:bg-teal-soft transition-colors"
+            className="flex items-center gap-1.5 rounded-lg border border-teal/40 bg-teal-soft/50 px-3 py-1.5 text-[0.75rem] font-bold text-teal hover:bg-teal-soft transition-colors"
           >
             <span className="flex items-center gap-1.5">
               <GitFork size={13} />
               <span>결재선</span>
             </span>
-            <span className="rounded-full bg-teal px-1.5 py-0.2 text-[10px] font-extrabold text-white">
+            <span className="rounded-full bg-teal px-1.5 py-0.2 text-[0.625rem] font-extrabold text-white">
               {steps.filter((s) => s.kind !== '참조').length}명
             </span>
-            <span className="text-[10.5px] font-semibold text-teal/80">
+            <span className="text-[0.65625rem] font-semibold text-teal/80">
               참조 {steps.filter((s) => s.kind === '참조').length} · 수신 {recipients.length}
             </span>
           </button>
@@ -1838,7 +1838,7 @@ function ApprovalDraftInner({
             <button
               type="button"
               onClick={() => setShowBackupHistoryModal(true)}
-              className="flex items-center gap-1 rounded-lg border border-border bg-white px-2 py-1 text-[11px] font-bold text-ink hover:border-teal hover:text-teal transition-all shadow-2xs cursor-pointer"
+              className="flex items-center gap-1 rounded-lg border border-border bg-white px-2 py-1 text-[0.6875rem] font-bold text-ink hover:border-teal hover:text-teal transition-all shadow-2xs cursor-pointer"
               title="이 브라우저에 임시 보관된 기안 목록을 조회하고 복구합니다"
             >
               <History className="h-3 w-3 text-teal" />
@@ -1852,7 +1852,7 @@ function ApprovalDraftInner({
             const subRem = Number(bal?.substituteHoliday?.remainingMin ?? 0);
             if (isSub && subRem <= 0) {
               return (
-                <span className="rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600 border border-rose-200 shadow-2xs animate-pulse">
+                <span className="rounded-lg bg-rose-50 px-2.5 py-1 text-[0.6875rem] font-bold text-rose-600 border border-rose-200 shadow-2xs animate-pulse">
                   잔여 대휴 0시간 (상신 불가)
                 </span>
               );
@@ -1864,7 +1864,7 @@ function ApprovalDraftInner({
               type="button"
               onClick={handleApplyAllMasterUpdates}
               disabled={busy}
-              className="flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500 hover:text-white px-3.5 py-1.5 text-[12px] font-bold text-amber-700 dark:text-amber-400 transition-all shadow-2xs cursor-pointer animate-in fade-in"
+              className="flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500 hover:text-white px-3.5 py-1.5 text-[0.75rem] font-bold text-amber-700 dark:text-amber-400 transition-all shadow-2xs cursor-pointer animate-in fade-in"
               title="서식 마스터의 최신 변경사항(자동 계산 수식, 셀 병합, 열 구조 등)을 전체 표에 일괄 적용합니다. 이미 작성하신 내용은 안전하게 보존됩니다."
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-500" />
@@ -1876,7 +1876,7 @@ function ApprovalDraftInner({
               type="button"
               onClick={onSaveDraft}
               disabled={busy || !canCreate}
-              className="rounded-lg border border-border px-3.5 py-1.5 text-[12px] font-bold text-ink2 hover:bg-panel-alt transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="rounded-lg border border-border px-3.5 py-1.5 text-[0.75rem] font-bold text-ink2 hover:bg-panel-alt transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               임시저장
             </button>
@@ -1893,7 +1893,7 @@ function ApprovalDraftInner({
                 onClick={onSubmit}
                 disabled={busy || !canCreate || isBlockedBySub}
                 title={isBlockedBySub ? '보유하신 잔여 대체휴무가 없어 상신할 수 없습니다.' : undefined}
-                className={`rounded-lg px-4 py-1.5 text-[12.5px] font-bold text-white transition-colors shadow-xs ${
+                className={`rounded-lg px-4 py-1.5 text-[0.78125rem] font-bold text-white transition-colors shadow-xs ${
                   isBlockedBySub
                     ? 'bg-gray-400 cursor-not-allowed opacity-60'
                     : 'bg-teal hover:bg-teal-dark disabled:opacity-40 disabled:cursor-not-allowed'
@@ -1908,7 +1908,7 @@ function ApprovalDraftInner({
 
       {/* 에러 메시지 팝업 바 */}
       {error && (
-        <div className="flex items-center justify-between bg-rose-500/10 border-b border-rose-500/30 px-6 py-2 text-[12px] font-bold text-rose-600">
+        <div className="flex items-center justify-between bg-rose-500/10 border-b border-rose-500/30 px-6 py-2 text-[0.75rem] font-bold text-rose-600">
           <span className="flex items-center gap-1.5">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -1927,18 +1927,18 @@ function ApprovalDraftInner({
         <RelatedDocDetailModal docId={dupPreviewId} onClose={() => setDupPreviewId(null)} title="같은 날 신청한 문서" closeLabel="닫기" />
       )}
       {/* 기안 워크스페이스 본문 메인 레이아웃 (세로 완전 분리: 좌측 #878d90 공문서 캔버스 + 우측 세로 고정 결재선 사이드바) */}
-      <div className="flex flex-1 w-full bg-[#878d90] min-h-[calc(100vh/var(--font-scale,1)-53px)]">
+      <div className="flex flex-1 w-full bg-[#878d90] min-h-[calc(100vh-3.3125rem)]">
         {/* 중앙 A4 문서 캔버스 (배경색 #878d90으로 백색 A4 용지와 완벽한 대비 및 세로 스크롤) */}
         <div className="flex-1 min-w-0 px-4 sm:px-8 py-8 overflow-y-auto flex flex-col items-center bg-[#878d90] transition-colors">
           {cancelTargetDoc && (
-            <div className="mx-auto mb-5 w-full max-w-[800px] rounded-xl border border-rose-500/40 bg-rose-50/95 p-4 text-[12px] text-rose-950 shadow-md backdrop-blur-xs flex items-center justify-between animate-fade-in">
+            <div className="mx-auto mb-5 w-full max-w-[50rem] rounded-xl border border-rose-500/40 bg-rose-50/95 p-4 text-[0.75rem] text-rose-950 shadow-md backdrop-blur-xs flex items-center justify-between animate-fade-in">
               <div className="flex items-start gap-3">
                 <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-extrabold text-[13px] text-rose-700 dark:text-rose-400">
+                  <div className="font-extrabold text-[0.8125rem] text-rose-700 dark:text-rose-400">
                     [결재 취소 신청 모드] 대상 원문서: {cancelTargetDoc.title} ({cancelTargetDoc.docNo})
                   </div>
-                  <div className="text-[11.5px] text-rose-800/90 dark:text-rose-300 mt-1 leading-relaxed">
+                  <div className="text-[0.71875rem] text-rose-800/90 dark:text-rose-300 mt-1 leading-relaxed">
                     본 문서는 기결재 완료된 원문서의 효력을 취소하기 위한 취소 기안입니다.
                     최종 결재 완료 시 원문서 상태는 <strong className="font-extrabold text-rose-600 underline">&apos;취소완료&apos;</strong>로 전이되며, 연동된 휴가 차감 일수 환원 및 캘린더 일정/휴가중 상태가 즉시 자동 취소됩니다.
                   </div>
@@ -1998,7 +1998,7 @@ function ApprovalDraftInner({
             onStampTableClick={() => setLineModalOpen(true)}
             sheetBody={
               sheetKindUnknown ? (
-                <div className="py-16 text-center text-[13px] text-ink3">
+                <div className="py-16 text-center text-[0.8125rem] text-ink3">
                   {sheetKindUnknown === 'loading' ? (
                     '서식을 불러오는 중…'
                   ) : (
@@ -2010,7 +2010,7 @@ function ApprovalDraftInner({
                           void sheetHeadsQuery.refetch();
                           void sheetSwitchQuery.refetch();
                         }}
-                        className="mx-auto mt-3 block rounded-lg border border-border bg-panel px-4 py-1.5 text-[12px] font-semibold text-ink hover:bg-bg"
+                        className="mx-auto mt-3 block rounded-lg border border-border bg-panel px-4 py-1.5 text-[0.75rem] font-semibold text-ink hover:bg-bg"
                       >
                         다시 읽기
                       </button>
@@ -2329,7 +2329,7 @@ function ApprovalDraftInner({
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-5 animate-in fade-in duration-150"
             onMouseDown={(e) => { if (e.target === e.currentTarget) setShowBackupHistoryModal(false); }}
           >
-            <div className="w-full max-w-6xl rounded-2xl bg-white shadow-2xl border border-border flex flex-col h-[calc(90vh/var(--font-scale,1))] max-h-[900px] overflow-hidden">
+            <div className="w-full max-w-6xl rounded-2xl bg-white shadow-2xl border border-border flex flex-col h-[90vh] max-h-[56.25rem] overflow-hidden">
               {/* Modal Header */}
               <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-panel shrink-0">
                 <div className="flex items-center gap-2.5">
@@ -2337,13 +2337,13 @@ function ApprovalDraftInner({
                     <History className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-[15px] font-bold text-ink flex items-center gap-2">
+                    <h3 className="text-[0.9375rem] font-bold text-ink flex items-center gap-2">
                       로컬 임시 보관함
-                      <span className="text-[11px] font-normal px-2 py-0.5 rounded-full bg-teal/10 text-teal">
+                      <span className="text-[0.6875rem] font-normal px-2 py-0.5 rounded-full bg-teal/10 text-teal">
                         총 {backups.length}개 기록
                       </span>
                     </h3>
-                    <p className="text-[11.5px] text-ink3">저장된 작업 이력을 실제 결재 문서 양식으로 확인하고 원하는 버전을 복구합니다.</p>
+                    <p className="text-[0.71875rem] text-ink3">저장된 작업 이력을 실제 결재 문서 양식으로 확인하고 원하는 버전을 복구합니다.</p>
                   </div>
                 </div>
                 <button
@@ -2360,14 +2360,14 @@ function ApprovalDraftInner({
               {backups.length === 0 ? (
                 <div className="flex-1 flex flex-col items-center justify-center p-12 text-center text-ink3 bg-panel-alt/20">
                   <History className="h-12 w-12 text-ink3/40 mb-3" />
-                  <p className="text-[14px] font-bold text-ink">저장된 로컬 보관 기록이 없습니다.</p>
-                  <p className="text-[12px] text-ink3 mt-1">기안을 작성하시면 최소 1분 주기 및 변경 시점에 자동으로 안전하게 보관됩니다.</p>
+                  <p className="text-[0.875rem] font-bold text-ink">저장된 로컬 보관 기록이 없습니다.</p>
+                  <p className="text-[0.75rem] text-ink3 mt-1">기안을 작성하시면 최소 1분 주기 및 변경 시점에 자동으로 안전하게 보관됩니다.</p>
                 </div>
               ) : (
                 <div className="flex-1 flex min-h-0 overflow-hidden divide-x divide-border">
                   {/* Left Column: Version History List (w-80) */}
                   <div className="w-72 sm:w-80 shrink-0 flex flex-col bg-panel/20 overflow-hidden">
-                    <div className="p-3 border-b border-border/80 bg-panel/60 text-[11.5px] font-bold text-ink3 flex items-center justify-between">
+                    <div className="p-3 border-b border-border/80 bg-panel/60 text-[0.71875rem] font-bold text-ink3 flex items-center justify-between">
                       <span>버전 타임라인</span>
                       <span>최근 20개</span>
                     </div>
@@ -2398,13 +2398,13 @@ function ApprovalDraftInner({
                           >
                             <div className="flex items-center justify-between gap-1 mb-1">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                                <span className={`rounded px-1.5 py-0.5 text-[0.625rem] font-bold ${
                                   isSelected ? 'bg-teal text-white' : 'bg-teal/10 text-teal'
                                 }`}>
                                   {formTitle}
                                 </span>
                                 {b.tag && (
-                                  <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${
+                                  <span className={`rounded px-1.5 py-0.5 text-[0.5625rem] font-bold ${
                                     b.tag === '현재 작성중'
                                       ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
                                       : b.tag.includes('양식 변경')
@@ -2424,10 +2424,10 @@ function ApprovalDraftInner({
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
-                            <div className={`text-[12.5px] font-bold truncate mb-1 ${isSelected ? 'text-teal-dark' : 'text-ink'}`}>
+                            <div className={`text-[0.78125rem] font-bold truncate mb-1 ${isSelected ? 'text-teal-dark' : 'text-ink'}`}>
                               {b.title || '(제목 없음)'}
                             </div>
-                            <div className="flex items-center justify-between text-[11px] text-ink3 tabular-nums">
+                            <div className="flex items-center justify-between text-[0.6875rem] text-ink3 tabular-nums">
                               <span>{stamp}</span>
                               {isSelected && <ChevronRight className="h-3.5 w-3.5 text-teal" />}
                             </div>
@@ -2447,11 +2447,11 @@ function ApprovalDraftInner({
                             <Eye className="h-4 w-4" />
                           </span>
                           <div className="min-w-0">
-                            <div className="text-[13.5px] font-bold text-ink flex items-center gap-2">
+                            <div className="text-[0.84375rem] font-bold text-ink flex items-center gap-2">
                               <span className="truncate">{selectedForm?.name || selectedBackup.code} 문서 미리보기</span>
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal/10 text-teal font-semibold shrink-0">실제 서식 원본</span>
+                              <span className="text-[0.625rem] px-1.5 py-0.5 rounded bg-teal/10 text-teal font-semibold shrink-0">실제 서식 원본</span>
                             </div>
-                            <div className="text-[11px] text-ink3 tabular-nums">
+                            <div className="text-[0.6875rem] text-ink3 tabular-nums">
                               보관 시점: {new Intl.DateTimeFormat('ko-KR', {
                                 timeZone: 'Asia/Seoul',
                                 year: 'numeric',
@@ -2491,7 +2491,7 @@ function ApprovalDraftInner({
                               setShowBackupHistoryModal(false);
                             }
                           }}
-                          className="rounded-lg bg-teal hover:bg-teal-dark text-white px-4 py-2 text-[12px] font-bold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+                          className="rounded-lg bg-teal hover:bg-teal-dark text-white px-4 py-2 text-[0.75rem] font-bold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
                         >
                           <CheckCircle2 className="h-4 w-4" />
                           이 버전 불러오기
@@ -2513,8 +2513,8 @@ function ApprovalDraftInner({
                   ) : (
                     <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-ink3 bg-panel-alt/30">
                       <FileText className="h-10 w-10 text-ink3/40 mb-2" />
-                      <p className="text-[13px] font-medium">좌측 목록에서 보관 기록을 선택하세요.</p>
-                      <p className="text-[11.5px] text-ink3/80 mt-0.5">실제 결재 문서와 100% 동일한 양식으로 미리 볼 수 있습니다.</p>
+                      <p className="text-[0.8125rem] font-medium">좌측 목록에서 보관 기록을 선택하세요.</p>
+                      <p className="text-[0.71875rem] text-ink3/80 mt-0.5">실제 결재 문서와 100% 동일한 양식으로 미리 볼 수 있습니다.</p>
                     </div>
                   )}
                 </div>
@@ -2522,13 +2522,13 @@ function ApprovalDraftInner({
 
               {/* Modal Footer */}
               <div className="px-6 py-3 border-t border-border bg-panel flex items-center justify-between shrink-0">
-                <p className="text-[11.5px] text-ink3 hidden sm:block">
+                <p className="text-[0.71875rem] text-ink3 hidden sm:block">
                   ※ [이 버전 불러오기]를 누르면 현재 화면의 내용이 선택한 보관본으로 교체됩니다.
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowBackupHistoryModal(false)}
-                  className="rounded-lg border border-border px-4 py-1.5 text-[12px] font-bold text-ink hover:bg-panel-alt transition-colors cursor-pointer ml-auto"
+                  className="rounded-lg border border-border px-4 py-1.5 text-[0.75rem] font-bold text-ink hover:bg-panel-alt transition-colors cursor-pointer ml-auto"
                 >
                   닫기
                 </button>

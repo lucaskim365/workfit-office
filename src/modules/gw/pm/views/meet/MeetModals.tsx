@@ -10,12 +10,12 @@ import { PARTIAL_LOCK_MSG, usePmPartialLock } from '@/features/pm/pmSaveBus';
 /**
  * 회의록 작성 · 수정 (mtForm 3317) · 액션 아이템 추가 · 수정 (actForm 3342) — 데모 칸 그대로 (새 칸 없음).
  */
-const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[12.5px] text-ink';
+const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[0.78125rem] text-ink';
 const trunc = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
 function F({ label, req, full, bad, help, children }: { label: string; req?: boolean; full?: boolean; bad?: boolean; help?: string; children: ReactNode }) {
   return (
-    <label className={`grid gap-1 text-[11.5px] font-bold text-ink2 ${full ? 'sm:col-span-2' : ''}`}>
+    <label className={`grid gap-1 text-[0.71875rem] font-bold text-ink2 ${full ? 'sm:col-span-2' : ''}`}>
       <span>{label}{req && <span className="text-danger"> *</span>}</span>
       <div className={bad ? 'rounded ring-2 ring-danger' : ''}>{children}</div>
       {help && <small className="font-normal text-ink3">{help}</small>}
@@ -25,7 +25,7 @@ function F({ label, req, full, bad, help, children }: { label: string; req?: boo
 const Foot = ({ err, onDel, onClose, onSave, saveLabel, lock }: { err: string; onDel?: () => void; onClose: () => void; onSave: () => void; saveLabel: string; lock?: boolean }) => (
   <div className="flex w-full items-center gap-2">
     {onDel && <Button variant="secondary" onClick={onDel}>삭제</Button>}
-    <span className="flex-1 text-right text-[12px] font-bold text-danger" role="alert">{lock ? PARTIAL_LOCK_MSG : err}</span>
+    <span className="flex-1 text-right text-[0.75rem] font-bold text-danger" role="alert">{lock ? PARTIAL_LOCK_MSG : err}</span>
     <Button variant="secondary" onClick={onClose}>취소</Button>
     <Button disabled={lock} onClick={onSave}>{saveLabel}</Button>
   </div>
@@ -82,20 +82,20 @@ export function MeetFormModal({ m, defSite, me, today, projects, people, shortOf
         <F label="회의명" req full bad={bad('title')}><input className={inp} value={v.title} placeholder="예: 신광 PLC 연동 범위 협의" onChange={(e) => set('title', e.target.value)} /></F>
         <F label="일자" req bad={bad('date')}><input type="date" className={inp} value={v.date} onChange={(e) => set('date', e.target.value)} /></F>
         <F label="장소"><input className={inp} value={v.place} placeholder="예: 도입기업 현장 회의실 / 화상" onChange={(e) => set('place', e.target.value)} /></F>
-        <div className={`grid gap-1 text-[11.5px] font-bold text-ink2 sm:col-span-2 ${bad('attIds') ? 'rounded ring-2 ring-danger' : ''}`}>
+        <div className={`grid gap-1 text-[0.71875rem] font-bold text-ink2 sm:col-span-2 ${bad('attIds') ? 'rounded ring-2 ring-danger' : ''}`}>
           <span>참석자 (사내)<span className="text-danger"> *</span></span>
-          <div className="flex max-h-[110px] flex-wrap gap-1.5 overflow-y-auto rounded border border-border p-2">
+          <div className="flex max-h-[6.875rem] flex-wrap gap-1.5 overflow-y-auto rounded border border-border p-2">
             {people.map((u) => (
-              <label key={u.id} className={`flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[11.5px] font-normal ${v.attIds.includes(u.id) ? 'border-navy bg-blue-soft text-ink' : 'border-border text-ink2'}`}>
+              <label key={u.id} className={`flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[0.71875rem] font-normal ${v.attIds.includes(u.id) ? 'border-navy bg-blue-soft text-ink' : 'border-border text-ink2'}`}>
                 <input type="checkbox" className="h-3 w-3" checked={v.attIds.includes(u.id)} onChange={() => tog(u.id)} />{u.label}
               </label>
             ))}
           </div>
         </div>
         <F label="외부 참석자" full><input className={inp} value={v.ext} placeholder="예: ㈜OO 생산팀장, 설비업체 담당" onChange={(e) => set('ext', e.target.value)} /></F>
-        <F label="회의 내용" req full bad={bad('content')}><textarea className={`${inp} min-h-[90px]`} value={v.content} onChange={(e) => set('content', e.target.value)} /></F>
-        <F label="결정 사항" full help="주간 보고서의 금주 회의 결정사항에 들어갑니다"><textarea className={`${inp} min-h-[70px]`} value={v.decision} onChange={(e) => set('decision', e.target.value)} /></F>
-        {isNew && <label className="flex items-center gap-2 text-[12px] text-ink2"><input type="checkbox" checked={addAct} onChange={(e) => setAddAct(e.target.checked)} />저장 후 액션 아이템 추가</label>}
+        <F label="회의 내용" req full bad={bad('content')}><textarea className={`${inp} min-h-[5.625rem]`} value={v.content} onChange={(e) => set('content', e.target.value)} /></F>
+        <F label="결정 사항" full help="주간 보고서의 금주 회의 결정사항에 들어갑니다"><textarea className={`${inp} min-h-[4.375rem]`} value={v.decision} onChange={(e) => set('decision', e.target.value)} /></F>
+        {isNew && <label className="flex items-center gap-2 text-[0.75rem] text-ink2"><input type="checkbox" checked={addAct} onChange={(e) => setAddAct(e.target.checked)} />저장 후 액션 아이템 추가</label>}
       </div>
     </Modal>
   );
@@ -139,7 +139,7 @@ export function ActFormModal({ a, mt, defSite, me, today, projects, meetings, pe
   return (
     <Modal open onClose={onClose} width={640} title={isNew ? '액션 아이템 추가' : '액션 아이템 수정'}
       footer={<Foot err={err?.[0] ?? ''} onDel={isNew ? undefined : () => void onRemove()} onClose={onClose} onSave={() => void save()} saveLabel="저장" lock={lock} />}>
-      {src && <p className="mb-3 rounded-lg bg-panel-alt px-3 py-2 text-[12px] text-ink2">회의: <b>{src.title}</b> ({src.date})</p>}
+      {src && <p className="mb-3 rounded-lg bg-panel-alt px-3 py-2 text-[0.75rem] text-ink2">회의: <b>{src.title}</b> ({src.date})</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <F label="할 일" req full bad={bad('text')}><input className={inp} value={v.text} placeholder="예: 설비업체에 I/O 리스트 요청" onChange={(e) => set('text', e.target.value)} /></F>
         <F label="담당자" req bad={bad('whoId')}>
@@ -157,8 +157,8 @@ export function ActFormModal({ a, mt, defSite, me, today, projects, meetings, pe
           </select>
         </F>
         {isNew
-          ? <label className="flex items-center gap-2 text-[12px] text-ink2"><input type="checkbox" checked={more} onChange={(e) => setMore(e.target.checked)} />저장 후 하나 더 추가</label>
-          : <label className="flex items-center gap-2 text-[12px] text-ink2"><input type="checkbox" checked={v.done} onChange={(e) => set('done', e.target.checked)} />완료</label>}
+          ? <label className="flex items-center gap-2 text-[0.75rem] text-ink2"><input type="checkbox" checked={more} onChange={(e) => setMore(e.target.checked)} />저장 후 하나 더 추가</label>
+          : <label className="flex items-center gap-2 text-[0.75rem] text-ink2"><input type="checkbox" checked={v.done} onChange={(e) => set('done', e.target.checked)} />완료</label>}
       </div>
     </Modal>
   );

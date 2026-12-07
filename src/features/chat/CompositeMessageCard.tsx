@@ -39,7 +39,7 @@ export function CompositeMessageCard({
   return (
     <div
       onContextMenu={onContextMenu}
-      className={`rounded-2xl border p-2.5 space-y-2.5 min-w-[240px] max-w-[420px] shadow-[0_1px_3px_rgba(16,24,48,0.06)] select-text ${
+      className={`rounded-2xl border p-2.5 space-y-2.5 min-w-[15rem] max-w-[26.25rem] shadow-[0_1px_0.1875rem_rgba(16,24,48,0.06)] select-text ${
         mine
           ? 'bg-[#bae0ff] border-[#91caff]/60 text-[#1c2536]'
           : 'bg-white border-black/10 text-ink'
@@ -47,7 +47,7 @@ export function CompositeMessageCard({
     >
       {/* 1. 상단 본문 텍스트 */}
       {hasText && (
-        <div className="chat-text-[12.5px] leading-relaxed break-words [word-break:break-word] whitespace-pre-wrap px-0.5 pt-0.5">
+        <div className="chat-text-[0.78125rem] leading-relaxed break-words [word-break:break-word] whitespace-pre-wrap px-0.5 pt-0.5">
           <AutoLinkText text={text} />
         </div>
       )}
@@ -77,7 +77,7 @@ export function CompositeMessageCard({
       {/* 3. 일반 첨부파일 목록 (Teams 스타일 카드) */}
       {hasFiles && (
         <div className="space-y-1 pt-0.5">
-          <div className="chat-text-[11px] font-bold opacity-75 px-1 flex items-center gap-1">
+          <div className="chat-text-[0.6875rem] font-bold opacity-75 px-1 flex items-center gap-1">
             <span>📎</span>
             <span>첨부파일 ({files.length}개)</span>
           </div>
@@ -98,13 +98,13 @@ export function CompositeMessageCard({
                 >
                   <FileKindIcon name={att.name} size={28} />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate chat-text-[12px] font-semibold text-ink leading-tight" title={att.name}>
+                    <div className="truncate chat-text-[0.75rem] font-semibold text-ink leading-tight" title={att.name}>
                       {att.name}
                     </div>
                     {onOpenFile ? (
-                      <ChatFileStatusText url={att.url} name={att.name} size={att.size} className="block chat-text-[10px] text-ink3 font-medium mt-0.5" />
+                      <ChatFileStatusText url={att.url} name={att.name} size={att.size} className="block chat-text-[0.625rem] text-ink3 font-medium mt-0.5" />
                     ) : (
-                      <div className="chat-text-[10px] text-ink3 font-medium mt-0.5">
+                      <div className="chat-text-[0.625rem] text-ink3 font-medium mt-0.5">
                         {fmtSize(att.size)}
                       </div>
                     )}

@@ -54,14 +54,14 @@ function SheetPreview({ id, placed, onAdd }: { id: WidgetId; placed: boolean; on
       className={`flex shrink-0 flex-col gap-1.5 text-left ${placed ? 'opacity-45' : 'active:scale-[.97]'}`}
       style={{ width: cardW }}
     >
-      <span className="relative block h-[132px] overflow-hidden rounded-2xl bg-[#e9f0f7]">
+      <span className="relative block h-[8.25rem] overflow-hidden rounded-2xl bg-[#e9f0f7]">
         <span className="pointer-events-none absolute top-2 left-2 block select-none" style={{ width: renderW, zoom: (cardW - 16) / renderW }} aria-hidden="true" inert>
           {half ? <span className="block" style={{ height: HALF_H }}><WidgetMiniProvider value><def.Component /></WidgetMiniProvider></span> : <def.Component />}
         </span>
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#e9f0f7] to-transparent" />
       </span>
-      <span className="truncate px-0.5 text-[12.5px] font-bold text-ink">{def.title}</span>
-      {placed && <span className="-mt-1 px-0.5 text-[11px] text-ink3">배치됨</span>}
+      <span className="truncate px-0.5 text-[0.78125rem] font-bold text-ink">{def.title}</span>
+      {placed && <span className="-mt-1 px-0.5 text-[0.6875rem] text-ink3">배치됨</span>}
     </button>
   );
 }
@@ -75,11 +75,11 @@ function WidgetSheet({ layout, onAdd, onClose }: { layout: Slot[]; onAdd: (id: W
         role="dialog"
         aria-label="위젯"
         onClick={(e) => e.stopPropagation()}
-        className="mx-auto flex max-h-[82vh] w-full max-w-[480px] flex-col rounded-t-[26px] bg-panel"
+        className="mx-auto flex max-h-[82vh] w-full max-w-[30rem] flex-col rounded-t-[1.625rem] bg-panel"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="flex items-center justify-between px-5 pt-4 pb-2">
-          <h2 className="text-[18px] font-extrabold text-ink">위젯</h2>
+          <h2 className="text-[1.125rem] font-extrabold text-ink">위젯</h2>
           <button type="button" onClick={onClose} aria-label="닫기" className="grid h-9 w-9 place-items-center rounded-full text-ink3 active:bg-panel-alt"><X size={19} /></button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
@@ -89,8 +89,8 @@ function WidgetSheet({ layout, onAdd, onClose }: { layout: Slot[]; onAdd: (id: W
             return (
               <div key={m} className="border-b border-border last:border-0">
                 <button type="button" onClick={() => setOpen(on ? null : m)} className="flex w-full items-center justify-between px-2 py-3.5">
-                  <span className="text-[14.5px] font-bold text-ink">{m}</span>
-                  <span className="flex items-center gap-2 text-[12px] text-ink3">
+                  <span className="text-[0.90625rem] font-bold text-ink">{m}</span>
+                  <span className="flex items-center gap-2 text-[0.75rem] text-ink3">
                     {ids.length}
                     <ChevronDown size={17} className={`transition-transform ${on ? 'rotate-180' : ''}`} />
                   </span>
@@ -292,9 +292,9 @@ export default function MobileExecScreen() {
                 style={half ? { height: HALF_H } : undefined}
               >
                 {isDragged ? (
-                  <div className="h-full min-h-[120px] rounded-[20px] border-2 border-dashed border-[#0876c8]/60 bg-[#0876c8]/[.06]" style={{ height: drag.h }} />
+                  <div className="h-full min-h-[7.5rem] rounded-[1.25rem] border-2 border-dashed border-[#0876c8]/60 bg-[#0876c8]/[.06]" style={{ height: drag.h }} />
                 ) : (
-                  <div className={`h-full ${editing ? 'pointer-events-none rounded-[20px] ring-2 ring-white/90 ring-offset-0' : ''}`}>
+                  <div className={`h-full ${editing ? 'pointer-events-none rounded-[1.25rem] ring-2 ring-white/90 ring-offset-0' : ''}`}>
                     <WidgetView slot={slot} />
                   </div>
                 )}
@@ -328,7 +328,7 @@ export default function MobileExecScreen() {
           {/* 손가락을 따라다니는 위젯 */}
           {drag && dragSlot && (
             <div
-              className="pointer-events-none absolute z-50 scale-[1.04] rounded-[20px] shadow-[0_18px_40px_-12px_rgba(16,40,80,.45)]"
+              className="pointer-events-none absolute z-50 scale-[1.04] rounded-[1.25rem] shadow-[0_1.125rem_2.5rem_-0.75rem_rgba(16,40,80,.45)]"
               style={{ left: drag.x, top: drag.y, width: drag.w, height: drag.h }}
             >
               <WidgetView slot={dragSlot} />
@@ -338,7 +338,7 @@ export default function MobileExecScreen() {
             <button
               type="button"
               onClick={() => { setEditing(true); setSheet(true); }}
-              className="col-span-2 grid h-40 place-items-center rounded-[20px] border-2 border-dashed border-border text-[13px] font-bold text-ink3"
+              className="col-span-2 grid h-40 place-items-center rounded-[1.25rem] border-2 border-dashed border-border text-[0.8125rem] font-bold text-ink3"
             >
               위젯 더하기
             </button>
@@ -348,10 +348,10 @@ export default function MobileExecScreen() {
         {/* 편집 바 — 갤럭시 홈 편집처럼 아래에 */}
         {editing && (
           <div className="sticky bottom-0 z-20 flex items-center justify-center gap-3 bg-gradient-to-t from-[#f2f8fc] via-[#f2f8fc] to-transparent px-4 pt-6 pb-4">
-            <button type="button" onClick={() => setSheet(true)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-panel text-[14px] font-bold text-ink shadow-md active:scale-[.98]">
+            <button type="button" onClick={() => setSheet(true)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-panel text-[0.875rem] font-bold text-ink shadow-md active:scale-[.98]">
               <LayoutGrid size={18} />위젯
             </button>
-            <button type="button" onClick={() => setEditing(false)} className="h-12 flex-1 rounded-2xl bg-[#0876c8] text-[14px] font-bold text-white shadow-md active:scale-[.98]">
+            <button type="button" onClick={() => setEditing(false)} className="h-12 flex-1 rounded-2xl bg-[#0876c8] text-[0.875rem] font-bold text-white shadow-md active:scale-[.98]">
               완료
             </button>
           </div>

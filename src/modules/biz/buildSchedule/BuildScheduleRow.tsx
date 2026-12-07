@@ -13,7 +13,7 @@ export interface Opt { id: string; name: string; use: boolean }
 
 /** 칸 안 입력 — 평소에는 칸처럼 보이고, 올리거나 누르면 테두리가 보인다. */
 const box =
-  'w-full rounded border border-transparent bg-transparent px-1.5 py-1 text-[12px] text-ink outline-none transition-colors hover:border-border-hi focus:border-teal focus:bg-panel';
+  'w-full rounded border border-transparent bg-transparent px-1.5 py-1 text-[0.75rem] text-ink outline-none transition-colors hover:border-border-hi focus:border-teal focus:bg-panel';
 const bad = '!border-danger';
 
 /** 상태 칸 색 — 엑셀처럼 칸 전체를 칠한다(계획은 칠하지 않음). */
@@ -43,7 +43,7 @@ function TextCell({ value, onCommit, placeholder, center }: {
       placeholder={placeholder}
       onChange={(e) => setV(e.target.value)}
       onBlur={() => v !== value && onCommit(v)}
-      className={`${box} min-w-[160px] resize-none whitespace-pre-wrap ${center ? 'text-center' : ''}`}
+      className={`${box} min-w-[10rem] resize-none whitespace-pre-wrap ${center ? 'text-center' : ''}`}
     />
   );
 }
@@ -70,7 +70,7 @@ function CompanyCell({ value, companies, listId, onCommit }: {
         if (hit && hit.id !== value) onCommit(hit.id);
       }}
       onBlur={() => setT(nameOfId(value))}
-      className={`${box} min-w-[110px] text-center`}
+      className={`${box} min-w-[6.875rem] text-center`}
     />
   );
 }
@@ -96,9 +96,9 @@ export function BuildScheduleRow({ no, row, categories, companies, companyListId
 
   return (
     <tr>
-      <td className={`${cell} text-center text-[12px] text-ink3`}>{no}</td>
+      <td className={`${cell} text-center text-[0.75rem] text-ink3`}>{no}</td>
       <td className={cell}>
-        <select value={row.bizCategoryId} onChange={(e) => set('bizCategoryId', e.target.value)} className={`${sel} min-w-[100px]`}>
+        <select value={row.bizCategoryId} onChange={(e) => set('bizCategoryId', e.target.value)} className={`${sel} min-w-[6.25rem]`}>
           <option value="">선택</option>
           {pickable(categories, row.bizCategoryId).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
@@ -127,7 +127,7 @@ export function BuildScheduleRow({ no, row, categories, companies, companyListId
         <select
           value={row.status}
           onChange={(e) => set('status', e.target.value as BuildStatus)}
-          className="h-full min-h-[34px] w-full min-w-[76px] cursor-pointer bg-transparent px-1 text-center text-[12px] outline-none [&>option]:bg-panel [&>option]:text-ink"
+          className="h-full min-h-[2.125rem] w-full min-w-[4.75rem] cursor-pointer bg-transparent px-1 text-center text-[0.75rem] outline-none [&>option]:bg-panel [&>option]:text-ink"
         >
           {BUILD_STATUSES.map((s) => <option key={s} value={s}>{BUILD_STATUS_LABEL[s]}</option>)}
         </select>

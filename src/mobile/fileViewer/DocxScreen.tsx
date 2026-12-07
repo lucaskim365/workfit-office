@@ -58,7 +58,7 @@ export default function DocxScreen({ file, onClose }: { file: ViewerFile; onClos
         className="relative min-h-0 flex-1 overflow-auto overscroll-contain bg-[#e8e8e8] p-1"
         style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom))', touchAction: 'pan-x pan-y' }}
       >
-        {status === 'loading' && <div className="py-16 text-center text-[13px] text-[#666]">워드 문서를 여는 중…</div>}
+        {status === 'loading' && <div className="py-16 text-center text-[0.8125rem] text-[#666]">워드 문서를 여는 중…</div>}
         {status === 'error' && (
           <div className="bg-[#3a3a3a]">
             <ViewerError file={file} message={/\.doc$/i.test(file.name) ? '예전 워드 형식(.doc)은 앱에서 볼 수 없습니다.' : '워드 문서를 열지 못했습니다.'} />

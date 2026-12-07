@@ -214,7 +214,7 @@ export default function GalleryScreen() {
   const isLoading = isFoldersLoading || isPhotosLoading;
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[93.75rem] px-4 py-5 sm:px-6 sm:py-6">
       {/* ── 그룹웨어 표준 헤더 (GwHead) ── */}
       <GwHead
         icon="📷"
@@ -246,7 +246,7 @@ export default function GalleryScreen() {
           <aside className="flex flex-col gap-2 rounded-2xl border border-border bg-panel p-3.5 shadow-xs">
             <div className="px-1 pb-1">
               <h2 className="text-sm font-extrabold text-navy">카테고리</h2>
-              <p className="mt-0.5 text-[11px] text-ink3">분류별로 사진을 모아보세요.</p>
+              <p className="mt-0.5 text-[0.6875rem] text-ink3">분류별로 사진을 모아보세요.</p>
             </div>
             <GalleryFolderTree
               folderTree={folderTree}
@@ -282,7 +282,7 @@ export default function GalleryScreen() {
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   placeholder="사진 검색"
-                  className="h-8 w-full rounded-xl border border-border bg-panel-alt pl-8 pr-3 text-[11.5px] text-ink outline-none focus:border-teal"
+                  className="h-8 w-full rounded-xl border border-border bg-panel-alt pl-8 pr-3 text-[0.71875rem] text-ink outline-none focus:border-teal"
                 />
               </div>
 
@@ -291,7 +291,7 @@ export default function GalleryScreen() {
                 type="button"
                 onClick={() => setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc')}
                 title={sortOrder === 'desc' ? '최신순 (클릭 시 오래된순)' : '오래된순 (클릭 시 최신순)'}
-                className="flex h-8 items-center gap-1.5 rounded-xl border border-border bg-panel px-2.5 text-[11.5px] font-semibold text-ink hover:bg-panel-alt transition-colors"
+                className="flex h-8 items-center gap-1.5 rounded-xl border border-border bg-panel px-2.5 text-[0.71875rem] font-semibold text-ink hover:bg-panel-alt transition-colors"
               >
                 {sortOrder === 'desc' ? <ArrowDownWideNarrow size={13} /> : <ArrowUpNarrowWide size={13} />}
                 <span className="hidden sm:inline">{sortOrder === 'desc' ? '최신순' : '오래된순'}</span>
@@ -328,7 +328,7 @@ export default function GalleryScreen() {
             {isLoading ? (
               <div className="flex h-64 flex-col items-center justify-center gap-3 text-ink3 my-auto">
                 <Loader2 size={24} className="animate-spin text-teal" />
-                <span className="text-[13px] font-semibold">전사 갤러리 불러오는 중…</span>
+                <span className="text-[0.8125rem] font-semibold">전사 갤러리 불러오는 중…</span>
               </div>
             ) : (
               <>
@@ -343,12 +343,12 @@ export default function GalleryScreen() {
                         <h3 className="text-sm font-bold text-ink truncate">
                           {currentFolder ? currentFolder.name : '전체 사진 (전사 공용)'}
                         </h3>
-                        <span className="text-[11px] font-semibold text-ink3 px-2 py-0.5 rounded-full bg-panel-alt border border-border/50 tabular-nums">
+                        <span className="text-[0.6875rem] font-semibold text-ink3 px-2 py-0.5 rounded-full bg-panel-alt border border-border/50 tabular-nums">
                           {galleryItems.length}장
                         </span>
                       </div>
                       {currentFolder?.description && (
-                        <p className="text-[11px] text-ink3 mt-0.5 truncate">
+                        <p className="text-[0.6875rem] text-ink3 mt-0.5 truncate">
                           {currentFolder.description}
                         </p>
                       )}
@@ -363,7 +363,7 @@ export default function GalleryScreen() {
                           if (isSelectionMode) handleCancelSelection();
                           else setIsSelectionMode(true);
                         }}
-                        className={`text-[11.5px] font-bold px-3 py-1.5 rounded-xl border transition-all ${
+                        className={`text-[0.71875rem] font-bold px-3 py-1.5 rounded-xl border transition-all ${
                           isSelectionMode
                             ? 'bg-teal text-white border-teal shadow-xs'
                             : 'bg-panel border-border text-ink hover:bg-panel-alt'
@@ -413,14 +413,14 @@ export default function GalleryScreen() {
                     <div className="grid h-14 w-14 place-items-center rounded-2xl bg-teal/10 text-teal mb-3.5">
                       <Camera size={26} className="stroke-[1.6]" />
                     </div>
-                    <h3 className="text-[14.5px] font-bold text-ink">
+                    <h3 className="text-[0.90625rem] font-bold text-ink">
                       {keyword
                         ? `'${keyword}' 검색 결과와 일치하는 사진이 없습니다.`
                         : currentFolder
                         ? `'${currentFolder.name}' 폴더에 등록된 사진이 없습니다.`
                         : '등록된 사진이 없습니다.'}
                     </h3>
-                    <p className="text-[12px] text-ink3 mt-1.5 max-w-sm leading-relaxed">
+                    <p className="text-[0.75rem] text-ink3 mt-1.5 max-w-sm leading-relaxed">
                       {keyword
                         ? '다른 검색어로 다시 시도해보시거나 검색어를 초기화해보세요.'
                         : '행사, 워크숍, 활동 사진을 업로드하여 임직원들과 공유해보세요.'}

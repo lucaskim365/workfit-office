@@ -116,7 +116,7 @@ function GeneralRow({ tag, index, count, busy, error, onEdit, onRename, onColor,
           </Button>
         </div>
       </div>
-      {error && <p className="text-[11px] text-danger">{error}</p>}
+      {error && <p className="text-[0.6875rem] text-danger">{error}</p>}
     </li>
   );
 }
@@ -178,7 +178,7 @@ export function WorkPlanTagManager({ canEdit }: { canEdit: boolean }) {
         {FIXED_WORK_PLAN_TAGS.map((tag) => (
           <li key={tag.id} className="flex items-center gap-2 py-2">
             <span className={`h-3 w-3 shrink-0 rounded-full ${dotClass(tag.colorId)}`} />
-            <span className="text-[13px] font-medium text-ink">{tag.name}</span>
+            <span className="text-[0.8125rem] font-medium text-ink">{tag.name}</span>
             <span role="img" aria-label="고정" className="inline-flex">
               <Lock size={12} className="text-ink3" />
             </span>
@@ -205,7 +205,7 @@ export function WorkPlanTagManager({ canEdit }: { canEdit: boolean }) {
           ) : (
             <li key={tag.id} className={`flex items-center gap-2 py-2 ${tag.hidden ? 'opacity-50' : ''}`}>
               <span className={`h-3 w-3 shrink-0 rounded-full ${dotClass(tag.colorId)}`} />
-              <span className="text-[13px] text-ink">{tag.name}</span>
+              <span className="text-[0.8125rem] text-ink">{tag.name}</span>
             </li>
           ),
         )}

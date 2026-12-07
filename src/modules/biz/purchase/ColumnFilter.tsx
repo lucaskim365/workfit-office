@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Filter } from 'lucide-react';
 import { DateInput } from '@/shared/ui/form/DateInput';
 import { NO_DATE_FILTER, isDateFilterOn, type DateFilter, type DateState } from './purchaseFilter';
+import { rem, uiScale } from '@/shared/lib/uiScale';
 
 const POPUP_W = 232;
 
@@ -16,10 +17,10 @@ export function ColumnFilterButton({ label, active, children }: { label: string;
   const popup = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 
-  // 화면 배율(body zoom) 안의 고정 위치라 좌표를 배율로 나눈다(DateInput 달력과 같은 계산)
+  // 계산은 디자인 단위(px 숫자)로 하고 rem 으로 그린다 — 화면 좌표는 글자 크기 배율로 나눈다(DateInput 달력과 같은 계산)
   const place = useCallback(() => {
     if (!button.current) return;
-    const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--font-scale')) || 1;
+    const zoom = uiScale();
     const r = button.current.getBoundingClientRect();
     const vw = window.innerWidth / zoom;
     setPos({ left: Math.max(4, Math.min(r.left / zoom, vw - POPUP_W - 4)), top: r.bottom / zoom + 6 });
@@ -70,10 +71,10 @@ export function ColumnFilterButton({ label, active, children }: { label: string;
             ref={popup}
             role="dialog"
             aria-label={`${label} 필터`}
-            style={{ left: pos.left, top: pos.top, width: POPUP_W }}
-            className="fixed z-[1000000] flex flex-col gap-2 rounded-xl border border-border bg-panel p-3 text-left text-[12px] font-normal text-ink2 shadow-xl"
+            style={{ left: rem(pos.left), top: rem(pos.top), width: rem(POPUP_W) }}
+            className="fixed z-[1000000] flex flex-col gap-2 rounded-xl border border-border bg-panel p-3 text-left text-[0.75rem] font-normal text-ink2 shadow-xl"
           >
-            <span className="text-[11px] font-bold text-ink3">{label}</span>
+            <span className="text-[0.6875rem] font-bold text-ink3">{label}</span>
             {children}
           </div>,
           document.body
@@ -82,7 +83,7 @@ export function ColumnFilterButton({ label, active, children }: { label: string;
   );
 }
 
-const clearBtn = 'self-end rounded px-1.5 py-0.5 text-[11px] font-bold text-teal hover:bg-panel-alt disabled:text-ink3/50 disabled:hover:bg-transparent';
+const clearBtn = 'self-end rounded px-1.5 py-0.5 text-[0.6875rem] font-bold text-teal hover:bg-panel-alt disabled:text-ink3/50 disabled:hover:bg-transparent';
 
 /** 값 필터 창 — 고른 값 중 하나와 같은 줄만 보인다. 아무것도 안 고르면 필터 없음 */
 export function SetFilterPanel({ options, value, onChange }: { options: { value: string; label: string }[]; value: string[]; onChange: (next: string[]) => void }) {
@@ -107,7 +108,7 @@ const STATES: { value: DateState; label: string }[] = [
   { value: 'empty', label: '비어 있음' },
   { value: 'filled', label: '입력됨' },
 ];
-const dateBox = 'h-7 w-full rounded-md border border-border-hi bg-panel px-2 text-[11px] text-ink outline-none focus:border-teal disabled:opacity-50';
+const dateBox = 'h-7 w-full rounded-md border border-border-hi bg-panel px-2 text-[0.6875rem] text-ink outline-none focus:border-teal disabled:opacity-50';
 
 /** 날짜 필터 창 — 기간(시작~끝), 비어 있을 수 있는 날짜는 '비어 있음 / 입력됨'도 */
 export function DateFilterPanel({ value, canBeEmpty, onChange }: { value: DateFilter; canBeEmpty: boolean; onChange: (next: DateFilter) => void }) {
@@ -121,18 +122,18 @@ export function DateFilterPanel({ value, canBeEmpty, onChange }: { value: DateFi
               key={s.value}
               type="button"
               onClick={() => onChange(s.value === 'empty' ? { from: '', to: '', state: 'empty' } : { ...value, state: s.value })}
-              className={`flex-1 rounded-md px-1.5 py-1 text-[11px] font-bold ${value.state === s.value ? 'bg-teal text-white' : 'bg-panel-alt text-ink2 hover:text-ink'}`}
+              className={`flex-1 rounded-md px-1.5 py-1 text-[0.6875rem] font-bold ${value.state === s.value ? 'bg-teal text-white' : 'bg-panel-alt text-ink2 hover:text-ink'}`}
             >
               {s.label}
             </button>
           ))}
         </div>
       )}
-      <label className="flex flex-col gap-1 text-[11px] text-ink3">
+      <label className="flex flex-col gap-1 text-[0.6875rem] text-ink3">
         시작
         <DateInput value={value.from} max={value.to || undefined} disabled={noRange} onChange={(e) => onChange({ ...value, from: e.target.value })} className={dateBox} />
       </label>
-      <label className="flex flex-col gap-1 text-[11px] text-ink3">
+      <label className="flex flex-col gap-1 text-[0.6875rem] text-ink3">
         끝
         <DateInput value={value.to} min={value.from || undefined} disabled={noRange} onChange={(e) => onChange({ ...value, to: e.target.value })} className={dateBox} />
       </label>

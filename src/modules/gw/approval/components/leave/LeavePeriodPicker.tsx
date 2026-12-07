@@ -142,11 +142,11 @@ export function LeavePeriodPicker({
         role="dialog"
         aria-modal="true"
         aria-label="사용기간 및 휴가 정보 선택"
-        className="relative flex max-h-[calc(94vh/var(--font-scale,1))] w-full max-w-[820px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="relative flex max-h-[94vh] w-full max-w-[51.25rem] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <header className="flex items-center justify-between px-5 pb-2 pt-4">
-          <strong className="text-[16px] font-extrabold text-[#1d2433]">사용기간 및 휴가 정보 선택</strong>
+          <strong className="text-[1rem] font-extrabold text-[#1d2433]">사용기간 및 휴가 정보 선택</strong>
           <button type="button" onClick={onClose} aria-label="닫기" className="rounded-lg p-1 text-[#8a93a5] hover:bg-slate-100"><X size={22} /></button>
         </header>
 
@@ -155,11 +155,11 @@ export function LeavePeriodPicker({
           <BalanceCard icon={<Clock3 size={15} />} title="대체휴무" sub={`발생 ${formatMinutes(balance.substituteTotalMin)} · 사용 ${formatMinutes(balance.substituteUsedMin)}`} value={formatMinutes(balance.substituteMin)} />
         </div>
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto px-5 py-4 md:grid-cols-[1fr_280px]">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto px-5 py-4 md:grid-cols-[1fr_17.5rem]">
           <div className="rounded-xl border border-[#dfe5ef]">
             <Section n={1} title="날짜 선택" done={!!(from && to)} current={step === 1}>
               <MonthCalendar ym={ym} setYm={setYm} from={from} to={to} dayOff={dayOff} onPick={pickDate} />
-              <div className="mt-2 rounded-lg border border-[#d5e2f7] bg-[#f3f7fe] px-3 py-2 text-[11.5px] text-[#41618f]">
+              <div className="mt-2 rounded-lg border border-[#d5e2f7] bg-[#f3f7fe] px-3 py-2 text-[0.71875rem] text-[#41618f]">
                 {!from ? '시작일을 선택해 주세요. (주말·공휴일 제외)'
                   : !to ? <><b>시작 {dateLabel(from)}</b> · 종료일을 선택해 주세요. (같은 날짜 재선택 가능)</>
                     : <><b>시작 {dateLabel(from)} → 종료 {dateLabel(to)}</b> · 실제 신청 {days}근무일</>}
@@ -183,8 +183,8 @@ export function LeavePeriodPicker({
                         : blocked ? 'cursor-not-allowed border-[#e6e9ef] bg-[#f6f7f9] text-[#b4bac6]'
                           : 'border-[#d9dee8] bg-white text-[#2a3140] hover:border-[#9db8ea]'}`}
                     >
-                      <strong className="block text-[12.5px]">{g.name}</strong>
-                      <small className="text-[10.5px] opacity-80">({g.unit})</small>
+                      <strong className="block text-[0.78125rem]">{g.name}</strong>
+                      <small className="text-[0.65625rem] opacity-80">({g.unit})</small>
                     </button>
                   );
                 })}
@@ -192,13 +192,13 @@ export function LeavePeriodPicker({
             </Section>
 
             <Section n={3} title="시간 선택" done={applied} current={step === 3} last>
-              {!from || !to ? <p className="text-[12px] text-[#8a93a5]">시작일과 종료일을 먼저 선택해 주세요.</p>
-                : !group ? <p className="text-[12px] text-[#8a93a5]">휴가 구분을 선택하면 사용 가능한 시간대가 표시됩니다.</p>
+              {!from || !to ? <p className="text-[0.75rem] text-[#8a93a5]">시작일과 종료일을 먼저 선택해 주세요.</p>
+                : !group ? <p className="text-[0.75rem] text-[#8a93a5]">휴가 구분을 선택하면 사용 가능한 시간대가 표시됩니다.</p>
                   : (
                     <div className="space-y-2">
                       {timeGroups.map(({ tag, type }) => (
                         <div key={type}>
-                          {tag && <span className="mb-1 block text-[11px] font-semibold text-[#6b7487]">{tag}</span>}
+                          {tag && <span className="mb-1 block text-[0.6875rem] font-semibold text-[#6b7487]">{tag}</span>}
                           <div className="grid grid-cols-3 gap-2">
                             {leaveTimeOptions(type, day).map((start) => {
                               const [a, b] = leaveRange({ type, start }, day);
@@ -209,7 +209,7 @@ export function LeavePeriodPicker({
                                   type="button"
                                   aria-pressed={on}
                                   onClick={() => setPick({ type, start })}
-                                  className={`rounded-lg border px-2 py-1.5 text-[12px] tabular-nums transition-colors ${on ? 'border-[#1f63e0] bg-[#1f63e0] font-bold text-white' : 'border-[#d9dee8] bg-white text-[#2a3140] hover:border-[#9db8ea]'}`}
+                                  className={`rounded-lg border px-2 py-1.5 text-[0.75rem] tabular-nums transition-colors ${on ? 'border-[#1f63e0] bg-[#1f63e0] font-bold text-white' : 'border-[#d9dee8] bg-white text-[#2a3140] hover:border-[#9db8ea]'}`}
                                 >
                                   {a} ~ {b}
                                 </button>
@@ -218,27 +218,27 @@ export function LeavePeriodPicker({
                           </div>
                         </div>
                       ))}
-                      {pick && <p className="pt-1 text-[11.5px] text-[#3c64a8]">{timeNotice(pick, day)}</p>}
+                      {pick && <p className="pt-1 text-[0.71875rem] text-[#3c64a8]">{timeNotice(pick, day)}</p>}
                     </div>
                   )}
             </Section>
           </div>
 
           <section className="rounded-xl border border-[#dfe5ef] p-4">
-            <h3 className="mb-3 text-[13px] font-extrabold text-[#1d2433]">시간 그래프 <small className="font-normal text-[#8a93a5]">(하루 기준)</small></h3>
+            <h3 className="mb-3 text-[0.8125rem] font-extrabold text-[#1d2433]">시간 그래프 <small className="font-normal text-[#8a93a5]">(하루 기준)</small></h3>
             <TimeChart day={day} pick={from && to ? pick : null} />
           </section>
         </div>
 
         <footer className="flex items-center justify-between gap-3 border-t border-[#e6e9ef] px-5 py-3">
-          <span className="min-w-0 text-[12px] text-[#56607a]">{summary}</span>
+          <span className="min-w-0 text-[0.75rem] text-[#56607a]">{summary}</span>
           <div className="flex shrink-0 gap-2">
-            <button type="button" onClick={onClose} className="rounded-lg border border-[#d9dee8] bg-white px-6 py-2 text-[13px] font-bold text-[#2a3140] hover:bg-slate-50">취소</button>
-            <button type="button" onClick={apply} disabled={!applied} className="rounded-lg bg-[#2f6fe4] px-7 py-2 text-[13px] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#a9c2ef]">적용</button>
+            <button type="button" onClick={onClose} className="rounded-lg border border-[#d9dee8] bg-white px-6 py-2 text-[0.8125rem] font-bold text-[#2a3140] hover:bg-slate-50">취소</button>
+            <button type="button" onClick={apply} disabled={!applied} className="rounded-lg bg-[#2f6fe4] px-7 py-2 text-[0.8125rem] font-bold text-white disabled:cursor-not-allowed disabled:bg-[#a9c2ef]">적용</button>
           </div>
         </footer>
 
-        {toast && <div className="pointer-events-none absolute bottom-16 left-1/2 -translate-x-1/2 rounded-lg bg-[#1d2a44] px-4 py-2 text-[12px] font-semibold text-white shadow-lg">{toast}</div>}
+        {toast && <div className="pointer-events-none absolute bottom-16 left-1/2 -translate-x-1/2 rounded-lg bg-[#1d2a44] px-4 py-2 text-[0.75rem] font-semibold text-white shadow-lg">{toast}</div>}
       </section>
     </div>
   , document.body);
@@ -250,13 +250,13 @@ function BalanceCard({ icon, title, sub, value }: { icon: React.ReactNode; title
       <div className="flex items-center gap-3">
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-white text-[#2f6fe4]">{icon}</span>
         <div>
-          <b className="block text-[12.5px] text-[#1d2433]">{title}</b>
-          <small className="text-[10.5px] text-[#7a8499]">{sub}</small>
+          <b className="block text-[0.78125rem] text-[#1d2433]">{title}</b>
+          <small className="text-[0.65625rem] text-[#7a8499]">{sub}</small>
         </div>
       </div>
       <div className="text-right">
-        <strong className="block text-[19px] font-extrabold text-[#1f5fd6] tabular-nums">{value}</strong>
-        <span className="text-[10.5px] text-[#7a8499]">잔여</span>
+        <strong className="block text-[1.1875rem] font-extrabold text-[#1f5fd6] tabular-nums">{value}</strong>
+        <span className="text-[0.65625rem] text-[#7a8499]">잔여</span>
       </div>
     </div>
   );
@@ -265,7 +265,7 @@ function BalanceCard({ icon, title, sub, value }: { icon: React.ReactNode; title
 function Section({ n, title, done, current, last, children }: { n: number; title: string; done: boolean; current: boolean; last?: boolean; children: React.ReactNode }) {
   return (
     <section className={`px-4 py-3 ${last ? '' : 'border-b border-[#e6e9ef]'} ${current ? '' : done ? '' : 'opacity-70'}`}>
-      <h3 className="mb-2 flex items-center gap-1.5 text-[13.5px] font-extrabold text-[#1d2433]">
+      <h3 className="mb-2 flex items-center gap-1.5 text-[0.84375rem] font-extrabold text-[#1d2433]">
         {n}. {title}
         {done && <span className="grid h-4 w-4 place-items-center rounded-full bg-[#dbe7fd] text-[#2f6fe4]"><Check size={11} strokeWidth={3} /></span>}
       </h3>
@@ -295,10 +295,10 @@ function MonthCalendar({ ym, setYm, from, to, dayOff, onPick }: {
     <div>
       <div className="mb-2 flex items-center justify-between px-4">
         <button type="button" onClick={() => shift(-1)} aria-label="이전 달" className="grid h-8 w-8 place-items-center rounded-lg bg-[#eef3fb] text-[#2f6fe4]"><ChevronLeft size={16} /></button>
-        <strong className="text-[15px] text-[#1d2433]">{ym.y}년 {ym.m + 1}월</strong>
+        <strong className="text-[0.9375rem] text-[#1d2433]">{ym.y}년 {ym.m + 1}월</strong>
         <button type="button" onClick={() => shift(1)} aria-label="다음 달" className="grid h-8 w-8 place-items-center rounded-lg bg-[#eef3fb] text-[#2f6fe4]"><ChevronRight size={16} /></button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-[12px]">
+      <div className="grid grid-cols-7 gap-1 text-center text-[0.75rem]">
         {WEEK.map((w, i) => <span key={w} className={`py-1 font-bold ${i === 0 ? 'text-rose-500' : i === 6 ? 'text-[#5b7fc7]' : 'text-[#6b7487]'}`}>{w}</span>)}
         {cells.map((d, i) => {
           if (!d) return <span key={`b${i}`} />;
@@ -313,7 +313,7 @@ function MonthCalendar({ ym, setYm, from, to, dayOff, onPick }: {
               disabled={!!off}
               title={off ? `${d} · ${off} (선택 불가)` : undefined}
               onClick={() => onPick(d)}
-              className={`h-7 rounded-md text-[11.5px] tabular-nums transition-colors ${isStart || isEnd
+              className={`h-7 rounded-md text-[0.71875rem] tabular-nums transition-colors ${isStart || isEnd
                 ? 'bg-[#1f63e0] font-bold text-white'
                 : inRange ? 'bg-[#dbe7fd] text-[#1f4fb0]'
                   : off ? 'cursor-not-allowed bg-[#f1f3f6] text-[#c3a3ab]' : 'text-[#2a3140] hover:bg-[#eef3fb]'}`}
@@ -345,14 +345,14 @@ function TimeChart({ day, pick }: { day: WorkDay; pick: LeavePick | null }) {
     } else blocks.push([a, b]);
   }
   return (
-    <div className="relative ml-12 h-[380px] rounded-md border border-[#e3e8f0] bg-[#f8fafd]">
+    <div className="relative ml-12 h-[23.75rem] rounded-md border border-[#e3e8f0] bg-[#f8fafd]">
       {ticks.map((t) => (
         <div key={t} className="absolute left-0 right-0 border-t border-dashed border-[#e1e6ee]" style={{ top: pos(t) }}>
-          <span className="absolute -left-12 -translate-y-1/2 text-[11px] tabular-nums text-[#7a8499]">{toClock(t)}</span>
+          <span className="absolute -left-12 -translate-y-1/2 text-[0.6875rem] tabular-nums text-[#7a8499]">{toClock(t)}</span>
         </div>
       ))}
       {lunch && (
-        <div className="absolute left-0 right-0 grid place-items-center bg-[#e7e9ee] text-[10.5px] text-[#7a8499]" style={{ top: pos(lunch[0]), height: `${((lunch[1] - lunch[0]) / total) * 100}%` }}>
+        <div className="absolute left-0 right-0 grid place-items-center bg-[#e7e9ee] text-[0.65625rem] text-[#7a8499]" style={{ top: pos(lunch[0]), height: `${((lunch[1] - lunch[0]) / total) * 100}%` }}>
           휴게시간
         </div>
       )}

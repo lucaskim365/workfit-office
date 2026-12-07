@@ -22,7 +22,7 @@ import {
   type BorderPreset,
   type CellRange,
 } from './ops';
-import { SHEET_COLORS, cellCss, defaultAlign, displayValue, renderStyle, shrinkFontSize } from './style';
+import { SHEET_COLORS, cellCss, defaultAlign, displayValue, renderStyle, sheetRem, sheetScreenScale, shrinkFontSize } from './style';
 
 export interface SheetSelection {
   range: CellRange;
@@ -81,7 +81,7 @@ export interface SheetEditorProps {
 type Cell = { r: number; c: number };
 type Popover = 'color' | 'bg' | 'border' | 'numFmt' | null;
 type HeaderMenu = { kind: 'row' | 'col'; idx: number; x: number; y: number } | null;
-/** 행·열 번호 우클릭 메뉴의 크기(자리 계산용) — 폭은 메뉴 클래스 w-[150px] 와 같게 */
+/** 행·열 번호 우클릭 메뉴의 크기(자리 계산용) — 폭은 메뉴 클래스 w-[9.375rem] 와 같게 */
 const HEADER_MENU_W = 150;
 const HEADER_MENU_H = 104;
 
@@ -154,7 +154,7 @@ export function SheetEditor({
   onSelect,
   onNotice,
   guideWidth,
-  height = '520px',
+  height = '32.5rem',
   stickyTop = 0,
   normalize,
   paper,
@@ -172,12 +172,10 @@ export function SheetEditor({
   const [headerMenu, setHeaderMenu] = useState<HeaderMenu>(null);
   /**
    * 행·열 번호 우클릭 메뉴 띄우기 — 마우스 자리에.
-   * 메뉴는 고정 위치(fixed)인데 화면 크기 배율(CSS zoom — 글자 크기 설정) 안에 있어 left·top 이 배율만큼 커진다.
-   * 마우스 좌표(화면 좌표)를 배율로 나눠야 마우스 자리에 뜬다. 화면 오른쪽·아래 끝에서는 안쪽으로 당긴다
+   * 자리는 표 단위(px 숫자)로 계산해 rem 으로 그린다 — 마우스 좌표(화면 px)를 글자 크기 배율로 나눈다. 화면 오른쪽·아래 끝에서는 안쪽으로 당긴다
    */
   const openHeaderMenu = (kind: 'row' | 'col', idx: number, e: { clientX: number; clientY: number }) => {
-    const grid = gridRef.current;
-    const scale = (grid && grid.offsetWidth > 0 ? grid.getBoundingClientRect().width / grid.offsetWidth : 1) || 1;
+    const scale = sheetScreenScale();
     const x = Math.max(0, Math.min(e.clientX / scale, window.innerWidth / scale - HEADER_MENU_W - 4));
     const y = Math.max(0, Math.min(e.clientY / scale, window.innerHeight / scale - HEADER_MENU_H - 4));
     setHeaderMenu({ kind, idx, x, y });
@@ -199,7 +197,8 @@ export function SheetEditor({
     ro.observe(el);
     return () => ro.disconnect();
   }, [autoHeight]);
-  const headTop = autoHeight ? stickyTop + barH : 0;
+  // stickyTop 은 표 단위(rem 으로 그림), barH 는 잰 화면 px
+  const headTop = autoHeight ? `calc(${sheetRem(stickyTop)} + ${barH}px)` : 0;
   const cellInputRef = useRef<HTMLTextAreaElement>(null);
   const barInputRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<'select' | 'pick' | null>(null);
@@ -378,8 +377,8 @@ export function SheetEditor({
     const g = grid.getBoundingClientRect();
     const t = td.getBoundingClientRect();
     const cs = getComputedStyle(td);
-    // 화면 크기 배율(CSS zoom — 글자 크기 설정)이 걸려 있으면 화면 좌표가 배율만큼 커져 있다 — 배치 단위로 되돌린다
-    const scale = grid.offsetWidth > 0 ? g.width / grid.offsetWidth : 1;
+    // 입력 상자는 화면 px 그대로 잰 자리에 놓는다(아래 style 도 px). 확대(zoom)가 걸린 곳이면 배치 단위로 되돌린다
+    const scale = (grid.offsetWidth > 0 ? g.width / grid.offsetWidth : 1) || 1;
     setEditBox({
       left: (t.left - g.left) / scale + grid.scrollLeft,
       top: (t.top - g.top) / scale + grid.scrollTop,
@@ -648,10 +647,9 @@ export function SheetEditor({
     e.preventDefault();
     e.stopPropagation();
     const start = kind === 'col' ? e.clientX : e.clientY;
-    // 화면 크기 배율(CSS zoom — 글자 크기 설정)만큼 마우스 거리가 커져 있다 — 배치 단위로 되돌린다.
+    // 칸은 표 단위(px 숫자)를 rem 으로 그려 글자 크기 배율만큼 커져 있다 — 마우스 거리를 배율로 나눠 표 단위로.
     // 안 그러면 끄는 거리보다 칸이 배율만큼 더 늘어 경계선이 마우스(조절 손잡이)를 앞질러 간다
-    const grid = gridRef.current;
-    const scale = grid && grid.offsetWidth > 0 ? grid.getBoundingClientRect().width / grid.offsetWidth : 1;
+    const scale = sheetScreenScale();
     const base = value;
     let latest = value;
     const move = (ev: globalThis.MouseEvent) => {
@@ -677,13 +675,13 @@ export function SheetEditor({
 
   // ── 화면 ───────────────────────────────────────────────
   const btn = (active = false) =>
-    `inline-flex h-7 min-w-7 items-center justify-center gap-1 rounded-md border px-2 text-[11.5px] font-semibold transition-colors ${
+    `inline-flex h-7 min-w-7 items-center justify-center gap-1 rounded-md border px-2 text-[0.71875rem] font-semibold transition-colors ${
       active ? 'border-teal bg-teal-soft/60 text-teal' : 'border-border bg-white text-ink hover:border-teal hover:text-teal'
     }`;
   const sep = <span className="mx-0.5 h-5 w-px bg-border" />;
 
   const palette = (kind: 'color' | 'bg') => (
-    <div className="absolute left-0 top-full z-30 mt-1 w-[196px] rounded-lg border border-border bg-white p-2 shadow-lg">
+    <div className="absolute left-0 top-full z-30 mt-1 w-[12.25rem] rounded-lg border border-border bg-white p-2 shadow-lg">
       <div className="grid grid-cols-5 gap-1.5">
         {SHEET_COLORS.map((p) => (
           <button
@@ -705,7 +703,7 @@ export function SheetEditor({
           onChange={(e) => setCustomColor(e.target.value.trim())}
           placeholder="#1f4e79"
           aria-label="직접 색 지정"
-          className="h-7 min-w-0 flex-1 rounded border border-border px-1.5 font-mono text-[11px] outline-none focus:border-teal"
+          className="h-7 min-w-0 flex-1 rounded border border-border px-1.5 font-mono text-[0.6875rem] outline-none focus:border-teal"
         />
         <button
           type="button"
@@ -728,7 +726,7 @@ export function SheetEditor({
           style(kind === 'color' ? { color: undefined } : { bg: undefined });
           setPopover(null);
         }}
-        className="mt-2 w-full rounded border border-border py-1 text-[11px] text-ink3 hover:text-ink"
+        className="mt-2 w-full rounded border border-border py-1 text-[0.6875rem] text-ink3 hover:text-ink"
       >
         {kind === 'color' ? '기본 글자색' : '배경색 없음'}
       </button>
@@ -743,7 +741,7 @@ export function SheetEditor({
     // 격자는 아래 자기 상자(overflow-auto) 안에서 스크롤하므로 바깥 상자를 넘지 않는다
     <div className="flex min-w-0 flex-col rounded-lg border border-border bg-white" style={autoHeight ? undefined : { height }}>
       {/* 펼침(auto) — 도구 막대·수식 입력줄을 한 덩어리로 화면 위에 붙인다(페이지를 내려도 따라옴) */}
-      <div ref={barRef} className={autoHeight ? 'sticky z-20 rounded-t-lg bg-white shadow-[0_1px_0_0_var(--color-border,#e5e7eb)]' : 'contents'} style={autoHeight ? { top: stickyTop } : undefined}>
+      <div ref={barRef} className={autoHeight ? 'sticky z-20 rounded-t-lg bg-white shadow-[0_1px_0_0_var(--color-border,#e5e7eb)]' : 'contents'} style={autoHeight ? { top: sheetRem(stickyTop) } : undefined}>
       {design && (
         <div data-tour="toolbar" className="flex shrink-0 flex-wrap items-center gap-1 rounded-t-lg border-b border-border bg-panel-alt/40 px-2 py-1.5">
           <button type="button" className={btn()} onClick={undo} disabled={undoStack.current.length === 0} title="되돌리기 (Ctrl+Z)">
@@ -764,7 +762,7 @@ export function SheetEditor({
           </button>
           <button
             type="button"
-            className={`${btn(!!focusStyle?.shrink)} text-[10.5px]`}
+            className={`${btn(!!focusStyle?.shrink)} text-[0.65625rem]`}
             onClick={() => toggle('shrink')}
             title="셀에 맞춤 — 한 줄 글이 칸보다 길면 글씨를 줄여 칸에 맞춥니다(줄바꿈이 든 글은 제외, 엑셀과 같음)"
           >
@@ -774,7 +772,7 @@ export function SheetEditor({
             value={focusStyle?.fontSize ?? ''}
             onChange={(e) => style({ fontSize: e.target.value ? Number(e.target.value) : undefined })}
             title="글자 크기(pt)"
-            className="h-7 rounded-md border border-border bg-white px-1 text-[11.5px]"
+            className="h-7 rounded-md border border-border bg-white px-1 text-[0.71875rem]"
           >
             <option value="">기본</option>
             {FONT_SIZES.map((n) => (
@@ -812,7 +810,7 @@ export function SheetEditor({
               숫자 ▾
             </button>
             {popover === 'numFmt' && (
-              <div className="absolute left-0 top-full z-30 mt-1 w-[140px] rounded-lg border border-border bg-white py-1 shadow-lg">
+              <div className="absolute left-0 top-full z-30 mt-1 w-[8.75rem] rounded-lg border border-border bg-white py-1 shadow-lg">
                 {NUM_FORMATS.map((f) => (
                   <button
                     key={f.key}
@@ -821,7 +819,7 @@ export function SheetEditor({
                       style({ numFmt: f.key === 'general' ? undefined : f.key });
                       setPopover(null);
                     }}
-                    className="block w-full px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-teal-soft/40"
+                    className="block w-full px-3 py-1.5 text-left text-[0.71875rem] text-ink hover:bg-teal-soft/40"
                   >
                     {f.label}
                   </button>
@@ -834,11 +832,11 @@ export function SheetEditor({
               테두리 ▾
             </button>
             {popover === 'border' && (
-              <div className="absolute left-0 top-full z-30 mt-1 w-[210px] rounded-lg border border-border bg-white p-1.5 shadow-lg">
-                <div className="grid grid-cols-[1fr_52px_52px] items-center gap-x-1 gap-y-0.5 text-[11.5px]">
+              <div className="absolute left-0 top-full z-30 mt-1 w-[13.125rem] rounded-lg border border-border bg-white p-1.5 shadow-lg">
+                <div className="grid grid-cols-[1fr_3.25rem_3.25rem] items-center gap-x-1 gap-y-0.5 text-[0.71875rem]">
                   <span />
-                  <span className="text-center text-[10.5px] font-semibold text-ink3">일반</span>
-                  <span className="text-center text-[10.5px] font-semibold text-ink3">굵게</span>
+                  <span className="text-center text-[0.65625rem] font-semibold text-ink3">일반</span>
+                  <span className="text-center text-[0.65625rem] font-semibold text-ink3">굵게</span>
                   {BORDER_PRESETS.map((b) => (
                     <Fragment key={b.preset}>
                       <span className="px-1 text-ink">{b.label}</span>
@@ -853,7 +851,7 @@ export function SheetEditor({
                           }}
                           className="grid h-6 place-items-center rounded border border-border hover:border-teal hover:bg-teal-soft/40"
                         >
-                          <span className={`block w-6 bg-ink ${w === 'thin' ? 'h-px' : 'h-[3px]'}`} />
+                          <span className={`block w-6 bg-ink ${w === 'thin' ? 'h-px' : 'h-[0.1875rem]'}`} />
                         </button>
                       ))}
                     </Fragment>
@@ -865,7 +863,7 @@ export function SheetEditor({
                     update((s) => applyBorder(s, range, 'none'));
                     setPopover(null);
                   }}
-                  className="mt-1.5 block w-full rounded border-t border-border px-2 pt-1.5 text-left text-[11.5px] text-ink hover:bg-teal-soft/40"
+                  className="mt-1.5 block w-full rounded border-t border-border px-2 pt-1.5 text-left text-[0.71875rem] text-ink hover:bg-teal-soft/40"
                 >
                   테두리 없음
                 </button>
@@ -903,10 +901,10 @@ export function SheetEditor({
 
       {/* 수식 입력줄 */}
       <div className="flex shrink-0 items-center gap-2 border-b border-border px-2 py-1">
-        <div className="w-[72px] shrink-0 rounded border border-border bg-panel px-1.5 py-0.5 text-center font-mono text-[11.5px] font-bold text-ink">
+        <div className="w-[4.5rem] shrink-0 rounded border border-border bg-panel px-1.5 py-0.5 text-center font-mono text-[0.71875rem] font-bold text-ink">
           {editing ? addr(editing.r, editing.c) : rangeLabel(range)}
         </div>
-        <span className="shrink-0 font-serif text-[12px] italic text-ink3">fx</span>
+        <span className="shrink-0 font-serif text-[0.75rem] italic text-ink3">fx</span>
         <input
           ref={barInputRef}
           value={barValue}
@@ -924,7 +922,7 @@ export function SheetEditor({
           }}
           onSelect={(e) => (caretRef.current = (e.target as HTMLInputElement).selectionStart ?? 0)}
           onKeyDown={onEditorKeyDown}
-          className="min-w-0 flex-1 rounded border border-border px-2 py-0.5 font-mono text-[12px] text-ink outline-none focus:border-teal read-only:bg-panel-alt/50"
+          className="min-w-0 flex-1 rounded border border-border px-2 py-0.5 font-mono text-[0.75rem] text-ink outline-none focus:border-teal read-only:bg-panel-alt/50"
         />
         {design && (
           <div className="flex shrink-0 items-center gap-1">
@@ -958,19 +956,19 @@ export function SheetEditor({
         {(() => {
           const table = (
         <table
-          className={`border-collapse bg-white text-[12px] ${editing ? '' : 'select-none'}`}
+          className={`border-collapse bg-white text-[0.75rem] ${editing ? '' : 'select-none'}`}
           // 종이 보기 — 가는 띠는 종이 여백에 걸치고, 시트 첫 열·첫 행이 문서 본문 가장자리에 맞게
-          style={{ tableLayout: 'fixed', width: totalWidth, ...(paper ? { marginLeft: -hw, marginTop: -hh } : {}) }}
+          style={{ tableLayout: 'fixed', width: sheetRem(totalWidth), ...(paper ? { marginLeft: sheetRem(-hw), marginTop: sheetRem(-hh) } : {}) }}
         >
           <colgroup>
-            <col style={{ width: hw }} />
+            <col style={{ width: sheetRem(hw) }} />
             {cols.map((col) => (
-              <col key={col} style={{ width: colW(col) }} />
+              <col key={col} style={{ width: sheetRem(colW(col)) }} />
             ))}
             {rowEnd && <col style={{ width: 0 }} />}
           </colgroup>
           <thead>
-            <tr style={{ height: hh }}>
+            <tr style={{ height: sheetRem(hh) }}>
               <th className={paper ? 'p-0' : 'sticky left-0 top-0 z-[3] border border-[#d0d0d0] bg-[#eef0f2]'} style={paper ? undefined : { top: headTop }} />
               {cols.map((col, c) => (
                 <th
@@ -993,7 +991,7 @@ export function SheetEditor({
                   className={
                     paper
                       ? `relative select-none p-0 ${c >= range.c1 && c <= range.c2 ? 'bg-teal/50' : 'bg-transparent hover:bg-[#d0d0d0]'}`
-                      : `sticky top-0 z-[2] select-none border border-b-0 border-[#d0d0d0] [background-clip:padding-box] text-center text-[11px] font-semibold ${
+                      : `sticky top-0 z-[2] select-none border border-b-0 border-[#d0d0d0] [background-clip:padding-box] text-center text-[0.6875rem] font-semibold ${
                           c >= range.c1 && c <= range.c2 ? 'bg-teal-soft text-teal' : 'bg-[#eef0f2] text-[#666]'
                         }`
                   }
@@ -1004,7 +1002,7 @@ export function SheetEditor({
                     {design && (
                       <span
                         onMouseDown={(e) => startResize(e, 'col', col, colW(col))}
-                        className={`absolute -right-1 w-2 cursor-col-resize hover:bg-teal/40 ${paper ? 'top-0 h-[10px]' : 'top-[-4px] h-[24px]'}`}
+                        className={`absolute -right-1 w-2 cursor-col-resize hover:bg-teal/40 ${paper ? 'top-0 h-[0.625rem]' : 'top-[-0.25rem] h-[1.5rem]'}`}
                       />
                     )}
                   </div>
@@ -1015,7 +1013,7 @@ export function SheetEditor({
           </thead>
           <tbody>
             {rows.map((_row, r) => (
-              <tr key={r} style={{ height: rowH(r) }}>
+              <tr key={r} style={{ height: sheetRem(rowH(r)) }}>
                 <th
                   onMouseDown={(e) => {
                     if (e.button !== 0) return;
@@ -1034,7 +1032,7 @@ export function SheetEditor({
                   className={
                     paper
                       ? `relative select-none p-0 ${r >= range.r1 && r <= range.r2 ? 'bg-teal/50' : 'bg-transparent hover:bg-[#d0d0d0]'}`
-                      : `sticky left-0 z-[1] select-none border border-r-0 border-[#d0d0d0] [background-clip:padding-box] p-0 text-center text-[11px] font-semibold ${
+                      : `sticky left-0 z-[1] select-none border border-r-0 border-[#d0d0d0] [background-clip:padding-box] p-0 text-center text-[0.6875rem] font-semibold ${
                           r >= range.r1 && r <= range.r2 ? 'bg-teal-soft text-teal' : 'bg-[#eef0f2] text-[#666]'
                         }`
                   }
@@ -1176,14 +1174,14 @@ export function SheetEditor({
             aria-hidden
             title="인쇄 폭"
             className="pointer-events-none absolute top-0 z-[4] border-l-2 border-dashed border-rose-400/70"
-            style={{ left: hw + guideWidth, height: '100%' }}
+            style={{ left: sheetRem(hw + guideWidth), height: '100%' }}
           />
         )}
 
         {headerMenu && (
           <div
-            className="fixed z-40 rounded-lg border border-border bg-white py-1 text-[11.5px] shadow-lg"
-            style={{ left: headerMenu.x, top: headerMenu.y, width: HEADER_MENU_W }}
+            className="fixed z-40 rounded-lg border border-border bg-white py-1 text-[0.71875rem] shadow-lg"
+            style={{ left: sheetRem(headerMenu.x), top: sheetRem(headerMenu.y), width: sheetRem(HEADER_MENU_W) }}
             onMouseLeave={() => setHeaderMenu(null)}
           >
             {(headerMenu.kind === 'row'

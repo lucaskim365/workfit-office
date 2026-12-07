@@ -76,12 +76,12 @@ export function MemberPicker({ users: allUsers, selected, lockedUserId, onChange
           onChange={(event) => setKeyword(event.target.value)}
           placeholder="이름·부서·직급 검색"
           aria-label="참여자 검색"
-          className="w-full rounded-md border border-border-hi bg-panel px-2.5 py-1.5 text-[11px] text-ink outline-none placeholder:text-ink3 focus:border-teal"
+          className="w-full rounded-md border border-border-hi bg-panel px-2.5 py-1.5 text-[0.6875rem] text-ink outline-none placeholder:text-ink3 focus:border-teal"
         />
       </div>
       <div className="max-h-56 overflow-y-auto p-1.5">
         {groups.length === 0 && (
-          <div className="py-6 text-center text-[10.5px] text-ink3">검색 결과가 없습니다.</div>
+          <div className="py-6 text-center text-[0.65625rem] text-ink3">검색 결과가 없습니다.</div>
         )}
         {groups.map(({ dept, members }) => {
           const selectable = members.filter((user) => user.id !== lockedUserId);
@@ -97,7 +97,7 @@ export function MemberPicker({ users: allUsers, selected, lockedUserId, onChange
                   onClick={() => toggleCollapse(dept)}
                   aria-label={`${dept} ${isCollapsed ? '펼치기' : '접기'}`}
                   aria-expanded={!isCollapsed}
-                  className="grid h-4 w-4 shrink-0 place-items-center text-[9px] font-bold text-ink3 hover:text-ink"
+                  className="grid h-4 w-4 shrink-0 place-items-center text-[0.5625rem] font-bold text-ink3 hover:text-ink"
                 >
                   {isCollapsed ? '▶' : '▼'}
                 </button>
@@ -111,8 +111,8 @@ export function MemberPicker({ users: allUsers, selected, lockedUserId, onChange
                     aria-label={`${dept} 전체 선택`}
                     className="accent-teal"
                   />
-                  <span className="min-w-0 truncate text-[10.5px] font-extrabold text-ink2">{dept}</span>
-                  <span className="shrink-0 text-[9.5px] font-bold text-ink3">{picked}/{members.length}</span>
+                  <span className="min-w-0 truncate text-[0.65625rem] font-extrabold text-ink2">{dept}</span>
+                  <span className="shrink-0 text-[0.59375rem] font-bold text-ink3">{picked}/{members.length}</span>
                 </label>
               </div>
               {!isCollapsed && (
@@ -120,7 +120,7 @@ export function MemberPicker({ users: allUsers, selected, lockedUserId, onChange
                   {members.map((user) => (
                     <label
                       key={user.id}
-                      className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-[10.5px] ${user.id === lockedUserId ? 'bg-teal-soft/30' : 'hover:bg-panel-alt'}`}
+                      className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-[0.65625rem] ${user.id === lockedUserId ? 'bg-teal-soft/30' : 'hover:bg-panel-alt'}`}
                     >
                       <input
                         type="checkbox"

@@ -35,7 +35,7 @@ interface OutsideWorkFormModalProps {
 const MIDDAY = '13:00';
 
 const textareaClass =
-  'min-h-[60px] rounded-md border border-border-hi bg-panel px-3 py-2 text-[13px] text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal';
+  'min-h-[3.75rem] rounded-md border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal';
 
 /**
  * 외근·출장 직접 등록·수정 — 결재 없이 본인이 올린다.
@@ -132,7 +132,7 @@ export function OutsideWorkFormModal({ actor: baseActor, initialDate, work, user
   };
 
   const segBtn = (active: boolean) =>
-    `rounded-md border px-3 py-1.5 text-[11px] font-bold transition-colors ${
+    `rounded-md border px-3 py-1.5 text-[0.6875rem] font-bold transition-colors ${
       active ? 'border-teal bg-teal text-white' : 'border-border text-ink2 hover:bg-panel-alt'
     }`;
 
@@ -187,15 +187,15 @@ export function OutsideWorkFormModal({ actor: baseActor, initialDate, work, user
 
         <Field label="시간">
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink2">
+            <label className="flex items-center gap-1.5 text-[0.71875rem] font-semibold text-ink2">
               <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
               종일
             </label>
             {!allDay && (
               <>
-                <TextField type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-[120px]" />
+                <TextField type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-[7.5rem]" />
                 <span className="text-ink3">~</span>
-                <TextField type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-[120px]" />
+                <TextField type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-[7.5rem]" />
               </>
             )}
           </div>
@@ -211,7 +211,7 @@ export function OutsideWorkFormModal({ actor: baseActor, initialDate, work, user
 
         <Field label="동행자">
           {companions.length > 0 && (
-            <div className="mb-1 text-[11.5px] font-semibold text-ink">{companions.map(nameOf).join(', ')}</div>
+            <div className="mb-1 text-[0.71875rem] font-semibold text-ink">{companions.map(nameOf).join(', ')}</div>
           )}
           {showCompanions ? (
             <MemberPicker users={pickable} selected={companions} lockedUserId="" onChange={setCompanions} />
@@ -236,17 +236,17 @@ export function OutsideWorkFormModal({ actor: baseActor, initialDate, work, user
         </Field>
 
         {overlapping.length > 0 && (
-          <p className="rounded-md border border-amber/30 bg-amber-soft/30 px-3 py-2 text-[11px] font-semibold text-amber">
+          <p className="rounded-md border border-amber/30 bg-amber-soft/30 px-3 py-2 text-[0.6875rem] font-semibold text-amber">
             이 기간에 이미 외근·출장이 있습니다:{' '}
             {overlapping.map((v) => `${outsideKindLabel(v.category, v.subType)}${v.destination ? ` (${v.destination})` : ''}`).join(', ')}
           </p>
         )}
 
-        <p className="rounded-md bg-panel-alt/60 px-3 py-2 text-[10.5px] leading-relaxed text-ink3">
+        <p className="rounded-md bg-panel-alt/60 px-3 py-2 text-[0.65625rem] leading-relaxed text-ink3">
           바로 등록됩니다. 전 직원에게 공개되며, 근태(출퇴근 판정)와 근무 상태에 외근·출장으로 반영됩니다.
         </p>
 
-        {error && <p className="text-[11px] font-semibold text-danger">{error}</p>}
+        {error && <p className="text-[0.6875rem] font-semibold text-danger">{error}</p>}
       </div>
     </Modal>
   );

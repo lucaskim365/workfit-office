@@ -67,7 +67,7 @@ export function OvertimeAutoFill({
 
   if (!ready) {
     return (
-      <p className="mb-2 flex items-center gap-1.5 rounded-lg bg-panel-alt px-3 py-2 text-[12px] text-ink3">
+      <p className="mb-2 flex items-center gap-1.5 rounded-lg bg-panel-alt px-3 py-2 text-[0.75rem] text-ink3">
         <Clock size={14} className="shrink-0" /> 근태 기록을 불러오는 중…
       </p>
     );
@@ -75,7 +75,7 @@ export function OvertimeAutoFill({
   if (!fill) return null;
   const missing = fill.marks.workStart || fill.marks.workEnd;
   return (
-    <p className={`mb-2 flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] ${missing ? 'bg-amber/10 text-amber-700' : 'bg-teal-soft text-teal'}`}>
+    <p className={`mb-2 flex items-center gap-1.5 rounded-lg px-3 py-2 text-[0.75rem] ${missing ? 'bg-amber/10 text-amber-700' : 'bg-teal-soft text-teal'}`}>
       <Clock size={14} className="shrink-0" />
       {!missing
         ? '근태 기록에서 출근·퇴근 시각을 불러왔습니다. 휴일근로는 근무를 마친 뒤(사후) 신청합니다.'

@@ -15,9 +15,9 @@ const percent = (ratio: number) => `${(ratio * 100).toFixed(1)}%`;
 function Summary({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-xl border border-border bg-panel p-4 shadow-sm">
-      <div className="text-[10px] font-semibold text-ink3">{label}</div>
-      <div className="mt-1 text-[20px] font-extrabold leading-none text-ink">{value}</div>
-      {hint && <div className="mt-1.5 text-[9.5px] text-ink3">{hint}</div>}
+      <div className="text-[0.625rem] font-semibold text-ink3">{label}</div>
+      <div className="mt-1 text-[1.25rem] font-extrabold leading-none text-ink">{value}</div>
+      {hint && <div className="mt-1.5 text-[0.59375rem] text-ink3">{hint}</div>}
     </div>
   );
 }
@@ -26,10 +26,10 @@ function Summary({ label, value, hint }: { label: string; value: string; hint?: 
 function Bar({ label, count, ratio, tone }: { label: string; count: number; ratio: number; tone: string }) {
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 text-[11px]">
+      <div className="flex items-baseline justify-between gap-3 text-[0.6875rem]">
         <span className="min-w-0 flex-1 truncate text-ink2">{label}</span>
         <span className="shrink-0 font-bold text-ink">{count}명</span>
-        <span className="w-12 shrink-0 text-right text-[10px] font-semibold text-ink3">{percent(ratio)}</span>
+        <span className="w-12 shrink-0 text-right text-[0.625rem] font-semibold text-ink3">{percent(ratio)}</span>
       </div>
       <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink3/10">
         <div className={`h-full rounded-full ${tone}`} style={{ width: `${Math.min(ratio, 1) * 100}%` }} />
@@ -53,19 +53,19 @@ function QuestionCard({ index, result, respondents, anonymous }: {
     <section className="rounded-xl border border-border bg-panel p-4 shadow-sm">
       <div className="flex flex-wrap items-center gap-1.5">
         <QuestionTypeBadge type={result.question.type} />
-        {result.question.required && <span className="rounded bg-red-500/10 px-1.5 py-px text-[9.5px] font-bold text-red-500">필수</span>}
-        <span className="text-[9.5px] font-semibold text-ink3">응답 {result.answeredCount}건</span>
+        {result.question.required && <span className="rounded bg-red-500/10 px-1.5 py-px text-[0.59375rem] font-bold text-red-500">필수</span>}
+        <span className="text-[0.59375rem] font-semibold text-ink3">응답 {result.answeredCount}건</span>
       </div>
-      <div className="mt-1.5 text-[12.5px] font-bold text-ink">
+      <div className="mt-1.5 text-[0.78125rem] font-bold text-ink">
         <span className="mr-1.5 text-ink3">Q{index + 1}.</span>
         {result.question.title}
       </div>
       {result.question.description && (
-        <p className="mt-1 text-[10.5px] text-ink3">{result.question.description}</p>
+        <p className="mt-1 text-[0.65625rem] text-ink3">{result.question.description}</p>
       )}
 
       {result.answeredCount === 0 ? (
-        <div className="mt-3 rounded-lg border border-dashed border-border px-3 py-5 text-center text-[10.5px] text-ink3">
+        <div className="mt-3 rounded-lg border border-dashed border-border px-3 py-5 text-center text-[0.65625rem] text-ink3">
           아직 이 질문에 답한 응답이 없습니다.
         </div>
       ) : (
@@ -76,7 +76,7 @@ function QuestionCard({ index, result, respondents, anonymous }: {
                 <Bar key={bucket.optionId} label={bucket.label} count={bucket.count} ratio={bucket.ratio} tone="bg-teal" />
               ))}
               {result.question.type === 'MULTIPLE_CHOICE' && (
-                <div className="text-[9.5px] text-ink3">복수 선택 질문이라 비율의 합이 100%를 넘을 수 있습니다.</div>
+                <div className="text-[0.59375rem] text-ink3">복수 선택 질문이라 비율의 합이 100%를 넘을 수 있습니다.</div>
               )}
             </div>
           )}
@@ -84,8 +84,8 @@ function QuestionCard({ index, result, respondents, anonymous }: {
           {result.kind === 'RATING' && (
             <div>
               <div className="flex items-baseline gap-2">
-                <span className="text-[22px] font-extrabold leading-none text-teal">{result.average.toFixed(2)}</span>
-                <span className="text-[10px] text-ink3">
+                <span className="text-[1.375rem] font-extrabold leading-none text-teal">{result.average.toFixed(2)}</span>
+                <span className="text-[0.625rem] text-ink3">
                   평균 · {result.question.ratingMinLabel} ~ {result.question.ratingMaxLabel}
                 </span>
               </div>
@@ -101,15 +101,15 @@ function QuestionCard({ index, result, respondents, anonymous }: {
             <ul className="space-y-2">
               {result.entries.map((entry, i) => (
                 <li key={`${entry.responseId}-${i}`} className="rounded-lg border border-border bg-ink3/4 px-3 py-2.5">
-                  <p className="whitespace-pre-wrap text-[11.5px] leading-relaxed text-ink">{entry.value}</p>
-                  <div className="mt-1.5 flex flex-wrap gap-x-2 text-[9.5px] text-ink3">
+                  <p className="whitespace-pre-wrap text-[0.71875rem] leading-relaxed text-ink">{entry.value}</p>
+                  <div className="mt-1.5 flex flex-wrap gap-x-2 text-[0.59375rem] text-ink3">
                     <span>{respondents[entry.responseId] ?? '익명'}</span>
                     <span>{anonymous ? formatSurveyDate(entry.submittedAt) : formatSurveyDateTime(entry.submittedAt)}</span>
                   </div>
                 </li>
               ))}
               {result.entries.length === 0 && (
-                <li className="rounded-lg border border-dashed border-border px-3 py-5 text-center text-[10.5px] text-ink3">
+                <li className="rounded-lg border border-dashed border-border px-3 py-5 text-center text-[0.65625rem] text-ink3">
                   내용이 있는 주관식 답변이 없습니다.
                 </li>
               )}
@@ -176,8 +176,8 @@ export default function SurveyResult({ actor, survey, questions, onBack, onNotic
           <SurveyStatusBadge status={survey.status} />
           <AnonymousBadge anonymous={survey.anonymous} />
         </div>
-        <h2 className="mt-2 text-[15px] font-bold text-ink">{survey.title}</h2>
-        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-ink3">
+        <h2 className="mt-2 text-[0.9375rem] font-bold text-ink">{survey.title}</h2>
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.625rem] text-ink3">
           <span>{audienceLabel(survey)}</span>
           <span>{formatSurveyPeriod(survey.startsAt, survey.endsAt)}</span>
           <span>질문 {questions.length}개</span>
@@ -185,18 +185,18 @@ export default function SurveyResult({ actor, survey, questions, onBack, onNotic
         </div>
       </section>
 
-      {error && <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5 text-[11px] font-semibold text-red-500">{error}</div>}
+      {error && <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5 text-[0.6875rem] font-semibold text-red-500">{error}</div>}
 
       {resultQuery.isLoading && (
-        <div className="rounded-xl border border-border bg-panel px-6 py-10 text-center text-[11px] text-ink3">결과를 집계하는 중…</div>
+        <div className="rounded-xl border border-border bg-panel px-6 py-10 text-center text-[0.6875rem] text-ink3">결과를 집계하는 중…</div>
       )}
 
       {resultQuery.error && (
         <div className="rounded-xl border border-amber/25 bg-amber-soft/25 px-6 py-10 text-center">
-          <div className="text-[12px] font-bold text-amber">
+          <div className="text-[0.75rem] font-bold text-amber">
             {resultQuery.error instanceof SurveyError ? resultQuery.error.message : '결과를 불러오지 못했습니다.'}
           </div>
-          <div className="mt-1 text-[10px] text-ink3">설문 작성자와 관리자, 그리고 결과 공개가 켜진 설문의 참여자만 결과를 볼 수 있습니다.</div>
+          <div className="mt-1 text-[0.625rem] text-ink3">설문 작성자와 관리자, 그리고 결과 공개가 켜진 설문의 참여자만 결과를 볼 수 있습니다.</div>
         </div>
       )}
 
@@ -213,7 +213,7 @@ export default function SurveyResult({ actor, survey, questions, onBack, onNotic
           </div>
 
           {survey.anonymous && (
-            <div className="rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2 text-[10.5px] text-teal">
+            <div className="rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2 text-[0.65625rem] text-teal">
               익명 설문입니다. 응답에 사용자·부서가 저장되지 않아 응답자별 조회와 필터를 제공하지 않습니다.
             </div>
           )}
@@ -221,8 +221,8 @@ export default function SurveyResult({ actor, survey, questions, onBack, onNotic
           {summary.responseCount === 0 ? (
             <div className="rounded-xl border border-dashed border-border bg-panel px-6 py-12 text-center">
               <div className="text-2xl">📊</div>
-              <div className="mt-2 text-[12px] font-bold text-ink">아직 응답이 없습니다.</div>
-              <div className="mt-1 text-[10.5px] text-ink3">
+              <div className="mt-2 text-[0.75rem] font-bold text-ink">아직 응답이 없습니다.</div>
+              <div className="mt-1 text-[0.65625rem] text-ink3">
                 {survey.status === 'SCHEDULED' ? '응답 기간이 시작되면 결과가 쌓입니다.' : '대상자가 응답하면 여기에 집계됩니다.'}
               </div>
             </div>

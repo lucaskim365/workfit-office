@@ -42,10 +42,10 @@ export function CompanyDetailModal({
   return (
     <Modal open onClose={onClose} title={title} width={760} footer={canEdit ? <Button onClick={onEdit}>기업 정보 수정</Button> : undefined}>
       <div className="flex flex-col gap-5">
-        <dl className="grid grid-cols-3 gap-x-6 gap-y-3 rounded-lg border border-border bg-panel-alt/40 p-4 text-[12px]">
+        <dl className="grid grid-cols-3 gap-x-6 gap-y-3 rounded-lg border border-border bg-panel-alt/40 p-4 text-[0.75rem]">
           {info.map(([k, v, wide]) => (
             <div key={k} className={`flex flex-col gap-0.5 ${wide ? 'col-span-3' : ''}`}>
-              <dt className="text-[11px] font-medium text-ink3">{k}</dt>
+              <dt className="text-[0.6875rem] font-medium text-ink3">{k}</dt>
               <dd className={`min-w-0 whitespace-pre-wrap break-all text-ink ${k === '사업자등록번호' ? 'font-mono' : ''}`}>
                 {k === '이메일' && company.email ? (
                   <a href={`mailto:${company.email}`} className="text-teal hover:underline">{v}</a>
@@ -60,7 +60,7 @@ export function CompanyDetailModal({
         </dl>
 
         <section className="flex flex-col gap-2.5">
-          <h3 className="text-[13px] font-semibold text-ink">계좌 <span className="text-teal">{list.filter((a) => a.use).length}</span></h3>
+          <h3 className="text-[0.8125rem] font-semibold text-ink">계좌 <span className="text-teal">{list.filter((a) => a.use).length}</span></h3>
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full border-collapse text-left">
               <thead>
@@ -68,7 +68,7 @@ export function CompanyDetailModal({
               </thead>
               <tbody>
                 {list.length === 0 && (
-                  <tr><td colSpan={5} className="px-3 py-8 text-center text-[12px] text-ink3">등록된 계좌가 없습니다.</td></tr>
+                  <tr><td colSpan={5} className="px-3 py-8 text-center text-[0.75rem] text-ink3">등록된 계좌가 없습니다.</td></tr>
                 )}
                 {list.map((a) => (
                   <tr key={a.id} className={a.use ? '' : 'opacity-50'}>

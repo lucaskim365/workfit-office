@@ -78,8 +78,8 @@ import { docNoOf } from '@/domain/approvalDoc/docNo';
 const SEARCH_RESULT_LIMIT = 50;
 
 /** 목록 상자: 고정된 툴바(--appr-bar) 바로 아래에 붙고, 화면 높이 안에서 따로 스크롤된다 (12px=툴바와의 간격, 16px=아래 여백) */
-const PANE_STICKY = 'sticky top-[calc(var(--shell-top)+var(--appr-bar)+12px)]';
-const PANE_MAX_H = 'max-h-[calc(100vh/var(--font-scale,1)-var(--shell-top)-var(--appr-bar)-28px)]';
+const PANE_STICKY = 'sticky top-[calc(var(--shell-top)+var(--appr-bar)+0.75rem)]';
+const PANE_MAX_H = 'max-h-[calc(100vh-var(--shell-top)-var(--appr-bar)-1.75rem)]';
 
 /** 화면의 함 — 저장된 결재함 + 부서 문서함 */
 type ScreenBox = ApprovalBox | '문서함';
@@ -557,20 +557,20 @@ export default function ApprovalScreen() {
     }
   };
 
-  if (!user) return <div className="p-10 text-center text-[13px] text-ink3">로그인이 필요합니다.</div>;
+  if (!user) return <div className="p-10 text-center text-[0.8125rem] text-ink3">로그인이 필요합니다.</div>;
 
   return (
     <div
-      className="w-full px-6 pt-2 pb-6 min-w-[920px]"
+      className="w-full px-6 pt-2 pb-6 min-w-[57.5rem]"
       style={{ '--appr-bar': `${toolbarH}px` } as CSSProperties}
     >
       <div className="flex gap-4 items-start w-full">
         {/* 좌: 함 탭 (사이드바 - 상단 밀착형) */}
-        <div className="w-[180px] rounded-xl border border-border bg-panel p-2 flex flex-col gap-1.5 self-start shadow-sm shrink-0 sticky top-[calc(var(--shell-top)+8px)] z-10">
+        <div className="w-[11.25rem] rounded-xl border border-border bg-panel p-2 flex flex-col gap-1.5 self-start shadow-sm shrink-0 sticky top-[calc(var(--shell-top)+0.5rem)] z-10">
 
           <button
             onClick={() => setShowFormSelectModal(true)}
-            className="w-full rounded-lg bg-teal py-2 text-[12.5px] font-bold text-white hover:opacity-90 transition-all flex items-center justify-center gap-1 shadow-sm mb-0.5 cursor-pointer"
+            className="w-full rounded-lg bg-teal py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 transition-all flex items-center justify-center gap-1 shadow-sm mb-0.5 cursor-pointer"
           >
             + 새 상신
           </button>
@@ -584,7 +584,7 @@ export default function ApprovalScreen() {
                 role="radio"
                 aria-checked={companyView === o.key}
                 onClick={() => setCompanyView(o.key)}
-                className={`rounded-md py-1 text-[11px] font-bold transition-colors ${
+                className={`rounded-md py-1 text-[0.6875rem] font-bold transition-colors ${
                   companyView === o.key
                     ? o.key === 'lumefab' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-panel text-teal shadow-xs'
                     : 'text-ink3 hover:text-ink'
@@ -598,14 +598,14 @@ export default function ApprovalScreen() {
           {/* 임시 저장함 단독 버튼 (새 상신 바로 밑 배치) */}
           <button
             onClick={() => handleSelectBox('임시')}
-            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] transition-colors mb-1 ${box === '임시' ? 'bg-teal-soft font-bold text-teal' : 'text-ink2 hover:bg-panel-alt'
+            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[0.78125rem] transition-colors mb-1 ${box === '임시' ? 'bg-teal-soft font-bold text-teal' : 'text-ink2 hover:bg-panel-alt'
               }`}
           >
             <span className="flex items-center gap-1.5">
               <span>임시 저장함</span>
             </span>
             {(byBox['임시'] ?? []).filter(inView).length > 0 && (
-              <span className={`grid h-[18px] min-w-[18px] place-items-center rounded-full px-1.5 text-[10px] font-bold ${box === '임시' ? 'bg-teal text-white' : 'bg-ink3/15 text-ink2'
+              <span className={`grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full px-1.5 text-[0.625rem] font-bold ${box === '임시' ? 'bg-teal text-white' : 'bg-ink3/15 text-ink2'
                 }`}>
                 {(byBox['임시'] ?? []).filter(inView).length}
               </span>
@@ -649,7 +649,7 @@ export default function ApprovalScreen() {
             },
           ].map((g) => (
             <div key={g.title} className="flex flex-col gap-1.5">
-              <div className={`px-2.5 py-1 rounded-md text-[10px] font-extrabold tracking-wider uppercase ${g.titleBg}`}>
+              <div className={`px-2.5 py-1 rounded-md text-[0.625rem] font-extrabold tracking-wider uppercase ${g.titleBg}`}>
                 {g.title}
               </div>
               <div className="space-y-0.5">
@@ -739,20 +739,20 @@ export default function ApprovalScreen() {
                     <button
                       key={b}
                       onClick={() => handleSelectBox(b)}
-                      className={`flex w-full items-center justify-between gap-1 rounded-lg pl-5 pr-2.5 py-1.5 text-[12.5px] transition-colors ${box === b && !(b === '완료' && formFilter && pinned.includes(formFilter)) ?'bg-teal-soft font-bold text-teal' : 'text-ink2 hover:bg-panel-alt'}`}
+                      className={`flex w-full items-center justify-between gap-1 rounded-lg pl-5 pr-2.5 py-1.5 text-[0.78125rem] transition-colors ${box === b && !(b === '완료' && formFilter && pinned.includes(formFilter)) ?'bg-teal-soft font-bold text-teal' : 'text-ink2 hover:bg-panel-alt'}`}
                     >
 
                       {/* 글자가 길어도 줄바꿈하지 않는다 — 넘치면 이름만 말줄임 */}
                       <span className="flex min-w-0 items-center gap-1">
                         <span className="truncate whitespace-nowrap">{label}</span>
                         {newCount > 0 && (
-                          <span className="shrink-0 whitespace-nowrap rounded-full bg-red-500/10 px-1 text-[9px] font-extrabold text-red-600" title="아직 열어보지 않은 문서">
+                          <span className="shrink-0 whitespace-nowrap rounded-full bg-red-500/10 px-1 text-[0.5625rem] font-extrabold text-red-600" title="아직 열어보지 않은 문서">
                             새 {newCount}
                           </span>
                         )}
                       </span>
                       {hasBadge && b !== '문서함' && (
-                        <span className={`grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full px-1.5 text-[10px] font-bold ${badgeClass}`}>
+                        <span className={`grid h-[1.125rem] min-w-[1.125rem] shrink-0 place-items-center rounded-full px-1.5 text-[0.625rem] font-bold ${badgeClass}`}>
                           {badgeCount}
                         </span>
                       )}
@@ -781,10 +781,10 @@ export default function ApprovalScreen() {
                           <button
                             key={code}
                             onClick={() => handleSelectBox('완료', code)}
-                            className={`flex w-full items-center justify-between gap-1 rounded-lg pl-8 pr-2.5 py-1 text-[12px] transition-colors ${active ? 'bg-teal-soft font-bold text-teal' : 'text-ink3 hover:bg-panel-alt hover:text-ink2'}`}
+                            className={`flex w-full items-center justify-between gap-1 rounded-lg pl-8 pr-2.5 py-1 text-[0.75rem] transition-colors ${active ? 'bg-teal-soft font-bold text-teal' : 'text-ink3 hover:bg-panel-alt hover:text-ink2'}`}
                           >
                             <span className="truncate whitespace-nowrap">{formNameOf(code)}</span>
-                            {count > 0 && <span className="shrink-0 text-[10px] font-bold">{count}</span>}
+                            {count > 0 && <span className="shrink-0 text-[0.625rem] font-bold">{count}</span>}
                           </button>
                         );
                       })}
@@ -802,14 +802,14 @@ export default function ApprovalScreen() {
           <div className="flex items-center justify-between gap-4 border-b border-border pb-2.5">
             <div className="flex items-center gap-2 shrink-0">
               <PenLine size={20} className="text-teal" />
-              <h1 className="text-[20px] font-extrabold tracking-tight text-ink">전자결재</h1>
+              <h1 className="text-[1.25rem] font-extrabold tracking-tight text-ink">전자결재</h1>
             </div>
 
           </div>
 
           {/* 목록 툴바(목록·상세 위 전체 너비): 선택·일괄 동작 | 검색 | 안읽음만·정렬 — 스크롤해도 상단에 고정 */}
           <div ref={setToolbarEl} className="sticky top-[var(--shell-top)] z-20 -mt-3 pt-3 bg-bg">
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-panel px-3.5 py-2 shadow-sm text-[12px] font-bold text-ink2">
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-panel px-3.5 py-2 shadow-sm text-[0.75rem] font-bold text-ink2">
             <div className="flex items-center gap-2 shrink-0">
               {selectableList.length > 0 && (
                 <input
@@ -822,13 +822,13 @@ export default function ApprovalScreen() {
               )}
               {selectedIds.length > 0 ? (
                 <div className="flex items-center gap-1.5 animate-fadeIn">
-                  <span className="text-[11px] font-extrabold text-teal bg-teal/10 border border-teal/20 px-2 py-0.5 rounded-md">
+                  <span className="text-[0.6875rem] font-extrabold text-teal bg-teal/10 border border-teal/20 px-2 py-0.5 rounded-md">
                     {selectedIds.length}개 선택
                   </span>
                   {box === '대기' && approvableSelectedIds.length > 0 && (
                     <button
                       onClick={() => setShowBatchApproveConfirm(true)}
-                      className="rounded-lg bg-gradient-to-r from-teal to-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
+                      className="rounded-lg bg-gradient-to-r from-teal to-emerald-600 px-2.5 py-1 text-[0.6875rem] font-bold text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
                     >
                       일괄 승인 {approvableSelectedIds.length}
                     </button>
@@ -837,13 +837,13 @@ export default function ApprovalScreen() {
                     <>
                       <button
                         onClick={handleBatchRestore}
-                        className="rounded-lg bg-gradient-to-r from-emerald-500 to-teal px-2.5 py-1 text-[11px] font-bold text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
+                        className="rounded-lg bg-gradient-to-r from-emerald-500 to-teal px-2.5 py-1 text-[0.6875rem] font-bold text-white shadow-sm hover:shadow-md transition-all cursor-pointer"
                       >
                         일괄 복원
                       </button>
                       <button
                         onClick={handleBatchPermanentDelete}
-                        className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-500 hover:text-white transition-all cursor-pointer"
+                        className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-2.5 py-1 text-[0.6875rem] font-bold text-rose-600 hover:bg-rose-500 hover:text-white transition-all cursor-pointer"
                       >
                         영구 삭제
                       </button>
@@ -852,7 +852,7 @@ export default function ApprovalScreen() {
                   {isTrackedBox && unreadSelectedIds.length > 0 && (
                     <button
                       onClick={handleMarkSelectedRead}
-                      className="rounded-lg border border-border bg-panel px-2.5 py-1 text-[11px] font-bold text-ink2 hover:border-teal hover:text-teal transition-all cursor-pointer"
+                      className="rounded-lg border border-border bg-panel px-2.5 py-1 text-[0.6875rem] font-bold text-ink2 hover:border-teal hover:text-teal transition-all cursor-pointer"
                     >
                       읽음 처리 {unreadSelectedIds.length}
                     </button>
@@ -881,7 +881,7 @@ export default function ApprovalScreen() {
                 }}
                 onFocus={() => setIsSearchOpen(true)}
                 placeholder="결재 문서명, 문서번호, 기안자 검색..."
-                className="w-full rounded-lg border border-border bg-panel-alt/50 hover:bg-panel pl-8.5 pr-8 py-1.5 text-[12px] text-ink placeholder:text-ink3 outline-none focus:border-teal focus:bg-panel focus:ring-1 focus:ring-teal/30 transition-all shadow-2xs"
+                className="w-full rounded-lg border border-border bg-panel-alt/50 hover:bg-panel pl-8.5 pr-8 py-1.5 text-[0.75rem] text-ink placeholder:text-ink3 outline-none focus:border-teal focus:bg-panel focus:ring-1 focus:ring-teal/30 transition-all shadow-2xs"
               />
               {searchQuery && (
                 <button
@@ -896,17 +896,17 @@ export default function ApprovalScreen() {
 
             {/* 검색 결과 드롭다운 */}
             {isSearchOpen && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-[400px] overflow-y-auto rounded-xl border border-border bg-panel shadow-2xl p-1.5 space-y-1 backdrop-blur-md animate-fadeIn">
+              <div className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-[25rem] overflow-y-auto rounded-xl border border-border bg-panel shadow-2xl p-1.5 space-y-1 backdrop-blur-md animate-fadeIn">
                 {/* 드롭다운 내부 상단 문서함 필터 탭 칩 */}
                 <div className="flex items-center justify-between gap-1 overflow-x-auto px-2 py-1.5 border-b border-border/60 bg-panel-alt/30 rounded-t-lg">
                   <div className="flex items-center gap-1 overflow-x-auto min-w-0 flex-1">
-                    <span className="text-[10.5px] font-bold text-ink3 shrink-0 mr-1">문서함 필터:</span>
+                    <span className="text-[0.65625rem] font-bold text-ink3 shrink-0 mr-1">문서함 필터:</span>
                     {APPROVAL_SEARCH_SCOPES.map((tab) => (
                       <button
                         key={tab.key}
                         type="button"
                         onClick={() => setSearchBoxFilter(tab.key)}
-                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold transition-all shrink-0 cursor-pointer ${
+                        className={`rounded-md px-2 py-0.5 text-[0.625rem] font-bold transition-all shrink-0 cursor-pointer ${
                           searchBoxFilter === tab.key
                             ? 'bg-teal text-white shadow-2xs'
                             : 'bg-panel border border-border text-ink3 hover:text-ink hover:border-teal/40'
@@ -916,10 +916,10 @@ export default function ApprovalScreen() {
                       </button>
                     ))}
                   </div>
-                  <span className="text-[9.5px] text-ink3 shrink-0 ml-2">ESC 닫기</span>
+                  <span className="text-[0.59375rem] text-ink3 shrink-0 ml-2">ESC 닫기</span>
                 </div>
 
-                <div className="px-2 py-0.5 text-[10px] font-bold text-ink3 flex items-center justify-between">
+                <div className="px-2 py-0.5 text-[0.625rem] font-bold text-ink3 flex items-center justify-between">
                   <span>
                     {searchBoxFilter !== 'all' ? `[${APPROVAL_SEARCH_SCOPES.find((t) => t.key === searchBoxFilter)?.label}] ` : ''}
                     {searchQuery.trim() ? `검색 결과 (${searchResults.length}건)` : '최근 문서'}
@@ -927,7 +927,7 @@ export default function ApprovalScreen() {
                       <span className="ml-1 font-semibold">— 최근 {visibleSearchResults.length}건만 표시, 검색어를 더 입력하세요</span>
                     )}
                   </span>
-                  <span className="text-[9.5px] text-ink3">결과를 클릭하면 해당 문서로 이동합니다</span>
+                  <span className="text-[0.59375rem] text-ink3">결과를 클릭하면 해당 문서로 이동합니다</span>
                 </div>
 
                 {visibleSearchResults.map((d) => (
@@ -945,11 +945,11 @@ export default function ApprovalScreen() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <DocStatusBadge doc={d} me={me} />
-                        <span className="truncate text-[11.5px] font-bold text-ink hover:text-teal transition-colors">
+                        <span className="truncate text-[0.71875rem] font-bold text-ink hover:text-teal transition-colors">
                           {d.title}
                         </span>
                       </div>
-                      <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-ink3 truncate">
+                      <div className="mt-0.5 flex items-center gap-1.5 text-[0.625rem] text-ink3 truncate">
                         <span className="font-mono text-ink2">{d.docNo ? docNoOf(d) : '임시문서'}</span>
                         <span>·</span>
                         <span>{d.drafterName} ({d.drafterDept || d.docType})</span>
@@ -961,7 +961,7 @@ export default function ApprovalScreen() {
                 ))}
 
                 {searchResults.length === 0 && (
-                  <div className="py-6 text-center text-[11.5px] text-ink3">
+                  <div className="py-6 text-center text-[0.71875rem] text-ink3">
                     선택된 문서함에 검색 조건과 일치하는 결재 문서가 없습니다.
                   </div>
                 )}
@@ -1010,7 +1010,7 @@ export default function ApprovalScreen() {
                   value={formFilter ?? ''}
                   onChange={(e) => setFormFilter(e.target.value || null)}
                   title="서식"
-                  className={`h-[26px] max-w-[160px] rounded-lg border px-2 text-[11.5px] font-bold outline-none cursor-pointer transition-colors ${formFilter ? 'border-teal bg-teal-soft text-teal' : 'border-border bg-panel text-ink2 hover:border-teal'}`}
+                  className={`h-[1.625rem] max-w-[10rem] rounded-lg border px-2 text-[0.71875rem] font-bold outline-none cursor-pointer transition-colors ${formFilter ? 'border-teal bg-teal-soft text-teal' : 'border-border bg-panel text-ink2 hover:border-teal'}`}
                 >
                   <option value="">전체 서식</option>
                   {formFilter && !boxFormCounts.some((f) => f.code === formFilter) && (
@@ -1051,7 +1051,7 @@ export default function ApprovalScreen() {
                 <button
                   type="button"
                   onClick={() => setUnreadOnly((v) => !v)}
-                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${unreadOnly ? 'border-rose-500 bg-rose-500 text-white' : 'border-border text-ink3 hover:text-ink hover:border-rose-400'}`}
+                  className={`rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-all cursor-pointer ${unreadOnly ? 'border-rose-500 bg-rose-500 text-white' : 'border-border text-ink3 hover:text-ink hover:border-rose-400'}`}
                   title="안읽은 문서만 보기"
                 >
                   안읽음만
@@ -1060,7 +1060,7 @@ export default function ApprovalScreen() {
               <select
                 value={listOrder}
                 onChange={(e) => setListOrder(e.target.value as ListOrder)}
-                className="rounded-lg border border-border bg-panel px-2 py-1 text-[11px] font-bold text-ink2 cursor-pointer outline-none focus:border-teal"
+                className="rounded-lg border border-border bg-panel px-2 py-1 text-[0.6875rem] font-bold text-ink2 cursor-pointer outline-none focus:border-teal"
                 title="정렬"
               >
                 <option value="recent">최신순</option>
@@ -1073,14 +1073,14 @@ export default function ApprovalScreen() {
           <div className="flex items-start gap-4">
             {/* 목록 — 문서를 열기 전에는 전체 너비, 열면 왼쪽 340px(여러 문서를 빠르게 넘겨보기 좋게 분할 유지) */}
             {(
-              <div className={`min-w-0 flex flex-col self-start ${PANE_STICKY} ${selDoc ? `w-[340px] shrink-0 ${isListCollapsed ? 'hidden' : ''}` : 'flex-1'}`}>
+              <div className={`min-w-0 flex flex-col self-start ${PANE_STICKY} ${selDoc ? `w-[21.25rem] shrink-0 ${isListCollapsed ? 'hidden' : ''}` : 'flex-1'}`}>
               <div className={`overflow-y-auto overscroll-contain rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn ${PANE_MAX_H}`}>
 
                 {/* 목록 데이터 영역 */}
                 <div>
-                  {isLoading && <div className="py-10 text-center text-[12px] text-ink3">불러오는 중…</div>}
+                  {isLoading && <div className="py-10 text-center text-[0.75rem] text-ink3">불러오는 중…</div>}
                   {!isLoading && displayedList.length === 0 && (
-                    <div className="py-14 text-center text-[12px] text-ink3">{unreadOnly && isTrackedBox ? '안읽은 문서가 없습니다.' : '문서가 없습니다.'}</div>
+                    <div className="py-14 text-center text-[0.75rem] text-ink3">{unreadOnly && isTrackedBox ? '안읽은 문서가 없습니다.' : '문서가 없습니다.'}</div>
                   )}
                   {displayedList.map((d: ApprovalDoc) => {
                     const isRecentCompleted = d.status === '완료' && d.completedAt && (Date.now() - new Date(d.completedAt).getTime() < 24 * 60 * 60 * 1000);
@@ -1112,24 +1112,24 @@ export default function ApprovalScreen() {
                           <div className="flex items-center gap-1.5">
                             <DocTypeIcon type={d.docType} size={14} className="text-ink3 shrink-0" />
                             {isLumefabDoc(d) && (
-                              <span className="shrink-0 rounded bg-indigo-500/10 px-1 text-[10px] font-extrabold text-indigo-600">루미팹</span>
+                              <span className="shrink-0 rounded bg-indigo-500/10 px-1 text-[0.625rem] font-extrabold text-indigo-600">루미팹</span>
                             )}
-                            <span className={`min-w-0 flex-1 truncate text-[12.5px] text-ink ${unreadState.isUnreadInBox(box, d.id) ? 'font-extrabold' : 'font-semibold'}`}>{d.title}</span>
+                            <span className={`min-w-0 flex-1 truncate text-[0.78125rem] text-ink ${unreadState.isUnreadInBox(box, d.id) ? 'font-extrabold' : 'font-semibold'}`}>{d.title}</span>
                             {isRecentCompleted && (
-                              <span className="flex items-center gap-1 bg-teal/10 text-teal text-[9px] px-1.5 py-0.5 rounded-full font-bold animate-pulse">
+                              <span className="flex items-center gap-1 bg-teal/10 text-teal text-[0.5625rem] px-1.5 py-0.5 rounded-full font-bold animate-pulse">
                                 <span className="h-1.5 w-1.5 rounded-full bg-teal"></span>
                                 최근 완료
                               </span>
                             )}
                             {unreadState.isUnreadInBox(box, d.id) && (
-                              <span className="flex items-center gap-1 bg-rose-500/10 text-rose-600 text-[9.5px] px-1.5 py-0.5 rounded-full font-bold shrink-0">
+                              <span className="flex items-center gap-1 bg-rose-500/10 text-rose-600 text-[0.59375rem] px-1.5 py-0.5 rounded-full font-bold shrink-0">
                                 <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse"></span>
                                 안읽음
                               </span>
                             )}
                             <DocStatusBadge doc={d} me={me} />
                           </div>
-                          <div className="flex items-center justify-between text-[10.5px] text-ink3">
+                          <div className="flex items-center justify-between text-[0.65625rem] text-ink3">
                             <span className="truncate">{docNoOf(d)} · {org_nameFallback(d)}</span>
                             <span>{fmtDateTime(d.submittedAt ?? d.createdAt)}</span>
                           </div>
@@ -1151,7 +1151,7 @@ export default function ApprovalScreen() {
                   type="button"
                   onClick={handleCloseDoc}
                   title="상세 닫기 — 목록만 보기"
-                  className="flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-bold text-ink2 hover:bg-panel-alt hover:text-ink transition-colors cursor-pointer"
+                  className="flex items-center gap-1 rounded-md px-2 py-1 text-[0.75rem] font-bold text-ink2 hover:bg-panel-alt hover:text-ink transition-colors cursor-pointer"
                 >
                   ✕ 닫기
                 </button>
@@ -1159,12 +1159,12 @@ export default function ApprovalScreen() {
                   type="button"
                   onClick={() => setIsListCollapsed((v) => !v)}
                   title={isListCollapsed ? '목록 다시 보기' : '목록을 접고 상세를 넓게 보기'}
-                  className="mr-auto flex items-center gap-1 rounded-md border border-teal/30 px-2 py-1 text-[11.5px] font-bold text-teal hover:bg-teal-soft/20 transition-colors cursor-pointer"
+                  className="mr-auto flex items-center gap-1 rounded-md border border-teal/30 px-2 py-1 text-[0.71875rem] font-bold text-teal hover:bg-teal-soft/20 transition-colors cursor-pointer"
                 >
                   {isListCollapsed ? '▶ 목록 펼치기' : '◀ 목록 접기'}
                 </button>
                 {position && position.index > 0 && (
-                  <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-ink3">
+                  <div className="flex items-center gap-1.5 text-[0.71875rem] font-bold text-ink3">
                     <span className="tabular-nums" data-testid="doc-position">{position.index} / {position.total}</span>
                     <button
                       type="button"
@@ -1212,7 +1212,7 @@ export default function ApprovalScreen() {
           description={
             <div className="space-y-1 text-amber-700 dark:text-amber-300 font-semibold">
               <p>선택하신 <span className="font-extrabold underline">{approvableSelectedIds.length}건</span>의 결재 문서를 일괄 승인하시겠습니까?</p>
-              <p className="text-[11.5px] font-normal text-amber-600 dark:text-amber-400">
+              <p className="text-[0.71875rem] font-normal text-amber-600 dark:text-amber-400">
                 ※ 일괄 승인 처리 후에는 결재를 취소하거나 이전 상태로 되돌릴 수 없습니다.
               </p>
             </div>
@@ -1468,13 +1468,13 @@ function DocDetail({
             <div className="flex items-center gap-2">
               <DocStatusBadge doc={doc} me={me} />
               <DocTypeIcon type={doc.docType} size={17} className="text-ink3 shrink-0" />
-              <h2 className="text-[16px] font-bold text-ink truncate">{doc.title}</h2>
+              <h2 className="text-[1rem] font-bold text-ink truncate">{doc.title}</h2>
             </div>
-            <div className="text-[11.5px] text-ink3">
+            <div className="text-[0.71875rem] text-ink3">
               {docNoOf(doc)} · {doc.docType} · 기안 <span className="font-medium text-ink2">{nameOf(doc.drafterId)}</span>({doc.drafterDept}) · {fmtDateTime(doc.submittedAt ?? doc.createdAt)}
             </div>
             {(doc.amount != null || doc.form) && (
-              <div className="pt-0.5 flex flex-wrap gap-1.5 text-[11px]">
+              <div className="pt-0.5 flex flex-wrap gap-1.5 text-[0.6875rem]">
                 {doc.amount != null && <span className="rounded-md bg-panel-alt px-2 py-0.5 font-semibold text-ink2">금액 {won(doc.amount)}</span>}
                 {doc.form && (
                   <span className="rounded-md bg-panel-alt px-2 py-0.5 font-semibold text-ink2">
@@ -1516,52 +1516,52 @@ function DocDetail({
               const totalCount = 1 + flowGroups.length; // 기안자 + 결재 단계 수
 
               // 일반 카드 크기 정의
-              let cardWidthClass = 'w-[90px] h-[76px]';
-              let nameFontClass = 'text-[11px]';
-              let subFontClass = 'text-[9px]';
-              let arrowFontClass = 'text-[11px]';
+              let cardWidthClass = 'w-[5.625rem] h-[4.75rem]';
+              let nameFontClass = 'text-[0.6875rem]';
+              let subFontClass = 'text-[0.5625rem]';
+              let arrowFontClass = 'text-[0.6875rem]';
               let gapClass = 'gap-1.5';
               let paddingClass = 'p-2';
 
               if (totalCount >= 6) {
-                cardWidthClass = 'w-[68px] h-[64px]';
-                nameFontClass = 'text-[9.5px]';
-                subFontClass = 'text-[7.5px]';
-                arrowFontClass = 'text-[8.5px]';
+                cardWidthClass = 'w-[4.25rem] h-[4rem]';
+                nameFontClass = 'text-[0.59375rem]';
+                subFontClass = 'text-[0.46875rem]';
+                arrowFontClass = 'text-[0.53125rem]';
                 gapClass = 'gap-1';
                 paddingClass = 'p-1';
               } else if (totalCount >= 5) {
-                cardWidthClass = 'w-[76px] h-[68px]';
-                nameFontClass = 'text-[10px]';
-                subFontClass = 'text-[8px]';
-                arrowFontClass = 'text-[9px]';
+                cardWidthClass = 'w-[4.75rem] h-[4.25rem]';
+                nameFontClass = 'text-[0.625rem]';
+                subFontClass = 'text-[0.5rem]';
+                arrowFontClass = 'text-[0.5625rem]';
                 gapClass = 'gap-1';
                 paddingClass = 'p-1.5';
               } else if (totalCount >= 4) {
-                cardWidthClass = 'w-[82px] h-[72px]';
-                nameFontClass = 'text-[10.5px]';
-                subFontClass = 'text-[8.5px]';
-                arrowFontClass = 'text-[10px]';
+                cardWidthClass = 'w-[5.125rem] h-[4.5rem]';
+                nameFontClass = 'text-[0.65625rem]';
+                subFontClass = 'text-[0.53125rem]';
+                arrowFontClass = 'text-[0.625rem]';
                 gapClass = 'gap-1';
                 paddingClass = 'p-1.5';
               }
 
               // 병렬 카드 전용 크기 정의
-              let parallelCardWidthClass = 'w-[130px] h-[46px]';
+              let parallelCardWidthClass = 'w-[8.125rem] h-[2.875rem]';
               let parallelPaddingClass = 'px-2 py-1.2';
-              let parallelNameFontClass = 'text-[11px]';
-              let parallelSubFontClass = 'text-[9px]';
+              let parallelNameFontClass = 'text-[0.6875rem]';
+              let parallelSubFontClass = 'text-[0.5625rem]';
 
               if (totalCount >= 6) {
-                parallelCardWidthClass = 'w-[110px] h-[40px]';
+                parallelCardWidthClass = 'w-[6.875rem] h-[2.5rem]';
                 parallelPaddingClass = 'px-1.5 py-1';
-                parallelNameFontClass = 'text-[9.5px]';
-                parallelSubFontClass = 'text-[7.5px]';
+                parallelNameFontClass = 'text-[0.59375rem]';
+                parallelSubFontClass = 'text-[0.46875rem]';
               } else if (totalCount >= 5) {
-                parallelCardWidthClass = 'w-[118px] h-[42px]';
+                parallelCardWidthClass = 'w-[7.375rem] h-[2.625rem]';
                 parallelPaddingClass = 'px-2 py-1';
-                parallelNameFontClass = 'text-[10px]';
-                parallelSubFontClass = 'text-[8px]';
+                parallelNameFontClass = 'text-[0.625rem]';
+                parallelSubFontClass = 'text-[0.5rem]';
               }
 
               return (
@@ -1614,12 +1614,12 @@ function DocDetail({
                                     </span>
                                     <span className={parallelSubFontClass + ' text-ink3 truncate w-full'}>
                                       {stepTitleOf(doc, s, org.userById(s.approverId)) || '—'}
-                                      {s.delegatedFromId && <span className="ml-1 text-[7.5px] text-amber font-bold">(대결)</span>}
+                                      {s.delegatedFromId && <span className="ml-1 text-[0.46875rem] text-amber font-bold">(대결)</span>}
                                     </span>
                                   </div>
                                   <div className="flex flex-col items-end shrink-0 gap-0.5">
                                     <div className="flex items-center gap-1">
-                                      <span className="text-[8px] text-ink3 font-medium">Seq{s.seq}</span>
+                                      <span className="text-[0.5rem] text-ink3 font-medium">Seq{s.seq}</span>
                                       <span className={(KIND_TONE[s.kind] || 'text-ink2') + ' ' + parallelSubFontClass + ' font-bold'}>{s.kind}</span>
                                     </div>
                                     <div className={'rounded px-1 py-0.2 ' + parallelSubFontClass + ' font-bold ' + statusBg}>
@@ -1664,7 +1664,7 @@ function DocDetail({
                                   <span className={subFontClass + ' text-ink3 truncate w-full mt-0.5'}>
                                     {stepTitleOf(doc, s, org.userById(s.approverId)) || '—'}
                                   </span>
-                                  {s.delegatedFromId && <span className="text-[7.5px] text-amber truncate w-full">대결</span>}
+                                  {s.delegatedFromId && <span className="text-[0.46875rem] text-amber truncate w-full">대결</span>}
                                 </div>
                                 <div className={'rounded py-0.2 ' + subFontClass + ' font-bold ' + statusBg}>
                                   {statusText}
@@ -1690,7 +1690,7 @@ function DocDetail({
           const effectiveRecipients = getEffectiveRecipients(doc);
           if (effectiveRecipients.length === 0 && !doc.steps.some((s) => s.kind === '참조')) return null;
           return (
-            <div className="mb-2.5 flex items-center gap-2 text-[11px] leading-none">
+            <div className="mb-2.5 flex items-center gap-2 text-[0.6875rem] leading-none">
               <span className="text-ink3 font-semibold shrink-0 select-none flex items-center gap-1">
                 <span>└─</span>
                 <Share2 size={11} className="text-teal shrink-0" />
@@ -1713,7 +1713,7 @@ function DocDetail({
                   const displayName = isRetired ? `${r.name.replace('(퇴사)', '')}(퇴사)` : r.name;
                   return (
                     <span key={r.id} className="inline-flex items-center gap-1 text-teal font-medium">
-                      <span className="text-[9.5px] opacity-75 font-bold">{label}</span>
+                      <span className="text-[0.59375rem] opacity-75 font-bold">{label}</span>
                       <span className="shrink-0">{r.type === 'dept' ? <Folder size={11} className="text-amber-500 inline" /> : <UserIcon size={11} className="text-teal inline" />}</span>
                       <span>{displayName}{detailInfo}</span>
                     </span>
@@ -1729,7 +1729,7 @@ function DocDetail({
                   const posDept = dept || pos ? ` (${dept} ${pos})` : '';
                   return (
                     <span key={s.approverId} className="inline-flex items-center gap-1 text-teal font-medium">
-                      <span className="text-[9.5px] opacity-75 font-bold">[참조]</span>
+                      <span className="text-[0.59375rem] opacity-75 font-bold">[참조]</span>
                       <span>{displayName}{posDept}</span>
                     </span>
                   );
@@ -1744,13 +1744,13 @@ function DocDetail({
           const stepsWithComments = doc.steps.filter((s) => s.comment && s.comment.trim() && s.decision !== '대기');
           if (stepsWithComments.length === 0) return null;
           return (
-            <div className="mb-4 rounded-xl border border-teal/30 bg-teal/5 p-3.5 text-[12px] text-ink animate-fade-in print:hidden">
+            <div className="mb-4 rounded-xl border border-teal/30 bg-teal/5 p-3.5 text-[0.75rem] text-ink animate-fade-in print:hidden">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-1.5 font-bold text-teal">
                   <MessageSquare size={14} className="shrink-0" />
                   <span>결재자 심사의견 / 코멘트 ({stepsWithComments.length}건)</span>
                 </div>
-                <span className="text-[10.5px] text-ink3 font-medium">결재자가 남긴 처리 의견입니다</span>
+                <span className="text-[0.65625rem] text-ink3 font-medium">결재자가 남긴 처리 의견입니다</span>
               </div>
               <div className="space-y-2">
                 {stepsWithComments.map((s, idx) => {
@@ -1767,10 +1767,10 @@ function DocDetail({
                           : 'border-border/60 bg-panel shadow-2xs'
                         }`}
                     >
-                      <div className="flex items-center justify-between text-[11px] mb-1">
+                      <div className="flex items-center justify-between text-[0.6875rem] mb-1">
                         <div className="flex items-center gap-1.5 font-bold">
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold ${isReject ? 'bg-danger text-white' : 'bg-teal/15 text-teal'
+                            className={`px-1.5 py-0.5 rounded text-[0.625rem] font-extrabold ${isReject ? 'bg-danger text-white' : 'bg-teal/15 text-teal'
                               }`}
                           >
                             {s.decision || s.kind}
@@ -1780,7 +1780,7 @@ function DocDetail({
                         </div>
                         <span className="text-ink3">{s.decidedAt ? fmtDateTime(s.decidedAt) : ''}</span>
                       </div>
-                      <div className="text-[11.5px] text-ink leading-relaxed whitespace-pre-wrap wrap-anywhere pl-2 border-l-2 border-teal/40 ml-1">
+                      <div className="text-[0.71875rem] text-ink leading-relaxed whitespace-pre-wrap wrap-anywhere pl-2 border-l-2 border-teal/40 ml-1">
                         “{s.comment}”
                       </div>
                     </div>
@@ -1793,33 +1793,33 @@ function DocDetail({
 
         {/* 기결재 문서 후열(공람) 전달 이력 */}
         {docShares.length > 0 && (
-          <div className="mb-4 rounded-xl border border-teal/40 bg-teal-soft/20 p-3.5 text-[12px] text-ink animate-fade-in print:hidden">
+          <div className="mb-4 rounded-xl border border-teal/40 bg-teal-soft/20 p-3.5 text-[0.75rem] text-ink animate-fade-in print:hidden">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-1.5 font-bold text-teal">
                 <Send size={13} className="shrink-0" />
                 <span>후열(공람) 전달 이력 ({docShares.length}건)</span>
               </div>
-              <span className="text-[10.5px] text-ink3 font-medium">기결재 완료 후 추가로 전달된 수신자 목록입니다</span>
+              <span className="text-[0.65625rem] text-ink3 font-medium">기결재 완료 후 추가로 전달된 수신자 목록입니다</span>
             </div>
             <div className="space-y-1.5">
               {docShares.map((share) => (
                 <div
                   key={share.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-panel p-2.5 border border-border text-[11.5px]"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-panel p-2.5 border border-border text-[0.71875rem]"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-teal-soft px-1.5 py-0.5 text-[10px] font-bold text-teal">
+                    <span className="rounded bg-teal-soft px-1.5 py-0.5 text-[0.625rem] font-bold text-teal">
                       후열 수신
                     </span>
                     <span className="font-bold text-ink">{share.toUserName}</span>
-                    <span className="text-ink3 font-mono text-[11px]">({share.toUserDept})</span>
+                    <span className="text-ink3 font-mono text-[0.6875rem]">({share.toUserDept})</span>
                     {share.memo && (
-                      <span className="text-ink2 text-[11px] ml-1">
+                      <span className="text-ink2 text-[0.6875rem] ml-1">
                         — &ldquo;{share.memo}&rdquo;
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 text-[10.5px] text-ink3">
+                  <div className="flex items-center gap-2 text-[0.65625rem] text-ink3">
                     <span>전달자: {share.fromUserName}</span>
                     <span>·</span>
                     <span className="font-mono">{share.sentAt?.slice(0, 16).replace('T', ' ')}</span>
@@ -1840,7 +1840,7 @@ function DocDetail({
 
         <div className="border-t border-border pt-4">
           <div className="mb-3 flex items-center justify-between">
-            <div className="text-[11.5px] font-bold text-ink2">결재 문서</div>
+            <div className="text-[0.71875rem] font-bold text-ink2">결재 문서</div>
             <div className="flex items-center gap-1.5 print:hidden">
             {sheetExport && (
               <button
@@ -1857,7 +1857,7 @@ function DocDetail({
                   }
                 }}
                 title="이 문서를 엑셀 파일(.xlsx)로 받기 — 화면에 보이는 모양 그대로(비공개 칸은 가린 대로)"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[11px] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all disabled:opacity-50"
               >
                 <FileSpreadsheet size={13} />
                 <span>{exporting ? '만드는 중…' : '엑셀'}</span>
@@ -1867,7 +1867,7 @@ function DocDetail({
             <button
               onClick={() => window.print()}
               title="결재 문서 인쇄"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[11px] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all print:hidden"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all print:hidden"
             >
               <Printer size={13} />
               <span>인쇄</span>
@@ -1879,23 +1879,23 @@ function DocDetail({
           </div>
         </div>
 
-        {err && <p className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-[11.5px] font-semibold text-red-500">{err}</p>}
+        {err && <p className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-[0.71875rem] font-semibold text-red-500">{err}</p>}
 
         {/* 반려 사유 입력 */}
         {reject && (
           <div className="mt-3 rounded-xl border border-red-500/40 bg-red-500/5 p-3">
-            <div className="mb-1.5 text-[11.5px] font-bold text-red-500">반려 사유</div>
+            <div className="mb-1.5 text-[0.71875rem] font-bold text-red-500">반려 사유</div>
             <textarea
               value={reject.comment}
               onChange={(e) => setReject({ ...reject, comment: e.target.value })}
               rows={2}
               autoFocus
               placeholder="반려 사유를 입력하세요(필수)"
-              className="w-full resize-none rounded-lg border border-border-hi bg-panel px-3 py-2 text-[12px] text-ink outline-none focus:border-red-500"
+              className="w-full resize-none rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.75rem] text-ink outline-none focus:border-red-500"
             />
             <div className="mt-2 flex justify-end gap-2">
-              <button onClick={() => setReject(null)} className="rounded-lg px-3 py-1.5 text-[12px] font-semibold text-ink3 hover:bg-panel-alt">취소</button>
-              <button onClick={doReject} disabled={busy} className="rounded-lg bg-red-500 px-3.5 py-1.5 text-[12px] font-bold text-white hover:opacity-90 disabled:opacity-50">반려 확정</button>
+              <button onClick={() => setReject(null)} className="rounded-lg px-3 py-1.5 text-[0.75rem] font-semibold text-ink3 hover:bg-panel-alt">취소</button>
+              <button onClick={doReject} disabled={busy} className="rounded-lg bg-red-500 px-3.5 py-1.5 text-[0.75rem] font-bold text-white hover:opacity-90 disabled:opacity-50">반려 확정</button>
             </div>
           </div>
         )}
@@ -1905,11 +1905,11 @@ function DocDetail({
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border px-5 py-3">
         {mySeq != null && !reject && (
           <>
-            <button onClick={() => setReject({ seq: mySeq, comment: '' })} disabled={busy} className="rounded-lg border border-red-500/50 px-3.5 py-2 text-[12.5px] font-bold text-red-500 hover:bg-red-500/5 disabled:opacity-50">반려</button>
-            <button onClick={hold} disabled={busy} className="rounded-lg border border-border-hi px-3.5 py-2 text-[12.5px] font-bold text-ink2 hover:border-ink3 disabled:opacity-50">
+            <button onClick={() => setReject({ seq: mySeq, comment: '' })} disabled={busy} className="rounded-lg border border-red-500/50 px-3.5 py-2 text-[0.78125rem] font-bold text-red-500 hover:bg-red-500/5 disabled:opacity-50">반려</button>
+            <button onClick={hold} disabled={busy} className="rounded-lg border border-border-hi px-3.5 py-2 text-[0.78125rem] font-bold text-ink2 hover:border-ink3 disabled:opacity-50">
               {isMyStepAgreement ? '협의 요청' : '보류'}
             </button>
-            <button onClick={() => setShowApproveModal(true)} disabled={busy} className="rounded-lg bg-teal px-4 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-50">승인</button>
+            <button onClick={() => setShowApproveModal(true)} disabled={busy} className="rounded-lg bg-teal px-4 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-50">승인</button>
           </>
         )}
         {canRecall && (
@@ -1917,7 +1917,7 @@ function DocDetail({
             type="button"
             onClick={() => setShowRecallModal(true)}
             disabled={busy}
-            className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-[12.5px] font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-500 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
+            className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-[0.78125rem] font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-500 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
             title={hasApprovedSteps ? '이미 승인한 결재자가 있는 문서를 사유 입력 후 회수합니다' : '상신한 문서를 회수합니다'}
           >
             <RotateCcw size={14} />
@@ -1926,26 +1926,26 @@ function DocDetail({
         )}
         {canEditDraft && (
           <>
-            <button onClick={toTrash} disabled={busy} className="rounded-lg border border-red-500/50 px-3.5 py-2 text-[12.5px] font-bold text-red-500 hover:bg-red-500/5 disabled:opacity-50">삭제</button>
-            <button onClick={() => onEdit(doc)} disabled={busy} className="rounded-lg border border-border-hi px-3.5 py-2 text-[12.5px] font-bold text-ink2 hover:border-teal hover:text-teal disabled:opacity-50">편집</button>
-            <button onClick={() => run(() => submitM.mutateAsync({ id: doc.id, userId: me }))} disabled={busy} className="rounded-lg bg-teal px-4 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-50">상신</button>
+            <button onClick={toTrash} disabled={busy} className="rounded-lg border border-red-500/50 px-3.5 py-2 text-[0.78125rem] font-bold text-red-500 hover:bg-red-500/5 disabled:opacity-50">삭제</button>
+            <button onClick={() => onEdit(doc)} disabled={busy} className="rounded-lg border border-border-hi px-3.5 py-2 text-[0.78125rem] font-bold text-ink2 hover:border-teal hover:text-teal disabled:opacity-50">편집</button>
+            <button onClick={() => run(() => submitM.mutateAsync({ id: doc.id, userId: me }))} disabled={busy} className="rounded-lg bg-teal px-4 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-50">상신</button>
           </>
         )}
         {isInTrash && (
           <>
-            <button onClick={permDelete} disabled={busy} className="rounded-lg border border-red-500/50 px-3.5 py-2 text-[12.5px] font-bold text-red-500 hover:bg-red-500/5 disabled:opacity-50">영구삭제</button>
-            <button onClick={restoreTrash} disabled={busy} className="rounded-lg bg-teal px-4 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-50">복구</button>
+            <button onClick={permDelete} disabled={busy} className="rounded-lg border border-red-500/50 px-3.5 py-2 text-[0.78125rem] font-bold text-red-500 hover:bg-red-500/5 disabled:opacity-50">영구삭제</button>
+            <button onClick={restoreTrash} disabled={busy} className="rounded-lg bg-teal px-4 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-50">복구</button>
           </>
         )}
         {canResubmit && (
           <>
-            <button onClick={() => onEdit(doc)} disabled={busy} className="rounded-lg border border-border-hi px-3.5 py-2 text-[12.5px] font-bold text-ink2 hover:border-teal hover:text-teal disabled:opacity-50">편집</button>
-            <button onClick={() => run(() => submitM.mutateAsync({ id: doc.id, userId: me }))} disabled={busy} className="rounded-lg bg-teal px-4 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-50">재상신</button>
+            <button onClick={() => onEdit(doc)} disabled={busy} className="rounded-lg border border-border-hi px-3.5 py-2 text-[0.78125rem] font-bold text-ink2 hover:border-teal hover:text-teal disabled:opacity-50">편집</button>
+            <button onClick={() => run(() => submitM.mutateAsync({ id: doc.id, userId: me }))} disabled={busy} className="rounded-lg bg-teal px-4 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-50">재상신</button>
           </>
         )}
         {postReadStep && (
           postReadStep.postReadAt ? (
-            <span className="rounded-lg bg-teal/15 px-3 py-1.5 text-[12px] font-bold text-teal border border-teal/30 flex items-center gap-1.5">
+            <span className="rounded-lg bg-teal/15 px-3 py-1.5 text-[0.75rem] font-bold text-teal border border-teal/30 flex items-center gap-1.5">
               <Check size={13} strokeWidth={2.5} />
               <span>후열 확인 완료 ({fmtDateTime(postReadStep.postReadAt)})</span>
             </span>
@@ -1953,7 +1953,7 @@ function DocDetail({
             <button
               onClick={() => run(() => confirmPostReadM.mutateAsync({ id: doc.id, seq: postReadStep.seq, userId: me }))}
               disabled={busy}
-              className="rounded-lg bg-amber-500 text-white px-4 py-2 text-[12.5px] font-bold shadow-sm hover:opacity-90 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+              className="rounded-lg bg-amber-500 text-white px-4 py-2 text-[0.78125rem] font-bold shadow-sm hover:opacity-90 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
             >
               <Eye size={14} />
               <span>후열 확인</span>
@@ -1964,7 +1964,7 @@ function DocDetail({
           <button
             type="button"
             onClick={() => setShowForwardPostReadModal(true)}
-            className="rounded-lg bg-teal-soft text-teal border border-teal/40 px-3.5 py-2 text-[12.5px] font-bold hover:bg-teal hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            className="rounded-lg bg-teal-soft text-teal border border-teal/40 px-3.5 py-2 text-[0.78125rem] font-bold hover:bg-teal hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
             title="시스템관리자(operator) 전용: 기결재 문서 후열(공람) 전달"
           >
             <Send size={14} />
@@ -1974,7 +1974,7 @@ function DocDetail({
 
         {/* 취소 결재 관련 액션 및 상태 인디케이터 */}
         {doc.status === '취소완료' && (
-          <span className="rounded-lg bg-rose-500/10 text-rose-600 border border-rose-500/30 px-3.5 py-1.5 text-[12px] font-bold flex items-center gap-1.5 shadow-2xs">
+          <span className="rounded-lg bg-rose-500/10 text-rose-600 border border-rose-500/30 px-3.5 py-1.5 text-[0.75rem] font-bold flex items-center gap-1.5 shadow-2xs">
             <span>취소 완료됨</span>
             {doc.cancelledByDocId && (
               <button
@@ -1989,7 +1989,7 @@ function DocDetail({
           </span>
         )}
         {(doc.status === '완료' || doc.status === '시행대기') && doc.cancelDraftId && (
-          <span className="rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-3.5 py-1.5 text-[12px] font-bold flex items-center gap-1.5 shadow-2xs">
+          <span className="rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-3.5 py-1.5 text-[0.75rem] font-bold flex items-center gap-1.5 shadow-2xs">
             <span>취소 결재 진행중</span>
             <button
               type="button"
@@ -2005,7 +2005,7 @@ function DocDetail({
           <button
             type="button"
             onClick={() => navigate(`/gw/approval/new?type=취소신청&cancelTargetId=${doc.id}`)}
-            className="rounded-lg border border-red-500/50 bg-red-50 text-red-600 dark:bg-red-950/30 dark:border-red-800 dark:text-red-400 px-3.5 py-2 text-[12.5px] font-bold hover:bg-red-500 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            className="rounded-lg border border-red-500/50 bg-red-50 text-red-600 dark:bg-red-950/30 dark:border-red-800 dark:text-red-400 px-3.5 py-2 text-[0.78125rem] font-bold hover:bg-red-500 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
             title="기결재 완료된 문서의 효력을 취소하기 위한 취소 기안을 작성합니다"
           >
             <RotateCcw size={14} />
@@ -2014,7 +2014,7 @@ function DocDetail({
         )}
 
         {mySeq == null && !canRecall && !canEditDraft && !canResubmit && !isInTrash && !postReadStep && doc.status !== '완료' && doc.status !== '취소완료' && (
-          <span className="text-[11px] text-ink3">
+          <span className="text-[0.6875rem] text-ink3">
             {doc.status === '진행중' ? '다른 결재자의 차례입니다.' : ''}
           </span>
         )}
@@ -2031,7 +2031,7 @@ function DocDetail({
               <h2 className="text-base font-extrabold text-ink flex items-center gap-2">
                 <Send className="h-4 w-4 text-teal shrink-0" />
                 <span>기결재 문서 후열(공람) 전달</span>
-                <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[10.5px] font-bold text-amber-600 border border-amber-500/20">
+                <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[0.65625rem] font-bold text-amber-600 border border-amber-500/20">
                   관리자 전용
                 </span>
               </h2>
@@ -2046,16 +2046,16 @@ function DocDetail({
 
             <div className="mt-4 space-y-4">
               <div className="rounded-xl bg-panel-alt/50 p-3 border border-border">
-                <div className="text-[11px] text-ink3 font-medium">문서 번호 / 제목</div>
-                <div className="text-[12.5px] font-bold text-ink mt-0.5">[{docNoOf(doc)}] {doc.title}</div>
+                <div className="text-[0.6875rem] text-ink3 font-medium">문서 번호 / 제목</div>
+                <div className="text-[0.78125rem] font-bold text-ink mt-0.5">[{docNoOf(doc)}] {doc.title}</div>
               </div>
 
               <div>
-                <label className="block text-[11.5px] font-bold text-ink2 mb-1.5">후열 수신 대상자 *</label>
+                <label className="block text-[0.71875rem] font-bold text-ink2 mb-1.5">후열 수신 대상자 *</label>
                 <select
                   value={forwardTargetUserId}
                   onChange={(e) => setForwardTargetUserId(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-border bg-panel-alt/50 px-3 text-[12px] text-ink outline-none focus:border-teal"
+                  className="h-10 w-full rounded-xl border border-border bg-panel-alt/50 px-3 text-[0.75rem] text-ink outline-none focus:border-teal"
                   autoFocus
                 >
                   <option value="">후열(공람)로 전달할 사원을 선택하세요</option>
@@ -2069,18 +2069,18 @@ function DocDetail({
                     ))}
                 </select>
                 {forwardTargetUserId && docShares.some((s) => s.toUserId === forwardTargetUserId && !s.readAt) && (
-                  <p className="mt-1.5 text-[11px] font-semibold text-amber-600">이미 전달되어 아직 확인하지 않은 사용자입니다. 다시 전달하면 알림이 한 번 더 갑니다.</p>
+                  <p className="mt-1.5 text-[0.6875rem] font-semibold text-amber-600">이미 전달되어 아직 확인하지 않은 사용자입니다. 다시 전달하면 알림이 한 번 더 갑니다.</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[11.5px] font-bold text-ink2 mb-1.5">전달 메모 (선택)</label>
+                <label className="block text-[0.71875rem] font-bold text-ink2 mb-1.5">전달 메모 (선택)</label>
                 <textarea
                   value={forwardMemo}
                   onChange={(e) => setForwardMemo(e.target.value)}
                   placeholder="예: 업무 참조 바랍니다, 기결재 완료본 확인 요망"
                   rows={2}
-                  className="w-full rounded-xl border border-border bg-panel-alt/50 p-3 text-[12px] text-ink outline-none focus:border-teal resize-none"
+                  className="w-full rounded-xl border border-border bg-panel-alt/50 p-3 text-[0.75rem] text-ink outline-none focus:border-teal resize-none"
                 />
               </div>
 
@@ -2088,7 +2088,7 @@ function DocDetail({
                 <button
                   type="button"
                   onClick={() => setShowForwardPostReadModal(false)}
-                  className="rounded-xl px-4 py-2 text-[12px] font-bold text-ink2 hover:bg-panel-alt"
+                  className="rounded-xl px-4 py-2 text-[0.75rem] font-bold text-ink2 hover:bg-panel-alt"
                 >
                   취소
                 </button>
@@ -2096,7 +2096,7 @@ function DocDetail({
                   type="button"
                   onClick={handleSendPostRead}
                   disabled={sharePostReadM.isPending}
-                  className="rounded-xl bg-teal px-4 py-2 text-[12px] font-bold text-white shadow-xs hover:opacity-90 disabled:opacity-50"
+                  className="rounded-xl bg-teal px-4 py-2 text-[0.75rem] font-bold text-white shadow-xs hover:opacity-90 disabled:opacity-50"
                 >
                   후열 전달하기
                 </button>
@@ -2113,8 +2113,8 @@ function DocDetail({
           title={isMyStepAgreement ? "합의 승인 확인" : "결재 승인 확인"}
           description={
             <div className="space-y-1 text-teal-800 dark:text-teal-200 font-semibold">
-              <p className="font-extrabold text-[13px] text-ink">{doc.title}</p>
-              <p className="text-[11.5px] font-normal text-ink2">
+              <p className="font-extrabold text-[0.8125rem] text-ink">{doc.title}</p>
+              <p className="text-[0.71875rem] font-normal text-ink2">
                 {isMyStepAgreement ? "위 결재 문서를 합의 승인하시겠습니까?" : "위 결재 문서를 승인하시겠습니까?"}
               </p>
             </div>
@@ -2169,11 +2169,11 @@ function FilterSegment<T extends string>({
             key={o.key}
             type="button"
             onClick={() => onChange(o.key)}
-            className={`flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-bold transition-all cursor-pointer ${active ? `${activeClass} shadow-2xs` : 'text-ink3 hover:text-ink'}`}
+            className={`flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[0.6875rem] font-bold transition-all cursor-pointer ${active ? `${activeClass} shadow-2xs` : 'text-ink3 hover:text-ink'}`}
           >
             {o.label}
             {o.count !== undefined && o.count > 0 && (
-              <span className={`rounded-full px-1.5 text-[9px] font-extrabold ${active ? 'bg-white/90 text-ink' : 'bg-red-500 text-white'}`}>{o.count}</span>
+              <span className={`rounded-full px-1.5 text-[0.5625rem] font-extrabold ${active ? 'bg-white/90 text-ink' : 'bg-red-500 text-white'}`}>{o.count}</span>
             )}
           </button>
         );

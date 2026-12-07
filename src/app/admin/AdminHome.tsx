@@ -35,7 +35,7 @@ export default function AdminHome() {
   ].filter((s) => canAccess(s.to.slice(ADMIN_URL.length))); // 받은 권한의 화면만
 
   return (
-    <div className="mx-auto max-w-[1080px]">
+    <div className="mx-auto max-w-[67.5rem]">
       <h1 className="text-xl font-extrabold tracking-tight text-ink">관리자 콘솔</h1>
       <p className="mb-5 mt-0.5 text-xs text-ink3">구성원·권한·전자결재·회사 정보를 관리합니다.</p>
 
@@ -43,8 +43,8 @@ export default function AdminHome() {
       <div className="mb-7 grid gap-3" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
         {stats.map((s) => (
           <Link key={s.label} to={s.to} className="rounded-xl border border-border bg-panel px-4 py-3.5 hover:border-teal">
-            <div className="text-[12px] text-ink3">{s.label}</div>
-            <div className="mt-1 text-[22px] font-extrabold tabular-nums text-ink">{s.value ?? '–'}</div>
+            <div className="text-[0.75rem] text-ink3">{s.label}</div>
+            <div className="mt-1 text-[1.375rem] font-extrabold tabular-nums text-ink">{s.value ?? '–'}</div>
           </Link>
         ))}
       </div>
@@ -53,13 +53,13 @@ export default function AdminHome() {
       <div className="grid grid-cols-2 gap-4">
         {menu.map((g) => (
           <section key={g.id} className="rounded-xl border border-border bg-panel px-5 py-4">
-            <h2 className="mb-2 text-[14px] font-bold text-ink">{g.name}</h2>
+            <h2 className="mb-2 text-[0.875rem] font-bold text-ink">{g.name}</h2>
             <ul className="m-0 list-none p-0">
               {g.children.map((s) => (
                 <li key={s.id} className="border-t border-border first:border-t-0">
                   <Link to={adminPath(s.url!)} className="group flex items-baseline gap-3 py-2">
-                    <span className="w-[132px] shrink-0 text-[13px] font-semibold text-ink group-hover:text-teal">{s.name}</span>
-                    <span className="min-w-0 truncate text-[12px] text-ink3">{DESC_BY_URL.get(s.url!) ?? ''}</span>
+                    <span className="w-[8.25rem] shrink-0 text-[0.8125rem] font-semibold text-ink group-hover:text-teal">{s.name}</span>
+                    <span className="min-w-0 truncate text-[0.75rem] text-ink3">{DESC_BY_URL.get(s.url!) ?? ''}</span>
                   </Link>
                 </li>
               ))}

@@ -51,7 +51,7 @@ export function FavStar() {
   return (
     <button type="button" onClick={sh.toggleFav} aria-pressed={on}
       title={on ? `${what}을 즐겨찾기에서 빼기` : `${what}을 왼쪽 메뉴 즐겨찾기에 추가`}
-      className={`text-[16px] leading-none ${on ? 'text-amber' : 'text-ink3 hover:text-amber'}`}>{on ? '★' : '☆'}</button>
+      className={`text-[1rem] leading-none ${on ? 'text-amber' : 'text-ink3 hover:text-amber'}`}>{on ? '★' : '☆'}</button>
   );
 }
 
@@ -62,20 +62,20 @@ export function FavBox({ projects, onRemove }: { projects: readonly PmProject[];
   const L = sh.favs.map((f) => ({ f, nm: favName(f, projects) })).filter((x) => x.nm);
   return (
     <div className="mb-3 rounded-xl border border-border bg-panel p-2 shadow-sm">
-      <div className="px-1.5 pb-1 text-[11px] font-bold text-ink3">★ 즐겨찾기</div>
+      <div className="px-1.5 pb-1 text-[0.6875rem] font-bold text-ink3">★ 즐겨찾기</div>
       {L.map(({ f, nm }) => {
         const on = favSame(f, sh.cur);
         return (
-          <div key={`${f.v}|${f.k}`} className={`group flex items-center gap-1 rounded-lg px-1.5 py-1 text-[12px] ${on ? 'bg-teal-soft text-navy' : 'text-ink2 hover:bg-panel-alt'}`}>
+          <div key={`${f.v}|${f.k}`} className={`group flex items-center gap-1 rounded-lg px-1.5 py-1 text-[0.75rem] ${on ? 'bg-teal-soft text-navy' : 'text-ink2 hover:bg-panel-alt'}`}>
             <button type="button" className="min-w-0 flex-1 truncate text-left font-bold" title={`${nm!.sub} › ${nm!.n}`}
               onClick={() => sh.go({ kind: 'view', v: f.v, ...(f.k ? { params: { k: f.k } } : {}) })}>
-              {nm!.n} <span className="text-[10.5px] font-normal text-ink3">{nm!.sub}</span>
+              {nm!.n} <span className="text-[0.65625rem] font-normal text-ink3">{nm!.sub}</span>
             </button>
-            <button type="button" onClick={() => onRemove(f)} title="즐겨찾기에서 빼기" className="text-[11px] text-ink3 hover:text-danger">빼기</button>
+            <button type="button" onClick={() => onRemove(f)} title="즐겨찾기에서 빼기" className="text-[0.6875rem] text-ink3 hover:text-danger">빼기</button>
           </div>
         );
       })}
-      {!L.length && <div className="px-1.5 py-1 text-[11px] text-ink3">화면 제목 옆 ☆을 누르면 여기에 추가</div>}
+      {!L.length && <div className="px-1.5 py-1 text-[0.6875rem] text-ink3">화면 제목 옆 ☆을 누르면 여기에 추가</div>}
     </div>
   );
 }
@@ -112,10 +112,10 @@ export function PmSearch({ people }: { people: People }) {
   const pick = (x: SearchHit | undefined) => { if (!x || !sh) return; close(); sh.go(x.go); };
   let last = '';
   return (
-    <div ref={box} className="relative w-full max-w-[460px]">
+    <div ref={box} className="relative w-full max-w-[28.75rem]">
       <input ref={inp} value={q} autoComplete="off" aria-label="전체 검색"
         placeholder="검색 — 하는 일 · 화면 · 사업 · 업무 · 티켓 · 이슈 · 사람  (Ctrl+K)"
-        className="w-full rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[12.5px] text-ink placeholder:text-ink3"
+        className="w-full rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[0.78125rem] text-ink placeholder:text-ink3"
         onChange={(e) => { setQ(e.target.value); setOpen(true); }}
         onFocus={() => q.trim() && setOpen(true)}
         onKeyDown={(e) => {
@@ -130,22 +130,22 @@ export function PmSearch({ people }: { people: People }) {
           }
         }} />
       {open && q.trim() && deb === q && (
-        <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-[460px] overflow-auto rounded-xl border border-border bg-panel py-1 shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-[28.75rem] overflow-auto rounded-xl border border-border bg-panel py-1 shadow-lg">
           {list.map((x, i) => {
-            const h = x.grp !== last ? <div className="px-3 pb-0.5 pt-2 text-[10.5px] font-bold text-ink3">{x.grp}</div> : null;
+            const h = x.grp !== last ? <div className="px-3 pb-0.5 pt-2 text-[0.65625rem] font-bold text-ink3">{x.grp}</div> : null;
             last = x.grp;
             return (
               <div key={i}>
                 {h}
                 <button type="button" onMouseEnter={() => setSel(i)} onClick={() => pick(x)}
-                  className={`flex w-full items-baseline gap-2 px-3 py-1.5 text-left text-[12.5px] ${i === sel ? 'bg-teal-soft' : ''}`}>
+                  className={`flex w-full items-baseline gap-2 px-3 py-1.5 text-left text-[0.78125rem] ${i === sel ? 'bg-teal-soft' : ''}`}>
                   <span className="min-w-0 flex-1 truncate font-bold text-ink">{x.label}</span>
-                  <span className="max-w-[45%] truncate text-[11px] text-ink3">{x.sub}</span>
+                  <span className="max-w-[45%] truncate text-[0.6875rem] text-ink3">{x.sub}</span>
                 </button>
               </div>
             );
           })}
-          {!list.length && <div className="px-3 py-3 text-[12px] text-ink3">'{q}'에 맞는 것이 없습니다</div>}
+          {!list.length && <div className="px-3 py-3 text-[0.75rem] text-ink3">'{q}'에 맞는 것이 없습니다</div>}
         </div>
       )}
     </div>
@@ -196,18 +196,18 @@ export function PmBell({ people }: { people: People }) {
         알림 {n}
       </Button>
       {open && (
-        <div className="absolute right-0 top-full z-40 mt-1 w-[440px] rounded-xl border border-border bg-panel shadow-lg">
+        <div className="absolute right-0 top-full z-40 mt-1 w-[27.5rem] rounded-xl border border-border bg-panel shadow-lg">
           <div className="flex items-center gap-2 border-b border-border px-3.5 py-2.5">
-            <b className="text-[13px] text-ink">알림 {n}</b>
+            <b className="text-[0.8125rem] text-ink">알림 {n}</b>
             <span className="flex-1" />
-            <span className="text-[11px] text-ink3">확인하면 목록에서 빠집니다</span>
+            <span className="text-[0.6875rem] text-ink3">확인하면 목록에서 빠집니다</span>
           </div>
-          <div className="max-h-[360px] overflow-auto">
+          <div className="max-h-[22.5rem] overflow-auto">
             {list.map((a) => {
               const on = alertSeen(seen, a);
               return (
-                <div key={a.txt} className={`flex items-start gap-2 border-b border-border px-3.5 py-2 text-[12px] last:border-b-0 ${on ? 'opacity-50' : ''}`}>
-                  <span className={`mt-1.5 h-[7px] w-[7px] flex-none rounded-full ${DOT[a.lv]}`} />
+                <div key={a.txt} className={`flex items-start gap-2 border-b border-border px-3.5 py-2 text-[0.75rem] last:border-b-0 ${on ? 'opacity-50' : ''}`}>
+                  <span className={`mt-1.5 h-[0.4375rem] w-[0.4375rem] flex-none rounded-full ${DOT[a.lv]}`} />
                   {a.go ? (
                     <button type="button" className="min-w-0 flex-1 text-left text-ink hover:underline" title="눌러서 보기"
                       onClick={() => { setOpen(false); sh?.go(a.go!); }}>{a.txt}</button>
@@ -216,7 +216,7 @@ export function PmBell({ people }: { people: People }) {
                 </div>
               );
             })}
-            {!list.length && <div className="px-3.5 py-5 text-center text-[12px] text-ink3">새 알림이 없습니다</div>}
+            {!list.length && <div className="px-3.5 py-5 text-center text-[0.75rem] text-ink3">새 알림이 없습니다</div>}
           </div>
           {nSeen > 0 && (
             <div className="border-t border-border px-3.5 py-2 text-right">

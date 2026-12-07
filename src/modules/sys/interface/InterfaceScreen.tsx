@@ -18,7 +18,7 @@ export default function InterfaceScreen() {
   const cur = ifaces.find((x) => x.id === selected) ?? ifaces[0];
 
   if (!cur) {
-    return <div className="grid place-items-center py-20 text-[13px] text-ink3">{isLoading ? '불러오는 중…' : '인터페이스가 없습니다.'}</div>;
+    return <div className="grid place-items-center py-20 text-[0.8125rem] text-ink3">{isLoading ? '불러오는 중…' : '인터페이스가 없습니다.'}</div>;
   }
 
   return (
@@ -39,13 +39,13 @@ export default function InterfaceScreen() {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <Card title="외부 연동 모니터링" action={<span className="text-[10.5px] text-ink3">실시간 · 30초 자동 갱신</span>} bodyClassName="p-0">
+        <Card title="외부 연동 모니터링" action={<span className="text-[0.65625rem] text-ink3">실시간 · 30초 자동 갱신</span>} bodyClassName="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-[11.5px]">
+            <table className="w-full border-collapse text-[0.71875rem]">
               <thead>
                 <tr>
                   {['인터페이스 ID', '인터페이스명', '대상', '방향', '주기', '상태'].map((h, i) => (
-                    <th key={h} className={`border-b border-border bg-panel-alt px-3 py-2.5 text-[10.5px] font-bold whitespace-nowrap text-ink2 ${i >= 2 ? 'text-center' : 'text-left'}`}>{h}</th>
+                    <th key={h} className={`border-b border-border bg-panel-alt px-3 py-2.5 text-[0.65625rem] font-bold whitespace-nowrap text-ink2 ${i >= 2 ? 'text-center' : 'text-left'}`}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -54,10 +54,10 @@ export default function InterfaceScreen() {
                   const on = x.id === selected;
                   return (
                     <tr key={x.id} onClick={() => setSelected(x.id)} className={`cursor-pointer border-b border-border transition-colors ${on ? 'bg-teal-soft' : 'hover:bg-panel-alt'}`}>
-                      <td className={`px-3 py-2.5 font-mono text-[11px] font-bold whitespace-nowrap ${on ? 'text-teal' : 'text-ink'}`} style={on ? { boxShadow: 'inset 3px 0 0 0 var(--color-teal)' } : undefined}>{x.id}</td>
+                      <td className={`px-3 py-2.5 font-mono text-[0.6875rem] font-bold whitespace-nowrap ${on ? 'text-teal' : 'text-ink'}`} style={on ? { boxShadow: 'inset 3px 0 0 0 var(--color-teal)' } : undefined}>{x.id}</td>
                       <td className="px-3 py-2.5 font-semibold whitespace-nowrap text-ink">{x.name}</td>
                       <td className="px-3 py-2.5 text-center">
-                        <span style={{ background: TGT_COLOR[x.target] }} className="rounded-md px-2 py-0.5 text-[10.5px] font-bold text-white">{x.target}</span>
+                        <span style={{ background: TGT_COLOR[x.target] }} className="rounded-md px-2 py-0.5 text-[0.65625rem] font-bold text-white">{x.target}</span>
                       </td>
                       <td className="px-3 py-2.5 text-center whitespace-nowrap text-ink2">{x.dir}</td>
                       <td className="px-3 py-2.5 text-center whitespace-nowrap text-ink2">{x.cycle}</td>

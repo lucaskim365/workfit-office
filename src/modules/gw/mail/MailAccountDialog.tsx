@@ -180,7 +180,7 @@ export default function MailAccountDialog({ actor, account, onClose, onDone }: P
         {error && <ErrorNotice message={error} />}
 
           <label className="block">
-            <span className="mb-1 block text-[10px] font-bold text-ink3">공급자</span>
+            <span className="mb-1 block text-[0.625rem] font-bold text-ink3">공급자</span>
             {/*
               아직 못 여는 공급자는 비활성 옵션으로 함께 보여준다. 목록에서 아예 빼면
               "지원 예정인지 영영 없는 건지"를 사용자가 알 수 없다.
@@ -189,7 +189,7 @@ export default function MailAccountDialog({ actor, account, onClose, onDone }: P
               value={provider}
               disabled={editing}
               onChange={(event) => { setProvider(event.target.value as MailProvider); setTested('none'); }}
-              className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none disabled:opacity-60"
+              className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none disabled:opacity-60"
             >
               {MAIL_PROVIDER_PRESETS.map((row) => (
                 <option key={row.provider} value={row.provider} disabled={!row.available}>
@@ -198,13 +198,13 @@ export default function MailAccountDialog({ actor, account, onClose, onDone }: P
               ))}
             </select>
             {/* 공급자를 바꾸면 서버 주소·인증 방식이 달라져 사실상 다른 계정이다. 수정에서는 잠근다. */}
-            {editing && <span className="mt-1 block text-[9.5px] text-ink3">공급자는 등록 후 바꿀 수 없습니다. 다른 공급자는 새 계정으로 연결하세요.</span>}
+            {editing && <span className="mt-1 block text-[0.59375rem] text-ink3">공급자는 등록 후 바꿀 수 없습니다. 다른 공급자는 새 계정으로 연결하세요.</span>}
             {!preset.available && preset.unavailableReason && (
-              <span className="mt-1 block text-[9.5px] text-amber">{preset.unavailableReason}</span>
+              <span className="mt-1 block text-[0.59375rem] text-amber">{preset.unavailableReason}</span>
             )}
           </label>
 
-          <div className="rounded-lg border border-teal/20 bg-teal-soft/20 px-3 py-2.5 text-[10px] leading-relaxed text-ink2">
+          <div className="rounded-lg border border-teal/20 bg-teal-soft/20 px-3 py-2.5 text-[0.625rem] leading-relaxed text-ink2">
             {preset.guide}
             {preset.helpUrl && (
               <>
@@ -215,17 +215,17 @@ export default function MailAccountDialog({ actor, account, onClose, onDone }: P
           </div>
 
           <label className="block">
-            <span className="mb-1 block text-[10px] font-bold text-ink3">표시 이름</span>
-            <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="업무용 네이버" className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none" />
+            <span className="mb-1 block text-[0.625rem] font-bold text-ink3">표시 이름</span>
+            <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="업무용 네이버" className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none" />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-[10px] font-bold text-ink3">메일 주소</span>
-            <input value={email} onChange={(event) => { setEmail(event.target.value); setTested('none'); }} placeholder="you@naver.com" className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none" />
+            <span className="mb-1 block text-[0.625rem] font-bold text-ink3">메일 주소</span>
+            <input value={email} onChange={(event) => { setEmail(event.target.value); setTested('none'); }} placeholder="you@naver.com" className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none" />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-[10px] font-bold text-ink3">
+            <span className="mb-1 block text-[0.625rem] font-bold text-ink3">
               앱 비밀번호{editing && <span className="ml-1 font-semibold text-ink3">(바꿀 때만 입력)</span>}
             </span>
             <input
@@ -234,27 +234,27 @@ export default function MailAccountDialog({ actor, account, onClose, onDone }: P
               type="password"
               autoComplete="new-password"
               placeholder={editing ? '입력하지 않으면 기존 비밀번호를 유지합니다' : '메일 서비스에서 발급받은 앱 비밀번호'}
-              className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none"
+              className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none"
             />
-            <span className="mt-1 block text-[9.5px] text-ink3">
+            <span className="mt-1 block text-[0.59375rem] text-ink3">
               계정 로그인 비밀번호가 아니라 위 안내에서 발급받은 앱 비밀번호입니다. 서버에만 저장되고 화면에 다시 표시되지 않습니다.
             </span>
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-[10px] font-bold text-ink3">서명 (선택)</span>
-            <textarea value={signature} onChange={(event) => setSignature(event.target.value)} rows={3} placeholder="이름 | 부서 직급&#10;회사명" className="w-full resize-y rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none" />
-            <span className="mt-1 block text-[9.5px] text-ink3">새 메일을 쓸 때 본문 아래에 자동으로 붙습니다.</span>
+            <span className="mb-1 block text-[0.625rem] font-bold text-ink3">서명 (선택)</span>
+            <textarea value={signature} onChange={(event) => setSignature(event.target.value)} rows={3} placeholder="이름 | 부서 직급&#10;회사명" className="w-full resize-y rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none" />
+            <span className="mt-1 block text-[0.59375rem] text-ink3">새 메일을 쓸 때 본문 아래에 자동으로 붙습니다.</span>
           </label>
 
           <div className="flex items-center gap-2">
             <Button variant={tested === 'ok' ? undefined : 'primary'} disabled={busy || !canTest} onClick={runTest}>
               {test.isPending ? '확인 중…' : tested === 'ok' ? '다시 확인' : '① 연결 테스트'}
             </Button>
-            {tested === 'ok' && <span className="text-[10.5px] font-bold text-teal">SMTP·IMAP 연결을 확인했습니다. 이제 저장할 수 있습니다.</span>}
-            {tested === 'fail' && <span className="text-[10.5px] font-bold text-amber">연결하지 못했습니다. 위 오류를 확인하세요.</span>}
+            {tested === 'ok' && <span className="text-[0.65625rem] font-bold text-teal">SMTP·IMAP 연결을 확인했습니다. 이제 저장할 수 있습니다.</span>}
+            {tested === 'fail' && <span className="text-[0.65625rem] font-bold text-amber">연결하지 못했습니다. 위 오류를 확인하세요.</span>}
             {tested === 'none' && mustPassTest && (
-              <span className="text-[10.5px] text-ink3">연결을 확인해야 저장할 수 있습니다.</span>
+              <span className="text-[0.65625rem] text-ink3">연결을 확인해야 저장할 수 있습니다.</span>
             )}
         </div>
       </div>

@@ -15,8 +15,8 @@ export function PurchaseOrderPeek({ row, siblings, onOpenDoc, onClose }: { row: 
   const supply = siblings.reduce((a, r) => a + r.supply, 0);
   return (
     <Modal open onClose={onClose} title={`발주서 · ${row.poDocNo}`} width={640} footer={onOpenDoc ? <Button onClick={onOpenDoc}>발주서 열기</Button> : undefined}>
-      <div className="flex flex-col gap-4 text-[12px] text-ink2">
-        {!onOpenDoc && <p className="rounded-lg bg-panel-alt px-3 py-2 text-[11px] text-ink3">예시 데이터라 발주서 문서는 없습니다. 실제 발주서는 [발주서 열기]로 결재 문서를 엽니다.</p>}
+      <div className="flex flex-col gap-4 text-[0.75rem] text-ink2">
+        {!onOpenDoc && <p className="rounded-lg bg-panel-alt px-3 py-2 text-[0.6875rem] text-ink3">예시 데이터라 발주서 문서는 없습니다. 실제 발주서는 [발주서 열기]로 결재 문서를 엽니다.</p>}
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
           <Info label="사업구분">{row.bizType}</Info>
           <Info label="도입기업">{row.client}</Info>
@@ -24,13 +24,13 @@ export function PurchaseOrderPeek({ row, siblings, onOpenDoc, onClose }: { row: 
           <Info label="공급가액 / 부가세">{won(supply)} / {won(vatOf(supply))}원</Info>
         </dl>
         <div>
-          <h3 className="mb-1.5 text-[11px] font-semibold text-ink3">발주 품목</h3>
+          <h3 className="mb-1.5 text-[0.6875rem] font-semibold text-ink3">발주 품목</h3>
           <ul className="list-disc space-y-0.5 pl-5 text-ink">
             {row.items.map((it) => <li key={it}>{it}</li>)}
           </ul>
         </div>
         <div>
-          <h3 className="mb-1.5 text-[11px] font-semibold text-ink3">지급 조건</h3>
+          <h3 className="mb-1.5 text-[0.6875rem] font-semibold text-ink3">지급 조건</h3>
           <table className="w-full border-collapse text-left">
             <thead>
               <tr>
@@ -62,7 +62,7 @@ export function PurchaseOrderPeek({ row, siblings, onOpenDoc, onClose }: { row: 
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-[11px] font-medium text-ink3">{label}</dt>
+      <dt className="text-[0.6875rem] font-medium text-ink3">{label}</dt>
       <dd className="font-medium text-ink">{children}</dd>
     </div>
   );

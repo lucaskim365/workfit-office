@@ -250,7 +250,7 @@ export default function MobileCommuteAdminScreen() {
             type="button"
             onClick={() => setView(key)}
             aria-pressed={activeView === key}
-            className={`rounded-lg px-3 py-1 text-[11.5px] font-bold transition-all ${
+            className={`rounded-lg px-3 py-1 text-[0.71875rem] font-bold transition-all ${
               activeView === key ? 'bg-ink text-white shadow-2xs' : 'border border-border bg-white text-ink3'
             }`}
           >
@@ -274,9 +274,9 @@ export default function MobileCommuteAdminScreen() {
           <ChevronLeft size={16} />
         </button>
         <div className="flex items-center gap-1.5">
-          <span className="text-[13px] font-black text-ink font-mono">{selectedDateStr}</span>
+          <span className="text-[0.8125rem] font-black text-ink font-mono">{selectedDateStr}</span>
           {selectedDateStr === todayStr && (
-            <span className="rounded bg-teal/15 px-1.5 py-0.2 text-[9.5px] font-bold text-teal">
+            <span className="rounded bg-teal/15 px-1.5 py-0.2 text-[0.59375rem] font-bold text-teal">
               오늘
             </span>
           )}
@@ -293,20 +293,20 @@ export default function MobileCommuteAdminScreen() {
       {/* 2. 요약 배지 바 */}
       <div className="grid grid-cols-4 gap-1.5 px-4 py-2.5 bg-white border-b border-border/50 shrink-0 text-center">
         <div className="rounded-xl bg-panel-alt/60 p-2">
-          <span className="text-[10px] text-ink3 block">정상 출근</span>
-          <span className="text-[14px] font-black text-emerald-600">{summary.working}명</span>
+          <span className="text-[0.625rem] text-ink3 block">정상 출근</span>
+          <span className="text-[0.875rem] font-black text-emerald-600">{summary.working}명</span>
         </div>
         <div className="rounded-xl bg-amber-500/10 p-2 border border-amber-500/20">
-          <span className="text-[10px] text-amber-600 block font-bold">지각</span>
-          <span className="text-[14px] font-black text-amber-600">{summary.late}명</span>
+          <span className="text-[0.625rem] text-amber-600 block font-bold">지각</span>
+          <span className="text-[0.875rem] font-black text-amber-600">{summary.late}명</span>
         </div>
         <div className="rounded-xl bg-teal-soft/20 p-2 border border-teal/20">
-          <span className="text-[10px] text-teal block font-bold">휴가/외근</span>
-          <span className="text-[14px] font-black text-teal">{summary.leave}명</span>
+          <span className="text-[0.625rem] text-teal block font-bold">휴가/외근</span>
+          <span className="text-[0.875rem] font-black text-teal">{summary.leave}명</span>
         </div>
         <div className="rounded-xl bg-panel-alt/60 p-2">
-          <span className="text-[10px] text-ink3 block">미체크</span>
-          <span className="text-[14px] font-black text-ink3">{summary.absent}명</span>
+          <span className="text-[0.625rem] text-ink3 block">미체크</span>
+          <span className="text-[0.875rem] font-black text-ink3">{summary.absent}명</span>
         </div>
       </div>
 
@@ -316,7 +316,7 @@ export default function MobileCommuteAdminScreen() {
           <button
             type="button"
             onClick={() => setFilterTab('all')}
-            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+            className={`rounded-lg px-2.5 py-1 text-[0.6875rem] font-bold transition-all ${
               filterTab === 'all'
                 ? 'bg-ink text-white shadow-2xs'
                 : 'bg-white text-ink3 border border-border hover:bg-panel-alt'
@@ -327,7 +327,7 @@ export default function MobileCommuteAdminScreen() {
           <button
             type="button"
             onClick={() => setFilterTab('anomaly')}
-            className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+            className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] font-bold transition-all ${
               filterTab === 'anomaly'
                 ? 'bg-rose-500 text-white shadow-2xs'
                 : 'bg-white text-rose-500 border border-rose-200 hover:bg-rose-50'
@@ -339,7 +339,7 @@ export default function MobileCommuteAdminScreen() {
           <button
             type="button"
             onClick={() => setFilterTab('leave')}
-            className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+            className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] font-bold transition-all ${
               filterTab === 'leave'
                 ? 'bg-teal text-white shadow-2xs'
                 : 'bg-white text-teal border border-teal/30 hover:bg-teal/5'
@@ -357,7 +357,7 @@ export default function MobileCommuteAdminScreen() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="사원명, 부서, 직급 검색..."
-            className="w-full rounded-xl border border-border bg-white pl-8 pr-3 py-1.5 text-[11.5px] text-ink outline-none placeholder:text-ink3 focus:border-teal"
+            className="w-full rounded-xl border border-border bg-white pl-8 pr-3 py-1.5 text-[0.71875rem] text-ink outline-none placeholder:text-ink3 focus:border-teal"
           />
         </div>
       </div>
@@ -365,7 +365,7 @@ export default function MobileCommuteAdminScreen() {
       {/* 4. 실시간 사원 근태 카드 리스트 */}
       <div className="flex-1 overflow-y-auto px-4 py-2.5 space-y-2">
         {filteredRoster.length === 0 ? (
-          <div className="py-12 text-center text-[12px] text-ink3">
+          <div className="py-12 text-center text-[0.75rem] text-ink3">
             해당 조건에 부합하는 사원이 없습니다.
           </div>
         ) : (
@@ -382,18 +382,18 @@ export default function MobileCommuteAdminScreen() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-panel-alt text-[12px] font-bold text-ink">
+                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-panel-alt text-[0.75rem] font-bold text-ink">
                     {item.name.slice(-2)}
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[12.5px] font-bold text-ink">{item.name}</span>
-                      <span className="text-[10.5px] text-ink3">{item.position}</span>
-                      <span className="rounded bg-panel-alt px-1.5 py-0.2 text-[9px] text-ink2">
+                      <span className="text-[0.78125rem] font-bold text-ink">{item.name}</span>
+                      <span className="text-[0.65625rem] text-ink3">{item.position}</span>
+                      <span className="rounded bg-panel-alt px-1.5 py-0.2 text-[0.5625rem] text-ink2">
                         {item.dept}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 mt-0.5 text-[10.5px] text-ink3 font-mono">
+                    <div className="flex items-center gap-2 mt-0.5 text-[0.65625rem] text-ink3 font-mono">
                       <span>출근: {item.inAt || '—'}</span>
                       <span>·</span>
                       <span>퇴근: {item.isActualOff ? item.outAt : item.inAt ? '근무 중' : '—'}</span>
@@ -404,13 +404,13 @@ export default function MobileCommuteAdminScreen() {
                 <div className="text-right">
                   {item.statusText && (
                     <span
-                      className={`inline-block rounded-md border px-2 py-0.5 text-[10px] font-bold ${STATUS_TONES[item.chipKind].badge}`}
+                      className={`inline-block rounded-md border px-2 py-0.5 text-[0.625rem] font-bold ${STATUS_TONES[item.chipKind].badge}`}
                     >
                       {item.statusText}
                     </span>
                   )}
                   {item.totalMin > 0 && (
-                    <span className="block text-[10px] text-ink3 mt-0.5 font-mono">
+                    <span className="block text-[0.625rem] text-ink3 mt-0.5 font-mono">
                       {Math.floor(item.totalMin / 60)}h {item.totalMin % 60}m
                     </span>
                   )}

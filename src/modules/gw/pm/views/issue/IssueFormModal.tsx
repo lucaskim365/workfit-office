@@ -20,7 +20,7 @@ import { ISSUE_FILE_MAX_TEXT, PM_ISSUE_FILES_ON, filesBad, type PickedFile } fro
  * 협조 요청은 [삭제] 없음 · 댓글 · 첨부가 붙은 옛 이슈는 삭제 막음 [결정 12/01 ⓑ].
  * 이슈 화면 · 통합 사업 현황 [+ 이슈 등록] · 내 업무 [+ 이슈] · 사업별 [+ 하자 · AS 접수] · 🔔 · 검색에서 같이 씀.
  */
-const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[12.5px] text-ink';
+const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[0.78125rem] text-ink';
 const trunc = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
 type V = PmIssueInput & Pick<PmIssue, 'fromDept' | 'toDept' | 'prio' | 'dueDate'>;
 /** 수정 창이 저장할 때 비교할 칸 — 회신 · 확인 · 첨부 목록은 따로 더하기만이라 뺌. '가능' 회신은 상태도 바꾸므로 같은 창에서 회신하면 기준표를 다시 만듦(resync) */
@@ -28,7 +28,7 @@ const BASE_KEYS = ['projectId', 'title', 'cat', 'sev', 'status', 'ownerId', 'wat
 
 function F({ label, req, full, bad, help, children }: { label: string; req?: boolean; full?: boolean; bad?: boolean; help?: string; children: ReactNode }) {
   return (
-    <label className={`grid gap-1 text-[11.5px] font-bold text-ink2 ${full ? 'sm:col-span-2' : ''}`}>
+    <label className={`grid gap-1 text-[0.71875rem] font-bold text-ink2 ${full ? 'sm:col-span-2' : ''}`}>
       <span>{label}{req && <span className="text-danger"> *</span>}</span>
       <div className={bad ? 'rounded ring-2 ring-danger' : ''}>{children}</div>
       {help && <small className="font-normal text-ink3">{help}</small>}
@@ -127,17 +127,17 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
       footer={(
         <div className="flex w-full items-center gap-2">
           {!isNew && !delCoop && <Button variant="secondary" onClick={() => void del()}>삭제</Button>}
-          {delCoop && <small className="text-[11.5px] text-ink3" title="회사 지시 '팀간 업무협조' 기록(요청 · 회신 · 송수신 확인 · 댓글)이 지워지지 않게">협조 요청은 삭제하지 않고 상태를 '해결'로 바꿔 닫습니다</small>}
-          <span className="flex-1 text-right text-[12px] font-bold text-danger" role="alert">{lock ? PARTIAL_LOCK_MSG : err?.[0]}</span>
+          {delCoop && <small className="text-[0.71875rem] text-ink3" title="회사 지시 '팀간 업무협조' 기록(요청 · 회신 · 송수신 확인 · 댓글)이 지워지지 않게">협조 요청은 삭제하지 않고 상태를 '해결'로 바꿔 닫습니다</small>}
+          <span className="flex-1 text-right text-[0.75rem] font-bold text-danger" role="alert">{lock ? PARTIAL_LOCK_MSG : err?.[0]}</span>
           <Button variant="secondary" onClick={onClose}>취소</Button>
           <Button disabled={lock || busy} onClick={() => void save()}>{isNew ? (busy && pend.length ? '올리는 중…' : '등록') : '저장'}</Button>
         </div>
       )}>
-      {isNew && <p className="mb-3 rounded-lg bg-panel-alt px-3 py-2 text-[12px] text-ink2">다른 팀에 협조를 요청하면 <b>수신 팀 · 처리 우선순위</b>를 고르세요 (회사 지시 '팀간 업무협조'). 수신 팀이 처리 가능 여부를 회신합니다. 심각도 <b>긴급</b>으로 등록하면 PM과 담당자에게 바로 보고(에스컬레이션)됩니다.</p>}
-      {!isNew && issue.esc && <p className="mb-3 rounded-lg bg-danger/10 px-3 py-2 text-[12px] font-bold text-danger">윗선에 보고된 이슈입니다</p>}
+      {isNew && <p className="mb-3 rounded-lg bg-panel-alt px-3 py-2 text-[0.75rem] text-ink2">다른 팀에 협조를 요청하면 <b>수신 팀 · 처리 우선순위</b>를 고르세요 (회사 지시 '팀간 업무협조'). 수신 팀이 처리 가능 여부를 회신합니다. 심각도 <b>긴급</b>으로 등록하면 PM과 담당자에게 바로 보고(에스컬레이션)됩니다.</p>}
+      {!isNew && issue.esc && <p className="mb-3 rounded-lg bg-danger/10 px-3 py-2 text-[0.75rem] font-bold text-danger">윗선에 보고된 이슈입니다</p>}
       {say && (say.includes(NOTICE_FAIL) || filesBad(say)
-        ? <p className="mb-3 rounded-lg bg-danger/10 px-3 py-2 text-[12px] font-bold text-danger" role="alert">{say}</p>
-        : <p className="mb-3 rounded-lg bg-blue-soft px-3 py-2 text-[12px] font-bold text-ink" role="status">{say}</p>)}
+        ? <p className="mb-3 rounded-lg bg-danger/10 px-3 py-2 text-[0.75rem] font-bold text-danger" role="alert">{say}</p>
+        : <p className="mb-3 rounded-lg bg-blue-soft px-3 py-2 text-[0.75rem] font-bold text-ink" role="status">{say}</p>)}
       <div className="grid gap-3 sm:grid-cols-2">
         <F label="요청 팀" help={people.myDeptId ? '기본 = 내 본직 부서' : '내 부서가 없어 비어 있습니다 — 그대로 등록할 수 있습니다'}>
           {deptSel(v.fromDept, (id) => set('fromDept', id), '부서 없음', '요청 팀', people.deptOpts)}
@@ -189,20 +189,20 @@ export function IssueFormModal({ issue, site, d, people, mut, shortOf, onDone, o
         <F label="상태">
           <select className={inp} value={v.status} onChange={(e) => set('status', e.target.value)}>{[...new Set([...ISSUE_STATES, v.status])].map((x) => <option key={x}>{x}</option>)}</select>
         </F>
-        <div className="grid gap-1 text-[11.5px] font-bold text-ink2 sm:col-span-2">
+        <div className="grid gap-1 text-[0.71875rem] font-bold text-ink2 sm:col-span-2">
           <span>관련자 <small className="font-normal text-ink3">— 같이 확인해야 할 사람 · 내 업무 처리할 일과 🔔 알림에 뜹니다</small></span>
-          <div className="flex max-h-[110px] flex-wrap gap-1.5 overflow-y-auto rounded border border-border p-2">
+          <div className="flex max-h-[6.875rem] flex-wrap gap-1.5 overflow-y-auto rounded border border-border p-2">
             {people.people.map((u) => (
-              <label key={u.id} className={`flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[11.5px] font-normal ${v.watchIds.includes(u.id) ? 'border-navy bg-blue-soft text-ink' : 'border-border text-ink2'}`}>
+              <label key={u.id} className={`flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[0.71875rem] font-normal ${v.watchIds.includes(u.id) ? 'border-navy bg-blue-soft text-ink' : 'border-border text-ink2'}`}>
                 <input type="checkbox" className="h-3 w-3" checked={v.watchIds.includes(u.id)} onChange={() => toggleWatch(u.id)} />{u.label}
               </label>
             ))}
           </div>
         </div>
-        <F label="협조 요청 내용 / 현상" full><textarea className={`${inp} min-h-[70px]`} value={v.desc} onChange={(e) => set('desc', e.target.value)} /></F>
-        <F label="조치 내용" full bad={bad('action')} help="해결로 바꿀 때는 꼭 적어 주세요"><textarea className={`${inp} min-h-[70px]`} value={v.action} onChange={(e) => set('action', e.target.value)} /></F>
+        <F label="협조 요청 내용 / 현상" full><textarea className={`${inp} min-h-[4.375rem]`} value={v.desc} onChange={(e) => set('desc', e.target.value)} /></F>
+        <F label="조치 내용" full bad={bad('action')} help="해결로 바꿀 때는 꼭 적어 주세요"><textarea className={`${inp} min-h-[4.375rem]`} value={v.action} onChange={(e) => set('action', e.target.value)} /></F>
         {isNew && PM_ISSUE_FILES_ON && (
-          <div className="grid gap-1.5 text-[11.5px] font-bold text-ink2 sm:col-span-2">
+          <div className="grid gap-1.5 text-[0.71875rem] font-bold text-ink2 sm:col-span-2">
             <span className="flex items-center gap-2">사진 · 파일 <small className="font-normal text-ink3">— 한 파일 {ISSUE_FILE_MAX_TEXT} · {ISSUE_FILES_MAX}개까지, 등록하면 이슈 번호가 정해진 뒤 올라갑니다</small><span className="flex-1" />
               <FilePick label="파일 · 사진 고르기" already={pend.length} disabled={busy} onPick={(fs) => { setPend((o) => [...o, ...fs]); if (err?.[1] === 'files') setErr(null); }} onBad={(m) => setErr([m, 'files'])} />
             </span>

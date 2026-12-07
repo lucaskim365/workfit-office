@@ -89,7 +89,7 @@ export function RosterOrderModal({ open, onClose }: Props) {
         </>
       }
     >
-      <p className="mb-2 text-[11px] text-ink3">
+      <p className="mb-2 text-[0.6875rem] text-ink3">
         끌어서 옮기거나 ▲▼, 순번 입력으로 순서를 바꿉니다. 저장하면 근태·업무계획 등 모든 인원 목록에 전사 공통으로 적용됩니다.
       </p>
       <input
@@ -97,9 +97,9 @@ export function RosterOrderModal({ open, onClose }: Props) {
         value={keyword}
         onChange={(e) => setKeyword(e.target.value)}
         placeholder="이름·부서로 찾기 (찾는 동안 끌어서 옮기기는 꺼집니다)"
-        className="mb-2 h-8 w-full rounded-lg border border-border bg-panel-alt/40 px-2.5 text-[11px] text-ink outline-none focus:border-teal/50"
+        className="mb-2 h-8 w-full rounded-lg border border-border bg-panel-alt/40 px-2.5 text-[0.6875rem] text-ink outline-none focus:border-teal/50"
       />
-      <ol className="content-scroll max-h-[calc(60vh/var(--font-scale,1))] space-y-1 overflow-y-auto pr-1">
+      <ol className="content-scroll max-h-[60vh] space-y-1 overflow-y-auto pr-1">
         {ids.map((id, i) => {
           const u = byId.get(id);
           if (!u || !matches(id)) return null;
@@ -122,7 +122,7 @@ export function RosterOrderModal({ open, onClose }: Props) {
                 dragIndex === i ? 'border-teal bg-teal-soft/30' : 'border-border bg-panel-alt/40'
               } ${draggable ? 'cursor-grab' : ''}`}
             >
-              {draggable && <span className="select-none text-[12px] text-ink3">⠿</span>}
+              {draggable && <span className="select-none text-[0.75rem] text-ink3">⠿</span>}
               <input
                 key={`${id}-${i}`}
                 type="number"
@@ -135,18 +135,18 @@ export function RosterOrderModal({ open, onClose }: Props) {
                   const to = Number((e.target as HTMLInputElement).value) - 1;
                   if (Number.isInteger(to)) moveTo(i, Math.max(0, Math.min(ids.length - 1, to)));
                 }}
-                className="h-6 w-11 rounded border border-border bg-panel px-1 text-center text-[11px] font-bold text-teal outline-none focus:border-teal/50"
+                className="h-6 w-11 rounded border border-border bg-panel px-1 text-center text-[0.6875rem] font-bold text-teal outline-none focus:border-teal/50"
               />
               <div className="min-w-0 flex-1">
-                <span className="text-[12px] font-bold text-ink">{u.name}</span>
-                <span className="ml-1.5 text-[10.5px] text-ink3">{[u.dept, u.position, u.jobTitle].filter(Boolean).join(' · ')}</span>
+                <span className="text-[0.75rem] font-bold text-ink">{u.name}</span>
+                <span className="ml-1.5 text-[0.65625rem] text-ink3">{[u.dept, u.position, u.jobTitle].filter(Boolean).join(' · ')}</span>
               </div>
               <button
                 type="button"
                 onClick={() => moveTo(i, i - 1)}
                 disabled={i === 0}
                 title="위로"
-                className="grid h-6 w-6 place-items-center rounded-md border border-border text-[11px] text-ink2 hover:bg-panel disabled:opacity-30"
+                className="grid h-6 w-6 place-items-center rounded-md border border-border text-[0.6875rem] text-ink2 hover:bg-panel disabled:opacity-30"
               >
                 ▲
               </button>
@@ -155,7 +155,7 @@ export function RosterOrderModal({ open, onClose }: Props) {
                 onClick={() => moveTo(i, i + 1)}
                 disabled={i === ids.length - 1}
                 title="아래로"
-                className="grid h-6 w-6 place-items-center rounded-md border border-border text-[11px] text-ink2 hover:bg-panel disabled:opacity-30"
+                className="grid h-6 w-6 place-items-center rounded-md border border-border text-[0.6875rem] text-ink2 hover:bg-panel disabled:opacity-30"
               >
                 ▼
               </button>

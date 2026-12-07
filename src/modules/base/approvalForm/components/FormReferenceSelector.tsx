@@ -18,24 +18,24 @@ export interface FormReferenceSelectorProps {
  */
 export function FormReferenceSelector({ deptId, userIds, depts, users, org, onChange }: FormReferenceSelectorProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const chip = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-soft text-teal text-[11.5px] font-bold border border-teal/15 shadow-2xs';
-  const tag = 'text-[10px] font-extrabold text-teal/70';
-  const remove = 'hover:text-red-500 font-bold transition-colors ml-1 cursor-pointer text-[10.5px]';
+  const chip = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-soft text-teal text-[0.71875rem] font-bold border border-teal/15 shadow-2xs';
+  const tag = 'text-[0.625rem] font-extrabold text-teal/70';
+  const remove = 'hover:text-red-500 font-bold transition-colors ml-1 cursor-pointer text-[0.65625rem]';
 
   return (
     <div className="rounded-xl border border-border bg-panel p-5 space-y-4">
       <div className="flex items-center justify-between border-b border-border pb-2.5">
-        <span className="text-[13px] font-bold text-ink flex items-center gap-1.5">기본 참조 대상</span>
+        <span className="text-[0.8125rem] font-bold text-ink flex items-center gap-1.5">기본 참조 대상</span>
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="px-2.5 py-1 rounded bg-teal text-white text-[11px] font-bold hover:bg-teal-dark transition-colors cursor-pointer shadow-xs"
+          className="px-2.5 py-1 rounded bg-teal text-white text-[0.6875rem] font-bold hover:bg-teal-dark transition-colors cursor-pointer shadow-xs"
         >
           대상 선택
         </button>
       </div>
 
-      <div className="flex min-h-[38px] flex-wrap items-center gap-1.5 rounded-lg border border-dashed border-border p-2.5 bg-panel-alt/30">
+      <div className="flex min-h-[2.375rem] flex-wrap items-center gap-1.5 rounded-lg border border-dashed border-border p-2.5 bg-panel-alt/30">
         {deptId && (
           <span className={chip}>
             <span className={tag}>[부서]</span>
@@ -54,9 +54,9 @@ export function FormReferenceSelector({ deptId, userIds, depts, users, org, onCh
             </button>
           </span>
         ))}
-        {!deptId && userIds.length === 0 && <div className="text-[11px] text-ink3 my-auto pl-1">지정된 대상이 없습니다. (지정 안 함)</div>}
+        {!deptId && userIds.length === 0 && <div className="text-[0.6875rem] text-ink3 my-auto pl-1">지정된 대상이 없습니다. (지정 안 함)</div>}
       </div>
-      <div className="text-[10.5px] text-ink3">기안 상신 즉시 참조 열람할 사용자(여러 명)와 부서(하나)</div>
+      <div className="text-[0.65625rem] text-ink3">기안 상신 즉시 참조 열람할 사용자(여러 명)와 부서(하나)</div>
 
       {modalOpen && (
         <SelectorDialog

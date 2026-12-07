@@ -147,7 +147,7 @@ function UserField({ value, onSet, org }: { value: string; onSet: (text: string,
   return (
     <span className={`${FIELD} flex items-center gap-1`}>
       <button type="button" onClick={() => setOpen(true)} className="flex min-w-0 items-center gap-1 rounded px-1 text-left hover:bg-[#f0f4f4] print:px-0" style={INHERIT}>
-        {value ? <span className="truncate">{value}</span> : <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-teal print:hidden"><Building2 size={12} />임직원 검색</span>}
+        {value ? <span className="truncate">{value}</span> : <span className="inline-flex items-center gap-1 text-[0.71875rem] font-semibold text-teal print:hidden"><Building2 size={12} />임직원 검색</span>}
       </button>
       {value && (
         <button type="button" onClick={() => onSet('')} className="text-[#999] hover:text-rose-500 print:hidden" title="지우기">
@@ -243,7 +243,7 @@ export function SheetFormTitle({ text }: { text: string }) {
       const t = td.getBoundingClientRect();
       const s = stamp?.getBoundingClientRect();
       if (!s || !t.width || s.left <= t.right) return setShift(0);
-      // 화면 배율(zoom) — 화면 px 를 CSS px 로
+      // 확대(zoom)가 걸린 곳이면 화면 px 를 배치 px 로
       setShift(((s.left - t.right) / 2) * (td.offsetWidth / t.width));
     };
     measure();
@@ -291,7 +291,7 @@ function UsersField({ value, onSet, org }: { value: string; onSet: (text: string
           </button>
         </span>
       ))}
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded px-1 text-[11.5px] font-semibold text-teal hover:bg-[#f0f4f4] print:hidden">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 rounded px-1 text-[0.71875rem] font-semibold text-teal hover:bg-[#f0f4f4] print:hidden">
         <Building2 size={12} />
         {names.length ? '추가' : '임직원 검색'}
       </button>
@@ -339,7 +339,7 @@ function SelectCell({ options, raw, onSet }: { options: string[]; raw: string; o
             setTyping(false);
             onSet('');
           }}
-          className="shrink-0 px-1 text-[10.5px] font-semibold text-teal hover:underline print:hidden"
+          className="shrink-0 px-1 text-[0.65625rem] font-semibold text-teal hover:underline print:hidden"
         >
           선택으로
         </button>
@@ -414,7 +414,7 @@ function CellField({ input, sheet, r, c, width, onSet, org }: { input: CellInput
     case 'select': {
       const options = draftOptions(sheet, input);
       // 종속 선택 — 기준 칸에서 아직 안 골랐거나 이 칸이 필요 없는 값이면 쓸 수 없는 칸
-      if (input.depends && options.length === 0) return <span className="block px-1 text-[11px] text-[#bbb] print:hidden">—</span>;
+      if (input.depends && options.length === 0) return <span className="block px-1 text-[0.6875rem] text-[#bbb] print:hidden">—</span>;
       return <SelectCell options={options} raw={raw} onSet={onSet} />;
     }
     case 'multiSelect': {
@@ -688,8 +688,8 @@ export function SheetDraftForm({
   const shownValue = (name: string) => (pickers?.labels?.[name] ?? "");
 
   // 문서가 고친 틀(표 모양 고치기)을 가졌으면 버전 틀을 못 읽어도 그 틀로 보인다(상신도 그 틀로 검사된다)
-  if (isLoading && !sheet) return <div className="py-10 text-center text-[12px] text-[#888]">서식을 불러오는 중…</div>;
-  if (!sheet) return <div className="py-10 text-center text-[12px] text-rose-600">서식 틀(v{version})을 읽지 못했습니다.</div>;
+  if (isLoading && !sheet) return <div className="py-10 text-center text-[0.75rem] text-[#888]">서식을 불러오는 중…</div>;
+  if (!sheet) return <div className="py-10 text-center text-[0.75rem] text-rose-600">서식 틀(v{version})을 읽지 못했습니다.</div>;
 
   const set = (r: number, c: number, text: string, ref?: string) => {
     // 기안자가 쓴 '='는 수식이 아니라 글자 — 수식은 서식 틀에만 있다
@@ -915,7 +915,7 @@ export function SheetDraftForm({
         />
       )}
       {xlsxNotice && !editing && (
-        <div className="mb-2 flex items-start gap-2 rounded border border-teal/40 bg-teal-soft/20 px-2.5 py-1.5 text-[11.5px] leading-relaxed text-[#333] print:hidden">
+        <div className="mb-2 flex items-start gap-2 rounded border border-teal/40 bg-teal-soft/20 px-2.5 py-1.5 text-[0.71875rem] leading-relaxed text-[#333] print:hidden">
           <div className="min-w-0 flex-1">
             <div>
               <span className="font-semibold">{xlsxNotice.done}</span> <span className="text-[#888]">{xlsxNotice.fileName}</span>
@@ -936,7 +936,7 @@ export function SheetDraftForm({
       )}
       {canImport && (
         // 다른 문서 값 가져오기 — 관련 문서로 고른 문서, 또는 검색해서 고른 문서의 같은 이름(칸 옆 글자) 칸 값을 복사(§11.4). 인쇄에는 안 나옴
-        <div className="mb-2 flex flex-wrap items-center gap-1.5 rounded border border-dashed border-teal/40 bg-teal-soft/20 px-2 py-1.5 text-[11px] print:hidden">
+        <div className="mb-2 flex flex-wrap items-center gap-1.5 rounded border border-dashed border-teal/40 bg-teal-soft/20 px-2 py-1.5 text-[0.6875rem] print:hidden">
           <span className="font-semibold text-[#444]">다른 문서 값 가져오기</span>
           {searchSource && (
             <button
@@ -954,7 +954,7 @@ export function SheetDraftForm({
               key={src.id}
               type="button"
               onClick={() => importFrom(src)}
-              className="flex max-w-[260px] items-center gap-1 rounded bg-white px-2 py-0.5 font-semibold text-teal shadow-xs hover:bg-teal-soft/60"
+              className="flex max-w-[16.25rem] items-center gap-1 rounded bg-white px-2 py-0.5 font-semibold text-teal shadow-xs hover:bg-teal-soft/60"
               title={`${src.label}의 같은 이름 칸 값을 가져옵니다`}
             >
               <Download className="h-3 w-3 shrink-0" />
@@ -966,7 +966,7 @@ export function SheetDraftForm({
       {/* 표 모양 고치기 — 열·행 넣기·지우기, 병합, 수식(금액·연동 칸 등 보호 칸은 그대로). 인쇄에는 안 나옴 */}
       {canEditShape && !editing && (
         // 시트 위(종이 윗여백)에 띄운다 — 줄을 차지하면 시트 맨 위 로고가 종이 위에서 떨어져 보인다
-        <div className="absolute bottom-full right-0 mb-1 flex flex-wrap items-center justify-end gap-1.5 text-[11px] print:hidden">
+        <div className="absolute bottom-full right-0 mb-1 flex flex-wrap items-center justify-end gap-1.5 text-[0.6875rem] print:hidden">
           {own && (
             <span className="rounded bg-amber-50 px-1.5 py-0.5 font-semibold text-amber-700">기안자가 표 모양을 고친 문서입니다</span>
           )}
@@ -1038,7 +1038,7 @@ export function SheetDraftForm({
       )}
       {editing ? (
         <div className="print:hidden">
-          <div className="mb-1.5 rounded border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] leading-relaxed text-amber-800">
+          <div className="mb-1.5 rounded border border-amber-200 bg-amber-50 px-2 py-1.5 text-[0.6875rem] leading-relaxed text-amber-800">
             엑셀처럼 열·행을 넣거나 지우고, 병합하고, 수식을 고칠 수 있습니다. 🔒 표시 칸(금액·연동 칸, 문서 정보, 결재란, 직인, 자동번호)과 그 칸이 든 행·열은 고칠 수 없습니다.
             새로 만든 칸에 쓸 글자도 여기서 쓰세요. 다 고쳤으면 [고치기 끝].
             {editNotice && <div className="mt-0.5 font-semibold text-rose-600">{editNotice}</div>}
@@ -1064,7 +1064,7 @@ export function SheetDraftForm({
               return s;
             }}
             paste={draftEditPaste}
-            renderBadge={(r, c) => (isProtectedCell(editing.sheet, r, c) ? <span className="text-[9px]" title="고칠 수 없는 칸">🔒</span> : null)}
+            renderBadge={(r, c) => (isProtectedCell(editing.sheet, r, c) ? <span className="text-[0.5625rem]" title="고칠 수 없는 칸">🔒</span> : null)}
             onNotice={setEditNotice}
             height="60vh"
             toolbarExtra={
@@ -1072,7 +1072,7 @@ export function SheetDraftForm({
                 <button
                   type="button"
                   onClick={finishEdit}
-                  className="h-7 rounded-md bg-teal px-2.5 text-[11.5px] font-bold text-white hover:opacity-90"
+                  className="h-7 rounded-md bg-teal px-2.5 text-[0.71875rem] font-bold text-white hover:opacity-90"
                 >
                   고치기 끝
                 </button>
@@ -1082,7 +1082,7 @@ export function SheetDraftForm({
                     setEditing(null);
                     setEditNotice('');
                   }}
-                  className="h-7 rounded-md border border-border bg-white px-2 text-[11.5px] font-semibold text-ink2 hover:bg-panel-alt"
+                  className="h-7 rounded-md border border-border bg-white px-2 text-[0.71875rem] font-semibold text-ink2 hover:bg-panel-alt"
                 >
                   취소
                 </button>
@@ -1107,10 +1107,10 @@ export function SheetDraftForm({
             // 자동번호 칸 — 상신하면 서식 규칙으로 번호가 매겨진다(재상신은 받은 번호 그대로)
             if (props.autoNo) {
               const v = String(sheet.rows[r]?.[sheet.cols[c]] ?? '');
-              return v || <span className="text-[11px] text-[#999] print:hidden">상신하면 자동으로 매겨집니다 (예: {autoNumberPreview(props.autoNo)})</span>;
+              return v || <span className="text-[0.6875rem] text-[#999] print:hidden">상신하면 자동으로 매겨집니다 (예: {autoNumberPreview(props.autoNo)})</span>;
             }
             // 안내문 칸 — 작성할 때만 흐리게(결재·인쇄 화면엔 안 나옴)
-            if (props.guide) return <span className="text-[11px] text-[#777] print:hidden">{String(sheet.rows[r]?.[sheet.cols[c]] ?? '')}</span>;
+            if (props.guide) return <span className="text-[0.6875rem] text-[#777] print:hidden">{String(sheet.rows[r]?.[sheet.cols[c]] ?? '')}</span>;
             // 문서 머리 부품 칸 — 결재란(누르면 결재선 편집)·로고·기안자 서명
             const slot = slotOf(bind);
             if (slot === 'extras') return '';
@@ -1137,14 +1137,14 @@ export function SheetDraftForm({
                   title="사용기간 및 휴가 정보 선택"
                   className="flex w-full items-center justify-between gap-1.5 rounded px-1 py-0.5 text-left hover:bg-[#f3f7fe] print:p-0"
                 >
-                  <span className={shown ? '' : 'text-[11px] text-[#999] print:hidden'}>{shown || pickers.placeholder}</span>
+                  <span className={shown ? '' : 'text-[0.6875rem] text-[#999] print:hidden'}>{shown || pickers.placeholder}</span>
                   <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#2f6fe4] print:hidden" />
                 </button>
               );
             }
             if (typeof cellName === 'string' && lockedNames?.includes(cellName)) {
               const shown = displayValue(sheet, r, sheet.cols[c]);
-              return <span title="근태 기록에서 자동으로 채웁니다">{shown || <span className="text-[11px] text-[#999] print:hidden">근태 기록에서 채움</span>}</span>;
+              return <span title="근태 기록에서 자동으로 채웁니다">{shown || <span className="text-[0.6875rem] text-[#999] print:hidden">근태 기록에서 채움</span>}</span>;
             }
             const span = sheet.merges.find((m) => m.startRow === r && m.startCol === c)?.colSpan ?? 1;
             const width = sheet.cols.slice(c, c + span).reduce((sum, k) => sum + (sheet.colWidths[k] ?? DEFAULT_COL_WIDTH), 0);
@@ -1158,7 +1158,7 @@ export function SheetDraftForm({
             const sec = sections.find((x) => x.last === r);
             if (!sec) return null;
             return (
-              <div className="flex items-center gap-1.5 border-x border-b border-dashed border-violet-300 bg-violet-50/60 px-2 py-1 text-[11px]">
+              <div className="flex items-center gap-1.5 border-x border-b border-dashed border-violet-300 bg-violet-50/60 px-2 py-1 text-[0.6875rem]">
                 <span className="font-semibold text-violet-700">{sec.label}</span>
                 <span className="text-[#888]">{sec.last - sec.first + 1}줄</span>
                 {xlsxLock[sec.id] ? (
@@ -1229,7 +1229,7 @@ export function SheetDraftForm({
             return (
               <span
                 title="꼭 써야 하는 칸입니다"
-                className={`${missing ? REQUIRED_EMPTY_CLASS : ''} pointer-events-none absolute -right-0.5 -top-1 z-10 text-[15px] font-extrabold leading-none text-rose-600 print:hidden`}
+                className={`${missing ? REQUIRED_EMPTY_CLASS : ''} pointer-events-none absolute -right-0.5 -top-1 z-10 text-[0.9375rem] font-extrabold leading-none text-rose-600 print:hidden`}
               >
                 *
               </span>
@@ -1238,7 +1238,7 @@ export function SheetDraftForm({
           cellClassName={(r, c) => {
             // 반복 구간 — 첫 열 왼쪽에 보라색 띠(아래 [행 추가]와 같은 색). 칸 위치 지정 없이 안쪽 그림자로, 인쇄엔 안 나옴
             if (c !== 0) return undefined;
-            return sections.some((x) => r >= x.first && r <= x.last) ? 'shadow-[inset_3px_0_0_#8b5cf6] print:shadow-none' : undefined;
+            return sections.some((x) => r >= x.first && r <= x.last) ? 'shadow-[inset_0.1875rem_0_0_#8b5cf6] print:shadow-none' : undefined;
           }}
         />
       </div>

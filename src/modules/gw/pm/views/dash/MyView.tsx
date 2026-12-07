@@ -24,7 +24,7 @@ import { CardHead, ScreenHead, SiteStatusTag } from './parts';
  */
 const WD = '일월화수목금토';
 const sec = 'rounded-xl border border-border bg-panel shadow-sm';
-const th = 'px-3 py-2 text-left text-[11px] font-bold text-ink3';
+const th = 'px-3 py-2 text-left text-[0.6875rem] font-bold text-ink3';
 const td = 'px-3 py-2 align-middle';
 
 function PrioTag({ t, d }: { t: PmTask; d: PmDerived }) {
@@ -43,7 +43,7 @@ export function PctInput({ pct, onSet, onBad }: { pct: number; onSet: (n: number
     <span className="inline-flex items-center gap-0.5 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
       <input type="number" min={0} max={100} step={1} defaultValue={pct} key={pct} aria-label="실적 진행률"
         title="실적 진행률 기록 (0~100) — 바꾸면 업무 목록에 바로 반영"
-        className="w-[52px] rounded border border-border-hi bg-panel px-1.5 py-0.5 text-right text-[12px]"
+        className="w-[3.25rem] rounded border border-border-hi bg-panel px-1.5 py-0.5 text-right text-[0.75rem]"
         onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
         onBlur={(e) => {
           const v = e.target.value;
@@ -120,7 +120,7 @@ export function MyView() {
   const goView = (v: string) => { const [vv, q] = v.split('?'); const n = new URLSearchParams(q ?? ''); n.set('v', vv); setParams(n); };
 
   const msgBar = msg && (
-    <div className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-[12px] ${msg.bad ? 'border-danger/30 bg-danger/5 text-danger' : 'border-teal/30 bg-teal-soft/30 text-ink'}`}>
+    <div className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-[0.75rem] ${msg.bad ? 'border-danger/30 bg-danger/5 text-danger' : 'border-teal/30 bg-teal-soft/30 text-ink'}`}>
       <span className="flex-1">{msg.text}</span>
       <Button size="sm" variant="ghost" onClick={() => setMsg(null)}>닫기</Button>
     </div>
@@ -146,15 +146,15 @@ export function MyView() {
       return (
         <tr key={t.id} onClick={() => modals.openTask(t.id)} className="cursor-pointer border-b border-border last:border-b-0 hover:bg-panel-alt" title="누르면 업무 상세">
           <td className={td}><PrioTag t={t} d={d} /></td>
-          <td className={`${td} whitespace-nowrap text-[11.5px]`}><ProjectTag>{shortOf(t.projectId)}</ProjectTag> <span className="text-ink3">{t.code}</span>{t.milestone && <b className="ml-1 text-amber" title="마일스톤">◆</b>}</td>
+          <td className={`${td} whitespace-nowrap text-[0.71875rem]`}><ProjectTag>{shortOf(t.projectId)}</ProjectTag> <span className="text-ink3">{t.code}</span>{t.milestone && <b className="ml-1 text-amber" title="마일스톤">◆</b>}</td>
           <td className={td}>
-            <span className="text-[12.5px] text-ink">{t.name}</span>
+            <span className="text-[0.78125rem] text-ink">{t.name}</span>
             {t.subAssigneeIds.includes(me) && <Tag title="부 담당">부</Tag>}
-            <div className="text-[11px] text-ink3">{p?.company} · 산출물 {t.output || '-'}{subs.length ? ` · 세부 ${subs.filter((s) => s.done).length}/${subs.length} 완료` : ''}</div>
+            <div className="text-[0.6875rem] text-ink3">{p?.company} · 산출물 {t.output || '-'}{subs.length ? ` · 세부 ${subs.filter((s) => s.done).length}/${subs.length} 완료` : ''}</div>
           </td>
-          <td className={`${td} whitespace-nowrap text-[11.5px] text-ink2`}>{span(t)}</td>
+          <td className={`${td} whitespace-nowrap text-[0.71875rem] text-ink2`}>{span(t)}</td>
           <td className={td}>
-            <div className="flex items-center gap-2"><span className="w-[70px]"><ProgressBar pct={l.pct} /></span><PctInput pct={l.pct} onSet={(n) => setPct(t, n)} onBad={() => say('진행률은 0~100 사이 숫자로 입력하세요', true)} /></div>
+            <div className="flex items-center gap-2"><span className="w-[4.375rem]"><ProgressBar pct={l.pct} /></span><PctInput pct={l.pct} onSet={(n) => setPct(t, n)} onBad={() => say('진행률은 0~100 사이 숫자로 입력하세요', true)} /></div>
           </td>
           <td className={td} onClick={(e) => e.stopPropagation()}>
             <div className="flex gap-1">
@@ -168,7 +168,7 @@ export function MyView() {
       );
     };
     const sortBtns = (v: MySort, set: (m: MySort) => void, reset: () => void) => (
-      <div className="inline-flex overflow-hidden rounded-md border border-border-hi text-[11.5px] font-bold">
+      <div className="inline-flex overflow-hidden rounded-md border border-border-hi text-[0.71875rem] font-bold">
         {MY_SORTS.map(([id, nm, tip], i) => (
           <button key={id} type="button" title={tip} onClick={() => { set(id); reset(); }}
             className={`px-2.5 py-1 ${i ? 'border-l border-border-hi' : ''} ${v === id ? 'bg-navy text-white' : 'text-ink2 hover:bg-panel-alt'}`}>{nm}</button>
@@ -179,14 +179,14 @@ export function MyView() {
       <div className="flex justify-center gap-1 border-t border-border px-3 py-2">
         {cur > 1 && <Button size="sm" onClick={() => set(cur - 1)}>‹ 이전</Button>}
         {Array.from({ length: n }, (_, i) => (
-          <button key={i} type="button" onClick={() => set(i + 1)} className={`rounded-md px-2.5 py-1 text-[11px] font-bold ${cur === i + 1 ? 'bg-teal-soft text-teal' : 'border border-border text-ink2'}`}>{i + 1}</button>
+          <button key={i} type="button" onClick={() => set(i + 1)} className={`rounded-md px-2.5 py-1 text-[0.6875rem] font-bold ${cur === i + 1 ? 'bg-teal-soft text-teal' : 'border border-border text-ink2'}`}>{i + 1}</button>
         ))}
         {cur < n && <Button size="sm" onClick={() => set(cur + 1)}>다음 ›</Button>}
       </div>
     );
     const table = (rows: PmTask[], empty: string) => (
       <div className="overflow-x-auto">
-        <table className="w-full text-[12px]">
+        <table className="w-full text-[0.75rem]">
           <thead><tr className="border-b border-border"><th className={th}>우선</th><th className={th}>번호</th><th className={th}>업무 · 산출물</th><th className={th}>기간</th><th className={th}>진행률</th><th className={th} /></tr></thead>
           <tbody>{rows.length ? rows.map(row) : <tr><td colSpan={6}><EmptyHint title={empty} /></td></tr>}</tbody>
         </table>
@@ -197,17 +197,17 @@ export function MyView() {
         {head}
         <div className={`${sec} flex flex-wrap items-center gap-2.5 px-4 py-2.5`}>
           <Button size="sm" onClick={() => { setMsg(null); setBoard(null); }}>← 내 업무 홈</Button>
-          <b className="text-[13px] text-ink">{board === 'all' ? '전체 사업' : shortOf(board)} 업무</b>
-          <span className="text-[11.5px] text-ink3">지금 할 일 {P.total} · 나중에 할 일 {PL.total}</span>
+          <b className="text-[0.8125rem] text-ink">{board === 'all' ? '전체 사업' : shortOf(board)} 업무</b>
+          <span className="text-[0.71875rem] text-ink3">지금 할 일 {P.total} · 나중에 할 일 {PL.total}</span>
         </div>
         {msgBar}
         <section className={sec}>
-          <CardHead title="지금 할 일"><span className="flex-1" /><span className="text-[11px] text-ink3">지연 · 7일 내 마감 · 진행 중 · 진행률을 입력하면 바로 저장 · 줄을 누르면 상세</span>{sortBtns(sort, setSort, () => setPg(1))}</CardHead>
+          <CardHead title="지금 할 일"><span className="flex-1" /><span className="text-[0.6875rem] text-ink3">지연 · 7일 내 마감 · 진행 중 · 진행률을 입력하면 바로 저장 · 줄을 누르면 상세</span>{sortBtns(sort, setSort, () => setPg(1))}</CardHead>
           {table(P.rows, '지금 할 일이 없습니다')}
           {pager(P.page, P.n, setPg)}
         </section>
         <section className={sec}>
-          <CardHead title={`나중에 할 일 ${PL.total}`}><span className="flex-1" /><span className="text-[11px] text-ink3">지금은 손을 떼 둔 업무 · 지연 집계는 그대로</span>{sortBtns(sortL, setSortL, () => setPgL(1))}</CardHead>
+          <CardHead title={`나중에 할 일 ${PL.total}`}><span className="flex-1" /><span className="text-[0.6875rem] text-ink3">지금은 손을 떼 둔 업무 · 지연 집계는 그대로</span>{sortBtns(sortL, setSortL, () => setPgL(1))}</CardHead>
           {table(PL.rows, "지금 할 일에서 [나중에]를 누르면 여기로 옮겨집니다")}
           {pager(PL.page, PL.n, setPgL)}
         </section>
@@ -221,9 +221,9 @@ export function MyView() {
   const dt = new Date(`${today}T00:00:00`);
   const KBox = ({ n, label, tone, onClick, title, children }: { n?: number; label: string; tone?: string; onClick?: () => void; title?: string; children?: ReactNode }) => (
     <button type="button" onClick={onClick} disabled={!onClick} title={title}
-      className={`flex h-[88px] w-[108px] flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-panel ${onClick ? 'hover:border-teal' : 'cursor-default'}`}>
-      {children ?? <b className={`text-[26px] font-extrabold leading-none ${n ? tone ?? 'text-ink' : 'text-ink'}`}>{n}</b>}
-      <span className="text-[10.5px] font-bold text-ink3">{label}</span>
+      className={`flex h-[5.5rem] w-[6.75rem] flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-panel ${onClick ? 'hover:border-teal' : 'cursor-default'}`}>
+      {children ?? <b className={`text-[1.625rem] font-extrabold leading-none ${n ? tone ?? 'text-ink' : 'text-ink'}`}>{n}</b>}
+      <span className="text-[0.65625rem] font-bold text-ink3">{label}</span>
     </button>
   );
   const inboxRef = 'pm-my-inbox';
@@ -237,11 +237,11 @@ export function MyView() {
       {/* 오늘 숫자 4개 (11-12 내 업무 = 내 하루) */}
       <div className="flex flex-wrap items-center gap-6 rounded-2xl border border-blue/20 bg-gradient-to-r from-blue-soft to-panel px-5 py-4">
         <div className="flex min-w-0 flex-1 items-center gap-4">
-          <span className="grid h-[52px] w-[52px] flex-none place-items-center rounded-full bg-navy text-[15px] font-extrabold text-white ring-4 ring-white">{name.slice(-2)}</span>
+          <span className="grid h-[3.25rem] w-[3.25rem] flex-none place-items-center rounded-full bg-navy text-[0.9375rem] font-extrabold text-white ring-4 ring-white">{name.slice(-2)}</span>
           <div className="min-w-0">
-            <small className="text-[10.5px] font-bold text-ink3">{dt.getMonth() + 1}월 {dt.getDate()}일 {WD[dt.getDay()]}요일</small>
-            <h3 className="my-0.5 text-[17px] font-extrabold text-ink">{people.labelOf(me)}님, 오늘 챙길 일이에요</h3>
-            <span className="text-[11.5px] text-ink3">
+            <small className="text-[0.65625rem] font-bold text-ink3">{dt.getMonth() + 1}월 {dt.getDate()}일 {WD[dt.getDay()]}요일</small>
+            <h3 className="my-0.5 text-[1.0625rem] font-extrabold text-ink">{people.labelOf(me)}님, 오늘 챙길 일이에요</h3>
+            <span className="text-[0.71875rem] text-ink3">
               {w.nLate ? <>지연된 업무 <b className="text-danger">{w.nLate}건</b>부터 진행률을 적어 주세요</> : w.nWeek ? <>이번 주 마감 <b>{w.nWeek}건</b>이 있어요</> : '급한 업무는 없어요'}
               {ib.total ? ` · 나에게 온 일 ${ib.total}건` : ''}
             </span>
@@ -252,9 +252,9 @@ export function MyView() {
           <KBox n={w.nWeek} label="이번 주 마감" tone="text-amber" onClick={() => { setSort('late'); openBoard('all'); }} title="눌러서 지금 할 일 보기 (7일 안 마감 포함)" />
           <KBox n={ib.total} label="나에게 온 일" tone="text-teal" onClick={() => document.getElementById(inboxRef)?.scrollIntoView({ behavior: 'smooth', block: 'center' })} title="아래 '처리할 일'로" />
           <KBox label="오늘 기록" onClick={() => goView('dash/plan')} title="업무계획의 오늘 할 일 완료 비율 — 눌러서 업무계획으로">
-            <i className="relative grid h-[46px] w-[46px] place-items-center rounded-full" style={{ background: `conic-gradient(var(--color-ok) ${recP}%, var(--color-border) 0)` }}>
-              <span className="absolute inset-[5px] rounded-full bg-panel" />
-              <b className={`relative text-[13px] font-extrabold ${rec.rows.length ? 'text-ink' : 'text-ink3'}`}>{recDone}<em className="text-[10px] not-italic">/{rec.rows.length}</em></b>
+            <i className="relative grid h-[2.875rem] w-[2.875rem] place-items-center rounded-full" style={{ background: `conic-gradient(var(--color-ok) ${recP}%, var(--color-border) 0)` }}>
+              <span className="absolute inset-[0.3125rem] rounded-full bg-panel" />
+              <b className={`relative text-[0.8125rem] font-extrabold ${rec.rows.length ? 'text-ink' : 'text-ink3'}`}>{recDone}<em className="text-[0.625rem] not-italic">/{rec.rows.length}</em></b>
             </i>
           </KBox>
         </div>
@@ -269,8 +269,8 @@ export function MyView() {
         onBad={() => say('진행률은 0~100 사이 숫자로 입력하세요', true)} />
 
       <div className={`${sec} flex flex-wrap items-center gap-2.5 px-4 py-2.5`}>
-        <b className="text-[12.5px] text-ink">오늘 업무 기록</b>
-        <span className="text-[11.5px] text-ink3">{rec.rows.length ? `${recDone} / ${rec.rows.length}건 완료${rec.auto ? ' · 자동 초안' : ''}` : '아직 없음'} — 업무계획의 '오늘 할 일'에서 체크 · 메모하면 기록됩니다</span>
+        <b className="text-[0.78125rem] text-ink">오늘 업무 기록</b>
+        <span className="text-[0.71875rem] text-ink3">{rec.rows.length ? `${recDone} / ${rec.rows.length}건 완료${rec.auto ? ' · 자동 초안' : ''}` : '아직 없음'} — 업무계획의 '오늘 할 일'에서 체크 · 메모하면 기록됩니다</span>
         <span className="flex-1" />
         <Button size="sm" onClick={() => goView('dash/plan')}>업무계획 열기</Button>
         <Button size="sm" onClick={() => goView('doc/log')} title="지난 업무 기록과 과제 수행일지(인건비 증빙)">지난 기록</Button>
@@ -279,17 +279,17 @@ export function MyView() {
       <section className={sec} id={inboxRef}>
         <CardHead title="처리할 일">
           {ib.total ? <Tag tone="run">{ib.total}건</Tag> : <Tag tone="ok">모두 처리됨</Tag>}
-          <span className="flex-1" /><span className="text-[11px] text-ink3">나에게 온 일 · 누르면 목록이 열립니다</span>
+          <span className="flex-1" /><span className="text-[0.6875rem] text-ink3">나에게 온 일 · 누르면 목록이 열립니다</span>
         </CardHead>
-        <table className="w-full text-[12px]">
+        <table className="w-full text-[0.75rem]">
           <tbody>
             {INBOX.map((b, i) => {
               const n = inboxList(ib, i).length;
               return (
                 <tr key={b.nm} onClick={() => setInbox(i)} className="cursor-pointer border-b border-border last:border-b-0 hover:bg-panel-alt">
-                  <td className="px-4 py-2.5"><b className="text-ink">{b.nm}</b><div className="text-[11px] text-ink3">{b.ds}</div></td>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-right">{n ? <b className="text-[15px] text-teal">{n}</b> : <b className="text-ink3">0</b>}<span className="text-[11px] text-ink3">건</span></td>
-                  <td className="w-[40px] pr-4 text-right text-ink3">›</td>
+                  <td className="px-4 py-2.5"><b className="text-ink">{b.nm}</b><div className="text-[0.6875rem] text-ink3">{b.ds}</div></td>
+                  <td className="whitespace-nowrap px-4 py-2.5 text-right">{n ? <b className="text-[0.9375rem] text-teal">{n}</b> : <b className="text-ink3">0</b>}<span className="text-[0.6875rem] text-ink3">건</span></td>
+                  <td className="w-[2.5rem] pr-4 text-right text-ink3">›</td>
                 </tr>
               );
             })}
@@ -300,11 +300,11 @@ export function MyView() {
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={sec}>
           <CardHead title="내가 참여하는 사업">
-            <span className="flex-1" /><span className="text-[11px] text-ink3">사업 진척 · 내 업무 완료</span>
+            <span className="flex-1" /><span className="text-[0.6875rem] text-ink3">사업 진척 · 내 업무 완료</span>
             <Button size="sm" variant="primary" onClick={() => openBoard('all')} title="모든 사업의 지금 할 일 · 나중에 할 일 보기">전체 업무 {w.todo.length + w.later.length}</Button>
           </CardHead>
           <div className="overflow-x-auto">
-            <table className="w-full text-[12px]">
+            <table className="w-full text-[0.75rem]">
               <thead><tr className="border-b border-border"><th className={th}>사업</th><th className={th}>사업 진척</th><th className={`${th} text-right`}>내 업무</th><th className={th}>다음 마일스톤</th><th className={th} /></tr></thead>
               <tbody>
                 {calc.sites.length ? calc.sites.map((r) => {
@@ -315,11 +315,11 @@ export function MyView() {
                     <tr key={r.projectId} className="border-b border-border last:border-b-0">
                       <td className={`${td} whitespace-nowrap`}><ProjectTag>{shortOf(r.projectId)}</ProjectTag></td>
                       <td className={td}>
-                        <div className="flex items-center gap-2"><span className="min-w-[60px] flex-1"><ProgressBar pct={st?.act ?? 0} todayPct={st ? Math.round(st.plan) : null} /></span><span className="whitespace-nowrap text-[11px] text-ink2">{Math.round(st?.act ?? 0)}/{Math.round(st?.plan ?? 0)}%</span></div>
+                        <div className="flex items-center gap-2"><span className="min-w-[3.75rem] flex-1"><ProgressBar pct={st?.act ?? 0} todayPct={st ? Math.round(st.plan) : null} /></span><span className="whitespace-nowrap text-[0.6875rem] text-ink2">{Math.round(st?.act ?? 0)}/{Math.round(st?.plan ?? 0)}%</span></div>
                         {s && <div className="mt-0.5"><SiteStatusTag st={s.b.status} /></div>}
                       </td>
-                      <td className={`${td} whitespace-nowrap text-right`}>{r.done} / {r.n}{r.late ? <div className="text-[11px] text-danger">지연 {r.late}</div> : null}</td>
-                      <td className={`${td} whitespace-nowrap text-[11.5px]`}>
+                      <td className={`${td} whitespace-nowrap text-right`}>{r.done} / {r.n}{r.late ? <div className="text-[0.6875rem] text-danger">지연 {r.late}</div> : null}</td>
+                      <td className={`${td} whitespace-nowrap text-[0.71875rem]`}>
                         {m ? (
                           <button type="button" onClick={() => modals.openTask(m.id)} title={m.name} className="text-left hover:text-teal">
                             {m.name.length > 8 ? `${m.name.slice(0, 8)}…` : m.name}
@@ -336,15 +336,15 @@ export function MyView() {
           </div>
         </section>
         <section className={sec}>
-          <CardHead title="2주 내 시작"><span className="flex-1" /><span className="text-[11px] text-ink3">{w.next.length}건{w.next.length > 10 ? ' · 아래로 스크롤' : ''}</span></CardHead>
-          <div className="max-h-[430px] overflow-y-auto">
-            <table className="w-full text-[12px]">
+          <CardHead title="2주 내 시작"><span className="flex-1" /><span className="text-[0.6875rem] text-ink3">{w.next.length}건{w.next.length > 10 ? ' · 아래로 스크롤' : ''}</span></CardHead>
+          <div className="max-h-[26.875rem] overflow-y-auto">
+            <table className="w-full text-[0.75rem]">
               <tbody>
                 {w.next.length ? w.next.map((t) => (
                   <tr key={t.id} onClick={() => modals.openTask(t.id)} className="cursor-pointer border-b border-border last:border-b-0 hover:bg-panel-alt">
-                    <td className={`${td} whitespace-nowrap text-[11.5px] font-bold text-ink2`}>{dday(t.start, today)}</td>
+                    <td className={`${td} whitespace-nowrap text-[0.71875rem] font-bold text-ink2`}>{dday(t.start, today)}</td>
                     <td className={td}><ProjectTag>{shortOf(t.projectId)}</ProjectTag> <span className="text-ink">{t.name}</span></td>
-                    <td className={`${td} whitespace-nowrap text-[11.5px] text-ink3`}>{span(t)}</td>
+                    <td className={`${td} whitespace-nowrap text-[0.71875rem] text-ink3`}>{span(t)}</td>
                   </tr>
                 )) : <tr><td><EmptyHint title="2주 내 시작하는 업무가 없습니다" hint="내가 담당인 업무 중 시작일이 오늘부터 14일 안인 업무가 여기 나옵니다." /></td></tr>}
               </tbody>
@@ -392,7 +392,7 @@ function DueTd({ d, today }: { d: string; today: string }) {
   return (
     <td className="whitespace-nowrap px-3 py-2 text-right">
       <div className={`font-bold ${late ? 'text-danger' : 'text-ink'}`}>{monthDay(d)}</div>
-      <div className={`text-[11px] ${late ? 'text-danger' : 'text-ink3'}`}>{leftText(d, today)}</div>
+      <div className={`text-[0.6875rem] ${late ? 'text-danger' : 'text-ink3'}`}>{leftText(d, today)}</div>
     </td>
   );
 }
@@ -406,7 +406,7 @@ function InboxModal({ i, ib, d, shortOf, nameOf, labelOf, onClose, onOpenTicket,
   const list = inboxList(ib, i);
   const today = d.today;
   const head = [['티켓', '제목', '상태', '마감'], ['구분', '제목', '요청', '마감 · 처리'], ['심각도', '이슈', '상태', '기한'], ['완료', '할 일', '', '기한']][i];
-  const ttl = (t: string, sub?: string) => <td className="px-3 py-2"><div className="font-bold text-ink">{t}</div>{sub && <div className="mt-0.5 text-[11px] text-ink3">{sub}</div>}</td>;
+  const ttl = (t: string, sub?: string) => <td className="px-3 py-2"><div className="font-bold text-ink">{t}</div>{sub && <div className="mt-0.5 text-[0.6875rem] text-ink3">{sub}</div>}</td>;
   const tkSub = (x: Inbox['tickets'][number]) => [shortOf(x.projectId), x.parent || d.taskMap.get(x.taskId)?.name || ''].filter(Boolean).join(' · ');
   const row = (r: IbRow, j: number): ReactNode => {
     if (i === 0) {
@@ -439,7 +439,7 @@ function InboxModal({ i, ib, d, shortOf, nameOf, labelOf, onClose, onOpenTicket,
           <tr key={c.id} onClick={() => onGo(`site/cr?cr=${c.id}&review=1`)} className="cursor-pointer border-b border-border hover:bg-panel-alt">
             <td className="w-px whitespace-nowrap px-3 py-2"><Tag tone="run">CR</Tag></td>
             {ttl(c.title, `${shortOf(c.projectId)} · ${c.id}`)}
-            <td className="whitespace-nowrap px-3 py-2 text-[11px] text-ink3">변경 요청</td>
+            <td className="whitespace-nowrap px-3 py-2 text-[0.6875rem] text-ink3">변경 요청</td>
             <td className="px-3 py-2 text-right"><Button size="sm" variant="secondary">검토</Button></td>
           </tr>
         );
@@ -449,7 +449,7 @@ function InboxModal({ i, ib, d, shortOf, nameOf, labelOf, onClose, onOpenTicket,
         <tr key={t.id} className="border-b border-border">
           <td className="w-px whitespace-nowrap px-3 py-2"><Tag tone="warn">◆ 마일스톤</Tag></td>
           {ttl(t.name, `${shortOf(t.projectId)} · 번호 ${t.code} · 업무 완료`)}
-          <td className="whitespace-nowrap px-3 py-2 text-[11px] text-ink3">PM 승인</td>
+          <td className="whitespace-nowrap px-3 py-2 text-[0.6875rem] text-ink3">PM 승인</td>
           <td className="px-3 py-2 text-right"><Button size="sm" variant="accent" onClick={() => onApproveMs(t)}>승인</Button></td>
         </tr>
       );
@@ -482,10 +482,10 @@ function InboxModal({ i, ib, d, shortOf, nameOf, labelOf, onClose, onOpenTicket,
         <Button variant="secondary" onClick={onClose}>닫기</Button>
         <Button variant="primary" disabled={!b.goOk} title={b.goNote} onClick={() => onGo(b.go)}>{b.nm} 화면으로 →{b.goOk ? '' : ` (${b.goNote?.replace(/.* /, '')})`}</Button>
       </>}>
-      <p className="mb-2.5 text-[12px] text-ink3">{b.ds}{list.length && i < 3 ? ' · 줄을 누르면 상세 창이 열립니다' : ''}</p>
+      <p className="mb-2.5 text-[0.75rem] text-ink3">{b.ds}{list.length && i < 3 ? ' · 줄을 누르면 상세 창이 열립니다' : ''}</p>
       {list.length ? (
         <div className="max-h-[60vh] overflow-y-auto rounded-lg border border-border">
-          <table className="w-full text-[12px]">
+          <table className="w-full text-[0.75rem]">
             <thead><tr className="border-b border-border">{head.map((h, j) => <th key={j} className={`${th} ${j === 3 ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
             <tbody>{list.map(row)}</tbody>
           </table>
@@ -518,7 +518,7 @@ function UpdCard({ list, d, P, setP, U, shortOf, nameOf, req, onOpenTask, onPct,
   const savedKey = (P.list[P.i] ?? []).join(',');
   useEffect(() => { if (list.length && curKey !== savedKey) setP(r.P); });
   const head = (
-    <span className="text-[11px] text-ink3">마감이 지났거나 · 이번 주 마감이거나 · 2주 넘게 갱신 안 한 내 업무를 일주일에 한 번 5건씩 묻습니다</span>
+    <span className="text-[0.6875rem] text-ink3">마감이 지났거나 · 이번 주 마감이거나 · 2주 넘게 갱신 안 한 내 업무를 일주일에 한 번 5건씩 묻습니다</span>
   );
   if (!list.length) {
     return (
@@ -533,7 +533,7 @@ function UpdCard({ list, d, P, setP, U, shortOf, nameOf, req, onOpenTask, onPct,
   const doneN = list.length - left.length;
   if (!r.B.length) {
     return (
-      <section className={`${sec} flex items-center gap-2 px-4 py-3 text-[12px]`}>
+      <section className={`${sec} flex items-center gap-2 px-4 py-3 text-[0.75rem]`}>
         <b className="text-ok">✓ 이번 주 진행률 갱신 끝</b><span className="text-ink3">{doneN}건 갱신함 · 다음 주 월요일에 다시 묻습니다</span>
       </section>
     );
@@ -545,17 +545,17 @@ function UpdCard({ list, d, P, setP, U, shortOf, nameOf, req, onOpenTask, onPct,
   return (
     <section className={sec}>
       <CardHead title="진행률 갱신">
-        <span className="text-[11.5px] text-ink3">이 묶음 <b className="text-ink">{bDone} / {rows.length}</b> · 남은 전체 {left.length}건{doneN ? ` · 이번 주 ${doneN}건 갱신함` : ''}</span>
+        <span className="text-[0.71875rem] text-ink3">이 묶음 <b className="text-ink">{bDone} / {rows.length}</b> · 남은 전체 {left.length}건{doneN ? ` · 이번 주 ${doneN}건 갱신함` : ''}</span>
         {reqOn && <Tag tone="warn" title={`${nameOf(req!.by)}님이 ${req!.date}에 요청`}>{nameOf(req!.by)}님 요청 · {monthDay(req!.date)}</Tag>}
         <span className="flex-1" />
         {r.P.i > 0 && <Button size="sm" onClick={() => go(r.P.i - 1)} title="앞 묶음으로 돌아갑니다">← 이전 5건{r.prevLeft ? ` (못한 ${r.prevLeft}건)` : ''}</Button>}
-        {r.P.i > 0 && <span className="text-[11px] text-ink3">{r.P.i + 1}번째 묶음</span>}
+        {r.P.i > 0 && <span className="text-[0.6875rem] text-ink3">{r.P.i + 1}번째 묶음</span>}
         {r.rest || r.P.list[r.P.i + 1]
           ? <Button size="sm" variant={bDone === rows.length ? 'primary' : 'secondary'} onClick={() => go(r.P.i + 1)} title="이 묶음을 닫고 다음 업무 5건을 불러옵니다">다음 5건 →</Button>
-          : bDone === rows.length ? <b className="text-[12px] text-ok">✓ 이번 주 갱신 끝</b> : null}
+          : bDone === rows.length ? <b className="text-[0.75rem] text-ok">✓ 이번 주 갱신 끝</b> : null}
       </CardHead>
       <div className="overflow-x-auto">
-        <table className="w-full text-[12px]">
+        <table className="w-full text-[0.75rem]">
           <thead><tr className="border-b border-border"><th className={th}>왜</th><th className={th}>번호</th><th className={th}>업무</th><th className={th}>기간</th><th className={th}>마지막 갱신</th><th className={th}>진행률</th><th className={th} /></tr></thead>
           <tbody>
             {rows.map((x) => {
@@ -564,11 +564,11 @@ function UpdCard({ list, d, P, setP, U, shortOf, nameOf, req, onOpenTask, onPct,
               const late = !!t.end && t.end < today && !isDone(l);
               return (
                 <tr key={t.id} className={`border-b border-border last:border-b-0 ${x.done ? 'bg-ok/5' : ''}`}>
-                  <td className={`${td} whitespace-nowrap`}>{x.done ? <><b className="text-ok">✓ 갱신함</b><div className="text-[11px] text-ink3">{updWhat(t, U)}</div></> : <Tag>{UPD_WHY[x.why]}</Tag>}</td>
-                  <td className={`${td} whitespace-nowrap text-[11.5px]`}><ProjectTag>{shortOf(t.projectId)}</ProjectTag> <span className="text-ink3">{t.code}</span></td>
+                  <td className={`${td} whitespace-nowrap`}>{x.done ? <><b className="text-ok">✓ 갱신함</b><div className="text-[0.6875rem] text-ink3">{updWhat(t, U)}</div></> : <Tag>{UPD_WHY[x.why]}</Tag>}</td>
+                  <td className={`${td} whitespace-nowrap text-[0.71875rem]`}><ProjectTag>{shortOf(t.projectId)}</ProjectTag> <span className="text-ink3">{t.code}</span></td>
                   <td className={td}><button type="button" onClick={() => onOpenTask(t.id)} className="text-left text-ink hover:text-teal" title={t.name}>{t.name}</button></td>
-                  <td className={`${td} whitespace-nowrap text-[11.5px] ${late ? 'text-danger' : 'text-ink2'}`}>{span(t)}{t.end ? ` · ${dday(t.end, today)}` : ''}</td>
-                  <td className={`${td} whitespace-nowrap text-[11.5px] text-ink3`}>{x.last ? agoText(x.last, today) : '기록 없음'}</td>
+                  <td className={`${td} whitespace-nowrap text-[0.71875rem] ${late ? 'text-danger' : 'text-ink2'}`}>{span(t)}{t.end ? ` · ${dday(t.end, today)}` : ''}</td>
+                  <td className={`${td} whitespace-nowrap text-[0.71875rem] text-ink3`}>{x.last ? agoText(x.last, today) : '기록 없음'}</td>
                   <td className={td}><PctInput pct={l.pct} onSet={(n) => onPct(t, n)} onBad={onBad} /></td>
                   <td className={td}>{!x.done && <Button size="sm" onClick={() => onSame(t)} title="진행률이 그대로면 눌러서 확인만 표시">변동 없음</Button>}</td>
                 </tr>
@@ -577,7 +577,7 @@ function UpdCard({ list, d, P, setP, U, shortOf, nameOf, req, onOpenTask, onPct,
           </tbody>
         </table>
       </div>
-      <p className="border-t border-border px-4 py-2 text-[11px] leading-relaxed text-ink3">
+      <p className="border-t border-border px-4 py-2 text-[0.6875rem] leading-relaxed text-ink3">
         진행률을 고치거나 [변동 없음]을 누르면 그 줄이 초록색 '✓ 갱신함'으로 바뀝니다. 다 하면 [다음 5건 →], 앞 묶음을 다시 보려면 [← 이전 5건]. 티켓에서 진행률을 기록해도 갱신으로 칩니다.
       </p>
     </section>

@@ -35,14 +35,14 @@ export function RoutePreview({ rule }: { rule: ApprovalRouteRule }) {
 
   return (
     <div className="rounded-lg border border-teal/40 bg-teal-soft/30 p-2.5">
-      <div className="mb-2 text-[11px] font-bold text-teal">시뮬레이터 — 이 룰이 만드는 결재선</div>
+      <div className="mb-2 text-[0.6875rem] font-bold text-teal">시뮬레이터 — 이 룰이 만드는 결재선</div>
       <div className="flex flex-wrap items-center gap-2">
-        <select value={did} onChange={(e) => setDrafterId(e.target.value)} className="rounded border border-border-hi bg-panel px-2 py-1 text-[11.5px] text-ink outline-none">
+        <select value={did} onChange={(e) => setDrafterId(e.target.value)} className="rounded border border-border-hi bg-panel px-2 py-1 text-[0.71875rem] text-ink outline-none">
           {org.users.map((u) => <option key={u.id} value={u.id}>{u.name} · {u.dept} · {u.position}</option>)}
         </select>
-        <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="numeric" placeholder="금액" className="w-24 rounded border border-border-hi bg-panel px-2 py-1 text-[11.5px] text-ink outline-none" />
+        <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="numeric" placeholder="금액" className="w-24 rounded border border-border-hi bg-panel px-2 py-1 text-[0.71875rem] text-ink outline-none" />
       </div>
-      <div className="mt-2 text-[12px]">
+      <div className="mt-2 text-[0.75rem]">
         {result && result.steps.length > 0 ? (
           (() => {
             const approvers = result.steps.filter((s) => s.kind !== '참조');
@@ -54,19 +54,19 @@ export function RoutePreview({ rule }: { rule: ApprovalRouteRule }) {
                   <span key={s.seq} className="flex items-center gap-1.5">
                     <span className="text-ink3">→</span>
                     <span className="rounded-md bg-panel px-2 py-0.5 font-semibold text-ink shadow-2xs border border-border/60">
-                      {nameOf(s.approverId)} <span className="text-[10px] text-teal font-bold">{s.kind}</span>
+                      {nameOf(s.approverId)} <span className="text-[0.625rem] text-teal font-bold">{s.kind}</span>
                     </span>
                   </span>
                 ))}
                 {refs.length > 0 && (
                   <div className="flex items-center gap-1 ml-1.5">
                     <span className="text-ink3 font-medium">|</span>
-                    <span className="rounded-md border border-dashed border-border bg-panel px-2 py-0.5 text-[11px] font-semibold text-ink3">
+                    <span className="rounded-md border border-dashed border-border bg-panel px-2 py-0.5 text-[0.6875rem] font-semibold text-ink3">
                       참조: {refs.map((r) => nameOf(r.approverId)).join(', ')}
                     </span>
                   </div>
                 )}
-                <span className="ml-1 text-[10px] text-ink3">({result.rule ? `룰 적용` : '폴백'})</span>
+                <span className="ml-1 text-[0.625rem] text-ink3">({result.rule ? `룰 적용` : '폴백'})</span>
               </div>
             );
           })()

@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { len } from '@/shared/lib/uiScale';
 
 export type Align = 'left' | 'center' | 'right';
 
@@ -120,7 +121,7 @@ export function DataTable<T>({
   return (
     <div className={className}>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-[12px]">
+        <table className="w-full border-collapse text-[0.75rem]">
           <thead>
             <tr>
               {selectable && (
@@ -146,8 +147,8 @@ export function DataTable<T>({
                   <th
                     key={col.key}
                     onClick={() => toggleSort(col)}
-                    style={col.width ? { width: col.width } : undefined}
-                    className={`border-b border-border bg-panel-alt px-2.5 py-2 text-[10.5px] font-bold whitespace-nowrap text-ink2 ${
+                    style={col.width ? { width: len(col.width) } : undefined}
+                    className={`border-b border-border bg-panel-alt px-2.5 py-2 text-[0.65625rem] font-bold whitespace-nowrap text-ink2 ${
                       ALIGN[col.align ?? 'left']
                     } ${col.sortable ? 'cursor-pointer select-none hover:text-ink' : ''} ${
                       stickyHeader ? 'sticky top-0 z-10' : ''
@@ -156,7 +157,7 @@ export function DataTable<T>({
                     <span className="inline-flex items-center gap-1">
                       {col.header}
                       {col.sortable && (
-                        <span className="text-[8px] text-ink3">
+                        <span className="text-[0.5rem] text-ink3">
                           {active ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
                         </span>
                       )}
@@ -169,7 +170,7 @@ export function DataTable<T>({
           <tbody>
             {view.length === 0 ? (
               <tr>
-                <td colSpan={colCount} className="px-2.5 py-12 text-center text-[12px] text-ink3">
+                <td colSpan={colCount} className="px-2.5 py-12 text-center text-[0.75rem] text-ink3">
                   {emptyText}
                 </td>
               </tr>
@@ -226,7 +227,7 @@ export function DataTable<T>({
 
       {/* 페이지네이션 */}
       {pageSize && sorted.length > 0 && (
-        <div className="flex items-center justify-between px-1 pt-3 text-[11px] text-ink2">
+        <div className="flex items-center justify-between px-1 pt-3 text-[0.6875rem] text-ink2">
           <span>
             총 <b className="text-ink">{sorted.length.toLocaleString()}</b>건
           </span>
@@ -238,7 +239,7 @@ export function DataTable<T>({
               <button
                 key={i}
                 onClick={() => setPage(i)}
-                className={`h-6 min-w-6 rounded-md px-1.5 text-[11px] font-semibold transition-colors ${
+                className={`h-6 min-w-6 rounded-md px-1.5 text-[0.6875rem] font-semibold transition-colors ${
                   i === safePage
                     ? 'bg-navy text-white'
                     : 'text-ink2 hover:bg-panel-alt'
@@ -270,7 +271,7 @@ function PageBtn({
     <button
       disabled={disabled}
       onClick={onClick}
-      className="h-6 rounded-md border border-border-hi px-2 text-[11px] font-semibold text-ink2 transition-colors hover:bg-panel-alt disabled:cursor-not-allowed disabled:opacity-40"
+      className="h-6 rounded-md border border-border-hi px-2 text-[0.6875rem] font-semibold text-ink2 transition-colors hover:bg-panel-alt disabled:cursor-not-allowed disabled:opacity-40"
     >
       {children}
     </button>

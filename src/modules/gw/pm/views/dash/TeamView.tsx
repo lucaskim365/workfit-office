@@ -21,7 +21,7 @@ import { TeamPdfModal } from '../plan/PlanModals';
  * 대시보드 › 팀 현황 — 오늘 (pTeam 3579) · 앞으로 4주 (schedLoad 4164) · 투입 시간 (pHours 8299). 3-4단계.
  * 숫자는 모두 업무 목록의 담당 · 날짜 · 진행률로 계산한다 (입력 칸 없음).
  */
-const inp = 'rounded border border-border-hi bg-panel px-2 py-1 text-[12px]';
+const inp = 'rounded border border-border-hi bg-panel px-2 py-1 text-[0.75rem]';
 
 interface PersonPop { who: string; k: string; tab: PersonTab }
 
@@ -72,7 +72,7 @@ function SitePick({ d, value, onChange }: { d: PmDerived; value: string; onChang
 }
 
 const Initials = ({ name }: { name: string }) => (
-  <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-navy text-[12px] font-bold text-white">{name.slice(-2)}</span>
+  <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-navy text-[0.75rem] font-bold text-white">{name.slice(-2)}</span>
 );
 
 // ── 오늘 ─────────────────────────────────────────────
@@ -99,8 +99,8 @@ export function TeamTodayView() {
   const num = (v: number, label: string, tone: string, tab: PersonTab, who: string) => (
     <button type="button" onClick={() => B.openPerson(who, k, tab)} title={`눌러서 ${label} 업무 보기`}
       className={`rounded-md px-1 py-1 text-center hover:bg-panel-alt ${v ? tone : 'text-ink3'}`}>
-      <b className="block text-[18px] leading-tight">{v}</b>
-      <span className="whitespace-nowrap text-[10.5px] text-ink3">{label}</span>
+      <b className="block text-[1.125rem] leading-tight">{v}</b>
+      <span className="whitespace-nowrap text-[0.65625rem] text-ink3">{label}</span>
     </button>
   );
 
@@ -110,14 +110,14 @@ export function TeamTodayView() {
       <div className="flex flex-wrap items-center gap-2">
         <SitePick d={d} value={k} onChange={setK} />
         <span className="flex-1" />
-        <span className="text-[11.5px] text-ink3">팀원 {rows.length}명 · 지연 보유 {nLate}명 · 일주일 넘게 업데이트 없음 {nStale}명</span>
+        <span className="text-[0.71875rem] text-ink3">팀원 {rows.length}명 · 지연 보유 {nLate}명 · 일주일 넘게 업데이트 없음 {nStale}명</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex overflow-hidden rounded-md border border-border-hi text-[12px] font-bold">
+        <div className="inline-flex overflow-hidden rounded-md border border-border-hi text-[0.75rem] font-bold">
           <button type="button" onClick={() => setCol('plan')} title="팀원이 업무계획에 올린 오늘 할 일 (안 고쳤으면 자동 초안)" className={`px-3 py-1 ${col === 'plan' ? 'bg-navy text-white' : 'text-ink2'}`}>오늘 계획</button>
           <button type="button" onClick={() => setCol('now')} className={`border-l border-border-hi px-3 py-1 ${col === 'now' ? 'bg-navy text-white' : 'text-ink2'}`} title="일정상 오늘이 업무 기간 안에 있는 업무">기간 중 업무</button>
         </div>
-        <span className="text-[11px] text-ink3">카드 가운데에 보여 줄 것</span>
+        <span className="text-[0.6875rem] text-ink3">카드 가운데에 보여 줄 것</span>
         <span className="flex-1" />
         <Button size="sm" variant="primary" onClick={() => setTeamPdf(true)} title="팀원들의 오늘 일일 업무 보고를 한 PDF로 묶기">팀 일일 보고 모아 받기</Button>
       </div>
@@ -131,10 +131,10 @@ export function TeamTodayView() {
                 <div className="flex items-center gap-2.5 px-3.5 pt-3">
                   <Initials name={name} />
                   <div className="min-w-0 flex-1">
-                    <b className="block truncate text-[13px] text-ink">{people.labelOf(r.id)}</b>
-                    <small className="block truncate text-[11px] text-ink3">{deptOf(r.id) || '부서 없음'}</small>
+                    <b className="block truncate text-[0.8125rem] text-ink">{people.labelOf(r.id)}</b>
+                    <small className="block truncate text-[0.6875rem] text-ink3">{deptOf(r.id) || '부서 없음'}</small>
                   </div>
-                  <span className={`whitespace-nowrap rounded px-1.5 py-px text-[10.5px] font-bold ${r.stale ? 'bg-amber/15 text-amber' : 'text-ink3'}`} title={`마지막 업데이트 ${r.last || '없음'} (변경 이력 · 티켓 처리)`}>
+                  <span className={`whitespace-nowrap rounded px-1.5 py-px text-[0.65625rem] font-bold ${r.stale ? 'bg-amber/15 text-amber' : 'text-ink3'}`} title={`마지막 업데이트 ${r.last || '없음'} (변경 이력 · 티켓 처리)`}>
                     {r.stale ? '⏸ ' : ''}{agoText(r.last, today)}
                   </span>
                 </div>
@@ -144,12 +144,12 @@ export function TeamTodayView() {
                   {num(r.period, '진행 중', 'text-ink', 'now', r.id)}
                   {num(r.doneN, '완료', 'text-ok', 'done', r.id)}
                 </div>
-                <div className="min-h-[68px] flex-1 px-3.5 py-2 text-[12px]">
+                <div className="min-h-[4.25rem] flex-1 px-3.5 py-2 text-[0.75rem]">
                   {col === 'plan' ? <PlanCell C={C} who={r.id} shortOf={shortOf} onOpenTask={B.modals.openTask} /> : r.today.length ? r.today.slice(0, 3).map((t) => (
                     <button key={t.id} type="button" onClick={() => B.modals.openTask(t.id)} className="flex w-full items-center gap-1.5 py-0.5 text-left hover:text-teal">
                       <ProjectTag>{shortOf(t.projectId)}</ProjectTag>
                       <span className="min-w-0 flex-1 truncate">{t.name}</span>
-                      <span className="whitespace-nowrap text-[11px] text-ink3">{d.liveMap.get(t.id)?.pct ?? 0}% · {leftText(t.end, today)}</span>
+                      <span className="whitespace-nowrap text-[0.6875rem] text-ink3">{d.liveMap.get(t.id)?.pct ?? 0}% · {leftText(t.end, today)}</span>
                     </button>
                   )) : <span className="text-ink3">기간 중 업무 없음</span>}
                 </div>
@@ -166,7 +166,7 @@ export function TeamTodayView() {
           <EmptyHint title="맡은 업무가 있는 팀원이 없습니다" hint={<>업무 목록에서 업무에 <b>담당</b>을 넣거나 티켓을 발행하면 그 사람이 여기 나옵니다. 전체 사업을 볼 때는 {`'데이터플랫폼 개발팀'`} 부서 사람은 업무가 없어도 나옵니다.</>} />
         </section>
       )}
-      <p className="text-[11px] text-ink3">※ 지연 많은 사람부터 · 회색 카드 = 급한 업무(지연 · 7일 내 마감 · 진행 중)가 있는데 일주일 넘게 업데이트(변경 이력 · 티켓 처리)가 없음 · 숫자를 누르면 그 업무 목록 · 협약 이전 · 탈락 사업 업무는 세지 않음</p>
+      <p className="text-[0.6875rem] text-ink3">※ 지연 많은 사람부터 · 회색 카드 = 급한 업무(지연 · 7일 내 마감 · 진행 중)가 있는데 일주일 넘게 업데이트(변경 이력 · 티켓 처리)가 없음 · 숫자를 누르면 그 업무 목록 · 협약 이전 · 탈락 사업 업무는 세지 않음</p>
       {teamPdf && <TeamPdfModal C={C} me={people.me} people={people} shortOf={shortOf} onDone={() => undefined} onClose={() => setTeamPdf(false)} />}
       {B.node}
     </div>
@@ -190,11 +190,11 @@ function PlanCell({ C, who, shortOf, onOpenTask }: { C: PlanCtx; who: string; sh
           <button key={i} type="button" onClick={() => onOpenTask(t.id)} className={`flex w-full items-center gap-1.5 py-0.5 text-left hover:text-teal ${dn ? 'opacity-60' : ''}`}>
             {dn && <span className="text-ok">✓</span>}<ProjectTag>{shortOf(t.projectId)}</ProjectTag>
             <span className="min-w-0 flex-1 truncate">{s ? <><span className="text-ink3">{t.name} –</span> <b>{s.text}</b></> : t.name}</span>
-            <span className="whitespace-nowrap text-[11px] text-ink3">{C.live(t).pct}%</span>{C.late(t) && <span className="text-[11px] text-danger">지연</span>}
+            <span className="whitespace-nowrap text-[0.6875rem] text-ink3">{C.live(t).pct}%</span>{C.late(t) && <span className="text-[0.6875rem] text-danger">지연</span>}
           </button>
         ) : <div key={i} className={`truncate py-0.5 ${dn ? 'opacity-60' : ''}`}>{dn && <span className="text-ok">✓ </span>}✎ {planText(C, it, shortOf)}</div>;
       })}
-      <div className="text-[11px] text-ink3">{own ? '' : '자동 초안 · '}완료 {its.filter((x) => pDone(C, x)).length}/{its.length}{hs ? ` · ${hourText(hs)}` : ''}</div>
+      <div className="text-[0.6875rem] text-ink3">{own ? '' : '자동 초안 · '}완료 {its.filter((x) => pDone(C, x)).length}/{its.length}{hs ? ` · ${hourText(hs)}` : ''}</div>
     </>
   );
 }
@@ -221,20 +221,20 @@ export function TeamLoadView() {
   return (
     <div className="space-y-4">
       <ScreenHead title="팀 현황" desc="팀원별로 앞으로 4주 동안 마감이 몰리는 주와 일을 나눠야 할 사람을 봅니다">
-        <label className="flex items-center gap-1.5 text-[11.5px] text-ink2">몰림 기준 주당 마감
+        <label className="flex items-center gap-1.5 text-[0.71875rem] text-ink2">몰림 기준 주당 마감
           <input type="number" min={1} max={50} defaultValue={max} key={max} onBlur={(e) => { if (+e.target.value !== max) void smut.setLoadMax.mutateAsync(+e.target.value); }}
-            onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} className={`${inp} w-[70px]`} />건
+            onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} className={`${inp} w-[4.375rem]`} />건
         </label>
       </ScreenHead>
 
       <section className="rounded-xl border border-border bg-panel shadow-sm">
         <CardHead title={`사람별 업무량 (앞으로 ${LOAD_WEEKS}주)`} />
         <div className="overflow-x-auto">
-          <table className="w-full text-[12px]">
+          <table className="w-full text-[0.75rem]">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] text-ink3">
+              <tr className="border-b border-border text-left text-[0.6875rem] text-ink3">
                 <th className="px-4 py-2">담당자</th>
-                {L.ws.map((w, i) => <th key={w.s} className="min-w-[150px] px-2 py-2">{wkName(i)}<div className="font-normal">{monthDay(w.s)}~{monthDay(w.e)}</div></th>)}
+                {L.ws.map((w, i) => <th key={w.s} className="min-w-[9.375rem] px-2 py-2">{wkName(i)}<div className="font-normal">{monthDay(w.s)}~{monthDay(w.e)}</div></th>)}
                 <th className="px-4 py-2 text-right">지연</th>
               </tr>
             </thead>
@@ -249,13 +249,13 @@ export function TeamLoadView() {
                       <td className="whitespace-nowrap px-4 py-2">
                         <span className="mr-1.5 inline-block w-2.5 text-ink3">{on ? '▾' : '▸'}</span>
                         <b className="text-ink">{people.labelOf(id)}</b>
-                        <span className="ml-1.5 text-[11px] text-ink3">사업 {ks.length}개</span>
+                        <span className="ml-1.5 text-[0.6875rem] text-ink3">사업 {ks.length}개</span>
                       </td>
                       {r.w.map((n, i) => {
                         const c = loadCell(n, max);
                         return (
                           <td key={i} className="px-2 py-1.5" title={r.run[i] ? `이 주에 기간이 걸친 업무 ${r.run[i]}건 중 마감 ${n}건` : ''}>
-                            <div className={`relative overflow-hidden rounded border border-border px-2 py-1 text-[11.5px] ${c.lv === 'none' ? 'text-ink3' : 'font-bold text-ink'} ${c.lv === 'over' ? 'text-danger' : ''}`}>
+                            <div className={`relative overflow-hidden rounded border border-border px-2 py-1 text-[0.71875rem] ${c.lv === 'none' ? 'text-ink3' : 'font-bold text-ink'} ${c.lv === 'over' ? 'text-danger' : ''}`}>
                               <i className={`absolute inset-y-0 left-0 ${CELL_TONE[c.lv]}`} style={{ width: `${c.pct}%` }} />
                               <span className="relative">{c.text}</span>
                             </div>
@@ -272,10 +272,10 @@ export function TeamLoadView() {
                       const b = r.by.get(k) ?? r.w.map(() => 0);
                       return (
                         <tr key={k} className="border-b border-border bg-panel-alt/60">
-                          <td className="whitespace-nowrap py-1.5 pl-11 pr-4"><ProjectTag>{shortOf(k)}</ProjectTag> <span className="text-[11px] text-ink3">{projName(k)}</span></td>
+                          <td className="whitespace-nowrap py-1.5 pl-11 pr-4"><ProjectTag>{shortOf(k)}</ProjectTag> <span className="text-[0.6875rem] text-ink3">{projName(k)}</span></td>
                           {b.map((n, i) => (
                             <td key={i} className="px-2 py-1.5">
-                              {n ? <button type="button" onClick={() => B.goWbs({ k, who: id, period: 'now' })} className="text-[11.5px] font-bold text-teal hover:underline" title={`이 사업에서 ${people.nameOf(id)}의 업무 보기`}>마감 {n}건</button> : <span className="text-ink3">·</span>}
+                              {n ? <button type="button" onClick={() => B.goWbs({ k, who: id, period: 'now' })} className="text-[0.71875rem] font-bold text-teal hover:underline" title={`이 사업에서 ${people.nameOf(id)}의 업무 보기`}>마감 {n}건</button> : <span className="text-ink3">·</span>}
                             </td>
                           ))}
                           <td />
@@ -291,16 +291,16 @@ export function TeamLoadView() {
             </tbody>
           </table>
         </div>
-        <div className="border-t border-border px-4 py-2.5 text-[11px] text-ink3">
+        <div className="border-t border-border px-4 py-2.5 text-[0.6875rem] text-ink3">
           ※ 그 주에 <b>마감되는</b> 미완료 업무 수 (칸에 마우스를 올리면 그 주 기간 중 업무 수) · 이미 마감이 지난 업무는 오른쪽 '지연' 칸에 따로 · 몰림 기준 주당 {max}건 (오른쪽 위에서 변경) · 협약 이전 · 날짜 없는 업무 제외 · 사람을 누르면 사업별로 펼쳐집니다
         </div>
       </section>
 
       <section className="rounded-xl border border-border bg-panel shadow-sm">
-        <CardHead title="재배정 검토 대상"><span className="text-[11px] text-ink3">이번 주 · 다음 주 마감이 주당 {max}건을 넘는 사람</span></CardHead>
+        <CardHead title="재배정 검토 대상"><span className="text-[0.6875rem] text-ink3">이번 주 · 다음 주 마감이 주당 {max}건을 넘는 사람</span></CardHead>
         <div className="space-y-2 p-4">
           {over.length ? over.map((o) => (
-            <div key={o.id} className="flex items-center gap-2 rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-[12px]">
+            <div key={o.id} className="flex items-center gap-2 rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-[0.75rem]">
               <span className="font-bold text-amber">!</span>
               <span className="flex-1 text-ink2">
                 <b className="text-ink">{people.labelOf(o.id)}</b> 마감 이번 주 {o.row.w[0]}건 · 다음 주 {o.row.w[1]}건{o.row.late ? ` (지연 ${o.row.late}건 별도)` : ''}.
@@ -310,7 +310,7 @@ export function TeamLoadView() {
               {o.top && <Button size="sm" variant="secondary" onClick={() => B.goWbs({ k: o.top!.projectId, who: o.id, period: 'now' })}>업무 보기</Button>}
             </div>
           )) : (
-            <div className="rounded-lg border border-ok/30 bg-ok/10 px-3 py-2 text-[12px] text-ink2">✓ 이번 주 · 다음 주에 마감이 몰린 사람이 없습니다.</div>
+            <div className="rounded-lg border border-ok/30 bg-ok/10 px-3 py-2 text-[0.75rem] text-ink2">✓ 이번 주 · 다음 주에 마감이 몰린 사람이 없습니다.</div>
           )}
         </div>
       </section>
@@ -335,9 +335,9 @@ export function TeamHoursView() {
   const cell = (h: number) => (h ? <span>{hourText(h)}</span> : <span className="text-ink3">-</span>);
   const kpi = (l: string, v: ReactNode, s: ReactNode) => (
     <div className="rounded-xl border border-border bg-panel px-4 py-3 shadow-sm">
-      <span className="text-[11.5px] font-bold text-ink2">{l}</span>
-      <b className="block text-[22px] leading-tight text-ink">{v}</b>
-      <small className="text-[10.5px] text-ink3">{s}</small>
+      <span className="text-[0.71875rem] font-bold text-ink2">{l}</span>
+      <b className="block text-[1.375rem] leading-tight text-ink">{v}</b>
+      <small className="text-[0.65625rem] text-ink3">{s}</small>
     </div>
   );
   return (
@@ -345,19 +345,19 @@ export function TeamHoursView() {
       <ScreenHead title="팀 현황" desc="업무계획 · 일일 업무 보고의 '시간' 칸에 적은 시간을 사람별 · 사업별로 모아 봅니다 (시간을 안 적은 일은 빠짐)" />
       <div className="flex flex-wrap items-center gap-1.5">
         {HOUR_PERIODS.map(([v, l]) => <Button key={v} size="sm" variant={per === v ? 'primary' : 'secondary'} onClick={() => setPer(v)}>{l}</Button>)}
-        <span className="ml-1.5 text-[11.5px] text-ink3">{monthDay(from)} ~ {monthDay(to)}</span>
+        <span className="ml-1.5 text-[0.71875rem] text-ink3">{monthDay(from)} ~ {monthDay(to)}</span>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {kpi(`${label} 기록된 시간`, hourText(S.total) || '0h', `${S.whos.length}명 · ${S.R.length}건`)}
         {kpi('가장 많이 쓴 사업', S.top ? shortOf(S.top.k) : '-', S.top ? hourText(S.top.h) : '')}
-        {kpi('시간을 적은 사람', <>{S.whos.length}<small className="ml-0.5 text-[12px] text-ink3">명</small></>, '업무계획에 시간을 적은 사람만 셉니다')}
+        {kpi('시간을 적은 사람', <>{S.whos.length}<small className="ml-0.5 text-[0.75rem] text-ink3">명</small></>, '업무계획에 시간을 적은 사람만 셉니다')}
       </div>
       <section className="rounded-xl border border-border bg-panel shadow-sm">
-        <CardHead title="사람별 · 사업별 시간"><span className="flex-1" /><span className="text-[11px] text-ink3">줄을 누르면 그 사람의 그 기간 기록</span></CardHead>
+        <CardHead title="사람별 · 사업별 시간"><span className="flex-1" /><span className="text-[0.6875rem] text-ink3">줄을 누르면 그 사람의 그 기간 기록</span></CardHead>
         <div className="overflow-x-auto">
-          <table className="w-full text-[12px]">
+          <table className="w-full text-[0.75rem]">
             <thead>
-              <tr className="border-b border-border text-[11px] text-ink3">
+              <tr className="border-b border-border text-[0.6875rem] text-ink3">
                 <th className="px-4 py-2 text-left">사람</th>
                 {S.ks.map((k) => <th key={k} className="px-2 py-2 text-right">{shortOf(k)}</th>)}
                 <th className="px-2 py-2 text-right">합계</th><th className="px-4 py-2 text-right">적은 날</th>
@@ -388,13 +388,13 @@ export function TeamHoursView() {
       {who && S.whos.includes(who) && (
         <section className="rounded-xl border border-border bg-panel shadow-sm">
           <CardHead title={`${people.labelOf(who)} · ${label} 기록`}><span className="flex-1" /><Button size="sm" variant="secondary" onClick={() => setWho('')}>닫기</Button></CardHead>
-          <table className="w-full text-[12px]">
-            <thead><tr className="border-b border-border text-left text-[11px] text-ink3"><th className="px-4 py-2">날짜</th><th className="px-2">사업</th><th className="px-2">업무</th><th className="px-4 text-right">시간</th></tr></thead>
+          <table className="w-full text-[0.75rem]">
+            <thead><tr className="border-b border-border text-left text-[0.6875rem] text-ink3"><th className="px-4 py-2">날짜</th><th className="px-2">사업</th><th className="px-2">업무</th><th className="px-4 text-right">시간</th></tr></thead>
             <tbody>
               {S.R.filter((r) => r.who === who).sort((a, b) => (a.d < b.d ? 1 : -1)).map((r, i) => (
                 <tr key={i} className="border-b border-border">
                   <td className="px-4 py-1.5">{monthDay(r.d)}</td>
-                  <td className="px-2">{r.projectId ? <ProjectTag>{shortOf(r.projectId)}</ProjectTag> : <span className="text-[11px] text-ink3">사내 · 기타</span>}</td>
+                  <td className="px-2">{r.projectId ? <ProjectTag>{shortOf(r.projectId)}</ProjectTag> : <span className="text-[0.6875rem] text-ink3">사내 · 기타</span>}</td>
                   <td className="px-2">{r.txt}</td>
                   <td className="px-4 text-right">{hourText(r.h)}</td>
                 </tr>

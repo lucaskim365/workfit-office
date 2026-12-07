@@ -65,19 +65,19 @@ export function ThemeCustomizerModal({ open, onClose }: ThemeCustomizerModalProp
         <div className="flex gap-2 w-full">
           <button
             onClick={handleReset}
-            className="mr-auto rounded-lg border border-border-hi bg-panel px-3 py-2 text-[12.5px] font-semibold text-ink2 hover:bg-panel-alt"
+            className="mr-auto rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.78125rem] font-semibold text-ink2 hover:bg-panel-alt"
           >
             기본값 복원
           </button>
           <button
             onClick={onClose}
-            className="rounded-lg border border-border-hi bg-panel px-4 py-2 text-[12.5px] font-semibold text-ink2 hover:bg-panel-alt"
+            className="rounded-lg border border-border-hi bg-panel px-4 py-2 text-[0.78125rem] font-semibold text-ink2 hover:bg-panel-alt"
           >
             취소
           </button>
           <button
             onClick={handleSave}
-            className="rounded-lg bg-teal px-5 py-2 text-[12.5px] font-bold text-white transition-opacity hover:opacity-90"
+            className="rounded-lg bg-teal px-5 py-2 text-[0.78125rem] font-bold text-white transition-opacity hover:opacity-90"
           >
             적용 및 저장
           </button>
@@ -90,14 +90,14 @@ export function ThemeCustomizerModal({ open, onClose }: ThemeCustomizerModalProp
           {/* 1) 헤더 배경색 */}
           <div className="flex items-center justify-between rounded-xl border border-border bg-panel p-3">
             <div className="flex flex-col">
-              <span className="text-[12px] font-bold text-ink">헤더 배경색</span>
-              <span className="text-[10px] text-ink3 mt-0.5">상단 탑바 영역의 색상</span>
+              <span className="text-[0.75rem] font-bold text-ink">헤더 배경색</span>
+              <span className="text-[0.625rem] text-ink3 mt-0.5">상단 탑바 영역의 색상</span>
             </div>
             <div className="flex items-center gap-3">
               {/* 실시간 가독성 텍스트 대비 프리뷰 */}
               <div
                 style={{ backgroundColor: headerBg, color: headerTextColor }}
-                className="flex items-center justify-center px-3 py-1 rounded text-[11px] font-extrabold shadow-sm border border-black/5"
+                className="flex items-center justify-center px-3 py-1 rounded text-[0.6875rem] font-extrabold shadow-sm border border-black/5"
               >
                 가독성 텍스트
               </div>
@@ -113,13 +113,13 @@ export function ThemeCustomizerModal({ open, onClose }: ThemeCustomizerModalProp
           {/* 2) 포인트 강조 색상 */}
           <div className="flex items-center justify-between rounded-xl border border-border bg-panel p-3">
             <div className="flex flex-col">
-              <span className="text-[12px] font-bold text-ink">포인트 강조 색상</span>
-              <span className="text-[10px] text-ink3 mt-0.5">강조 텍스트, 탭, 활성 뱃지</span>
+              <span className="text-[0.75rem] font-bold text-ink">포인트 강조 색상</span>
+              <span className="text-[0.625rem] text-ink3 mt-0.5">강조 텍스트, 탭, 활성 뱃지</span>
             </div>
             <div className="flex items-center gap-3">
               <div
                 style={{ backgroundColor: pointColor, color: pointTextColor }}
-                className="flex items-center justify-center px-3 py-1 rounded text-[11px] font-extrabold shadow-sm border border-black/5"
+                className="flex items-center justify-center px-3 py-1 rounded text-[0.6875rem] font-extrabold shadow-sm border border-black/5"
               >
                 포인트 텍스트
               </div>
@@ -135,13 +135,13 @@ export function ThemeCustomizerModal({ open, onClose }: ThemeCustomizerModalProp
           {/* 3) 주요 버튼 색상 */}
           <div className="flex items-center justify-between rounded-xl border border-border bg-panel p-3">
             <div className="flex flex-col">
-              <span className="text-[12px] font-bold text-ink">주요 버튼 색상</span>
-              <span className="text-[10px] text-ink3 mt-0.5">저장, 등록 등 주요 액션 버튼</span>
+              <span className="text-[0.75rem] font-bold text-ink">주요 버튼 색상</span>
+              <span className="text-[0.625rem] text-ink3 mt-0.5">저장, 등록 등 주요 액션 버튼</span>
             </div>
             <div className="flex items-center gap-3">
               <div
                 style={{ backgroundColor: btnColor, color: btnTextColor }}
-                className="flex items-center justify-center px-3 py-1 rounded text-[11px] font-extrabold shadow-sm border border-black/5"
+                className="flex items-center justify-center px-3 py-1 rounded text-[0.6875rem] font-extrabold shadow-sm border border-black/5"
               >
                 버튼 텍스트
               </div>

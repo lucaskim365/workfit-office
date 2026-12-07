@@ -49,12 +49,12 @@ interface TimeGridProps {
   mode: 'desktop' | 'touch';
 }
 
-/** 한 시간 높이(rem). 좌표 계산은 비율만 쓰므로 body zoom 과 무관하다 */
+/** 한 시간 높이(rem). 좌표 계산은 비율만 쓰므로 글자 크기 배율과 무관하다 */
 const HOUR_REM = 3;
 /** 기본으로 보이는 시간 수(08:00~16:00) — 24시간 전체는 스크롤로 (밤을 넘기는 일정이 끊기지 않게) */
 const VISIBLE_HOURS = 8;
 /** PC 일정 창 — 화면이 낮으면 창(최대 88vh) 안에 들어가도록 시간표를 줄임 (제목·도구 막대·버튼 줄 높이를 뺀 값) */
-const DESKTOP_MAX_HEIGHT = 'calc(88vh / var(--font-scale, 1) - 18rem)';
+const DESKTOP_MAX_HEIGHT = 'calc(88vh - 18rem)';
 /** 마운트 시 맨 위에 올 시각(분) */
 const INITIAL_TOP = 8 * 60;
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -224,13 +224,13 @@ export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = 
 
       {/* 종일·시간 미정 줄 — 그날 종일 일정은 칩으로, 고른 일정이 종일이면 파란 칩 */}
       <div className="flex items-start gap-2 border-b border-border px-2 py-1">
-        <span className="w-10 shrink-0 pt-0.5 text-right text-[11px] text-ink3">{allDayLabel}</span>
+        <span className="w-10 shrink-0 pt-0.5 text-right text-[0.6875rem] text-ink3">{allDayLabel}</span>
         <div className="flex min-h-4 min-w-0 flex-1 flex-col gap-0.5">
           {allDayBlocks.map((b) => (
             <div
               key={b.key}
               title={b.label}
-              className={`flex items-center gap-1 truncate rounded border px-1.5 py-px text-[11px] font-semibold leading-tight ${TONE_CLASS[b.tone]}`}
+              className={`flex items-center gap-1 truncate rounded border px-1.5 py-px text-[0.6875rem] font-semibold leading-tight ${TONE_CLASS[b.tone]}`}
             >
               {b.dotClass && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${b.dotClass}`} aria-hidden />}
               <span className="truncate">{b.label}</span>
@@ -251,7 +251,7 @@ export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = 
             {hours.slice(1).map((h) => (
               <span
                 key={h}
-                className={`absolute right-1.5 -translate-y-1/2 text-[11px] ${nowBlock?.start === h * 60 ? 'font-bold text-teal' : 'text-ink3'}`}
+                className={`absolute right-1.5 -translate-y-1/2 text-[0.6875rem] ${nowBlock?.start === h * 60 ? 'font-bold text-teal' : 'text-ink3'}`}
                 style={{ top: pct(h * 60) }}
               >
                 {String(h).padStart(2, '0')}:00
@@ -287,7 +287,7 @@ export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = 
               <div
                 key={b.key}
                 title={b.time ? `${b.label} (${b.time})` : b.label}
-                className={`pointer-events-none absolute overflow-hidden rounded border px-1 py-px text-[11px] leading-tight shadow-2xs ${TONE_CLASS[b.tone]} ${b.open ? OPEN_FADE_CLASS : ''}`}
+                className={`pointer-events-none absolute overflow-hidden rounded border px-1 py-px text-[0.6875rem] leading-tight shadow-2xs ${TONE_CLASS[b.tone]} ${b.open ? OPEN_FADE_CLASS : ''}`}
                 style={{
                   top: pct(b.start),
                   height: pct(b.end - b.start),
@@ -299,13 +299,13 @@ export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = 
                   {b.dotClass && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${b.dotClass}`} aria-hidden />}
                   <span className="truncate">{b.label}</span>
                 </span>
-                {b.time && <span className="block truncate text-[10px] opacity-75">{b.time}</span>}
+                {b.time && <span className="block truncate text-[0.625rem] opacity-75">{b.time}</span>}
               </div>
             ))}
 
             {value && !allDay && (
               <div
-                className={`absolute inset-x-1 z-10 flex flex-col rounded border border-blue bg-blue px-1.5 py-0.5 text-[11px] font-medium text-white shadow-sm ${openEnd ? OPEN_FADE_CLASS : ''}`}
+                className={`absolute inset-x-1 z-10 flex flex-col rounded border border-blue bg-blue px-1.5 py-0.5 text-[0.6875rem] font-medium text-white shadow-sm ${openEnd ? OPEN_FADE_CLASS : ''}`}
                 style={{
                   top: pct(value.start),
                   height: pct(value.end - value.start),

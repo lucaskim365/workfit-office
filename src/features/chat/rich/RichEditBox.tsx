@@ -24,9 +24,9 @@ export function RichEditBox({ message, onDone, variant = 'desktop' }: { message:
     }
   };
   const mobile = variant === 'mobile';
-  const btn = mobile ? 'rounded px-2.5 py-1 text-[12px]' : 'rounded px-1.5 py-0.5';
+  const btn = mobile ? 'rounded px-2.5 py-1 text-[0.75rem]' : 'rounded px-1.5 py-0.5';
   return (
-    <div className="flex w-[min(420px,100%)] flex-col gap-1 rounded-xl border border-[#bae0ff] bg-[#f8fbfe] px-2 py-1.5">
+    <div className="flex w-[min(26.25rem,100%)] flex-col gap-1 rounded-xl border border-[#bae0ff] bg-[#f8fbfe] px-2 py-1.5">
       <ChatRichEditor
         ref={editorRef}
         expanded
@@ -36,7 +36,7 @@ export function RichEditBox({ message, onDone, variant = 'desktop' }: { message:
         disabled={editRich.isPending}
         maxHeight={240}
       />
-      <div className="flex items-center justify-between gap-1 text-[9.5px]">
+      <div className="flex items-center justify-between gap-1 text-[0.59375rem]">
         <span className="text-ink3">{mobile ? '' : 'Ctrl+Enter 저장 · 사진은 붙여넣어 추가'}</span>
         <span className="flex gap-1">
           <button onClick={onDone} className={`${btn} bg-[#bae0ff]/30 text-ink2 hover:bg-[#bae0ff]/50`}>취소</button>

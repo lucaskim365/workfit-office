@@ -12,11 +12,11 @@ interface UserMenuProps {
 
 function Item({ icon, label, sub, onClick }: { icon: ReactNode; label: string; sub?: string; onClick?: () => void }) {
   return (
-    <button onClick={onClick} className="flex w-full items-center gap-3 px-[18px] py-2 text-left transition-colors hover:bg-panel-alt">
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-panel-alt text-[13px] text-ink2">{icon}</span>
+    <button onClick={onClick} className="flex w-full items-center gap-3 px-[1.125rem] py-2 text-left transition-colors hover:bg-panel-alt">
+      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-panel-alt text-[0.8125rem] text-ink2">{icon}</span>
       <span className="min-w-0">
-        <span className="block text-[12px] font-semibold text-ink">{label}</span>
-        {sub && <span className="mt-px block text-[10px] text-ink3">{sub}</span>}
+        <span className="block text-[0.75rem] font-semibold text-ink">{label}</span>
+        {sub && <span className="mt-px block text-[0.625rem] text-ink3">{sub}</span>}
       </span>
     </button>
   );
@@ -54,14 +54,14 @@ export function UserMenu({ onClose }: UserMenuProps) {
     <>
       <div className="fixed inset-0 z-[55]" onClick={onClose} />
       {/*
-        화면 배율(--font-scale)만큼 커지므로 높이·너비를 실제 화면에 맞춰 제한한다.
+        높이·너비를 실제 화면에 맞춰 제한한다.
         내용은 가운데만 스크롤되고, [도움말 | 로그아웃] 줄은 작은 화면에서도 항상 맨 아래에 보인다.
       */}
       <div
-        className="absolute right-[-4px] top-[calc(100%+12px)] z-[60] flex w-84 flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-[0_16px_48px_rgba(16,24,48,0.28)]"
+        className="absolute right-[-0.25rem] top-[calc(100%+0.75rem)] z-[60] flex w-84 flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-[0_1rem_3rem_rgba(16,24,48,0.28)]"
         style={{
-          maxHeight: 'calc(100vh / var(--font-scale, 1) - 72px)',
-          maxWidth: 'calc(100vw / var(--font-scale, 1) - 16px)',
+          maxHeight: 'calc(100vh - 4.5rem)',
+          maxWidth: 'calc(100vw - 1rem)',
         }}
       >
         <div className="menu-scroll min-h-0 flex-1 overflow-y-auto">
@@ -70,11 +70,11 @@ export function UserMenu({ onClose }: UserMenuProps) {
           {/* 프로필 사진 또는 이니셜 아바타 + 상태 점 */}
           <div className="relative">
             {user?.photoUrl ? (
-              <div className="h-16 w-16 overflow-hidden rounded-full border-2 border-teal/30 bg-white shadow-[0_2px_8px_rgba(23,168,154,0.35)]">
+              <div className="h-16 w-16 overflow-hidden rounded-full border-2 border-teal/30 bg-white shadow-[0_0.125rem_0.5rem_rgba(23,168,154,0.35)]">
                 <img src={smallPhotoOf(user)} alt="프로필 사진" className="h-full w-full object-cover" />
               </div>
             ) : (
-              <div className="grid h-16 w-16 place-items-center rounded-full bg-teal text-[24px] font-bold text-white shadow-[0_2px_8px_rgba(23,168,154,0.35)]">
+              <div className="grid h-16 w-16 place-items-center rounded-full bg-teal text-[1.5rem] font-bold text-white shadow-[0_0.125rem_0.5rem_rgba(23,168,154,0.35)]">
                 {initials}
               </div>
             )}
@@ -85,12 +85,12 @@ export function UserMenu({ onClose }: UserMenuProps) {
           </div>
 
           <div className="text-center">
-            <div className="text-[14px] font-bold text-ink">{name}</div>
-            <div className="text-[11px] text-ink3">{email}</div>
+            <div className="text-[0.875rem] font-bold text-ink">{name}</div>
+            <div className="text-[0.6875rem] text-ink3">{email}</div>
           </div>
 
           {/* 상태 메시지 표시 또는 입력 */}
-          <div className="mt-1 w-full max-w-[250px]">
+          <div className="mt-1 w-full max-w-[15.625rem]">
             {isEditingMsg ? (
               <div className="flex items-center gap-1.5 rounded-lg border border-teal bg-white dark:bg-panel px-2.5 py-1">
                 <input
@@ -107,12 +107,12 @@ export function UserMenu({ onClose }: UserMenuProps) {
                   placeholder="상태 메시지 입력 (예: 3시까지 미팅)"
                   maxLength={50}
                   autoFocus
-                  className="w-full bg-transparent text-[11px] text-ink outline-none"
+                  className="w-full bg-transparent text-[0.6875rem] text-ink outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleMsgSave}
-                  className="shrink-0 text-[10.5px] font-bold text-teal hover:underline"
+                  className="shrink-0 text-[0.65625rem] font-bold text-teal hover:underline"
                 >
                   저장
                 </button>
@@ -124,7 +124,7 @@ export function UserMenu({ onClose }: UserMenuProps) {
                   setMsgInput(ownMessage);
                   setIsEditingMsg(true);
                 }}
-                className="group flex w-full items-center justify-center gap-1 rounded-lg border border-border/80 bg-white/70 dark:bg-panel/70 px-2.5 py-1 text-[11px] text-ink2 hover:border-teal hover:bg-white transition-all shadow-2xs"
+                className="group flex w-full items-center justify-center gap-1 rounded-lg border border-border/80 bg-white/70 dark:bg-panel/70 px-2.5 py-1 text-[0.6875rem] text-ink2 hover:border-teal hover:bg-white transition-all shadow-2xs"
                 title="상태 메시지 편집"
               >
                 <span className="truncate flex items-center gap-1 justify-center">
@@ -144,7 +144,7 @@ export function UserMenu({ onClose }: UserMenuProps) {
 
         {/* Teams/Discord 스타일 실시간 상태 선택기 */}
         <div className="border-b border-border bg-panel-alt/30 p-2.5">
-          <div className="mb-2 px-1 text-[10.5px] font-bold text-ink3">현재 근무·활동 상태</div>
+          <div className="mb-2 px-1 text-[0.65625rem] font-bold text-ink3">현재 근무·활동 상태</div>
           {/* 직접 고를 수 있는 상태만 — 외근·회의·휴가는 전자결재·캘린더로 자동 표시된다 */}
           <div className="grid grid-cols-2 gap-1.5">
             {MANUAL_PRESENCE_STATUSES.map((st) => {
@@ -162,7 +162,7 @@ export function UserMenu({ onClose }: UserMenuProps) {
                   }`}
                 >
                   <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.dotColor}`} />
-                  <span className="truncate text-[11px]">{item.label}</span>
+                  <span className="truncate text-[0.6875rem]">{item.label}</span>
                 </button>
               );
             })}
@@ -190,14 +190,14 @@ export function UserMenu({ onClose }: UserMenuProps) {
         </div>
 
         <div className="flex shrink-0 border-t border-border">
-          <button onClick={onClose} className="flex-1 border-r border-border py-2.5 text-[11.5px] font-semibold text-ink2 hover:bg-panel-alt">도움말</button>
+          <button onClick={onClose} className="flex-1 border-r border-border py-2.5 text-[0.71875rem] font-semibold text-ink2 hover:bg-panel-alt">도움말</button>
           <button
             onClick={() => {
               onClose();
               navigate('/', { replace: true });
               void signOutUser();
             }}
-            className="flex-1 py-2.5 text-[11.5px] font-bold text-danger hover:bg-panel-alt"
+            className="flex-1 py-2.5 text-[0.71875rem] font-bold text-danger hover:bg-panel-alt"
           >
             로그아웃
           </button>

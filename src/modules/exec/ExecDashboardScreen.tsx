@@ -4,6 +4,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { arrange, CELL_GAP, CELL_H, DRAW_COLS, GRID_COLS, PITCH, rowsHeight, stretchRows, TIER_COLS, TIER_LABEL, type Tier, type WidgetSlot } from './dashboard';
 import { autoRowsFor, DEFAULT_LAYOUT, defaultSizeOf, isAutoHeight, loadLayout, MODULES, placementsOf, rowsAt, rowsOf, snapToTiers, type AutoRows, storageKey, tierOfSlot, tiersOf, WIDGET_IDS, WIDGETS, type WidgetId } from './registry';
 import { WidgetAutoHeightProvider, WidgetTierProvider } from './widgets';
+import { rem, uiScale } from '@/shared/lib/uiScale';
 
 /**
  * 홈(경영 현황) — 로그인 후 첫 화면.
@@ -37,15 +38,15 @@ function WidgetPreview({ id, side }: { id: WidgetId; side: 'left' | 'right' }) {
   const h = rowsHeight(rowsAt(id, tier));
   return (
     <div
-      className={`pointer-events-none absolute top-0 z-50 rounded-2xl border border-border bg-[var(--color-bg)] p-2 shadow-[0_16px_40px_-12px_rgba(16,40,80,.35)] ${side === 'left' ? 'right-full mr-3' : 'left-full ml-3'}`}
+      className={`pointer-events-none absolute top-0 z-50 rounded-2xl border border-border bg-[var(--color-bg)] p-2 shadow-[0_1rem_2.5rem_-0.75rem_rgba(16,40,80,.35)] ${side === 'left' ? 'right-full mr-3' : 'left-full ml-3'}`}
       aria-hidden="true"
     >
-      <div className="overflow-hidden" style={{ width: PREVIEW_BOX, height: Math.round(h * zoom) }}>
-        <div className="select-none" data-tier={tier} style={{ width: w, height: h, zoom }} inert>
+      <div className="overflow-hidden" style={{ width: rem(PREVIEW_BOX), height: rem(Math.round(h * zoom)) }}>
+        <div className="select-none" data-tier={tier} style={{ width: rem(w), height: rem(h), zoom }} inert>
           <WidgetTierProvider value={tier}><def.Component /></WidgetTierProvider>
         </div>
       </div>
-      <div className="mt-1.5 px-1 text-[11px] font-bold text-ink3">{TIER_LABEL[tier]} 크기로 들어갑니다</div>
+      <div className="mt-1.5 px-1 text-[0.6875rem] font-bold text-ink3">{TIER_LABEL[tier]} 크기로 들어갑니다</div>
     </div>
   );
 }
@@ -82,11 +83,11 @@ function WidgetLibrary({ layout, onToggle, onDragStart, onDragEnd, onClose }: {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(() => readJson<{ x: number; y: number } | null>(LIB_POS_KEY, null));
   const [moving, setMoving] = useState(false);
   const ref = useRef<HTMLElement>(null);
-  /** 화면 배율 — 화면 좌표를 판 좌표로 */
+  /** 화면 배율 — 화면 좌표를 판 좌표(디자인 단위 px 숫자, rem 으로 그림)로 */
   const scaleOf = () => {
     const el = ref.current;
     const r = el?.getBoundingClientRect();
-    return el && r?.width ? el.offsetWidth / r.width : 1;
+    return (el && r?.width ? el.offsetWidth / r.width : 1) / uiScale();
   };
   const viewport = () => {
     const k = scaleOf();
@@ -96,7 +97,7 @@ function WidgetLibrary({ layout, onToggle, onDragStart, onDragEnd, onClose }: {
     const el = ref.current;
     const { w, h } = viewport();
     return {
-      x: Math.min(Math.max(8, p.x), w - (el?.offsetWidth ?? LIBRARY_W) - 8),
+      x: Math.min(Math.max(8, p.x), w - (el ? el.offsetWidth / uiScale() : LIBRARY_W) - 8),
       y: Math.min(Math.max(8, p.y), h - 220),
     };
   };
@@ -161,19 +162,19 @@ function WidgetLibrary({ layout, onToggle, onDragStart, onDragEnd, onClose }: {
     <aside
       ref={ref}
       aria-label="위젯 보관함"
-      style={{ width: LIBRARY_W, maxHeight: Math.min(680, maxH ?? 680), ...(pos ? { left: pos.x, top: pos.y } : { right: 20, top: 262 }) }}
-      className={`fixed z-[70] flex flex-col rounded-[20px] border border-border bg-panel shadow-[0_24px_60px_-20px_rgba(16,40,80,.45)] ${moving ? 'select-none ring-2 ring-[#9fcfee]' : ''}`}
+      style={{ width: rem(LIBRARY_W), maxHeight: rem(Math.min(680, maxH ?? 680)), ...(pos ? { left: rem(pos.x), top: rem(pos.y) } : { right: rem(20), top: rem(262) }) }}
+      className={`fixed z-[70] flex flex-col rounded-[1.25rem] border border-border bg-panel shadow-[0_1.5rem_3.75rem_-1.25rem_rgba(16,40,80,.45)] ${moving ? 'select-none ring-2 ring-[#9fcfee]' : ''}`}
     >
       {hover && !moving && <WidgetPreview id={hover} side={side} />}
       {/* 머리 — 끌어서 옮긴다 */}
       <div
         onPointerDown={startMove}
-        className={`flex touch-none items-center gap-1.5 rounded-t-[20px] px-3 pt-3 pb-2 ${moving ? 'cursor-grabbing' : 'cursor-grab'}`}
+        className={`flex touch-none items-center gap-1.5 rounded-t-[1.25rem] px-3 pt-3 pb-2 ${moving ? 'cursor-grabbing' : 'cursor-grab'}`}
         title="끌어서 옮기기"
       >
         <GripVertical size={15} className="shrink-0 text-ink3" aria-hidden="true" />
-        <h2 className="text-[15px] font-extrabold tracking-tight text-ink">위젯 보관함</h2>
-        <span className="ml-auto text-[11.5px] text-ink3">표시 <strong className="tabular-nums text-[#0876c8]">{shownCount}</strong> / {WIDGET_IDS.length}</span>
+        <h2 className="text-[0.9375rem] font-extrabold tracking-tight text-ink">위젯 보관함</h2>
+        <span className="ml-auto text-[0.71875rem] text-ink3">표시 <strong className="tabular-nums text-[#0876c8]">{shownCount}</strong> / {WIDGET_IDS.length}</span>
         <button type="button" onClick={onClose} aria-label="위젯 보관함 닫기" className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg text-ink3 hover:bg-panel-alt"><X size={16} /></button>
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3">
@@ -190,11 +191,11 @@ function WidgetLibrary({ layout, onToggle, onDragStart, onDragEnd, onClose }: {
                 className="flex w-full cursor-pointer items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-panel-alt"
               >
                 <ChevronDown size={14} className={`shrink-0 text-ink3 transition-transform ${open ? '' : '-rotate-90'}`} aria-hidden="true" />
-                <span className="flex-1 text-[12.5px] font-extrabold text-ink2">{m}</span>
-                <span className={`text-[11px] tabular-nums ${onCount ? 'font-bold text-[#0876c8]' : 'text-ink3'}`}>{onCount}/{ids.length}</span>
+                <span className="flex-1 text-[0.78125rem] font-extrabold text-ink2">{m}</span>
+                <span className={`text-[0.6875rem] tabular-nums ${onCount ? 'font-bold text-[#0876c8]' : 'text-ink3'}`}>{onCount}/{ids.length}</span>
               </button>
               {open && (
-                <ul className="m-0 mb-1 ml-[13px] flex list-none flex-col gap-0.5 border-l border-border p-0 pl-2">
+                <ul className="m-0 mb-1 ml-[0.8125rem] flex list-none flex-col gap-0.5 border-l border-border p-0 pl-2">
                   {ids.map((id) => {
                     const on = layout.some((s) => s.id === id);
                     const title = WIDGETS[id].title;
@@ -210,7 +211,7 @@ function WidgetLibrary({ layout, onToggle, onDragStart, onDragEnd, onClose }: {
                           onDragEnd={onDragEnd}
                           className={`flex items-center gap-1.5 rounded-lg py-1 pr-1 pl-2 hover:bg-panel-alt ${on ? '' : 'cursor-grab active:cursor-grabbing'}`}
                         >
-                          <span className={`min-w-0 flex-1 truncate text-[13px] ${on ? 'font-semibold text-ink' : 'text-ink3'}`}>{title}</span>
+                          <span className={`min-w-0 flex-1 truncate text-[0.8125rem] ${on ? 'font-semibold text-ink' : 'text-ink3'}`}>{title}</span>
                           <button
                             type="button"
                             onClick={() => onToggle(id)}
@@ -257,7 +258,7 @@ function GridDots({ rows }: { rows: number }) {
         <span
           key={`${r}-${c}`}
           className="absolute h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#b9d2ea] dark:bg-white/15"
-          style={{ left: `calc(${c} * 100% / ${GRID_COLS})`, top: r * PITCH - CELL_GAP / 2 }}
+          style={{ left: `calc(${c} * 100% / ${GRID_COLS})`, top: rem(r * PITCH - CELL_GAP / 2) }}
         />,
       );
     }
@@ -294,9 +295,10 @@ export default function ExecDashboardScreen() {
   useEffect(() => {
     const el = areaRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setAreaW(el.offsetWidth));
+    // 디자인 단위(px 숫자)로 — 화면 px 를 글자 크기 배율로 나눈다
+    const ro = new ResizeObserver(() => setAreaW(el.offsetWidth / uiScale()));
     ro.observe(el);
-    setAreaW(el.offsetWidth);
+    setAreaW(el.offsetWidth / uiScale());
     return () => ro.disconnect();
   }, [wide]);
   /** 잡은 곳이 위젯의 몇 번째 칸인지 — 끌 때 그 칸이 마우스를 따라간다 */
@@ -415,8 +417,9 @@ export default function ExecDashboardScreen() {
   const cellAt = (clientX: number, clientY: number) => {
     const grid = gridRef.current!;
     const rect = grid.getBoundingClientRect();
-    const scale = rect.width ? grid.offsetWidth / rect.width : 1;
-    const pitchX = grid.offsetWidth / GRID_COLS;
+    // 디자인 단위(px 숫자)로 센다 — 모눈 확대(zoom)와 글자 크기 배율을 걷어 낸다
+    const scale = (rect.width ? grid.offsetWidth / rect.width : 1) / uiScale();
+    const pitchX = grid.offsetWidth / uiScale() / GRID_COLS;
     return { col: Math.floor(((clientX - rect.left) * scale) / pitchX), row: Math.floor(((clientY - rect.top) * scale) / PITCH), x: (clientX - rect.left) * scale, y: (clientY - rect.top) * scale, pitchX };
   };
 
@@ -464,10 +467,10 @@ export default function ExecDashboardScreen() {
       className="relative grid min-w-0"
       style={{
         gridTemplateColumns: `repeat(${DRAW_COLS}, minmax(0, 1fr))`,
-        gridAutoRows: CELL_H,
-        rowGap: CELL_GAP,
-        marginInline: -CELL_GAP / 2,
-        minHeight: canEdit ? rowsHeight(bottom + 4) : undefined,
+        gridAutoRows: rem(CELL_H),
+        rowGap: rem(CELL_GAP),
+        marginInline: rem(-CELL_GAP / 2),
+        minHeight: canEdit ? rem(rowsHeight(bottom + 4)) : undefined,
       }}
       onDragOver={dragOverGrid}
       onDrop={(e) => { if (canEdit && (dragId || dragNew)) drop(e); }}
@@ -488,7 +491,7 @@ export default function ExecDashboardScreen() {
             data-slot-id={slot.id}
             data-tier={tier}
             className="group/slot relative z-[1] min-w-0"
-            style={{ gridColumn: `${at.x + 1} / span ${at.w}`, gridRow: `${box.y + 1} / span ${box.h}`, paddingInline: CELL_GAP / 2 }}
+            style={{ gridColumn: `${at.x + 1} / span ${at.w}`, gridRow: `${box.y + 1} / span ${box.h}`, paddingInline: rem(CELL_GAP / 2) }}
             draggable={canEdit && armed === slot.id}
             onPointerDown={(e) => {
               if (!canEdit || (e.target as HTMLElement).closest('button')) return;
@@ -507,12 +510,12 @@ export default function ExecDashboardScreen() {
           >
             {isDragged ? (
               // 놓일 자리
-              <div className="h-full rounded-[22px] border-2 border-dashed border-[#0876c8] bg-[#0876c8]/[.07]" />
+              <div className="h-full rounded-[1.375rem] border-2 border-dashed border-[#0876c8] bg-[#0876c8]/[.07]" />
             ) : (
               <div
                 className={`flex h-full flex-col ${
                   canEdit
-                    ? '-m-1.5 h-[calc(100%+12px)] cursor-grab rounded-[24px] bg-[#e8f0f9] p-1.5 ring-2 ring-transparent transition-[box-shadow,background-color] hover:ring-[#9fcfee] active:cursor-grabbing dark:bg-white/5'
+                    ? '-m-1.5 h-[calc(100%+0.75rem)] cursor-grab rounded-[1.5rem] bg-[#e8f0f9] p-1.5 ring-2 ring-transparent transition-[box-shadow,background-color] hover:ring-[#9fcfee] active:cursor-grabbing dark:bg-white/5'
                     : ''
                 }`}
               >
@@ -540,7 +543,7 @@ export default function ExecDashboardScreen() {
                           aria-checked={on}
                           aria-label={`${title} ${TIER_LABEL[t]}`}
                           onClick={() => { if (!on) setTier(slot.id, t); }}
-                          className={`grid h-6 w-7 cursor-pointer place-items-center rounded text-[11.5px] ${on ? 'bg-panel-alt font-bold text-ink' : 'text-ink3 hover:bg-panel-alt hover:text-ink2'}`}
+                          className={`grid h-6 w-7 cursor-pointer place-items-center rounded text-[0.71875rem] ${on ? 'bg-panel-alt font-bold text-ink' : 'text-ink3 hover:bg-panel-alt hover:text-ink2'}`}
                         >
                           {TIER_LABEL[t]}
                         </button>
@@ -568,10 +571,10 @@ export default function ExecDashboardScreen() {
   );
 
   return (
-    <div className="relative mx-auto flex w-full max-w-[1440px] min-w-0 flex-col gap-3 pb-10">
+    <div className="relative mx-auto flex w-full max-w-[90rem] min-w-0 flex-col gap-3 pb-10">
       {/* 편집 도구 — 편집 중에는 위에 얇은 줄로, 적용해야 저장된다 */}
       {canEdit ? (
-        <div className="flex items-center gap-1 border-b border-border pb-2 text-[12px]">
+        <div className="flex items-center gap-1 border-b border-border pb-2 text-[0.75rem]">
           <span className="mr-2 font-bold text-ink">홈 편집</span>
           <button
             type="button"
@@ -582,7 +585,7 @@ export default function ExecDashboardScreen() {
             <LayoutGrid size={13} />위젯 보관함
           </button>
           <div className="ml-auto flex items-center gap-1">
-            {dirty && <span className="mr-2 text-[11.5px] text-ink3">적용하지 않은 변경</span>}
+            {dirty && <span className="mr-2 text-[0.71875rem] text-ink3">적용하지 않은 변경</span>}
             <button
               type="button"
               onClick={undo}
@@ -611,7 +614,7 @@ export default function ExecDashboardScreen() {
             type="button"
             onClick={startEdit}
             title="화면 편집"
-            className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-[11.5px] text-ink3 hover:bg-panel-alt hover:text-ink2"
+            className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-[0.71875rem] text-ink3 hover:bg-panel-alt hover:text-ink2"
           >
             <Pencil size={12} />편집
           </button>
@@ -628,14 +631,14 @@ export default function ExecDashboardScreen() {
               <div className="flex justify-center">
                 <div
                   className="transition-[zoom] duration-200"
-                  style={{ width: drawW, zoom: editZoom }}
+                  style={{ width: rem(drawW), zoom: editZoom }}
                 >
                   {grid}
                 </div>
               </div>
             ) : (
               <div className="flex justify-center">
-                <div style={{ width: drawW, zoom: HOME_ZOOM }}>{grid}</div>
+                <div style={{ width: rem(drawW), zoom: HOME_ZOOM }}>{grid}</div>
               </div>
             )}
           </div>

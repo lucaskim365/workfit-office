@@ -7,7 +7,7 @@ import { GitFork, X } from 'lucide-react';
  *
  * 문서의 결재란이나 상단 [결재선] 버튼으로 연다. 편집 내용은 바로 기안에 반영되므로
  * 따로 저장 단계가 없고, 닫기·바깥 클릭·ESC 모두 "완료"와 같다.
- * 높이는 화면을 덮는 오버레이 기준(max-h-full)이라 화면 배율(body zoom)과 무관하게 화면 안에 들어온다.
+ * 높이는 화면을 덮는 오버레이 기준(max-h-full)이라 화면 안에 들어온다.
  */
 export function DraftApprovalLineModal({
   stepCount,
@@ -47,13 +47,13 @@ export function DraftApprovalLineModal({
         role="dialog"
         aria-modal="true"
         aria-label="결재선 설정"
-        className="flex max-h-full w-[600px] max-w-full flex-col overflow-hidden rounded-xl border border-border bg-panel shadow-2xl"
+        className="flex max-h-full w-[37.5rem] max-w-full flex-col overflow-hidden rounded-xl border border-border bg-panel shadow-2xl"
       >
         <div className="flex shrink-0 items-center justify-between border-b border-border bg-panel-alt/60 px-5 py-3.5">
-          <span className="flex items-center gap-1.5 text-[14px] font-extrabold text-ink">
+          <span className="flex items-center gap-1.5 text-[0.875rem] font-extrabold text-ink">
             <GitFork className="h-4 w-4 shrink-0 text-teal" />
             <span>결재선 설정</span>
-            <span className="ml-1 text-[11px] font-semibold text-ink3">{stepCount}명 지정됨</span>
+            <span className="ml-1 text-[0.6875rem] font-semibold text-ink3">{stepCount}명 지정됨</span>
           </span>
           <button
             type="button"
@@ -66,11 +66,11 @@ export function DraftApprovalLineModal({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-5 py-4">{children}</div>
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-5 py-3">
-          <span className="text-[10.5px] text-ink3">변경 내용은 바로 문서에 반영됩니다.</span>
+          <span className="text-[0.65625rem] text-ink3">변경 내용은 바로 문서에 반영됩니다.</span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-teal px-4 py-1.5 text-[12px] font-bold text-white transition-colors hover:bg-teal-dark"
+            className="rounded-lg bg-teal px-4 py-1.5 text-[0.75rem] font-bold text-white transition-colors hover:bg-teal-dark"
           >
             완료
           </button>

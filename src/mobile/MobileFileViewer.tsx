@@ -36,7 +36,7 @@ type ScreenProps = { file: ViewerFile; onClose: () => void };
  */
 function ScreenLoadFailed({ onClose }: ScreenProps) {
   return (
-    <div className="fixed inset-0 z-[200] grid place-items-center bg-[#3a3a3a] px-6 text-center text-[13px] leading-relaxed text-white/90">
+    <div className="fixed inset-0 z-[200] grid place-items-center bg-[#3a3a3a] px-6 text-center text-[0.8125rem] leading-relaxed text-white/90">
       <div>
         파일 보기 화면을 불러오지 못했습니다.
         <br />
@@ -141,7 +141,7 @@ export function MobileFileViewerHost() {
   if (!file || !Screen) return null;
   // 문서 맨 위층(body)에 띄운다 — 앱 틀(z-100) 안에 두면 body 에 띄운 창(파일함 z-150 등)에서 열 때 그 뒤에 가려졌다
   return createPortal(
-    <Suspense fallback={<div className="fixed inset-0 z-[200] grid place-items-center bg-[#3a3a3a] text-[13px] text-white/80">여는 중…</div>}>
+    <Suspense fallback={<div className="fixed inset-0 z-[200] grid place-items-center bg-[#3a3a3a] text-[0.8125rem] text-white/80">여는 중…</div>}>
       <Screen file={file} onClose={close} />
     </Suspense>,
     document.body,

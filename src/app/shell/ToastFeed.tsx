@@ -38,37 +38,37 @@ export function ToastFeed() {
   const close = (id: number) => setItems((list) => list.filter((x) => x.id !== id));
 
   return (
-    <div className="pointer-events-none fixed bottom-[18px] right-[18px] z-[80] flex flex-col items-end gap-2.5">
+    <div className="pointer-events-none fixed bottom-[1.125rem] right-[1.125rem] z-[80] flex flex-col items-end gap-2.5">
       {items.map((it) => (
         <div
           key={it.id}
           style={{
             borderLeft: `3px solid ${it.data.color}`,
-            transform: it.leaving ? 'translateX(24px)' : 'translateX(0)',
+            transform: it.leaving ? 'translateX(1.5rem)' : 'translateX(0)',
             opacity: it.leaving ? 0 : 1,
             transition: `opacity ${TOAST_ANIM}ms ease, transform ${TOAST_ANIM}ms cubic-bezier(.4,0,.2,1)`,
             animation: it.leaving ? 'none' : 'toast-in .4s cubic-bezier(.4,0,.2,1)',
           }}
-          className="pointer-events-auto flex w-80 items-start gap-3 rounded-[13px] border border-border bg-panel px-3.5 py-[13px] shadow-[0_12px_32px_rgba(16,24,48,0.18)]"
+          className="pointer-events-auto flex w-80 items-start gap-3 rounded-[0.8125rem] border border-border bg-panel px-3.5 py-[0.8125rem] shadow-[0_0.75rem_2rem_rgba(16,24,48,0.18)]"
         >
           <span
             style={{ background: `${it.data.color}1a`, color: it.data.color }}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-[17px]"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-[0.625rem] text-[1.0625rem]"
           >
             {it.data.icon}
           </span>
           <div className="min-w-0 flex-1">
             <div className="mb-1 flex items-center gap-1.5">
-              <span style={{ color: it.data.color, background: `${it.data.color}14` }} className="rounded-[5px] px-[7px] py-px text-[9.5px] font-extrabold">
+              <span style={{ color: it.data.color, background: `${it.data.color}14` }} className="rounded-[0.3125rem] px-[0.4375rem] py-px text-[0.59375rem] font-extrabold">
                 {it.data.type}
               </span>
-              <span className="truncate text-[11.5px] font-bold text-ink">{it.data.who}</span>
+              <span className="truncate text-[0.71875rem] font-bold text-ink">{it.data.who}</span>
             </div>
-            <div className="text-[11.5px] leading-snug text-ink2">
+            <div className="text-[0.71875rem] leading-snug text-ink2">
               {it.data.type === '메신저' ? '새로운 메시지가 도착했습니다.' : it.data.text}
             </div>
           </div>
-          <button onClick={() => close(it.id)} className="grid h-5 w-5 shrink-0 place-items-center rounded-md text-[13px] text-ink3 hover:text-ink">
+          <button onClick={() => close(it.id)} className="grid h-5 w-5 shrink-0 place-items-center rounded-md text-[0.8125rem] text-ink3 hover:text-ink">
             ×
           </button>
         </div>

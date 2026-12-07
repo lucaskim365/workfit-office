@@ -35,11 +35,11 @@ export function CompletedFormsSettingsModal({
   return (
     <div className="fixed inset-0 z-[100] grid place-items-center bg-black/50 p-4 animate-fadeIn" onClick={onClose}>
       <div
-        className="flex max-h-[calc(80vh/var(--font-scale,1))] w-full max-w-sm flex-col overflow-hidden rounded-2xl bg-panel shadow-2xl border border-border"
+        className="flex max-h-[80vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl bg-panel shadow-2xl border border-border"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-          <div className="flex items-center gap-2 text-[14px] font-extrabold text-ink">
+          <div className="flex items-center gap-2 text-[0.875rem] font-extrabold text-ink">
             <Settings size={16} className="text-teal" />
             <span>완료함 서식 바로가기</span>
           </div>
@@ -48,11 +48,11 @@ export function CompletedFormsSettingsModal({
           </button>
         </div>
 
-        <p className="px-5 pt-3 text-[11.5px] text-ink3">완료함 아래에 둘 서식을 고르세요. 고른 순서대로 보입니다.</p>
+        <p className="px-5 pt-3 text-[0.71875rem] text-ink3">완료함 아래에 둘 서식을 고르세요. 고른 순서대로 보입니다.</p>
 
         <div className="flex-1 overflow-y-auto px-3 py-2">
           {options.length === 0 ? (
-            <div className="py-10 text-center text-[12px] text-ink3">고를 수 있는 서식이 없습니다.</div>
+            <div className="py-10 text-center text-[0.75rem] text-ink3">고를 수 있는 서식이 없습니다.</div>
           ) : (
             options.map((o) => {
               const on = picked.includes(o.code);
@@ -61,14 +61,14 @@ export function CompletedFormsSettingsModal({
                   key={o.code}
                   type="button"
                   onClick={() => toggle(o.code)}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] transition-colors ${on ? 'bg-teal-soft font-bold text-teal' : 'text-ink2 hover:bg-panel-alt'}`}
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[0.78125rem] transition-colors ${on ? 'bg-teal-soft font-bold text-teal' : 'text-ink2 hover:bg-panel-alt'}`}
                 >
                   <span className={`grid h-4 w-4 shrink-0 place-items-center rounded border ${on ? 'border-teal bg-teal text-white' : 'border-border-hi'}`}>
                     {on && <Check size={12} strokeWidth={3} />}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{o.name}</span>
-                  {on && <span className="shrink-0 text-[10.5px] font-bold">{picked.indexOf(o.code) + 1}번째</span>}
-                  <span className="shrink-0 text-[10.5px] text-ink3">{o.count}건</span>
+                  {on && <span className="shrink-0 text-[0.65625rem] font-bold">{picked.indexOf(o.code) + 1}번째</span>}
+                  <span className="shrink-0 text-[0.65625rem] text-ink3">{o.count}건</span>
                 </button>
               );
             })
@@ -79,14 +79,14 @@ export function CompletedFormsSettingsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-border px-3.5 py-1.5 text-[12px] font-bold text-ink2 hover:bg-panel-alt transition-colors cursor-pointer"
+            className="rounded-lg border border-border px-3.5 py-1.5 text-[0.75rem] font-bold text-ink2 hover:bg-panel-alt transition-colors cursor-pointer"
           >
             취소
           </button>
           <button
             type="button"
             onClick={() => onSave(picked)}
-            className="rounded-lg bg-teal px-4 py-1.5 text-[12px] font-bold text-white hover:opacity-90 transition-colors cursor-pointer"
+            className="rounded-lg bg-teal px-4 py-1.5 text-[0.75rem] font-bold text-white hover:opacity-90 transition-colors cursor-pointer"
           >
             저장
           </button>

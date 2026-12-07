@@ -33,6 +33,7 @@ import {
   type CellRange,
 } from './sheetOps';
 import { SHEET_PALETTE, cellCss, defaultAlign, displayCellValue, isSecretCell } from './sheetStyle';
+import { len } from '@/shared/lib/uiScale';
 
 interface SheetEditorProps {
   isOpen: boolean;
@@ -493,12 +494,12 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
 
   // ── 화면 ────────────────────────────────────────────────
   const tbBtn = (active = false) =>
-    `flex items-center gap-1 rounded-md border px-2 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer ${
+    `flex items-center gap-1 rounded-md border px-2 py-1 text-[0.71875rem] font-semibold transition-colors cursor-pointer ${
       active ? 'border-teal bg-teal-soft/60 text-teal' : 'border-border bg-white text-ink hover:border-teal hover:text-teal'
     }`;
 
   const palettePopover = (kind: 'color' | 'bg') => (
-    <div className="absolute left-0 top-full z-20 mt-1 w-[188px] rounded-lg border border-border bg-white p-2 shadow-lg">
+    <div className="absolute left-0 top-full z-20 mt-1 w-[11.75rem] rounded-lg border border-border bg-white p-2 shadow-lg">
       <div className="grid grid-cols-5 gap-1.5">
         {SHEET_PALETTE.map((p) => (
           <button
@@ -520,7 +521,7 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
           style(kind === 'color' ? { color: undefined } : { bg: undefined });
           setPopover(null);
         }}
-        className="mt-2 w-full rounded border border-border py-1 text-[11px] text-ink3 hover:text-ink cursor-pointer"
+        className="mt-2 w-full rounded border border-border py-1 text-[0.6875rem] text-ink3 hover:text-ink cursor-pointer"
       >
         {kind === 'color' ? '기본 글자색' : '배경색 없음'}
       </button>
@@ -532,14 +533,14 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-      <div className="relative flex flex-col w-full max-w-6xl h-[calc(88vh/var(--font-scale,1))] rounded-2xl bg-white shadow-2xl border border-border overflow-hidden">
+      <div className="relative flex flex-col w-full max-w-6xl h-[88vh] rounded-2xl bg-white shadow-2xl border border-border overflow-hidden">
         {/* 머리 */}
         <div className="flex items-center justify-between border-b border-border bg-panel px-5 py-3 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-soft/80 text-teal">
               <Table className="h-4.5 w-4.5" />
             </div>
-            <h3 className="text-[14.5px] font-bold text-ink">{title || '표 편집'}</h3>
+            <h3 className="text-[0.90625rem] font-bold text-ink">{title || '표 편집'}</h3>
           </div>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-ink3 hover:bg-panel-alt hover:text-ink cursor-pointer" title="닫기">
             <X className="h-5 w-5" />
@@ -582,9 +583,9 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
               <ChevronDown className="h-3 w-3" />
             </button>
             {popover === 'numFmt' && (
-              <div className="absolute left-0 top-full z-20 mt-1 w-[140px] rounded-lg border border-border bg-white py-1 shadow-lg">
+              <div className="absolute left-0 top-full z-20 mt-1 w-[8.75rem] rounded-lg border border-border bg-white py-1 shadow-lg">
                 {NUM_FORMATS.map((f) => (
-                  <button key={f.key} type="button" onClick={() => setNumFmt(f)} className="block w-full px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-teal-soft/40 cursor-pointer">
+                  <button key={f.key} type="button" onClick={() => setNumFmt(f)} className="block w-full px-3 py-1.5 text-left text-[0.71875rem] text-ink hover:bg-teal-soft/40 cursor-pointer">
                     {f.label}
                   </button>
                 ))}
@@ -597,7 +598,7 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
               <ChevronDown className="h-3 w-3" />
             </button>
             {popover === 'border' && (
-              <div className="absolute left-0 top-full z-20 mt-1 w-[150px] rounded-lg border border-border bg-white py-1 shadow-lg">
+              <div className="absolute left-0 top-full z-20 mt-1 w-[9.375rem] rounded-lg border border-border bg-white py-1 shadow-lg">
                 {BORDER_PRESETS.map((b) => (
                   <button
                     key={b.preset}
@@ -606,7 +607,7 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
                       setSheet((s) => applyBorder(s, range, b.preset));
                       setPopover(null);
                     }}
-                    className="block w-full px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-teal-soft/40 cursor-pointer"
+                    className="block w-full px-3 py-1.5 text-left text-[0.71875rem] text-ink hover:bg-teal-soft/40 cursor-pointer"
                   >
                     {b.label}
                   </button>
@@ -654,10 +655,10 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
 
         {/* 수식 입력줄 */}
         <div className="flex items-center gap-2 border-b border-border px-4 py-1.5 shrink-0">
-          <div className="w-[76px] shrink-0 rounded border border-border bg-panel px-2 py-1 text-center font-mono text-[12px] font-bold text-ink">
+          <div className="w-[4.75rem] shrink-0 rounded border border-border bg-panel px-2 py-1 text-center font-mono text-[0.75rem] font-bold text-ink">
             {editing ? cellToCoord(editing.r, editing.c) : rangeLabel(range)}
           </div>
-          <span className="shrink-0 font-serif text-[13px] italic text-ink3">fx</span>
+          <span className="shrink-0 font-serif text-[0.8125rem] italic text-ink3">fx</span>
           <input
             ref={barInputRef}
             value={barValue}
@@ -672,7 +673,7 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
             }}
             onSelect={(e) => (caretRef.current = (e.target as HTMLInputElement).selectionStart ?? 0)}
             onKeyDown={onEditorKeyDown}
-            className="min-w-0 flex-1 rounded border border-border px-2 py-1 font-mono text-[12.5px] text-ink outline-none focus:border-teal"
+            className="min-w-0 flex-1 rounded border border-border px-2 py-1 font-mono text-[0.78125rem] text-ink outline-none focus:border-teal"
           />
           <div className="flex shrink-0 items-center gap-1">
             {HELPER_BUTTONS.map((b) => (
@@ -682,7 +683,7 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
                 title={b.title}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insertText(b.insert)}
-                className="min-w-[28px] rounded-md border border-border bg-white px-1.5 py-1 text-[12px] font-bold text-ink hover:border-teal hover:text-teal cursor-pointer"
+                className="min-w-[1.75rem] rounded-md border border-border bg-white px-1.5 py-1 text-[0.75rem] font-bold text-ink hover:border-teal hover:text-teal cursor-pointer"
               >
                 {b.label}
               </button>
@@ -698,11 +699,11 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
           onPaste={onGridPaste}
           className="relative flex-1 overflow-auto bg-[#f7f7f8] outline-none"
         >
-          <table className={`border-collapse bg-white text-[12px] ${editing ? '' : 'select-none'}`} style={{ tableLayout: 'fixed' }}>
+          <table className={`border-collapse bg-white text-[0.75rem] ${editing ? '' : 'select-none'}`} style={{ tableLayout: 'fixed' }}>
             <colgroup>
-              <col style={{ width: '40px' }} />
+              <col style={{ width: '2.5rem' }} />
               {cols.map((col) => (
-                <col key={col} style={{ width: colWidth(col) }} />
+                <col key={col} style={{ width: len(colWidth(col)) }} />
               ))}
             </colgroup>
             <thead>
@@ -722,7 +723,7 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
                       e.preventDefault();
                       setHeaderMenu({ kind: 'col', idx: c, x: e.clientX, y: e.clientY });
                     }}
-                    className={`sticky top-0 z-[2] relative select-none border border-[#d0d0d0] py-1 text-center text-[11px] font-semibold ${
+                    className={`sticky top-0 z-[2] relative select-none border border-[#d0d0d0] py-1 text-center text-[0.6875rem] font-semibold ${
                       c >= range.c1 && c <= range.c2 ? 'bg-teal-soft text-teal' : 'bg-[#eef0f2] text-[#666]'
                     }`}
                   >
@@ -747,7 +748,7 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
                       e.preventDefault();
                       setHeaderMenu({ kind: 'row', idx: r, x: e.clientX, y: e.clientY });
                     }}
-                    className={`sticky left-0 z-[1] select-none border border-[#d0d0d0] px-1 text-center text-[11px] font-semibold ${
+                    className={`sticky left-0 z-[1] select-none border border-[#d0d0d0] px-1 text-center text-[0.6875rem] font-semibold ${
                       r >= range.r1 && r <= range.r2 ? 'bg-teal-soft text-teal' : 'bg-[#eef0f2] text-[#666]'
                     }`}
                   >
@@ -770,7 +771,7 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
                         onMouseDown={(e) => onCellMouseDown(e, { r, c })}
                         onMouseEnter={() => onCellMouseEnter({ r, c })}
                         onDoubleClick={() => startEdit({ r, c })}
-                        className={`relative h-[28px] border border-[#e2e2e2] px-1.5 py-1 align-middle text-[#222] whitespace-pre-wrap break-words ${
+                        className={`relative h-[1.75rem] border border-[#e2e2e2] px-1.5 py-1 align-middle text-[#222] whitespace-pre-wrap break-words ${
                           selected && !isEditing ? 'bg-teal-soft/35' : ''
                         }`}
                         style={{
@@ -792,14 +793,14 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
                             }}
                             onSelect={(e) => (caretRef.current = (e.target as HTMLTextAreaElement).selectionStart ?? 0)}
                             onKeyDown={onEditorKeyDown}
-                            className="block w-full resize-none bg-white font-mono text-[12px] text-ink outline-2 outline-teal"
+                            className="block w-full resize-none bg-white font-mono text-[0.75rem] text-ink outline-2 outline-teal"
                           />
                         ) : (
                           <>
                             {isEditing ? draft : displayCellValue(computed, r, col)}
                             {secret && <Lock className="absolute right-0.5 top-0.5 h-2.5 w-2.5 text-ink3" />}
                             {sheet.cellStyles[key]?.seal && (
-                              <span className="absolute bottom-0.5 right-1 text-[9px] font-bold text-rose-500">직인</span>
+                              <span className="absolute bottom-0.5 right-1 text-[0.5625rem] font-bold text-rose-500">직인</span>
                             )}
                           </>
                         )}
@@ -813,7 +814,7 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
 
           {headerMenu && (
             <div
-              className="fixed z-30 w-[150px] rounded-lg border border-border bg-white py-1 text-[11.5px] shadow-lg"
+              className="fixed z-30 w-[9.375rem] rounded-lg border border-border bg-white py-1 text-[0.71875rem] shadow-lg"
               style={{ left: headerMenu.x, top: headerMenu.y }}
               onMouseLeave={() => setHeaderMenu(null)}
             >
@@ -847,10 +848,10 @@ export function SheetEditor({ isOpen, onClose, title, initial, others, labels, s
 
         {/* 바닥 */}
         <div className="flex items-center justify-end gap-2 border-t border-border bg-panel px-5 py-3 shrink-0">
-          <button type="button" onClick={onClose} className="rounded-lg border border-border bg-white px-4 py-1.5 text-[12.5px] font-semibold text-ink hover:bg-panel-alt cursor-pointer">
+          <button type="button" onClick={onClose} className="rounded-lg border border-border bg-white px-4 py-1.5 text-[0.78125rem] font-semibold text-ink hover:bg-panel-alt cursor-pointer">
             취소
           </button>
-          <button type="button" onClick={apply} className="rounded-lg bg-teal px-4 py-1.5 text-[12.5px] font-bold text-white hover:opacity-90 cursor-pointer">
+          <button type="button" onClick={apply} className="rounded-lg bg-teal px-4 py-1.5 text-[0.78125rem] font-bold text-white hover:opacity-90 cursor-pointer">
             적용
           </button>
         </div>

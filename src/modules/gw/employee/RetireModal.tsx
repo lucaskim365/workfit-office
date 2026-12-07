@@ -80,13 +80,13 @@ export default function RetireModal({ open, user, onClose, onDone }: RetireModal
         </>
       }
     >
-      <div className="flex flex-col gap-3.5 text-[12.5px]">
+      <div className="flex flex-col gap-3.5 text-[0.78125rem]">
         {/* 대상자 */}
         <div className="rounded-lg border border-border bg-panel-alt px-4 py-3">
-          <div className="text-[14px] font-bold text-ink">
-            {user.name} <span className="text-[12px] font-normal text-ink3">{user.position}</span>
+          <div className="text-[0.875rem] font-bold text-ink">
+            {user.name} <span className="text-[0.75rem] font-normal text-ink3">{user.position}</span>
           </div>
-          <div className="mt-0.5 text-[11.5px] text-ink3">
+          <div className="mt-0.5 text-[0.71875rem] text-ink3">
             {user.dept} · 사번 {user.empNo} · {user.email}
           </div>
         </div>
@@ -97,7 +97,7 @@ export default function RetireModal({ open, user, onClose, onDone }: RetireModal
           <DateInput
             value={resignDate}
             onChange={(e) => setResignDate(e.target.value)}
-            className="h-9 w-44 rounded-lg border border-border bg-panel px-3 text-[12px] outline-none focus:border-teal"
+            className="h-9 w-44 rounded-lg border border-border bg-panel px-3 text-[0.75rem] outline-none focus:border-teal"
           />
         </div>
 
@@ -153,23 +153,23 @@ export default function RetireModal({ open, user, onClose, onDone }: RetireModal
           {loadingBlocking ? (
             <div className="text-ink3">확인 중…</div>
           ) : blocking.length === 0 ? (
-            <div className="rounded-md bg-teal-soft px-3 py-2 text-[11.5px] text-navy">
+            <div className="rounded-md bg-teal-soft px-3 py-2 text-[0.71875rem] text-navy">
               현재 이 사용자가 결재해야 할 진행 중 문서가 없습니다.
             </div>
           ) : (
             <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2.5">
-              <div className="text-[11.5px] font-bold text-amber-800 flex items-center gap-1.5">
+              <div className="text-[0.71875rem] font-bold text-amber-800 flex items-center gap-1.5">
                 <AlertTriangle size={14} className="text-amber-600 shrink-0" />
                 <span>이 사용자가 현재 결재자인 진행 중 문서 {blocking.length}건이 정체됩니다.</span>
               </div>
               <ul className="mt-1.5 flex flex-col gap-1">
                 {blocking.map((d) => (
-                  <li key={d.id} className="text-[11px] text-amber-900">
+                  <li key={d.id} className="text-[0.6875rem] text-amber-900">
                     · <span className="font-mono">{d.docNo}</span> {d.title}
                   </li>
                 ))}
               </ul>
-              <div className="mt-2 text-[10.5px] text-amber-700">
+              <div className="mt-2 text-[0.65625rem] text-amber-700">
                 퇴직 처리 후 해당 문서는 <b>대결자 지정</b> 또는 <b>결재선 교체</b>로 별도
                 처리해야 합니다. (자동 대체는 다음 단계에서 지원)
               </div>

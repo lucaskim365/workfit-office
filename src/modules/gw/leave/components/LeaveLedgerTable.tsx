@@ -82,12 +82,12 @@ export function LeaveLedgerTable({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-panel p-3 shadow-2xs">
         <div className="flex flex-wrap items-center gap-2">
           {/* 부서 필터 */}
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-ink2">
+          <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-ink2">
             <Filter size={13} className="text-ink3" />
             <select
               value={selectedDept}
               onChange={(e) => setSelectedDept(e.target.value)}
-              className="h-8 rounded-lg border border-border bg-panel px-2.5 text-[11px] font-semibold text-ink outline-none focus:border-teal"
+              className="h-8 rounded-lg border border-border bg-panel px-2.5 text-[0.6875rem] font-semibold text-ink outline-none focus:border-teal"
             >
               <option value="ALL">전체 부서 ({entries.length}명)</option>
               {deptList.map((d) => (
@@ -106,7 +106,7 @@ export function LeaveLedgerTable({
               placeholder="사원명, 사번 검색…"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              className="h-8 w-44 rounded-lg border border-border bg-panel pl-7 pr-2.5 text-[11px] text-ink outline-none placeholder:text-ink3 focus:w-56 focus:border-teal transition-all"
+              className="h-8 w-44 rounded-lg border border-border bg-panel pl-7 pr-2.5 text-[0.6875rem] text-ink outline-none placeholder:text-ink3 focus:w-56 focus:border-teal transition-all"
             />
           </div>
 
@@ -115,7 +115,7 @@ export function LeaveLedgerTable({
             <button
               type="button"
               onClick={() => setOnlyAdvance((v) => !v)}
-              className={`rounded-lg border px-2.5 py-1 text-[10.5px] font-bold transition-all ${
+              className={`rounded-lg border px-2.5 py-1 text-[0.65625rem] font-bold transition-all ${
                 onlyAdvance
                   ? 'border-amber-500/40 bg-amber-500/15 text-amber-600'
                   : 'border-border text-ink3 hover:bg-panel-alt'
@@ -126,7 +126,7 @@ export function LeaveLedgerTable({
             <button
               type="button"
               onClick={() => setOnlyNegative((v) => !v)}
-              className={`rounded-lg border px-2.5 py-1 text-[10.5px] font-bold transition-all ${
+              className={`rounded-lg border px-2.5 py-1 text-[0.65625rem] font-bold transition-all ${
                 onlyNegative
                   ? 'border-rose-500/40 bg-rose-500/15 text-rose-500'
                   : 'border-border text-ink3 hover:bg-panel-alt'
@@ -137,7 +137,7 @@ export function LeaveLedgerTable({
             <button
               type="button"
               onClick={() => setOnlySubstitute((v) => !v)}
-              className={`rounded-lg border px-2.5 py-1 text-[10.5px] font-bold transition-all ${
+              className={`rounded-lg border px-2.5 py-1 text-[0.65625rem] font-bold transition-all ${
                 onlySubstitute
                   ? 'border-teal/40 bg-teal/15 text-teal'
                   : 'border-border text-ink3 hover:bg-panel-alt'
@@ -154,7 +154,7 @@ export function LeaveLedgerTable({
             <button
               type="button"
               onClick={onOpenBatchSubstitute}
-              className="flex items-center gap-1.5 rounded-lg border border-teal/30 bg-teal/10 px-2.5 py-1 text-[11px] font-bold text-teal hover:bg-teal hover:text-white transition-all shadow-2xs"
+              className="flex items-center gap-1.5 rounded-lg border border-teal/30 bg-teal/10 px-2.5 py-1 text-[0.6875rem] font-bold text-teal hover:bg-teal hover:text-white transition-all shadow-2xs"
             >
               <CalendarPlus size={13} />
               <span>대체휴무 일괄 부여</span>
@@ -162,7 +162,7 @@ export function LeaveLedgerTable({
           )}
 
           {/* 산정 기준 전환 토글 (입사일 vs 회계연도) */}
-          <div className="flex items-center gap-1.5 rounded-lg border border-border bg-panel-alt p-0.5 text-[11px] font-bold shadow-2xs">
+          <div className="flex items-center gap-1.5 rounded-lg border border-border bg-panel-alt p-0.5 text-[0.6875rem] font-bold shadow-2xs">
             <button
               type="button"
               onClick={() => onToggleCalculationMode('HIRE_DATE')}
@@ -194,9 +194,9 @@ export function LeaveLedgerTable({
       {/* 연차 원장 데이터 테이블 */}
       <div className="overflow-hidden rounded-xl border border-border bg-panel shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[11.5px]">
+          <table className="w-full border-collapse text-left text-[0.71875rem]">
             <thead>
-              <tr className="border-b border-border bg-panel-alt/70 text-[10.5px] font-bold text-ink2">
+              <tr className="border-b border-border bg-panel-alt/70 text-[0.65625rem] font-bold text-ink2">
                 <th className="p-3">임직원 정보</th>
                 <th className="p-3">입사일 / 근속</th>
                 <th className="p-3 text-right">법정 발생</th>
@@ -237,12 +237,12 @@ export function LeaveLedgerTable({
                                 {e.name}
                               </span>
                               {e.isRetired && (
-                                <span className="rounded bg-rose-50 px-1 py-0.2 text-[9.5px] font-semibold text-rose-600 border border-rose-200">
+                                <span className="rounded bg-rose-50 px-1 py-0.2 text-[0.59375rem] font-semibold text-rose-600 border border-rose-200">
                                   퇴사
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-ink3">
+                            <span className="text-[0.625rem] text-ink3">
                               {e.dept} · {e.position} ({e.empNo})
                             </span>
                           </div>
@@ -252,12 +252,12 @@ export function LeaveLedgerTable({
                       {/* 입사일 & 근속기간 */}
                       <td className="p-3 tabular-nums">
                         <div className="font-semibold text-ink">{e.hireDate}</div>
-                        <div className="text-[10px] text-ink3">
+                        <div className="text-[0.625rem] text-ink3">
                           {e.isUnderOneYear
                             ? `1년 미만 (${e.serviceMonths}개월)`
                             : `${e.serviceYears}년 ${e.serviceMonths % 12}개월`}
                         </div>
-                        <div className="text-[9.5px] text-ink3/80">
+                        <div className="text-[0.59375rem] text-ink3/80">
                           연차 기간 {e.leaveYear.start.slice(2).replace(/-/g, '.')}~{e.leaveYear.end.slice(2).replace(/-/g, '.')}
                         </div>
                       </td>
@@ -306,7 +306,7 @@ export function LeaveLedgerTable({
                       {/* 순 잔여 */}
                       <td className="p-3 text-right tabular-nums">
                         <span
-                          className={`inline-block rounded-md px-2 py-0.5 font-extrabold text-[12px] ${
+                          className={`inline-block rounded-md px-2 py-0.5 font-extrabold text-[0.75rem] ${
                             isNegative
                               ? 'bg-rose-500/12 text-rose-500 border border-rose-500/25 ring-1 ring-rose-500/20'
                               : e.remainingDays === 0
@@ -326,15 +326,15 @@ export function LeaveLedgerTable({
                           <td className="p-3 text-center tabular-nums">
                             {totalSubGranted > 0 ? (
                               <div className="inline-flex flex-col items-center">
-                                <span className="inline-block rounded-md bg-teal/15 px-2 py-0.5 text-[11px] font-extrabold text-teal border border-teal/25">
+                                <span className="inline-block rounded-md bg-teal/15 px-2 py-0.5 text-[0.6875rem] font-extrabold text-teal border border-teal/25">
                                   잔여 {formatMinutes(remainingSubDays)}
                                 </span>
-                                <span className="text-[9.5px] text-ink3 mt-0.5">
+                                <span className="text-[0.59375rem] text-ink3 mt-0.5">
                                   총 {formatMinutes(totalSubGranted)} ({usedSubDays > 0 ? `사용 ${formatMinutes(usedSubDays)}` : '미사용'})
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-ink3/50 text-[10.5px]">—</span>
+                              <span className="text-ink3/50 text-[0.65625rem]">—</span>
                             )}
                           </td>
                         );
@@ -344,19 +344,19 @@ export function LeaveLedgerTable({
                       <td className="p-3 text-center">
                         {hasAdvance ? (
                           <div className="inline-flex flex-col items-center">
-                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/12 px-2 py-0.5 text-[10px] font-extrabold text-amber-600 border border-amber-500/25">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/12 px-2 py-0.5 text-[0.625rem] font-extrabold text-amber-600 border border-amber-500/25">
                               <span>선사용 {e.advanceStatus.totalUsed}일</span>
                               <span>·</span>
                               <span>상계 {e.advanceStatus.offsetCompletedDays}일</span>
                             </span>
                             {e.advanceStatus.offsetRemainingDays > 0 && (
-                              <span className="text-[9px] text-ink3 mt-0.5">
+                              <span className="text-[0.5625rem] text-ink3 mt-0.5">
                                 잔여 {e.advanceStatus.offsetRemainingDays}일 상계 대기
                               </span>
                             )}
                           </div>
                         ) : (
-                          <span className="text-[10px] text-ink3/70">정상</span>
+                          <span className="text-[0.625rem] text-ink3/70">정상</span>
                         )}
                       </td>
 
@@ -366,7 +366,7 @@ export function LeaveLedgerTable({
                           <button
                             type="button"
                             onClick={() => onOpenAdjustment?.(e)}
-                            className="inline-flex items-center gap-1 rounded-md border border-border bg-panel px-2 py-1 text-[10.5px] font-bold text-ink2 hover:bg-panel-alt hover:border-border-strong transition-colors"
+                            className="inline-flex items-center gap-1 rounded-md border border-border bg-panel px-2 py-1 text-[0.65625rem] font-bold text-ink2 hover:bg-panel-alt hover:border-border-strong transition-colors"
                           >
                             <SlidersHorizontal size={11} />
                             <span>조정</span>

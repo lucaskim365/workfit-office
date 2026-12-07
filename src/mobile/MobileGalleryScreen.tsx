@@ -182,7 +182,7 @@ export default function MobileGalleryScreen() {
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 bg-white px-3.5 py-2">
-        <button type="button" disabled={isDeleting || currentPhotos.length === 0} onClick={() => { if (isSelecting) clearSelection(); else setIsSelecting(true); }} className="rounded-xl border border-border px-3 py-2 text-[12px] font-bold text-ink2 disabled:opacity-50">
+        <button type="button" disabled={isDeleting || currentPhotos.length === 0} onClick={() => { if (isSelecting) clearSelection(); else setIsSelecting(true); }} className="rounded-xl border border-border px-3 py-2 text-[0.75rem] font-bold text-ink2 disabled:opacity-50">
           {isSelecting ? '선택 취소' : '사진 선택'}
         </button>
         <button type="button" disabled={isFoldersLoading || isDeleting || isFolderMutating} onClick={() => {
@@ -191,10 +191,10 @@ export default function MobileGalleryScreen() {
           setActionError('');
           setCreateParentId(currentFolderId && folders.some((folder) => folder.id === currentFolderId) ? currentFolderId : null);
           setIsFolderCreateOpen(true);
-        }} className="flex items-center gap-1 rounded-xl border border-border px-2.5 py-2 text-[12px] font-bold text-ink2 disabled:opacity-50">
+        }} className="flex items-center gap-1 rounded-xl border border-border px-2.5 py-2 text-[0.75rem] font-bold text-ink2 disabled:opacity-50">
           <FolderPlus size={14} /> 폴더 추가
         </button>
-        <button type="button" disabled={isFoldersLoading || isDeleting} onClick={() => { clearSelection(); setNotice(''); setActionError(''); setIsUploadOpen(true); }} className="flex items-center gap-1.5 rounded-xl bg-teal px-3 py-2 text-[12px] font-bold text-white disabled:opacity-50">
+        <button type="button" disabled={isFoldersLoading || isDeleting} onClick={() => { clearSelection(); setNotice(''); setActionError(''); setIsUploadOpen(true); }} className="flex items-center gap-1.5 rounded-xl bg-teal px-3 py-2 text-[0.75rem] font-bold text-white disabled:opacity-50">
           <Camera size={15} /> 사진 업로드
         </button>
       </div>
@@ -203,27 +203,27 @@ export default function MobileGalleryScreen() {
         <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink3" />
-            <input type="text" aria-label="갤러리 사진 검색" placeholder="사진 검색" value={keyword} disabled={isDeleting} onChange={(event) => changeKeyword(event.target.value)} className="h-9 w-full rounded-xl border border-border bg-panel-alt pl-9 pr-9 text-[12px] text-ink outline-none focus:border-teal disabled:opacity-50" />
+            <input type="text" aria-label="갤러리 사진 검색" placeholder="사진 검색" value={keyword} disabled={isDeleting} onChange={(event) => changeKeyword(event.target.value)} className="h-9 w-full rounded-xl border border-border bg-panel-alt pl-9 pr-9 text-[0.75rem] text-ink outline-none focus:border-teal disabled:opacity-50" />
             {keyword && <button type="button" aria-label="검색어 지우기" disabled={isDeleting} onClick={() => changeKeyword('')} className="absolute right-1 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg text-ink3 hover:bg-panel disabled:opacity-50"><X size={15} /></button>}
           </div>
-          <button type="button" disabled={isDeleting} onClick={() => setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc')} title={sortOrder === 'desc' ? '최신순 (클릭 시 오래된순)' : '오래된순 (클릭 시 최신순)'} className="flex h-9 shrink-0 items-center gap-1 rounded-xl border border-border px-2.5 text-[11px] font-bold text-ink2 disabled:opacity-50">
+          <button type="button" disabled={isDeleting} onClick={() => setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc')} title={sortOrder === 'desc' ? '최신순 (클릭 시 오래된순)' : '오래된순 (클릭 시 최신순)'} className="flex h-9 shrink-0 items-center gap-1 rounded-xl border border-border px-2.5 text-[0.6875rem] font-bold text-ink2 disabled:opacity-50">
             {sortOrder === 'desc' ? <ArrowDownWideNarrow size={14} /> : <ArrowUpNarrowWide size={14} />}
             {sortOrder === 'desc' ? '최신순' : '오래된순'}
           </button>
         </div>
-        <p className="mt-1.5 text-[10px] text-ink3">{keyword.trim() ? `검색 결과 ${currentPhotos.length}장` : '제목·설명·작성자·파일명·행사일 검색 · 행사일 기준 정렬'}</p>
+        <p className="mt-1.5 text-[0.625rem] text-ink3">{keyword.trim() ? `검색 결과 ${currentPhotos.length}장` : '제목·설명·작성자·파일명·행사일 검색 · 행사일 기준 정렬'}</p>
       </div>
 
       {/* 1. 현재 위치 경로 (웹의 브레드크럼과 같은 역할) */}
       <nav aria-label="폴더 경로" className="flex shrink-0 items-center gap-1 border-b border-border/50 bg-white/70 px-3.5 py-1.5">
         {/* 돌아갈 곳의 이름을 글자로 보여줘 아이콘만 있을 때보다 알아보기 쉽게 한다 */}
         {currentFolderId !== null && (
-          <button type="button" aria-label={`${parentLabel}(으)로 돌아가기`} disabled={isDeleting} onClick={() => { if (!deleting.current) { clearSelection(); goUp(); } }} className="mr-1 flex h-8 max-w-[45%] shrink-0 items-center gap-0.5 rounded-lg border border-teal/30 bg-teal/5 pl-1.5 pr-2.5 text-[12px] font-bold text-teal disabled:opacity-50">
+          <button type="button" aria-label={`${parentLabel}(으)로 돌아가기`} disabled={isDeleting} onClick={() => { if (!deleting.current) { clearSelection(); goUp(); } }} className="mr-1 flex h-8 max-w-[45%] shrink-0 items-center gap-0.5 rounded-lg border border-teal/30 bg-teal/5 pl-1.5 pr-2.5 text-[0.75rem] font-bold text-teal disabled:opacity-50">
             <ChevronLeft size={16} className="shrink-0" />
             <span className="truncate">{parentLabel}</span>
           </button>
         )}
-        <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto no-scrollbar text-[11.5px]">
+        <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto no-scrollbar text-[0.71875rem]">
           {breadcrumbs.map((crumb, index) => {
             const isLast = index === breadcrumbs.length - 1;
             return (
@@ -250,7 +250,7 @@ export default function MobileGalleryScreen() {
                 type="button"
                 disabled={isDeleting}
                 onClick={() => changeFolder(f.id)}
-                className="flex shrink-0 items-center gap-1.5 rounded-xl border border-border/80 bg-white px-3 py-1.5 text-[11px] font-bold text-ink2 hover:bg-panel-alt"
+                className="flex shrink-0 items-center gap-1.5 rounded-xl border border-border/80 bg-white px-3 py-1.5 text-[0.6875rem] font-bold text-ink2 hover:bg-panel-alt"
               >
                 {hasChildren ? <FolderOpen size={13} className="text-amber-500" /> : <Folder size={13} className="text-amber-500" />}
                 <span>{f.name}</span>
@@ -262,10 +262,10 @@ export default function MobileGalleryScreen() {
       )}
 
       {currentFolder && !isSelecting && (
-        <div className="flex items-center justify-between gap-2 border-b border-border/50 bg-white px-3.5 py-2 text-[12px]">
+        <div className="flex items-center justify-between gap-2 border-b border-border/50 bg-white px-3.5 py-2 text-[0.75rem]">
           <div className="min-w-0 flex-1">
             <p className="truncate font-bold text-ink">{currentFolder.name} <span className="font-semibold text-ink3">{currentPhotos.length}장</span></p>
-            {currentFolder.description && <p className="truncate text-[11px] text-ink3">{currentFolder.description}</p>}
+            {currentFolder.description && <p className="truncate text-[0.6875rem] text-ink3">{currentFolder.description}</p>}
           </div>
           <button type="button" disabled={isDeleting || isFolderMutating} onClick={() => { setNotice(''); setActionError(''); setEditingFolder(currentFolder); }} className="flex shrink-0 items-center gap-1 rounded-lg border border-border px-2.5 py-2 font-bold text-ink2 disabled:opacity-50">
             <Pencil size={13} /> 정보 변경
@@ -279,7 +279,7 @@ export default function MobileGalleryScreen() {
       )}
 
       {isSelecting && (
-        <div role="region" aria-label="사진 선택 작업" className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 bg-white px-3.5 py-2 text-[12px]">
+        <div role="region" aria-label="사진 선택 작업" className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 bg-white px-3.5 py-2 text-[0.75rem]">
           <span className="font-semibold text-ink">{selectedPhotos.length}장 선택</span>
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             <button type="button" disabled={isDeleting || currentPhotos.length === 0} onClick={() => setSelectedIds(selectedPhotos.length === currentPhotos.length ? new Set() : new Set(currentPhotos.map((photo) => photo.id)))} className="rounded-lg border border-border px-2.5 py-2 font-bold text-ink2 disabled:opacity-50">
@@ -300,15 +300,15 @@ export default function MobileGalleryScreen() {
 
       {/* 2. 사진 2열 그리드 */}
       <div className="flex-1 overflow-y-auto px-3.5 py-3">
-        {notice && <p role="status" className="mb-3 rounded-xl border border-teal/20 bg-white p-3 text-[12px] font-semibold text-teal">{notice}</p>}
-        {actionError && <p role="alert" className="mb-3 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-[12px] text-rose-600">{actionError}</p>}
+        {notice && <p role="status" className="mb-3 rounded-xl border border-teal/20 bg-white p-3 text-[0.75rem] font-semibold text-teal">{notice}</p>}
+        {actionError && <p role="alert" className="mb-3 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-[0.75rem] text-rose-600">{actionError}</p>}
         {isPhotosLoading ? (
-          <div className="py-16 text-center text-[12px] text-ink3">사진을 불러오는 중입니다…</div>
+          <div className="py-16 text-center text-[0.75rem] text-ink3">사진을 불러오는 중입니다…</div>
         ) : currentPhotos.length === 0 ? (
           <div className="py-16 text-center text-ink3 border border-dashed border-border/80 rounded-2xl bg-white/60">
             <ImageIcon size={28} className="mx-auto mb-1.5 text-ink3/40" />
-            <p className="text-[12px] font-bold text-ink">{keyword.trim() ? '검색 결과가 없습니다.' : '등록된 사진이 없습니다.'}</p>
-            <p className="text-[10.5px] text-ink3 mt-0.5">{keyword.trim() ? '다른 검색어를 입력하거나 검색어를 지워보세요.' : '사진 업로드 버튼으로 사내 행사 및 워크숍 사진을 등록해보세요.'}</p>
+            <p className="text-[0.75rem] font-bold text-ink">{keyword.trim() ? '검색 결과가 없습니다.' : '등록된 사진이 없습니다.'}</p>
+            <p className="text-[0.65625rem] text-ink3 mt-0.5">{keyword.trim() ? '다른 검색어를 입력하거나 검색어를 지워보세요.' : '사진 업로드 버튼으로 사내 행사 및 워크숍 사진을 등록해보세요.'}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2.5">
@@ -338,10 +338,10 @@ export default function MobileGalleryScreen() {
                 </div>
 
                 <div className="p-2 space-y-0.5">
-                  <h4 className="text-[11.5px] font-bold text-ink truncate">
+                  <h4 className="text-[0.71875rem] font-bold text-ink truncate">
                     {photo.title || photo.fileName}
                   </h4>
-                  <div className="flex items-center justify-between gap-1 text-[10px] text-ink3">
+                  <div className="flex items-center justify-between gap-1 text-[0.625rem] text-ink3">
                     <span className="font-mono">{photo.createdAt.slice(0, 10)}</span>
                     {/* 상위 폴더에서 볼 때 어느 하위 폴더 사진인지 표시 */}
                     {photo.folderId !== currentFolderId && folderNameById.get(photo.folderId) && (
@@ -361,10 +361,10 @@ export default function MobileGalleryScreen() {
       {activePhoto && (
         <div className="fixed inset-0 z-50 flex flex-col bg-black/95 animate-in fade-in duration-200">
           <header className="flex items-center justify-between px-4 py-3 text-white">
-            <span className="min-w-0 flex-1 text-[13px] font-bold truncate">
+            <span className="min-w-0 flex-1 text-[0.8125rem] font-bold truncate">
               {activePhoto.title || activePhoto.fileName}
             </span>
-            <button type="button" disabled={isDeleting} onClick={() => requestDeletion([activePhoto], 'single')} className="ml-2 flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-2 text-[12px] font-bold text-white disabled:opacity-50">
+            <button type="button" disabled={isDeleting} onClick={() => requestDeletion([activePhoto], 'single')} className="ml-2 flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-2 text-[0.75rem] font-bold text-white disabled:opacity-50">
               <Trash2 size={15} /> 사진 삭제
             </button>
             <button
@@ -386,7 +386,7 @@ export default function MobileGalleryScreen() {
             />
           </div>
 
-          <footer className="px-4 py-3 bg-black/60 text-white/80 text-[11px] flex items-center justify-between">
+          <footer className="px-4 py-3 bg-black/60 text-white/80 text-[0.6875rem] flex items-center justify-between">
             <span>촬영/등록: {activePhoto.createdAt.slice(0, 10)}</span>
             <span className="font-mono">{activePhoto.authorName || '사내 갤러리'}</span>
           </footer>
@@ -417,8 +417,8 @@ export default function MobileGalleryScreen() {
         parentFolder={createParent}
         onClose={() => setIsFolderCreateOpen(false)}
         locationPicker={<div>
-          <label htmlFor="mobile-gallery-parent" className="mb-1.5 block text-[12px] font-bold text-ink">생성 위치</label>
-          <select id="mobile-gallery-parent" value={createParentId ?? ''} disabled={isFolderMutating} onChange={(event) => setCreateParentId(event.target.value || null)} className="h-10 w-full rounded-xl border border-border bg-panel px-3 text-[12px] text-ink disabled:opacity-50">
+          <label htmlFor="mobile-gallery-parent" className="mb-1.5 block text-[0.75rem] font-bold text-ink">생성 위치</label>
+          <select id="mobile-gallery-parent" value={createParentId ?? ''} disabled={isFolderMutating} onChange={(event) => setCreateParentId(event.target.value || null)} className="h-10 w-full rounded-xl border border-border bg-panel px-3 text-[0.75rem] text-ink disabled:opacity-50">
             <option value="">최상위</option>
             {folders.map((folder) => <option key={folder.id} value={folder.id}>{folder.path || folder.name}</option>)}
           </select>
@@ -467,22 +467,22 @@ export default function MobileGalleryScreen() {
       {pendingFolderDeletion && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-3">
           <section role="dialog" aria-modal="true" aria-labelledby="gallery-folder-delete-title" aria-busy={isDeleting} className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-border bg-white p-4 shadow-xl">
-            <h2 id="gallery-folder-delete-title" className="text-[15px] font-bold text-ink">폴더 삭제</h2>
-            <p className="mt-3 text-[13px] text-ink2">
+            <h2 id="gallery-folder-delete-title" className="text-[0.9375rem] font-bold text-ink">폴더 삭제</h2>
+            <p className="mt-3 text-[0.8125rem] text-ink2">
               '{pendingFolderDeletion.folder.name}' 폴더를 삭제할까요? 아래 항목이 함께 삭제되며 되돌릴 수 없습니다.
             </p>
-            <ul className="mt-3 space-y-1 rounded-xl bg-panel-alt p-3 text-[12px] text-ink2">
+            <ul className="mt-3 space-y-1 rounded-xl bg-panel-alt p-3 text-[0.75rem] text-ink2">
               <li>하위 폴더 <b>{pendingFolderDeletion.subFolders.length}</b>개</li>
               <li>사진 <b>{pendingFolderDeletion.photoCount}</b>장</li>
             </ul>
             {pendingFolderDeletion.subFolders.length > 0 && (
-              <ul className="mt-2 max-h-28 space-y-1 overflow-y-auto rounded-xl border border-border p-3 text-[11.5px] text-ink3">
+              <ul className="mt-2 max-h-28 space-y-1 overflow-y-auto rounded-xl border border-border p-3 text-[0.71875rem] text-ink3">
                 {pendingFolderDeletion.subFolders.map((folder) => <li key={folder.id} className="break-all">{folder.path || folder.name}</li>)}
               </ul>
             )}
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" disabled={isDeleting} onClick={() => { if (!deleting.current) setPendingFolderDeletion(null); }} className="rounded-xl border border-border px-4 py-2.5 text-[12px] font-bold text-ink2 disabled:opacity-50">취소</button>
-              <button type="button" disabled={isDeleting} onClick={() => void confirmFolderDeletion()} className="rounded-xl bg-rose-600 px-4 py-2.5 text-[12px] font-bold text-white disabled:opacity-50">{isDeleting ? '삭제 중…' : '폴더 삭제'}</button>
+              <button type="button" disabled={isDeleting} onClick={() => { if (!deleting.current) setPendingFolderDeletion(null); }} className="rounded-xl border border-border px-4 py-2.5 text-[0.75rem] font-bold text-ink2 disabled:opacity-50">취소</button>
+              <button type="button" disabled={isDeleting} onClick={() => void confirmFolderDeletion()} className="rounded-xl bg-rose-600 px-4 py-2.5 text-[0.75rem] font-bold text-white disabled:opacity-50">{isDeleting ? '삭제 중…' : '폴더 삭제'}</button>
             </div>
           </section>
         </div>
@@ -491,14 +491,14 @@ export default function MobileGalleryScreen() {
       {pendingDeletion && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-3">
           <section role="dialog" aria-modal="true" aria-labelledby="gallery-delete-title" aria-busy={isDeleting} className="max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-border bg-white p-4 shadow-xl">
-            <h2 id="gallery-delete-title" className="text-[15px] font-bold text-ink">사진 삭제</h2>
-            <p className="mt-3 text-[13px] text-ink2">사진 {pendingDeletion.photos.length}장을 갤러리에서 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.</p>
-            <ul className="mt-3 max-h-32 space-y-1 overflow-y-auto rounded-xl bg-panel-alt p-3 text-[12px] text-ink2">
+            <h2 id="gallery-delete-title" className="text-[0.9375rem] font-bold text-ink">사진 삭제</h2>
+            <p className="mt-3 text-[0.8125rem] text-ink2">사진 {pendingDeletion.photos.length}장을 갤러리에서 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.</p>
+            <ul className="mt-3 max-h-32 space-y-1 overflow-y-auto rounded-xl bg-panel-alt p-3 text-[0.75rem] text-ink2">
               {pendingDeletion.photos.map((photo) => <li key={photo.id} className="break-all">{photo.title || photo.fileName}</li>)}
             </ul>
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" disabled={isDeleting} onClick={() => { if (!deleting.current) setPendingDeletion(null); }} className="rounded-xl border border-border px-4 py-2.5 text-[12px] font-bold text-ink2 disabled:opacity-50">취소</button>
-              <button type="button" disabled={isDeleting} onClick={() => void confirmDeletion()} className="rounded-xl bg-rose-600 px-4 py-2.5 text-[12px] font-bold text-white disabled:opacity-50">{isDeleting ? '삭제 중…' : '삭제'}</button>
+              <button type="button" disabled={isDeleting} onClick={() => { if (!deleting.current) setPendingDeletion(null); }} className="rounded-xl border border-border px-4 py-2.5 text-[0.75rem] font-bold text-ink2 disabled:opacity-50">취소</button>
+              <button type="button" disabled={isDeleting} onClick={() => void confirmDeletion()} className="rounded-xl bg-rose-600 px-4 py-2.5 text-[0.75rem] font-bold text-white disabled:opacity-50">{isDeleting ? '삭제 중…' : '삭제'}</button>
             </div>
           </section>
         </div>

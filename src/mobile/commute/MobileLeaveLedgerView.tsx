@@ -29,8 +29,8 @@ export default function MobileLeaveLedgerView() {
 
   const stat = (label: string, value: string, tone = '') => (
     <div className={`rounded-xl bg-panel-alt/60 p-2 ${tone}`}>
-      <span className="block text-[10px] text-ink3">{label}</span>
-      <span className="text-[13.5px] font-black text-ink">{value}</span>
+      <span className="block text-[0.625rem] text-ink3">{label}</span>
+      <span className="text-[0.84375rem] font-black text-ink">{value}</span>
     </div>
   );
 
@@ -47,7 +47,7 @@ export default function MobileLeaveLedgerView() {
           <select
             value={dept}
             onChange={(e) => setDept(e.target.value)}
-            className="min-w-0 flex-1 rounded-xl border border-border bg-white px-2 py-1.5 text-[11.5px] text-ink outline-none"
+            className="min-w-0 flex-1 rounded-xl border border-border bg-white px-2 py-1.5 text-[0.71875rem] text-ink outline-none"
             aria-label="부서"
           >
             <option value="">전체 부서</option>
@@ -57,7 +57,7 @@ export default function MobileLeaveLedgerView() {
               </option>
             ))}
           </select>
-          <div className="flex shrink-0 rounded-xl border border-border bg-white p-0.5 text-[11px] font-bold">
+          <div className="flex shrink-0 rounded-xl border border-border bg-white p-0.5 text-[0.6875rem] font-bold">
             {(
               [
                 ['HIRE_DATE', '입사일'],
@@ -83,17 +83,17 @@ export default function MobileLeaveLedgerView() {
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="이름, 부서 검색..."
-            className="w-full rounded-xl border border-border bg-white py-1.5 pl-8 pr-3 text-[11.5px] text-ink outline-none placeholder:text-ink3 focus:border-teal"
+            className="w-full rounded-xl border border-border bg-white py-1.5 pl-8 pr-3 text-[0.71875rem] text-ink outline-none placeholder:text-ink3 focus:border-teal"
           />
         </div>
       </div>
       <div className="flex-1 space-y-2 overflow-y-auto px-4 py-2.5">
         {list.length === 0 ? (
-          <div className="py-12 text-center text-[12px] text-ink3">해당 조건에 맞는 사원이 없습니다.</div>
+          <div className="py-12 text-center text-[0.75rem] text-ink3">해당 조건에 맞는 사원이 없습니다.</div>
         ) : (
           list.map((e) => <LedgerCard key={e.empNo + e.name} entry={e} open={open === e.empNo + e.name} onToggle={() => setOpen((o) => (o === e.empNo + e.name ? null : e.empNo + e.name))} />)
         )}
-        <p className="pb-2 pt-1 text-center text-[10px] text-ink3">연차 가감·대체휴무 부여는 웹 근태 화면에서 합니다.</p>
+        <p className="pb-2 pt-1 text-center text-[0.625rem] text-ink3">연차 가감·대체휴무 부여는 웹 근태 화면에서 합니다.</p>
       </div>
     </>
   );
@@ -108,22 +108,22 @@ function LedgerCard({ entry: e, open, onToggle }: { entry: LeaveLedgerEntry; ope
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-[12.5px] font-bold text-ink">{e.name}</span>
-              <span className="text-[10.5px] text-ink3">{e.position}</span>
-              {e.dept && <span className="truncate rounded bg-panel-alt px-1.5 text-[9px] text-ink2">{e.dept}</span>}
+              <span className="text-[0.78125rem] font-bold text-ink">{e.name}</span>
+              <span className="text-[0.65625rem] text-ink3">{e.position}</span>
+              {e.dept && <span className="truncate rounded bg-panel-alt px-1.5 text-[0.5625rem] text-ink2">{e.dept}</span>}
             </div>
-            <div className="mt-0.5 text-[10.5px] text-ink3">
+            <div className="mt-0.5 text-[0.65625rem] text-ink3">
               입사 {e.hireDate || '—'}
               {e.isUnderOneYear ? ' · 1년 미만' : ''}
               {e.advanceStatus.isAdvanceUsed && <span className="ml-1 rounded bg-amber-500/15 px-1 font-bold text-amber-700">선사용</span>}
             </div>
           </div>
           <div className="shrink-0 text-right">
-            <span className={`text-[15px] font-black ${remaining < 0 ? 'text-rose-500' : 'text-teal'}`}>{fmt(remaining)}일</span>
-            <span className="block text-[10px] text-ink3">잔여 · 소진 {e.usageRate}%</span>
+            <span className={`text-[0.9375rem] font-black ${remaining < 0 ? 'text-rose-500' : 'text-teal'}`}>{fmt(remaining)}일</span>
+            <span className="block text-[0.625rem] text-ink3">잔여 · 소진 {e.usageRate}%</span>
           </div>
         </div>
-        <div className="mt-2 grid grid-cols-4 gap-1 text-center text-[10px]">
+        <div className="mt-2 grid grid-cols-4 gap-1 text-center text-[0.625rem]">
           <span className="rounded-lg bg-panel-alt/60 py-1 text-ink2">부여 <b className="text-ink">{fmt(e.totalGrantedDays)}</b></span>
           <span className="rounded-lg bg-panel-alt/60 py-1 text-ink2">사용 <b className="text-ink">{fmt(e.usedDays)}</b></span>
           <span className="rounded-lg bg-panel-alt/60 py-1 text-ink2">신청중 <b className="text-ink">{fmt(e.pendingDays)}</b></span>
@@ -131,7 +131,7 @@ function LedgerCard({ entry: e, open, onToggle }: { entry: LeaveLedgerEntry; ope
         </div>
       </button>
       {open && (
-        <div className="space-y-1 border-t border-border/60 px-3 py-2 text-[10.5px]">
+        <div className="space-y-1 border-t border-border/60 px-3 py-2 text-[0.65625rem]">
           {e.leaveHistory.length === 0 && e.adjustmentHistory.length === 0 ? (
             <div className="py-1 text-center text-ink3">사용·가감 내역이 없습니다.</div>
           ) : (

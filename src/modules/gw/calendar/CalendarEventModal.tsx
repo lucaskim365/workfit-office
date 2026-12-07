@@ -349,14 +349,14 @@ export default function CalendarEventModal({
     >
       <fieldset disabled={!canEdit} className="contents">
         {isApprovalEvent ? (
-          <div className="mb-4 rounded-lg border border-teal/30 bg-teal-soft/10 px-3.5 py-2.5 text-[11px] leading-relaxed text-ink2">
+          <div className="mb-4 rounded-lg border border-teal/30 bg-teal-soft/10 px-3.5 py-2.5 text-[0.6875rem] leading-relaxed text-ink2">
             <strong className="font-bold text-teal">전자결재 승인 연동 일정</strong>
-            <p className="text-[10.5px] text-ink3 mt-0.5">
+            <p className="text-[0.65625rem] text-ink3 mt-0.5">
               이 일정은 전자결재(외근·출장·휴가)로 승인되어 자동 등록되었습니다.{eventType === 'VACATION' ? ' 개인 프라이버시 보호를 위해 연차 사유는 비공개 처리되며,' : ''} 일정 취소 및 변경은 전자결재 문서(취소 기안 등)를 통해 진행해주세요.
             </p>
           </div>
         ) : !canEdit && (
-          <div className="mb-4 rounded-lg border border-border bg-ink3/5 px-3 py-2 text-[10.5px] leading-relaxed text-ink2">
+          <div className="mb-4 rounded-lg border border-border bg-ink3/5 px-3 py-2 text-[0.65625rem] leading-relaxed text-ink2">
             {ownerName ? <strong className="font-bold">{ownerName}</strong> : '다른 사용자'}님이 공유한 일정입니다.
             <span className="text-ink3"> 내용은 볼 수 있고 고치는 것은 등록한 사람만 할 수 있습니다.</span>
           </div>
@@ -388,7 +388,7 @@ export default function CalendarEventModal({
                         setVisibility(MEETING_DEFAULT_VISIBILITY);
                       }
                     }}
-                    className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11.5px] font-bold transition-all ${
+                    className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.71875rem] font-bold transition-all ${
                       isSelected
                         ? 'border-teal bg-teal text-white shadow-2xs'
                         : isLocked
@@ -411,18 +411,18 @@ export default function CalendarEventModal({
               })}
             </div>
             {eventType === 'COMPANY_EVENT' && (
-              <p className="mt-1 flex items-center gap-1 text-[10.5px] font-semibold text-teal">
+              <p className="mt-1 flex items-center gap-1 text-[0.65625rem] font-semibold text-teal">
                 <Sparkles size={12} />
                 <span>사내행사는 전 직원 공통 캘린더에 공개 표시되며 전체 임직원에게 알림이 전송됩니다.</span>
               </p>
             )}
             {eventType === 'MEETING' && (
-              <p className="mt-1 text-[10.5px] font-semibold text-purple-600">
+              <p className="mt-1 text-[0.65625rem] font-semibold text-purple-600">
                 회의는 참석자에게만 알림이 가고, 시작 10분 전에는 주최자와 참석자에게 알려 드립니다.
               </p>
             )}
             {!canManageCompanyEvent && (
-              <p className="mt-1 text-[10px] text-ink3">
+              <p className="mt-1 text-[0.625rem] text-ink3">
                 ※ 사내행사 등록은 운영자(OPERATOR) 및 임원(EXEC) 권한 계정만 가능합니다.
               </p>
             )}
@@ -453,7 +453,7 @@ export default function CalendarEventModal({
               />
             </Field>
             <Field label="시간 구분">
-              <label className="flex h-9 items-center gap-2 rounded-md border border-border-hi px-3 text-[11px] font-semibold text-ink2 cursor-pointer hover:bg-panel-alt/50">
+              <label className="flex h-9 items-center gap-2 rounded-md border border-border-hi px-3 text-[0.6875rem] font-semibold text-ink2 cursor-pointer hover:bg-panel-alt/50">
                 <input
                   type="checkbox"
                   checked={allDay}
@@ -503,7 +503,7 @@ export default function CalendarEventModal({
                     {selectedAttendees.map((u) => (
                       <span
                         key={u.id}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-teal/30 bg-teal-soft/20 px-2 py-1 text-[11px] font-semibold text-teal"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-teal/30 bg-teal-soft/20 px-2 py-1 text-[0.6875rem] font-semibold text-teal"
                       >
                         <Users size={11} />
                         <span>
@@ -538,7 +538,7 @@ export default function CalendarEventModal({
                           }}
                           onFocus={() => setIsAttendeeSearchOpen(true)}
                           placeholder="이름 또는 부서 검색으로 회의 참여자 추가…"
-                          className="h-9 w-full rounded-md border border-border-hi bg-panel px-3 text-[11.5px] text-ink outline-none focus:border-teal placeholder:text-ink3"
+                          className="h-9 w-full rounded-md border border-border-hi bg-panel px-3 text-[0.71875rem] text-ink outline-none focus:border-teal placeholder:text-ink3"
                         />
                         <UserPlus size={14} className="absolute right-3 top-2.5 text-ink3 pointer-events-none" />
                       </div>
@@ -548,20 +548,20 @@ export default function CalendarEventModal({
                     {isAttendeeSearchOpen && attendeeSearch.trim() && (
                       <div className="absolute left-0 top-10 z-50 max-h-48 w-full overflow-y-auto rounded-lg border border-border bg-panel shadow-lg">
                         {searchedUsers.length === 0 ? (
-                          <div className="py-3 text-center text-[11px] text-ink3">일치하는 사원이 없습니다.</div>
+                          <div className="py-3 text-center text-[0.6875rem] text-ink3">일치하는 사원이 없습니다.</div>
                         ) : (
                           searchedUsers.map((u) => (
                             <div
                               key={u.id}
                               onClick={() => addAttendee(u.id)}
-                              className="flex cursor-pointer items-center justify-between px-3 py-2 text-[11.5px] hover:bg-teal-soft/20 transition-colors"
+                              className="flex cursor-pointer items-center justify-between px-3 py-2 text-[0.71875rem] hover:bg-teal-soft/20 transition-colors"
                             >
                               <div className="flex items-center gap-2">
                                 <span className="font-bold text-ink">{u.name}</span>
-                                <span className="text-[10.5px] text-ink3">{u.position}</span>
-                                <span className="rounded bg-panel-alt px-1.5 py-0.2 text-[9.5px] text-ink3">{u.dept}</span>
+                                <span className="text-[0.65625rem] text-ink3">{u.position}</span>
+                                <span className="rounded bg-panel-alt px-1.5 py-0.2 text-[0.59375rem] text-ink3">{u.dept}</span>
                               </div>
-                              <span className="text-[10px] font-bold text-teal">+ 추가</span>
+                              <span className="text-[0.625rem] font-bold text-teal">+ 추가</span>
                             </div>
                           ))
                         )}
@@ -570,7 +570,7 @@ export default function CalendarEventModal({
                   </div>
                 )}
 
-                <p className="text-[10px] leading-snug text-ink3">
+                <p className="text-[0.625rem] leading-snug text-ink3">
                   💡 지정된 참여자 전원의 캘린더에 해당 일정이 자동으로 등록되고 공유 알림이 전송됩니다.
                 </p>
               </div>
@@ -585,7 +585,7 @@ export default function CalendarEventModal({
                   aria-label="공개 범위"
                   value={visibility}
                   onChange={(input) => setVisibility(input.target.value as CalendarVisibility)}
-                  className="h-9 w-full rounded-md border border-border-hi bg-panel px-3 text-[12px] text-ink outline-none focus:border-teal"
+                  className="h-9 w-full rounded-md border border-border-hi bg-panel px-3 text-[0.75rem] text-ink outline-none focus:border-teal"
                 >
                   {CALENDAR_VISIBILITIES.map((option) => {
                     const blocked = disabledReason(option);
@@ -597,7 +597,7 @@ export default function CalendarEventModal({
                     );
                   })}
                 </select>
-                <p className="text-[10px] leading-snug text-ink3">
+                <p className="text-[0.625rem] leading-snug text-ink3">
                   {VISIBILITY_HINTS[visibility]}
                   {visibility === 'TEAM' && deptName && <span className="ml-1 font-semibold text-ink2">({deptName})</span>}
                 </p>
@@ -611,7 +611,7 @@ export default function CalendarEventModal({
                 aria-label="공유할 프로젝트"
                 value={projectId}
                 onChange={(input) => setProjectId(input.target.value)}
-                className="h-9 w-full rounded-md border border-border-hi bg-panel px-3 text-[12px] text-ink outline-none focus:border-teal"
+                className="h-9 w-full rounded-md border border-border-hi bg-panel px-3 text-[0.75rem] text-ink outline-none focus:border-teal"
               >
                 {myProjects.map((project) => (
                   <option key={project.id} value={project.id}>
@@ -631,25 +631,25 @@ export default function CalendarEventModal({
                 onChange={(input) => setMemo(input.target.value)}
                 maxLength={2000}
                 rows={4}
-                className="w-full resize-y rounded-md border border-border-hi bg-panel px-3 py-2 text-[12px] text-ink outline-none placeholder:text-ink3 focus:border-teal font-sans"
+                className="w-full resize-y rounded-md border border-border-hi bg-panel px-3 py-2 text-[0.75rem] text-ink outline-none placeholder:text-ink3 focus:border-teal font-sans"
                 placeholder="회의 안건, 장소, 준비 사항 등을 자유롭게 기록하세요."
               />
             </Field>
           ) : (
-            <div className="rounded-lg border border-border/80 bg-panel-alt/40 px-3 py-2 text-[10.5px] leading-relaxed text-ink3">
+            <div className="rounded-lg border border-border/80 bg-panel-alt/40 px-3 py-2 text-[0.65625rem] leading-relaxed text-ink3">
               🔒 <strong>프라이버시 보호</strong>: 근로기준법 및 사내 규정에 따라 휴가(연차)의 구체적인 사유는 공개되지 않으며 부재 여부만 표시됩니다.
             </div>
           )}
 
           {similarMeetings.length > 0 && (
-            <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2.5 text-[11px]">
+            <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 px-3 py-2.5 text-[0.6875rem]">
               <div className="mb-1.5 font-bold text-amber-700">비슷한 회의가 이미 있습니다 — 새로 만들지 않고 참석자로 합류할 수 있어요</div>
               <div className="space-y-1.5">
                 {similarMeetings.map((m) => (
                   <div key={m.id} className="flex items-center justify-between gap-2 rounded-md bg-panel px-2.5 py-1.5">
                     <div className="min-w-0">
                       <div className="truncate font-bold text-ink">{m.title}</div>
-                      <div className="text-[10px] text-ink3">
+                      <div className="text-[0.625rem] text-ink3">
                         {m.allDay ? '종일' : `${m.startTime}~${m.endTime}`} · 주최 {nameOfUser(m.ownerUserId)} · 참석 {m.attendeeUserIds.length}명
                       </div>
                     </div>
@@ -658,17 +658,17 @@ export default function CalendarEventModal({
                         참석자로 합류
                       </Button>
                     ) : (
-                      <span className="shrink-0 text-[10px] font-semibold text-teal">이미 포함됨</span>
+                      <span className="shrink-0 text-[0.625rem] font-semibold text-teal">이미 포함됨</span>
                     )}
                   </div>
                 ))}
               </div>
-              <div className="mt-1.5 text-[10px] text-ink3">다른 회의라면 아래 [저장]으로 새로 등록하세요.</div>
+              <div className="mt-1.5 text-[0.625rem] text-ink3">다른 회의라면 아래 [저장]으로 새로 등록하세요.</div>
             </div>
           )}
 
           {error && (
-            <div role="alert" className="rounded-lg border border-danger/20 bg-danger/5 px-3 py-2 text-[10.5px] font-semibold text-danger">
+            <div role="alert" className="rounded-lg border border-danger/20 bg-danger/5 px-3 py-2 text-[0.65625rem] font-semibold text-danger">
               {error}
             </div>
           )}

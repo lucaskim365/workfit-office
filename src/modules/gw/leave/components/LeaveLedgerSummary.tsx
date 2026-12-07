@@ -3,9 +3,9 @@ import type { LeaveLedgerSummary as Summary } from '@/domain/leave/ledger';
 function Card({ label, value, sub, tone }: { label: string; value: string; sub: string; tone?: string }) {
   return (
     <div className={`min-w-0 flex-1 rounded-xl border px-4 py-3 shadow-2xs ${tone ?? 'border-border bg-panel'}`}>
-      <div className="text-[10px] font-bold text-ink3">{label}</div>
-      <div className="mt-1 truncate text-[19px] font-extrabold leading-tight text-ink">{value}</div>
-      <div className="mt-0.5 truncate text-[10px] text-ink3">{sub}</div>
+      <div className="text-[0.625rem] font-bold text-ink3">{label}</div>
+      <div className="mt-1 truncate text-[1.1875rem] font-extrabold leading-tight text-ink">{value}</div>
+      <div className="mt-0.5 truncate text-[0.625rem] text-ink3">{sub}</div>
     </div>
   );
 }

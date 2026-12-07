@@ -27,10 +27,10 @@ const LENGTH_PRESETS = [10, 20, 30, 60, 90, 120] as const;
 const OPEN_END = -1;
 
 const textareaClass =
-  'w-full resize-y rounded-md border border-border-hi bg-panel px-3 py-2 text-[13px] text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal disabled:bg-panel-alt';
+  'w-full resize-y rounded-md border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal disabled:bg-panel-alt';
 
 const titleClass =
-  'w-full border-0 border-b-2 border-border-hi bg-transparent px-0.5 py-1.5 text-[15px] font-bold text-ink outline-none transition-colors placeholder:font-semibold placeholder:text-ink3 focus:border-blue';
+  'w-full border-0 border-b-2 border-border-hi bg-transparent px-0.5 py-1.5 text-[0.9375rem] font-bold text-ink outline-none transition-colors placeholder:font-semibold placeholder:text-ink3 focus:border-blue';
 
 function Row({ icon, label, children }: { icon?: ReactNode; label?: string; children: ReactNode }) {
   return (
@@ -134,7 +134,7 @@ export function EventFields({ form, actor, users, ownerId, ownerName, outsideSel
         <Row icon={<AlignLeft size={15} />} label="세부 내용">
           <textarea
             aria-label={isMeeting ? '세부 내용·안건' : '메모'}
-            className={`${textareaClass} min-h-[84px]`}
+            className={`${textareaClass} min-h-[5.25rem]`}
             value={state.memo}
             maxLength={state.kind === 'ITEM' ? 1000 : 2000}
             rows={4}
@@ -178,7 +178,7 @@ const RECENT_DESTINATION_LIMIT = 5;
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3" aria-label={title}>
-      <h3 className="border-b border-border pb-1 text-[11px] font-bold text-ink3">{title}</h3>
+      <h3 className="border-b border-border pb-1 text-[0.6875rem] font-bold text-ink3">{title}</h3>
       {children}
     </section>
   );
@@ -271,14 +271,14 @@ function OutsideFields({
               maxLength={50}
               placeholder="연락처"
               disabled={readOnly}
-              className="w-full max-w-[240px]"
+              className="w-full max-w-[15rem]"
               onChange={(e) => set('contact', e.target.value)}
             />
           </Row>
           <Row icon={<AlignLeft size={15} />} label="메모">
             <textarea
               aria-label="메모"
-              className={`${textareaClass} min-h-[84px]`}
+              className={`${textareaClass} min-h-[5.25rem]`}
               value={state.memo}
               maxLength={2000}
               rows={4}
@@ -294,7 +294,7 @@ function OutsideFields({
 }
 
 function LengthBadge({ length }: { length: string }) {
-  return <span className="mt-1.5 inline-block rounded bg-teal/10 px-1.5 py-0.5 text-[11px] font-bold text-teal">{length}</span>;
+  return <span className="mt-1.5 inline-block rounded bg-teal/10 px-1.5 py-0.5 text-[0.6875rem] font-bold text-teal">{length}</span>;
 }
 
 /** 행선지 — 비어 있으면 일정 주인의 지난 행선지를 눌러 채운다 */
@@ -317,12 +317,12 @@ function DestinationField({ form, ownerId, ownerName, placeholder }: { form: Eve
       />
       {showRecent && (
         <div className="flex flex-wrap items-center gap-1" aria-label="지난 행선지">
-          <span className="text-[10.5px] font-semibold text-ink3">최근</span>
+          <span className="text-[0.65625rem] font-semibold text-ink3">최근</span>
           {recent.map((destination) => (
             <button
               key={destination}
               type="button"
-              className="max-w-[200px] truncate rounded-full border border-border px-2 py-0.5 text-[11px] font-semibold text-ink2 hover:bg-panel-alt"
+              className="max-w-[12.5rem] truncate rounded-full border border-border px-2 py-0.5 text-[0.6875rem] font-semibold text-ink2 hover:bg-panel-alt"
               onClick={() => set('destination', destination)}
             >
               {destination}
@@ -350,7 +350,7 @@ function TransportField({ form }: { form: EventForm }) {
                 role="radio"
                 aria-checked={active}
                 onClick={() => set('transportation', active ? '' : preset)}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                className={`rounded-full border px-2.5 py-1 text-[0.6875rem] font-semibold transition-colors ${
                   active ? 'border-blue/40 bg-blue-soft text-blue' : 'border-border text-ink2 hover:bg-panel-alt'
                 }`}
               >
@@ -366,7 +366,7 @@ function TransportField({ form }: { form: EventForm }) {
         maxLength={50}
         placeholder={readOnly ? '' : '직접 입력'}
         disabled={readOnly}
-        className="w-full max-w-[240px]"
+        className="w-full max-w-[15rem]"
         onChange={(e) => set('transportation', e.target.value)}
       />
     </div>
@@ -383,7 +383,7 @@ function EndDateField({ form }: { form: EventForm }) {
       value={state.endDate}
       min={state.date}
       disabled={readOnly}
-      className="w-[140px]"
+      className="w-[8.75rem]"
       onChange={(e) => e.target.value && set('endDate', e.target.value)}
     />
   );
@@ -436,7 +436,7 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
         aria-label={isOutside ? '시작일' : '날짜'}
         value={state.date}
         disabled={readOnly}
-        className="w-[140px]"
+        className="w-[8.75rem]"
         onChange={(e) => form.setDate(e.target.value)}
       />
       {isOutside && showEndDate && (
@@ -448,7 +448,7 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
             value={state.endDate}
             min={state.date}
             disabled={readOnly}
-            className="w-[140px]"
+            className="w-[8.75rem]"
             onChange={(e) => e.target.value && set('endDate', e.target.value)}
           />
         </>
@@ -459,7 +459,7 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
     <>
       <TimeCombo
         aria-label="시작 시각"
-        className="w-[88px]"
+        className="w-[5.5rem]"
         value={range?.start ?? null}
         options={startOptions}
         anchor={quickDefaultRange(new Date()).start}
@@ -472,7 +472,7 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
       <ArrowRight size={13} className="text-ink3" />
       <TimeCombo
         aria-label="종료 시각"
-        className="w-[88px]"
+        className="w-[5.5rem]"
         value={openEnd ? OPEN_END : range?.end ?? null}
         options={endOptions}
         anchor={range?.end}
@@ -483,7 +483,7 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
         onChange={onEnd}
       />
       {range && range.end > range.start && !openEnd && (
-        <span className="text-[11px] font-semibold text-ink3">{durationLabel(range)}</span>
+        <span className="text-[0.6875rem] font-semibold text-ink3">{durationLabel(range)}</span>
       )}
     </>
   );
@@ -499,7 +499,7 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
             aria-pressed={active}
             disabled={range.start + length > DAY_END}
             onClick={() => onLength(length)}
-            className={`rounded-full border px-2 py-0.5 text-[10.5px] font-semibold transition-colors disabled:opacity-40 ${
+            className={`rounded-full border px-2 py-0.5 text-[0.65625rem] font-semibold transition-colors disabled:opacity-40 ${
               active ? 'border-blue/40 bg-blue-soft text-blue' : 'border-border text-ink2 hover:bg-panel-alt'
             }`}
           >
@@ -512,7 +512,7 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
           type="button"
           aria-pressed={openEnd}
           onClick={() => set('openEnd', true)}
-          className={`rounded-full border px-2 py-0.5 text-[10.5px] font-semibold transition-colors ${
+          className={`rounded-full border px-2 py-0.5 text-[0.65625rem] font-semibold transition-colors ${
             openEnd ? 'border-blue/40 bg-blue-soft text-blue' : 'border-border text-ink2 hover:bg-panel-alt'
           }`}
         >
@@ -522,7 +522,7 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
     </div>
   );
   const allDayToggle = !isMeeting && (
-    <label className="ml-1 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-ink2">
+    <label className="ml-1 inline-flex items-center gap-1.5 text-[0.71875rem] font-semibold text-ink2">
       <input
         type="checkbox"
         className="accent-teal"
@@ -541,7 +541,7 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
       type="button"
       aria-pressed={workDay}
       onClick={() => form.setRange({ start: work.start, end: work.end })}
-      className={`rounded-full border px-2 py-0.5 text-[10.5px] font-semibold transition-colors ${
+      className={`rounded-full border px-2 py-0.5 text-[0.65625rem] font-semibold transition-colors ${
         workDay ? 'border-blue/40 bg-blue-soft text-blue' : 'border-border text-ink2 hover:bg-panel-alt'
       }`}
     >
@@ -609,7 +609,7 @@ function AttendeeField({ form, actor, users }: { form: EventForm; actor: User; u
         {selected.map((u) => (
           <span
             key={u.id}
-            className="inline-flex items-center gap-1 rounded-full bg-blue-soft py-0.5 pl-2 pr-1 text-[11px] font-semibold text-blue"
+            className="inline-flex items-center gap-1 rounded-full bg-blue-soft py-0.5 pl-2 pr-1 text-[0.6875rem] font-semibold text-blue"
           >
             {u.name}{u.position ? ` ${u.position}` : ''}
             {!readOnly && (
@@ -630,7 +630,7 @@ function AttendeeField({ form, actor, users }: { form: EventForm; actor: User; u
             aria-label="참석자 검색"
             value={keyword}
             placeholder={selected.length === 0 ? '이름 또는 부서로 참석자 추가' : ''}
-            className="h-6 min-w-[120px] flex-1 bg-transparent px-1 text-[12px] text-ink outline-none placeholder:text-ink3"
+            className="h-6 min-w-[7.5rem] flex-1 bg-transparent px-1 text-[0.75rem] text-ink outline-none placeholder:text-ink3"
             onChange={(e) => {
               setKeyword(e.target.value);
               setOpen(true);
@@ -651,7 +651,7 @@ function AttendeeField({ form, actor, users }: { form: EventForm; actor: User; u
       {open && keyword.trim() && (
         <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-48 overflow-y-auto rounded-lg border border-border bg-panel py-1 shadow-lg">
           {candidates.length === 0 ? (
-            <div className="py-3 text-center text-[11px] text-ink3">일치하는 사원이 없습니다.</div>
+            <div className="py-3 text-center text-[0.6875rem] text-ink3">일치하는 사원이 없습니다.</div>
           ) : (
             candidates.map((u) => (
               <button
@@ -662,11 +662,11 @@ function AttendeeField({ form, actor, users }: { form: EventForm; actor: User; u
                   e.preventDefault();
                   add(u.id);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] hover:bg-panel-alt"
+                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[0.71875rem] hover:bg-panel-alt"
               >
                 <span className="font-bold text-ink">{u.name}</span>
-                <span className="text-[10.5px] text-ink3">{u.position}</span>
-                <span className="ml-auto rounded bg-panel-alt px-1.5 text-[10px] text-ink3">{u.dept}</span>
+                <span className="text-[0.65625rem] text-ink3">{u.position}</span>
+                <span className="ml-auto rounded bg-panel-alt px-1.5 text-[0.625rem] text-ink3">{u.dept}</span>
               </button>
             ))
           )}
@@ -706,7 +706,7 @@ function CompanionField({
         {companions.map(({ id, name }) => {
           const position = users.find((u) => u.id === id)?.position;
           return (
-            <span key={id} className="inline-flex items-center gap-1 rounded-full bg-blue-soft py-0.5 pl-2 pr-1 text-[11px] font-semibold text-blue">
+            <span key={id} className="inline-flex items-center gap-1 rounded-full bg-blue-soft py-0.5 pl-2 pr-1 text-[0.6875rem] font-semibold text-blue">
               {name}{position ? ` ${position}` : ''}
               {!readOnly && (
                 <button
@@ -721,7 +721,7 @@ function CompanionField({
             </span>
           );
         })}
-        {companions.length === 0 && readOnly && <span className="text-[11.5px] text-ink3">없음</span>}
+        {companions.length === 0 && readOnly && <span className="text-[0.71875rem] text-ink3">없음</span>}
         {!readOnly && (
           <Button size="sm" variant="accent" onClick={() => setShowPicker((v) => !v)}>
             {showPicker ? '닫기' : '동행자 선택'}
@@ -762,7 +762,7 @@ function OutsideOverlapWarning({
   );
   if (overlapping.length === 0) return null;
   return (
-    <p className="rounded-md border border-amber/30 bg-amber-soft/30 px-3 py-2 text-[11px] font-semibold text-amber">
+    <p className="rounded-md border border-amber/30 bg-amber-soft/30 px-3 py-2 text-[0.6875rem] font-semibold text-amber">
       {who ? `${who}님은 ` : ''}이 기간에 이미 외근·출장이 있습니다:{' '}
       {overlapping.map((v) => `${outsideKindLabel(v.category, v.subType)}${v.destination ? ` (${v.destination})` : ''}`).join(', ')}
     </p>
@@ -784,13 +784,13 @@ function SimilarMeetings({
 }) {
   return (
     <div className="rounded-lg border border-amber/30 bg-amber-soft/30 px-3 py-2.5">
-      <div className="mb-1.5 text-[11px] font-bold text-amber">비슷한 회의가 있습니다</div>
+      <div className="mb-1.5 text-[0.6875rem] font-bold text-amber">비슷한 회의가 있습니다</div>
       <div className="flex flex-col gap-1.5">
         {meetings.map((m) => (
           <div key={m.id} className="flex items-center justify-between gap-2 rounded-md bg-panel px-2.5 py-1.5">
             <div className="min-w-0">
-              <div className="truncate text-[11.5px] font-bold text-ink">{m.title}</div>
-              <div className="text-[10px] text-ink3">
+              <div className="truncate text-[0.71875rem] font-bold text-ink">{m.title}</div>
+              <div className="text-[0.625rem] text-ink3">
                 {m.allDay ? '종일' : `${m.startTime}~${m.endTime}`} · 주최 {nameOf(m.ownerUserId) || '알 수 없음'} · 참석 {m.attendeeUserIds.length}명
               </div>
             </div>
@@ -799,7 +799,7 @@ function SimilarMeetings({
                 참석자로 합류
               </Button>
             ) : (
-              <span className="shrink-0 text-[10px] font-semibold text-ink3">이미 포함됨</span>
+              <span className="shrink-0 text-[0.625rem] font-semibold text-ink3">이미 포함됨</span>
             )}
           </div>
         ))}

@@ -97,7 +97,7 @@ export const PhotoCard = memo(function PhotoCard({
               type="button"
               onClick={onOpenEdit}
               title="캡션 수정"
-              className="grid h-6 w-6 place-items-center rounded-full bg-black/60 text-[10px] text-white hover:bg-teal transition-colors shadow-xs"
+              className="grid h-6 w-6 place-items-center rounded-full bg-black/60 text-[0.625rem] text-white hover:bg-teal transition-colors shadow-xs"
             >
               <Pencil className="h-3 w-3" />
             </button>
@@ -105,7 +105,7 @@ export const PhotoCard = memo(function PhotoCard({
               type="button"
               onClick={onDelete}
               title="사진 삭제"
-              className="grid h-6 w-6 place-items-center rounded-full bg-black/60 text-[10px] text-white hover:bg-danger transition-colors shadow-xs"
+              className="grid h-6 w-6 place-items-center rounded-full bg-black/60 text-[0.625rem] text-white hover:bg-danger transition-colors shadow-xs"
             >
               <Trash2 className="h-3 w-3" />
             </button>
@@ -114,7 +114,7 @@ export const PhotoCard = memo(function PhotoCard({
 
         {/* ── 다중 사진 매수 배지 ── */}
         {count > 1 && (
-          <div className="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[9.5px] font-mono font-bold text-white backdrop-blur-xs">
+          <div className="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[0.59375rem] font-mono font-bold text-white backdrop-blur-xs">
             <Camera className="h-3 w-3" />
             <span>{count}</span>
           </div>
@@ -125,9 +125,9 @@ export const PhotoCard = memo(function PhotoCard({
           {captionText ? (
             <p className="text-xs font-semibold truncate leading-tight drop-shadow-xs">{captionText}</p>
           ) : null}
-          <div className="flex items-center justify-between text-[9.5px] text-white/80 mt-0.5 font-mono">
+          <div className="flex items-center justify-between text-[0.59375rem] text-white/80 mt-0.5 font-mono">
             <span>{item.date}</span>
-            {albumName && <span className="truncate max-w-[80px]">{albumName}</span>}
+            {albumName && <span className="truncate max-w-[5rem]">{albumName}</span>}
           </div>
         </div>
       </div>

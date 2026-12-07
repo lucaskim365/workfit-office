@@ -9,7 +9,7 @@
  */
 import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { DEFAULT_COL_WIDTH, DEFAULT_ROW_HEIGHT, type Merge, type Sheet } from './model';
-import { cellCss, defaultAlign, displayValue, renderStyle, shrinkFontSize, stretchedColWidths } from './style';
+import { cellCss, defaultAlign, displayValue, renderStyle, sheetRem, sheetScreenScale, shrinkFontSize, stretchedColWidths } from './style';
 
 export interface SheetViewProps {
   /** 계산까지 끝난 시트(값이 rows 에 들어 있어야 한다) */
@@ -35,7 +35,7 @@ export interface SheetViewProps {
   thinBorderColor?: string;
   /**
    * 인쇄 때 종이 폭에 맞춘다 — 인쇄되는 문서 상자(이 선택자의 조상)를 기준으로, 그 안에서 표가 차지하는 비율만큼의
-   * 인쇄 가능 폭(pageWidthMm)에 맞게 인쇄 직전에 다시 줄인다. 화면 배율(body zoom)이 인쇄에도 남아 있어
+   * 인쇄 가능 폭(pageWidthMm)에 맞게 인쇄 직전에 다시 줄인다. 앱 글자 크기 배율(rem)이 인쇄에도 남아 있어
    * 화면 기준 fitWidth 로는 종이를 넘기 때문
    */
   printFit?: { rootSelector: string; pageWidthMm: number };
@@ -97,7 +97,8 @@ export function SheetView({
       const root = table?.closest(printFit.rootSelector) as HTMLElement | null;
       if (!table || !box || !root || !root.clientWidth) return;
       // 화면에서 문서 상자 안 표 자리의 비율 × 종이 인쇄 폭(화면 배율로 나눠 CSS 단위로)
-      const bodyZoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
+      // 표는 px 숫자를 rem 으로 그려 글자 크기 배율만큼 커져 있다(인쇄에도 남는다) — 종이 폭을 표 단위로
+      const bodyZoom = sheetScreenScale();
       const pagePx = (printFit.pageWidthMm / 25.4) * 96 / bodyZoom;
       // 인쇄 때 문서 상자의 안쪽 여백은 빠지므로(앱 인쇄 CSS) 화면의 여백을 뺀 폭 대비 비율로 — 문서 머리 표와 양 끝이 맞게
       const rs = getComputedStyle(root);
@@ -141,13 +142,13 @@ export function SheetView({
       <table
         ref={tableRef}
         // 배경색도 인쇄되게(브라우저 기본은 인쇄 때 배경을 뺀다)
-        className="border-collapse bg-white text-[12px] text-[#222] [print-color-adjust:exact] [-webkit-print-color-adjust:exact]"
+        className="border-collapse bg-white text-[0.75rem] text-[#222] [print-color-adjust:exact] [-webkit-print-color-adjust:exact]"
         // 줄일 때는 zoom — transform 과 달리 줄어든 크기만큼 자리도 줄어 아래에 빈 공간이 남지 않는다
-        style={{ tableLayout: 'fixed', width: total, ...(scale < 1 ? { zoom: scale } : {}) }}
+        style={{ tableLayout: 'fixed', width: sheetRem(total), ...(scale < 1 ? { zoom: scale } : {}) }}
       >
         <colgroup>
           {cols.map((col) => (
-            <col key={col} style={{ width: widthOf(col) }} />
+            <col key={col} style={{ width: sheetRem(widthOf(col)) }} />
           ))}
           {rowEnd && <col style={{ width: 0 }} />}
         </colgroup>
@@ -165,7 +166,7 @@ export function SheetView({
             return (
             <Fragment key={r}>
             {leadRow}
-            <tr data-sheet-row={r} className={rowClassName?.(r)} style={{ height: sheet.rowHeights[String(r)] ?? DEFAULT_ROW_HEIGHT, breakInside: 'avoid' }}>
+            <tr data-sheet-row={r} className={rowClassName?.(r)} style={{ height: sheetRem(sheet.rowHeights[String(r)] ?? DEFAULT_ROW_HEIGHT), breakInside: 'avoid' }}>
               {cols.map((col, c) => {
                 const m = mergeAt(r, c);
                 if (m && m.startCol !== c) return null;

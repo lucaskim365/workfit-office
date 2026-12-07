@@ -22,7 +22,7 @@ import { PlanAddModal, PlanPdfModal, PlanRepModal, PlanTextModal, TeamPdfModal }
  * 오늘 할 일(추천 · 체크 · 진행률 · 시간 · 메모 · 쪼개기 · 빠른 입력) + 이번 주 · 다음 주 계획(업무 기간에 맞춘 자동 초안).
  */
 const sec = 'rounded-xl border border-border bg-panel shadow-sm';
-const sel = 'h-7 flex-none rounded border border-border-hi bg-panel px-1 text-[11.5px]';
+const sel = 'h-7 flex-none rounded border border-border-hi bg-panel px-1 text-[0.71875rem]';
 
 type Pop =
   | { k: 'add'; date: string }
@@ -76,7 +76,7 @@ export function PlanView() {
     <div className="space-y-3">
       {head}
       {msg && (
-        <div className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-[12px] ${msg.bad ? 'border-danger/30 bg-danger/5 text-danger' : 'border-teal/30 bg-teal-soft/30 text-ink'}`}>
+        <div className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-[0.75rem] ${msg.bad ? 'border-danger/30 bg-danger/5 text-danger' : 'border-teal/30 bg-teal-soft/30 text-ink'}`}>
           <span className="flex-1">{msg.text}</span>
           <Button size="sm" variant="ghost" onClick={() => setMsg(null)}>닫기</Button>
         </div>
@@ -88,15 +88,15 @@ export function PlanView() {
 
       <div>
         <div className="flex flex-wrap items-center gap-2 px-0.5 py-1.5">
-          <button type="button" className="text-[12.5px] font-bold text-ink" onClick={() => setWeeksOpen((o) => !o)}>{weeksOpen ? '▾' : '▸'} 이번 주 · 다음 주 계획</button>
-          <span className="text-[11px] text-ink3">업무 기간에 맞춰 미리 채워 둠 · 그날 고치면 저장</span>
+          <button type="button" className="text-[0.78125rem] font-bold text-ink" onClick={() => setWeeksOpen((o) => !o)}>{weeksOpen ? '▾' : '▸'} 이번 주 · 다음 주 계획</button>
+          <span className="text-[0.6875rem] text-ink3">업무 기간에 맞춰 미리 채워 둠 · 그날 고치면 저장</span>
           <span className="flex-1" />
           <Button size="sm" onClick={() => setPop({ k: 'text', title: '업무계획 텍스트', text: planCopyText(C, me, shortOf, all), hint: '회사 양식에 붙여 넣으세요' })}>2주 계획 복사</Button>
         </div>
         {weeksOpen && weeks.map((days, w) => (
           <section key={w} className={`${sec} ${w ? 'mt-3' : ''}`}>
-            <CardHead title={w ? '다음 주' : '이번 주'}><span className="text-[11px] text-ink3">{monthDay(days[0])} ~ {monthDay(days[4])}</span></CardHead>
-            <table className="w-full text-[12px]">
+            <CardHead title={w ? '다음 주' : '이번 주'}><span className="text-[0.6875rem] text-ink3">{monthDay(days[0])} ~ {monthDay(days[4])}</span></CardHead>
+            <table className="w-full text-[0.75rem]">
               <tbody>
                 {days.map((date) => {
                   const past = date < d.today;
@@ -105,18 +105,18 @@ export function PlanView() {
                   const hs = its.reduce((a, x) => a + planH(C, x), 0);
                   return (
                     <tr key={date} className={`border-b border-border last:border-b-0 ${past ? 'opacity-60' : ''} ${date === d.today ? 'bg-blue-soft/40' : ''}`}>
-                      <td className="w-[104px] whitespace-nowrap px-3 py-2 align-top">
+                      <td className="w-[6.5rem] whitespace-nowrap px-3 py-2 align-top">
                         <b>{dayLabel(date)}</b>{date === d.today && <> <Tag tone="run">오늘</Tag></>}
-                        <div className="text-[10.5px] text-ink3">{saved ? '수정함' : past ? '' : '자동'}</div>
-                        {its.length > 0 && <div className="mt-0.5 text-[10.5px] text-ink2">{its.length}건{hs ? ` · ${hourText(hs)}` : ''}</div>}
+                        <div className="text-[0.65625rem] text-ink3">{saved ? '수정함' : past ? '' : '자동'}</div>
+                        {its.length > 0 && <div className="mt-0.5 text-[0.65625rem] text-ink2">{its.length}건{hs ? ` · ${hourText(hs)}` : ''}</div>}
                       </td>
                       <td className="px-2 py-1">
                         {its.length ? its.map((it, i) => (
                           <WeekItem key={i} C={C} nameOf={people.nameOf} me={me} date={date} it={it} shortOf={shortOf} onOpenTask={modals.openTask}
                             onDel={() => edit(date, (a, at) => { a.splice(at(i), 1); })} />
-                        )) : <span className="text-[11.5px] text-ink3">{past ? '기록 없음' : '계획 없음'}</span>}
+                        )) : <span className="text-[0.71875rem] text-ink3">{past ? '기록 없음' : '계획 없음'}</span>}
                       </td>
-                      <td className="w-[150px] whitespace-nowrap px-3 py-2 text-right align-top">
+                      <td className="w-[9.375rem] whitespace-nowrap px-3 py-2 text-right align-top">
                         <Button size="sm" variant="ghost" title="이 날 계획을 복사" onClick={async () => {
                           if (!its.length) { say('이 날은 계획이 없습니다', true); return; }
                           const { copyText } = await import('./planPdf');
@@ -158,15 +158,15 @@ function WeekItem({ C, me, date, it, shortOf, nameOf, onOpenTask, onDel }: {
       {t ? (
         <button type="button" className="min-w-0 flex-1 truncate text-left hover:text-teal" title={t.name} onClick={() => onOpenTask(t.id)}>
           <ProjectTag>{shortOf(t.projectId)}</ProjectTag> <ItemName C={C} it={it} t={t} nameOf={nameOf} />
-          {C.late(t) && <span className="ml-1 text-[11px] text-danger">지연</span>}{t.subAssigneeIds.includes(me) && <> <Tag>부</Tag></>}
+          {C.late(t) && <span className="ml-1 text-[0.6875rem] text-danger">지연</span>}{t.subAssigneeIds.includes(me) && <> <Tag>부</Tag></>}
         </button>
       ) : <span className="min-w-0 flex-1 truncate">✎ {planText(C, it, shortOf)}{it.rep && <> <Tag>반복</Tag></>}</span>}
-      {t && <span className="whitespace-nowrap text-[11px] text-ink3">~{monthDay(t.end)}</span>}
+      {t && <span className="whitespace-nowrap text-[0.6875rem] text-ink3">~{monthDay(t.end)}</span>}
       {pDone(C, it) && <Tag tone="ok">완료</Tag>}
       <span title={t ? '현재 업무 진행률' : '적어 둔 진행률'}><MiniBar pct={p} w={64} /></span>
-      <span className="w-[36px] flex-none text-right text-[11px]">{p}%</span>
-      <span className={`w-[34px] flex-none text-right text-[11px] ${h ? '' : 'text-ink3'}`}>{h ? hourText(h) : '-'}</span>
-      <span className="w-[220px] flex-none truncate text-[11px] text-ink3" title={memo}>{memo ? `“${memo}”` : ''}</span>
+      <span className="w-[2.25rem] flex-none text-right text-[0.6875rem]">{p}%</span>
+      <span className={`w-[2.125rem] flex-none text-right text-[0.6875rem] ${h ? '' : 'text-ink3'}`}>{h ? hourText(h) : '-'}</span>
+      <span className="w-[13.75rem] flex-none truncate text-[0.6875rem] text-ink3" title={memo}>{memo ? `“${memo}”` : ''}</span>
       <Button size="sm" variant="ghost" onClick={onDel} title="이 날 계획에서 빼기">빼기</Button>
     </div>
   );
@@ -211,14 +211,14 @@ function TodayCard({ C, d, all, me, people, mut, smut, shortOf, edit, say, onOpe
 
   const chip = (o: PlanSug) => (
     <button key={o.key} type="button" title={o.tip} onClick={() => push(o.item)}
-      className="max-w-full truncate whitespace-nowrap rounded-md border border-border-hi bg-panel px-2 py-1 text-[11px] font-semibold text-ink2 hover:border-teal">
+      className="max-w-full truncate whitespace-nowrap rounded-md border border-border-hi bg-panel px-2 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal">
       + {o.projectId ? `${shortOf(o.projectId)} · ` : ''}{o.txt.length > 22 ? `${o.txt.slice(0, 22)}…` : o.txt}{' '}
       <span className={`ml-0.5 font-normal ${['마감 지남', '반려됨'].includes(o.why) ? 'text-danger' : 'text-ink3'}`}>{o.why}</span>
     </button>
   );
   const grp = (label: string, body: ReactNode, color: string, tip: string) => body ? (
     <div className="flex items-start gap-1.5 py-1">
-      <span className={`w-[112px] flex-none text-[11.5px] font-semibold leading-7 ${color}`} title={tip}>{label}</span>
+      <span className={`w-[7rem] flex-none text-[0.71875rem] font-semibold leading-7 ${color}`} title={tip}>{label}</span>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">{body}</div>
     </div>
   ) : null;
@@ -236,12 +236,12 @@ function TodayCard({ C, d, all, me, people, mut, smut, shortOf, edit, say, onOpe
     </> : null, 'text-danger', '어제 못 끝낸 일 · 오늘이나 다음 근무일까지 마감인 일'),
     grp('나를 기다리는 일', sg.wait.length ? sg.wait.map(chip) : null, 'text-blue', '내가 검토 · 승인할 차례 · 새로 받은 티켓 · 반려되어 돌아온 일 · 남이 배정한 일'),
     grp('이번 주 안에', sg.week.length ? (weekOn
-      ? <>{sg.week.slice(0, WEEK_N).map(chip)}{sg.week.length > WEEK_N && <span className="text-[11px] text-ink3">외 {sg.week.length - WEEK_N}건</span>}<Button size="sm" variant="ghost" onClick={() => setWeekOn(false)}>접기</Button></>
+      ? <>{sg.week.slice(0, WEEK_N).map(chip)}{sg.week.length > WEEK_N && <span className="text-[0.6875rem] text-ink3">외 {sg.week.length - WEEK_N}건</span>}<Button size="sm" variant="ghost" onClick={() => setWeekOn(false)}>접기</Button></>
       : <Button size="sm" onClick={() => setWeekOn(true)} title={sg.week.slice(0, 8).map((o) => `${o.txt} — ${o.why}`).join('\n')}>{sg.week.length}건 보기</Button>) : null,
     'text-ink3', '7일 안에 마감인 일 · 날짜를 안 정한 내 티켓 · 세부 작업 · 액션 아이템'),
     sg.late.length ? grp('지연 업무', lateOn
       ? <>{sg.late.slice(0, 12).map((t) => (
-        <button key={t.id} type="button" title={t.name} onClick={() => push({ taskId: t.id })} className="max-w-full truncate rounded-md border border-border-hi bg-panel px-2 py-1 text-[11px] font-semibold text-ink2 hover:border-teal">
+        <button key={t.id} type="button" title={t.name} onClick={() => push({ taskId: t.id })} className="max-w-full truncate rounded-md border border-border-hi bg-panel px-2 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal">
           + {shortOf(t.projectId)} · {t.name.length > 22 ? `${t.name.slice(0, 22)}…` : t.name} <span className="font-normal text-danger">~{monthDay(t.end)}</span>
         </button>))}<Button size="sm" variant="ghost" onClick={() => setLateOn(false)}>접기</Button></>
       : <Button size="sm" onClick={() => setLateOn(true)} title="업무 목록상 종료일이 지났지만 완료 처리가 안 된 업무">{sg.late.length}건 보기</Button>,
@@ -304,7 +304,7 @@ function TodayCard({ C, d, all, me, people, mut, smut, shortOf, edit, say, onOpe
 
       {sug.length > 0 && (
         <div className="border-b border-border bg-panel-alt px-4 py-2.5">
-          <div className="mb-1 text-[12px] font-bold">추천 <span className="font-normal text-ink3">눌러서 오늘 할 일에 넣기</span></div>
+          <div className="mb-1 text-[0.75rem] font-bold">추천 <span className="font-normal text-ink3">눌러서 오늘 할 일에 넣기</span></div>
           {sug}
         </div>
       )}
@@ -321,7 +321,7 @@ function TodayCard({ C, d, all, me, people, mut, smut, shortOf, edit, say, onOpe
         const sc = t ? subCount(C, t.id) : '';
         return (
           <div key={i} className="border-b border-border/60 px-4 py-1.5">
-            <div className="flex items-center gap-2 text-[12px]">
+            <div className="flex items-center gap-2 text-[0.75rem]">
               <input type="checkbox" className="h-4 w-4 flex-none cursor-pointer" checked={done} onChange={(e) => check(i, e.target.checked)}
                 title={`오늘 할 몫을 끝냈으면 체크 · 진행률이 100%가 아니면 체크해도 다음 날로 넘어갑니다${t ? ' · 업무 전체가 끝났으면 업무 이름을 눌러 [TASK 전체 완료]' : ''}`} />
               <div className={`min-w-0 flex-1 ${done ? 'line-through opacity-60' : ''}`}>
@@ -333,21 +333,21 @@ function TodayCard({ C, d, all, me, people, mut, smut, shortOf, edit, say, onOpe
                 {it.actionId && <> <Tag title="회의 액션 아이템에서 가져옴 · 체크하면 액션 아이템도 완료">액션</Tag></>}
                 {cb && <> <Tag title={`${monthDay(it.from!)}에 계획한 일 · 다 못 해서 넘어왔습니다. 그만둘 일이면 [빼기]로 빼세요`}>{cb}</Tag></>}
                 {it.rep && <> <Tag>반복</Tag></>}
-                {t && C.late(t) && <span className="ml-1 text-[11px] text-danger">지연</span>}
-                {t && <span className="ml-1 text-[11px] text-ink3">~{monthDay(t.end)}</span>}
+                {t && C.late(t) && <span className="ml-1 text-[0.6875rem] text-danger">지연</span>}
+                {t && <span className="ml-1 text-[0.6875rem] text-ink3">~{monthDay(t.end)}</span>}
               </div>
               {lead && <Button size="sm" variant="ghost" title="이 업무를 세부 작업으로 나누기" onClick={() => setSubOpen(open ? null : t!.id)}>{open ? '세부 ▴' : sc ? `세부 ${sc} ▾` : '쪼개기 ▾'}</Button>}
               {t && l ? (
-                <select className={`${sel} w-[70px]`} value={l.pct} title="업무 진행률 (실적에 바로 반영)"
+                <select className={`${sel} w-[4.375rem]`} value={l.pct} title="업무 진행률 (실적에 바로 반영)"
                   onChange={(e) => { mut.setProgress.mutate({ id: t.id, pct: +e.target.value, why: '업무계획에서 기록' }); say(`'${t.name}' 진행률 ${e.target.value}% 기록`); }}>
                   {[...new Set([l.pct, ...PCTS])].sort((a, b) => a - b).map((v) => <option key={v} value={v}>{v}%</option>)}
                 </select>
               ) : (
-                <select className={`${sel} w-[70px]`} value={planItP(C, it)} title="진행률 (업무보고에 들어갑니다)" onChange={(e) => { const v = +e.target.value; edit(today, (a, at) => { a[at(i)].pct = v; }); }}>
+                <select className={`${sel} w-[4.375rem]`} value={planItP(C, it)} title="진행률 (업무보고에 들어갑니다)" onChange={(e) => { const v = +e.target.value; edit(today, (a, at) => { a[at(i)].pct = v; }); }}>
                   {PCTS.map((v) => <option key={v} value={v}>{v}%</option>)}
                 </select>
               )}
-              <select className={`${sel} w-[74px] ${h ? '' : 'text-ink3'}`} value={it.hours ? String(it.hours) : ''} title="실제로 쓴 시간 (선택) — 과제 수행일지 · 투입 시간에 쓰입니다"
+              <select className={`${sel} w-[4.625rem] ${h ? '' : 'text-ink3'}`} value={it.hours ? String(it.hours) : ''} title="실제로 쓴 시간 (선택) — 과제 수행일지 · 투입 시간에 쓰입니다"
                 onChange={(e) => { const v = e.target.value === '' ? 0 : +e.target.value; edit(today, (a, at) => { a[at(i)].hours = v; }); }}>
                 <option value="">시간</option>
                 {HOURS.map((v) => <option key={v} value={v}>{v}h</option>)}
@@ -357,7 +357,7 @@ function TodayCard({ C, d, all, me, people, mut, smut, shortOf, edit, say, onOpe
             </div>
             {memoOn && (
               <input key={`${i}|${it.memo ?? ''}`} autoFocus={memoOpen === i} defaultValue={it.memo ?? ''} placeholder="한 일 메모 (업무보고 비고에 들어갑니다)"
-                className="ml-6 mt-1 h-[26px] w-[calc(100%-24px)] rounded border border-border-hi px-2 text-[11px]"
+                className="ml-6 mt-1 h-[1.625rem] w-[calc(100%-1.5rem)] rounded border border-border-hi px-2 text-[0.6875rem]"
                 onBlur={(e) => { const v = e.target.value.trim(); if (v !== (it.memo ?? '')) edit(today, (a, at) => { a[at(i)].memo = v; }); setMemoOpen(null); }}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) (e.target as HTMLInputElement).blur(); }} />
             )}
@@ -368,18 +368,18 @@ function TodayCard({ C, d, all, me, people, mut, smut, shortOf, edit, say, onOpe
             )}
           </div>
         );
-      }) : <div className="px-4 py-3.5 text-[12px] text-ink3">오늘 할 일이 비어 있습니다. 위 추천을 누르거나 아래에 입력하세요{!sug.length && ' — 업무 목록에서 나를 담당으로 넣고 시작 · 종료일을 정하면 그 기간에 자동으로 채워집니다'}</div>}
+      }) : <div className="px-4 py-3.5 text-[0.75rem] text-ink3">오늘 할 일이 비어 있습니다. 위 추천을 누르거나 아래에 입력하세요{!sug.length && ' — 업무 목록에서 나를 담당으로 넣고 시작 · 종료일을 정하면 그 기간에 자동으로 채워집니다'}</div>}
 
       <div className="flex flex-nowrap items-center gap-2 px-4 py-2.5">
-        <input list="pmPlanKList" className="w-[260px] flex-none rounded border border-border-hi px-2 py-1 text-[12px]" value={quickKText}
+        <input list="pmPlanKList" className="w-[16.25rem] flex-none rounded border border-border-hi px-2 py-1 text-[0.75rem]" value={quickKText}
           onChange={(e) => pickK(e.target.value)} onBlur={() => { if (quickKText.trim() && !quickK) say('목록에서 업무를 골라 주세요 (비우면 사내 업무로 저장)', true); }} placeholder="업무 검색 (비우면 사내 업무)"
           title="사업명 · 업무명 일부를 입력해 고르면 그 업무의 세부 작업으로 저장됩니다" />
         <datalist id="pmPlanKList">{tasks.map((t) => <option key={t.id} value={kLabel(t)}>{subCount(C, t.id) ? `세부 ${subCount(C, t.id)} · ` : ''}~{monthDay(t.end)}</option>)}</datalist>
         <datalist id="pmPlanRecList">{quickK ? null : planRecentTexts(C, me, all).map((x) => <option key={x} value={x} />)}</datalist>
-        <input list="pmPlanRecList" autoComplete="off" className="min-w-0 flex-1 rounded border border-border-hi px-2 py-1 text-[12px]" value={quick}
+        <input list="pmPlanRecList" autoComplete="off" className="min-w-0 flex-1 rounded border border-border-hi px-2 py-1 text-[0.75rem]" value={quick}
           onChange={(e) => setQuick(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); quickAdd(); } }}
           placeholder={quickK ? '세부 작업을 입력하고 Enter — 예: 작업지시 화면 API 연결' : '할 일을 입력하고 Enter (연속 입력 가능) — 예: 효광 현장 미팅'} />
-        <select className={`${sel} w-[86px]`} value={quickP} onChange={(e) => setQuickP(e.target.value)} title="진행률 (직접 쓴 업무 — 업무보고에 들어갑니다. 업무 목록 업무는 줄에서 진행률을 고칩니다)">
+        <select className={`${sel} w-[5.375rem]`} value={quickP} onChange={(e) => setQuickP(e.target.value)} title="진행률 (직접 쓴 업무 — 업무보고에 들어갑니다. 업무 목록 업무는 줄에서 진행률을 고칩니다)">
           <option value="">진행률</option>
           {PCTS.map((v) => <option key={v} value={v}>{v}%</option>)}
         </select>

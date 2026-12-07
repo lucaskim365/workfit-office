@@ -51,6 +51,7 @@ import {
   type AttendanceBucket,
   type Tier,
 } from './dashboard';
+import { rem, uiScale } from '@/shared/lib/uiScale';
 
 /**
  * 경영 현황 위젯들 — 각 위젯이 자기 데이터를 직접 읽는다(숨긴 위젯은 읽지 않는다).
@@ -100,11 +101,11 @@ export function Head({ title, note, to, toLabel = '전체 보기' }: { title: st
   return (
     <div className="mb-4 flex items-baseline justify-between gap-3">
       <div className="flex min-w-0 items-baseline gap-2.5">
-        <h2 className="text-[15px] font-extrabold tracking-tight text-ink">{title}</h2>
-        {note && <span className="truncate text-[11.5px] text-ink3">{note}</span>}
+        <h2 className="text-[0.9375rem] font-extrabold tracking-tight text-ink">{title}</h2>
+        {note && <span className="truncate text-[0.71875rem] text-ink3">{note}</span>}
       </div>
       {to && (
-        <button type="button" onClick={to} className="shrink-0 cursor-pointer text-[11.5px] font-bold text-[#2f86c4] hover:underline">
+        <button type="button" onClick={to} className="shrink-0 cursor-pointer text-[0.71875rem] font-bold text-[#2f86c4] hover:underline">
           {toLabel}
         </button>
       )}
@@ -113,7 +114,7 @@ export function Head({ title, note, to, toLabel = '전체 보기' }: { title: st
 }
 
 export function Panel({ className = '', children }: { className?: string; children: ReactNode }) {
-  return <section className={`flex h-full min-w-0 flex-col rounded-[20px] border border-border bg-panel p-5 ${className}`}>{children}</section>;
+  return <section className={`flex h-full min-w-0 flex-col rounded-[1.25rem] border border-border bg-panel p-5 ${className}`}>{children}</section>;
 }
 
 /**
@@ -121,7 +122,7 @@ export function Panel({ className = '', children }: { className?: string; childr
  * 세로 flex 를 줄바꿈시켜 넘치는 줄을 오른쪽 보이지 않는 열로 보낸다. 높이가 자유로운 모바일에서는 다 보인다.
  */
 const FIT_LIST =
-  'min-h-0 flex-1 flex flex-col flex-wrap content-start overflow-hidden [&>li]:w-full in-data-[tier=L]:gap-x-10 in-data-[tier=L]:[&>li]:w-[calc(50%-20px)]';
+  'min-h-0 flex-1 flex flex-col flex-wrap content-start overflow-hidden [&>li]:w-full in-data-[tier=L]:gap-x-10 in-data-[tier=L]:[&>li]:w-[calc(50%-1.25rem)]';
 
 /** 위젯 크기 단계(소·중·대) — 웹 모눈에서만 정해 준다. 없으면(휴대폰 등) 위젯 기본 모양.
  *  대(한 줄 전체)에서는 목록이 두 단으로 흐른다(FIT_LIST) */
@@ -140,7 +141,8 @@ function useAutoHeight() {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!report || !el) return;
-    const send = () => report(el.offsetHeight + PANEL_PAD_Y);
+    // 디자인 단위(px 숫자)로 — 화면 px 를 글자 크기 배율로 나눈다
+    const send = () => report(el.offsetHeight / uiScale() + PANEL_PAD_Y);
     send();
     const ro = new ResizeObserver(send);
     ro.observe(el);
@@ -157,19 +159,19 @@ const useMini = () => useContext(MiniContext);
 /** 작은 위젯 틀 — 위에 제목, 아래에 큰 숫자. 누르면 그 화면으로 */
 function MiniPanel({ title, onClick, children }: { title: string; onClick?: () => void; children: ReactNode }) {
   return (
-    <section className="h-full min-w-0 rounded-[20px] border border-border bg-panel">
+    <section className="h-full min-w-0 rounded-[1.25rem] border border-border bg-panel">
       <button type="button" onClick={onClick} className="flex h-full w-full cursor-pointer flex-col justify-between p-4 text-left">
-        <span className="truncate text-[12.5px] font-extrabold text-ink2">{title}</span>
+        <span className="truncate text-[0.78125rem] font-extrabold text-ink2">{title}</span>
         <span className="flex min-w-0 flex-col gap-1">{children}</span>
       </button>
     </section>
   );
 }
-const MINI_BIG = 'text-[26px] leading-none font-black tracking-[-.03em] tabular-nums text-ink';
-const MINI_SUB = 'truncate text-[11.5px] font-semibold text-ink3';
+const MINI_BIG = 'text-[1.625rem] leading-none font-black tracking-[-.03em] tabular-nums text-ink';
+const MINI_SUB = 'truncate text-[0.71875rem] font-semibold text-ink3';
 
 function Empty({ children }: { children: ReactNode }) {
-  return <div className="py-6 text-[12px] text-ink3">{children}</div>;
+  return <div className="py-6 text-[0.75rem] text-ink3">{children}</div>;
 }
 
 function useDeptId() {
@@ -260,24 +262,24 @@ export function TodayWidget() {
   const [picked, setPicked] = useState<DayEntry | null>(null);
   const open = () => navigate('/gw/work-plan');
   /** 왼쪽 제목 칸 · 오른쪽 시간 막대 칸 */
-  const COLS = 'grid grid-cols-[minmax(120px,38%)_minmax(0,1fr)] gap-x-4 sm:grid-cols-[minmax(200px,320px)_minmax(0,1fr)]';
+  const COLS = 'grid grid-cols-[minmax(7.5rem,38%)_minmax(0,1fr)] gap-x-4 sm:grid-cols-[minmax(12.5rem,20rem)_minmax(0,1fr)]';
 
   return (
     <Panel className="sm:p-6">
       <div ref={bodyRef}>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div className="flex items-end gap-3 sm:gap-4">
-            <div className="text-[40px] sm:text-[52px] leading-[0.9] font-black tracking-[-.06em] text-[#0876c8] tabular-nums">{Number(today.slice(8))}</div>
+            <div className="text-[2.5rem] sm:text-[3.25rem] leading-[0.9] font-black tracking-[-.06em] text-[#0876c8] tabular-nums">{Number(today.slice(8))}</div>
             <div className="pb-0.5">
-              <div className="text-[13px] font-bold text-ink2">{Number(today.slice(0, 4))}년 {Number(today.slice(5, 7))}월 {WEEKDAYS[weekdayOf(today)]}요일</div>
-              <h1 className="mt-0.5 text-[17px] sm:text-[22px] font-extrabold tracking-[-.04em] text-ink">
+              <div className="text-[0.8125rem] font-bold text-ink2">{Number(today.slice(0, 4))}년 {Number(today.slice(5, 7))}월 {WEEKDAYS[weekdayOf(today)]}요일</div>
+              <h1 className="mt-0.5 text-[1.0625rem] sm:text-[1.375rem] font-extrabold tracking-[-.04em] text-ink">
                 {me?.name ? `${me.name}님, 오늘 일정은 ${rows.length}건입니다` : `오늘 일정은 ${rows.length}건입니다`}
               </h1>
             </div>
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={() => navigate('/gw/calendar')} className="cursor-pointer rounded-lg border border-border px-3 py-1.5 text-[12px] font-bold text-ink2 hover:border-[#0876c8] hover:text-[#0876c8]">캘린더</button>
-            <button type="button" onClick={open} className="cursor-pointer rounded-lg bg-[#0876c8] px-3 py-1.5 text-[12px] font-bold text-white hover:bg-[#066aaf]">업무계획</button>
+            <button type="button" onClick={() => navigate('/gw/calendar')} className="cursor-pointer rounded-lg border border-border px-3 py-1.5 text-[0.75rem] font-bold text-ink2 hover:border-[#0876c8] hover:text-[#0876c8]">캘린더</button>
+            <button type="button" onClick={open} className="cursor-pointer rounded-lg bg-[#0876c8] px-3 py-1.5 text-[0.75rem] font-bold text-white hover:bg-[#066aaf]">업무계획</button>
           </div>
         </div>
         {companyLines.length > 0 && (
@@ -285,16 +287,16 @@ export function TodayWidget() {
             type="button"
             onClick={open}
             title={companyLines.join('\n')}
-            className="-mt-1 mb-3 flex w-full cursor-pointer items-center gap-2.5 rounded-r-lg border-l-[3px] border-[#0876c8] bg-[#f2f8fd] px-3 py-1.5 text-left hover:bg-[#e8f2fb] dark:bg-sky-500/10 dark:hover:bg-sky-500/15"
+            className="-mt-1 mb-3 flex w-full cursor-pointer items-center gap-2.5 rounded-r-lg border-l-[0.1875rem] border-[#0876c8] bg-[#f2f8fd] px-3 py-1.5 text-left hover:bg-[#e8f2fb] dark:bg-sky-500/10 dark:hover:bg-sky-500/15"
           >
             <Megaphone size={14} className="shrink-0 text-[#0876c8]" />
-            <span className="shrink-0 text-[11.5px] font-extrabold text-[#0876c8]">전사 주요 일정</span>
-            <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink">{companyLines.join('  ·  ')}</span>
+            <span className="shrink-0 text-[0.71875rem] font-extrabold text-[#0876c8]">전사 주요 일정</span>
+            <span className="min-w-0 flex-1 truncate text-[0.78125rem] font-semibold text-ink">{companyLines.join('  ·  ')}</span>
           </button>
         )}
 
         {rows.length === 0 ? (
-          <div className="py-6 text-center text-[13px] text-ink3">오늘 일정이 없습니다.</div>
+          <div className="py-6 text-center text-[0.8125rem] text-ink3">오늘 일정이 없습니다.</div>
         ) : (
           <div className="flex flex-col">
             {/* 시간 눈금 */}
@@ -302,7 +304,7 @@ export function TodayWidget() {
               <span />
               <div className="relative h-4">
                 {hours.map((h, i) => (
-                  <span key={h} className="absolute -translate-x-1/2 text-[10px] tabular-nums text-ink3" style={{ left: `${(i / (hours.length - 1)) * 100}%` }}>
+                  <span key={h} className="absolute -translate-x-1/2 text-[0.625rem] tabular-nums text-ink3" style={{ left: `${(i / (hours.length - 1)) * 100}%` }}>
                     {h}
                   </span>
                 ))}
@@ -317,18 +319,18 @@ export function TodayWidget() {
                       <button type="button" onClick={() => setPicked(r.entry)} title={`${timeLabel(r)} ${r.title}`} className={`${COLS} group w-full cursor-pointer items-center rounded-lg py-1 text-left hover:bg-panel-alt/60`}>
                         <span className="flex min-w-0 items-center gap-2 pl-1">
                           <i className={`h-2 w-2 shrink-0 rounded-full ${r.color}`} />
-                          <span className="min-w-0 truncate text-[13px] font-semibold text-ink group-hover:text-[#0876c8]">{r.title}</span>
-                          <span className="ml-auto shrink-0 pl-2 text-[11px] tabular-nums text-ink3">{timeLabel(r)}</span>
+                          <span className="min-w-0 truncate text-[0.8125rem] font-semibold text-ink group-hover:text-[#0876c8]">{r.title}</span>
+                          <span className="ml-auto shrink-0 pl-2 text-[0.6875rem] tabular-nums text-ink3">{timeLabel(r)}</span>
                         </span>
                         {r.kind === 'undecided' ? (
                           // 시간 미정 — 색 없이 점선 빈 칸
-                          <span className="grid h-7 place-items-center rounded-md border border-dashed border-border-hi text-[11px] font-bold text-ink3">시간 미정</span>
+                          <span className="grid h-7 place-items-center rounded-md border border-dashed border-border-hi text-[0.6875rem] font-bold text-ink3">시간 미정</span>
                         ) : r.kind === 'allDay' ? (
                           // 종일 — 하루 전체를 채운 색 막대
                           <span className="relative block h-7 rounded-md bg-panel-alt">
                             <span className="absolute inset-1 grid place-items-center overflow-hidden rounded">
                               <span className={`absolute inset-0 opacity-35 ${r.color}`} />
-                              <span className="relative text-[11px] font-bold text-ink2">종일</span>
+                              <span className="relative text-[0.6875rem] font-bold text-ink2">종일</span>
                             </span>
                           </span>
                         ) : (
@@ -346,8 +348,8 @@ export function TodayWidget() {
                 <div className={`${COLS} pointer-events-none absolute inset-0`}>
                   <span />
                   <div className="relative">
-                    <div className="absolute inset-y-[-4px] w-0.5 rounded-full bg-[#e5484d]" style={{ left: `${now}%` }}>
-                      <span className="absolute -top-1 -left-[3px] h-2 w-2 rounded-full bg-[#e5484d]" />
+                    <div className="absolute inset-y-[-0.25rem] w-0.5 rounded-full bg-[#e5484d]" style={{ left: `${now}%` }}>
+                      <span className="absolute -top-1 -left-[0.1875rem] h-2 w-2 rounded-full bg-[#e5484d]" />
                     </div>
                   </div>
                 </div>
@@ -370,7 +372,7 @@ function Donut({ counts, centerTop, centerBottom }: { counts: Record<AttendanceB
   const C = 2 * Math.PI * R;
   const GAP = slices.length > 1 ? 2 : 0; // 조각 사이 2px 틈
   return (
-    <svg viewBox="0 0 132 132" className="h-[104px] w-[104px] shrink-0" role="img" aria-label={`이번 달 근태 ${ATTENDANCE_BUCKETS.map((k) => `${ATTENDANCE_LABELS[k]} ${counts[k]}일`).join(', ')}`}>
+    <svg viewBox="0 0 132 132" className="h-[6.5rem] w-[6.5rem] shrink-0" role="img" aria-label={`이번 달 근태 ${ATTENDANCE_BUCKETS.map((k) => `${ATTENDANCE_LABELS[k]} ${counts[k]}일`).join(', ')}`}>
       <circle cx="66" cy="66" r={R} fill="none" strokeWidth="14" className="stroke-panel-alt" />
       {slices.map((s) => (
         <circle
@@ -388,8 +390,8 @@ function Donut({ counts, centerTop, centerBottom }: { counts: Record<AttendanceB
           <title>{`${ATTENDANCE_LABELS[s.key]} ${s.value}일`}</title>
         </circle>
       ))}
-      <text x="66" y="63" textAnchor="middle" className="fill-ink text-[20px] font-extrabold">{centerTop}</text>
-      <text x="66" y="81" textAnchor="middle" className="fill-ink3 text-[10px]">{centerBottom}</text>
+      <text x="66" y="63" textAnchor="middle" className="fill-ink text-[1.25rem] font-extrabold">{centerTop}</text>
+      <text x="66" y="81" textAnchor="middle" className="fill-ink3 text-[0.625rem]">{centerBottom}</text>
     </svg>
   );
 }
@@ -403,17 +405,17 @@ function TodayClock({ rec }: { rec?: { inAt: string | null; outAt: string | null
   const note = rec && !rec.inAt && rec.bucket !== 'pending' && rec.status !== 'unknown' ? COMMUTE_STATUS_LABELS[rec.status as keyof typeof COMMUTE_STATUS_LABELS] : null;
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-      <span className="text-[11px] font-bold text-ink3">오늘</span>
+      <span className="text-[0.6875rem] font-bold text-ink3">오늘</span>
       {[
         { label: '출근', value: inClock, late: rec?.bucket === 'late' },
         { label: '퇴근', value: outClock, late: false },
       ].map((x) => (
         <div key={x.label} className="flex items-center justify-between gap-2 rounded-lg bg-panel-alt px-3 py-1.5">
-          <span className="text-[11.5px] font-bold text-ink3">{x.label}</span>
-          <span className={`text-[17px] leading-tight font-black tabular-nums ${x.value ? (x.late ? 'text-[#c4602f]' : 'text-ink') : 'text-ink3'}`}>{x.value ?? '--:--'}</span>
+          <span className="text-[0.71875rem] font-bold text-ink3">{x.label}</span>
+          <span className={`text-[1.0625rem] leading-tight font-black tabular-nums ${x.value ? (x.late ? 'text-[#c4602f]' : 'text-ink') : 'text-ink3'}`}>{x.value ?? '--:--'}</span>
         </div>
       ))}
-      {note && <span className="text-[11px] font-bold text-ink2">{note}</span>}
+      {note && <span className="text-[0.6875rem] font-bold text-ink2">{note}</span>}
     </div>
   );
 }
@@ -466,11 +468,11 @@ function DayHoursColumn({ d, max, show, radius, dim, label }: {
 function HoursLegend({ days, late = true }: { days: Array<{ away?: AwayKind }>; late?: boolean }) {
   const kinds = (['outside', 'trip'] as const).filter((k) => days.some((d) => d.away === k));
   return (
-    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10.5px] text-ink3">
-      <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px] bg-[#0876c8]" />근무</span>
-      {late && <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px] bg-[#f2a17e]" />지각한 날</span>}
+    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.65625rem] text-ink3">
+      <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[0.1875rem] bg-[#0876c8]" />근무</span>
+      {late && <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[0.1875rem] bg-[#f2a17e]" />지각한 날</span>}
       {kinds.map((k) => (
-        <span key={k} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px]" style={{ background: AWAY_LOOK[k].stripe }} />{AWAY_LOOK[k].label}</span>
+        <span key={k} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[0.1875rem]" style={{ background: AWAY_LOOK[k].stripe }} />{AWAY_LOOK[k].label}</span>
       ))}
     </div>
   );
@@ -479,24 +481,24 @@ function HoursLegend({ days, late = true }: { days: Array<{ away?: AwayKind }>; 
 function HoursBars({ days, today }: { days: Array<{ date: string; minutes: number; actualMin?: number; leaveMin?: number; workedMin?: number; away?: AwayKind; bucket: AttendanceBucket }>; today: string }) {
   const MAX = 12 * 60;
   return (
-    <div className="pl-[26px]">
-      <div className="relative h-[96px]">
+    <div className="pl-[1.625rem]">
+      <div className="relative h-[6rem]">
         {[4, 8, 12].map((h) => (
           <div key={h} className="absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: `${(h * 60 / MAX) * 100}%` }}>
-            <span className="absolute -top-[7px] -left-[26px] w-[22px] text-right text-[9.5px] tabular-nums text-ink3">{h}h</span>
+            <span className="absolute -top-[0.4375rem] -left-[1.625rem] w-[1.375rem] text-right text-[0.59375rem] tabular-nums text-ink3">{h}h</span>
           </div>
         ))}
-        <div className="absolute inset-0 flex items-end gap-[2px]">
+        <div className="absolute inset-0 flex items-end gap-[0.125rem]">
           {days.map((d) => (
-            <DayHoursColumn key={d.date} d={d} max={MAX} show={d.date <= today} radius="rounded-t-[4px]" dim={d.date !== today} label={`${Number(d.date.slice(8))}일`} />
+            <DayHoursColumn key={d.date} d={d} max={MAX} show={d.date <= today} radius="rounded-t-[0.25rem]" dim={d.date !== today} label={`${Number(d.date.slice(8))}일`} />
           ))}
         </div>
       </div>
-      <div className="mt-1.5 flex gap-[2px]">
+      <div className="mt-1.5 flex gap-[0.125rem]">
         {days.map((d) => {
           const n = Number(d.date.slice(8));
           return (
-            <span key={d.date} className={`flex-1 text-center text-[9.5px] tabular-nums ${d.date === today ? 'font-extrabold text-[#0876c8]' : 'text-ink3'}`}>
+            <span key={d.date} className={`flex-1 text-center text-[0.59375rem] tabular-nums ${d.date === today ? 'font-extrabold text-[#0876c8]' : 'text-ink3'}`}>
               {n === 1 || n % 5 === 0 || d.date === today ? n : ''}
             </span>
           );
@@ -520,7 +522,7 @@ function LeaveBar({ standalone = false }: { standalone?: boolean }) {
     {
       key: 'annual',
       label: '연차',
-      value: <><b className={over ? 'text-[#c4432f] dark:text-red-300' : 'text-ink'}>{fmt(leave.remaining)}</b><span className="ml-0.5 text-[10.5px] text-ink3">/{fmt(leave.grant)}일</span></>,
+      value: <><b className={over ? 'text-[#c4432f] dark:text-red-300' : 'text-ink'}>{fmt(leave.remaining)}</b><span className="ml-0.5 text-[0.65625rem] text-ink3">/{fmt(leave.grant)}일</span></>,
       total: Math.max(leave.grant, leave.used + leave.pending),
       used: leave.used,
       pending: leave.pending,
@@ -541,8 +543,8 @@ function LeaveBar({ standalone = false }: { standalone?: boolean }) {
   return (
     <div className={standalone ? '' : 'mt-3 border-t border-border pt-3'}>
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <span className={`font-bold text-ink ${standalone ? 'text-[15px] font-extrabold' : 'text-[12.5px]'}`}>휴가</span>
-        <button type="button" onClick={() => navigate(`/gw/approval/new?type=휴가&date=${todayKst()}`)} className="cursor-pointer text-[11.5px] font-bold text-[#2f86c4] hover:underline">
+        <span className={`font-bold text-ink ${standalone ? 'text-[0.9375rem] font-extrabold' : 'text-[0.78125rem]'}`}>휴가</span>
+        <button type="button" onClick={() => navigate(`/gw/approval/new?type=휴가&date=${todayKst()}`)} className="cursor-pointer text-[0.71875rem] font-bold text-[#2f86c4] hover:underline">
           휴가원 작성
         </button>
       </div>
@@ -550,8 +552,8 @@ function LeaveBar({ standalone = false }: { standalone?: boolean }) {
         {cells.map((c) => (
           <button key={c.key} type="button" onClick={() => navigate('/gw/leave')} className="min-w-0 cursor-pointer px-3 py-2.5 text-left first:rounded-l-xl last:rounded-r-xl hover:bg-panel-alt">
             <span className="flex items-baseline justify-between gap-2 whitespace-nowrap">
-              <span className="text-[11px] font-bold text-ink3">{c.label}</span>
-              <span className="text-[15px] tabular-nums">{c.value}</span>
+              <span className="text-[0.6875rem] font-bold text-ink3">{c.label}</span>
+              <span className="text-[0.9375rem] tabular-nums">{c.value}</span>
             </span>
             <span className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-[#eef1f5] dark:bg-white/10">
               {c.total > 0 && <span style={{ width: `${(c.used / c.total) * 100}%`, background: c.colors[0] }} />}
@@ -637,16 +639,16 @@ export function AttendanceWidget() {
             <div className="grid grid-cols-3 gap-1.5">
               {stats.map((t) => (
                 <div key={t.label} className="rounded-xl bg-panel-alt px-2 py-2.5 text-center">
-                  <div className={`text-[20px] leading-none font-black tabular-nums ${t.warn ? 'text-[#e0703f]' : 'text-ink'}`}>
-                    {t.value}<span className="ml-0.5 text-[11px] font-bold text-ink3">{t.unit}</span>
+                  <div className={`text-[1.25rem] leading-none font-black tabular-nums ${t.warn ? 'text-[#e0703f]' : 'text-ink'}`}>
+                    {t.value}<span className="ml-0.5 text-[0.6875rem] font-bold text-ink3">{t.unit}</span>
                   </div>
-                  <div className="mt-1.5 text-[10.5px] font-bold text-ink3">{t.label}</div>
+                  <div className="mt-1.5 text-[0.65625rem] font-bold text-ink3">{t.label}</div>
                 </div>
               ))}
             </div>
-            <div className="mt-auto flex items-baseline justify-between pt-3 text-[11.5px] text-ink3">
+            <div className="mt-auto flex items-baseline justify-between pt-3 text-[0.71875rem] text-ink3">
               <span>{Number(month.slice(5))}월 하루 평균</span>
-              <strong className="text-[13px] tabular-nums text-ink">{Math.floor(avgMin / 60)}시간 {avgMin % 60}분</strong>
+              <strong className="text-[0.8125rem] tabular-nums text-ink">{Math.floor(avgMin / 60)}시간 {avgMin % 60}분</strong>
             </div>
           </>
         )}
@@ -657,15 +659,15 @@ export function AttendanceWidget() {
   return (
     <Panel>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-extrabold tracking-tight text-ink">내 근태</h2>
+        <h2 className="text-[0.9375rem] font-extrabold tracking-tight text-ink">내 근태</h2>
         <div className="flex items-center gap-1.5">
           <button type="button" aria-label="지난달" onClick={() => setMonth((m) => shiftMonth(m, -1))} className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg text-ink3 hover:bg-panel-alt"><ChevronLeft size={15} /></button>
-          <span className="min-w-[78px] text-center text-[13px] font-extrabold tabular-nums text-ink">{month.replace('-', '. ')}</span>
+          <span className="min-w-[4.875rem] text-center text-[0.8125rem] font-extrabold tabular-nums text-ink">{month.replace('-', '. ')}</span>
           <button type="button" aria-label="다음달" onClick={() => setMonth((m) => shiftMonth(m, 1))} className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg text-ink3 hover:bg-panel-alt"><ChevronRight size={15} /></button>
           {!isThisMonth && (
-            <button type="button" onClick={() => setMonth(today.slice(0, 7))} className="ml-1 cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold text-[#2f86c4] hover:bg-panel-alt">이번 달</button>
+            <button type="button" onClick={() => setMonth(today.slice(0, 7))} className="ml-1 cursor-pointer rounded-md px-2 py-1 text-[0.6875rem] font-bold text-[#2f86c4] hover:bg-panel-alt">이번 달</button>
           )}
-          <button type="button" onClick={() => navigate('/gw/commute')} className="ml-2 cursor-pointer text-[11.5px] font-bold text-[#2f86c4] hover:underline">근태 화면</button>
+          <button type="button" onClick={() => navigate('/gw/commute')} className="ml-2 cursor-pointer text-[0.71875rem] font-bold text-[#2f86c4] hover:underline">근태 화면</button>
         </div>
       </div>
 
@@ -682,8 +684,8 @@ export function AttendanceWidget() {
             {/* 도넛 색 설명 — 작게 한 줄(휴무/기타는 회색 칸이라 설명하지 않는다) */}
             <ul className="m-0 -mt-1 mb-3 flex list-none flex-wrap gap-x-3 gap-y-1 p-0">
               {ATTENDANCE_BUCKETS.filter((k) => k !== 'pending').map((k) => (
-                <li key={k} className="flex items-center gap-1 whitespace-nowrap text-[10.5px] text-ink3">
-                  <i className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: BUCKET_STROKE[k] }} />
+                <li key={k} className="flex items-center gap-1 whitespace-nowrap text-[0.65625rem] text-ink3">
+                  <i className="h-2 w-2 shrink-0 rounded-[0.125rem]" style={{ background: BUCKET_STROKE[k] }} />
                   {ATTENDANCE_LABELS[k]}
                   <strong className="tabular-nums text-ink2">{counts[k]}</strong>
                 </li>
@@ -691,7 +693,7 @@ export function AttendanceWidget() {
             </ul>
             <div className="mb-1 grid grid-cols-7 gap-1">
               {WEEKDAYS.map((w, i) => (
-                <span key={w} className={`text-center text-[10px] font-bold ${i === 0 ? 'text-[#d97a7a]' : i === 6 ? 'text-[#6f9cc4]' : 'text-ink3'}`}>{w}</span>
+                <span key={w} className={`text-center text-[0.625rem] font-bold ${i === 0 ? 'text-[#d97a7a]' : i === 6 ? 'text-[#6f9cc4]' : 'text-ink3'}`}>{w}</span>
               ))}
             </div>
             <div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-7 gap-1">
@@ -702,7 +704,7 @@ export function AttendanceWidget() {
                   type="button"
                   onClick={() => navigate('/gw/commute')}
                   title={`${Number(d.date.slice(8))}일 ${d.date > today && d.bucket === 'pending' ? '' : ATTENDANCE_LABELS[d.bucket]}`}
-                  className={`h-full max-h-8 min-h-[22px] cursor-pointer rounded-md text-[11px] font-bold tabular-nums ${BUCKET_CELL[d.bucket]} ${d.date === today ? 'ring-2 ring-[#0876c8] ring-offset-1 ring-offset-panel' : ''} ${d.date > today ? 'opacity-50' : ''}`}
+                  className={`h-full max-h-8 min-h-[1.375rem] cursor-pointer rounded-md text-[0.6875rem] font-bold tabular-nums ${BUCKET_CELL[d.bucket]} ${d.date === today ? 'ring-2 ring-[#0876c8] ring-offset-1 ring-offset-panel' : ''} ${d.date > today ? 'opacity-50' : ''}`}
                 >
                   {Number(d.date.slice(8))}
                 </button>
@@ -713,8 +715,8 @@ export function AttendanceWidget() {
           {/* 오른쪽: 일별 근무시간, 연차 */}
           <div className="flex min-w-0 flex-col">
             <div className="mb-3 flex items-baseline justify-between">
-              <span className="text-[12.5px] font-bold text-ink">일별 근무시간</span>
-              <span className="text-[11.5px] text-ink3">
+              <span className="text-[0.78125rem] font-bold text-ink">일별 근무시간</span>
+              <span className="text-[0.71875rem] text-ink3">
                 하루 평균 <strong className="tabular-nums text-ink">{Math.floor(avgMin / 60)}시간 {avgMin % 60}분</strong>
               </span>
             </div>
@@ -759,7 +761,7 @@ export function ApprovalWidget() {
     return (
       <MiniPanel title="결재 대기" onClick={() => navigate('/gw/approval?box=대기')}>
         <span className={`${MINI_BIG} ${pending.length ? '!text-[#0876c8]' : ''}`}>
-          {pending.length}<span className="ml-0.5 text-[14px] font-bold text-ink3">건</span>
+          {pending.length}<span className="ml-0.5 text-[0.875rem] font-bold text-ink3">건</span>
         </span>
         <span className={MINI_SUB}>진행 중 {mineInProgress}건</span>
       </MiniPanel>
@@ -780,8 +782,8 @@ export function ApprovalWidget() {
               onClick={() => setBoxKey(t.key)}
               className={`cursor-pointer rounded-xl px-2 py-2.5 text-center transition-colors ${on ? 'bg-[#0876c8] text-white' : 'bg-panel-alt text-ink hover:bg-[#e6eef8] dark:hover:bg-white/10'}`}
             >
-              <div className="text-[20px] leading-none font-black tabular-nums">{t.value}</div>
-              <div className={`mt-1.5 text-[10.5px] font-bold whitespace-nowrap ${on ? 'text-white/85' : 'text-ink3'}`}>{t.label}</div>
+              <div className="text-[1.25rem] leading-none font-black tabular-nums">{t.value}</div>
+              <div className={`mt-1.5 text-[0.65625rem] font-bold whitespace-nowrap ${on ? 'text-white/85' : 'text-ink3'}`}>{t.label}</div>
             </button>
           );
         })}
@@ -793,8 +795,8 @@ export function ApprovalWidget() {
           {active.docs.map((d) => (
             <li key={d.id}>
               <button type="button" onClick={() => navigate(`/gw/approval?doc=${encodeURIComponent(d.id)}`)} className="group flex w-full cursor-pointer items-center gap-3 py-1.5 text-left">
-                <span className="min-w-0 flex-1 truncate text-[13px] text-ink group-hover:text-[#0876c8]">{d.title}</span>
-                <span className="shrink-0 text-[11px] text-ink3">
+                <span className="min-w-0 flex-1 truncate text-[0.8125rem] text-ink group-hover:text-[#0876c8]">{d.title}</span>
+                <span className="shrink-0 text-[0.6875rem] text-ink3">
                   {active.key === '대기' || active.key === '수신' ? d.drafterName ?? '' : dateOf(d)}
                 </span>
               </button>
@@ -832,14 +834,14 @@ export function ResourceWidget() {
             const isToday = date === today;
             return (
               <li key={r.id}>
-                <button type="button" onClick={() => navigate('/gw/resource')} className="group grid w-full cursor-pointer grid-cols-[46px_minmax(0,1fr)] items-center gap-3 rounded-xl bg-panel-alt px-3 py-2 text-left hover:bg-[#e6eef8] dark:hover:bg-white/10">
+                <button type="button" onClick={() => navigate('/gw/resource')} className="group grid w-full cursor-pointer grid-cols-[2.875rem_minmax(0,1fr)] items-center gap-3 rounded-xl bg-panel-alt px-3 py-2 text-left hover:bg-[#e6eef8] dark:hover:bg-white/10">
                   <span className={`text-center leading-tight ${isToday ? 'text-[#0876c8]' : 'text-ink2'}`}>
-                    <span className="block text-[10px] font-bold">{isToday ? '오늘' : `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`}</span>
-                    <span className="block text-[13px] font-extrabold tabular-nums">{kstTime(r.startAt)}</span>
+                    <span className="block text-[0.625rem] font-bold">{isToday ? '오늘' : `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`}</span>
+                    <span className="block text-[0.8125rem] font-extrabold tabular-nums">{kstTime(r.startAt)}</span>
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-[12.5px] font-bold text-ink group-hover:text-[#0876c8]">{r.resourceNameSnapshot}</span>
-                    <span className="block truncate text-[11px] text-ink3">
+                    <span className="block truncate text-[0.78125rem] font-bold text-ink group-hover:text-[#0876c8]">{r.resourceNameSnapshot}</span>
+                    <span className="block truncate text-[0.6875rem] text-ink3">
                       {kstTime(r.startAt)}~{kstTime(r.endAt)} {r.title}{r.status === 'PENDING' ? ' (승인 대기)' : ''}
                     </span>
                   </span>
@@ -876,12 +878,12 @@ export function TeamWidget() {
         <Empty>부서원이 없습니다.</Empty>
       ) : (
         <>
-          <div className="mb-1.5 flex h-2 gap-[2px] overflow-hidden rounded-full">
+          <div className="mb-1.5 flex h-2 gap-[0.125rem] overflow-hidden rounded-full">
             {groups.map((g) => (
               <div key={g.s} className={`${USER_PRESENCE_META[g.s].dotColor} first:rounded-l-full last:rounded-r-full`} style={{ width: `${(g.n / members.length) * 100}%` }} title={`${USER_PRESENCE_META[g.s].label} ${g.n}명`} />
             ))}
           </div>
-          <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink2">
+          <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-ink2">
             {groups.map((g) => (
               <span key={g.s} className="flex items-center gap-1.5"><i className={`h-2 w-2 rounded-full ${USER_PRESENCE_META[g.s].dotColor}`} />{USER_PRESENCE_META[g.s].label} <strong className="tabular-nums text-ink">{g.n}</strong></span>
             ))}
@@ -893,12 +895,12 @@ export function TeamWidget() {
                   {u.photoThumbUrl || u.photoUrl ? (
                     <img src={u.photoThumbUrl || u.photoUrl} alt="" className="h-7 w-7 rounded-full object-cover" />
                   ) : (
-                    <span className="grid h-7 w-7 place-items-center rounded-full bg-panel-alt text-[11px] font-bold text-ink2">{u.name.slice(0, 1)}</span>
+                    <span className="grid h-7 w-7 place-items-center rounded-full bg-panel-alt text-[0.6875rem] font-bold text-ink2">{u.name.slice(0, 1)}</span>
                   )}
                   <i className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-panel ${USER_PRESENCE_META[status].dotColor}`} />
                 </span>
-                <span className="min-w-0 truncate text-[12px] text-ink">
-                  {u.name}<span className="ml-1 text-[11px] text-ink3">{u.position}</span>
+                <span className="min-w-0 truncate text-[0.75rem] text-ink">
+                  {u.name}<span className="ml-1 text-[0.6875rem] text-ink3">{u.position}</span>
                 </span>
               </li>
             ))}
@@ -925,13 +927,13 @@ export function NoticeWidget() {
         <ul className={`m-0 list-none p-0 ${FIT_LIST}`}>
           {notices.map((p) => (
             <li key={p.id}>
-              <button type="button" onClick={() => openPost(p)} className="group grid w-full cursor-pointer grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-lg py-2 text-left">
-                <span className="text-[11px] tabular-nums text-ink3">{p.date.slice(5, 10).replace('-', '.')}</span>
+              <button type="button" onClick={() => openPost(p)} className="group grid w-full cursor-pointer grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg py-2 text-left">
+                <span className="text-[0.6875rem] tabular-nums text-ink3">{p.date.slice(5, 10).replace('-', '.')}</span>
                 <span className="flex min-w-0 items-center gap-2">
-                  {p.isPinned && <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-extrabold text-[#c4432f] ring-1 ring-[#f3b8a6] dark:text-red-300 dark:ring-red-400/40">필독</span>}
-                  <span className="truncate text-[13px] text-ink group-hover:text-[#0876c8]">{p.title}</span>
+                  {p.isPinned && <span className="shrink-0 rounded px-1.5 py-0.5 text-[0.625rem] font-extrabold text-[#c4432f] ring-1 ring-[#f3b8a6] dark:text-red-300 dark:ring-red-400/40">필독</span>}
+                  <span className="truncate text-[0.8125rem] text-ink group-hover:text-[#0876c8]">{p.title}</span>
                 </span>
-                <span className="max-w-[88px] truncate text-[11px] text-ink3">{p.author}</span>
+                <span className="max-w-[5.5rem] truncate text-[0.6875rem] text-ink3">{p.author}</span>
               </button>
             </li>
           ))}
@@ -947,8 +949,8 @@ export function ProjectWidget() {
   return (
     <Panel className="flex flex-col">
       <Head title="프로젝트" />
-      <div className="grid min-h-[120px] flex-1 place-items-center rounded-2xl border border-dashed border-border bg-panel-alt/60" aria-disabled="true">
-        <div className="text-[14px] font-bold text-ink3">준비 중</div>
+      <div className="grid min-h-[7.5rem] flex-1 place-items-center rounded-2xl border border-dashed border-border bg-panel-alt/60" aria-disabled="true">
+        <div className="text-[0.875rem] font-bold text-ink3">준비 중</div>
       </div>
     </Panel>
   );
@@ -965,7 +967,7 @@ export function LeaveWidget() {
     return (
       <MiniPanel title="남은 연차" onClick={() => navigate('/gw/leave')}>
         <span className={`${MINI_BIG} ${leave.remaining < 0 ? '!text-[#c4432f]' : ''}`}>
-          {leave.isLoading ? '-' : fmt(leave.remaining)}<span className="ml-0.5 text-[14px] font-bold text-ink3">일</span>
+          {leave.isLoading ? '-' : fmt(leave.remaining)}<span className="ml-0.5 text-[0.875rem] font-bold text-ink3">일</span>
         </span>
         <span className={MINI_SUB}>총 {fmt(leave.grant)}일 중 {fmt(leave.used)}일 사용</span>
       </MiniPanel>
@@ -991,7 +993,7 @@ function Ring({ value, size = 104, stroke = 10, children }: { value: number; siz
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
+    <div className="relative shrink-0" style={{ width: rem(size), height: rem(size) }}>
       <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90" aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="stroke-panel-alt" />
         {value > 0 && <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke="#0876c8" strokeLinecap="round" strokeDasharray={`${Math.min(1, value) * c} ${c}`} />}
@@ -1033,8 +1035,8 @@ export function TodayCommuteWidget() {
         <div className="flex items-center gap-5">
           <Ring value={worked / DAY_GOAL_MIN}>
             <div>
-              <div className="text-[16px] leading-tight font-extrabold tabular-nums text-ink">{hoursText(worked)}</div>
-              <div className="text-[10px] text-ink3">/ 8시간</div>
+              <div className="text-[1rem] leading-tight font-extrabold tabular-nums text-ink">{hoursText(worked)}</div>
+              <div className="text-[0.625rem] text-ink3">/ 8시간</div>
             </div>
           </Ring>
           <dl className="m-0 grid min-w-0 flex-1 gap-2">
@@ -1043,15 +1045,15 @@ export function TodayCommuteWidget() {
               { label: '퇴근', value: outClock, late: false },
             ].map((x) => (
               <div key={x.label} className="flex items-center justify-between gap-2 rounded-xl bg-panel-alt px-3 py-2">
-                <dt className="shrink-0 text-[11.5px] font-bold text-ink3">{x.label}</dt>
-                <dd className={`m-0 text-[20px] leading-tight font-black whitespace-nowrap tabular-nums ${x.value ? (x.late ? 'text-[#c4602f]' : 'text-ink') : 'text-ink3'}`}>
+                <dt className="shrink-0 text-[0.71875rem] font-bold text-ink3">{x.label}</dt>
+                <dd className={`m-0 text-[1.25rem] leading-tight font-black whitespace-nowrap tabular-nums ${x.value ? (x.late ? 'text-[#c4602f]' : 'text-ink') : 'text-ink3'}`}>
                   {x.value ?? '--:--'}
                 </dd>
               </div>
             ))}
             {/* 외근·출장·휴가처럼 출퇴근 기록 없이 인정된 날은 그 상태를 적는다 */}
             {rec && rec.bucket !== 'pending' && rec.status !== 'unknown' && (rec.bucket !== 'work' || !rec.inAt) && (
-              <div className="text-[11.5px] font-bold text-ink2">{COMMUTE_STATUS_LABELS[rec.status]}</div>
+              <div className="text-[0.71875rem] font-bold text-ink2">{COMMUTE_STATUS_LABELS[rec.status]}</div>
             )}
           </dl>
         </div>
@@ -1083,7 +1085,7 @@ function HoursModeSwitch({ mode, onChange }: { mode: HoursMode; onChange: (m: Ho
           role="radio"
           aria-checked={mode === m}
           onClick={() => onChange(m)}
-          className={`cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-bold ${mode === m ? 'bg-panel text-ink shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-ink3 hover:text-ink2'}`}
+          className={`cursor-pointer rounded-md px-2 py-0.5 text-[0.6875rem] font-bold ${mode === m ? 'bg-panel text-ink shadow-[0_1px_0.125rem_rgba(0,0,0,.08)]' : 'text-ink3 hover:text-ink2'}`}
         >
           {m === 'week' ? '주간' : '월간'}
         </button>
@@ -1145,21 +1147,21 @@ export function WeekHoursWidget() {
   return (
     <Panel>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-[15px] font-extrabold tracking-tight text-ink">근무시간</h2>
+        <h2 className="text-[0.9375rem] font-extrabold tracking-tight text-ink">근무시간</h2>
         <div className="flex items-center gap-2">
           <HoursModeSwitch mode={mode} onChange={setMode} />
-          <button type="button" onClick={() => navigate('/gw/commute')} className="shrink-0 cursor-pointer text-[11.5px] font-bold text-[#2f86c4] hover:underline">근태 화면</button>
+          <button type="button" onClick={() => navigate('/gw/commute')} className="shrink-0 cursor-pointer text-[0.71875rem] font-bold text-[#2f86c4] hover:underline">근태 화면</button>
         </div>
       </div>
       <div className="mb-1 flex items-baseline gap-2">
-        <span className="text-[24px] leading-none font-black tabular-nums text-ink">{hoursText(total)}</span>
-        <span className="text-[12px] text-ink3">/ {hoursText(goal)}</span>
-        <span className="ml-auto text-[11px] text-ink3">{isWeek ? '이번 주' : `${Number(month.slice(5))}월`}</span>
+        <span className="text-[1.5rem] leading-none font-black tabular-nums text-ink">{hoursText(total)}</span>
+        <span className="text-[0.75rem] text-ink3">/ {hoursText(goal)}</span>
+        <span className="ml-auto text-[0.6875rem] text-ink3">{isWeek ? '이번 주' : `${Number(month.slice(5))}월`}</span>
       </div>
       <div className="mb-1.5 h-1.5 overflow-hidden rounded-full bg-panel-alt">
         <div className="h-full rounded-full bg-[#0876c8]" style={{ width: `${goal ? Math.min(100, (total / goal) * 100) : 0}%` }} />
       </div>
-      <div className="mb-3 flex justify-between text-[11px] text-ink3">
+      <div className="mb-3 flex justify-between text-[0.6875rem] text-ink3">
         {isWeek ? (
           <span>남은 시간 <strong className="tabular-nums text-ink2">{hoursText(Math.max(0, goal - total))}</strong></span>
         ) : (
@@ -1174,15 +1176,15 @@ export function WeekHoursWidget() {
       </div>
       {isWeek ? (
         <>
-          <div className="relative flex h-[84px] items-end gap-2">
+          <div className="relative flex h-[5.25rem] items-end gap-2">
             <div className="absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: `${(DAY_GOAL_MIN / MAX) * 100}%` }} />
             {weekDays.map((d) => (
-              <DayHoursColumn key={d.date} d={d} max={MAX} show radius="rounded-t-[5px]" label={WEEKDAYS[weekdayOf(d.date)]} />
+              <DayHoursColumn key={d.date} d={d} max={MAX} show radius="rounded-t-[0.3125rem]" label={WEEKDAYS[weekdayOf(d.date)]} />
             ))}
           </div>
           <div className="mt-1.5 flex gap-2">
             {weekDays.map((d) => (
-              <span key={d.date} className={`flex-1 text-center text-[10.5px] font-bold ${d.date === today ? 'text-[#0876c8]' : 'text-ink3'}`}>{WEEKDAYS[weekdayOf(d.date)]}</span>
+              <span key={d.date} className={`flex-1 text-center text-[0.65625rem] font-bold ${d.date === today ? 'text-[#0876c8]' : 'text-ink3'}`}>{WEEKDAYS[weekdayOf(d.date)]}</span>
             ))}
           </div>
         </>
@@ -1225,17 +1227,17 @@ export function CalendarWidget() {
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => move(-1)} aria-label="이전 달" className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg text-ink3 hover:bg-panel-alt"><ChevronLeft size={16} /></button>
-          <h2 className="min-w-[86px] text-center text-[15px] font-extrabold tracking-tight text-ink tabular-nums">{Number(month.slice(0, 4))}. {Number(month.slice(5))}월</h2>
+          <h2 className="min-w-[5.375rem] text-center text-[0.9375rem] font-extrabold tracking-tight text-ink tabular-nums">{Number(month.slice(0, 4))}. {Number(month.slice(5))}월</h2>
           <button type="button" onClick={() => move(1)} aria-label="다음 달" className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg text-ink3 hover:bg-panel-alt"><ChevronRight size={16} /></button>
           {month !== today.slice(0, 7) && (
-            <button type="button" onClick={() => { setMonth(today.slice(0, 7)); setPicked(today); }} className="ml-1 cursor-pointer text-[11.5px] font-bold text-ink3 hover:text-[#0876c8]">오늘</button>
+            <button type="button" onClick={() => { setMonth(today.slice(0, 7)); setPicked(today); }} className="ml-1 cursor-pointer text-[0.71875rem] font-bold text-ink3 hover:text-[#0876c8]">오늘</button>
           )}
         </div>
-        <button type="button" onClick={() => navigate('/gw/calendar')} className="shrink-0 cursor-pointer text-[11.5px] font-bold text-[#2f86c4] hover:underline">캘린더</button>
+        <button type="button" onClick={() => navigate('/gw/calendar')} className="shrink-0 cursor-pointer text-[0.71875rem] font-bold text-[#2f86c4] hover:underline">캘린더</button>
       </div>
       <div className="grid grid-cols-7 text-center">
         {WEEKDAYS.map((w, i) => (
-          <span key={w} className={`pb-1.5 text-[10.5px] font-bold ${i === 0 ? 'text-[#d97a7a]' : i === 6 ? 'text-[#6f9cc4]' : 'text-ink3'}`}>{w}</span>
+          <span key={w} className={`pb-1.5 text-[0.65625rem] font-bold ${i === 0 ? 'text-[#d97a7a]' : i === 6 ? 'text-[#6f9cc4]' : 'text-ink3'}`}>{w}</span>
         ))}
         {Array.from({ length: lead }, (_, i) => <span key={`b${i}`} />)}
         {dates.map((date) => {
@@ -1253,13 +1255,13 @@ export function CalendarWidget() {
               className={`flex h-9 cursor-pointer flex-col items-center gap-0.5 rounded-lg pt-0.5 ${isPicked ? 'bg-[#e6f1fb] dark:bg-sky-500/15' : 'hover:bg-panel-alt'}`}
             >
               <span
-                className={`grid h-6 w-6 place-items-center rounded-full text-[12px] font-bold tabular-nums ${
+                className={`grid h-6 w-6 place-items-center rounded-full text-[0.75rem] font-bold tabular-nums ${
                   isToday ? 'bg-[#0876c8] text-white' : holiday || wd === 0 ? 'text-[#d97a7a]' : wd === 6 ? 'text-[#6f9cc4]' : 'text-ink'
                 }`}
               >
                 {Number(date.slice(8))}
               </span>
-              <span className="flex h-1.5 items-center gap-[3px]">
+              <span className="flex h-1.5 items-center gap-[0.1875rem]">
                 {dots.slice(0, 3).map((e) => <i key={e.key} className={`h-1.5 w-1.5 rounded-full ${entryDotClass(e)}`} />)}
               </span>
             </button>
@@ -1267,12 +1269,12 @@ export function CalendarWidget() {
         })}
       </div>
       <div className="mt-3 flex min-h-0 flex-1 flex-col border-t border-border pt-3">
-        <div className="mb-2 text-[12px] font-bold text-ink2">
+        <div className="mb-2 text-[0.75rem] font-bold text-ink2">
           {Number(picked.slice(5, 7))}월 {Number(picked.slice(8))}일 {WEEKDAYS[weekdayOf(picked)]}요일
           {holidayOf.get(picked) && <span className="ml-1.5 text-[#d97a7a]">{holidayOf.get(picked)}</span>}
         </div>
         {pickedEntries.length === 0 ? (
-          <div className="text-[12px] text-ink3">일정이 없습니다.</div>
+          <div className="text-[0.75rem] text-ink3">일정이 없습니다.</div>
         ) : (
           <ul className={`m-0 list-none gap-1.5 p-0 ${FIT_LIST}`}>
             {pickedEntries.map((e) => {
@@ -1281,10 +1283,10 @@ export function CalendarWidget() {
                 <li key={e.key}>
                   <button type="button" onClick={() => navigate('/gw/work-plan')} className="group flex w-full cursor-pointer items-center gap-2 text-left">
                     <i className={`h-2 w-2 shrink-0 rounded-full ${entryDotClass(e)}`} />
-                    <span className="w-[74px] shrink-0 text-[11px] font-semibold tabular-nums text-ink3">
+                    <span className="w-[4.625rem] shrink-0 text-[0.6875rem] font-semibold tabular-nums text-ink3">
                       {e.startTime && !e.allDay ? `${e.startTime.slice(0, 5)}${e.endTime ? `~${e.endTime.slice(0, 5)}` : ''}` : '종일'}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink group-hover:text-[#0876c8]">{look.label}</span>
+                    <span className="min-w-0 flex-1 truncate text-[0.78125rem] text-ink group-hover:text-[#0876c8]">{look.label}</span>
                   </button>
                 </li>
               );
@@ -1315,22 +1317,22 @@ export function WeekScheduleWidget() {
           const isToday = date === today;
           const wd = weekdayOf(date);
           return (
-            <li key={date} className={`grid grid-cols-[52px_minmax(0,1fr)] items-start gap-3 border-b border-border py-2 last:border-b-0 ${date < today ? 'opacity-55' : ''}`}>
-              <span className={`text-[12px] font-bold tabular-nums ${isToday ? 'text-[#0876c8]' : wd === 0 ? 'text-[#d97a7a]' : wd === 6 ? 'text-[#6f9cc4]' : 'text-ink2'}`}>
+            <li key={date} className={`grid grid-cols-[3.25rem_minmax(0,1fr)] items-start gap-3 border-b border-border py-2 last:border-b-0 ${date < today ? 'opacity-55' : ''}`}>
+              <span className={`text-[0.75rem] font-bold tabular-nums ${isToday ? 'text-[#0876c8]' : wd === 0 ? 'text-[#d97a7a]' : wd === 6 ? 'text-[#6f9cc4]' : 'text-ink2'}`}>
                 {Number(date.slice(8))}일 {WEEKDAYS[wd]}
               </span>
               <span className="flex min-w-0 flex-wrap gap-1">
-                {entries.length === 0 && <span className="text-[12px] text-ink3">-</span>}
+                {entries.length === 0 && <span className="text-[0.75rem] text-ink3">-</span>}
                 {entries.slice(0, 3).map((e) => {
                   const look = chipLook(e);
                   return (
-                    <span key={e.key} className={`flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${look.badgeClass}`}>
+                    <span key={e.key} className={`flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-bold ${look.badgeClass}`}>
                       {look.dotClass && <i className={`h-1.5 w-1.5 shrink-0 rounded-full ${look.dotClass}`} />}
                       <span className="truncate">{e.startTime && !e.allDay ? `${e.startTime.slice(0, 5)} ` : ''}{look.label}</span>
                     </span>
                   );
                 })}
-                {entries.length > 3 && <span className="px-1 text-[11px] font-bold text-ink3">+{entries.length - 3}</span>}
+                {entries.length > 3 && <span className="px-1 text-[0.6875rem] font-bold text-ink3">+{entries.length - 3}</span>}
               </span>
             </li>
           );
@@ -1363,10 +1365,10 @@ export function PendingApprovalWidget() {
             <li key={d.id}>
               <button type="button" onClick={() => navigate(`/gw/approval?doc=${encodeURIComponent(d.id)}`)} className="group flex w-full cursor-pointer items-center gap-3 rounded-xl bg-panel-alt px-3 py-2 text-left hover:bg-[#e6eef8] dark:hover:bg-white/10">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[12.5px] font-bold text-ink group-hover:text-[#0876c8]">{d.title}</span>
-                  <span className="block truncate text-[11px] text-ink3">{d.drafterName ?? ''}{d.drafterDept ? ` ${d.drafterDept}` : ''}</span>
+                  <span className="block truncate text-[0.78125rem] font-bold text-ink group-hover:text-[#0876c8]">{d.title}</span>
+                  <span className="block truncate text-[0.6875rem] text-ink3">{d.drafterName ?? ''}{d.drafterDept ? ` ${d.drafterDept}` : ''}</span>
                 </span>
-                <span className="shrink-0 text-[11px] font-bold text-[#c4602f] tabular-nums">{timeAgo(d.submittedAt)}</span>
+                <span className="shrink-0 text-[0.6875rem] font-bold text-[#c4602f] tabular-nums">{timeAgo(d.submittedAt)}</span>
               </button>
             </li>
           ))}
@@ -1400,8 +1402,8 @@ export function MyDraftsWidget() {
               <li key={d.id}>
                 <button type="button" onClick={() => navigate(`/gw/approval?doc=${encodeURIComponent(d.id)}`)} className="group block w-full cursor-pointer text-left">
                   <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                    <span className="min-w-0 truncate text-[12.5px] font-bold text-ink group-hover:text-[#0876c8]">{d.title}</span>
-                    <span className="shrink-0 text-[11px] font-bold text-ink3 tabular-nums">{done}/{line.length}</span>
+                    <span className="min-w-0 truncate text-[0.78125rem] font-bold text-ink group-hover:text-[#0876c8]">{d.title}</span>
+                    <span className="shrink-0 text-[0.6875rem] font-bold text-ink3 tabular-nums">{done}/{line.length}</span>
                   </div>
                   <div className="flex gap-1">
                     {line.map((s, i) => (
@@ -1455,8 +1457,8 @@ export function ResourceTodayWidget() {
           <ul className={`m-0 list-none p-0 ${FIT_LIST}`}>
             {byResource.map((g) => (
               <li key={g.name} className="flex items-center gap-3 py-1.5">
-                <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-ink2" title={g.name}>{g.name}</span>
-                <span className="shrink-0 truncate text-[11.5px] tabular-nums text-ink3">
+                <span className="min-w-0 flex-1 truncate text-[0.8125rem] font-bold text-ink2" title={g.name}>{g.name}</span>
+                <span className="shrink-0 truncate text-[0.71875rem] tabular-nums text-ink3">
                   {g.items.slice(0, 2).map((r) => kstTime(r.startAt)).join(' · ')}
                   {g.items.length > 2 ? ` 외 ${g.items.length - 2}` : ''}
                 </span>
@@ -1473,16 +1475,16 @@ export function ResourceTodayWidget() {
       {byResource.length === 0 ? (
         <Empty>오늘 예약이 없습니다.</Empty>
       ) : (
-        <div className="grid grid-cols-[minmax(80px,120px)_minmax(0,1fr)] gap-x-3 gap-y-2">
+        <div className="grid grid-cols-[minmax(5rem,7.5rem)_minmax(0,1fr)] gap-x-3 gap-y-2">
           <span />
           <div className="relative h-3.5">
             {hours.map((h) => (
-              <span key={h} className="absolute -translate-x-1/2 text-[9.5px] tabular-nums text-ink3" style={{ left: `${((h * 60 - DAY_START_MIN) / (DAY_END_MIN - DAY_START_MIN)) * 100}%` }}>{h}</span>
+              <span key={h} className="absolute -translate-x-1/2 text-[0.59375rem] tabular-nums text-ink3" style={{ left: `${((h * 60 - DAY_START_MIN) / (DAY_END_MIN - DAY_START_MIN)) * 100}%` }}>{h}</span>
             ))}
           </div>
           {byResource.map((g) => (
             <div key={g.name} className="contents">
-              <span className="truncate pt-1 text-[12px] font-bold text-ink2" title={g.name}>{g.name}</span>
+              <span className="truncate pt-1 text-[0.75rem] font-bold text-ink2" title={g.name}>{g.name}</span>
               <div className="relative h-7 rounded-md bg-panel-alt">
                 {g.items.map((r) => {
                   const sp = timelineSpan(kstTime(r.startAt), kstTime(r.endAt));
@@ -1491,7 +1493,7 @@ export function ResourceTodayWidget() {
                     <span
                       key={r.id}
                       title={`${kstTime(r.startAt)}~${kstTime(r.endAt)} ${r.title}`}
-                      className={`absolute top-1 bottom-1 overflow-hidden rounded px-1 text-[10px] leading-[20px] font-bold whitespace-nowrap ${r.status === 'PENDING' ? 'border border-dashed border-[#7cc4ec] bg-[#eef7fd] text-[#2f86c4] dark:bg-sky-500/10' : 'bg-[#0876c8] text-white'}`}
+                      className={`absolute top-1 bottom-1 overflow-hidden rounded px-1 text-[0.625rem] leading-[1.25rem] font-bold whitespace-nowrap ${r.status === 'PENDING' ? 'border border-dashed border-[#7cc4ec] bg-[#eef7fd] text-[#2f86c4] dark:bg-sky-500/10' : 'bg-[#0876c8] text-white'}`}
                       style={{ left: `${sp.left}%`, width: `${sp.width}%` }}
                     >
                       {r.title}
@@ -1525,7 +1527,7 @@ export function AwayTodayWidget() {
     const people = groups.flatMap((g) => g.people);
     return (
       <MiniPanel title="오늘 휴가·외근" onClick={() => navigate('/gw/orgchart')}>
-        <span className={MINI_BIG}>{total}<span className="ml-0.5 text-[14px] font-bold text-ink3">명</span></span>
+        <span className={MINI_BIG}>{total}<span className="ml-0.5 text-[0.875rem] font-bold text-ink3">명</span></span>
         <span className="flex h-6 items-center -space-x-1.5">
           {people.slice(0, 5).map((u) => <span key={u.id} className="rounded-full ring-2 ring-panel"><MiniAvatar user={u} size={22} /></span>)}
         </span>
@@ -1541,7 +1543,7 @@ export function AwayTodayWidget() {
         <div className="flex flex-col gap-3">
           {groups.filter((g) => g.people.length).map((g) => (
             <div key={g.s}>
-              <div className="mb-1.5 flex items-center gap-1.5 text-[11.5px] font-bold text-ink2">
+              <div className="mb-1.5 flex items-center gap-1.5 text-[0.71875rem] font-bold text-ink2">
                 <i className={`h-2 w-2 rounded-full ${USER_PRESENCE_META[g.s].dotColor}`} />
                 {USER_PRESENCE_META[g.s].label} <span className="tabular-nums text-ink">{g.people.length}</span>
               </div>
@@ -1549,11 +1551,11 @@ export function AwayTodayWidget() {
                 {g.people.slice(0, 12).map((u) => (
                   <li key={u.id} className="flex items-center gap-1.5 rounded-full bg-panel-alt py-1 pr-2.5 pl-1">
                     <MiniAvatar user={u} />
-                    <span className="text-[11.5px] text-ink">{u.name}</span>
-                    <span className="text-[10.5px] text-ink3">{u.dept}</span>
+                    <span className="text-[0.71875rem] text-ink">{u.name}</span>
+                    <span className="text-[0.65625rem] text-ink3">{u.dept}</span>
                   </li>
                 ))}
-                {g.people.length > 12 && <li className="px-1 py-1 text-[11px] font-bold text-ink3">+{g.people.length - 12}</li>}
+                {g.people.length > 12 && <li className="px-1 py-1 text-[0.6875rem] font-bold text-ink3">+{g.people.length - 12}</li>}
               </ul>
             </div>
           ))}
@@ -1567,9 +1569,9 @@ export function AwayTodayWidget() {
 function MiniAvatar({ user, size = 20 }: { user: { name: string; photoUrl?: string | null; photoThumbUrl?: string | null }; size?: number }) {
   const src = user.photoThumbUrl || user.photoUrl;
   return src ? (
-    <img src={src} alt="" className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
+    <img src={src} alt="" className="shrink-0 rounded-full object-cover" style={{ width: rem(size), height: rem(size) }} />
   ) : (
-    <span className="grid shrink-0 place-items-center rounded-full bg-panel-alt font-bold text-ink2" style={{ width: size, height: size, fontSize: size * 0.48 }}>
+    <span className="grid shrink-0 place-items-center rounded-full bg-panel-alt font-bold text-ink2" style={{ width: rem(size), height: rem(size), fontSize: rem(size * 0.48) }}>
       {user.name.slice(0, 1)}
     </span>
   );
@@ -1590,7 +1592,7 @@ export function BirthdayWidget() {
     const nextUser = next ? byId.get(next.person.userId) : undefined;
     return (
       <MiniPanel title="이달의 생일자">
-        <span className={MINI_BIG}>{list.length}<span className="ml-0.5 text-[14px] font-bold text-ink3">명</span></span>
+        <span className={MINI_BIG}>{list.length}<span className="ml-0.5 text-[0.875rem] font-bold text-ink3">명</span></span>
         <span className={`${MINI_SUB} ${next?.date === today ? '!text-[#d6336c]' : ''}`}>
           {nextUser ? (next!.date === today ? `오늘 ${nextUser.name}` : `${Number(next!.date.slice(8))}일 ${nextUser.name}`) : '남은 생일 없음'}
         </span>
@@ -1612,14 +1614,14 @@ export function BirthdayWidget() {
                 key={person.userId}
                 className={`flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 ${isToday ? 'bg-[#fdeef3] dark:bg-pink-500/15' : ''} ${date < today ? 'opacity-45' : ''}`}
               >
-                <span className={`w-10 shrink-0 text-[15px] font-black tabular-nums ${isToday ? 'text-[#d6336c]' : 'text-ink'}`}>
+                <span className={`w-10 shrink-0 text-[0.9375rem] font-black tabular-nums ${isToday ? 'text-[#d6336c]' : 'text-ink'}`}>
                   {Number(date.slice(8))}
-                  <span className="ml-0.5 text-[10.5px] font-bold text-ink3">일</span>
+                  <span className="ml-0.5 text-[0.65625rem] font-bold text-ink3">일</span>
                 </span>
                 <MiniAvatar user={u} size={24} />
-                <span className="truncate text-[12.5px] font-bold text-ink">{u.name}</span>
-                <span className="truncate text-[11px] text-ink3">{u.dept}</span>
-                {isToday && <span className="ml-auto shrink-0 rounded-full bg-[#d6336c] px-2 py-0.5 text-[10.5px] font-bold text-white">오늘</span>}
+                <span className="truncate text-[0.78125rem] font-bold text-ink">{u.name}</span>
+                <span className="truncate text-[0.6875rem] text-ink3">{u.dept}</span>
+                {isToday && <span className="ml-auto shrink-0 rounded-full bg-[#d6336c] px-2 py-0.5 text-[0.65625rem] font-bold text-white">오늘</span>}
               </li>
             );
           })}
@@ -1643,7 +1645,7 @@ export function NewHiresWidget() {
     const nextUser = next ? byId.get(next.person.userId) : undefined;
     return (
       <MiniPanel title="이달의 입사자">
-        <span className={MINI_BIG}>{list.length}<span className="ml-0.5 text-[14px] font-bold text-ink3">명</span></span>
+        <span className={MINI_BIG}>{list.length}<span className="ml-0.5 text-[0.875rem] font-bold text-ink3">명</span></span>
         <span className={`${MINI_SUB} ${next?.date === today ? '!text-[#0876c8]' : ''}`}>
           {nextUser ? (next!.date === today ? `오늘 ${nextUser.name}` : `${Number(next!.date.slice(8))}일 ${nextUser.name}`) : '입사자 없음'}
         </span>
@@ -1662,14 +1664,14 @@ export function NewHiresWidget() {
             const isToday = date === today;
             return (
               <li key={person.userId} className={`flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 ${isToday ? 'bg-[#e8f3fc] dark:bg-sky-500/15' : ''}`}>
-                <span className={`w-10 shrink-0 text-[15px] font-black tabular-nums ${isToday ? 'text-[#0876c8]' : 'text-ink'}`}>
+                <span className={`w-10 shrink-0 text-[0.9375rem] font-black tabular-nums ${isToday ? 'text-[#0876c8]' : 'text-ink'}`}>
                   {Number(date.slice(8))}
-                  <span className="ml-0.5 text-[10.5px] font-bold text-ink3">일</span>
+                  <span className="ml-0.5 text-[0.65625rem] font-bold text-ink3">일</span>
                 </span>
                 <MiniAvatar user={u} size={24} />
-                <span className="truncate text-[12.5px] font-bold text-ink">{u.name}</span>
-                <span className="truncate text-[11px] text-ink3">{[u.dept, u.position].filter(Boolean).join(' · ')}</span>
-                {isToday && <span className="ml-auto shrink-0 rounded-full bg-[#0876c8] px-2 py-0.5 text-[10.5px] font-bold text-white">오늘</span>}
+                <span className="truncate text-[0.78125rem] font-bold text-ink">{u.name}</span>
+                <span className="truncate text-[0.6875rem] text-ink3">{[u.dept, u.position].filter(Boolean).join(' · ')}</span>
+                {isToday && <span className="ml-auto shrink-0 rounded-full bg-[#0876c8] px-2 py-0.5 text-[0.65625rem] font-bold text-white">오늘</span>}
               </li>
             );
           })}
@@ -1696,10 +1698,10 @@ export function RecentPostsWidget() {
         <ul className={`m-0 list-none p-0 ${FIT_LIST}`}>
           {recent.map((p) => (
             <li key={p.id}>
-              <button type="button" onClick={() => navigate(`/gw/board?board=${p.boardId}&postId=${encodeURIComponent(p.id)}`)} className="group grid w-full cursor-pointer grid-cols-[60px_minmax(0,1fr)_40px] items-center gap-2.5 py-2 text-left">
-                <span className="truncate rounded-md bg-panel-alt px-1.5 py-0.5 text-center text-[10.5px] font-bold text-ink2">{BOARD_NAMES[p.boardId] ?? '게시판'}</span>
-                <span className="truncate text-[13px] text-ink group-hover:text-[#0876c8]">{p.title}</span>
-                <span className="text-right text-[11px] tabular-nums text-ink3">{p.date.slice(5, 10).replace('-', '.')}</span>
+              <button type="button" onClick={() => navigate(`/gw/board?board=${p.boardId}&postId=${encodeURIComponent(p.id)}`)} className="group grid w-full cursor-pointer grid-cols-[3.75rem_minmax(0,1fr)_2.5rem] items-center gap-2.5 py-2 text-left">
+                <span className="truncate rounded-md bg-panel-alt px-1.5 py-0.5 text-center text-[0.65625rem] font-bold text-ink2">{BOARD_NAMES[p.boardId] ?? '게시판'}</span>
+                <span className="truncate text-[0.8125rem] text-ink group-hover:text-[#0876c8]">{p.title}</span>
+                <span className="text-right text-[0.6875rem] tabular-nums text-ink3">{p.date.slice(5, 10).replace('-', '.')}</span>
               </button>
             </li>
           ))}

@@ -32,7 +32,7 @@ export {
 import { DateInput } from '@/shared/ui/form/DateInput';
 import { TimeFieldInput } from './components/TimeFieldInput';
 
-const inp = 'w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[12.5px] text-ink outline-none focus:border-teal';
+const inp = 'w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[0.78125rem] text-ink outline-none focus:border-teal';
 
 /** 조직도 기반 단일 사용자 선택 필드 위젯 */
 function UserFieldEditor({
@@ -56,7 +56,7 @@ function UserFieldEditor({
     <div className="flex items-center gap-2">
       <div
         onClick={() => setShowModal(true)}
-        className={`flex-1 flex items-center justify-between rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[12.5px] cursor-pointer hover:border-teal transition-all ${
+        className={`flex-1 flex items-center justify-between rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[0.78125rem] cursor-pointer hover:border-teal transition-all ${
           selectedUser ? 'text-ink font-semibold' : 'text-ink3'
         }`}
       >
@@ -64,7 +64,7 @@ function UserFieldEditor({
           <div className="flex items-center gap-2 truncate">
             <User size={13} className="text-teal shrink-0" />
             <span className="truncate">{selectedUser.name}</span>
-            <span className="text-[11px] text-ink3 font-normal truncate">
+            <span className="text-[0.6875rem] text-ink3 font-normal truncate">
               {selectedUser.position || ''} · {selectedUser.dept || ''}
             </span>
           </div>
@@ -92,7 +92,7 @@ function UserFieldEditor({
       <button
         type="button"
         onClick={() => setShowModal(true)}
-        className="flex items-center gap-1 rounded-lg border border-teal/40 bg-teal-soft/60 px-3 py-2 text-[12px] font-bold text-teal hover:bg-teal hover:text-white transition-all shrink-0 cursor-pointer shadow-2xs"
+        className="flex items-center gap-1 rounded-lg border border-teal/40 bg-teal-soft/60 px-3 py-2 text-[0.75rem] font-bold text-teal hover:bg-teal hover:text-white transition-all shrink-0 cursor-pointer shadow-2xs"
       >
         <Building2 size={13} />
         <span>조직도</span>
@@ -141,15 +141,15 @@ function MultiUserFieldEditor({ field, value, onChange, org }: { field: FormFiel
     <div className="flex items-start gap-2">
       <div
         onClick={() => setShowModal(true)}
-        className="flex min-h-[38px] flex-1 cursor-pointer flex-wrap items-center gap-1.5 rounded-lg border border-border-hi bg-panel-alt px-2.5 py-1.5 text-[12.5px] hover:border-teal"
+        className="flex min-h-[2.375rem] flex-1 cursor-pointer flex-wrap items-center gap-1.5 rounded-lg border border-border-hi bg-panel-alt px-2.5 py-1.5 text-[0.78125rem] hover:border-teal"
       >
         {ids.length === 0 && <span className="px-0.5 text-ink3">{field.placeholder || '조직도에서 임직원 선택'}</span>}
         {ids.map((id) => {
           const u = userOf(id);
           return (
-            <span key={id} className="flex items-center gap-1 rounded-md border border-border bg-panel px-1.5 py-0.5 text-[12px] font-semibold text-ink">
+            <span key={id} className="flex items-center gap-1 rounded-md border border-border bg-panel px-1.5 py-0.5 text-[0.75rem] font-semibold text-ink">
               {u?.name ?? id}
-              {u?.dept && <span className="text-[10.5px] font-normal text-ink3">{u.dept}</span>}
+              {u?.dept && <span className="text-[0.65625rem] font-normal text-ink3">{u.dept}</span>}
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onChange(ids.filter((x) => x !== id).join(',')); }}
@@ -165,7 +165,7 @@ function MultiUserFieldEditor({ field, value, onChange, org }: { field: FormFiel
       <button
         type="button"
         onClick={() => setShowModal(true)}
-        className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-teal/40 bg-teal-soft/60 px-3 py-2 text-[12px] font-bold text-teal shadow-2xs transition-all hover:bg-teal hover:text-white"
+        className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-teal/40 bg-teal-soft/60 px-3 py-2 text-[0.75rem] font-bold text-teal shadow-2xs transition-all hover:bg-teal hover:text-white"
       >
         <Building2 size={13} />
         <span>조직도</span>
@@ -206,7 +206,7 @@ export function DynamicField({
 
   switch (field.type) {
     case '안내문':
-      return <div className="rounded-lg bg-panel-alt px-3 py-2 text-[11.5px] text-ink3">{field.placeholder || field.label}</div>;
+      return <div className="rounded-lg bg-panel-alt px-3 py-2 text-[0.71875rem] text-ink3">{field.placeholder || field.label}</div>;
 
     case '문서제목':
       return <div className={`${inp} text-ink3`}>위 제목 칸에 쓴 제목이 이 자리에 들어갑니다</div>;
@@ -236,7 +236,7 @@ export function DynamicField({
       return (
         <>
           <input value={sv} onChange={(e) => set({ [field.key]: numberFieldInput(field.key, e.target.value) })} inputMode={acceptsDecimal(field.key) ? 'decimal' : 'numeric'} placeholder={field.placeholder || (field.type === '금액' ? '예: 3000000' : '')} className={inp} />
-          {field.type === '금액' && sv && <span className="mt-1 block text-[11px] text-ink3">₩{Number(sv).toLocaleString()}</span>}
+          {field.type === '금액' && sv && <span className="mt-1 block text-[0.6875rem] text-ink3">₩{Number(sv).toLocaleString()}</span>}
         </>
       );
 
@@ -293,7 +293,7 @@ export function DynamicField({
       return (
         <div className="flex flex-wrap gap-1.5">
           {field.options.map((o) => (
-            <button key={o} type="button" onClick={() => toggle(o)} className={`rounded-lg border px-2.5 py-1 text-[11.5px] ${picked.has(o) ? 'border-teal bg-teal-soft text-teal' : 'border-border bg-panel-alt text-ink2'}`}>{o}</button>
+            <button key={o} type="button" onClick={() => toggle(o)} className={`rounded-lg border px-2.5 py-1 text-[0.71875rem] ${picked.has(o) ? 'border-teal bg-teal-soft text-teal' : 'border-border bg-panel-alt text-ink2'}`}>{o}</button>
           ))}
         </div>
       );
@@ -301,7 +301,7 @@ export function DynamicField({
 
     case '체크':
       return (
-        <label className="flex items-center gap-2 text-[12.5px] text-ink">
+        <label className="flex items-center gap-2 text-[0.78125rem] text-ink">
           <input type="checkbox" checked={v === true} onChange={(e) => set({ [field.key]: e.target.checked })} />
           {field.placeholder || '예'}
         </label>

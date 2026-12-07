@@ -114,14 +114,14 @@ export default function MobileContactScreen() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="사원 이름, 부서, 직급 검색…"
-            className="h-9 w-full rounded-xl border border-border bg-panel px-3 pl-8.5 text-[12px] text-ink outline-none focus:border-teal placeholder:text-ink3"
+            className="h-9 w-full rounded-xl border border-border bg-panel px-3 pl-8.5 text-[0.75rem] text-ink outline-none focus:border-teal placeholder:text-ink3"
           />
           <Search size={14} className="absolute left-2.5 top-2.5 text-ink3 pointer-events-none" />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="absolute right-2.5 top-2 text-[11px] font-bold text-ink3 hover:text-ink"
+              className="absolute right-2.5 top-2 text-[0.6875rem] font-bold text-ink3 hover:text-ink"
             >
               ✕
             </button>
@@ -133,7 +133,7 @@ export default function MobileContactScreen() {
           <button
             type="button"
             onClick={() => setSelectedDept('ALL')}
-            className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-bold transition-all shrink-0 ${
+            className={`rounded-full px-2.5 py-0.5 text-[0.65625rem] font-bold transition-all shrink-0 ${
               selectedDept === 'ALL'
                 ? 'bg-teal text-white shadow-2xs'
                 : 'bg-panel-alt text-ink2 border border-border/60 hover:border-teal'
@@ -148,7 +148,7 @@ export default function MobileContactScreen() {
                 key={dept}
                 type="button"
                 onClick={() => setSelectedDept(dept)}
-                className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-bold transition-all shrink-0 ${
+                className={`rounded-full px-2.5 py-0.5 text-[0.65625rem] font-bold transition-all shrink-0 ${
                   selectedDept === dept
                     ? 'bg-teal text-white shadow-2xs'
                     : 'bg-panel-alt text-ink2 border border-border/60 hover:border-teal'
@@ -166,7 +166,7 @@ export default function MobileContactScreen() {
         {filteredUsers.length === 0 ? (
           <div className="py-16 text-center text-ink3 border border-dashed border-border/80 rounded-2xl bg-white/60">
             <Users size={32} className="mx-auto mb-2 text-ink3/40" />
-            <p className="text-[12.5px] font-bold text-ink">일치하는 임직원이 없습니다.</p>
+            <p className="text-[0.78125rem] font-bold text-ink">일치하는 임직원이 없습니다.</p>
           </div>
         ) : (
           filteredUsers.map((u) => {
@@ -192,7 +192,7 @@ export default function MobileContactScreen() {
                         />
                       ) : (
                         <div
-                          className="grid h-10 w-10 place-items-center rounded-full text-[12px] font-bold text-white shadow-xs"
+                          className="grid h-10 w-10 place-items-center rounded-full text-[0.75rem] font-bold text-white shadow-xs"
                           style={{ background: '#17a89a' }}
                         >
                           {initials}
@@ -205,30 +205,30 @@ export default function MobileContactScreen() {
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <h4 className="text-[13.5px] font-bold text-ink truncate">{u.name}</h4>
+                        <h4 className="text-[0.84375rem] font-bold text-ink truncate">{u.name}</h4>
                         <BirthdayMark userId={u.id} />
                         {u.position && (
-                          <span className="text-[11px] font-semibold text-ink3">
+                          <span className="text-[0.6875rem] font-semibold text-ink3">
                             {u.position}
                           </span>
                         )}
                         {isMe && (
-                          <span className="rounded bg-teal/15 px-1 py-0.2 text-[9px] font-bold text-teal">
+                          <span className="rounded bg-teal/15 px-1 py-0.2 text-[0.5625rem] font-bold text-teal">
                             나
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-ink2 mt-0.5 truncate">
+                      <p className="text-[0.6875rem] text-ink2 mt-0.5 truncate">
                         {u.dept} {u.jobTitle ? `· ${u.jobTitle}` : ''}
                       </p>
                       {showBothEmails && (
-                        <div className="mt-1 space-y-0.5 font-mono text-[10.5px]">
+                        <div className="mt-1 space-y-0.5 font-mono text-[0.65625rem]">
                           <a href={`mailto:${u.email}`} className="flex items-center gap-1 min-w-0 text-ink2">
-                            <span className="shrink-0 rounded bg-teal-soft/40 px-1 font-sans text-[9px] font-bold text-teal">회사</span>
+                            <span className="shrink-0 rounded bg-teal-soft/40 px-1 font-sans text-[0.5625rem] font-bold text-teal">회사</span>
                             <span className="truncate">{u.email}</span>
                           </a>
                           <a href={`mailto:${personalEmail}`} className="flex items-center gap-1 min-w-0 text-ink3">
-                            <span className="shrink-0 rounded bg-panel-alt px-1 font-sans text-[9px] font-bold text-ink3">개인</span>
+                            <span className="shrink-0 rounded bg-panel-alt px-1 font-sans text-[0.5625rem] font-bold text-ink3">개인</span>
                             <span className="truncate">{personalEmail}</span>
                           </a>
                         </div>
@@ -237,7 +237,7 @@ export default function MobileContactScreen() {
                   </div>
 
                   {presence?.message && (
-                    <span className="text-[10px] text-ink3 bg-panel-alt rounded px-1.5 py-0.5 max-w-[100px] truncate">
+                    <span className="text-[0.625rem] text-ink3 bg-panel-alt rounded px-1.5 py-0.5 max-w-[6.25rem] truncate">
                       {presence.message}
                     </span>
                   )}
@@ -252,14 +252,14 @@ export default function MobileContactScreen() {
                       {phone ? (
                         <a
                           href={`tel:${phone}`}
-                          className="flex items-center justify-center gap-1 rounded-xl bg-teal-soft/20 py-1.5 text-[11px] font-bold text-teal hover:bg-teal-soft/40 active:scale-95 transition-all"
+                          className="flex items-center justify-center gap-1 rounded-xl bg-teal-soft/20 py-1.5 text-[0.6875rem] font-bold text-teal hover:bg-teal-soft/40 active:scale-95 transition-all"
                           title="전화 걸기"
                         >
                           <Phone size={13} />
                           <span>통화</span>
                         </a>
                       ) : (
-                        <span className="flex items-center justify-center rounded-xl bg-panel-alt py-1.5 text-[11px] text-ink3/40 cursor-not-allowed">
+                        <span className="flex items-center justify-center rounded-xl bg-panel-alt py-1.5 text-[0.6875rem] text-ink3/40 cursor-not-allowed">
                           <Phone size={13} />
                         </span>
                       )}
@@ -268,14 +268,14 @@ export default function MobileContactScreen() {
                       {phone ? (
                         <a
                           href={`sms:${phone}`}
-                          className="flex items-center justify-center gap-1 rounded-xl bg-blue-500/10 py-1.5 text-[11px] font-bold text-blue-600 hover:bg-blue-500/20 active:scale-95 transition-all"
+                          className="flex items-center justify-center gap-1 rounded-xl bg-blue-500/10 py-1.5 text-[0.6875rem] font-bold text-blue-600 hover:bg-blue-500/20 active:scale-95 transition-all"
                           title="SMS 문자"
                         >
                           <MessageCircle size={13} />
                           <span>문자</span>
                         </a>
                       ) : (
-                        <span className="flex items-center justify-center rounded-xl bg-panel-alt py-1.5 text-[11px] text-ink3/40 cursor-not-allowed">
+                        <span className="flex items-center justify-center rounded-xl bg-panel-alt py-1.5 text-[0.6875rem] text-ink3/40 cursor-not-allowed">
                           <MessageCircle size={13} />
                         </span>
                       )}
@@ -284,14 +284,14 @@ export default function MobileContactScreen() {
                   {u.email ? (
                     <a
                       href={`mailto:${u.email}`}
-                      className="flex items-center justify-center gap-1 rounded-xl bg-amber-500/10 py-1.5 text-[11px] font-bold text-amber-600 hover:bg-amber-500/20 active:scale-95 transition-all"
+                      className="flex items-center justify-center gap-1 rounded-xl bg-amber-500/10 py-1.5 text-[0.6875rem] font-bold text-amber-600 hover:bg-amber-500/20 active:scale-95 transition-all"
                       title="메일 쓰기"
                     >
                       <Mail size={13} />
                       <span>메일</span>
                     </a>
                   ) : (
-                    <span className="flex items-center justify-center rounded-xl bg-panel-alt py-1.5 text-[11px] text-ink3/40 cursor-not-allowed">
+                    <span className="flex items-center justify-center rounded-xl bg-panel-alt py-1.5 text-[0.6875rem] text-ink3/40 cursor-not-allowed">
                       <Mail size={13} />
                     </span>
                   )}
@@ -301,14 +301,14 @@ export default function MobileContactScreen() {
                     <button
                       type="button"
                       onClick={() => handleStartChat(u.id)}
-                      className="flex items-center justify-center gap-1 rounded-xl bg-navy py-1.5 text-[11px] font-bold text-white hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-2xs"
+                      className="flex items-center justify-center gap-1 rounded-xl bg-navy py-1.5 text-[0.6875rem] font-bold text-white hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-2xs"
                       title="1:1 대화"
                     >
                       <MessageSquare size={13} />
                       <span>채팅</span>
                     </button>
                   ) : (
-                    <span className="flex items-center justify-center rounded-xl bg-panel-alt py-1.5 text-[10.5px] font-bold text-ink3">
+                    <span className="flex items-center justify-center rounded-xl bg-panel-alt py-1.5 text-[0.65625rem] font-bold text-ink3">
                       본인
                     </span>
                   )}

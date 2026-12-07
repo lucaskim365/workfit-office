@@ -42,7 +42,7 @@ function readJson<T>(key: string, fallback: T): T {
 function Loading() {
   return (
     <div className="grid h-60 place-items-center text-ink3">
-      <div className="flex items-center gap-2.5 text-[12.5px] font-semibold">
+      <div className="flex items-center gap-2.5 text-[0.78125rem] font-semibold">
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-border-hi border-t-teal" />
         화면을 불러오는 중…
       </div>
@@ -83,7 +83,7 @@ export default function AdminConsole({ routes }: { routes: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('--shell-top', `${HEADER_H}px`);
+    root.style.setProperty('--shell-top', `${HEADER_H / 16}rem`);
     const title = document.title;
     document.title = '관리자 콘솔 - WorkFit';
     return () => {
@@ -119,10 +119,10 @@ export default function AdminConsole({ routes }: { routes: ReactNode }) {
       type="button"
       onClick={() => navigate(ADMIN_URL)}
       title="콘솔 홈"
-      className={`flex flex-col items-center gap-[3px] rounded-[9px] py-2.5 transition-colors ${atHome ? 'bg-teal-soft' : 'hover:bg-panel-alt'}`}
+      className={`flex flex-col items-center gap-[0.1875rem] rounded-[0.5625rem] py-2.5 transition-colors ${atHome ? 'bg-teal-soft' : 'hover:bg-panel-alt'}`}
     >
       <MenuGlyph glyph="▦" size={18} color={atHome ? 'var(--color-teal)' : 'var(--color-ink3)'} />
-      <span className={`text-[8px] font-bold ${atHome ? 'text-teal' : 'text-ink3'}`}>콘솔 홈</span>
+      <span className={`text-[0.5rem] font-bold ${atHome ? 'text-teal' : 'text-ink3'}`}>콘솔 홈</span>
     </button>
   ) : (
     <button
@@ -133,36 +133,36 @@ export default function AdminConsole({ routes }: { routes: ReactNode }) {
       <span className="flex w-4 shrink-0 justify-center">
         <MenuGlyph glyph="▦" size={15} color={atHome ? '#fff' : 'var(--color-teal)'} />
       </span>
-      <span className={`flex-1 truncate text-[11.5px] font-extrabold ${atHome ? 'text-white' : 'text-navy'}`}>콘솔 홈</span>
+      <span className={`flex-1 truncate text-[0.71875rem] font-extrabold ${atHome ? 'text-white' : 'text-navy'}`}>콘솔 홈</span>
     </button>
   );
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-bg" style={{ height: 'calc(100vh / var(--font-scale, 1))' }}>
+    <div className="flex h-screen flex-col overflow-hidden bg-bg">
       <ReloginDialog />
       {/* 상단바 — 업무 화면 상단바와 같은 높이·색 */}
       <header
         className="flex shrink-0 items-center gap-2.5 px-3.5"
-        style={{ height: HEADER_H, backgroundColor: 'var(--color-header-bg)', color: 'var(--color-header-text)' }}
+        style={{ height: `${HEADER_H / 16}rem`, backgroundColor: 'var(--color-header-bg)', color: 'var(--color-header-text)' }}
       >
         <button type="button" onClick={() => navigate(ADMIN_URL)} className="flex items-center gap-2.5 transition-opacity hover:opacity-80" title="콘솔 홈">
-          <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-[7px] border border-black/5 bg-white p-0.5 shadow-sm">
+          <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-[0.4375rem] border border-black/5 bg-white p-0.5 shadow-sm">
             <img src={companyInfo?.logoUrl || defaultLogo} alt="" className="h-full w-full object-contain" />
           </span>
           <span className="text-left leading-[1.1]">
             <span className="block text-sm font-extrabold tracking-tight">
               WorkFit<span className="text-teal">Admin</span>
             </span>
-            <span className="block text-[8.5px] font-semibold opacity-70">관리자 콘솔</span>
+            <span className="block text-[0.53125rem] font-semibold opacity-70">관리자 콘솔</span>
           </span>
         </button>
         <div className="ml-auto flex items-center gap-1.5">
-          {user && <span className="px-2 text-[12px] opacity-80">{user.name}</span>}
+          {user && <span className="px-2 text-[0.75rem] opacity-80">{user.name}</span>}
           <button
             type="button"
             onClick={toWorkspace}
             title="업무 화면으로"
-            className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-semibold opacity-85 transition-all hover:bg-white/[0.08] hover:opacity-100"
+            className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[0.75rem] font-semibold opacity-85 transition-all hover:bg-white/[0.08] hover:opacity-100"
           >
             사용자 화면<ArrowUpRight size={14} />
           </button>
@@ -186,7 +186,7 @@ export default function AdminConsole({ routes }: { routes: ReactNode }) {
           topSlot={homeSlot}
         />
         <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-bg">
-          <div className="p-[18px]">
+          <div className="p-[1.125rem]">
             <Suspense fallback={<Loading />}>
               <Routes>{routes}</Routes>
             </Suspense>
@@ -197,7 +197,7 @@ export default function AdminConsole({ routes }: { routes: ReactNode }) {
       <ScrollTopButton />
       <footer
         style={{ backgroundColor: 'var(--color-header-bg)', color: 'var(--color-header-text)' }}
-        className="flex shrink-0 items-center justify-center gap-2 px-4 py-1.5 text-[10px] opacity-70"
+        className="flex shrink-0 items-center justify-center gap-2 px-4 py-1.5 text-[0.625rem] opacity-70"
       >
         <span>© {new Date().getFullYear()} WorkFit</span>
         <span>·</span>

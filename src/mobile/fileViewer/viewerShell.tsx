@@ -73,7 +73,7 @@ export function ViewerShell({
     // overscroll-none: 끌기가 페이지로 넘어가 '당겨서 새로고침'이 되지 않게(MobileFileViewer 가 페이지에도 끈다)
     <div className="fixed inset-0 z-[200] flex flex-col overscroll-none bg-[#3a3a3a]" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="flex shrink-0 items-center gap-1 bg-[#222] px-2 py-2 text-white">
-        <span className="min-w-0 flex-1 truncate px-1 text-[12.5px] font-semibold">{file.name}</span>
+        <span className="min-w-0 flex-1 truncate px-1 text-[0.78125rem] font-semibold">{file.name}</span>
         <button type="button" onClick={() => setZoom(Math.max(min, +(zoom - step).toFixed(2)))} disabled={zoom <= min} title="축소" className={btn}>
           <Minus size={16} />
         </button>
@@ -98,7 +98,7 @@ export function ViewerShell({
         <button
           type="button"
           onClick={() => setNotice('')}
-          className="absolute inset-x-4 bottom-[calc(48px+env(safe-area-inset-bottom))] rounded-lg bg-black/80 px-3 py-2 text-[12px] text-white"
+          className="absolute inset-x-4 bottom-[calc(3rem+env(safe-area-inset-bottom))] rounded-lg bg-black/80 px-3 py-2 text-[0.75rem] text-white"
         >
           {notice}
         </button>
@@ -110,7 +110,7 @@ export function ViewerShell({
 /** 열지 못했을 때 — 저장해서 다른 앱으로 */
 export function ViewerError({ file, message }: { file: ViewerFile; message: string }) {
   return (
-    <div className="py-16 text-center text-[13px] text-white/90">
+    <div className="py-16 text-center text-[0.8125rem] text-white/90">
       {message}
       <button type="button" onClick={() => saveBlob(file.blob, file.name)} className="mx-auto mt-3 block rounded-lg bg-white/15 px-4 py-2 font-semibold">
         저장해서 다른 앱으로 열기

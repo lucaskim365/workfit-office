@@ -10,6 +10,7 @@ import { USER_PRESENCE_META, USER_PRESENCE_STATUSES, type UserPresenceStatus } f
 import { useRemoveSeatLayout, useSaveSeatLayout, useSeatLayouts } from '@/features/seatLayout/useSeatLayouts';
 import { useAllUserPresences } from '@/features/userPresence/useUserPresence';
 import { Button } from '@/shared/ui/Button';
+import { rem, uiScale } from '@/shared/lib/uiScale';
 
 /** 한 칸 크기(px, 확대 100% 기준) — 엑셀 한 열 = 4칸, 한 행 = 2칸 */
 export const UNIT_W = 36;
@@ -69,8 +70,8 @@ export function SeatLayoutView({
   const shown = draft ?? active;
   const grid = shown?.grid ?? null;
 
-  /** 화면 폭에 맞춘 배율 — 배치도 영역 폭(안쪽 여백 제외) ÷ 배치도 원래 폭 */
-  const fitZoom = grid && areaWidth > 0 ? Math.max(FIT_MIN, Math.min(100, Math.floor(((areaWidth - 24) / (grid.cols * UNIT_W + 1)) * 100))) : 100;
+  /** 화면 폭에 맞춘 배율 — 배치도 영역 폭(안쪽 여백 제외, 화면 px 를 글자 크기 배율로 나눠 디자인 단위로) ÷ 배치도 원래 폭 */
+  const fitZoom = grid && areaWidth > 0 ? Math.max(FIT_MIN, Math.min(100, Math.floor(((areaWidth / uiScale() - 24) / (grid.cols * UNIT_W + 1)) * 100))) : 100;
   const zoom = zoomSetting === 'fit' ? fitZoom : zoomSetting;
   const stepZoom = (dir: 1 | -1) => {
     const next = dir > 0 ? ZOOM_STEPS.find((z) => z > zoom) : [...ZOOM_STEPS].reverse().find((z) => z < zoom);
@@ -245,7 +246,7 @@ export function SeatLayoutView({
   const uh = (UNIT_H * zoom) / 100;
 
   if (layoutsQuery.isLoading) {
-    return <div className="grid h-60 place-items-center text-[12px] font-semibold text-ink3">좌석배치도를 불러오는 중…</div>;
+    return <div className="grid h-60 place-items-center text-[0.75rem] font-semibold text-ink3">좌석배치도를 불러오는 중…</div>;
   }
 
   return (
@@ -258,7 +259,7 @@ export function SeatLayoutView({
             onChange={(e) => setDraft({ ...draft, name: e.target.value.slice(0, 30) })}
             placeholder="배치도 이름 (예: 본사 7층)"
             aria-label="배치도 이름"
-            className="h-8 w-44 rounded-lg border border-border-hi bg-panel px-2.5 text-[12px] font-bold text-ink outline-none focus:border-teal"
+            className="h-8 w-44 rounded-lg border border-border-hi bg-panel px-2.5 text-[0.75rem] font-bold text-ink outline-none focus:border-teal"
           />
         ) : (
           <div className="flex flex-wrap items-center gap-1">
@@ -267,7 +268,7 @@ export function SeatLayoutView({
                 key={l.id}
                 type="button"
                 onClick={() => setActiveId(l.id)}
-                className={`rounded-lg px-3 py-1.5 text-[11.5px] font-bold transition-colors ${l.id === active?.id ? 'bg-teal text-white' : 'text-ink3 hover:bg-panel-alt hover:text-ink'}`}
+                className={`rounded-lg px-3 py-1.5 text-[0.71875rem] font-bold transition-colors ${l.id === active?.id ? 'bg-teal text-white' : 'text-ink3 hover:bg-panel-alt hover:text-ink'}`}
               >
                 {l.name}
               </button>
@@ -280,7 +281,7 @@ export function SeatLayoutView({
             blocks={grid?.blocks ?? []}
             userMap={userMap}
             presences={presences}
-            className="flex flex-wrap items-center gap-2.5 border-l border-border pl-3 text-[10.5px] font-semibold text-ink3"
+            className="flex flex-wrap items-center gap-2.5 border-l border-border pl-3 text-[0.65625rem] font-semibold text-ink3"
           />
         )}
 
@@ -292,7 +293,7 @@ export function SeatLayoutView({
                 type="button"
                 title={t.hint}
                 onClick={() => setTool(t.key)}
-                className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors ${tool === t.key ? 'bg-teal text-white' : 'text-ink2 hover:bg-panel-alt'}`}
+                className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[0.6875rem] font-bold transition-colors ${tool === t.key ? 'bg-teal text-white' : 'text-ink2 hover:bg-panel-alt'}`}
               >
                 {t.icon}
                 {t.label}
@@ -309,12 +310,12 @@ export function SeatLayoutView({
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="이름·부서 찾기"
-                className="h-8 w-40 rounded-lg border border-border-hi bg-panel pl-7 pr-2 text-[11.5px] text-ink outline-none focus:border-teal"
+                className="h-8 w-40 rounded-lg border border-border-hi bg-panel pl-7 pr-2 text-[0.71875rem] text-ink outline-none focus:border-teal"
               />
             </label>
           )}
           {editing && grid && (
-            <div className="flex items-center gap-1 text-[10.5px] font-semibold text-ink3">
+            <div className="flex items-center gap-1 text-[0.65625rem] font-semibold text-ink3">
               <GridStepper label="가로" value={grid.cols} onMinus={() => changeGridSize(-1, 0)} onPlus={() => changeGridSize(1, 0)} />
               <GridStepper label="세로" value={grid.rows} onMinus={() => changeGridSize(0, -1)} onPlus={() => changeGridSize(0, 1)} />
             </div>
@@ -326,7 +327,7 @@ export function SeatLayoutView({
                 type="button"
                 onClick={() => setZoomSetting('fit')}
                 title="화면 폭에 맞추기"
-                className={`min-w-[52px] px-1 text-center text-[11px] font-bold ${zoomSetting === 'fit' ? 'text-teal' : 'text-ink2 hover:text-teal'}`}
+                className={`min-w-[3.25rem] px-1 text-center text-[0.6875rem] font-bold ${zoomSetting === 'fit' ? 'text-teal' : 'text-ink2 hover:text-teal'}`}
               >
                 {zoomSetting === 'fit' ? `맞춤 ${zoom}%` : `${zoom}%`}
               </button>
@@ -354,12 +355,12 @@ export function SeatLayoutView({
         </div>
       </div>
 
-      {editing && <p className="px-1 text-[11px] text-ink3">{TOOLS.find((t) => t.key === tool)?.hint} · 고른 블록은 Delete 로 지웁니다.</p>}
-      {error && <div role="alert" className="rounded-lg border border-danger/20 bg-danger/5 px-3 py-2 text-[11px] font-semibold text-danger">{error}</div>}
+      {editing && <p className="px-1 text-[0.6875rem] text-ink3">{TOOLS.find((t) => t.key === tool)?.hint} · 고른 블록은 Delete 로 지웁니다.</p>}
+      {error && <div role="alert" className="rounded-lg border border-danger/20 bg-danger/5 px-3 py-2 text-[0.6875rem] font-semibold text-danger">{error}</div>}
 
       {/* ── 본문 ── */}
       {!shown || !grid ? (
-        <div className="grid h-60 place-items-center rounded-xl border border-dashed border-border bg-panel text-center text-[12px] text-ink3">
+        <div className="grid h-60 place-items-center rounded-xl border border-dashed border-border bg-panel text-center text-[0.75rem] text-ink3">
           <div>
             등록된 좌석배치도가 없습니다.
             {canEdit && <div className="mt-2"><Button size="sm" variant="primary" onClick={startNewLayout}><Plus size={13} />첫 배치도 만들기</Button></div>}
@@ -373,7 +374,7 @@ export function SeatLayoutView({
           */}
           <div ref={areaRef} className="min-w-0 flex-1 overflow-auto rounded-xl border border-border bg-panel p-3 [contain:inline-size]">
             {editing && grid.blocks.length === 0 && (
-              <div className="mb-2 flex items-center gap-2 rounded-lg bg-teal-soft/30 px-3 py-2 text-[11px] text-ink2">
+              <div className="mb-2 flex items-center gap-2 rounded-lg bg-teal-soft/30 px-3 py-2 text-[0.6875rem] text-ink2">
                 빈 배치도입니다. 칸을 끌어서 자리를 그리거나
                 <Button size="sm" onClick={applyTemplate}><LayoutTemplate size={13} />본사 템플릿 불러오기</Button>
               </div>
@@ -385,13 +386,13 @@ export function SeatLayoutView({
               onPointerUp={onCanvasPointerUp}
               className={`relative select-none ${editing ? (tool === 'select' ? 'cursor-default' : 'cursor-crosshair') : ''}`}
               style={{
-                width: grid.cols * uw + 1,
-                height: grid.rows * uh + 1,
+                width: `calc(${rem(grid.cols * uw)} + 1px)`,
+                height: `calc(${rem(grid.rows * uh)} + 1px)`,
                 // 편집 중에는 칸 눈금을 보인다
                 backgroundImage: editing
                   ? 'linear-gradient(to right, rgb(148 163 184 / 0.25) 1px, transparent 1px), linear-gradient(to bottom, rgb(148 163 184 / 0.25) 1px, transparent 1px)'
                   : undefined,
-                backgroundSize: editing ? `${uw}px ${uh}px` : undefined,
+                backgroundSize: editing ? `${rem(uw)} ${rem(uh)}` : undefined,
               }}
             >
               {grid.blocks.map((b) => {
@@ -423,7 +424,7 @@ export function SeatLayoutView({
               {drag?.type === 'draw' && (
                 <div
                   className={`pointer-events-none absolute border-2 border-dashed ${dragValid ? 'border-teal bg-teal-soft/30' : 'border-danger bg-danger/10'}`}
-                  style={{ left: drag.rect.col * uw, top: drag.rect.row * uh, width: drag.rect.colSpan * uw + 1, height: drag.rect.rowSpan * uh + 1 }}
+                  style={{ left: rem(drag.rect.col * uw), top: rem(drag.rect.row * uh), width: `calc(${rem(drag.rect.colSpan * uw)} + 1px)`, height: `calc(${rem(drag.rect.rowSpan * uh)} + 1px)` }}
                 />
               )}
             </div>
@@ -544,11 +545,11 @@ export function SeatBlockBox({
 
   // 맞닿은 블록의 테두리가 한 줄로 겹치도록 폭·높이에 1px 을 더한다
   const style: React.CSSProperties = {
-    left: rect.col * uw,
-    top: rect.row * uh,
-    width: rect.colSpan * uw + 1,
-    height: rect.rowSpan * uh + 1,
-    fontSize: `${11 * scale}px`,
+    left: rem(rect.col * uw),
+    top: rem(rect.row * uh),
+    width: `calc(${rem(rect.colSpan * uw)} + 1px)`,
+    height: `calc(${rem(rect.rowSpan * uh)} + 1px)`,
+    fontSize: rem(11 * scale),
   };
 
   const box =
@@ -580,9 +581,9 @@ export function SeatBlockBox({
               {user.name}
               {user.position && <span className="ml-0.5 font-semibold text-ink2">{user.position}</span>}
             </span>
-            <span className="max-w-full truncate text-ink3" style={{ fontSize: `${9.5 * scale}px` }}>{user.dept}</span>
+            <span className="max-w-full truncate text-ink3" style={{ fontSize: rem(9.5 * scale) }}>{user.dept}</span>
             {meta && (
-              <span className={`mt-px inline-flex max-w-full items-center gap-1 font-bold ${meta.textColor}`} style={{ fontSize: `${9 * scale}px` }}>
+              <span className={`mt-px inline-flex max-w-full items-center gap-1 font-bold ${meta.textColor}`} style={{ fontSize: rem(9 * scale) }}>
                 <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dotColor}`} />
                 <span className="truncate">{meta.label}</span>
               </span>
@@ -636,22 +637,22 @@ function BlockEditorPanel({
     .sort((a, b) => Number(seatOf.has(a.id)) - Number(seatOf.has(b.id)) || a.dept.localeCompare(b.dept, 'ko') || a.name.localeCompare(b.name, 'ko'));
 
   return (
-    <aside className="sticky top-[calc(var(--shell-top)+12px)] flex max-h-[calc(80vh/var(--font-scale,1))] w-[260px] shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-panel shadow-md">
+    <aside className="sticky top-[calc(var(--shell-top)+0.75rem)] flex max-h-[80vh] w-[16.25rem] shrink-0 flex-col overflow-hidden rounded-xl border border-border bg-panel shadow-md">
       <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
-        <span className="text-[12.5px] font-extrabold text-ink">
+        <span className="text-[0.78125rem] font-extrabold text-ink">
           {SEAT_BLOCK_KIND_LABELS[block.kind]} 블록
-          <span className="ml-1.5 text-[10.5px] font-semibold text-ink3">가로 {block.colSpan}칸 × 세로 {block.rowSpan}칸</span>
+          <span className="ml-1.5 text-[0.65625rem] font-semibold text-ink3">가로 {block.colSpan}칸 × 세로 {block.rowSpan}칸</span>
         </span>
         <button type="button" onClick={onClose} aria-label="닫기" className="text-ink3 hover:text-ink"><X size={15} /></button>
       </div>
-      <div className="space-y-2 border-b border-border px-3 py-2.5 text-[11px]">
+      <div className="space-y-2 border-b border-border px-3 py-2.5 text-[0.6875rem]">
         <div className="flex gap-1">
           {(Object.keys(SEAT_BLOCK_KIND_LABELS) as SeatBlockKind[]).map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => onKind(k)}
-              className={`flex-1 rounded-md py-1 text-[11px] font-bold ${block.kind === k ? 'bg-teal text-white' : 'bg-panel-alt text-ink2 hover:bg-border/40'}`}
+              className={`flex-1 rounded-md py-1 text-[0.6875rem] font-bold ${block.kind === k ? 'bg-teal text-white' : 'bg-panel-alt text-ink2 hover:bg-border/40'}`}
             >
               {SEAT_BLOCK_KIND_LABELS[k]}
             </button>
@@ -664,7 +665,7 @@ function BlockEditorPanel({
             onChange={(e) => onLabel(e.target.value)}
             rows={2}
             placeholder={block.kind === 'room' ? '예: 대회의실' : block.kind === 'label' ? '예: ◀▶' : ''}
-            className="mt-0.5 w-full resize-none rounded-md border border-border-hi bg-panel px-2 py-1 text-[11px] text-ink outline-none focus:border-teal"
+            className="mt-0.5 w-full resize-none rounded-md border border-border-hi bg-panel px-2 py-1 text-[0.6875rem] text-ink outline-none focus:border-teal"
           />
         </label>
         {block.kind === 'seat' && (
@@ -685,7 +686,7 @@ function BlockEditorPanel({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="이름·부서로 찾아 지정"
-              className="h-8 w-full rounded-md border border-border-hi bg-panel px-2.5 text-[11.5px] text-ink outline-none focus:border-teal"
+              className="h-8 w-full rounded-md border border-border-hi bg-panel px-2.5 text-[0.71875rem] text-ink outline-none focus:border-teal"
             />
           </div>
           <ul className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
@@ -698,14 +699,14 @@ function BlockEditorPanel({
                     type="button"
                     onClick={() => onAssign(u.id)}
                     disabled={here}
-                    className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-[11px] ${here ? 'bg-teal-soft/40' : 'hover:bg-panel-alt'}`}
+                    className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-[0.6875rem] ${here ? 'bg-teal-soft/40' : 'hover:bg-panel-alt'}`}
                   >
                     <span className="min-w-0">
                       <span className="font-bold text-ink">{u.name}</span>
                       <span className="ml-1 text-ink3">{u.position}</span>
-                      <span className="block truncate text-[10px] text-ink3">{u.dept}</span>
+                      <span className="block truncate text-[0.625rem] text-ink3">{u.dept}</span>
                     </span>
-                    {other && <span className="shrink-0 text-[9.5px] font-semibold text-ink3">{here ? '이 자리' : '다른 자리에서 이동'}</span>}
+                    {other && <span className="shrink-0 text-[0.59375rem] font-semibold text-ink3">{here ? '이 자리' : '다른 자리에서 이동'}</span>}
                   </button>
                 </li>
               );

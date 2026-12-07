@@ -143,44 +143,44 @@ export default function LogMgmtScreen() {
       {/* ── 상단 실시간 로그인 관제 KPI 카드 ── */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="flex flex-col rounded-xl border border-border bg-panel p-4 shadow-2xs">
-          <span className="text-[11px] font-bold text-ink3">오늘 로그인 총 횟수</span>
+          <span className="text-[0.6875rem] font-bold text-ink3">오늘 로그인 총 횟수</span>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="font-mono text-2xl font-black text-teal">{stats.todayLoginCount}</span>
-            <span className="text-[11px] font-semibold text-ink3">회</span>
+            <span className="text-[0.6875rem] font-semibold text-ink3">회</span>
           </div>
-          <span className="mt-1 text-[10px] text-ink3">금일 00:00 이후 접속 집계</span>
+          <span className="mt-1 text-[0.625rem] text-ink3">금일 00:00 이후 접속 집계</span>
         </div>
 
         <div className="flex flex-col rounded-xl border border-border bg-panel p-4 shadow-2xs">
-          <span className="text-[11px] font-bold text-ink3">오늘 접속 임직원 수</span>
+          <span className="text-[0.6875rem] font-bold text-ink3">오늘 접속 임직원 수</span>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="font-mono text-2xl font-black text-navy">{stats.todayUniqueUserCount}</span>
-            <span className="text-[11px] font-semibold text-ink3">명</span>
+            <span className="text-[0.6875rem] font-semibold text-ink3">명</span>
           </div>
-          <span className="mt-1 text-[10px] text-ink3">오늘 로그인한 고유 계정</span>
+          <span className="mt-1 text-[0.625rem] text-ink3">오늘 로그인한 고유 계정</span>
         </div>
 
         <div className="flex flex-col rounded-xl border border-border bg-panel p-4 shadow-2xs">
-          <span className="text-[11px] font-bold text-ink3">최근 1시간 활성 접속</span>
+          <span className="text-[0.6875rem] font-bold text-ink3">최근 1시간 활성 접속</span>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="font-mono text-2xl font-black text-amber">{stats.recent1HourCount}</span>
-            <span className="text-[11px] font-semibold text-ink3">건</span>
+            <span className="text-[0.6875rem] font-semibold text-ink3">건</span>
           </div>
-          <span className="mt-1 text-[10px] text-ink3">실시간 세션 유입 현황</span>
+          <span className="mt-1 text-[0.625rem] text-ink3">실시간 세션 유입 현황</span>
         </div>
 
         <div className="flex flex-col rounded-xl border border-border bg-panel p-4 shadow-2xs">
-          <span className="text-[11px] font-bold text-ink3">전체 누적 로그</span>
+          <span className="text-[0.6875rem] font-bold text-ink3">전체 누적 로그</span>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="font-mono text-2xl font-black text-ink">{stats.totalLogCount}</span>
-            <span className="text-[11px] font-semibold text-ink3">건</span>
+            <span className="text-[0.6875rem] font-semibold text-ink3">건</span>
           </div>
-          <span className="mt-1 text-[10px] text-ink3">접속 및 변경 감사 기록</span>
+          <span className="mt-1 text-[0.625rem] text-ink3">접속 및 변경 감사 기록</span>
         </div>
       </div>
 
       {/* ── 관제 탭 전환 바 ── */}
-      <div className="flex border-b border-border bg-panel text-[12.5px] font-bold">
+      <div className="flex border-b border-border bg-panel text-[0.78125rem] font-bold">
         <button
           type="button"
           onClick={() => setActiveTab('login')}
@@ -214,13 +214,13 @@ export default function LogMgmtScreen() {
               <DateInput
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="h-8 rounded-lg border border-border bg-panel-alt/50 px-2 text-[11px] font-bold text-ink outline-none focus:border-teal"
+                className="h-8 rounded-lg border border-border bg-panel-alt/50 px-2 text-[0.6875rem] font-bold text-ink outline-none focus:border-teal"
               />
               <span className="text-ink3 text-xs">~</span>
               <DateInput
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="h-8 rounded-lg border border-border bg-panel-alt/50 px-2 text-[11px] font-bold text-ink outline-none focus:border-teal"
+                className="h-8 rounded-lg border border-border bg-panel-alt/50 px-2 text-[0.6875rem] font-bold text-ink outline-none focus:border-teal"
               />
             </div>
           </FilterField>
@@ -250,13 +250,13 @@ export default function LogMgmtScreen() {
       {/* ── 로그 목록 테이블 ── */}
       <Card
         title={activeTab === 'login' ? '실시간 로그인 접속 로그' : '전체 시스템 감사 로그'}
-        action={<span className="text-[10.5px] text-ink3">조회된 이력: 총 {rows.length}건</span>}
+        action={<span className="text-[0.65625rem] text-ink3">조회된 이력: 총 {rows.length}건</span>}
         bodyClassName="p-0"
       >
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[11.5px]">
+          <table className="w-full border-collapse text-[0.71875rem]">
             <thead>
-              <tr className="border-b border-border bg-panel-alt text-[10.5px] font-bold text-ink2">
+              <tr className="border-b border-border bg-panel-alt text-[0.65625rem] font-bold text-ink2">
                 <th className="px-3.5 py-2.5 text-left w-40 whitespace-nowrap">발생 일시</th>
                 <th className="px-3.5 py-2.5 text-left w-36 whitespace-nowrap">사용자 (사번)</th>
                 <th className="px-3.5 py-2.5 text-center w-20 whitespace-nowrap">유형</th>
@@ -268,7 +268,7 @@ export default function LogMgmtScreen() {
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="border-b border-border px-3 py-12 text-center text-[12px] text-ink3">
+                  <td colSpan={6} className="border-b border-border px-3 py-12 text-center text-[0.75rem] text-ink3">
                     {isLoading ? '로그 데이터를 실시간으로 불러오는 중…' : '기록된 로그가 없습니다.'}
                   </td>
                 </tr>

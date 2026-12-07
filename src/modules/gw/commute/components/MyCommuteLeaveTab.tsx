@@ -156,7 +156,7 @@ export function MyCommuteLeaveTab({
   }, [bal.myDocs, requestFilter]);
 
   if (!user) {
-    return <div className="p-10 text-center text-[13px] text-ink3">로그인이 필요합니다.</div>;
+    return <div className="p-10 text-center text-[0.8125rem] text-ink3">로그인이 필요합니다.</div>;
   }
 
   return (
@@ -168,11 +168,11 @@ export function MyCommuteLeaveTab({
         {/* 카드 1: 오늘의 근태 */}
         <div className="rounded-xl border border-border bg-panel p-4 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11.5px] font-bold text-ink2 flex items-center gap-1.5">
+            <span className="text-[0.71875rem] font-bold text-ink2 flex items-center gap-1.5">
               <Clock size={14} className="text-teal" />
               <span>오늘의 근태</span>
             </span>
-            <span className="rounded bg-panel-alt px-2 py-0.5 text-[10px] font-bold text-ink3">
+            <span className="rounded bg-panel-alt px-2 py-0.5 text-[0.625rem] font-bold text-ink3">
               정규 {policyStartTime}~{policyEndTime}
             </span>
           </div>
@@ -180,22 +180,22 @@ export function MyCommuteLeaveTab({
           <div className="my-2.5">
             {todayRecord?.status === 'outside' ? (
               <div className="py-1">
-                <div className="text-[18px] font-extrabold text-ink flex items-center gap-1.5">
+                <div className="text-[1.125rem] font-extrabold text-ink flex items-center gap-1.5">
                   <Briefcase size={16} className="text-teal" />
                   <span>{todayRecord.outsideName || '외근 중'}</span>
                 </div>
-                <div className="text-[11px] text-ink3">
+                <div className="text-[0.6875rem] text-ink3">
                   {todayRecord.inAt ? `태그 기록(${timeOf(todayRecord.inAt)}) 포함 ` : ''}
                   승인된 외근 일정이 적용되어 정상 인정됩니다.
                 </div>
               </div>
             ) : todayRecord?.status === 'trip' ? (
               <div className="py-1">
-                <div className="text-[18px] font-extrabold text-ink flex items-center gap-1.5">
+                <div className="text-[1.125rem] font-extrabold text-ink flex items-center gap-1.5">
                   <Briefcase size={16} className="text-teal" />
                   <span>{todayRecord.tripName || '출장 중'}</span>
                 </div>
-                <div className="text-[11px] text-ink3">
+                <div className="text-[0.6875rem] text-ink3">
                   {todayRecord.inAt ? `태그 기록(${timeOf(todayRecord.inAt)}) 포함 ` : ''}
                   승인된 출장 일정이 적용되어 정상 인정됩니다.
                 </div>
@@ -203,55 +203,55 @@ export function MyCommuteLeaveTab({
             ) : todayRecord?.inAt ? (
               <div className="space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-[20px] font-extrabold text-teal tabular-nums">
+                  <span className="text-[1.25rem] font-extrabold text-teal tabular-nums">
                     {timeOf(todayRecord.inAt)} 출근
                   </span>
-                  <span className="text-[11px] font-semibold text-ink3">
+                  <span className="text-[0.6875rem] font-semibold text-ink3">
                     {todayRecord.outAt ? `· ${timeOf(todayRecord.outAt)} 퇴근` : '· 근무 중'}
                   </span>
                 </div>
-                <div className="text-[11px] text-ink2">
+                <div className="text-[0.6875rem] text-ink2">
                   금일 인정 근무: <strong className="text-ink">{hourText(todayRecord.totalMin)}</strong>
                 </div>
               </div>
             ) : todayRecord?.status === 'leave' ? (
               <div className="py-1">
-                <div className="text-[18px] font-extrabold text-ink flex items-center gap-1.5">
+                <div className="text-[1.125rem] font-extrabold text-ink flex items-center gap-1.5">
                   <CalendarCheck2 size={16} className="text-teal" />
                   <span>{todayRecord.leaveName || '휴가 중'}</span>
                 </div>
-                <div className="text-[11px] text-ink3">승인된 휴가 일정이 적용되었습니다.</div>
+                <div className="text-[0.6875rem] text-ink3">승인된 휴가 일정이 적용되었습니다.</div>
               </div>
             ) : todayRecord?.status === 'holiday_work' ? (
               <div className="py-1">
-                <div className="text-[18px] font-extrabold text-ink">휴일근무</div>
-                <div className="text-[11px] text-ink3">승인된 휴일근무 신청이 적용되었습니다.</div>
+                <div className="text-[1.125rem] font-extrabold text-ink">휴일근무</div>
+                <div className="text-[0.6875rem] text-ink3">승인된 휴일근무 신청이 적용되었습니다.</div>
               </div>
             ) : getKoreanHoliday(todayStr, holidayMap) && !isWeekend(todayStr) ? (
               <div className="py-1">
-                <div className="text-[18px] font-extrabold text-ink3">{getKoreanHoliday(todayStr, holidayMap)}</div>
-                <div className="text-[11px] text-ink3">공휴일 휴무입니다.</div>
+                <div className="text-[1.125rem] font-extrabold text-ink3">{getKoreanHoliday(todayStr, holidayMap)}</div>
+                <div className="text-[0.6875rem] text-ink3">공휴일 휴무입니다.</div>
               </div>
             ) : isWeekend(todayStr) ? (
               <div className="py-1">
-                <div className="text-[18px] font-extrabold text-ink3">주말 휴무</div>
-                <div className="text-[11px] text-ink3">편안한 주말 보내세요.</div>
+                <div className="text-[1.125rem] font-extrabold text-ink3">주말 휴무</div>
+                <div className="text-[0.6875rem] text-ink3">편안한 주말 보내세요.</div>
               </div>
             ) : (
               <div className="py-1">
-                <div className="text-[18px] font-extrabold text-ink">미체크 / 출근 전</div>
-                <div className="text-[11px] text-ink3">CAPS 출입 리더기에 태그해 주세요.</div>
+                <div className="text-[1.125rem] font-extrabold text-ink">미체크 / 출근 전</div>
+                <div className="text-[0.6875rem] text-ink3">CAPS 출입 리더기에 태그해 주세요.</div>
               </div>
             )}
           </div>
 
-          <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px] text-ink3">
+          <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[0.6875rem] text-ink3">
             <span>기준일: {todayStr}</span>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => nav(`/gw/approval/new?type=외근&date=${todayStr}`)}
-                className="text-[10.5px] font-bold text-ink2 hover:text-teal hover:underline"
+                className="text-[0.65625rem] font-bold text-ink2 hover:text-teal hover:underline"
               >
                 외근 신청
               </button>
@@ -259,7 +259,7 @@ export function MyCommuteLeaveTab({
               <button
                 type="button"
                 onClick={() => nav(`/gw/approval/new?type=국내출장&date=${todayStr}`)}
-                className="text-[10.5px] font-bold text-ink2 hover:text-teal hover:underline"
+                className="text-[0.65625rem] font-bold text-ink2 hover:text-teal hover:underline"
               >
                 출장 신청
               </button>
@@ -270,7 +270,7 @@ export function MyCommuteLeaveTab({
         {/* 카드 2: 내 연차 잔여 & 휴가 신청 퀵 액션 */}
         <div className="rounded-xl border border-border bg-panel p-4 shadow-2xs flex flex-col justify-between relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-[11.5px] font-bold text-ink2 flex items-center gap-1.5">
+            <span className="text-[0.71875rem] font-bold text-ink2 flex items-center gap-1.5">
               <CalendarCheck2 size={14} className="text-teal" />
               <span>내 연차 현황</span>
             </span>
@@ -278,7 +278,7 @@ export function MyCommuteLeaveTab({
               <button
                 type="button"
                 onClick={() => nav(`/gw/approval/new?type=휴가&date=${todayStr}`)}
-                className="flex items-center gap-1 rounded-md bg-teal px-2.5 py-1 text-[11px] font-bold text-white shadow-2xs hover:bg-teal/90 transition-all"
+                className="flex items-center gap-1 rounded-md bg-teal px-2.5 py-1 text-[0.6875rem] font-bold text-white shadow-2xs hover:bg-teal/90 transition-all"
               >
                 <PlusCircle size={12} />
                 <span>휴가 신청</span>
@@ -288,16 +288,16 @@ export function MyCommuteLeaveTab({
 
           <div className="my-2">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-[26px] font-extrabold tabular-nums text-teal">{bal.remaining}</span>
-              <span className="text-[12px] font-bold text-ink3">/ {bal.grant}일 잔여</span>
+              <span className="text-[1.625rem] font-extrabold tabular-nums text-teal">{bal.remaining}</span>
+              <span className="text-[0.75rem] font-bold text-ink3">/ {bal.grant}일 잔여</span>
             </div>
             {bal.leaveYear && (
-              <div className="mt-0.5 text-[10.5px] font-medium text-ink3 tabular-nums">
+              <div className="mt-0.5 text-[0.65625rem] font-medium text-ink3 tabular-nums">
                 연차 기간 {bal.leaveYear.start} ~ {bal.leaveYear.end}
               </div>
             )}
             {bal.pastYears?.[0] && (
-              <div className="mt-0.5 text-[10.5px] font-medium text-ink3 tabular-nums">
+              <div className="mt-0.5 text-[0.65625rem] font-medium text-ink3 tabular-nums">
                 지난 기간({bal.pastYears[0].start} ~ {bal.pastYears[0].end}) 부여 {bal.pastYears[0].grantedDays}일 · 사용 {bal.pastYears[0].usedDays}일
                 {bal.pastYears[0].expiredDays > 0 && !bal.pastYears[0].beforeRecords && <> · 소멸 <span className="font-bold text-rose-500">{bal.pastYears[0].expiredDays}일</span></>}
               </div>
@@ -308,7 +308,7 @@ export function MyCommuteLeaveTab({
                 style={{ width: `${bal.grant > 0 ? Math.min(100, Math.max(0, (bal.remaining / bal.grant) * 100)) : 0}%` }}
               />
             </div>
-            <div className="flex justify-between text-[10.5px] text-ink3 font-medium">
+            <div className="flex justify-between text-[0.65625rem] text-ink3 font-medium">
               <span>사용 완료: <strong>{bal.used}일</strong></span>
               {bal.pending > 0 && <span className="text-amber font-bold">결재 대기: {bal.pending}일</span>}
               <button
@@ -323,7 +323,7 @@ export function MyCommuteLeaveTab({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-teal/20 flex items-center justify-between text-[10.5px] text-teal font-medium">
+          <div className="pt-2 border-t border-teal/20 flex items-center justify-between text-[0.65625rem] text-teal font-medium">
             <span>법정 발생 기준 적용</span>
             {bal.substituteHoliday.expiringSoonCount > 0 && (
               <button
@@ -340,18 +340,18 @@ export function MyCommuteLeaveTab({
         {/* 카드 3: 이번 달 근무 요약 & 예정 일정 */}
         <div className="rounded-xl border border-border bg-panel p-4 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11.5px] font-bold text-ink2 flex items-center gap-1.5">
+            <span className="text-[0.71875rem] font-bold text-ink2 flex items-center gap-1.5">
               <Briefcase size={14} className="text-teal" />
               <span>{monthTitle(month)} 근무 요약</span>
             </span>
             {upcomingDoc && (
-              <span className="rounded bg-purple-500/15 px-2 py-0.5 text-[9.5px] font-extrabold text-purple-600 border border-purple-500/25">
+              <span className="rounded bg-purple-500/15 px-2 py-0.5 text-[0.59375rem] font-extrabold text-purple-600 border border-purple-500/25">
                 {upcomingDDayText} 예정
               </span>
             )}
           </div>
 
-          <div className="my-2 space-y-1 text-[11.5px]">
+          <div className="my-2 space-y-1 text-[0.71875rem]">
             <div className="flex justify-between py-0.5">
               <span className="text-ink3">출근 일수 / 인정 시간</span>
               <span className="font-extrabold text-ink tabular-nums">
@@ -371,7 +371,7 @@ export function MyCommuteLeaveTab({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-border/60 text-[10.5px] text-ink3 truncate">
+          <div className="pt-2 border-t border-border/60 text-[0.65625rem] text-ink3 truncate">
             {upcomingDoc ? (
               <span className="text-purple-600 font-semibold">
                 예정: [{upcomingDoc.form?.leaveType}] {upcomingDoc.form?.startDate} ({upcomingDoc.form?.days}일)
@@ -402,7 +402,7 @@ export function MyCommuteLeaveTab({
             </button>
             <Button size="sm" onClick={() => setMonth(thisMonth())}>이번 달</Button>
             <button type="button" onClick={() => setMonth((v) => moveMonth(v, 1))} aria-label="다음 달" className={navButton}>›</button>
-            <h2 className="ml-1 text-[13.5px] font-extrabold text-ink">
+            <h2 className="ml-1 text-[0.84375rem] font-extrabold text-ink">
               {monthTitle(month)} · {user.name}
             </h2>
           </div>
@@ -412,7 +412,7 @@ export function MyCommuteLeaveTab({
               <button
                 type="button"
                 onClick={() => setDisplayMode('calendar')}
-                className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-all ${
+                className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[0.6875rem] font-bold transition-all ${
                   displayMode === 'calendar' ? 'bg-teal text-white shadow-2xs' : 'text-ink3 hover:text-ink2'
                 }`}
               >
@@ -422,7 +422,7 @@ export function MyCommuteLeaveTab({
               <button
                 type="button"
                 onClick={() => setDisplayMode('table')}
-                className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-all ${
+                className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[0.6875rem] font-bold transition-all ${
                   displayMode === 'table' ? 'bg-teal text-white shadow-2xs' : 'text-ink3 hover:text-ink2'
                 }`}
               >
@@ -434,13 +434,13 @@ export function MyCommuteLeaveTab({
         </div>
 
         {isLoading ? (
-          <div className="grid min-h-64 place-items-center text-[11.5px] text-ink3">근태 기록을 불러오는 중…</div>
+          <div className="grid min-h-64 place-items-center text-[0.71875rem] text-ink3">근태 기록을 불러오는 중…</div>
         ) : monthRows.length === 0 ? (
-          <div className="grid min-h-64 place-items-center text-[11.5px] text-ink3">이 달의 기록이 없습니다.</div>
+          <div className="grid min-h-64 place-items-center text-[0.71875rem] text-ink3">이 달의 기록이 없습니다.</div>
         ) : displayMode === 'calendar' ? (
           /* 캘린더 그리드 렌더러 */
           <div className="p-3">
-            <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold pb-2 border-b border-border mb-1.5">
+            <div className="grid grid-cols-7 gap-1.5 text-center text-[0.6875rem] font-bold pb-2 border-b border-border mb-1.5">
               <div className="text-rose-500">일 (Sun)</div>
               <div className="text-ink">월 (Mon)</div>
               <div className="text-ink">화 (Tue)</div>
@@ -455,7 +455,7 @@ export function MyCommuteLeaveTab({
                 const [y, m] = month.split('-').map(Number);
                 const firstDayOfWeek = new Date(y, m - 1, 1).getDay();
                 return Array.from({ length: firstDayOfWeek }).map((_, idx) => (
-                  <div key={`empty-${idx}`} className="min-h-[86px] rounded-lg border border-transparent p-1.5 bg-panel-alt/15" />
+                  <div key={`empty-${idx}`} className="min-h-[5.375rem] rounded-lg border border-transparent p-1.5 bg-panel-alt/15" />
                 ));
               })()}
 
@@ -471,7 +471,7 @@ export function MyCommuteLeaveTab({
                 return (
                   <div
                     key={row.date}
-                    className={`flex min-h-[86px] flex-col rounded-lg border p-1.5 transition-all ${
+                    className={`flex min-h-[5.375rem] flex-col rounded-lg border p-1.5 transition-all ${
                       isBeforeHireDay
                         ? 'border-border/40 bg-panel-alt/10 opacity-40'
                         : isCurToday
@@ -486,20 +486,20 @@ export function MyCommuteLeaveTab({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1">
                         <span
-                          className={`text-[12px] font-extrabold ${
+                          className={`text-[0.75rem] font-extrabold ${
                             isBeforeHireDay ? 'text-ink3/50' : holiday || isSun ? 'text-rose-500' : isSat ? 'text-blue-500' : 'text-ink'
                           }`}
                         >
                           {dayNum}
                         </span>
                         {isCurToday && (
-                          <span className="rounded bg-teal px-1 py-0.2 text-[8.5px] font-bold text-white">
+                          <span className="rounded bg-teal px-1 py-0.2 text-[0.53125rem] font-bold text-white">
                             오늘
                           </span>
                         )}
                       </div>
                       {holiday && (
-                        <span className="text-[8.5px] font-bold text-rose-500 truncate max-w-[55px]" title={holiday}>
+                        <span className="text-[0.53125rem] font-bold text-rose-500 truncate max-w-[3.4375rem]" title={holiday}>
                           {holiday}
                         </span>
                       )}
@@ -510,22 +510,22 @@ export function MyCommuteLeaveTab({
                       {row.status === 'leave' || ((row.status === 'outside' || row.status === 'trip') && !row.inAt && !row.outAt) ? (
                         <div className="flex flex-col items-center gap-0.5 rounded-md bg-panel-alt/60 p-1 border border-border">
                           <StatusBadges chips={describeCommuteRecord(row)} className="flex-col" />
-                          <div className="text-[8.5px] font-medium text-ink3">승인 완료</div>
+                          <div className="text-[0.53125rem] font-medium text-ink3">승인 완료</div>
                         </div>
                       ) : row.inAt || row.outAt ? (
                         /* 출퇴근 기록이 있는 경우 */
                         <>
-                          <div className="rounded bg-panel-alt/80 px-1.5 py-0.5 text-[9.5px] font-semibold text-ink2 tabular-nums">
+                          <div className="rounded bg-panel-alt/80 px-1.5 py-0.5 text-[0.59375rem] font-semibold text-ink2 tabular-nums">
                             <div className="flex justify-between">
-                              <span className="text-ink3 text-[8.5px]">출근</span>
+                              <span className="text-ink3 text-[0.53125rem]">출근</span>
                               <span className="font-bold text-ink">{timeOf(row.inAt)}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-ink3 text-[8.5px]">퇴근</span>
+                              <span className="text-ink3 text-[0.53125rem]">퇴근</span>
                               <span className="font-bold text-ink">{timeOf(row.outAt)}</span>
                             </div>
                           </div>
-                          <div className="flex items-center justify-between gap-1 text-[9px] px-0.5">
+                          <div className="flex items-center justify-between gap-1 text-[0.5625rem] px-0.5">
                             <span className="text-teal font-bold">{hourText(row.totalMin)}</span>
                             {/* 반차·지각·외근·휴근·미기록 등 겹친 상태를 함께 보인다(정상은 생략) */}
                             <StatusBadges compact chips={describeCommuteRecord(row).filter((c) => c.kind !== 'normal')} />
@@ -533,7 +533,7 @@ export function MyCommuteLeaveTab({
                         </>
                       ) : (
                         /* 기록 없음 / 휴무 */
-                        <div className="py-1 text-center text-[9px] text-ink3/70">
+                        <div className="py-1 text-center text-[0.5625rem] text-ink3/70">
                           {isBeforeHireDay || row.status === 'unknown' ? (
                             <span className="text-ink3/40 font-mono">—</span>
                           ) : row.status === 'holiday_work' ? (
@@ -562,9 +562,9 @@ export function MyCommuteLeaveTab({
         ) : (
           /* 테이블 목록 렌더러 */
           <div className="overflow-x-auto p-2">
-            <table className="w-full border-collapse text-left text-[11px]">
+            <table className="w-full border-collapse text-left text-[0.6875rem]">
               <thead>
-                <tr className="border-b border-border text-[10px] font-bold text-ink2 bg-panel-alt/40">
+                <tr className="border-b border-border text-[0.625rem] font-bold text-ink2 bg-panel-alt/40">
                   <th className="p-2">날짜</th>
                   <th className="p-2">출근</th>
                   <th className="p-2">퇴근</th>
@@ -586,7 +586,7 @@ export function MyCommuteLeaveTab({
                         <span className={isBeforeHireDay ? 'text-ink3/50' : holiday || isSun ? 'text-rose-500' : isSat ? 'text-blue-500' : 'text-ink'}>
                           {row.date.slice(5).replace('-', '/')}
                         </span>
-                        {holiday && !isBeforeHireDay && <span className="ml-1 text-[9px] text-rose-500 font-bold">({holiday})</span>}
+                        {holiday && !isBeforeHireDay && <span className="ml-1 text-[0.5625rem] text-rose-500 font-bold">({holiday})</span>}
                       </td>
                       <td className="p-2 font-medium tabular-nums">{timeOf(row.inAt)}</td>
                       <td className="p-2 font-medium tabular-nums">{timeOf(row.outAt)}</td>
@@ -594,12 +594,12 @@ export function MyCommuteLeaveTab({
                       <td className="p-2 text-ink2">{row.lateMin > 0 ? `${row.lateMin}분` : '—'}</td>
                       <td className="p-2">
                         {isBeforeHireDay ? (
-                          <span className="text-ink3/40 text-[10px]">—</span>
+                          <span className="text-ink3/40 text-[0.625rem]">—</span>
                         ) : (
                           <StatusBadges
                             chips={describeCommuteRecord(row)}
                             className="justify-start"
-                            empty={row.inAt || row.outAt ? null : <span className="text-ink3 text-[10px]">—</span>}
+                            empty={row.inAt || row.outAt ? null : <span className="text-ink3 text-[0.625rem]">—</span>}
                           />
                         )}
                       </td>
@@ -611,7 +611,7 @@ export function MyCommuteLeaveTab({
           </div>
         )}
 
-        <div className="flex items-center gap-1.5 px-4 py-2.5 text-[10.5px] text-ink3 border-t border-border bg-panel-alt/20">
+        <div className="flex items-center gap-1.5 px-4 py-2.5 text-[0.65625rem] text-ink3 border-t border-border bg-panel-alt/20">
           <Info size={12} className="text-teal shrink-0" />
           <span>CAPS 게이트 태그 기록과 전자결재 승인 휴가가 자동 취합된 공식 근태 내역입니다.</span>
         </div>
@@ -625,7 +625,7 @@ export function MyCommuteLeaveTab({
           <button
             type="button"
             onClick={() => setHistoryTab('annual')}
-            className={`px-4 py-2.5 text-[12px] font-bold transition-all border-b-2 -mb-[2px] ${
+            className={`px-4 py-2.5 text-[0.75rem] font-bold transition-all border-b-2 -mb-[0.125rem] ${
               historyTab === 'annual' ? 'border-teal text-teal bg-panel' : 'border-transparent text-ink3 hover:text-ink'
             }`}
           >
@@ -634,7 +634,7 @@ export function MyCommuteLeaveTab({
           <button
             type="button"
             onClick={() => setHistoryTab('requests')}
-            className={`px-4 py-2.5 text-[12px] font-bold transition-all border-b-2 -mb-[2px] ${
+            className={`px-4 py-2.5 text-[0.75rem] font-bold transition-all border-b-2 -mb-[0.125rem] ${
               historyTab === 'requests' ? 'border-teal text-teal bg-panel' : 'border-transparent text-ink3 hover:text-ink'
             }`}
           >
@@ -646,8 +646,8 @@ export function MyCommuteLeaveTab({
           {historyTab === 'annual' ? (
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="text-[12px] font-bold text-ink">연차·휴가 변동 상세 내역</span>
-                <span className="text-[11px] text-ink3">
+                <span className="text-[0.75rem] font-bold text-ink">연차·휴가 변동 상세 내역</span>
+                <span className="text-[0.6875rem] text-ink3">
                   연차 총 부여: <strong className="text-teal">{bal.grant}일</strong>
                   {bal.substituteHoliday.totalMin > 0 && (
                     <> · 대체휴무 총 지급: <strong className="text-teal">+{formatMinutes(bal.substituteHoliday.totalMin)}</strong> (잔여 {formatMinutes(bal.substituteHoliday.remainingMin)})</>
@@ -655,7 +655,7 @@ export function MyCommuteLeaveTab({
                 </span>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-[11px]">
+                <table className="w-full text-left border-collapse text-[0.6875rem]">
                   <thead>
                     <tr className="border-b border-border bg-panel-alt/50 text-ink2 font-semibold">
                       <th className="p-2">일자/기간</th>
@@ -685,9 +685,9 @@ export function MyCommuteLeaveTab({
                         <td className={`p-2 font-extrabold ${subItem.status === 'REVOKED' || subItem.status === 'EXPIRED' ? 'text-ink3 line-through' : 'text-emerald-600'}`}>+{formatMinutes(subItem.entry.minutes)}</td>
                         <td className="p-2 text-ink">
                           <span>휴일근로 {formatMinutes(subItem.entry.workMinutes)}</span>
-                          <span className="text-[10px] text-ink3 ml-2">{subItem.status === 'REVOKED' ? '(취소됨)' : `(만료: ~${subItem.entry.expiresOn})`}</span>
+                          <span className="text-[0.625rem] text-ink3 ml-2">{subItem.status === 'REVOKED' ? '(취소됨)' : `(만료: ~${subItem.entry.expiresOn})`}</span>
                         </td>
-                        <td className="p-2 text-right text-[10.5px] text-ink3 font-medium">{subItem.entry.sourceDocNo || '휴일근로 신청서'}</td>
+                        <td className="p-2 text-right text-[0.65625rem] text-ink3 font-medium">{subItem.entry.sourceDocNo || '휴일근로 신청서'}</td>
                       </tr>
                     ))}
                     {annualHistoryDocs.length === 0 && bal.substituteHoliday.detailList.length === 0 ? (
@@ -713,16 +713,16 @@ export function MyCommuteLeaveTab({
                           <td className="p-2">
                             <span className="inline-flex items-center gap-1">
                               <StatusBadge chip={leaveChip(d.form?.leaveType, d.title)} />
-                              {pastYear && <span className="rounded border border-border px-1 py-0.5 text-[9.5px] font-bold text-ink3">다른 연차 기간</span>}
+                              {pastYear && <span className="rounded border border-border px-1 py-0.5 text-[0.59375rem] font-bold text-ink3">다른 연차 기간</span>}
                             </span>
                           </td>
                           <td className={`p-2 font-extrabold ${pastYear ? 'text-ink3' : 'text-rose-500'}`}>-{usedDays}일</td>
-                          <td className="p-2 text-ink truncate max-w-[240px]">{d.body || d.title}</td>
+                          <td className="p-2 text-ink truncate max-w-[15rem]">{d.body || d.title}</td>
                           <td className="p-2 text-right">
                             <button
                               type="button"
                               onClick={() => goDoc(d)}
-                              className="inline-flex items-center gap-1 text-[10.5px] font-bold text-teal hover:underline"
+                              className="inline-flex items-center gap-1 text-[0.65625rem] font-bold text-teal hover:underline"
                             >
                               <span>{d.docNo || '문서보기'}</span>
                               <ExternalLink size={11} />
@@ -738,8 +738,8 @@ export function MyCommuteLeaveTab({
           ) : (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[12px] font-bold text-ink">휴가 신청 결재 문서</span>
-                <div className="flex items-center gap-1 text-[10.5px]">
+                <span className="text-[0.75rem] font-bold text-ink">휴가 신청 결재 문서</span>
+                <div className="flex items-center gap-1 text-[0.65625rem]">
                   {(['전체', '진행중', '완료', '반려'] as const).map((st) => (
                     <button
                       key={st}
@@ -756,7 +756,7 @@ export function MyCommuteLeaveTab({
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-[11px]">
+                <table className="w-full text-left border-collapse text-[0.6875rem]">
                   <thead>
                     <tr className="border-b border-border bg-panel-alt/50 text-ink2 font-semibold">
                       <th className="p-2">문서번호</th>
@@ -787,7 +787,7 @@ export function MyCommuteLeaveTab({
                           <td className="p-2 font-extrabold text-ink tabular-nums">{d.form?.days}일</td>
                           <td className="p-2">
                             <span
-                              className={`rounded px-1.5 py-0.5 text-[9.5px] font-bold ${
+                              className={`rounded px-1.5 py-0.5 text-[0.59375rem] font-bold ${
                                 d.status === '완료'
                                   ? 'bg-emerald-500/15 text-emerald-600'
                                   : d.status === '반려'
@@ -799,7 +799,7 @@ export function MyCommuteLeaveTab({
                             </span>
                           </td>
                           <td className="p-2 text-right text-teal font-bold">
-                            <span className="inline-flex items-center gap-0.5 text-[10.5px]">
+                            <span className="inline-flex items-center gap-0.5 text-[0.65625rem]">
                               <span>열기</span>
                               <ChevronRight size={11} />
                             </span>
@@ -822,7 +822,7 @@ export function MyCommuteLeaveTab({
           // 바깥(어두운 배경)을 누르면 닫는다
           onMouseDown={(e) => { if (e.target === e.currentTarget) setShowSubModal(false); }}
         >
-          <div className="w-full max-w-lg rounded-2xl border border-border bg-panel shadow-2xl overflow-hidden flex flex-col max-h-[calc(85vh/var(--font-scale,1))]">
+          <div className="w-full max-w-lg rounded-2xl border border-border bg-panel shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
             {/* 헤더 */}
             <div className="flex items-center justify-between border-b border-border bg-panel-alt/50 px-5 py-4 shrink-0">
               <div className="flex items-center gap-2.5">
@@ -830,8 +830,8 @@ export function MyCommuteLeaveTab({
                   <CalendarCheck2 size={18} />
                 </div>
                 <div>
-                  <h3 className="text-[14px] font-extrabold text-ink">내 대체휴무 상세 현황</h3>
-                  <p className="text-[11px] text-ink3">
+                  <h3 className="text-[0.875rem] font-extrabold text-ink">내 대체휴무 상세 현황</h3>
+                  <p className="text-[0.6875rem] text-ink3">
                     잔여: <strong className="text-teal">{formatMinutes(bal.substituteHoliday.remainingMin)}</strong> /
                     사용: <strong>{formatMinutes(bal.substituteHoliday.usedMin)}</strong> /
                     총 지급: <strong>{formatMinutes(bal.substituteHoliday.totalMin)}</strong>
@@ -854,7 +854,7 @@ export function MyCommuteLeaveTab({
                   <p>지급된 대체휴무가 없습니다.</p>
                 </div>
               ) : (
-                <div className="divide-y divide-border/60 rounded-xl border border-border bg-panel overflow-hidden text-[11.5px]">
+                <div className="divide-y divide-border/60 rounded-xl border border-border bg-panel overflow-hidden text-[0.71875rem]">
                   {bal.substituteHoliday.detailList.map((item) => {
                     const isAvailable = item.status === 'AVAILABLE';
                     const isUsed = item.status === 'USED';
@@ -865,36 +865,36 @@ export function MyCommuteLeaveTab({
                       <div key={item.entry.id} className="p-3.5 space-y-1.5 hover:bg-panel-alt/40 transition-colors">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="font-extrabold text-ink text-[12px]">휴일근로 {formatMinutes(item.entry.workMinutes)}</span>
-                            <span className="rounded bg-teal/15 px-1.5 py-0.5 text-[10px] font-extrabold text-teal">
+                            <span className="font-extrabold text-ink text-[0.75rem]">휴일근로 {formatMinutes(item.entry.workMinutes)}</span>
+                            <span className="rounded bg-teal/15 px-1.5 py-0.5 text-[0.625rem] font-extrabold text-teal">
                               +{formatMinutes(item.entry.minutes)}
                             </span>
                           </div>
                           <div>
                             {isAvailable && (
-                              <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold text-emerald-600 border border-emerald-500/25">
+                              <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[0.625rem] font-extrabold text-emerald-600 border border-emerald-500/25">
                                 사용 가능
                               </span>
                             )}
                             {isUsed && (
-                              <span className="rounded-md bg-panel-alt px-2 py-0.5 text-[10px] font-bold text-ink3 border border-border">
+                              <span className="rounded-md bg-panel-alt px-2 py-0.5 text-[0.625rem] font-bold text-ink3 border border-border">
                                 사용 완료
                               </span>
                             )}
                             {isExpired && (
-                              <span className="rounded-md bg-rose-500/15 px-2 py-0.5 text-[10px] font-extrabold text-rose-500 border border-rose-500/25">
+                              <span className="rounded-md bg-rose-500/15 px-2 py-0.5 text-[0.625rem] font-extrabold text-rose-500 border border-rose-500/25">
                                 기간 만료
                               </span>
                             )}
                             {isRevoked && (
-                              <span className="rounded-md bg-panel-alt px-2 py-0.5 text-[10px] font-bold text-ink3 border border-border">
+                              <span className="rounded-md bg-panel-alt px-2 py-0.5 text-[0.625rem] font-bold text-ink3 border border-border">
                                 취소됨
                               </span>
                             )}
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink3 pt-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] text-ink3 pt-1">
                           <div className="flex items-center gap-3">
                             <span>근무일: <strong className="text-ink">{item.entry.workDate}</strong></span>
                             <span>만료일: <strong className="text-ink">{item.entry.expiresOn}</strong></span>
@@ -910,7 +910,7 @@ export function MyCommuteLeaveTab({
                 </div>
               )}
 
-              <div className="rounded-xl border border-teal/20 bg-teal/5 p-3 text-[11px] text-ink2 leading-relaxed">
+              <div className="rounded-xl border border-teal/20 bg-teal/5 p-3 text-[0.6875rem] text-ink2 leading-relaxed">
                 <strong>대체휴무 사용 안내:</strong> 휴가 신청 시 휴가 종류를 [대체휴무]로 선택하면, 
                 가장 먼저 만료되는 대체휴무부터 <strong>선입선출(FIFO)</strong> 방식으로 자동 차감됩니다.
               </div>

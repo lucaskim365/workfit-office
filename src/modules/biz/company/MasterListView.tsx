@@ -183,7 +183,7 @@ function MasterForm<T extends MasterRow>({
         </div>
       </div>
       {errors.length > 0 && (
-        <ul className="mt-3 flex flex-col gap-1 rounded-lg bg-danger/10 px-3 py-2 text-[11.5px] font-semibold text-danger">
+        <ul className="mt-3 flex flex-col gap-1 rounded-lg bg-danger/10 px-3 py-2 text-[0.71875rem] font-semibold text-danger">
           {errors.map((m) => <li key={m}>{m}</li>)}
         </ul>
       )}

@@ -80,11 +80,11 @@ export function FolderManageModal({
               {isEdit ? <Folder size={18} /> : <FolderPlus size={18} />}
             </div>
             <div>
-              <h3 className="text-[14px] font-bold text-ink">
+              <h3 className="text-[0.875rem] font-bold text-ink">
                 {isEdit ? '카테고리 정보 변경' : '새 카테고리 생성'}
               </h3>
               {!isEdit && (
-                <p className="text-[11px] text-ink3">
+                <p className="text-[0.6875rem] text-ink3">
                   {parentFolder ? `상위 분류: ${parentFolder.name}` : '위치: 1단계 최상위 분류'}
                 </p>
               )}
@@ -104,7 +104,7 @@ export function FolderManageModal({
         {/* 폼 본문 */}
         <form onSubmit={handleSubmit} className={`${mobile ? 'min-h-0 overflow-y-auto p-4' : 'p-5'} space-y-4`}>
           {error && (
-            <div role="alert" className="rounded-lg bg-danger/10 p-2.5 text-[12px] font-medium text-danger">
+            <div role="alert" className="rounded-lg bg-danger/10 p-2.5 text-[0.75rem] font-medium text-danger">
               {error}
             </div>
           )}
@@ -112,7 +112,7 @@ export function FolderManageModal({
           {locationPicker}
 
           <div>
-            <label className="block text-[12px] font-bold text-ink mb-1.5">
+            <label className="block text-[0.75rem] font-bold text-ink mb-1.5">
               카테고리명 <span className="text-danger">*</span>
             </label>
             <input
@@ -124,13 +124,13 @@ export function FolderManageModal({
               placeholder="예: 사내 행사, 워크숍, 제품 촬영, 일상 등"
               maxLength={50}
               autoFocus
-              className="w-full rounded-xl border border-border bg-panel px-3.5 py-2.5 text-[13px] text-ink outline-none focus:border-teal focus:ring-2 focus:ring-teal/10 transition-all"
+              className="w-full rounded-xl border border-border bg-panel px-3.5 py-2.5 text-[0.8125rem] text-ink outline-none focus:border-teal focus:ring-2 focus:ring-teal/10 transition-all"
             />
           </div>
 
           <div>
-            <label className="block text-[12px] font-bold text-ink mb-1.5">
-              카테고리 설명 <span className="text-[11px] font-normal text-ink3">(선택)</span>
+            <label className="block text-[0.75rem] font-bold text-ink mb-1.5">
+              카테고리 설명 <span className="text-[0.6875rem] font-normal text-ink3">(선택)</span>
             </label>
             <textarea
               aria-label="카테고리 설명"
@@ -140,7 +140,7 @@ export function FolderManageModal({
               placeholder="이 카테고리에 등록될 사진에 대한 간단한 설명을 입력하세요."
               rows={2}
               maxLength={150}
-              className="w-full resize-none rounded-xl border border-border bg-panel px-3.5 py-2 text-[12.5px] text-ink outline-none focus:border-teal focus:ring-2 focus:ring-teal/10 transition-all"
+              className="w-full resize-none rounded-xl border border-border bg-panel px-3.5 py-2 text-[0.78125rem] text-ink outline-none focus:border-teal focus:ring-2 focus:ring-teal/10 transition-all"
             />
           </div>
 
@@ -149,14 +149,14 @@ export function FolderManageModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-xl border border-border px-4 py-2 text-[12.5px] font-semibold text-ink hover:bg-panel-alt transition-colors"
+              className="rounded-xl border border-border px-4 py-2 text-[0.78125rem] font-semibold text-ink hover:bg-panel-alt transition-colors"
             >
               취소
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !name.trim()}
-              className="rounded-xl bg-teal px-4 py-2 text-[12.5px] font-bold text-white shadow-xs hover:bg-teal/90 disabled:opacity-50 transition-all"
+              className="rounded-xl bg-teal px-4 py-2 text-[0.78125rem] font-bold text-white shadow-xs hover:bg-teal/90 disabled:opacity-50 transition-all"
             >
               {isSubmitting ? '저장 중…' : isEdit ? '변경사항 저장' : '카테고리 생성'}
             </button>

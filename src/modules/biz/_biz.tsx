@@ -10,7 +10,7 @@ import { ChevronLeft, ChevronRight, Home } from 'lucide-react';
 export function BizHead({ group, title, desc, actions }: { group: string; title: string; desc?: string; actions?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 pb-3">
-      <nav className="flex items-center gap-1.5 text-[11px] text-ink3">
+      <nav className="flex items-center gap-1.5 text-[0.6875rem] text-ink3">
         <Home size={12} />
         <span className="font-medium text-teal">사업관리</span>
         <span>›</span>
@@ -19,7 +19,7 @@ export function BizHead({ group, title, desc, actions }: { group: string; title:
         <span className="font-medium text-ink2">{title}</span>
       </nav>
       <div className="flex items-center justify-between gap-3">
-        <h1 title={desc} className="text-[17px] font-bold tracking-tight text-ink">{title}</h1>
+        <h1 title={desc} className="text-[1.0625rem] font-bold tracking-tight text-ink">{title}</h1>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
       </div>
     </div>
@@ -41,7 +41,7 @@ export function BizListCard({ title, count, toolbar, actions, footer, children }
   return (
     <section aria-label={title} className="flex min-h-0 min-w-0 flex-col">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border py-2.5">
-        <span className="text-[12px] text-ink2">{count}</span>
+        <span className="text-[0.75rem] text-ink2">{count}</span>
         {toolbar && <div className="flex flex-wrap items-center gap-x-3 gap-y-2">{toolbar}</div>}
         {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
       </div>
@@ -54,9 +54,9 @@ export function BizListCard({ title, count, toolbar, actions, footer, children }
 /** 도구 줄의 거르기 칸 — 이름표를 칸 왼쪽에 붙인다. width 는 칸 너비(Tailwind w-*). */
 export function BizFilter({ label, width = 'w-32', children }: { label: string; width?: string; children: ReactNode }) {
   return (
-    <label className="flex items-center gap-1.5 text-[11px] text-ink3">
+    <label className="flex items-center gap-1.5 text-[0.6875rem] text-ink3">
       <span className="whitespace-nowrap">{label}</span>
-      <span className={`${width} [&_input]:h-8 [&_input]:text-[12px] [&_select]:h-8 [&_select]:text-[12px]`}>{children}</span>
+      <span className={`${width} [&_input]:h-8 [&_input]:text-[0.75rem] [&_select]:h-8 [&_select]:text-[0.75rem]`}>{children}</span>
     </label>
   );
 }
@@ -67,8 +67,8 @@ export function BizStats({ children }: { children: ReactNode }) {
 }
 
 /** 칸 사이 세로 구분선(border-r) — 줄의 마지막 칸은 목록 상자 테두리와 겹치지 않게 뺀다. */
-export const bizTh = 'border-y border-r border-border bg-panel-alt px-3 py-2.5 text-[11px] font-medium whitespace-nowrap text-ink2 last:border-r-0';
-export const bizTd = 'border-b border-r border-border px-3 py-2.5 text-[12px] whitespace-nowrap last:border-r-0';
+export const bizTh = 'border-y border-r border-border bg-panel-alt px-3 py-2.5 text-[0.6875rem] font-medium whitespace-nowrap text-ink2 last:border-r-0';
+export const bizTd = 'border-b border-r border-border px-3 py-2.5 text-[0.75rem] whitespace-nowrap last:border-r-0';
 
 export const PAGE_SIZES = [10, 20, 50];
 
@@ -89,14 +89,14 @@ export function BizPager({
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
-  const btn = 'grid h-7 min-w-7 place-items-center rounded-md px-1.5 text-[11px] font-medium transition-colors disabled:opacity-40';
+  const btn = 'grid h-7 min-w-7 place-items-center rounded-md px-1.5 text-[0.6875rem] font-medium transition-colors disabled:opacity-40';
   return (
     <>
-      <div className="flex items-center gap-2 text-[11px] text-ink3">
+      <div className="flex items-center gap-2 text-[0.6875rem] text-ink3">
         <select
           value={pageSize}
           onChange={(e) => onPageSize(Number(e.target.value))}
-          className="h-7 rounded-md border border-border-hi bg-panel px-2 text-[11px] text-ink2 outline-none"
+          className="h-7 rounded-md border border-border-hi bg-panel px-2 text-[0.6875rem] text-ink2 outline-none"
         >
           {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}개씩 보기</option>)}
         </select>
@@ -123,7 +123,7 @@ export function BizPager({
 export function BizEmptyRow({ colSpan, children }: { colSpan: number; children: ReactNode }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="px-3 py-12 text-center text-[12px] text-ink3">{children}</td>
+      <td colSpan={colSpan} className="px-3 py-12 text-center text-[0.75rem] text-ink3">{children}</td>
     </tr>
   );
 }

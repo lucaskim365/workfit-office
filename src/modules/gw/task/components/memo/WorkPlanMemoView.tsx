@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Check } from 'lucide-react';
 import { memoLines } from '@/domain/workPlan/memo';
 import { WorkPlanInlineText } from '../WorkPlanInlineText';
+import { rem } from '@/shared/lib/uiScale';
 
 /**
  * 메모 보기 — 줄마다 서식(굵게·기울임·취소선…)과 체크박스를 그린다.
@@ -44,10 +45,10 @@ export function WorkPlanMemoView({
                 onToggle?.(index);
               }}
               onKeyDown={(e) => e.stopPropagation()}
-              className={`mt-[0.15em] grid shrink-0 place-items-center rounded-[3px] border ${
+              className={`mt-[0.15em] grid shrink-0 place-items-center rounded-[0.1875rem] border ${
                 checked ? 'border-teal bg-teal text-white' : 'border-ink3/60 bg-panel'
               } ${onToggle ? 'cursor-pointer' : 'cursor-default'}`}
-              style={{ width: boxSize, height: boxSize }}
+              style={{ width: rem(boxSize), height: rem(boxSize) }}
             >
               {checked && <Check size={boxSize - 2} strokeWidth={3.5} />}
             </button>

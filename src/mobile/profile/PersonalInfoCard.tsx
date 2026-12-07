@@ -13,7 +13,7 @@ export default function PersonalInfoCard({ user }: { user: User }) {
   return (
     <Card title="인사 정보" hint="인명관리에 반영됩니다">
       {isLoading || !profiles ? (
-        <p className="text-[11.5px] text-ink3">불러오는 중…</p>
+        <p className="text-[0.71875rem] text-ink3">불러오는 중…</p>
       ) : (
         // 저장 후 다시 읽힌 값으로 폼을 새로 채운다
         <PersonalInfoForm key={mine?.updatedAt ?? 'new'} user={user} profile={mine} />
@@ -87,21 +87,21 @@ function PersonalInfoForm({ user, profile }: { user: User; profile: EmployeeProf
           <input type="date" value={birthDate} disabled={busy} onChange={(e) => setBirthDate(e.target.value)} className={inputClass} />
         </label>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <label className="flex cursor-pointer items-center gap-1.5 text-[12px] font-bold text-ink">
+          <label className="flex cursor-pointer items-center gap-1.5 text-[0.75rem] font-bold text-ink">
             <input type="checkbox" checked={birthLunar} disabled={busy} onChange={(e) => setBirthLunar(e.target.checked)} className="h-4 w-4 accent-teal" />
             음력
           </label>
-          <label className="flex cursor-pointer items-center gap-1.5 text-[12px] font-bold text-ink">
+          <label className="flex cursor-pointer items-center gap-1.5 text-[0.75rem] font-bold text-ink">
             <input type="checkbox" checked={birthdayPublic} disabled={busy} onChange={(e) => setBirthdayPublic(e.target.checked)} className="h-4 w-4 accent-teal" />
             생일 공개
           </label>
           {birthDate && (
-            <button type="button" disabled={busy} onClick={() => setBirthDate('')} className="ml-auto text-[11.5px] font-semibold text-ink3">
+            <button type="button" disabled={busy} onClick={() => setBirthDate('')} className="ml-auto text-[0.71875rem] font-semibold text-ink3">
               날짜 지우기
             </button>
           )}
         </div>
-        <p className="mt-1.5 text-[10.5px] leading-relaxed text-ink3">
+        <p className="mt-1.5 text-[0.65625rem] leading-relaxed text-ink3">
           {birthdayText ? `생일: ${birthdayText}. ` : ''}
           음력이면 매년 양력 날짜로 바꿔 계산합니다. 공개를 끄면 생일 알림·게시에서 빠집니다.
         </p>

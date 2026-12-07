@@ -16,12 +16,12 @@ export function MetaRow({ cells, full }: { cells: Array<[string, React.ReactNode
     <tr>
       {cells.map(([k, v, isSecret], i) => (
         <Fragment key={i}>
-          <th className="w-[65px] sm:w-[80px] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-1.5 sm:px-2 py-1.5 text-left align-middle text-[10.5px] sm:text-[11px] font-bold text-[#444]">
+          <th className="w-[4.0625rem] sm:w-[5rem] shrink-0 border border-[#bbb] bg-[#f2f2f2] px-1.5 sm:px-2 py-1.5 text-left align-middle text-[0.65625rem] sm:text-[0.6875rem] font-bold text-[#444]">
             {k}
           </th>
           <td 
             title={isSecret ? "보안 필드입니다. 열람 권한이 없습니다." : undefined}
-            className={`border border-[#bbb] px-2 sm:px-2.5 py-1.5 text-left align-middle text-[#222] whitespace-pre-wrap break-all text-[11.5px] ${isSecret ? 'blur-sm select-none opacity-70 cursor-help' : ''}`} 
+            className={`border border-[#bbb] px-2 sm:px-2.5 py-1.5 text-left align-middle text-[#222] whitespace-pre-wrap break-all text-[0.71875rem] ${isSecret ? 'blur-sm select-none opacity-70 cursor-help' : ''}`} 
             colSpan={full ? 3 : 1}
           >
             {v}
@@ -70,7 +70,7 @@ export function ApprovalDocMetaTable({
   return (
     <>
       {rows.length > 0 && (
-      <table className="w-full border-collapse text-[11.5px] sm:text-[12px] table-fixed">
+      <table className="w-full border-collapse text-[0.71875rem] sm:text-[0.75rem] table-fixed">
         <tbody>
           {rows.map((row, i) => <MetaRow key={i} cells={row} full={row.length === 1} />)}
         </tbody>
@@ -78,7 +78,7 @@ export function ApprovalDocMetaTable({
       )}
 
       {(showTitle || showAmount) && (
-      <table className={`${rows.length > 0 ? 'mt-2 ' : ''}w-full border-collapse text-[11.5px] sm:text-[12px] table-fixed`}>
+      <table className={`${rows.length > 0 ? 'mt-2 ' : ''}w-full border-collapse text-[0.71875rem] sm:text-[0.75rem] table-fixed`}>
         <tbody>
           {showTitle && <MetaRow cells={[['제 목', doc.title]]} full />}
           {showAmount && (

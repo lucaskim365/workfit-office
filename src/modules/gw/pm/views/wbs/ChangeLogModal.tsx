@@ -17,9 +17,9 @@ export function ChangeLogModal({ d, people, shortOf, projectId, onClose }: {
     <Modal open onClose={onClose} width={860} title={`🕘 변경 이력 — ${L.length}건${projectId !== 'all' ? ` (${shortOf(projectId)})` : ''}`} footer={<Button onClick={onClose}>닫기</Button>}>
       {L.length ? (
         <div className="max-h-[60vh] overflow-auto">
-          <table className="w-full text-[12px]">
+          <table className="w-full text-[0.75rem]">
             <thead>
-              <tr className="text-left text-[11px] text-ink3">
+              <tr className="text-left text-[0.6875rem] text-ink3">
                 <th className="py-1.5 pr-2">일자</th><th className="pr-2">작업자</th><th className="pr-2">사업</th><th className="pr-2">번호</th><th className="pr-2">구분</th><th>내용</th>
               </tr>
             </thead>

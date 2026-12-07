@@ -19,7 +19,7 @@ import { ScreenHead } from '../dash/parts';
  * 고치기는 프로젝트 관리(PMS) 관리 권한(pm.manage)이 있어야 함 (설계 3.4). 인력 = 그룹웨어 사용자(읽기만).
  */
 export type BaseTab = 'site' | 'link' | 'gen' | 'org' | 'user' | 'code';
-const th = 'px-3 py-2 text-left text-[11.5px] font-bold text-ink3 whitespace-nowrap';
+const th = 'px-3 py-2 text-left text-[0.71875rem] font-bold text-ink3 whitespace-nowrap';
 const td = 'px-3 py-2 align-middle';
 export const hasV = (x: unknown) => !(x === '' || x == null || (Array.isArray(x) && !x.length));
 
@@ -28,7 +28,7 @@ export function MissBar<T>({ all, fields, what, on, onPick }: { all: readonly T[
   if (!all.length) return null;
   const cur = fields.find((f) => f[0] === on);
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[12px]">
+    <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[0.75rem]">
       <span className="mr-1 font-bold text-ink2">빈 정보</span>
       {fields.map(([id, l, ok]) => {
         const n = all.filter(ok).length;
@@ -40,7 +40,7 @@ export function MissBar<T>({ all, fields, what, on, onPick }: { all: readonly T[
           </button>
         );
       })}
-      {cur ? <span className="text-ink2">{cur[1]} 빈 곳만 보는 중 <Button size="sm" variant="secondary" onClick={() => onPick('')}>전체 보기</Button></span> : <span className="text-[11px] text-ink3">누르면 빈 곳만 · 줄을 눌러 채우기</span>}
+      {cur ? <span className="text-ink2">{cur[1]} 빈 곳만 보는 중 <Button size="sm" variant="secondary" onClick={() => onPick('')}>전체 보기</Button></span> : <span className="text-[0.6875rem] text-ink3">누르면 빈 곳만 · 줄을 눌러 채우기</span>}
     </div>
   );
 }
@@ -96,19 +96,19 @@ export function BaseView() {
           <Button key={k} size="sm" variant={tab === k ? 'primary' : 'secondary'} onClick={() => { setTab(k); setQ(''); setMiss(''); setMsg(null); }}>{l} {n !== '' && <span className="ml-0.5 opacity-75">{n}</span>}</Button>
         ))}
         <span className="flex-1" />
-        {!['code', 'link', 'gen'].includes(tab) && <input className="w-[200px] rounded border border-border bg-panel px-2 py-1 text-[12px]" placeholder="검색" value={q} onChange={(e) => setQ(e.target.value)} aria-label="검색" />}
+        {!['code', 'link', 'gen'].includes(tab) && <input className="w-[12.5rem] rounded border border-border bg-panel px-2 py-1 text-[0.75rem]" placeholder="검색" value={q} onChange={(e) => setQ(e.target.value)} aria-label="검색" />}
       </div>
-      {!access.manage && !access.loading && <p className="text-[11.5px] text-ink3">※ {noManage} — 지금은 보기만 됩니다.</p>}
+      {!access.manage && !access.loading && <p className="text-[0.71875rem] text-ink3">※ {noManage} — 지금은 보기만 됩니다.</p>}
 
       {tab === 'site' && <SiteTab projects={snap.projects} taskN={(id) => snap.tasks.filter((t) => t.projectId === id).length} money={access.money} manage={access.manage} bq={bq} miss={miss} setMiss={setMiss} shortOf={shortOf} onEdit={(id) => modals.openSite(id)} />}
-      {msg && <div className={`rounded-lg border px-3 py-2 text-[12px] font-bold ${msg.bad ? 'border-danger/30 bg-danger/10 text-danger' : 'border-ok/30 bg-ok/10 text-ok'}`}>{msg.t}</div>}
+      {msg && <div className={`rounded-lg border px-3 py-2 text-[0.75rem] font-bold ${msg.bad ? 'border-danger/30 bg-danger/10 text-danger' : 'border-ok/30 bg-ok/10 text-ok'}`}>{msg.t}</div>}
       {tab === 'link' && <LinkTab {...tp} onNewTask={(projectId, stage) => setNewTask({ projectId, stage })} />}
       {tab === 'gen' && <GenTab {...tp} onGoLink={() => setTab('link')} />}
       {tab === 'org' && <OrgTab {...tp} q={bq} editing={orgEdit} setEditing={setOrgEdit} />}
       {tab === 'user' && <UserTab {...tp} q={bq} />}
       {tab === 'code' && <CodeTab {...tp} />}
       {newTask && <TaskFormModal mode={{ kind: 'new', projectId: newTask.projectId, stage: newTask.stage }} d={d} people={people} mut={mut} shortOf={shortOf} onClose={() => setNewTask(null)} onSaved={(id) => { setNewTask(null); if (id) setMsg({ t: `업무 ${id.split('|')[1]} 추가` }); }} />}
-      <p className="text-[11px] text-ink3">출처: {snap.sourceVersion} · 사업을 등록하거나 업무 목록에 새 이름이 생기면 여기에 자동으로 추가됩니다.</p>
+      <p className="text-[0.6875rem] text-ink3">출처: {snap.sourceVersion} · 사업을 등록하거나 업무 목록에 새 이름이 생기면 여기에 자동으로 추가됩니다.</p>
       {modals.node}
     </div>
   );
@@ -131,14 +131,14 @@ function SiteTab({ projects, taskN, money, manage, bq, miss, setMiss, shortOf, o
     <>
       <MissBar all={sorted} fields={fields} what="사업" on={miss} onPick={setMiss} />
       <section className="overflow-x-auto rounded-xl border border-border bg-panel shadow-sm">
-        <table className="w-full text-[12px]">
+        <table className="w-full text-[0.75rem]">
           <thead className="border-b border-border bg-panel-alt"><tr>
             <th className={th}>사업키</th><th className={th}>트랙</th><th className={th}>사업구분</th><th className={th}>도입기업</th><th className={th}>공급기업</th><th className={th}>과제번호</th><th className={th}>운영기관</th><th className={th}>PM</th><th className={th}>협약 기간</th><th className={`${th} text-right`}>업무</th><th className={th} />
           </tr></thead>
           <tbody>
             {list.length ? list.map((p) => (
               <tr key={p.id} onClick={manage ? () => onEdit(p.id) : undefined} className={`border-b border-border last:border-b-0 ${manage ? 'cursor-pointer hover:bg-panel-alt' : ''}`}>
-                <td className={td}><ProjectTag>{shortOf(p.id)}</ProjectTag> <span className="text-[11px] text-ink3">{p.id}</span></td>
+                <td className={td}><ProjectTag>{shortOf(p.id)}</ProjectTag> <span className="text-[0.6875rem] text-ink3">{p.id}</span></td>
                 <td className={td}>{p.track || dash}</td>
                 <td className={`${td} whitespace-nowrap`}>{p.biz || dash}</td>
                 <td className={td}><b>{p.company}</b></td>

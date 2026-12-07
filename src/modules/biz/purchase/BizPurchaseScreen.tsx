@@ -83,21 +83,21 @@ export default function BizPurchaseScreen() {
 
       <div className="flex flex-col gap-2 pb-3 empty:hidden">
       {demo ? (
-        <p className="flex items-center gap-2 rounded-[10px] border border-amber/30 bg-amber/10 px-4 py-2.5 text-[12px] font-semibold text-amber">
+        <p className="flex items-center gap-2 rounded-[0.625rem] border border-amber/30 bg-amber/10 px-4 py-2.5 text-[0.75rem] font-semibold text-amber">
           <FlaskConical size={14} className="shrink-0" />
           예시 데이터입니다. 지어낸 값이고, 여기서 바꾼 값은 저장되지 않습니다(새로 고치면 처음으로 돌아갑니다).
         </p>
       ) : (
         <>
           {patchPayment.isError && (
-            <p className="rounded-[10px] border border-danger/30 bg-danger/10 px-4 py-2.5 text-[12px] font-semibold text-danger">저장하지 못했습니다. 잠시 뒤 다시 해 주세요.</p>
+            <p className="rounded-[0.625rem] border border-danger/30 bg-danger/10 px-4 py-2.5 text-[0.75rem] font-semibold text-danger">저장하지 못했습니다. 잠시 뒤 다시 해 주세요.</p>
           )}
           {ledger.error ? (
-            <p className="rounded-[10px] border border-danger/30 bg-danger/10 px-4 py-2.5 text-[12px] font-semibold text-danger">매입 결제 대장을 불러오지 못했습니다. 잠시 뒤 새로 고쳐 주세요.</p>
+            <p className="rounded-[0.625rem] border border-danger/30 bg-danger/10 px-4 py-2.5 text-[0.75rem] font-semibold text-danger">매입 결제 대장을 불러오지 못했습니다. 잠시 뒤 새로 고쳐 주세요.</p>
           ) : (
             !ledger.isLoading &&
             ledger.rows.length === 0 && (
-              <p className="rounded-[10px] border border-border bg-panel px-4 py-2.5 text-[12px] text-ink2">
+              <p className="rounded-[0.625rem] border border-border bg-panel px-4 py-2.5 text-[0.75rem] text-ink2">
                 {PURCHASE_LEDGER_SYNC_ENABLED
                   ? '대장에 올라온 발주서가 아직 없습니다. 발주 연동을 켠 시트 서식 발주서의 결재가 끝난 뒤, 매입 결제 관리 권한이 있는 사람이 이 화면을 열면 올라옵니다. 화면은 목록 위의 [예시 데이터]로 둘러볼 수 있습니다.'
                   : '매입 결제 대장은 준비 중입니다. 발주서와는 아직 이어져 있지 않아 결재가 끝난 발주서가 올라오지 않습니다. 화면은 목록 위의 [예시 데이터]로 둘러볼 수 있습니다.'}
@@ -105,7 +105,7 @@ export default function BizPurchaseScreen() {
             )
           )}
           {sync.failed > 0 && (
-            <p className="flex flex-wrap items-center gap-3 rounded-[10px] border border-danger/30 bg-danger/10 px-4 py-2.5 text-[12px] font-semibold text-danger">
+            <p className="flex flex-wrap items-center gap-3 rounded-[0.625rem] border border-danger/30 bg-danger/10 px-4 py-2.5 text-[0.75rem] font-semibold text-danger">
               발주서 지급 줄 {sync.failed}개를 대장에 올리지 못했습니다. 합계가 실제보다 적을 수 있습니다.
               <Button size="sm" onClick={sync.retry}>다시 시도</Button>
             </p>
@@ -149,7 +149,7 @@ export default function BizPurchaseScreen() {
             </>
           }
           actions={
-            <span className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[11px] text-ink2">
+            <span className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[0.6875rem] text-ink2">
               <span className="flex items-center gap-1.5">
                 <span className={`h-3 w-3 rounded-sm border border-ok/30 ${DONE_BG}`} />
                 끝난 칸
@@ -159,7 +159,7 @@ export default function BizPurchaseScreen() {
                 <select
                   value={groupMode}
                   onChange={(e) => setGroupMode(e.target.value as GroupMode)}
-                  className="h-7 rounded-md border border-border-hi bg-panel px-2 text-[11px] text-ink2 outline-none focus:border-teal"
+                  className="h-7 rounded-md border border-border-hi bg-panel px-2 text-[0.6875rem] text-ink2 outline-none focus:border-teal"
                 >
                   {GROUP_MODES.map((m) => <option key={m} value={m}>{GROUP_MODE_LABEL[m]}</option>)}
                 </select>
@@ -187,19 +187,19 @@ export default function BizPurchaseScreen() {
           {/* sticky — 표를 옆으로 밀어도 꼬리표는 제자리에 */}
           {chips.length > 0 && (
             <div className="sticky left-0 flex flex-wrap items-center gap-1.5 pb-2.5">
-              <span className="text-[11px] font-medium text-ink3">열 필터</span>
+              <span className="text-[0.6875rem] font-medium text-ink3">열 필터</span>
               {chips.map((c) => (
                 <button
                   key={c.key}
                   onClick={() => setFilters(clearFilter(filters, c.key))}
                   title="누르면 이 필터를 풉니다"
-                  className="flex items-center gap-1 rounded-full bg-teal/10 py-0.5 pr-1.5 pl-2.5 text-[11px] font-bold text-teal hover:bg-teal/20"
+                  className="flex items-center gap-1 rounded-full bg-teal/10 py-0.5 pr-1.5 pl-2.5 text-[0.6875rem] font-bold text-teal hover:bg-teal/20"
                 >
                   {c.text}
                   <X size={11} />
                 </button>
               ))}
-              <button onClick={() => setFilters(NO_FILTERS)} className="rounded px-1.5 py-0.5 text-[11px] font-bold text-ink3 hover:bg-panel-alt hover:text-ink2">모두 지우기</button>
+              <button onClick={() => setFilters(NO_FILTERS)} className="rounded px-1.5 py-0.5 text-[0.6875rem] font-bold text-ink3 hover:bg-panel-alt hover:text-ink2">모두 지우기</button>
             </div>
           )}
           <PurchaseTable
@@ -234,9 +234,9 @@ export default function BizPurchaseScreen() {
 function SummaryCard({ label, value, sub, bar }: { label: string; value: string; sub?: string; bar?: number }) {
   return (
     <div className="flex flex-col gap-1 px-4 py-3">
-      <span className="text-[11px] font-medium text-ink3">{label}</span>
+      <span className="text-[0.6875rem] font-medium text-ink3">{label}</span>
       <span className="text-lg font-bold tracking-tight text-ink tabular-nums">{value}</span>
-      {sub && <span className="text-[11px] text-ink3 tabular-nums">{sub}</span>}
+      {sub && <span className="text-[0.6875rem] text-ink3 tabular-nums">{sub}</span>}
       {bar !== undefined && (
         <span className="mt-1 h-1.5 overflow-hidden rounded-full bg-panel-alt">
           <span className="block h-full rounded-full bg-teal" style={{ width: `${Math.min(100, Math.round(bar * 100))}%` }} />

@@ -8,6 +8,7 @@ import { usePermission } from '@/features/auth/usePermission';
 import { DEPT_TYPES, type Department } from '@/domain/department/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
+import { rem } from '@/shared/lib/uiScale';
 
 /**
  * 부서/조직관리 (기준정보) — 부서 트리·상위부서·부서유형·부서장 CRUD.
@@ -158,7 +159,7 @@ export default function DepartmentScreen() {
         <button
           onClick={() => { setSel({ ...BLANK }); setMsg(''); }}
           disabled={!canCreate}
-          className="rounded-lg bg-teal px-3.5 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="rounded-lg bg-teal px-3.5 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           + 부서 추가
         </button>
@@ -167,23 +168,23 @@ export default function DepartmentScreen() {
       <div className="grid grid-cols-[1.5fr_1fr] items-start gap-3.5">
         {/* 트리 목록 */}
         <div className="overflow-hidden rounded-xl border border-border bg-panel">
-          <div className="grid grid-cols-[1fr_70px_90px_70px] border-b border-border bg-panel-alt px-3.5 py-2 text-[10.5px] font-bold text-ink2">
+          <div className="grid grid-cols-[1fr_4.375rem_5.625rem_4.375rem] border-b border-border bg-panel-alt px-3.5 py-2 text-[0.65625rem] font-bold text-ink2">
             <span>부서명</span><span>유형</span><span>부서장</span><span className="text-right">관리</span>
           </div>
-          {isLoading && <div className="py-8 text-center text-[12px] text-ink3">불러오는 중…</div>}
+          {isLoading && <div className="py-8 text-center text-[0.75rem] text-ink3">불러오는 중…</div>}
           {!isLoading && ordered.length === 0 && (
-            <div className="py-12 text-center text-[12px] text-ink3">
+            <div className="py-12 text-center text-[0.75rem] text-ink3">
               등록된 부서가 없습니다.
             </div>
           )}
           {ordered.map(({ d, depth }) => (
-            <div key={d.id} onClick={() => { setSel(d); setMsg(''); }} className={`grid grid-cols-[1fr_70px_90px_70px] items-center border-b border-border px-3.5 py-2.5 text-[12.5px] ${sel?.id === d.id ? 'bg-teal-soft/60' : 'cursor-pointer hover:bg-panel-alt'}`}>
-              <span className="truncate font-semibold text-ink" style={{ paddingLeft: depth * 16 }}>{depth > 0 && <span className="text-ink3">└ </span>}{d.name}</span>
-              <span className={`text-[11px] font-bold ${TYPE_TONE[d.deptType] ?? 'text-ink3'}`}>{d.deptType}</span>
-              <span className="truncate text-[11.5px] text-ink2">{nameOf(d.headUserId)}</span>
+            <div key={d.id} onClick={() => { setSel(d); setMsg(''); }} className={`grid grid-cols-[1fr_4.375rem_5.625rem_4.375rem] items-center border-b border-border px-3.5 py-2.5 text-[0.78125rem] ${sel?.id === d.id ? 'bg-teal-soft/60' : 'cursor-pointer hover:bg-panel-alt'}`}>
+              <span className="truncate font-semibold text-ink" style={{ paddingLeft: rem(depth * 16) }}>{depth > 0 && <span className="text-ink3">└ </span>}{d.name}</span>
+              <span className={`text-[0.6875rem] font-bold ${TYPE_TONE[d.deptType] ?? 'text-ink3'}`}>{d.deptType}</span>
+              <span className="truncate text-[0.71875rem] text-ink2">{nameOf(d.headUserId)}</span>
               <span className="text-right">
                 {canDelete && (
-                  <button onClick={(e) => { e.stopPropagation(); void withAlert(() => del(d.id))(); }} className="text-[11.5px] text-ink3 hover:text-red-500">삭제</button>
+                  <button onClick={(e) => { e.stopPropagation(); void withAlert(() => del(d.id))(); }} className="text-[0.71875rem] text-ink3 hover:text-red-500">삭제</button>
                 )}
               </span>
             </div>
@@ -194,39 +195,39 @@ export default function DepartmentScreen() {
         <div className="rounded-xl border border-border bg-panel p-4">
           {sel ? (
             <div className="space-y-3">
-              <div className="text-[13px] font-bold text-ink">{sel.id ? '부서 편집' : '새 부서'}</div>
-              <Field label="부서명"><input value={sel.name} onChange={(e) => setSel({ ...sel, name: e.target.value })} className="w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[13px] text-ink outline-none focus:border-teal" /></Field>
+              <div className="text-[0.8125rem] font-bold text-ink">{sel.id ? '부서 편집' : '새 부서'}</div>
+              <Field label="부서명"><input value={sel.name} onChange={(e) => setSel({ ...sel, name: e.target.value })} className="w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-teal" /></Field>
               <Field label="상위 부서">
-                <select value={sel.parentId ?? ''} onChange={(e) => setSel({ ...sel, parentId: e.target.value || null })} className="w-full rounded-lg border border-border-hi bg-panel-alt px-2 py-2 text-[12.5px] text-ink outline-none focus:border-teal">
+                <select value={sel.parentId ?? ''} onChange={(e) => setSel({ ...sel, parentId: e.target.value || null })} className="w-full rounded-lg border border-border-hi bg-panel-alt px-2 py-2 text-[0.78125rem] text-ink outline-none focus:border-teal">
                   <option value="">(최상위)</option>
                   {parentOptions.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
               </Field>
               <Field label="부서 유형">
-                <select value={sel.deptType} onChange={(e) => setSel({ ...sel, deptType: e.target.value as Department['deptType'] })} className="w-full rounded-lg border border-border-hi bg-panel-alt px-2 py-2 text-[12.5px] text-ink outline-none focus:border-teal">
+                <select value={sel.deptType} onChange={(e) => setSel({ ...sel, deptType: e.target.value as Department['deptType'] })} className="w-full rounded-lg border border-border-hi bg-panel-alt px-2 py-2 text-[0.78125rem] text-ink outline-none focus:border-teal">
                   {DEPT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </Field>
               <Field label="부서장">
-                <select value={sel.headUserId ?? ''} onChange={(e) => setSel({ ...sel, headUserId: e.target.value || null })} className="w-full rounded-lg border border-border-hi bg-panel-alt px-2 py-2 text-[12.5px] text-ink outline-none focus:border-teal">
+                <select value={sel.headUserId ?? ''} onChange={(e) => setSel({ ...sel, headUserId: e.target.value || null })} className="w-full rounded-lg border border-border-hi bg-panel-alt px-2 py-2 text-[0.78125rem] text-ink outline-none focus:border-teal">
                   <option value="">(미지정)</option>
                   {users.map((u) => <option key={u.id} value={u.id}>{u.name} · {u.dept} · {u.position}</option>)}
                 </select>
               </Field>
-              <div className="rounded-lg border border-border bg-panel-alt/60 px-3 py-2 text-[11px] text-ink2 flex items-center justify-between">
+              <div className="rounded-lg border border-border bg-panel-alt/60 px-3 py-2 text-[0.6875rem] text-ink2 flex items-center justify-between">
                 <span className="font-bold">정렬 순서</span>
-                <span className="font-mono text-teal font-extrabold text-[11px]">
+                <span className="font-mono text-teal font-extrabold text-[0.6875rem]">
                   배치 순서에 따라 시스템 자동 관리
                 </span>
               </div>
-              {msg && <p className="text-[11.5px] font-semibold text-teal">{msg}</p>}
+              {msg && <p className="text-[0.71875rem] font-semibold text-teal">{msg}</p>}
               <div className="flex justify-end gap-2 pt-1">
-                <button onClick={() => setSel(null)} className="rounded-lg px-3.5 py-2 text-[12.5px] font-semibold text-ink3 hover:bg-panel-alt">취소</button>
-                <button onClick={withAlert(save)} disabled={upsert.isPending || (sel.id ? !canUpdate : !canCreate)} className="rounded-lg bg-teal px-4 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">저장</button>
+                <button onClick={() => setSel(null)} className="rounded-lg px-3.5 py-2 text-[0.78125rem] font-semibold text-ink3 hover:bg-panel-alt">취소</button>
+                <button onClick={withAlert(save)} disabled={upsert.isPending || (sel.id ? !canUpdate : !canCreate)} className="rounded-lg bg-teal px-4 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">저장</button>
               </div>
             </div>
           ) : (
-            <div className="py-16 text-center text-[12px] text-ink3">부서를 선택하거나 추가하세요.</div>
+            <div className="py-16 text-center text-[0.75rem] text-ink3">부서를 선택하거나 추가하세요.</div>
           )}
         </div>
       </div>
@@ -235,5 +236,5 @@ export default function DepartmentScreen() {
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label className="block"><span className="mb-1 block text-[11px] font-bold text-ink2">{label}</span>{children}</label>;
+  return <label className="block"><span className="mb-1 block text-[0.6875rem] font-bold text-ink2">{label}</span>{children}</label>;
 }

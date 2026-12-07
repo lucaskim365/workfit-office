@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Card } from '@/shared/ui/Card';
 import { ActionBar } from '@/shared/ui/ActionBar';
 import { Toggle } from '@/shared/ui/Toggle';
+import { rem } from '@/shared/lib/uiScale';
 
 function Row({ label, desc, children }: { label: string; desc?: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-b-0">
       <div className="min-w-0">
-        <div className="text-[12.5px] font-bold text-ink">{label}</div>
-        {desc && <div className="mt-0.5 text-[10.5px] text-ink3">{desc}</div>}
+        <div className="text-[0.78125rem] font-bold text-ink">{label}</div>
+        {desc && <div className="mt-0.5 text-[0.65625rem] text-ink3">{desc}</div>}
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -17,8 +18,8 @@ function Row({ label, desc, children }: { label: string; desc?: string; children
 
 function FakeSelect({ value, w }: { value: string; w?: number }) {
   return (
-    <span style={w ? { minWidth: w } : undefined} className="inline-flex min-w-[110px] items-center justify-between gap-3.5 rounded-md border border-border-hi bg-panel px-3 py-1.5 text-[11.5px] font-semibold text-ink">
-      {value} <span className="text-[8px] text-ink3">▾</span>
+    <span style={w ? { minWidth: rem(w) } : undefined} className="inline-flex min-w-[6.875rem] items-center justify-between gap-3.5 rounded-md border border-border-hi bg-panel px-3 py-1.5 text-[0.71875rem] font-semibold text-ink">
+      {value} <span className="text-[0.5rem] text-ink3">▾</span>
     </span>
   );
 }

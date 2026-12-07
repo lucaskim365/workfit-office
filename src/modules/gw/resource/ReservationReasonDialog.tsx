@@ -53,19 +53,19 @@ export default function ReservationReasonDialog({ title, description, label, con
       }
     >
       <div className="space-y-3">
-        {error && <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-[11px] font-semibold text-red-500">{error}</div>}
+        {error && <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-[0.6875rem] font-semibold text-red-500">{error}</div>}
 
-        <div className="rounded-lg border border-border bg-panel-alt/30 px-3 py-2.5 text-[10.5px] font-semibold text-ink2">{description}</div>
+        <div className="rounded-lg border border-border bg-panel-alt/30 px-3 py-2.5 text-[0.65625rem] font-semibold text-ink2">{description}</div>
 
         <label className="block">
-          <span className="mb-1 block text-[10px] font-bold text-ink3">{label}</span>
+          <span className="mb-1 block text-[0.625rem] font-bold text-ink3">{label}</span>
           <textarea
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             rows={3}
             autoFocus
             placeholder="상대방에게 전달됩니다."
-            className="w-full resize-y rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none"
+            className="w-full resize-y rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none"
           />
         </label>
       </div>

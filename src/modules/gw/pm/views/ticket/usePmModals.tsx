@@ -100,8 +100,8 @@ export function usePmModals({ d, people, mut, shortOf, onEditTask, onIssued }: {
         <SiteFormModal s={siteF.id ? d.snap.projects.find((x) => x.id === siteF.id)! : null} presetTpl={siteF.tpl} d={d} people={people} mut={mut} smut={smut} money={access.money} shortOf={shortOf}
           onDone={setMsg} onClose={() => setSiteF(null)} />
       )}
-      {opening && !msg && <div role="status" className="fixed bottom-6 right-6 z-[60] rounded-lg bg-navy px-4 py-2.5 text-[12.5px] font-bold text-white shadow-lg">{opening} 이슈 여는 중…</div>}
-      {msg && <div role={msgBad ? 'alert' : 'status'} className={`fixed bottom-6 right-6 z-[60] rounded-lg px-4 py-2.5 text-[12.5px] font-bold text-white shadow-lg ${msgBad ? 'bg-danger' : 'bg-navy'}`}>{msg}</div>}
+      {opening && !msg && <div role="status" className="fixed bottom-6 right-6 z-[60] rounded-lg bg-navy px-4 py-2.5 text-[0.78125rem] font-bold text-white shadow-lg">{opening} 이슈 여는 중…</div>}
+      {msg && <div role={msgBad ? 'alert' : 'status'} className={`fixed bottom-6 right-6 z-[60] rounded-lg px-4 py-2.5 text-[0.78125rem] font-bold text-white shadow-lg ${msgBad ? 'bg-danger' : 'bg-navy'}`}>{msg}</div>}
       {issueIds && <IssueModal ids={issueIds} d={d} people={people} mut={mut} shortOf={shortOf} onClose={() => setIssueIds(null)} onIssued={() => onIssued?.()} />}
     </>
   );

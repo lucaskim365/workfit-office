@@ -20,8 +20,8 @@ export default function NotificationPrefsCard({ userId }: { userId: string }) {
         {NOTIFICATION_PREF_ROWS.map((row) => (
           <label key={row.key} className="flex items-center justify-between gap-3 py-2.5">
             <span className="min-w-0">
-              <span className="block text-[12.5px] font-bold text-ink">{row.label}</span>
-              <span className="mt-0.5 block text-[10.5px] text-ink3">{row.desc}</span>
+              <span className="block text-[0.78125rem] font-bold text-ink">{row.label}</span>
+              <span className="mt-0.5 block text-[0.65625rem] text-ink3">{row.desc}</span>
             </span>
             <input
               type="checkbox"

@@ -156,7 +156,7 @@ export function RelatedDocSearchModal({
       onClick={(e) => e.stopPropagation()}
     >
       <div
-        className="flex max-h-[calc(85vh/var(--font-scale,1))] w-full max-w-4xl flex-col rounded-2xl border border-border bg-panel shadow-2xl overflow-hidden"
+        className="flex max-h-[85vh] w-full max-w-4xl flex-col rounded-2xl border border-border bg-panel shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 헤더 */}
@@ -175,7 +175,7 @@ export function RelatedDocSearchModal({
         </div>
 
         {/* 보안 안내 팁 */}
-        <div className="bg-amber-soft/10 border-b border-amber/15 px-5 py-2.5 text-[11px] text-amber-700 flex items-start gap-2">
+        <div className="bg-amber-soft/10 border-b border-amber/15 px-5 py-2.5 text-[0.6875rem] text-amber-700 flex items-start gap-2">
           <Info className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
           <div>
             <b>보안 안내:</b> 관련 문서 연동 시 원본 문서의 열람 권한이 그대로 유지됩니다. 개인정보나 연봉 등 민감 정보가 포함된 기결재 문서를 선택할 때는 결재선 지정 및 보안 지침에 유의해 주세요.
@@ -191,11 +191,11 @@ export function RelatedDocSearchModal({
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="문서 제목, 문서 번호, 기안자로 검색..."
-              className="w-full rounded-xl border border-border bg-panel-alt px-3.5 py-2 pl-9 text-[12px] text-ink outline-none focus:border-[#4ea8de] focus:ring-2 focus:ring-[#4ea8de]/15 transition-all"
+              className="w-full rounded-xl border border-border bg-panel-alt px-3.5 py-2 pl-9 text-[0.75rem] text-ink outline-none focus:border-[#4ea8de] focus:ring-2 focus:ring-[#4ea8de]/15 transition-all"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
+          <div className="flex flex-wrap items-center gap-2 text-[0.71875rem]">
             {/* 범위 필터 */}
             <div className="flex items-center gap-1">
               <span className="text-ink3">범위:</span>
@@ -258,7 +258,7 @@ export function RelatedDocSearchModal({
             </div>
 
             {tempSelected.length > 0 && (
-              <span className="ml-auto text-[11px] font-extrabold text-[#4ea8de]">
+              <span className="ml-auto text-[0.6875rem] font-extrabold text-[#4ea8de]">
                 {tempSelected.length}건 선택됨
               </span>
             )}
@@ -268,13 +268,13 @@ export function RelatedDocSearchModal({
         {/* 문서 목록 그리드 */}
         <div className="menu-scroll flex-1 overflow-y-auto p-4">
           {isLoading ? (
-            <div className="py-16 text-center text-[12px] text-ink3">완료 문서를 불러오는 중입니다...</div>
+            <div className="py-16 text-center text-[0.75rem] text-ink3">완료 문서를 불러오는 중입니다...</div>
           ) : displayDocs.length === 0 ? (
-            <div className="py-16 text-center text-[12px] text-ink3">
+            <div className="py-16 text-center text-[0.75rem] text-ink3">
               조건에 일치하는 기결재 완료 문서가 없습니다.
             </div>
           ) : (
-            <table className="w-full border-collapse text-[11.5px] table-fixed">
+            <table className="w-full border-collapse text-[0.71875rem] table-fixed">
               <thead>
                 <tr className="border-b border-border bg-panel-alt/50 text-ink3 text-left">
                   <th className="w-12 px-3 py-2 text-center">선택</th>
@@ -298,7 +298,7 @@ export function RelatedDocSearchModal({
                         isAlreadyAdded
                           ? 'bg-panel-alt/20 opacity-50 cursor-not-allowed'
                           : isChecked
-                          ? 'bg-[#e3f2fd]/45 border-l-[3px] border-l-[#4ea8de] cursor-pointer font-medium'
+                          ? 'bg-[#e3f2fd]/45 border-l-[0.1875rem] border-l-[#4ea8de] cursor-pointer font-medium'
                           : 'hover:bg-panel-alt/65 cursor-pointer'
                       }`}
                     >
@@ -311,15 +311,15 @@ export function RelatedDocSearchModal({
                           className="rounded border-border text-[#4ea8de] focus:ring-[#4ea8de]/40 cursor-pointer"
                         />
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-[11px] text-ink2">{doc.docNo}</td>
+                      <td className="px-3 py-2.5 font-mono text-[0.6875rem] text-ink2">{doc.docNo}</td>
                       <td className="px-3 py-2.5 font-semibold text-ink2">{doc.docType}</td>
                       <td className="px-3 py-2.5 font-bold text-ink truncate">
                         {doc.title}
                         {(isAlreadyAdded || (importMode && selectedDocIds.includes(doc.id))) && (
-                          <span className="ml-1.5 text-[10px] font-normal text-ink3">(이미 추가됨)</span>
+                          <span className="ml-1.5 text-[0.625rem] font-normal text-ink3">(이미 추가됨)</span>
                         )}
                         {doc.attachments && doc.attachments.length > 0 && (
-                          <span className="inline-flex items-center gap-0.5 ml-1.5 text-[10px] text-[#4ea8de] font-normal" title={`첨부파일 ${doc.attachments.length}개 포함`}>
+                          <span className="inline-flex items-center gap-0.5 ml-1.5 text-[0.625rem] text-[#4ea8de] font-normal" title={`첨부파일 ${doc.attachments.length}개 포함`}>
                             <Paperclip className="h-3 w-3 inline" />
                             <span>({doc.attachments.length})</span>
                           </span>
@@ -327,7 +327,7 @@ export function RelatedDocSearchModal({
                       </td>
                       <td className="px-3 py-2.5 text-ink2 truncate">
                         {doc.drafterName || nameOf(doc.drafterId)}
-                        {doc.drafterDept && <span className="text-[10px] text-ink3 ml-1">({doc.drafterDept})</span>}
+                        {doc.drafterDept && <span className="text-[0.625rem] text-ink3 ml-1">({doc.drafterDept})</span>}
                       </td>
                       <td className="px-3 py-2.5 text-center text-ink3">{formatDate(doc.completedAt)}</td>
                     </tr>
@@ -341,7 +341,7 @@ export function RelatedDocSearchModal({
         {/* 푸터 버튼 */}
         <div className="flex items-center justify-between border-t border-border bg-panel-alt/30 px-5 py-3.5 shrink-0">
           {importMode ? (
-            <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-ink2">
+            <label className="flex cursor-pointer items-center gap-1.5 text-[0.6875rem] text-ink2">
               <input
                 type="checkbox"
                 checked={linkToo}
@@ -351,7 +351,7 @@ export function RelatedDocSearchModal({
               관련 문서로도 연결 (결재자가 값을 어디서 가져왔는지 볼 수 있어요)
             </label>
           ) : (
-            <span className="text-[11px] text-ink3">
+            <span className="text-[0.6875rem] text-ink3">
               목록에서 클릭하여 연동할 문서를 선택하세요. (첨부파일도 함께 기안문에 연동 복사됩니다.)
             </span>
           )}
@@ -359,7 +359,7 @@ export function RelatedDocSearchModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-border bg-panel px-4 py-1.5 text-[12px] font-bold text-ink hover:bg-panel-alt transition-colors"
+              className="rounded-xl border border-border bg-panel px-4 py-1.5 text-[0.75rem] font-bold text-ink hover:bg-panel-alt transition-colors"
             >
               취소
             </button>
@@ -367,7 +367,7 @@ export function RelatedDocSearchModal({
               type="button"
               onClick={handleApply}
               disabled={tempSelected.length === 0}
-              className="rounded-xl bg-[#4ea8de] hover:bg-[#358ab8] active:scale-95 px-4 py-1.5 text-[12px] font-bold text-white shadow-md shadow-[#4ea8de]/20 disabled:opacity-40 disabled:scale-100 disabled:shadow-none transition-all"
+              className="rounded-xl bg-[#4ea8de] hover:bg-[#358ab8] active:scale-95 px-4 py-1.5 text-[0.75rem] font-bold text-white shadow-md shadow-[#4ea8de]/20 disabled:opacity-40 disabled:scale-100 disabled:shadow-none transition-all"
             >
               {importMode ? '값 가져오기' : `선택 완료 (${tempSelected.length})`}
             </button>

@@ -74,7 +74,7 @@ export default function MobileTaskScreen() {
     return (
       <div className="flex h-full flex-col overflow-hidden" style={{ background: '#f2f8fc' }}>
         <MobileCommonHeader title="업무계획" />
-        <div className="grid flex-1 place-items-center text-[12px] font-semibold text-ink3">
+        <div className="grid flex-1 place-items-center text-[0.75rem] font-semibold text-ink3">
           {usersQuery.isLoading ? '불러오는 중…' : '사용자 정보를 불러올 수 없습니다.'}
         </div>
       </div>
@@ -255,7 +255,7 @@ function MobileTaskBody({ actor }: { actor: User }) {
         >
           <ChevronLeft size={18} />
         </button>
-        <label className="relative flex items-center gap-1.5 text-[13px] font-bold text-ink">
+        <label className="relative flex items-center gap-1.5 text-[0.8125rem] font-bold text-ink">
           <Calendar size={14} className="text-teal" />
           <span>{dateTitleOf(selectedDate)}</span>
           {/* 날짜를 눌러 바로 고른다 — 입력칸을 날짜 글자 위에 투명하게 덮는다.
@@ -295,8 +295,8 @@ function MobileTaskBody({ actor }: { actor: User }) {
               onClick={() => setSelectedDate(date)}
               className={`flex flex-col items-center gap-0.5 rounded-lg py-1 ${selected ? 'bg-teal text-white' : `${tone} active:bg-panel-alt`}`}
             >
-              <span className={`text-[10.5px] font-semibold ${selected ? '' : 'opacity-70'}`}>{weekday}</span>
-              <span className={`text-[14px] font-extrabold tabular-nums ${!selected && date === today ? 'text-sky-600' : ''}`}>{Number(date.slice(8))}</span>
+              <span className={`text-[0.65625rem] font-semibold ${selected ? '' : 'opacity-70'}`}>{weekday}</span>
+              <span className={`text-[0.875rem] font-extrabold tabular-nums ${!selected && date === today ? 'text-sky-600' : ''}`}>{Number(date.slice(8))}</span>
               <span className={`h-1 w-1 rounded-full ${hasMine ? (selected ? 'bg-white' : 'bg-teal') : 'bg-transparent'}`} aria-hidden />
             </button>
           );
@@ -313,7 +313,7 @@ function MobileTaskBody({ actor }: { actor: User }) {
               role="tab"
               aria-selected={view === key}
               onClick={() => setView(key)}
-              className={`rounded-lg py-1.5 text-[12px] font-bold transition-colors ${
+              className={`rounded-lg py-1.5 text-[0.75rem] font-bold transition-colors ${
                 view === key ? 'bg-white text-ink shadow-2xs' : 'text-ink3'
               }`}
             >
@@ -325,7 +325,7 @@ function MobileTaskBody({ actor }: { actor: User }) {
           <button
             type="button"
             onClick={() => setSelectedDate(today)}
-            className="shrink-0 rounded-lg border border-border px-2.5 py-1.5 text-[11.5px] font-bold text-ink2 active:bg-panel-alt"
+            className="shrink-0 rounded-lg border border-border px-2.5 py-1.5 text-[0.71875rem] font-bold text-ink2 active:bg-panel-alt"
           >
             오늘
           </button>
@@ -333,7 +333,7 @@ function MobileTaskBody({ actor }: { actor: User }) {
       </div>
 
       {notice && (
-        <div aria-live="polite" className="shrink-0 border-b border-teal/20 bg-teal-soft/25 px-4 py-2 text-[11.5px] font-semibold text-teal">
+        <div aria-live="polite" className="shrink-0 border-b border-teal/20 bg-teal-soft/25 px-4 py-2 text-[0.71875rem] font-semibold text-teal">
           {notice}
         </div>
       )}
@@ -355,7 +355,7 @@ function MobileTaskBody({ actor }: { actor: User }) {
                 value={deptFilter}
                 onChange={(e) => changeDept(e.target.value)}
                 aria-label="부서 필터"
-                className="w-full rounded-lg border border-border bg-white px-2.5 py-2 text-[12px] font-bold text-ink shadow-2xs outline-none"
+                className="w-full rounded-lg border border-border bg-white px-2.5 py-2 text-[0.75rem] font-bold text-ink shadow-2xs outline-none"
               >
                 <option value="all">전체 부서 ({teamMembers.length}명)</option>
                 {deptList.map((d) => (
@@ -375,7 +375,7 @@ function MobileTaskBody({ actor }: { actor: User }) {
                   role="tab"
                   aria-selected={teamMode === key}
                   onClick={() => setTeamMode(key)}
-                  className={`rounded-lg py-1.5 text-[12px] font-bold ${teamMode === key ? 'bg-white text-ink shadow-2xs' : 'text-ink3'}`}
+                  className={`rounded-lg py-1.5 text-[0.75rem] font-bold ${teamMode === key ? 'bg-white text-ink shadow-2xs' : 'text-ink3'}`}
                 >
                   {label}
                 </button>
@@ -388,30 +388,30 @@ function MobileTaskBody({ actor }: { actor: User }) {
                 {(teamKind ? teamRows.filter((r) => r.kind === teamKind) : teamRows).map((row) => (
                   <AgendaRowItem key={row.key} row={row} onOpen={handleOpenEntry} />
                 ))}
-                {teamRows.length === 0 && <p className="py-6 text-center text-[12px] text-ink3">일정이 없습니다.</p>}
+                {teamRows.length === 0 && <p className="py-6 text-center text-[0.75rem] text-ink3">일정이 없습니다.</p>}
               </div>
             ) : displayedMembers.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border/80 bg-white/70 p-8 text-center text-ink3">
                 <UserIcon size={24} className="mx-auto mb-1 text-ink3/40" />
-                <p className="text-[12px] font-bold text-ink">표시할 팀원이 없습니다.</p>
+                <p className="text-[0.75rem] font-bold text-ink">표시할 팀원이 없습니다.</p>
               </div>
             ) : (
               displayedMembers.map((member) => (
                 <div key={member.id} className="rounded-2xl border border-border/80 bg-white p-3.5 shadow-2xs">
                   <div className="mb-2 flex items-center gap-2 border-b border-border/50 pb-2">
-                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-700 text-[10.5px] font-black text-white">
+                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-700 text-[0.65625rem] font-black text-white">
                       {member.name.slice(-2)}
                     </div>
                     <div className="flex min-w-0 flex-1 items-center gap-1">
-                      <span className="truncate text-[12.5px] font-black text-ink">{member.name}</span>
+                      <span className="truncate text-[0.78125rem] font-black text-ink">{member.name}</span>
                       <BirthdayMark userId={member.id} />
-                      <span className="shrink-0 text-[10.5px] text-ink3">{member.position}</span>
+                      <span className="shrink-0 text-[0.65625rem] text-ink3">{member.position}</span>
                     </div>
                     {actorActive && (
                       <button
                         type="button"
                         onClick={() => handleCreate(member)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-purple-500/40 bg-purple-500/10 px-2.5 py-1 text-[11px] font-bold text-purple-700 active:scale-95"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-purple-500/40 bg-purple-500/10 px-2.5 py-1 text-[0.6875rem] font-bold text-purple-700 active:scale-95"
                       >
                         <UserPlus size={12} />
                         회의 초대
@@ -516,11 +516,11 @@ function DayList({
 }) {
   const empty = cell.entries.length === 0 && !cell.memo;
   if (empty && !onSaveMemo) {
-    return <div className="py-4 text-center text-[11.5px] text-ink3">일정이 없습니다.</div>;
+    return <div className="py-4 text-center text-[0.71875rem] text-ink3">일정이 없습니다.</div>;
   }
   return (
     <div className="flex flex-col gap-1.5">
-      {empty && <div className="py-3 text-center text-[11.5px] text-ink3">일정이 없습니다.</div>}
+      {empty && <div className="py-3 text-center text-[0.71875rem] text-ink3">일정이 없습니다.</div>}
       {cell.entries.map((entry) => (
         <EntryRow key={entry.key} entry={entry} onOpen={onOpen} />
       ))}
@@ -542,15 +542,15 @@ function EntryRow({ entry, onOpen }: { entry: DayEntry; onOpen: (entry: DayEntry
   const openable = !(entry.source === 'APPROVAL' && !entry.outside);
   const body = (
     <>
-      <span className="w-[76px] shrink-0 text-[11px] font-semibold tabular-nums text-ink3">{timeRangeOf(entry)}</span>
-      <span className={`flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[12px] font-bold ${badgeClass}`}>
-        {dotClass && <span className={`-mx-[3px] h-3 w-3 shrink-0 scale-50 rounded-full ${dotClass}`} aria-hidden />}
+      <span className="w-[4.75rem] shrink-0 text-[0.6875rem] font-semibold tabular-nums text-ink3">{timeRangeOf(entry)}</span>
+      <span className={`flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[0.75rem] font-bold ${badgeClass}`}>
+        {dotClass && <span className={`-mx-[0.1875rem] h-3 w-3 shrink-0 scale-50 rounded-full ${dotClass}`} aria-hidden />}
         <span className="min-w-0 flex-1 truncate">{label}</span>
         {entry.roomStatus === 'PENDING' && (
-          <span className="shrink-0 rounded bg-amber-soft px-1 text-[10px] font-bold text-amber">대기</span>
+          <span className="shrink-0 rounded bg-amber-soft px-1 text-[0.625rem] font-bold text-amber">대기</span>
         )}
         {entry.roomStatus === 'REJECTED' && (
-          <span className="shrink-0 rounded bg-danger/10 px-1 text-[10px] font-bold text-danger">회의실 반려</span>
+          <span className="shrink-0 rounded bg-danger/10 px-1 text-[0.625rem] font-bold text-danger">회의실 반려</span>
         )}
         {entry.outside?.source === 'APPROVAL' && (
           <Check size={11} strokeWidth={3} className="shrink-0 opacity-40" aria-label="결재 완료" />
@@ -618,7 +618,7 @@ function DayMemo({ text, divided, onSave }: { text: string | null; divided: bool
 
   return (
     <div className={divided ? 'mt-1 border-t border-border/50 pt-2' : ''}>
-      <div className="mb-0.5 flex items-center gap-1 text-[10.5px] font-bold text-ink3">
+      <div className="mb-0.5 flex items-center gap-1 text-[0.65625rem] font-bold text-ink3">
         <StickyNote size={11} />
         메모
       </div>
@@ -635,9 +635,9 @@ function DayMemo({ text, divided, onSave }: { text: string | null; divided: bool
               setError('');
               setDraft(null);
             }}
-            className="min-h-[6.5rem] rounded-lg border border-teal/50 bg-white px-2.5 py-2 text-[12px] leading-relaxed text-ink select-text"
+            className="min-h-[6.5rem] rounded-lg border border-teal/50 bg-white px-2.5 py-2 text-[0.75rem] leading-relaxed text-ink select-text"
           />
-          {error && <div role="alert" className="mt-0.5 text-[11px] font-semibold text-danger">{error}</div>}
+          {error && <div role="alert" className="mt-0.5 text-[0.6875rem] font-semibold text-danger">{error}</div>}
           <div className="mt-1.5 flex justify-end gap-1.5">
             <button
               type="button"
@@ -646,7 +646,7 @@ function DayMemo({ text, divided, onSave }: { text: string | null; divided: bool
                 setError('');
                 setDraft(null);
               }}
-              className="rounded-lg border border-border px-3 py-1.5 text-[11.5px] font-bold text-ink2 active:bg-panel-alt"
+              className="rounded-lg border border-border px-3 py-1.5 text-[0.71875rem] font-bold text-ink2 active:bg-panel-alt"
             >
               취소
             </button>
@@ -654,7 +654,7 @@ function DayMemo({ text, divided, onSave }: { text: string | null; divided: bool
               type="button"
               disabled={saving}
               onClick={() => void save()}
-              className="rounded-lg bg-teal px-3 py-1.5 text-[11.5px] font-bold text-white active:opacity-80 disabled:opacity-60"
+              className="rounded-lg bg-teal px-3 py-1.5 text-[0.71875rem] font-bold text-white active:opacity-80 disabled:opacity-60"
             >
               저장
             </button>
@@ -666,7 +666,7 @@ function DayMemo({ text, divided, onSave }: { text: string | null; divided: bool
             ref={ref}
             role={onSave ? 'button' : undefined}
             onClick={onSave ? () => setDraft(text) : undefined}
-            className={`text-[11.5px] leading-relaxed text-ink3 ${expanded ? '' : 'line-clamp-4'}`}
+            className={`text-[0.71875rem] leading-relaxed text-ink3 ${expanded ? '' : 'line-clamp-4'}`}
           >
             <WorkPlanMemoView memo={text} onToggle={onSave ? (i) => void toggleTask(i) : undefined} boxSize={14} />
           </div>
@@ -675,7 +675,7 @@ function DayMemo({ text, divided, onSave }: { text: string | null; divided: bool
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded((v) => !v)}
-              className="mt-0.5 inline-flex items-center gap-0.5 text-[11px] font-semibold text-ink3"
+              className="mt-0.5 inline-flex items-center gap-0.5 text-[0.6875rem] font-semibold text-ink3"
             >
               {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
               {expanded ? '접기' : '더보기'}
@@ -687,7 +687,7 @@ function DayMemo({ text, divided, onSave }: { text: string | null; divided: bool
           <button
             type="button"
             onClick={() => setDraft('')}
-            className="w-full rounded-lg border border-dashed border-border px-2.5 py-2 text-left text-[11.5px] text-ink3 active:bg-panel-alt"
+            className="w-full rounded-lg border border-dashed border-border px-2.5 py-2 text-left text-[0.71875rem] text-ink3 active:bg-panel-alt"
           >
             메모 쓰기
           </button>
@@ -706,7 +706,7 @@ function FullSheet({ title, onClose, children }: { title: string; onClose: () =>
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="flex h-full w-full max-w-[480px] flex-col bg-panel"
+        className="flex h-full w-full max-w-[30rem] flex-col bg-panel"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
         <header className="flex shrink-0 items-center gap-1 border-b border-border px-2 py-2">
@@ -718,7 +718,7 @@ function FullSheet({ title, onClose, children }: { title: string; onClose: () =>
           >
             <X size={20} />
           </button>
-          <h2 className="min-w-0 flex-1 truncate text-[15px] font-bold text-ink">{title}</h2>
+          <h2 className="min-w-0 flex-1 truncate text-[0.9375rem] font-bold text-ink">{title}</h2>
         </header>
         <div
           className="min-h-0 flex-1 overflow-y-auto px-4 py-3"

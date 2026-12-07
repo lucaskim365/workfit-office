@@ -11,14 +11,14 @@ import { referenceUserIdsOf } from '@/domain/approvalForm/schema';
 import { ApprovalRouteRuleModal } from '../routeRules/ApprovalRouteRuleModal';
 import { PRESERVATION_OPTIONS } from '@/domain/approvalForm/sheet/approvalSheet';
 
-const inp = 'w-full rounded-lg border border-border-hi bg-panel px-2 py-1.5 text-[12px] text-ink outline-none focus:border-teal';
+const inp = 'w-full rounded-lg border border-border-hi bg-panel px-2 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal';
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
-      <div className="text-[11px] font-bold text-ink2">{label}</div>
+      <div className="text-[0.6875rem] font-bold text-ink2">{label}</div>
       {children}
-      {hint && <div className="text-[10.5px] leading-snug text-ink3">{hint}</div>}
+      {hint && <div className="text-[0.65625rem] leading-snug text-ink3">{hint}</div>}
     </div>
   );
 }
@@ -36,8 +36,8 @@ export function SheetFormSettings({ form, onChange }: { form: ApprovalForm; onCh
   const ruleCount = rules.filter((r) => r.formId === form.id || (r.formId === null && r.docType === form.code)).length;
 
   return (
-    <div className="space-y-3.5 text-[12px]">
-      <div className="text-[12.5px] font-extrabold text-ink">서식 설정</div>
+    <div className="space-y-3.5 text-[0.75rem]">
+      <div className="text-[0.78125rem] font-extrabold text-ink">서식 설정</div>
       <div className="grid grid-cols-2 gap-2">
         <Row label="정렬 순서">
           <input type="number" className={inp} value={form.order} onChange={(e) => onChange({ order: Number(e.target.value) })} />
@@ -79,15 +79,15 @@ export function SheetFormSettings({ form, onChange }: { form: ApprovalForm; onCh
 
       <div className="space-y-1.5 rounded-lg border border-border p-2.5">
         <div className="flex items-center justify-between">
-          <span className="text-[11.5px] font-bold text-ink">결재선 규칙</span>
-          <span className="text-[10.5px] text-ink3">이 서식 규칙 {ruleCount}개</span>
+          <span className="text-[0.71875rem] font-bold text-ink">결재선 규칙</span>
+          <span className="text-[0.65625rem] text-ink3">이 서식 규칙 {ruleCount}개</span>
         </div>
         {form.id ? (
-          <button type="button" onClick={() => setRuleOpen(true)} className="w-full rounded-lg border border-teal/40 bg-teal-soft/40 py-1.5 text-[11.5px] font-bold text-teal hover:bg-teal-soft">
+          <button type="button" onClick={() => setRuleOpen(true)} className="w-full rounded-lg border border-teal/40 bg-teal-soft/40 py-1.5 text-[0.71875rem] font-bold text-teal hover:bg-teal-soft">
             결재선 규칙 설정
           </button>
         ) : (
-          <div className="text-[10.5px] text-ink3">서식을 처음 저장한 뒤 설정할 수 있습니다.</div>
+          <div className="text-[0.65625rem] text-ink3">서식을 처음 저장한 뒤 설정할 수 있습니다.</div>
         )}
       </div>
       <ApprovalRouteRuleModal isOpen={ruleOpen} onClose={() => setRuleOpen(false)} form={form} org={org} />

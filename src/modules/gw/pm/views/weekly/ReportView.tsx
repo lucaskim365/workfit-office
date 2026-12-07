@@ -19,7 +19,7 @@ import { CardHead, ScreenHead } from '../dash/parts';
  * 주소 `&k=` = 사업.
  */
 const sec = 'rounded-xl border border-border bg-panel shadow-sm';
-const ta = 'min-h-[84px] w-full rounded border border-border bg-panel px-2.5 py-2 text-[12.5px] text-ink';
+const ta = 'min-h-[5.25rem] w-full rounded border border-border bg-panel px-2.5 py-2 text-[0.78125rem] text-ink';
 const esc = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 type Rec = WorkRec & { d: string };
 
@@ -98,36 +98,36 @@ export function ReportView() {
     <div className="space-y-4">
       {head}
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex items-center gap-1.5 text-[12px] text-ink2">사업
-          <select className="rounded border border-border bg-panel px-2 py-1 text-[12px]" value={p.id} onChange={(e) => pick(e.target.value)} aria-label="사업">
+        <label className="flex items-center gap-1.5 text-[0.75rem] text-ink2">사업
+          <select className="rounded border border-border bg-panel px-2 py-1 text-[0.75rem]" value={p.id} onChange={(e) => pick(e.target.value)} aria-label="사업">
             {rows.map((r) => <option key={r.p.id} value={r.p.id}>{shortOf(r.p.id)}</option>)}
           </select>
         </label>
         <Button size="sm" variant="secondary" onClick={() => setOff((o) => o - 1)}>이전 주</Button>
-        <b className="text-[12px] tabular-nums">{R.ws} ~ {R.we}</b>
+        <b className="text-[0.75rem] tabular-nums">{R.ws} ~ {R.we}</b>
         <Button size="sm" variant="secondary" onClick={() => setOff((o) => o + 1)}>다음 주</Button>
         {off !== 0 && <Button size="sm" variant="secondary" onClick={() => setOff(0)}>이번 주</Button>}
         <span className="flex-1" />
         <Button onClick={print}>인쇄 / PDF 저장</Button>
       </div>
-      {msg && <div className="rounded-lg border border-ok/30 bg-ok/10 px-3 py-2 text-[12px] font-bold text-ok">{msg}</div>}
+      {msg && <div className="rounded-lg border border-ok/30 bg-ok/10 px-3 py-2 text-[0.75rem] font-bold text-ok">{msg}</div>}
 
       <section className={sec}>
         <CardHead title="보고서 작성 항목 (주차별 저장)" />
         <div key={`${p.id}|${R.ws}`} className="grid gap-3 p-4 md:grid-cols-2">
-          <label className="grid gap-1 text-[11.5px] font-bold text-ink2">금주 특이사항 (PM 작성)
+          <label className="grid gap-1 text-[0.71875rem] font-bold text-ink2">금주 특이사항 (PM 작성)
             <textarea className={ta} defaultValue={rp?.note ?? ''} placeholder={p.summary || '금주 특이사항'} onBlur={(e) => { if (e.target.value !== (rp?.note ?? '')) save({ note: e.target.value }); }} />
           </label>
-          <label className="grid gap-1 text-[11.5px] font-bold text-ink2">도입기업 협조 요청사항
+          <label className="grid gap-1 text-[0.71875rem] font-bold text-ink2">도입기업 협조 요청사항
             <textarea className={ta} defaultValue={rp?.req ?? ''} placeholder="협조 요청사항" onBlur={(e) => { if (e.target.value !== (rp?.req ?? '')) save({ req: e.target.value }); }} />
           </label>
         </div>
       </section>
 
       <section className={sec}>
-        <CardHead title="팀원 업무 기록 (이번 주)"><span className="text-[11px] text-ink3">작성 참고용 · 보고서에는 들어가지 않습니다</span><span className="flex-1" /><span className="text-[11.5px] text-ink2">기록 있는 팀원 {teamN} / {team.length}명</span></CardHead>
-        <table className="w-full text-[12px]">
-          <thead className="border-b border-border bg-panel-alt"><tr><th className="px-3 py-2 text-left text-[11.5px] text-ink3">팀원</th><th className="px-3 py-2 text-right text-[11.5px] text-ink3">기록한 날</th><th className="px-3 py-2 text-right text-[11.5px] text-ink3">업무</th><th className="px-3 py-2 text-right text-[11.5px] text-ink3">완료</th><th /></tr></thead>
+        <CardHead title="팀원 업무 기록 (이번 주)"><span className="text-[0.6875rem] text-ink3">작성 참고용 · 보고서에는 들어가지 않습니다</span><span className="flex-1" /><span className="text-[0.71875rem] text-ink2">기록 있는 팀원 {teamN} / {team.length}명</span></CardHead>
+        <table className="w-full text-[0.75rem]">
+          <thead className="border-b border-border bg-panel-alt"><tr><th className="px-3 py-2 text-left text-[0.71875rem] text-ink3">팀원</th><th className="px-3 py-2 text-right text-[0.71875rem] text-ink3">기록한 날</th><th className="px-3 py-2 text-right text-[0.71875rem] text-ink3">업무</th><th className="px-3 py-2 text-right text-[0.71875rem] text-ink3">완료</th><th /></tr></thead>
           <tbody>
             {team.length ? team.map((x) => (
               <tr key={x.who} className="border-b border-border last:border-b-0">
@@ -137,23 +137,23 @@ export function ReportView() {
                   <td className="px-3 py-2 text-right">{x.rs.length}건</td>
                   <td className="px-3 py-2 text-right">{x.rs.filter((r) => r.done).length}건</td>
                   <td className="px-3 py-2 text-right"><Button size="sm" variant="secondary" onClick={() => setTeamOf(x)}>보기</Button></td>
-                </> : <td colSpan={4} className="px-3 py-2 text-[11.5px] text-ink3">이 주에 기록 없음</td>}
+                </> : <td colSpan={4} className="px-3 py-2 text-[0.71875rem] text-ink3">이 주에 기록 없음</td>}
               </tr>
             )) : <tr><td colSpan={5}><EmptyHint title="이 사업 업무 목록에 담당자가 없습니다" hint="업무 목록에서 업무 담당을 정하면 그 사람들의 업무계획 기록이 여기 모입니다." /></td></tr>}
           </tbody>
         </table>
       </section>
 
-      <section className={`${sec} px-6 py-5 [&_.foot]:mt-4 [&_.foot]:text-right [&_.foot]:text-[11px] [&_.foot]:text-ink3 [&_.pre]:whitespace-pre-wrap [&_.sub]:mb-3 [&_.sub]:text-center [&_.sub]:text-[12px] [&_.sub]:text-ink3 [&_h1]:text-center [&_h1]:text-[19px] [&_h1]:font-extrabold [&_h1]:tracking-wider [&_h1]:text-ink [&_h4]:mb-1.5 [&_h4]:mt-4 [&_h4]:text-[13px] [&_h4]:font-bold [&_h4]:text-ink [&_table]:w-full [&_table]:border-collapse [&_table]:text-[12px] [&_td]:border [&_td]:border-border-hi [&_td]:px-2.5 [&_td]:py-1.5 [&_th]:border [&_th]:border-border-hi [&_th]:bg-panel-alt [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:text-ink2`}
+      <section className={`${sec} px-6 py-5 [&_.foot]:mt-4 [&_.foot]:text-right [&_.foot]:text-[0.6875rem] [&_.foot]:text-ink3 [&_.pre]:whitespace-pre-wrap [&_.sub]:mb-3 [&_.sub]:text-center [&_.sub]:text-[0.75rem] [&_.sub]:text-ink3 [&_h1]:text-center [&_h1]:text-[1.1875rem] [&_h1]:font-extrabold [&_h1]:tracking-wider [&_h1]:text-ink [&_h4]:mb-1.5 [&_h4]:mt-4 [&_h4]:text-[0.8125rem] [&_h4]:font-bold [&_h4]:text-ink [&_table]:w-full [&_table]:border-collapse [&_table]:text-[0.75rem] [&_td]:border [&_td]:border-border-hi [&_td]:px-2.5 [&_td]:py-1.5 [&_th]:border [&_th]:border-border-hi [&_th]:bg-panel-alt [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:text-ink2`}
         dangerouslySetInnerHTML={{ __html: body }} />
 
       {teamOf && (
         <Modal open onClose={() => setTeamOf(null)} width={820} title={`${people.labelOf(teamOf.who)} · 업무 기록 ${teamOf.rs.length}건`}
           footer={<><span className="flex-1" /><Button variant="secondary" onClick={() => setTeamOf(null)}>닫기</Button></>}>
-          <p className="mb-2 text-[12px] text-ink3">{monthDay(R.ws)} ~ {monthDay(R.we)} · 업무계획 · 일일 업무 보고에서 자동으로 모은 기록입니다 (비고 = 그날 한 일)</p>
+          <p className="mb-2 text-[0.75rem] text-ink3">{monthDay(R.ws)} ~ {monthDay(R.we)} · 업무계획 · 일일 업무 보고에서 자동으로 모은 기록입니다 (비고 = 그날 한 일)</p>
           <div className="max-h-[60vh] overflow-y-auto rounded-lg border border-border">
-            <table className="w-full text-[12px]">
-              <thead className="border-b border-border bg-panel-alt"><tr><th className="w-[90px] px-3 py-2 text-left">일자</th><th className="px-3 py-2 text-left">업무</th><th className="px-3 py-2 text-left">비고 (한 일)</th><th className="w-[70px] px-3 py-2 text-right">진행</th><th className="w-[60px] px-3 py-2 text-right">시간</th></tr></thead>
+            <table className="w-full text-[0.75rem]">
+              <thead className="border-b border-border bg-panel-alt"><tr><th className="w-[5.625rem] px-3 py-2 text-left">일자</th><th className="px-3 py-2 text-left">업무</th><th className="px-3 py-2 text-left">비고 (한 일)</th><th className="w-[4.375rem] px-3 py-2 text-right">진행</th><th className="w-[3.75rem] px-3 py-2 text-right">시간</th></tr></thead>
               <tbody>{teamOf.rs.map((r, i) => <tr key={i} className="border-b border-border last:border-b-0"><td className="px-3 py-1.5">{monthDay(r.d)}</td><td className="px-3 py-1.5">{r.c}</td><td className="px-3 py-1.5 text-ink2">{r.n || '-'}</td><td className="px-3 py-1.5 text-right">{r.p}</td><td className="px-3 py-1.5 text-right">{r.h ? `${r.h}h` : '-'}</td></tr>)}</tbody>
             </table>
           </div>

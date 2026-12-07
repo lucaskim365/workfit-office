@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import type { ApprovalForm } from '@/domain/approvalForm/schema';
 import { getJobTitleRank } from '../utils';
 
-const inp = 'w-full rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[12px] text-ink outline-none focus:border-teal';
+const inp = 'w-full rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal';
 
 interface FormPermissionSettingsProps {
   form: ApprovalForm;
@@ -69,11 +69,11 @@ export function FormPermissionSettings({
   return (
     <div className="rounded-xl border border-border bg-panel p-5 space-y-4">
       <div>
-        <div className="text-[13px] font-bold text-ink">2. 기안 권한 설정</div>
-        <div className="text-[10.5px] text-ink3 mt-0.5">이 서식을 사용할 수 있는 기안자의 범위(직급, 부서 등)를 정의합니다.</div>
+        <div className="text-[0.8125rem] font-bold text-ink">2. 기안 권한 설정</div>
+        <div className="text-[0.65625rem] text-ink3 mt-0.5">이 서식을 사용할 수 있는 기안자의 범위(직급, 부서 등)를 정의합니다.</div>
       </div>
 
-      <div className="flex gap-6 border-b border-border/50 pb-3 text-[11.5px] font-semibold text-ink2">
+      <div className="flex gap-6 border-b border-border/50 pb-3 text-[0.71875rem] font-semibold text-ink2">
         <label className="flex items-center gap-1.5 cursor-pointer">
           <input
             type="radio"
@@ -110,10 +110,10 @@ export function FormPermissionSettings({
           <div className="grid grid-cols-3 gap-4">
             {/* 직급 설정 */}
             <div className="space-y-3">
-              <div className="text-[11.5px] font-bold text-ink2">기안 가능 직급 범위</div>
+              <div className="text-[0.71875rem] font-bold text-ink2">기안 가능 직급 범위</div>
               <div className="flex items-center gap-2">
                 <div className="flex-1">
-                  <label className="mb-0.5 block text-[10.5px] font-semibold text-ink3 text-center">최소 기안직급 (최하위)</label>
+                  <label className="mb-0.5 block text-[0.65625rem] font-semibold text-ink3 text-center">최소 기안직급 (최하위)</label>
                   <select
                     value={form.allowedPositionFromRank ?? ''}
                     onChange={(e) => onChange({ allowedPositionFromRank: e.target.value === '' ? null : Number(e.target.value) })}
@@ -127,7 +127,7 @@ export function FormPermissionSettings({
                 </div>
                 <span className="text-ink3 font-bold mt-4 shrink-0">~</span>
                 <div className="flex-1">
-                  <label className="mb-0.5 block text-[10.5px] font-semibold text-ink3 text-center">최대 기안직급 (최상위)</label>
+                  <label className="mb-0.5 block text-[0.65625rem] font-semibold text-ink3 text-center">최대 기안직급 (최상위)</label>
                   <select
                     value={form.allowedPositionToRank ?? ''}
                     onChange={(e) => onChange({ allowedPositionToRank: e.target.value === '' ? null : Number(e.target.value) })}
@@ -144,10 +144,10 @@ export function FormPermissionSettings({
 
             {/* 직책 설정 */}
             <div className="space-y-3">
-              <div className="text-[11.5px] font-bold text-ink2">기안 가능 직책 범위</div>
+              <div className="text-[0.71875rem] font-bold text-ink2">기안 가능 직책 범위</div>
               <div className="flex items-center gap-2">
                 <div className="flex-1">
-                  <label className="mb-0.5 block text-[10.5px] font-semibold text-ink3 text-center">최소 기안직책 (최하위)</label>
+                  <label className="mb-0.5 block text-[0.65625rem] font-semibold text-ink3 text-center">최소 기안직책 (최하위)</label>
                   <select
                     value={minJob}
                     onChange={(e) => {
@@ -164,7 +164,7 @@ export function FormPermissionSettings({
                 </div>
                 <span className="text-ink3 font-bold mt-4 shrink-0">~</span>
                 <div className="flex-1">
-                  <label className="mb-0.5 block text-[10.5px] font-semibold text-ink3 text-center">최대 기안직책 (최상위)</label>
+                  <label className="mb-0.5 block text-[0.65625rem] font-semibold text-ink3 text-center">최대 기안직책 (최상위)</label>
                   <select
                     value={maxJob}
                     onChange={(e) => {
@@ -184,7 +184,7 @@ export function FormPermissionSettings({
 
             {/* 부서 설정 */}
             <div className="space-y-2.5">
-              <div className="text-[11.5px] font-bold text-ink2">기안 가능 부서 지정</div>
+              <div className="text-[0.71875rem] font-bold text-ink2">기안 가능 부서 지정</div>
               <div>
                 <select
                   value=""
@@ -211,14 +211,14 @@ export function FormPermissionSettings({
               </div>
 
               {/* 부서 뱃지 리스트 */}
-              <div className="flex flex-wrap gap-1.5 min-h-[32px] rounded-lg border border-dashed border-border p-2 bg-panel-alt/30 max-h-[75px] overflow-y-auto">
+              <div className="flex flex-wrap gap-1.5 min-h-[2rem] rounded-lg border border-dashed border-border p-2 bg-panel-alt/30 max-h-[4.6875rem] overflow-y-auto">
                 {(form.allowedDeptIds ?? []).map((did) => {
                   const d = depts.find((dept: any) => dept.id === did);
                   if (!d) return null;
                   return (
                     <span
                       key={did}
-                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-soft text-teal text-[11px] font-semibold border border-teal/15"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-soft text-teal text-[0.6875rem] font-semibold border border-teal/15"
                     >
                       <span>📁 {d.name}</span>
                       <button
@@ -227,7 +227,7 @@ export function FormPermissionSettings({
                           const nextDepts = (form.allowedDeptIds ?? []).filter((id) => id !== did);
                           onChange({ allowedDeptIds: nextDepts });
                         }}
-                        className="hover:text-red-500 font-bold transition-colors ml-1 cursor-pointer text-[10px]"
+                        className="hover:text-red-500 font-bold transition-colors ml-1 cursor-pointer text-[0.625rem]"
                       >
                         ✕
                       </button>
@@ -235,7 +235,7 @@ export function FormPermissionSettings({
                   );
                 })}
                 {(form.allowedDeptIds ?? []).length === 0 && (
-                  <div className="text-[10.5px] text-ink3 my-auto pl-1">지정된 허용 부서가 없습니다.</div>
+                  <div className="text-[0.65625rem] text-ink3 my-auto pl-1">지정된 허용 부서가 없습니다.</div>
                 )}
               </div>
             </div>
@@ -244,8 +244,8 @@ export function FormPermissionSettings({
           {/* 예외 허용 사용자 지정 */}
           <div className="border-t border-border pt-4 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="text-[11.5px] font-bold text-ink2">기안 가능 예외 사용자 지정</div>
-              <div className="w-[240px]">
+              <div className="text-[0.71875rem] font-bold text-ink2">기안 가능 예외 사용자 지정</div>
+              <div className="w-[15rem]">
                 <select
                   value=""
                   onChange={(e) => {
@@ -272,24 +272,24 @@ export function FormPermissionSettings({
             </div>
 
             {/* 예외 사원 뱃지 리스트 */}
-            <div className="flex flex-wrap gap-1.5 min-h-[32px] rounded-lg border border-dashed border-border p-2 bg-panel-alt/30 max-h-[75px] overflow-y-auto">
+            <div className="flex flex-wrap gap-1.5 min-h-[2rem] rounded-lg border border-dashed border-border p-2 bg-panel-alt/30 max-h-[4.6875rem] overflow-y-auto">
               {(form.allowedUserIds ?? []).map((uid) => {
                 const u = users.find((user) => user.id === uid);
                 if (!u) return null;
                 return (
                   <span
                     key={uid}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal/10 text-teal text-[11px] font-semibold border border-teal/20"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal/10 text-teal text-[0.6875rem] font-semibold border border-teal/20"
                   >
                     <span>👤 {u.name}</span>
-                    <span className="text-[10px] text-teal/70 font-medium">({u.dept} / {u.position})</span>
+                    <span className="text-[0.625rem] text-teal/70 font-medium">({u.dept} / {u.position})</span>
                     <button
                       type="button"
                       onClick={() => {
                         const nextList = (form.allowedUserIds ?? []).filter((id) => id !== uid);
                         onChange({ allowedUserIds: nextList });
                       }}
-                      className="hover:text-red-500 font-bold transition-colors ml-1 cursor-pointer text-[10px]"
+                      className="hover:text-red-500 font-bold transition-colors ml-1 cursor-pointer text-[0.625rem]"
                     >
                       ✕
                     </button>
@@ -297,7 +297,7 @@ export function FormPermissionSettings({
                 );
               })}
               {(form.allowedUserIds ?? []).length === 0 && (
-                <div className="text-[10.5px] text-ink3 my-auto pl-1">지정된 예외 사용자가 없습니다.</div>
+                <div className="text-[0.65625rem] text-ink3 my-auto pl-1">지정된 예외 사용자가 없습니다.</div>
               )}
             </div>
           </div>

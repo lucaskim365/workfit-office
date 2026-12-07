@@ -38,12 +38,12 @@ export default function MobileTabBar({
             type="button"
             onClick={() => onSelect(t.path)}
             aria-current={active ? 'page' : undefined}
-            className={`relative flex h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold ${active ? 'bg-white/10 text-white' : 'text-white/60'}`}
+            className={`relative flex h-[3.375rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.6875rem] font-bold ${active ? 'bg-white/10 text-white' : 'text-white/60'}`}
           >
             <Icon size={22} strokeWidth={active ? 2.2 : 1.9} />
             <span className="truncate">{t.label}</span>
             {count > 0 && (
-              <span className="absolute left-[56%] top-1 rounded-full bg-[#ff687d] px-1.5 py-px text-[10px] font-bold leading-4 text-white" style={{ color: '#fff' }}>
+              <span className="absolute left-[56%] top-1 rounded-full bg-[#ff687d] px-1.5 py-px text-[0.625rem] font-bold leading-4 text-white" style={{ color: '#fff' }}>
                 {countText(count)}
               </span>
             )}

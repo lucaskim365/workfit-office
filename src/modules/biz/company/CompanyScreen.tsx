@@ -59,9 +59,9 @@ export default function CompanyScreen() {
     const more = (accountsOf.get(id) ?? []).filter((x) => x.use).length - 1;
     return (
       <div className="flex items-center gap-2">
-        <span className="rounded bg-panel-alt px-1.5 py-0.5 text-[11px] font-medium text-ink2">{bankNames.get(a.bankCode) ?? '-'}</span>
+        <span className="rounded bg-panel-alt px-1.5 py-0.5 text-[0.6875rem] font-medium text-ink2">{bankNames.get(a.bankCode) ?? '-'}</span>
         <span className="font-mono text-ink">{a.accountNo}</span>
-        {more > 0 && <span className="text-[11px] text-ink3">외 {more}개</span>}
+        {more > 0 && <span className="text-[0.6875rem] text-ink3">외 {more}개</span>}
       </div>
     );
   };

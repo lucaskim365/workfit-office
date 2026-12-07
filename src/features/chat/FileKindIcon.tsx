@@ -1,3 +1,4 @@
+import { rem } from '@/shared/lib/uiScale';
 /**
  * 파일 종류 아이콘 — 확장자 글자를 색 바탕에 얹어 PDF·워드·엑셀 등을 한눈에 구분한다(메신저 웹·PWA 말풍선·파일함 공용).
  * 예전에는 PDF·워드·한글이 모두 같은 파란 문서 모양이었다.
@@ -25,7 +26,7 @@ export function FileKindIcon({ name, size = 30 }: { name: string; size?: number 
     <span
       aria-hidden
       className="grid shrink-0 place-items-center rounded-md font-black leading-none tracking-tight text-white"
-      style={{ width: size, height: size, background: bg, fontSize: Math.max(8, Math.round(size * (label.length > 3 ? 0.27 : 0.32))) }}
+      style={{ width: rem(size), height: rem(size), background: bg, fontSize: rem(Math.max(8, Math.round(size * (label.length > 3 ? 0.27 : 0.32)))) }}
     >
       {label}
     </span>

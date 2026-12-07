@@ -99,7 +99,7 @@ export default function PdfScreen({ file, onClose }: { file: ViewerFile; onClose
       canShare
       footer={
         pageCount > 0 && (
-          <div className="pointer-events-none absolute bottom-[calc(14px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-[11.5px] font-semibold text-white">
+          <div className="pointer-events-none absolute bottom-[calc(0.875rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-[0.71875rem] font-semibold text-white">
             {page} / {pageCount}
           </div>
         )
@@ -113,7 +113,7 @@ export default function PdfScreen({ file, onClose }: { file: ViewerFile; onClose
         className="relative min-h-0 flex-1 overflow-auto overscroll-contain p-2"
         style={{ paddingBottom: 'calc(8px + env(safe-area-inset-bottom))', touchAction: 'pan-x pan-y' }}
       >
-        {status === 'loading' && <div className="py-16 text-center text-[13px] text-white/80">PDF를 여는 중…</div>}
+        {status === 'loading' && <div className="py-16 text-center text-[0.8125rem] text-white/80">PDF를 여는 중…</div>}
         {status === 'error' && <ViewerError file={file} message="PDF를 열지 못했습니다." />}
         <div ref={pagesRef} style={{ width: zoom > 1 ? `${zoom * 100}%` : undefined }} />
       </div>

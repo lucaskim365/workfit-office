@@ -59,10 +59,10 @@ export default function MonthCalendar({
 
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-panel shadow-sm">
-      <div className="min-w-[580px]">
+      <div className="min-w-[36.25rem]">
         <div className="grid grid-cols-7 border-b border-border bg-panel-alt/65">
           {WEEKDAYS.map((day, index) => (
-            <div key={day} className={`px-1.5 py-2 text-center text-[10px] font-bold ${index === 5 ? 'text-blue' : index === 6 ? 'text-danger' : 'text-ink3'}`}>{day}</div>
+            <div key={day} className={`px-1.5 py-2 text-center text-[0.625rem] font-bold ${index === 5 ? 'text-blue' : index === 6 ? 'text-danger' : 'text-ink3'}`}>{day}</div>
           ))}
         </div>
         <div className="grid grid-cols-7">
@@ -77,7 +77,7 @@ export default function MonthCalendar({
               <div
                 key={cell.date}
                 onClick={() => onSelectDate(cell.date)}
-                className={`group relative min-h-[96px] lg:min-h-[112px] cursor-pointer border-b border-r border-border p-1.5 text-left align-top transition-all ${
+                className={`group relative min-h-[6rem] lg:min-h-[7rem] cursor-pointer border-b border-r border-border p-1.5 text-left align-top transition-all ${
                   isSelected
                     ? 'ring-2 ring-teal ring-inset bg-teal-soft/20 z-10'
                     : isHoliday
@@ -87,7 +87,7 @@ export default function MonthCalendar({
               >
                 <div className="flex items-start justify-between gap-1">
                   <div className="flex items-center gap-1 min-w-0">
-                    <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold transition-all ${
+                    <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[0.625rem] font-bold transition-all ${
                       isToday
                         ? 'bg-teal text-white shadow-2xs'
                         : isSelected
@@ -101,7 +101,7 @@ export default function MonthCalendar({
                       {Number(cell.date.slice(-2))}
                     </span>
                     {holidayName && cell.inCurrentMonth && (
-                      <span className="truncate text-[9.5px] font-semibold leading-tight text-danger" title={holidayName}>
+                      <span className="truncate text-[0.59375rem] font-semibold leading-tight text-danger" title={holidayName}>
                         {holidayName}
                       </span>
                     )}
@@ -118,7 +118,7 @@ export default function MonthCalendar({
                     onClick={(clicked) => { clicked.stopPropagation(); onAddOn(cell.date); }}
                     aria-label={`${cell.date}에 사내행사 등록`}
                     title="사내행사 등록"
-                    className="pointer-events-none grid h-5 w-5 shrink-0 place-items-center rounded text-[12px] font-bold leading-none text-ink3 opacity-0 transition hover:bg-teal-soft/60 hover:text-teal focus:pointer-events-auto focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-teal/40 group-hover:pointer-events-auto group-hover:opacity-100"
+                    className="pointer-events-none grid h-5 w-5 shrink-0 place-items-center rounded text-[0.75rem] font-bold leading-none text-ink3 opacity-0 transition hover:bg-teal-soft/60 hover:text-teal focus:pointer-events-auto focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-teal/40 group-hover:pointer-events-auto group-hover:opacity-100"
                   >
                     +
                   </button>
@@ -126,7 +126,7 @@ export default function MonthCalendar({
                 </div>
                 {/* 중요 일정은 날짜 옆에 끼우지 않고 한 줄을 따로 줘 두 줄까지 보인다. */}
                 {important && (
-                  <span className="mt-0.5 line-clamp-2 whitespace-pre-line break-keep px-0.5 text-[9.5px] font-bold leading-snug text-rose-600 dark:text-rose-400" title={important}>
+                  <span className="mt-0.5 line-clamp-2 whitespace-pre-line break-keep px-0.5 text-[0.59375rem] font-bold leading-snug text-rose-600 dark:text-rose-400" title={important}>
                     {important}
                   </span>
                 )}
@@ -168,14 +168,14 @@ export default function MonthCalendar({
                         key={event.id}
                         onClick={(clicked) => { clicked.stopPropagation(); onSelectEvent(event); }}
                         title={`${label}${event.attendeeUserIds?.length ? ` (참여자 ${event.attendeeUserIds.length}명)` : ''}`}
-                        className={`block w-full truncate rounded px-1.5 py-0.5 text-left text-[10px] leading-tight focus:outline-none focus:ring-1 focus:ring-teal/40 ${chipStyle}`}
+                        className={`block w-full truncate rounded px-1.5 py-0.5 text-left text-[0.625rem] leading-tight focus:outline-none focus:ring-1 focus:ring-teal/40 ${chipStyle}`}
                       >
                         {label}
                       </button>
                     );
                   })}
                   {rows.length > 3 && (
-                    <span className="block px-0.5 text-[9px] font-semibold text-ink3">
+                    <span className="block px-0.5 text-[0.5625rem] font-semibold text-ink3">
                       +{rows.length - 3}개
                     </span>
                   )}

@@ -32,7 +32,7 @@ export default function LeaveManageScreen() {
   const [adjustTarget, setAdjustTarget] = useState<LeaveLedgerEntry | null>(null);
 
   return (
-    <div className="mx-auto w-full max-w-[1560px] space-y-3 px-3 py-4 sm:px-5 sm:py-5">
+    <div className="mx-auto w-full max-w-[97.5rem] space-y-3 px-3 py-4 sm:px-5 sm:py-5">
       <div>
         <h1 className="text-xl font-extrabold tracking-tight text-ink">연차 관리</h1>
         <p className="mt-0.5 text-xs text-ink3">근태·휴가 / 연차 관리</p>

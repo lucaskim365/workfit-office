@@ -35,7 +35,7 @@ export function OutsideByApprovalNotice({ kind, date, mobile = false }: { kind: 
   const navigate = useNavigate();
   const name = kind === 'TRIP' ? '출장' : '외근';
   return (
-    <div role="status" className={`flex flex-wrap items-center gap-2 border-b border-border bg-amber-soft/60 text-[11.5px] text-ink2 ${mobile ? 'mt-2 rounded-lg border px-3 py-2' : 'px-5 py-2'}`}>
+    <div role="status" className={`flex flex-wrap items-center gap-2 border-b border-border bg-amber-soft/60 text-[0.71875rem] text-ink2 ${mobile ? 'mt-2 rounded-lg border px-3 py-2' : 'px-5 py-2'}`}>
       <span className="min-w-0 flex-1">
         {name}은 신청서의 결재가 끝나면 업무계획에 자동으로 올라갑니다.
         {mobile && ' PC 전자결재에서 신청해 주세요.'}

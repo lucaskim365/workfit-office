@@ -32,7 +32,7 @@ const signed = (n: number) => (n > 0 ? `+${days(n)}` : days(n));
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-1.5">
-      <h3 className="text-[11.5px] font-extrabold text-ink2">{title}</h3>
+      <h3 className="text-[0.71875rem] font-extrabold text-ink2">{title}</h3>
       {children}
     </section>
   );
@@ -41,8 +41,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Stat({ label, value, tone = 'text-ink' }: { label: string; value: string; tone?: string }) {
   return (
     <div className="rounded-lg border border-border bg-panel-alt/40 px-2.5 py-2">
-      <div className="text-[10px] font-bold text-ink3">{label}</div>
-      <div className={`mt-0.5 text-[14px] font-extrabold tabular-nums ${tone}`}>{value}</div>
+      <div className="text-[0.625rem] font-bold text-ink3">{label}</div>
+      <div className={`mt-0.5 text-[0.875rem] font-extrabold tabular-nums ${tone}`}>{value}</div>
     </div>
   );
 }
@@ -56,8 +56,8 @@ function DocLink({ docId, docNo, onOpen }: { docId: string; docNo: string; onOpe
   );
 }
 
-const th = 'px-2 py-1.5 text-left text-[10.5px] font-bold text-ink3';
-const td = 'px-2 py-1.5 text-[11.5px] tabular-nums';
+const th = 'px-2 py-1.5 text-left text-[0.65625rem] font-bold text-ink3';
+const td = 'px-2 py-1.5 text-[0.71875rem] tabular-nums';
 
 /**
  * 직원 한 명의 연차 상세 — 지금 연차 기간 숫자, 지난 기간별 발생·사용·소멸, 대체휴무 발생·잔여, 사용·조정 내역.
@@ -90,7 +90,7 @@ export function LeavePersonDetailModal({
       width={720}
       title={
         <span>
-          {e.name} <span className="text-[12px] font-semibold text-ink3">{e.dept} · {e.position}</span>
+          {e.name} <span className="text-[0.75rem] font-semibold text-ink3">{e.dept} · {e.position}</span>
         </span>
       }
       footer={
@@ -106,7 +106,7 @@ export function LeavePersonDetailModal({
       }
     >
       <div className="space-y-4">
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-ink2">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.71875rem] text-ink2">
           <span>입사일 <strong className="tabular-nums text-ink">{e.hireDate}</strong></span>
           <span>근속 <strong className="text-ink">{service}</strong></span>
           <span>연차 기간 <strong className="tabular-nums text-ink">{e.leaveYear.start} ~ {e.leaveYear.end}</strong></span>
@@ -122,7 +122,7 @@ export function LeavePersonDetailModal({
             <Stat label="잔여" value={days(e.remainingDays)} tone={e.remainingDays < 0 ? 'text-rose-500' : 'text-teal'} />
           </div>
           {e.advanceStatus.isAdvanceUsed && (
-            <p className="text-[11px] font-semibold text-amber-600">
+            <p className="text-[0.6875rem] font-semibold text-amber-600">
               선사용 {days(e.advanceStatus.offsetRemainingDays)} — 매월 개근으로 생기는 연차에서 차례로 상계
               {e.advanceStatus.estimatedFullOffsetDate ? ` (${e.advanceStatus.estimatedFullOffsetDate} 정상화 예상)` : ''}
             </p>
@@ -131,7 +131,7 @@ export function LeavePersonDetailModal({
 
         <Section title="지난 연차 기간">
           {e.pastYears.length === 0 ? (
-            <p className="text-[11.5px] text-ink3">지난 연차 기간이 없습니다.</p>
+            <p className="text-[0.71875rem] text-ink3">지난 연차 기간이 없습니다.</p>
           ) : (
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full border-collapse">
@@ -150,14 +150,14 @@ export function LeavePersonDetailModal({
                       <td className={td}>
                         {p.start} ~ {p.end}
                         {p.beforeRecords && (
-                          <span className="ml-1.5 rounded border border-amber-500/30 px-1 py-0.5 text-[9.5px] font-bold text-amber-600" title="그룹웨어 휴가 기록이 시작되기 전 기간이 섞여 있어, 기록 밖 사용분은 빠져 있을 수 있습니다">
+                          <span className="ml-1.5 rounded border border-amber-500/30 px-1 py-0.5 text-[0.59375rem] font-bold text-amber-600" title="그룹웨어 휴가 기록이 시작되기 전 기간이 섞여 있어, 기록 밖 사용분은 빠져 있을 수 있습니다">
                             기록 이전 포함
                           </span>
                         )}
                       </td>
                       <td className={`${td} text-right`}>
                         {days(p.grantedDays)}
-                        {p.adjustedDays !== 0 && <span className="ml-1 text-[10px] text-ink3">(조정 {signed(p.adjustedDays)})</span>}
+                        {p.adjustedDays !== 0 && <span className="ml-1 text-[0.625rem] text-ink3">(조정 {signed(p.adjustedDays)})</span>}
                       </td>
                       <td className={`${td} text-right`}>{days(p.usedDays)}</td>
                       <td className={`${td} text-right font-bold ${p.expiredDays > 0 && !p.beforeRecords ? 'text-rose-500' : 'text-ink3'}`}>
@@ -174,7 +174,7 @@ export function LeavePersonDetailModal({
 
         <Section title={`대체휴무 (${sub.detailList.length})`}>
           {sub.detailList.length === 0 ? (
-            <p className="text-[11.5px] text-ink3">지급된 대체휴무가 없습니다. 휴일근로 결재가 끝나면 근로 시간의 1.5배가 지급됩니다.</p>
+            <p className="text-[0.71875rem] text-ink3">지급된 대체휴무가 없습니다. 휴일근로 결재가 끝나면 근로 시간의 1.5배가 지급됩니다.</p>
           ) : (
             <>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -184,7 +184,7 @@ export function LeavePersonDetailModal({
                 <Stat label="잔여" value={formatMinutes(sub.remainingMin)} tone="text-teal" />
               </div>
               {sub.expiringSoonCount > 0 && (
-                <p className="text-[11px] font-semibold text-amber-600">30일 안에 만료되는 대체휴무가 {sub.expiringSoonCount}건 있습니다.</p>
+                <p className="text-[0.6875rem] font-semibold text-amber-600">30일 안에 만료되는 대체휴무가 {sub.expiringSoonCount}건 있습니다.</p>
               )}
               <div className="max-h-56 overflow-auto rounded-lg border border-border">
                 <table className="w-full border-collapse">
@@ -211,7 +211,7 @@ export function LeavePersonDetailModal({
                           <td className={`${td} text-right font-bold`}>+{formatMinutes(d.entry.minutes)}</td>
                           <td className={`${td} text-right`}>
                             {live && d.usedMin > 0 ? formatMinutes(d.usedMin) : '—'}
-                            {live && d.pendingMin > 0 && <span className="ml-1 text-[10px] text-amber-600">(신청중 {formatMinutes(d.pendingMin)})</span>}
+                            {live && d.pendingMin > 0 && <span className="ml-1 text-[0.625rem] text-amber-600">(신청중 {formatMinutes(d.pendingMin)})</span>}
                           </td>
                           <td className={`${td} text-right font-bold text-teal`}>{live ? formatMinutes(d.netMin - d.usedMin - d.pendingMin) : '—'}</td>
                           <td className={td}>{d.entry.expiresOn}</td>
@@ -225,14 +225,14 @@ export function LeavePersonDetailModal({
                   </tbody>
                 </table>
               </div>
-              <p className="text-[10.5px] text-ink3">오래된 근무일의 대체휴무부터 차례로 씁니다. 사용한 날짜는 아래 휴가 사용 내역의 [대체휴무] 줄에 있습니다.</p>
+              <p className="text-[0.65625rem] text-ink3">오래된 근무일의 대체휴무부터 차례로 씁니다. 사용한 날짜는 아래 휴가 사용 내역의 [대체휴무] 줄에 있습니다.</p>
             </>
           )}
         </Section>
 
         <Section title={`휴가 사용 내역 (${e.leaveHistory.length})`}>
           {e.leaveHistory.length === 0 ? (
-            <p className="text-[11.5px] text-ink3">사용 내역이 없습니다.</p>
+            <p className="text-[0.71875rem] text-ink3">사용 내역이 없습니다.</p>
           ) : (
             <div className="max-h-56 overflow-y-auto rounded-lg border border-border">
               <table className="w-full border-collapse">
@@ -244,11 +244,11 @@ export function LeavePersonDetailModal({
                         <td className={td}>{h.startDate === h.endDate ? h.startDate : `${h.startDate} ~ ${h.endDate}`}</td>
                         <td className={td}>
                           <span className="font-semibold">{h.leaveType}</span>
-                          {other && <span className="ml-1.5 rounded border border-border px-1 py-0.5 text-[9.5px] font-bold text-ink3">다른 연차 기간</span>}
+                          {other && <span className="ml-1.5 rounded border border-border px-1 py-0.5 text-[0.59375rem] font-bold text-ink3">다른 연차 기간</span>}
                         </td>
                         <td className={`${td} text-right font-bold`}>
                           {days(h.daysCount)}
-                          {h.leaveType === '대체휴무' && <span className="ml-1 text-[10px] font-semibold text-ink3">({formatMinutes(substituteUseMinutes(h.daysCount))})</span>}
+                          {h.leaveType === '대체휴무' && <span className="ml-1 text-[0.625rem] font-semibold text-ink3">({formatMinutes(substituteUseMinutes(h.daysCount))})</span>}
                         </td>
                         <td className={`${td} text-right`}>
                           <span className={h.status === '완료' ? 'text-emerald-600' : 'text-amber-600'}>{h.status === '완료' ? '승인' : '결재 중'}</span>
@@ -267,7 +267,7 @@ export function LeavePersonDetailModal({
 
         <Section title={`수동 조정 내역 (${e.adjustmentHistory.length})`}>
           {e.adjustmentHistory.length === 0 ? (
-            <p className="text-[11.5px] text-ink3">조정 내역이 없습니다.</p>
+            <p className="text-[0.71875rem] text-ink3">조정 내역이 없습니다.</p>
           ) : (
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full border-collapse">

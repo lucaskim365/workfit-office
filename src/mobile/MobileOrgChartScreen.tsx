@@ -56,7 +56,7 @@ export default function MobileOrgChartScreen() {
           <button
             type="button"
             onClick={() => setViewMode('visual')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12px] font-bold transition-all ${
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[0.75rem] font-bold transition-all ${
               viewMode === 'visual'
                 ? 'bg-white text-teal shadow-xs'
                 : 'text-ink3 hover:text-ink'
@@ -69,7 +69,7 @@ export default function MobileOrgChartScreen() {
           <button
             type="button"
             onClick={() => setViewMode('emergency')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12px] font-bold transition-all ${
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[0.75rem] font-bold transition-all ${
               viewMode === 'emergency'
                 ? 'bg-white text-teal shadow-xs'
                 : 'text-ink3 hover:text-ink'
@@ -82,7 +82,7 @@ export default function MobileOrgChartScreen() {
           <button
             type="button"
             onClick={() => setViewMode('seat')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12px] font-bold transition-all ${
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[0.75rem] font-bold transition-all ${
               viewMode === 'seat'
                 ? 'bg-white text-teal shadow-xs'
                 : 'text-ink3 hover:text-ink'
@@ -270,9 +270,9 @@ function VerticalVisualOrgChart({
       {/* ── [1단계] 최상단 대표이사 (피치 핑크 #FCE4D6) ── */}
       {ceoUser && (
         <div className="flex flex-col items-center">
-          <div className="w-full max-w-[340px] overflow-hidden rounded-xl border border-[#DFA89B] bg-white shadow-xs">
+          <div className="w-full max-w-[21.25rem] overflow-hidden rounded-xl border border-[#DFA89B] bg-white shadow-xs">
             <div className="bg-[#FCE4D6] px-3 py-1.5 border-b border-[#DFA89B] text-center">
-              <span className="text-[12px] font-black text-slate-800 tracking-tight">
+              <span className="text-[0.75rem] font-black text-slate-800 tracking-tight">
                 {ceoUser.position || '대표이사'}
               </span>
             </div>
@@ -281,12 +281,12 @@ function VerticalVisualOrgChart({
               className="flex items-center justify-between p-3 cursor-pointer hover:bg-slate-50 active:scale-98 transition-all"
             >
               <div className="flex items-center gap-2.5">
-                <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#FCE4D6] text-slate-800 text-[12px] font-black border border-[#DFA89B]">
+                <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#FCE4D6] text-slate-800 text-[0.75rem] font-black border border-[#DFA89B]">
                   {ceoUser.name.slice(-2)}
                 </div>
                 <div>
-                  <div className="text-[13px] font-extrabold text-slate-900">{ceoUser.name}</div>
-                  <div className="text-[10.5px] text-ink3 font-medium">최고경영자 (CEO)</div>
+                  <div className="text-[0.8125rem] font-extrabold text-slate-900">{ceoUser.name}</div>
+                  <div className="text-[0.65625rem] text-ink3 font-medium">최고경영자 (CEO)</div>
                 </div>
               </div>
               <ChevronRight size={16} className="text-ink3" />
@@ -306,9 +306,9 @@ function VerticalVisualOrgChart({
             <span className="grid h-6 w-6 place-items-center rounded-md bg-[#E2EFDA] text-slate-800">
               <Shield size={13} className="text-emerald-700" />
             </span>
-            <span className="text-[12px] font-extrabold text-slate-800">직속 기구 & 전략위원회</span>
+            <span className="text-[0.75rem] font-extrabold text-slate-800">직속 기구 & 전략위원회</span>
           </div>
-          <span className="rounded bg-[#E2EFDA] px-2 py-0.5 text-[10px] font-bold text-slate-700 border border-[#A9D18E]">
+          <span className="rounded bg-[#E2EFDA] px-2 py-0.5 text-[0.625rem] font-bold text-slate-700 border border-[#A9D18E]">
             직속 체계
           </span>
         </div>
@@ -319,8 +319,8 @@ function VerticalVisualOrgChart({
           {committeeDept && (
             <div className="overflow-hidden rounded-xl border border-[#A9D18E] bg-white shadow-2xs">
               <div className="bg-[#E2EFDA] px-3 py-1.5 border-b border-[#A9D18E] flex items-center justify-between">
-                <span className="text-[11.5px] font-bold text-slate-800">{committeeDept.name}</span>
-                <span className="text-[10px] text-slate-600 font-semibold">{committeeMembers.length}명</span>
+                <span className="text-[0.71875rem] font-bold text-slate-800">{committeeDept.name}</span>
+                <span className="text-[0.625rem] text-slate-600 font-semibold">{committeeMembers.length}명</span>
               </div>
               <div className="divide-y divide-[#A9D18E]/40">
                 {committeeMembers.map((m: any) => {
@@ -334,15 +334,15 @@ function VerticalVisualOrgChart({
                       }`}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-slate-600 font-medium">위원</span>
-                        <span className="text-[12px] font-extrabold text-slate-900">{m.name}</span>
+                        <span className="text-[0.6875rem] text-slate-600 font-medium">위원</span>
+                        <span className="text-[0.75rem] font-extrabold text-slate-900">{m.name}</span>
                         {m.isConcurrent && !isVirtual && (
-                          <span className="rounded bg-slate-100 px-1 py-0.2 text-[8.5px] font-bold text-slate-600 border border-slate-300">
+                          <span className="rounded bg-slate-100 px-1 py-0.2 text-[0.53125rem] font-bold text-slate-600 border border-slate-300">
                             겸직
                           </span>
                         )}
                       </div>
-                      <span className="text-[11px] text-ink3 font-medium">{m.position}</span>
+                      <span className="text-[0.6875rem] text-ink3 font-medium">{m.position}</span>
                     </div>
                   );
                 })}
@@ -354,8 +354,8 @@ function VerticalVisualOrgChart({
           {labDept && (
             <div className="overflow-hidden rounded-xl border border-[#A9D18E] bg-white shadow-2xs">
               <div className="bg-[#E2EFDA] px-3 py-1.5 border-b border-[#A9D18E] flex items-center justify-between">
-                <span className="text-[11.5px] font-bold text-slate-800">{labDept.name}</span>
-                <span className="text-[10px] text-slate-600 font-semibold">{labMembers.length}명</span>
+                <span className="text-[0.71875rem] font-bold text-slate-800">{labDept.name}</span>
+                <span className="text-[0.625rem] text-slate-600 font-semibold">{labMembers.length}명</span>
               </div>
               <div className="divide-y divide-[#A9D18E]/40">
                 {labMembers.map((m) => (
@@ -365,15 +365,15 @@ function VerticalVisualOrgChart({
                     className="flex items-center justify-between px-3 py-2 hover:bg-slate-50 cursor-pointer active:scale-99 transition-all"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] text-emerald-700 font-semibold">{m.jobTitle || '연구원'}</span>
-                      <span className="text-[12px] font-extrabold text-slate-900">{m.name}</span>
+                      <span className="text-[0.6875rem] text-emerald-700 font-semibold">{m.jobTitle || '연구원'}</span>
+                      <span className="text-[0.75rem] font-extrabold text-slate-900">{m.name}</span>
                       {m.isConcurrent && (
-                        <span className="rounded bg-slate-100 px-1 py-0.2 text-[8.5px] font-bold text-slate-600 border border-slate-300">
+                        <span className="rounded bg-slate-100 px-1 py-0.2 text-[0.53125rem] font-bold text-slate-600 border border-slate-300">
                           겸직
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] text-ink3 font-medium">{m.position}</span>
+                    <span className="text-[0.6875rem] text-ink3 font-medium">{m.position}</span>
                   </div>
                 ))}
               </div>
@@ -384,8 +384,8 @@ function VerticalVisualOrgChart({
           {planningDept && (
             <div className="overflow-hidden rounded-xl border border-[#A9D18E] bg-white shadow-2xs">
               <div className="bg-[#E2EFDA] px-3 py-1.5 border-b border-[#A9D18E] flex items-center justify-between">
-                <span className="text-[11.5px] font-bold text-slate-800">{planningDept.name}</span>
-                <span className="text-[10px] text-slate-600 font-semibold">{planningMembers.length}명</span>
+                <span className="text-[0.71875rem] font-bold text-slate-800">{planningDept.name}</span>
+                <span className="text-[0.625rem] text-slate-600 font-semibold">{planningMembers.length}명</span>
               </div>
               <div className="divide-y divide-[#A9D18E]/40">
                 {planningMembers.map((m) => (
@@ -395,15 +395,15 @@ function VerticalVisualOrgChart({
                     className="flex items-center justify-between px-3 py-2 hover:bg-slate-50 cursor-pointer active:scale-99 transition-all"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] text-emerald-700 font-semibold">{m.jobTitle || '팀원'}</span>
-                      <span className="text-[12px] font-extrabold text-slate-900">{m.name}</span>
+                      <span className="text-[0.6875rem] text-emerald-700 font-semibold">{m.jobTitle || '팀원'}</span>
+                      <span className="text-[0.75rem] font-extrabold text-slate-900">{m.name}</span>
                       {m.isConcurrent && (
-                        <span className="rounded bg-slate-100 px-1 py-0.2 text-[8.5px] font-bold text-slate-600 border border-slate-300">
+                        <span className="rounded bg-slate-100 px-1 py-0.2 text-[0.53125rem] font-bold text-slate-600 border border-slate-300">
                           겸직
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] text-ink3 font-medium">{m.position}</span>
+                    <span className="text-[0.6875rem] text-ink3 font-medium">{m.position}</span>
                   </div>
                 ))}
               </div>
@@ -426,9 +426,9 @@ function VerticalVisualOrgChart({
               <span className="grid h-6 w-6 place-items-center rounded-md bg-[#DDEBF7] text-slate-800">
                 <Layers size={13} className="text-blue-700" />
               </span>
-              <span className="text-[13px] font-extrabold text-slate-800">{hqDept.name}</span>
+              <span className="text-[0.8125rem] font-extrabold text-slate-800">{hqDept.name}</span>
             </div>
-            <span className="rounded bg-[#DDEBF7] px-2 py-0.5 text-[10px] font-bold text-blue-800 border border-[#8EA9DB]">
+            <span className="rounded bg-[#DDEBF7] px-2 py-0.5 text-[0.625rem] font-bold text-blue-800 border border-[#8EA9DB]">
               사업 총괄 본부
             </span>
           </div>
@@ -440,18 +440,18 @@ function VerticalVisualOrgChart({
               className="mb-3 flex items-center justify-between rounded-xl bg-[#DDEBF7]/40 border border-[#8EA9DB] p-2.5 cursor-pointer hover:bg-[#DDEBF7]/70 active:scale-98 transition-all"
             >
               <div className="flex items-center gap-2">
-                <span className="rounded bg-[#8EA9DB] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded bg-[#8EA9DB] px-1.5 py-0.5 text-[0.625rem] font-bold text-white">
                   {hqHead.jobTitle || '본부장'}
                 </span>
-                <span className="text-[12.5px] font-extrabold text-slate-900">{hqHead.name}</span>
-                <span className="text-[11px] text-ink3">({hqHead.position})</span>
+                <span className="text-[0.78125rem] font-extrabold text-slate-900">{hqHead.name}</span>
+                <span className="text-[0.6875rem] text-ink3">({hqHead.position})</span>
               </div>
               <ChevronRight size={15} className="text-ink3" />
             </div>
           )}
 
           {/* 세로 트리 분기선 라벨 */}
-          <div className="text-[11px] font-bold text-slate-600 mb-2 flex items-center gap-1">
+          <div className="text-[0.6875rem] font-bold text-slate-600 mb-2 flex items-center gap-1">
             <span>산하 팀 편제 ({teamDepts.length}개 팀)</span>
           </div>
 
@@ -467,8 +467,8 @@ function VerticalVisualOrgChart({
                 >
                   {/* 팀 헤더 바 */}
                   <div className="bg-[#DDEBF7] px-3 py-1.5 border-b border-[#8EA9DB] flex items-center justify-between">
-                    <span className="text-[11.5px] font-black text-slate-800">{d.name}</span>
-                    <span className="text-[10px] text-blue-900 font-bold">{teamMembers.length}명</span>
+                    <span className="text-[0.71875rem] font-black text-slate-800">{d.name}</span>
+                    <span className="text-[0.625rem] text-blue-900 font-bold">{teamMembers.length}명</span>
                   </div>
 
                   {/* 팀원 목록 */}
@@ -481,21 +481,21 @@ function VerticalVisualOrgChart({
                           className="flex items-center justify-between px-3 py-1.5 hover:bg-slate-50 cursor-pointer active:scale-99 transition-all"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="text-[10.5px] text-blue-700 font-semibold w-12 shrink-0">
+                            <span className="text-[0.65625rem] text-blue-700 font-semibold w-12 shrink-0">
                               {m.jobTitle || '팀원'}
                             </span>
-                            <span className="text-[12px] font-bold text-slate-900">{m.name}</span>
+                            <span className="text-[0.75rem] font-bold text-slate-900">{m.name}</span>
                             {m.isConcurrent && (
-                              <span className="rounded bg-slate-100 px-1 py-0.2 text-[8.5px] font-bold text-slate-600 border border-slate-300">
+                              <span className="rounded bg-slate-100 px-1 py-0.2 text-[0.53125rem] font-bold text-slate-600 border border-slate-300">
                                 겸직
                               </span>
                             )}
                           </div>
-                          <span className="text-[11px] text-ink3 font-medium">{m.position}</span>
+                          <span className="text-[0.6875rem] text-ink3 font-medium">{m.position}</span>
                         </div>
                       ))
                     ) : (
-                      <div className="py-2.5 text-center text-[11px] text-ink3 italic">
+                      <div className="py-2.5 text-center text-[0.6875rem] text-ink3 italic">
                         소속 인원 없음
                       </div>
                     )}
@@ -566,7 +566,7 @@ function EmergencyContactMobileView({
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           placeholder="성명, 부서, 전화번호 검색…"
-          className="h-9 w-full rounded-xl border border-border bg-white px-3 pl-8.5 text-[12px] text-ink outline-none focus:border-teal placeholder:text-ink3 shadow-2xs"
+          className="h-9 w-full rounded-xl border border-border bg-white px-3 pl-8.5 text-[0.75rem] text-ink outline-none focus:border-teal placeholder:text-ink3 shadow-2xs"
         />
         <Search size={14} className="absolute left-2.5 top-2.5 text-ink3 pointer-events-none" />
       </div>
@@ -580,11 +580,11 @@ function EmergencyContactMobileView({
           >
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-[13px] font-extrabold text-ink">{c.name}</span>
-                <span className="text-[11px] font-semibold text-teal">{c.dept}</span>
-                <span className="text-[10.5px] text-ink3">({c.position})</span>
+                <span className="text-[0.8125rem] font-extrabold text-ink">{c.name}</span>
+                <span className="text-[0.6875rem] font-semibold text-teal">{c.dept}</span>
+                <span className="text-[0.65625rem] text-ink3">({c.position})</span>
               </div>
-              <div className="mt-1 flex items-center gap-2 text-[11px] font-mono text-ink2">
+              <div className="mt-1 flex items-center gap-2 text-[0.6875rem] font-mono text-ink2">
                 {c.phone ? (
                   <span className="flex items-center gap-1 text-slate-700">
                     <Phone size={11} className="text-teal" />
@@ -655,7 +655,7 @@ function EmployeeDetailModal({
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-teal-soft/40 text-teal">
               <Briefcase size={14} />
             </span>
-            <span className="text-[13px] font-extrabold text-ink">임직원 상세 정보</span>
+            <span className="text-[0.8125rem] font-extrabold text-ink">임직원 상세 정보</span>
           </div>
           <button
             type="button"
@@ -673,19 +673,19 @@ function EmployeeDetailModal({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h3 className="text-[16px] font-black text-ink">{user.name}</h3>
+              <h3 className="text-[1rem] font-black text-ink">{user.name}</h3>
               {profile?.engName && (
-                <span className="text-[11px] text-ink3 font-normal font-mono">({profile.engName})</span>
+                <span className="text-[0.6875rem] text-ink3 font-normal font-mono">({profile.engName})</span>
               )}
             </div>
-            <div className="mt-0.5 text-[12px] font-bold text-teal">
+            <div className="mt-0.5 text-[0.75rem] font-bold text-teal">
               {user.dept} · {user.position} {user.jobTitle && `(${user.jobTitle})`}
             </div>
             {empNo && (
               <button
                 type="button"
                 onClick={handleCopyEmpNo}
-                className="mt-1 flex items-center gap-1 text-[10px] text-ink3 font-mono hover:text-ink transition-colors"
+                className="mt-1 flex items-center gap-1 text-[0.625rem] text-ink3 font-mono hover:text-ink transition-colors"
               >
                 <span>사번: #{empNo}</span>
                 {copied ? <Check size={11} className="text-teal" /> : <Copy size={11} />}
@@ -695,29 +695,29 @@ function EmployeeDetailModal({
         </div>
 
         {/* 상세 정보 표 */}
-        <div className="mt-4 space-y-3 text-[12px]">
+        <div className="mt-4 space-y-3 text-[0.75rem]">
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-xl border border-border/60 bg-white p-3">
-              <span className="text-[10.5px] text-ink3 block">소속 부서</span>
+              <span className="text-[0.65625rem] text-ink3 block">소속 부서</span>
               <span className="mt-0.5 font-bold text-ink block">{user.dept}</span>
             </div>
 
             <div className="rounded-xl border border-border/60 bg-white p-3">
-              <span className="text-[10.5px] text-ink3 block">직급 / 직책</span>
+              <span className="text-[0.65625rem] text-ink3 block">직급 / 직책</span>
               <span className="mt-0.5 font-bold text-ink block">
                 {user.position} {user.jobTitle && `· ${user.jobTitle}`}
               </span>
             </div>
 
             <div className="rounded-xl border border-border/60 bg-white p-3">
-              <span className="text-[10.5px] text-ink3 block">직속 상급자</span>
+              <span className="text-[0.65625rem] text-ink3 block">직속 상급자</span>
               <span className="mt-0.5 font-bold text-ink block">
                 {directManagerLabel}
               </span>
             </div>
 
             <div className="rounded-xl border border-border/60 bg-white p-3">
-              <span className="text-[10.5px] text-ink3 block">계정 상태</span>
+              <span className="text-[0.65625rem] text-ink3 block">계정 상태</span>
               <span className="mt-0.5 inline-block font-bold text-teal">
                 {user.status}
               </span>
@@ -730,8 +730,8 @@ function EmployeeDetailModal({
               <div className="flex items-center gap-2">
                 <Phone size={14} className="text-teal" />
                 <div>
-                  <span className="text-[10px] text-ink3 block">전화번호</span>
-                  <span className="font-mono font-bold text-ink text-[12.5px]">
+                  <span className="text-[0.625rem] text-ink3 block">전화번호</span>
+                  <span className="font-mono font-bold text-ink text-[0.78125rem]">
                     {phone || (isPrivate ? '비공개' : '미등록')}
                   </span>
                 </div>
@@ -739,7 +739,7 @@ function EmployeeDetailModal({
               {phone && (
                 <a
                   href={`tel:${phone}`}
-                  className="rounded-xl bg-teal px-3 py-1.5 text-[11px] font-bold text-white shadow-xs"
+                  className="rounded-xl bg-teal px-3 py-1.5 text-[0.6875rem] font-bold text-white shadow-xs"
                 >
                   통화하기
                 </a>
@@ -750,8 +750,8 @@ function EmployeeDetailModal({
               <div className="flex items-center gap-2 min-w-0">
                 <Mail size={14} className="text-teal shrink-0" />
                 <div className="min-w-0">
-                  <span className="text-[10px] text-ink3 block">이메일</span>
-                  <span className="font-mono font-bold text-ink text-[12px] truncate block">
+                  <span className="text-[0.625rem] text-ink3 block">이메일</span>
+                  <span className="font-mono font-bold text-ink text-[0.75rem] truncate block">
                     {email || (isPrivate ? '비공개' : '미등록')}
                   </span>
                 </div>
@@ -759,7 +759,7 @@ function EmployeeDetailModal({
               {email && (
                 <a
                   href={`mailto:${email}`}
-                  className="rounded-xl bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-200 shrink-0"
+                  className="rounded-xl bg-slate-100 px-3 py-1.5 text-[0.6875rem] font-bold text-slate-700 hover:bg-slate-200 shrink-0"
                 >
                   메일쓰기
                 </a>
@@ -773,7 +773,7 @@ function EmployeeDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-xl bg-slate-800 py-3 text-[13px] font-bold text-white shadow-sm"
+            className="w-full rounded-xl bg-slate-800 py-3 text-[0.8125rem] font-bold text-white shadow-sm"
           >
             닫기
           </button>

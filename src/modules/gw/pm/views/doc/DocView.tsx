@@ -18,7 +18,7 @@ import { DocSeg, Pager } from './parts';
  * 산출물 = 업무 목록의 '산출물' 칸이 적힌 업무 (지금 내장 업무 목록엔 그 칸이 비어 있어 0건 — 데모도 같음).
  */
 const PER = 30;
-const inp = 'rounded border border-border bg-panel px-2 py-1 text-[12px] text-ink';
+const inp = 'rounded border border-border bg-panel px-2 py-1 text-[0.75rem] text-ink';
 const live2 = (s: string, late: boolean) => (late ? '지연' : s);
 
 export function DocView() {
@@ -74,32 +74,32 @@ export function DocView() {
   return (
     <div className="space-y-4">
       {head}
-      {msg && <div className="rounded-lg border border-ok/30 bg-ok/10 px-3 py-2 text-[12px] font-bold text-ok">{msg}</div>}
+      {msg && <div className="rounded-lg border border-ok/30 bg-ok/10 px-3 py-2 text-[0.75rem] font-bold text-ok">{msg}</div>}
       <input ref={fileRef} type="file" hidden onChange={onFile} />
 
       {/* 위: 제출 진행판 (hero) */}
       <section className="rounded-xl border border-border bg-panel shadow-sm">
         <div className="flex flex-wrap items-center gap-2 px-4 pt-3.5">
-          <label className="flex items-center gap-1.5 text-[12px] text-ink2">사업
-            <select className={`${inp} min-w-[160px]`} value={p.id} onChange={(e) => pick(e.target.value)} aria-label="사업">
+          <label className="flex items-center gap-1.5 text-[0.75rem] text-ink2">사업
+            <select className={`${inp} min-w-[10rem]`} value={p.id} onChange={(e) => pick(e.target.value)} aria-label="사업">
               {projects.map((x) => <option key={x.id} value={x.id}>{shortOf(x.id)}</option>)}
             </select>
           </label>
           <span className="flex-1" />
-          <span className="text-[11.5px] text-ink3">{p.company || shortOf(p.id)} · 산출물이 있는 업무</span>
+          <span className="text-[0.71875rem] text-ink3">{p.company || shortOf(p.id)} · 산출물이 있는 업무</span>
         </div>
         <div className="flex flex-wrap items-center gap-6 px-4 py-3">
           <div className="flex-none">
-            <div className="text-[11.5px] text-ink3">감리 제출</div>
-            <div className="text-[30px] font-extrabold leading-tight text-ink">{sum.done}<span className="ml-1 text-[16px] font-bold text-ink3">/ {sum.n}</span></div>
-            <div className="text-[11.5px] font-bold text-ok">{sum.n ? Math.round(P0(sum.done)) : 0}% 제출</div>
+            <div className="text-[0.71875rem] text-ink3">감리 제출</div>
+            <div className="text-[1.875rem] font-extrabold leading-tight text-ink">{sum.done}<span className="ml-1 text-[1rem] font-bold text-ink3">/ {sum.n}</span></div>
+            <div className="text-[0.71875rem] font-bold text-ok">{sum.n ? Math.round(P0(sum.done)) : 0}% 제출</div>
           </div>
-          <div className="min-w-[280px] flex-1">
+          <div className="min-w-[17.5rem] flex-1">
             <div className="flex h-2.5 overflow-hidden rounded-full bg-panel-alt">
               <i className="block h-full bg-ok" style={{ width: `${P0(sum.done)}%` }} />
               <i className="block h-full bg-blue" style={{ width: `${P0(sum.wip)}%` }} />
             </div>
-            <div className="mt-2 flex flex-wrap gap-4 text-[12px] text-ink2">
+            <div className="mt-2 flex flex-wrap gap-4 text-[0.75rem] text-ink2">
               <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-ok" />제출 완료 <b>{sum.done}</b></span>
               <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-blue" />작성 중 <b>{sum.wip}</b></span>
               <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-border-hi" />미작성 <b>{sum.none}</b></span>
@@ -121,10 +121,10 @@ export function DocView() {
           <select className={inp} value={f.st} onChange={(e) => setFilter({ st: e.target.value as DocFilter['st'] })} aria-label="제출 상태">
             {([['open', '미제출'], ['all', '전체'], ...DOC_ST.map((x) => [x, x])] as Array<[string, string]>).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
-          <label className="flex items-center gap-1 text-[12px] text-ink2"><input type="checkbox" checked={f.ms} onChange={(e) => setFilter({ ms: e.target.checked })} />◆ 마일스톤만</label>
+          <label className="flex items-center gap-1 text-[0.75rem] text-ink2"><input type="checkbox" checked={f.ms} onChange={(e) => setFilter({ ms: e.target.checked })} />◆ 마일스톤만</label>
           <span className="flex-1" />
-          <span className="text-[11.5px] text-ink3">{list.length}건</span>
-          <input className={`${inp} w-[200px]`} placeholder="산출물 · 업무 검색" value={f.q} onChange={(e) => setFilter({ q: e.target.value })} aria-label="산출물 · 업무 검색" />
+          <span className="text-[0.71875rem] text-ink3">{list.length}건</span>
+          <input className={`${inp} w-[12.5rem]`} placeholder="산출물 · 업무 검색" value={f.q} onChange={(e) => setFilter({ q: e.target.value })} aria-label="산출물 · 업무 검색" />
         </div>
         {shown.length ? shown.map((t) => {
           const ds = d.docOf(t);
@@ -136,22 +136,22 @@ export function DocView() {
           const who = t.assigneeIds[0] ? people.nameOf(t.assigneeIds[0]) : '';
           const rowTone = ds.st === '제출완료' ? 'border-l-ok' : ds.st === '작성중' ? 'border-l-blue' : 'border-l-border-hi';
           return (
-            <div key={t.id} className={`flex items-center gap-3 border-b border-l-[3px] border-b-border px-4 py-2.5 text-[12px] last:border-b-0 ${rowTone}`}>
+            <div key={t.id} className={`flex items-center gap-3 border-b border-l-[0.1875rem] border-b-border px-4 py-2.5 text-[0.75rem] last:border-b-0 ${rowTone}`}>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[12.5px] font-bold text-ink">{t.milestone && <span className="text-amber">◆ </span>}{t.output}</div>
-                <div className="flex min-w-0 gap-2 text-[11px] text-ink3">
+                <div className="truncate text-[0.78125rem] font-bold text-ink">{t.milestone && <span className="text-amber">◆ </span>}{t.output}</div>
+                <div className="flex min-w-0 gap-2 text-[0.6875rem] text-ink3">
                   <span>{t.code}</span><span>{t.stage}</span>
                   <button type="button" className="min-w-0 truncate hover:underline" title="업무 보기" onClick={() => modals.openTask(t.id)}>{t.name}</button>
                 </div>
               </div>
-              <div className="w-[96px] flex-none truncate">{who ? <span className="text-ink2">{who}</span> : <Tag tone="warn">담당 없음</Tag>}</div>
-              <span className={`flex w-[72px] flex-none flex-col items-end leading-tight ${tone === 'bad' ? 'text-danger' : tone === 'warn' ? 'text-amber' : 'text-ink2'}`}>
+              <div className="w-[6rem] flex-none truncate">{who ? <span className="text-ink2">{who}</span> : <Tag tone="warn">담당 없음</Tag>}</div>
+              <span className={`flex w-[4.5rem] flex-none flex-col items-end leading-tight ${tone === 'bad' ? 'text-danger' : tone === 'warn' ? 'text-amber' : 'text-ink2'}`}>
                 <b>{t.end ? monthDay(t.end) : '-'}</b>
-                <small className="text-[10.5px]">{ds.st !== '제출완료' && !isPre(t) && t.end ? leftText(t.end, d.today) : live2(l?.status ?? t.status, late)}</small>
+                <small className="text-[0.65625rem]">{ds.st !== '제출완료' && !isPre(t) && t.end ? leftText(t.end, d.today) : live2(l?.status ?? t.status, late)}</small>
               </span>
               <DocSeg st={ds.st} onSet={(v) => void setDoc(t, v)} />
-              <div className="flex w-[260px] flex-none items-center justify-end gap-1.5">
-                {files.length > 0 && <span className="max-w-[120px] truncate text-[11px] text-ink2" title={files.join('\n')}>📎 {files[0]}{files.length > 1 ? ` +${files.length - 1}` : ''}</span>}
+              <div className="flex w-[16.25rem] flex-none items-center justify-end gap-1.5">
+                {files.length > 0 && <span className="max-w-[7.5rem] truncate text-[0.6875rem] text-ink2" title={files.join('\n')}>📎 {files[0]}{files.length > 1 ? ` +${files.length - 1}` : ''}</span>}
                 <Button size="sm" variant="secondary" onClick={() => { upFor.current = t.id; fileRef.current?.click(); }}>파일 올리기</Button>
                 {tk && <Button size="sm" variant="secondary" onClick={() => modals.openTicket(tk.no)} title="이 업무 티켓">{tk.no}</Button>}
               </div>
@@ -171,10 +171,10 @@ export function DocView() {
 function StageBtn({ on, done, name, sub, pct, title, onClick }: { on: boolean; done?: boolean; name: string; sub: string; pct?: number; title?: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} title={title}
-      className={`relative min-w-[120px] overflow-hidden rounded-lg border px-3 py-2 text-left ${on ? 'border-navy bg-blue-soft' : 'border-border bg-panel-alt hover:border-teal'}`}>
-      <b className={`block text-[12.5px] ${done ? 'text-ok' : 'text-ink'}`}>{name}</b>
-      <span className="text-[11px] text-ink3">{sub}</span>
-      {pct != null && <i className="absolute bottom-0 left-0 block h-[3px] bg-ok" style={{ width: `${pct}%` }} />}
+      className={`relative min-w-[7.5rem] overflow-hidden rounded-lg border px-3 py-2 text-left ${on ? 'border-navy bg-blue-soft' : 'border-border bg-panel-alt hover:border-teal'}`}>
+      <b className={`block text-[0.78125rem] ${done ? 'text-ok' : 'text-ink'}`}>{name}</b>
+      <span className="text-[0.6875rem] text-ink3">{sub}</span>
+      {pct != null && <i className="absolute bottom-0 left-0 block h-[0.1875rem] bg-ok" style={{ width: `${pct}%` }} />}
     </button>
   );
 }

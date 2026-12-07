@@ -29,8 +29,8 @@ interface ReservationDetailModalProps {
 function DetailItem({ label, children, wide = false }: { label: string; children: ReactNode; wide?: boolean }) {
   return (
     <div className={wide ? 'sm:col-span-2' : ''}>
-      <div className="text-[9.5px] font-bold text-ink3">{label}</div>
-      <div className="mt-1 text-[11px] font-semibold leading-relaxed text-ink">{children}</div>
+      <div className="text-[0.59375rem] font-bold text-ink3">{label}</div>
+      <div className="mt-1 text-[0.6875rem] font-semibold leading-relaxed text-ink">{children}</div>
     </div>
   );
 }
@@ -63,15 +63,15 @@ export default function ReservationDetailModal({ reservation, resource, users, s
       )}
     >
       <div className="space-y-5">
-        {actionError && <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-[11px] font-semibold text-red-500">{actionError}</div>}
+        {actionError && <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-[0.6875rem] font-semibold text-red-500">{actionError}</div>}
         <div>
-          <div className="text-[15px] font-extrabold leading-snug text-ink">{reservation.title}</div>
-          <div className="mt-1 font-mono text-[9.5px] text-ink3">{reservation.id}</div>
+          <div className="text-[0.9375rem] font-extrabold leading-snug text-ink">{reservation.title}</div>
+          <div className="mt-1 font-mono text-[0.59375rem] text-ink3">{reservation.id}</div>
         </div>
 
         <div className="grid gap-x-5 gap-y-4 rounded-xl border border-border bg-panel-alt/30 p-4 sm:grid-cols-2">
           <DetailItem label="자원">
-            {reservation.resourceNameSnapshot} <span className="font-mono text-[9.5px] text-ink3">({reservation.resourceCodeSnapshot})</span>
+            {reservation.resourceNameSnapshot} <span className="font-mono text-[0.59375rem] text-ink3">({reservation.resourceCodeSnapshot})</span>
           </DetailItem>
           <DetailItem label="위치">{resource?.location ?? '-'}</DetailItem>
           <DetailItem label="이용 일시" wide>{formatResourceFullDateTime(reservation.startAt)} ~ {formatResourceFullDateTime(reservation.endAt)}</DetailItem>
@@ -84,30 +84,30 @@ export default function ReservationDetailModal({ reservation, resource, users, s
         </div>
 
         <div>
-          <div className="text-[10px] font-bold text-ink3">사용 목적</div>
+          <div className="text-[0.625rem] font-bold text-ink3">사용 목적</div>
           {showPrivateDetails ? (
-            <div className="mt-2 whitespace-pre-wrap rounded-lg border border-border bg-panel-alt/25 px-3 py-3 text-[11px] leading-relaxed text-ink2">{reservation.purpose}</div>
+            <div className="mt-2 whitespace-pre-wrap rounded-lg border border-border bg-panel-alt/25 px-3 py-3 text-[0.6875rem] leading-relaxed text-ink2">{reservation.purpose}</div>
           ) : (
-            <div className="mt-2 rounded-lg border border-border bg-panel-alt/25 px-3 py-3 text-[10.5px] text-ink3">사용 목적은 신청자와 해당 자원 담당자만 확인할 수 있습니다.</div>
+            <div className="mt-2 rounded-lg border border-border bg-panel-alt/25 px-3 py-3 text-[0.65625rem] text-ink3">사용 목적은 신청자와 해당 자원 담당자만 확인할 수 있습니다.</div>
           )}
         </div>
 
         {(reservation.approvedAt || reservation.rejectedAt || reservation.cancelledAt) && (
           <div className="space-y-2 border-t border-border pt-4">
-            <div className="text-[10px] font-bold text-ink3">처리 이력</div>
+            <div className="text-[0.625rem] font-bold text-ink3">처리 이력</div>
             {reservation.approvedAt && (
-              <div className="rounded-lg bg-teal-soft/25 px-3 py-2 text-[10.5px] text-teal">
+              <div className="rounded-lg bg-teal-soft/25 px-3 py-2 text-[0.65625rem] text-teal">
                 승인 · {approver?.name ?? reservation.approverUserId ?? '처리자 없음'} · {formatResourceFullDateTime(reservation.approvedAt)}
               </div>
             )}
             {reservation.rejectedAt && (
-              <div className="rounded-lg bg-red-500/8 px-3 py-2 text-[10.5px] leading-relaxed text-red-500">
+              <div className="rounded-lg bg-red-500/8 px-3 py-2 text-[0.65625rem] leading-relaxed text-red-500">
                 반려 · {approver?.name ?? reservation.approverUserId ?? '처리자 없음'} · {formatResourceFullDateTime(reservation.rejectedAt)}
                 {showPrivateDetails && reservation.rejectionReason && <div className="mt-1 font-semibold">사유: {reservation.rejectionReason}</div>}
               </div>
             )}
             {reservation.cancelledAt && (
-              <div className="rounded-lg bg-ink3/8 px-3 py-2 text-[10.5px] leading-relaxed text-ink2">
+              <div className="rounded-lg bg-ink3/8 px-3 py-2 text-[0.65625rem] leading-relaxed text-ink2">
                 취소 · {formatResourceFullDateTime(reservation.cancelledAt)}
                 {showPrivateDetails && reservation.cancelReason && <div className="mt-1 font-semibold">사유: {reservation.cancelReason}</div>}
               </div>

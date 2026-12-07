@@ -70,12 +70,12 @@ export function RoleList({
         >
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5">
-              <span className={`truncate text-[12.5px] font-bold ${on ? 'text-teal' : 'text-ink'} ${r.use ? '' : 'opacity-50'}`}>{r.name}</span>
-              {!r.use && <span className="text-[10px] text-ink3">사용 안 함</span>}
+              <span className={`truncate text-[0.78125rem] font-bold ${on ? 'text-teal' : 'text-ink'} ${r.use ? '' : 'opacity-50'}`}>{r.name}</span>
+              {!r.use && <span className="text-[0.625rem] text-ink3">사용 안 함</span>}
             </span>
-            <span className="mt-0.5 block truncate text-[11px] text-ink3">{r.desc || '설명 없음'}</span>
+            <span className="mt-0.5 block truncate text-[0.6875rem] text-ink3">{r.desc || '설명 없음'}</span>
           </span>
-          <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums text-ink3">
+          <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-[0.6875rem] tabular-nums text-ink3">
             <Users size={12} />
             {countOf(r)}
           </span>
@@ -84,11 +84,11 @@ export function RoleList({
     );
   };
   return (
-    <div className="flex flex-col rounded-[10px] border border-border bg-panel shadow-[0_1px_2px_rgba(23,34,65,0.04)]">
+    <div className="flex flex-col rounded-[0.625rem] border border-border bg-panel shadow-[0_1px_0.125rem_rgba(23,34,65,0.04)]">
       <div className="border-b border-border px-4 py-3 text-sm font-bold text-ink">역할</div>
-      <div className="px-4 pb-1 pt-3 text-[10.5px] font-bold text-ink3">기본 역할</div>
+      <div className="px-4 pb-1 pt-3 text-[0.65625rem] font-bold text-ink3">기본 역할</div>
       <ul className="m-0 list-none p-0">{fixed.map(row)}</ul>
-      <div className="mt-1 border-t border-border px-4 pb-1 pt-3 text-[10.5px] font-bold text-ink3">만든 역할 {custom.length}</div>
+      <div className="mt-1 border-t border-border px-4 pb-1 pt-3 text-[0.65625rem] font-bold text-ink3">만든 역할 {custom.length}</div>
       <ul className="m-0 list-none p-0 pb-1">{custom.map(row)}</ul>
       {footer}
     </div>
@@ -96,7 +96,7 @@ export function RoleList({
 }
 
 export function Loading() {
-  return <div className="grid h-60 place-items-center text-[12.5px] text-ink3">불러오는 중…</div>;
+  return <div className="grid h-60 place-items-center text-[0.78125rem] text-ink3">불러오는 중…</div>;
 }
 
 /**
@@ -145,7 +145,7 @@ export function useAuthzNotice() {
         )
       }
     >
-      <p className="m-0 text-[13px] leading-relaxed text-ink2">{state?.message}</p>
+      <p className="m-0 text-[0.8125rem] leading-relaxed text-ink2">{state?.message}</p>
     </Modal>
   );
   return { run, node };
@@ -155,8 +155,8 @@ export function useAuthzNotice() {
 export function NotMigrated() {
   const navigate = useNavigate();
   return (
-    <div className="grid place-items-center rounded-[10px] border border-border bg-panel px-5 py-16 text-center">
-      <p className="m-0 mb-3 text-[13px] text-ink2">아직 새 권한 체계로 옮기지 않았습니다.</p>
+    <div className="grid place-items-center rounded-[0.625rem] border border-border bg-panel px-5 py-16 text-center">
+      <p className="m-0 mb-3 text-[0.8125rem] text-ink2">아직 새 권한 체계로 옮기지 않았습니다.</p>
       <Button variant="accent" onClick={() => navigate(adminPath('/base/authz/roles'))}>
         역할 관리에서 옮기기
       </Button>

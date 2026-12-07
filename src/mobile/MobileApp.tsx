@@ -152,11 +152,11 @@ export default function MobileApp() {
       {/* 앱 안 파일 보기(채팅 첨부 PDF·엑셀·워드) — 휴대폰 뒤로가기로 닫힌다 */}
       <MobileFileViewerHost />
       <div
-        className="flex h-full w-full max-w-[480px] flex-col overflow-hidden shadow-xl"
+        className="flex h-full w-full max-w-[30rem] flex-col overflow-hidden shadow-xl"
         style={{ background: 'var(--color-header-bg)', paddingTop: 'env(safe-area-inset-top)' }}
       >
         {loading ? (
-          <div className="grid flex-1 place-items-center text-[13px] text-ink3">불러오는 중…</div>
+          <div className="grid flex-1 place-items-center text-[0.8125rem] text-ink3">불러오는 중…</div>
         ) : !user && reconnecting ? (
           // 연결이 잠깐 끊겨 로그인 정보를 못 읽음 — 로그인 화면 대신 다시 연결
           <ReconnectScreen className="flex-1" />

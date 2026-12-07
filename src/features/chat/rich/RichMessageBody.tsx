@@ -163,11 +163,11 @@ export function RichMessageBody({
                 >
                   <FileKindIcon name={att.name} size={28} />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate chat-text-[12px] font-semibold leading-tight text-ink" title={att.name}>{att.name}</div>
+                    <div className="truncate chat-text-[0.75rem] font-semibold leading-tight text-ink" title={att.name}>{att.name}</div>
                     {onOpenFile ? (
-                      <ChatFileStatusText url={att.url} name={att.name} size={att.size} className="mt-0.5 block chat-text-[10px] font-medium text-ink3" />
+                      <ChatFileStatusText url={att.url} name={att.name} size={att.size} className="mt-0.5 block chat-text-[0.625rem] font-medium text-ink3" />
                     ) : (
-                      <div className="mt-0.5 chat-text-[10px] font-medium text-ink3">{fmtSize(att.size)}</div>
+                      <div className="mt-0.5 chat-text-[0.625rem] font-medium text-ink3">{fmtSize(att.size)}</div>
                     )}
                   </div>
                 </div>

@@ -1,4 +1,5 @@
 import { T } from '@/shared/theme/tokens';
+import { rem } from '@/shared/lib/uiScale';
 
 interface Series {
   data: number[];
@@ -28,7 +29,7 @@ export function LineChart({ series, labels, w = 460, h = 200, max, grid = 4, are
   const y = (v: number) => padT + ih - (v / m) * ih;
 
   return (
-    <svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet">
+    <svg width="100%" height={h} style={{ height: rem(h) }} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet">
       {Array.from({ length: grid + 1 }).map((_, i) => {
         const gy = padT + (ih / grid) * i;
         return <line key={i} x1={padL} y1={gy} x2={w - padR} y2={gy} stroke={T.border} strokeWidth="1" />;

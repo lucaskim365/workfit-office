@@ -86,7 +86,7 @@ export default function PmScreen() {
 /** 운영 빌드에 PM 스위치(VITE_PM_DRIVER)가 없을 때 — 안내만, 저장소 · 사람 목록을 부르지 않음 */
 function PmOff() {
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[93.75rem] px-4 py-5 sm:px-6 sm:py-6">
       <GwHead icon="task" name="프로젝트" />
       <section className="mt-5 rounded-xl border border-border bg-panel shadow-sm">
         <EmptyHint title={PM_OFF_TEXT} hint="사업 · 업무 · 점검 · 손익 관리를 곧 이 화면에서 쓸 수 있습니다." />
@@ -137,7 +137,7 @@ function PmMain() {
 
   return (
     <PmShellProvider value={shell}>
-      <div className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6 sm:py-6">
+      <div className="mx-auto w-full max-w-[93.75rem] px-4 py-5 sm:px-6 sm:py-6">
         <GwHead icon="task" name="프로젝트" desc={route.menu.desc} />
 
         <GwSplit
@@ -173,8 +173,8 @@ function PmMain() {
                   {NO_TITLE.has(route.view) && <FavStar />}
                 </div>
               )}
-              {snapQ.isError && <div className="mb-4 rounded border border-red-300 bg-red-50 px-3 py-2 text-[13px] text-red-700">{(snapQ.error as Error)?.message || 'PM 저장소를 읽지 못했습니다'}</div>}
-              {notices.map((n) => <div key={n} className="mb-2 rounded border border-amber-300 bg-amber-50 px-3 py-1.5 text-[12.5px] text-amber-800">{n}</div>)}
+              {snapQ.isError && <div className="mb-4 rounded border border-red-300 bg-red-50 px-3 py-2 text-[0.8125rem] text-red-700">{(snapQ.error as Error)?.message || 'PM 저장소를 읽지 못했습니다'}</div>}
+              {notices.map((n) => <div key={n} className="mb-2 rounded border border-amber-300 bg-amber-50 px-3 py-1.5 text-[0.78125rem] text-amber-800">{n}</div>)}
               {blocked
                 ? <EmptyHint title={access.loading ? '권한을 확인하는 중입니다' : '금액이 나오는 화면이라 프로젝트 관리(PMS) 관리 권한이 있어야 볼 수 있습니다'} hint={access.loading ? undefined : '권한은 관리자 콘솔 › 권한 › 역할 관리에서 최고 관리자가 지정합니다.'} />
                 : (() => { const V = VIEWS[route.view]; return V ? <V key={nav} /> : <PmPlaceholder viewId={route.view} />; })()}

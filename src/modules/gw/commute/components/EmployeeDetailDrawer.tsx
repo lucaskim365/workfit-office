@@ -60,16 +60,16 @@ export function EmployeeDetailDrawer({ person, onClose, month, holidayMap }: Emp
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-base font-extrabold text-ink">{person.name}</span>
-                <span className="rounded bg-panel-alt px-1.5 py-0.5 text-[10.5px] font-bold text-ink2 border border-border">
+                <span className="rounded bg-panel-alt px-1.5 py-0.5 text-[0.65625rem] font-bold text-ink2 border border-border">
                   {person.position || '사원'}
                 </span>
                 {!person.active && (
-                  <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-600">
+                  <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[0.625rem] font-bold text-rose-600">
                     퇴직
                   </span>
                 )}
               </div>
-              <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-ink3">
+              <div className="mt-0.5 flex items-center gap-2 text-[0.71875rem] text-ink3">
                 <span className="flex items-center gap-1"><Building size={12} /> {person.dept || '부서 미지정'}</span>
                 {person.empNo && <span>· 사번: {person.empNo}</span>}
                 {person.hireDate && <span>· 입사: {person.hireDate}</span>}
@@ -88,33 +88,33 @@ export function EmployeeDetailDrawer({ person, onClose, month, holidayMap }: Emp
 
         {/* 당월 요약 KPI */}
         <div className="border-b border-border p-4 bg-panel">
-          <div className="text-[11px] font-bold text-ink3 mb-2 flex items-center gap-1.5">
+          <div className="text-[0.6875rem] font-bold text-ink3 mb-2 flex items-center gap-1.5">
             <Calendar size={13} className="text-teal" />
             <span>{month.slice(0, 4)}년 {Number(month.slice(5))}월 근태 요약</span>
           </div>
           <div className="grid grid-cols-5 gap-2">
             <div className="rounded-lg border border-border bg-panel-alt/40 p-2 text-center">
-              <div className="text-[10px] font-bold text-ink3">출근일</div>
+              <div className="text-[0.625rem] font-bold text-ink3">출근일</div>
               <div className="mt-1 text-sm font-extrabold text-ink">{summary.workDays}일</div>
             </div>
             <div className="rounded-lg border border-border bg-panel-alt/40 p-2 text-center">
-              <div className="text-[10px] font-bold text-ink3">근무시간</div>
+              <div className="text-[0.625rem] font-bold text-ink3">근무시간</div>
               <div className="mt-1 text-sm font-extrabold text-teal">{hourText(summary.totalMin)}</div>
             </div>
             <div className="rounded-lg border border-border bg-panel-alt/40 p-2 text-center">
-              <div className="text-[10px] font-bold text-ink3">지각</div>
+              <div className="text-[0.625rem] font-bold text-ink3">지각</div>
               <div className={`mt-1 text-sm font-extrabold ${summary.lateDays > 0 ? 'text-amber-700 dark:text-amber-400 font-black' : 'text-ink'}`}>
                 {summary.lateDays}회
               </div>
             </div>
             <div className="rounded-lg border border-border bg-panel-alt/40 p-2 text-center">
-              <div className="text-[10px] font-bold text-ink3">결근</div>
+              <div className="text-[0.625rem] font-bold text-ink3">결근</div>
               <div className={`mt-1 text-sm font-extrabold ${summary.absentDays > 0 ? 'text-rose-600 dark:text-rose-400 font-black' : 'text-ink'}`}>
                 {summary.absentDays}일
               </div>
             </div>
             <div className="rounded-lg border border-border bg-panel-alt/40 p-2 text-center">
-              <div className="text-[10px] font-bold text-ink3">휴가</div>
+              <div className="text-[0.625rem] font-bold text-ink3">휴가</div>
               <div className="mt-1 text-sm font-extrabold text-ink">{summary.leaveDays}일</div>
             </div>
           </div>
@@ -125,7 +125,7 @@ export function EmployeeDetailDrawer({ person, onClose, month, holidayMap }: Emp
           <button
             type="button"
             onClick={() => setFilterType('all')}
-            className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
+            className={`rounded-md px-2.5 py-1 text-[0.6875rem] font-bold transition-colors ${
               filterType === 'all' ? 'bg-teal text-white' : 'text-ink3 hover:text-ink hover:bg-panel-alt'
             }`}
           >
@@ -134,7 +134,7 @@ export function EmployeeDetailDrawer({ person, onClose, month, holidayMap }: Emp
           <button
             type="button"
             onClick={() => setFilterType('work')}
-            className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
+            className={`rounded-md px-2.5 py-1 text-[0.6875rem] font-bold transition-colors ${
               filterType === 'work' ? 'bg-teal text-white' : 'text-ink3 hover:text-ink hover:bg-panel-alt'
             }`}
           >
@@ -143,7 +143,7 @@ export function EmployeeDetailDrawer({ person, onClose, month, holidayMap }: Emp
           <button
             type="button"
             onClick={() => setFilterType('anomaly')}
-            className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
+            className={`rounded-md px-2.5 py-1 text-[0.6875rem] font-bold transition-colors ${
               filterType === 'anomaly' ? 'bg-rose-600 text-white' : 'text-ink2 hover:bg-panel-alt'
             }`}
           >
@@ -152,7 +152,7 @@ export function EmployeeDetailDrawer({ person, onClose, month, holidayMap }: Emp
           <button
             type="button"
             onClick={() => setFilterType('leave')}
-            className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
+            className={`rounded-md px-2.5 py-1 text-[0.6875rem] font-bold transition-colors ${
               filterType === 'leave' ? 'bg-teal text-white' : 'text-ink2 hover:bg-panel-alt'
             }`}
           >
@@ -182,18 +182,18 @@ export function EmployeeDetailDrawer({ person, onClose, month, holidayMap }: Emp
                       {rec.date.slice(5).replace('-', '/')}
                     </span>
                     {holiday && (
-                      <span className="rounded bg-rose-500/10 border border-rose-500/20 px-1 py-0.2 text-[9px] font-bold text-rose-600 dark:text-rose-400">
+                      <span className="rounded bg-rose-500/10 border border-rose-500/20 px-1 py-0.2 text-[0.5625rem] font-bold text-rose-600 dark:text-rose-400">
                         {holiday}
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="text-right text-[11px] tabular-nums">
+                    <div className="text-right text-[0.6875rem] tabular-nums">
                       <div className="font-semibold text-ink">
                         {timeOf(rec.inAt)} ~ {timeOf(rec.outAt)}
                       </div>
-                      <div className="text-[10px] text-ink3">
+                      <div className="text-[0.625rem] text-ink3">
                         {rec.totalMin > 0 && <span>{hourText(rec.totalMin)}</span>}
                         {rec.lateMin > 0 && <span className="ml-1 text-amber font-bold">(지각 {rec.lateMin}분)</span>}
                       </div>
@@ -203,7 +203,7 @@ export function EmployeeDetailDrawer({ person, onClose, month, holidayMap }: Emp
                       <StatusBadges
                         chips={describeCommuteRecord(rec)}
                         className="justify-end"
-                        empty={rec.inAt || rec.outAt ? null : <span className="text-[11px] text-ink3/70 font-medium">—</span>}
+                        empty={rec.inAt || rec.outAt ? null : <span className="text-[0.6875rem] text-ink3/70 font-medium">—</span>}
                       />
                     </div>
                   </div>

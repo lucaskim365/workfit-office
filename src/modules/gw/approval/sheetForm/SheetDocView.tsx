@@ -184,9 +184,9 @@ export function SheetDocView({
     return (
       <>
         {isLoading ? (
-          <div className="py-8 text-center text-[12px] text-[#888]">문서를 불러오는 중…</div>
+          <div className="py-8 text-center text-[0.75rem] text-[#888]">문서를 불러오는 중…</div>
         ) : (
-          <div className="py-8 text-center text-[12px] text-rose-600">서식 틀({ver?.formId} v{ver?.version})을 읽지 못했습니다.</div>
+          <div className="py-8 text-center text-[0.75rem] text-rose-600">서식 틀({ver?.formId} v{ver?.version})을 읽지 못했습니다.</div>
         )}
         {slots?.extras}
       </>
@@ -245,7 +245,7 @@ export function SheetDocView({
   if (!own || external) return body;
   return (
     <>
-      <div className="mb-1 text-right text-[10.5px] font-semibold text-amber-700 print:hidden">기안자가 표 모양을 고친 문서입니다</div>
+      <div className="mb-1 text-right text-[0.65625rem] font-semibold text-amber-700 print:hidden">기안자가 표 모양을 고친 문서입니다</div>
       {body}
     </>
   );

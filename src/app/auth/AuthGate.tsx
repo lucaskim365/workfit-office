@@ -23,7 +23,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   if (loading) {
     return (
       <div className="grid min-h-screen place-items-center bg-bg-deep">
-        <div className="text-[13px] font-semibold text-ink3">불러오는 중…</div>
+        <div className="text-[0.8125rem] font-semibold text-ink3">불러오는 중…</div>
       </div>
     );
   }
@@ -57,17 +57,17 @@ export function ReconnectScreen({ className }: { className?: string }) {
   return (
     <div
       className={`grid place-items-center px-6 ${className ?? 'bg-bg-deep'}`}
-      // 화면 전체일 때 — 글자 크기 배율(body zoom)이 높이에 곱해지므로 나눠서 실제 화면 높이에 가운데로
-      style={className ? undefined : { minHeight: 'calc(100vh / var(--font-scale, 1))' }}
+      // 화면 전체일 때 — 실제 화면 높이 가운데로
+      style={className ? undefined : { minHeight: '100vh' }}
     >
       <div className="max-w-sm space-y-3 text-center">
-        <div className="text-[15px] font-bold text-ink">연결이 잠깐 끊겼습니다</div>
-        <div className="text-[13px] leading-relaxed text-ink3">사람 정보를 읽지 못했습니다. 잠시 뒤 저절로 다시 연결합니다.</div>
+        <div className="text-[0.9375rem] font-bold text-ink">연결이 잠깐 끊겼습니다</div>
+        <div className="text-[0.8125rem] leading-relaxed text-ink3">사람 정보를 읽지 못했습니다. 잠시 뒤 저절로 다시 연결합니다.</div>
         <div className="flex justify-center gap-2 pt-1">
-          <button type="button" onClick={retryRestore} className="rounded-lg bg-teal px-4 py-2 text-[13px] font-bold text-white hover:opacity-90">
+          <button type="button" onClick={retryRestore} className="rounded-lg bg-teal px-4 py-2 text-[0.8125rem] font-bold text-white hover:opacity-90">
             다시 시도
           </button>
-          <button type="button" onClick={() => void signOutUser()} className="rounded-lg border border-border px-4 py-2 text-[13px] font-semibold text-ink2 hover:text-ink">
+          <button type="button" onClick={() => void signOutUser()} className="rounded-lg border border-border px-4 py-2 text-[0.8125rem] font-semibold text-ink2 hover:text-ink">
             다시 로그인
           </button>
         </div>

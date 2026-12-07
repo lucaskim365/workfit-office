@@ -88,8 +88,8 @@ export function ApprovalRouteRuleSettings({ form, org }: ApprovalRouteRuleSettin
     <div className="rounded-xl border border-border bg-panel p-4 space-y-4">
       <div className="flex items-center justify-between border-b border-border pb-3">
         <div>
-          <div className="text-[13px] font-bold text-ink">해당 서식 전용 결재 규칙 설정 ({formRules.length}개)</div>
-          <div className="text-[10.5px] text-ink3 mt-0.5">이 서식 기안 시 기안자의 부서·직급 및 결재 조건에 매칭되어 작동할 결재선 규칙 목록입니다.</div>
+          <div className="text-[0.8125rem] font-bold text-ink">해당 서식 전용 결재 규칙 설정 ({formRules.length}개)</div>
+          <div className="text-[0.65625rem] text-ink3 mt-0.5">이 서식 기안 시 기안자의 부서·직급 및 결재 조건에 매칭되어 작동할 결재선 규칙 목록입니다.</div>
         </div>
         <button
           type="button"
@@ -97,16 +97,16 @@ export function ApprovalRouteRuleSettings({ form, org }: ApprovalRouteRuleSettin
             setSelRule(blankRule(form.id, form.code));
             setRuleMsg('');
           }}
-          className="rounded-lg bg-teal px-3 py-1.5 text-[11px] font-bold text-white hover:opacity-90 cursor-pointer"
+          className="rounded-lg bg-teal px-3 py-1.5 text-[0.6875rem] font-bold text-white hover:opacity-90 cursor-pointer"
         >
           + 규칙 추가
         </button>
       </div>
 
       {rulesLoading ? (
-        <div className="py-8 text-center text-[12px] text-ink3">로딩 중...</div>
+        <div className="py-8 text-center text-[0.75rem] text-ink3">로딩 중...</div>
       ) : formRules.length === 0 ? (
-        <div className="py-12 text-center text-[12px] border border-dashed border-border rounded-xl text-ink3">
+        <div className="py-12 text-center text-[0.75rem] border border-dashed border-border rounded-xl text-ink3">
           등록된 서식 전용 규칙이 없습니다. 기본 결재 규칙이나 폴백이 적용됩니다.
         </div>
       ) : (
@@ -140,23 +140,23 @@ export function ApprovalRouteRuleSettings({ form, org }: ApprovalRouteRuleSettin
                     onMouseDown={() => setDraggableRuleId(r.id)}
                     onMouseUp={() => setDraggableRuleId(null)}
                     onMouseLeave={() => setDraggableRuleId(null)}
-                    className="cursor-grab active:cursor-grabbing text-ink3 hover:text-teal transition-colors p-1 text-[14px] select-none"
+                    className="cursor-grab active:cursor-grabbing text-ink3 hover:text-teal transition-colors p-1 text-[0.875rem] select-none"
                     title="드래그하여 순서 변경"
                   >
                     ☰
                   </span>
-                  <span className="grid h-6 min-w-6 place-items-center rounded bg-ink3/10 px-1 text-[11px] font-bold text-ink2 pointer-events-none">
+                  <span className="grid h-6 min-w-6 place-items-center rounded bg-ink3/10 px-1 text-[0.6875rem] font-bold text-ink2 pointer-events-none">
                     {idx + 1}
                   </span>
                   <div className="min-w-0">
-                    <span className="font-semibold text-[13px] text-ink truncate block">{r.name}</span>
-                    <span className="text-[11px] text-ink3 mt-0.5 block">
+                    <span className="font-semibold text-[0.8125rem] text-ink truncate block">{r.name}</span>
+                    <span className="text-[0.6875rem] text-ink3 mt-0.5 block">
                       적용부서: <span className="text-ink2">{getScopeLabel(r)}</span> · 결재 프로세스:{' '}
                       <span className="text-teal font-medium">{r.steps.length}단계</span>
                     </span>
                   </div>
                   {!r.active && (
-                    <span className="rounded bg-red-100 px-1.5 py-0.5 text-[9px] font-bold text-red-600">중지됨</span>
+                    <span className="rounded bg-red-100 px-1.5 py-0.5 text-[0.5625rem] font-bold text-red-600">중지됨</span>
                   )}
                 </div>
                 <div className="flex gap-2 shrink-0">
@@ -166,14 +166,14 @@ export function ApprovalRouteRuleSettings({ form, org }: ApprovalRouteRuleSettin
                       setSelRule(r);
                       setRuleMsg('');
                     }}
-                    className="rounded-lg border border-border-hi bg-panel-alt px-3 py-1.5 text-[11.5px] font-semibold text-ink2 hover:bg-border/30 transition-colors cursor-pointer"
+                    className="rounded-lg border border-border-hi bg-panel-alt px-3 py-1.5 text-[0.71875rem] font-semibold text-ink2 hover:bg-border/30 transition-colors cursor-pointer"
                   >
                     수정
                   </button>
                   <button
                     type="button"
                     onClick={() => delRule(r.id)}
-                    className="rounded-lg border border-border-hi bg-panel-alt px-3 py-1.5 text-[11.5px] font-semibold text-red-500 hover:bg-red-500/5 transition-colors cursor-pointer"
+                    className="rounded-lg border border-border-hi bg-panel-alt px-3 py-1.5 text-[0.71875rem] font-semibold text-red-500 hover:bg-red-500/5 transition-colors cursor-pointer"
                   >
                     ✕
                   </button>
@@ -188,13 +188,13 @@ export function ApprovalRouteRuleSettings({ form, org }: ApprovalRouteRuleSettin
       {selRule && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4">
           <div
-            className="relative w-[640px] max-h-[calc(85vh/var(--font-scale,1))] overflow-y-auto rounded-xl bg-panel border border-border p-6 shadow-2xl space-y-4"
+            className="relative w-[40rem] max-h-[85vh] overflow-y-auto rounded-xl bg-panel border border-border p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setSelRule(null)}
-              className="absolute right-4 top-4 text-ink3 hover:text-ink text-[18px] font-semibold cursor-pointer"
+              className="absolute right-4 top-4 text-ink3 hover:text-ink text-[1.125rem] font-semibold cursor-pointer"
             >
               ✕
             </button>

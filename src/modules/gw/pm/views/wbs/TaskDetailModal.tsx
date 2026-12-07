@@ -89,8 +89,8 @@ export function TaskDetailModal({ id, d, people, mut, shortOf, onClose, onEdit, 
         </div>
       }
     >
-      <div className="mb-3 text-[15px] font-bold text-ink">{t.name}</div>
-      {msg && <div className="mb-3 rounded-lg bg-teal-soft px-3 py-1.5 text-[11.5px] text-ink2">{msg}</div>}
+      <div className="mb-3 text-[0.9375rem] font-bold text-ink">{t.name}</div>
+      {msg && <div className="mb-3 rounded-lg bg-teal-soft px-3 py-1.5 text-[0.71875rem] text-ink2">{msg}</div>}
       <table className="w-full">
         <tbody>
           <Row h="사업">{p?.company ?? t.projectId} · {t.stage}{t.group && t.group !== t.stage ? ` · ${t.group}` : ''}</Row>
@@ -104,12 +104,12 @@ export function TaskDetailModal({ id, d, people, mut, shortOf, onClose, onEdit, 
               </div>
             </Row>
           )}
-          {(t.info || t.md) && <Row h="공수">{t.md ? <b className="mr-2">{t.md} MD</b> : null}<span className="text-[11.5px] text-ink3">{t.info}</span></Row>}
+          {(t.info || t.md) && <Row h="공수">{t.md ? <b className="mr-2">{t.md} MD</b> : null}<span className="text-[0.71875rem] text-ink3">{t.info}</span></Row>}
           {fns.length > 0 && (
             <Row h={`세부 기능 ${fns.length}`}>
-              <div className="max-h-[220px] overflow-auto">
+              <div className="max-h-[13.75rem] overflow-auto">
                 {fns.map((f, i) => (
-                  <div key={i} className="flex items-start gap-2 py-0.5 text-[11.5px]">
+                  <div key={i} className="flex items-start gap-2 py-0.5 text-[0.71875rem]">
                     <Tag tone={f.kind === '신규' ? 'run' : f.kind === '변경' ? 'warn' : 'plain'}>{f.kind}</Tag>
                     <span>{f.name}{f.note && <span className="text-ink3"> ({f.note})</span>}</span>
                   </div>
@@ -128,17 +128,17 @@ export function TaskDetailModal({ id, d, people, mut, shortOf, onClose, onEdit, 
             ) : (
               <Tag tone="bad">지정 필요</Tag>
             )}
-            {t.execMemo && <span className="ml-2 text-[11px] text-ink3">기타 실행 주체: {t.execMemo}</span>}
+            {t.execMemo && <span className="ml-2 text-[0.6875rem] text-ink3">기타 실행 주체: {t.execMemo}</span>}
           </Row>
           <Row h="PM">{t.pmName || '-'}</Row>
           <Row h="기간">
             <span className={isLate(t, l, today) ? 'font-bold text-danger' : ''}>{t.start || t.end ? `${t.start || '-'} ~ ${t.end || '-'}` : '일정 없음'}</span>
-            {t.end && !done && <span className="ml-1 text-[11px] text-ink3">({leftText(t.end, today)})</span>}
+            {t.end && !done && <span className="ml-1 text-[0.6875rem] text-ink3">({leftText(t.end, today)})</span>}
           </Row>
           <Row h="상태">
             <Tag tone={done ? 'ok' : isLate(t, l, today) ? 'bad' : l.status === '진행중' ? 'run' : 'plain'}>{isLate(t, l, today) ? '지연' : l.status}</Tag>
-            <span className="ml-2 text-[11.5px]">진행률 {Math.round(l.pct)}%</span>
-            {done && <span className="ml-2 text-[11px] text-ink3">· {doneTxt}</span>}
+            <span className="ml-2 text-[0.71875rem]">진행률 {Math.round(l.pct)}%</span>
+            {done && <span className="ml-2 text-[0.6875rem] text-ink3">· {doneTxt}</span>}
             {done && <Button size="sm" onClick={undo} title="잘못 완료했을 때 — 완료 전 진행률로 되돌립니다">완료 취소</Button>}
             {!done && <ProgressQuick pct={l.pct} onSet={(v) => mut.setProgress.mutate({ id: t.id, pct: v, why: '업무 상세에서 기록' })} />}
           </Row>
@@ -162,8 +162,8 @@ export function TaskDetailModal({ id, d, people, mut, shortOf, onClose, onEdit, 
 function Row({ h, children }: { h: string; children: ReactNode }) {
   return (
     <tr className="border-t border-border align-top">
-      <th className="w-[100px] whitespace-nowrap py-2 pr-3 text-left text-[11.5px] font-bold text-ink3">{h}</th>
-      <td className="py-2 text-[12px] text-ink">{children}</td>
+      <th className="w-[6.25rem] whitespace-nowrap py-2 pr-3 text-left text-[0.71875rem] font-bold text-ink3">{h}</th>
+      <td className="py-2 text-[0.75rem] text-ink">{children}</td>
     </tr>
   );
 }
@@ -173,7 +173,7 @@ function ProgressQuick({ pct, onSet }: { pct: number; onSet: (v: number) => void
   const [v, setV] = useState(String(pct));
   return (
     <span className="ml-2 inline-flex items-center gap-1">
-      <input type="number" min={0} max={100} className="w-16 rounded border border-border-hi px-1.5 py-0.5 text-[12px]" value={v} onChange={(e) => setV(e.target.value)} aria-label="진행률" />
+      <input type="number" min={0} max={100} className="w-16 rounded border border-border-hi px-1.5 py-0.5 text-[0.75rem]" value={v} onChange={(e) => setV(e.target.value)} aria-label="진행률" />
       <Button size="sm" onClick={() => { const n = Math.max(0, Math.min(100, Math.round(Number(v) || 0))); onSet(n); }}>진행률 기록</Button>
     </span>
   );
@@ -268,19 +268,19 @@ export function SubtaskBox({ taskId, d, people, mut, onMsg, taskName, taskDone, 
   return (
     <div className="mt-4 border-t border-border pt-3">
       <div className="mb-1.5 flex items-center gap-2">
-        <b className="text-[12.5px] text-ink">세부 작업</b>
-        <span className="text-[11px] text-ink3">{subs.length ? `완료 ${subs.filter((s) => s.done).length}/${subs.length}` : '이 업무를 직접 잘게 나눠 적어 두면 업무계획에서 골라 쓸 수 있습니다'}</span>
+        <b className="text-[0.78125rem] text-ink">세부 작업</b>
+        <span className="text-[0.6875rem] text-ink3">{subs.length ? `완료 ${subs.filter((s) => s.done).length}/${subs.length}` : '이 업무를 직접 잘게 나눠 적어 두면 업무계획에서 골라 쓸 수 있습니다'}</span>
         <span className="flex-1" />
         {left.length > 1 && <Button size="sm" onClick={issueAll}>🎫 미발행 {left.length}건 모두 발행</Button>}
       </div>
       {subs.map((s) => (
         <div key={s.id} className="border-b border-border/60 py-1.5">
-          <div className="flex items-center gap-2 text-[12px]">
+          <div className="flex items-center gap-2 text-[0.75rem]">
             <input type="checkbox" checked={s.done} onChange={(e) => check(s.id, e.target.checked)} aria-label="완료" />
             <span className={`min-w-0 flex-1 ${s.done ? 'text-ink3 line-through' : 'text-ink'}`}>{s.text}</span>
             {!s.assigneeId && !s.done ? (
               <select
-                className="w-[110px] rounded border border-border-hi px-1 py-0.5 text-[11.5px]"
+                className="w-[6.875rem] rounded border border-border-hi px-1 py-0.5 text-[0.71875rem]"
                 value=""
                 onChange={(e) => mut.updateSubtask.mutate({ id: s.id, patch: { assigneeId: e.target.value } })}
                 title="담당을 정해야 티켓 발행 가능"
@@ -289,7 +289,7 @@ export function SubtaskBox({ taskId, d, people, mut, onMsg, taskName, taskDone, 
                 {people.people.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
               </select>
             ) : (
-              <span className="whitespace-nowrap text-[11px] text-ink3">
+              <span className="whitespace-nowrap text-[0.6875rem] text-ink3">
                 {people.nameOf(s.assigneeId)}{s.estHours ? ` · ${hourText(s.estHours)}` : ''}{s.due ? ` · ~${monthDay(s.due)}` : ''}{s.done && s.doneDate ? ` · ${monthDay(s.doneDate)} 완료` : ''}
               </span>
             )}
@@ -304,7 +304,7 @@ export function SubtaskBox({ taskId, d, people, mut, onMsg, taskName, taskDone, 
           </div>
           {memoOpen === s.id && (
             <textarea
-              className="mt-1 w-full rounded border border-border-hi px-2 py-1 text-[11.5px]"
+              className="mt-1 w-full rounded border border-border-hi px-2 py-1 text-[0.71875rem]"
               defaultValue={s.memo}
               placeholder="메모"
               onBlur={(e) => { if (e.target.value !== s.memo) mut.updateSubtask.mutate({ id: s.id, patch: { memo: e.target.value } }); }}
@@ -314,22 +314,22 @@ export function SubtaskBox({ taskId, d, people, mut, onMsg, taskName, taskDone, 
       ))}
       <div className="mt-2 flex flex-wrap gap-1.5">
         <input
-          className="min-w-0 flex-[1_1_220px] rounded border border-border-hi px-2 py-1 text-[12px]"
+          className="min-w-0 flex-[1_1_13.75rem] rounded border border-border-hi px-2 py-1 text-[0.75rem]"
           placeholder="세부 작업 입력 후 Enter — 예: 작업지시 화면 API 연결"
           value={txt}
           onChange={(e) => setTxt(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); void add(); } }}
         />
-        <select className="w-[110px] rounded border border-border-hi px-1 py-1 text-[12px]" value={who} onChange={(e) => setWho(e.target.value)} title="담당">
+        <select className="w-[6.875rem] rounded border border-border-hi px-1 py-1 text-[0.75rem]" value={who} onChange={(e) => setWho(e.target.value)} title="담당">
           <option value="">담당 없음</option>
           {people.people.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
-        <select className="w-[76px] rounded border border-border-hi px-1 py-1 text-[12px]" value={est} onChange={(e) => setEst(e.target.value)} title="예상 시간">
+        <select className="w-[4.75rem] rounded border border-border-hi px-1 py-1 text-[0.75rem]" value={est} onChange={(e) => setEst(e.target.value)} title="예상 시간">
           <option value="">시간</option>
           {HOURS.map((h) => <option key={h} value={h}>{h}h</option>)}
         </select>
-        <input type="date" className="w-[132px] rounded border border-border-hi px-1 py-1 text-[12px]" value={due} onChange={(e) => setDue(e.target.value)} title="예정일 (선택)" />
-        <label className="flex items-center gap-1 text-[11.5px]" title="추가하면서 담당자에게 티켓 발행"><input type="checkbox" checked={withTk} onChange={(e) => setWithTk(e.target.checked)} />🎫 티켓도 발행</label>
+        <input type="date" className="w-[8.25rem] rounded border border-border-hi px-1 py-1 text-[0.75rem]" value={due} onChange={(e) => setDue(e.target.value)} title="예정일 (선택)" />
+        <label className="flex items-center gap-1 text-[0.71875rem]" title="추가하면서 담당자에게 티켓 발행"><input type="checkbox" checked={withTk} onChange={(e) => setWithTk(e.target.checked)} />🎫 티켓도 발행</label>
         <Button size="sm" variant="primary" onClick={add}>추가</Button>
       </div>
     </div>

@@ -241,7 +241,7 @@ export default function MobileCalendarScreen() {
               setSelectedEvent(undefined);
               setIsModalOpen(true);
             }}
-            className="flex items-center gap-1 rounded-xl bg-teal px-2.5 py-1 text-[11px] font-bold text-white shadow-xs hover:opacity-90 active:scale-95 transition-all"
+            className="flex items-center gap-1 rounded-xl bg-teal px-2.5 py-1 text-[0.6875rem] font-bold text-white shadow-xs hover:opacity-90 active:scale-95 transition-all"
           >
             <Plus size={13} />
             <span>사내행사</span>
@@ -255,13 +255,13 @@ export default function MobileCalendarScreen() {
           {/* 달력 헤더: 월 이동 및 오늘 버튼 */}
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2">
-              <span className="text-[15px] font-black text-ink">
+              <span className="text-[0.9375rem] font-black text-ink">
                 {currentMonth.slice(0, 4)}년 {parseInt(currentMonth.slice(5, 7), 10)}월
               </span>
               <button
                 type="button"
                 onClick={handleToday}
-                className="rounded-lg bg-panel-alt px-2 py-0.5 text-[10.5px] font-bold text-teal hover:bg-teal hover:text-white transition-colors"
+                className="rounded-lg bg-panel-alt px-2 py-0.5 text-[0.65625rem] font-bold text-teal hover:bg-teal hover:text-white transition-colors"
               >
                 오늘
               </button>
@@ -288,7 +288,7 @@ export default function MobileCalendarScreen() {
           <UnpublishedYearNotice years={[currentMonth.slice(0, 4)]} className="px-1 pb-1.5" />
 
           {/* 요일 헤더 */}
-          <div className="grid grid-cols-7 text-center text-[11px] font-bold text-ink3 border-b border-border/40 pb-1.5 pt-0.5">
+          <div className="grid grid-cols-7 text-center text-[0.6875rem] font-bold text-ink3 border-b border-border/40 pb-1.5 pt-0.5">
             {WEEKDAYS.map((day, idx) => (
               <span
                 key={day}
@@ -325,20 +325,20 @@ export default function MobileCalendarScreen() {
                       : 'text-ink3/35'
                   }`}
                 >
-                  <span className={`text-[12.5px] leading-none ${
+                  <span className={`text-[0.78125rem] leading-none ${
                     !isSelected && !isToday && isHoliday ? 'text-danger font-extrabold' : ''
                   }`}>{dayNum}</span>
 
                   {/* 공휴일 이름 */}
                   {isHoliday && !isSelected && (
-                    <span className="mt-0.5 block max-w-[36px] truncate text-[7px] font-bold leading-tight text-danger/80 text-center" title={holidayName}>
+                    <span className="mt-0.5 block max-w-[2.25rem] truncate text-[0.4375rem] font-bold leading-tight text-danger/80 text-center" title={holidayName}>
                       {holidayName}
                     </span>
                   )}
 
                   {/* 전사 중요 일정 — 칸이 좁아 첫 줄만, 전체 내용은 아래 선택 날짜 영역에 보인다 */}
                   {important && !isHoliday && !isSelected && (
-                    <span className="mt-0.5 block max-w-[38px] truncate text-[7px] font-bold leading-tight text-rose-600 text-center">
+                    <span className="mt-0.5 block max-w-[2.375rem] truncate text-[0.4375rem] font-bold leading-tight text-rose-600 text-center">
                       {important.split(/\r?\n/)[0]}
                     </span>
                   )}
@@ -369,12 +369,12 @@ export default function MobileCalendarScreen() {
         <div className="flex items-center justify-between px-1">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <CalendarIcon size={14} className="text-teal" />
-            <span className="text-[13px] font-bold text-ink">
+            <span className="text-[0.8125rem] font-bold text-ink">
               {selectedDateLabel}
             </span>
-            {selectedHoliday && <span className="text-[11px] font-bold text-danger">{selectedHoliday}</span>}
+            {selectedHoliday && <span className="text-[0.6875rem] font-bold text-danger">{selectedHoliday}</span>}
           </div>
-          <span className="text-[11px] font-bold text-teal bg-teal/10 px-2 py-0.5 rounded-full">
+          <span className="text-[0.6875rem] font-bold text-teal bg-teal/10 px-2 py-0.5 rounded-full">
             {dayEvents.length}건
           </span>
         </div>
@@ -382,8 +382,8 @@ export default function MobileCalendarScreen() {
         {/* 선택한 날의 전사 중요 일정 (업무계획) */}
         {selectedImportant && (
           <div className="rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5">
-            <p className="text-[10.5px] font-bold text-rose-500">전사 중요 일정</p>
-            <p className="mt-0.5 whitespace-pre-line break-keep text-[12.5px] font-bold leading-snug text-rose-700">{selectedImportant}</p>
+            <p className="text-[0.65625rem] font-bold text-rose-500">전사 중요 일정</p>
+            <p className="mt-0.5 whitespace-pre-line break-keep text-[0.78125rem] font-bold leading-snug text-rose-700">{selectedImportant}</p>
           </div>
         )}
 
@@ -392,8 +392,8 @@ export default function MobileCalendarScreen() {
           {dayEvents.length === 0 ? (
             <div className="py-12 text-center text-ink3 border border-dashed border-border/80 rounded-2xl bg-white/60">
               <CalendarIcon size={28} className="mx-auto mb-1.5 text-ink3/40" />
-              <p className="text-[12px] font-bold text-ink">이 날짜에 등록된 일정이 없습니다.</p>
-              <p className="text-[10.5px] text-ink3 mt-0.5">회의는 업무계획에서 등록할 수 있습니다.</p>
+              <p className="text-[0.75rem] font-bold text-ink">이 날짜에 등록된 일정이 없습니다.</p>
+              <p className="text-[0.65625rem] text-ink3 mt-0.5">회의는 업무계획에서 등록할 수 있습니다.</p>
             </div>
           ) : (
             dayEvents.map((evt) => {
@@ -420,27 +420,27 @@ export default function MobileCalendarScreen() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[14px]">{meta.icon}</span>
+                      <span className="text-[0.875rem]">{meta.icon}</span>
                       <span
-                        className={`rounded px-1.5 py-0.2 text-[10px] font-bold ${tone.badgeClass}`}
+                        className={`rounded px-1.5 py-0.2 text-[0.625rem] font-bold ${tone.badgeClass}`}
                       >
                         {tone.label}
                       </span>
-                      <h4 className="text-[13px] font-bold text-ink truncate max-w-[200px]">
+                      <h4 className="text-[0.8125rem] font-bold text-ink truncate max-w-[12.5rem]">
                         {/* 제목의 [휴가]/[출장]/[외근] 접두어는 옆 배지와 겹치므로 뗀다 (웹과 동일) */}
                         {evt.title.replace(/^\[(휴가|출장|외근)\]\s*/, '')}
                       </h4>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-ink3 pt-1 border-t border-border/50">
+                  <div className="flex items-center justify-between text-[0.6875rem] text-ink3 pt-1 border-t border-border/50">
                     <div className="flex items-center gap-1">
                       <Clock size={12} className="text-teal" />
                       <span>{evt.allDay ? '종일' : `${evt.startTime || '—'} ~ ${evt.endTime || '—'}`}</span>
                     </div>
 
                     {evt.memo && (
-                      <span className="truncate max-w-[140px] text-ink3 text-[10.5px]">
+                      <span className="truncate max-w-[8.75rem] text-ink3 text-[0.65625rem]">
                         {evt.memo}
                       </span>
                     )}
@@ -455,22 +455,22 @@ export default function MobileCalendarScreen() {
             <div className="mb-2 flex items-center justify-between border-b border-teal/20 pb-2">
               <div className="flex items-center gap-1.5">
                 <ListTodo size={14} className="text-teal" />
-                <span className="text-[13px] font-bold text-ink">내 업무계획</span>
+                <span className="text-[0.8125rem] font-bold text-ink">내 업무계획</span>
                 {selectedProgress && (
-                  <span className="text-[11px] font-semibold text-ink3">
+                  <span className="text-[0.6875rem] font-semibold text-ink3">
                     {selectedProgress.completed}/{selectedProgress.total} · <span className="font-bold text-teal">{selectedProgress.percent}%</span>
                   </span>
                 )}
               </div>
-              <Link to={`/m/task?date=${selectedDateStr}`} className="flex items-center gap-0.5 text-[11px] font-bold text-teal">
+              <Link to={`/m/task?date=${selectedDateStr}`} className="flex items-center gap-0.5 text-[0.6875rem] font-bold text-teal">
                 <span>업무계획</span>
                 <ExternalLink size={11} />
               </Link>
             </div>
             {selectedTodos.length === 0 ? (
-              <div className="py-3 text-center text-[11.5px] text-ink3">
+              <div className="py-3 text-center text-[0.71875rem] text-ink3">
                 작성된 업무계획이 없습니다.
-                <Link to={`/m/task?date=${selectedDateStr}`} className="mt-1 block text-[11px] font-bold text-teal">업무계획에서 작성하기</Link>
+                <Link to={`/m/task?date=${selectedDateStr}`} className="mt-1 block text-[0.6875rem] font-bold text-teal">업무계획에서 작성하기</Link>
               </div>
             ) : (
               <div className="space-y-0.5">
@@ -480,9 +480,9 @@ export default function MobileCalendarScreen() {
                   const body = (
                     <span className="min-w-0 flex-1 leading-snug">
                       {tagMeta && (
-                        <span className={`mr-1 inline-block rounded px-1 text-[9.5px] font-bold ${tagMeta.badgeClass}`}>{tagMeta.tag}</span>
+                        <span className={`mr-1 inline-block rounded px-1 text-[0.59375rem] font-bold ${tagMeta.badgeClass}`}>{tagMeta.tag}</span>
                       )}
-                      <span className={`break-words text-[12px] ${item.completed ? 'text-ink3 line-through' : 'font-medium text-ink'}`}>
+                      <span className={`break-words text-[0.75rem] ${item.completed ? 'text-ink3 line-through' : 'font-medium text-ink'}`}>
                         <WorkPlanInlineText text={item.text} />
                       </span>
                     </span>

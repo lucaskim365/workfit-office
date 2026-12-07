@@ -11,12 +11,12 @@ export function ScheduleChangeNotice({ docId }: { docId: string }) {
   if (!history.length) return null;
   const last = history[history.length - 1];
   return (
-    <div className="mb-4 rounded-xl border border-[#0876c8]/30 bg-[#0876c8]/5 p-3.5 text-[12px] print:hidden">
+    <div className="mb-4 rounded-xl border border-[#0876c8]/30 bg-[#0876c8]/5 p-3.5 text-[0.75rem] print:hidden">
       <div className="mb-1 flex items-center gap-2 font-bold text-[#0866ad]">
         <CalendarClock size={15} className="shrink-0" />
         <span>일정 변경됨 · 지금 일정 {scheduleRangeText(last.startDate, last.endDate, last.startTime, last.endTime)}</span>
       </div>
-      <ul className="m-0 list-none space-y-0.5 p-0 text-[11.5px] text-[#444]">
+      <ul className="m-0 list-none space-y-0.5 p-0 text-[0.71875rem] text-[#444]">
         {history.map((h) => (
           <li key={h.id}>
             <span className="text-[#888] line-through">{scheduleRangeText(h.prevStartDate, h.prevEndDate, h.prevStartTime, h.prevEndTime)}</span>

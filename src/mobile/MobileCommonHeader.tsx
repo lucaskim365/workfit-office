@@ -47,11 +47,11 @@ export default function MobileCommonHeader({
       </button>
 
       <div className="min-w-0 flex-1">
-        <h1 className="text-[15px] font-bold text-white leading-tight truncate">
+        <h1 className="text-[0.9375rem] font-bold text-white leading-tight truncate">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-[10.5px] text-white/60 leading-tight truncate">
+          <p className="text-[0.65625rem] text-white/60 leading-tight truncate">
             {subtitle}
           </p>
         )}

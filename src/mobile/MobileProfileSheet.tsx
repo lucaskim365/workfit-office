@@ -72,8 +72,8 @@ export function MobileMemberSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-          <span className="text-[13px] font-bold text-ink">대화방 참여자 ({members.length})</span>
-          <button type="button" onClick={onClose} className="text-[12px] font-semibold text-ink3">닫기</button>
+          <span className="text-[0.8125rem] font-bold text-ink">대화방 참여자 ({members.length})</span>
+          <button type="button" onClick={onClose} className="text-[0.75rem] font-semibold text-ink3">닫기</button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
           {members.map((m) => {
@@ -87,7 +87,7 @@ export function MobileMemberSheet({
                 className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left active:bg-panel-alt"
               >
                 <span className="relative shrink-0">
-                  <span style={{ backgroundColor: avatar.bg, color: avatar.text }} className="relative overflow-hidden grid h-8 w-8 place-items-center rounded-full text-[12px] font-bold">
+                  <span style={{ backgroundColor: avatar.bg, color: avatar.text }} className="relative overflow-hidden grid h-8 w-8 place-items-center rounded-full text-[0.75rem] font-bold">
                     {m.name?.[0] ?? '?'}
                     <ChatAvatarPhoto userId={m.id} />
                   </span>
@@ -95,11 +95,11 @@ export function MobileMemberSheet({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1">
-                    <span className="truncate text-[13px] font-semibold text-ink">{m.name}</span>
+                    <span className="truncate text-[0.8125rem] font-semibold text-ink">{m.name}</span>
                     <BirthdayMark userId={m.id} />
-                    <span className="shrink-0 text-[11px] text-ink3">{m.position ?? ''}</span>
+                    <span className="shrink-0 text-[0.6875rem] text-ink3">{m.position ?? ''}</span>
                   </span>
-                  <span className="block truncate text-[11px] text-ink3">{m.dept ?? ''}</span>
+                  <span className="block truncate text-[0.6875rem] text-ink3">{m.dept ?? ''}</span>
                 </span>
                 {p && <PresenceBadge presence={p} showMessage={false} size="xs" />}
               </button>

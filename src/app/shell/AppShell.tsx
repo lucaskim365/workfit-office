@@ -29,7 +29,7 @@ function loadJSON<T>(key: string, fallback: T): T {
 function ScreenLoading() {
   return (
     <div className="grid h-full place-items-center text-ink3">
-      <div className="flex items-center gap-2.5 text-[12.5px] font-semibold">
+      <div className="flex items-center gap-2.5 text-[0.78125rem] font-semibold">
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-border-hi border-t-teal" />
         화면을 불러오는 중…
       </div>
@@ -118,7 +118,7 @@ export default function AppShell({ routes }: { routes: ReactNode }) {
   // 최상단 바(Topbar 58px)와 열린 화면 탭 줄(TabBar 36px)은 스크롤해도 고정된다 — 둘을 합한 높이를 알려 sticky 요소들이 그 바로 아래에 붙게 한다
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('--shell-top', '94px');
+    root.style.setProperty('--shell-top', '5.875rem');
     return () => {
       root.style.removeProperty('--shell-top');
     };
@@ -251,7 +251,7 @@ export default function AppShell({ routes }: { routes: ReactNode }) {
       />
 
       {/* 모듈 드롭다운 딤 */}
-      {openModule && <div onClick={() => setOpenModule(null)} className="absolute inset-x-0 bottom-0 top-[58px] z-[46] bg-navy-deep/30" />}
+      {openModule && <div onClick={() => setOpenModule(null)} className="absolute inset-x-0 bottom-0 top-[3.625rem] z-[46] bg-navy-deep/30" />}
 
       <div className={activeUrl.startsWith('/gw') ? 'flex flex-1 w-full min-w-fit' : 'flex min-h-0 flex-1 w-full'}>
         {/* /gw 하위 라우트(:조직도, 전자결재 등)에서는 좌측 사이드바 숨김 */}
@@ -288,7 +288,7 @@ export default function AppShell({ routes }: { routes: ReactNode }) {
           />
           {/* 사업관리(/biz/)는 상자 없이 흰 바탕 위에 바로 그린다 — 바탕을 흰색으로, 바깥 여백은 좁게 */}
           <main ref={mainRef} className={activeUrl.startsWith('/gw') ? 'flex-1 bg-bg min-w-fit' : `flex-1 min-h-0 overflow-y-auto ${activeUrl.startsWith('/biz/') ? 'bg-panel' : 'bg-bg'}`}>
-            <div className={activeUrl.startsWith('/gw/') ? 'p-0' : activeUrl.startsWith('/biz/') ? 'px-5 py-3' : 'p-[18px]'}>
+            <div className={activeUrl.startsWith('/gw/') ? 'p-0' : activeUrl.startsWith('/biz/') ? 'px-5 py-3' : 'p-[1.125rem]'}>
                 {viewTabs.map((tab) => (
                   <Activity key={tab.id} mode={tab.id === activeTabId ? 'visible' : 'hidden'}>
                     <Suspense fallback={<ScreenLoading />}>
@@ -314,7 +314,7 @@ export default function AppShell({ routes }: { routes: ReactNode }) {
       {/* 하단 푸터 */}
       <footer
         style={{ backgroundColor: 'var(--color-header-bg)', color: 'var(--color-header-text)' }}
-        className="shrink-0 flex items-center justify-center gap-2 px-4 py-1.5 text-[10px] opacity-70 w-full min-w-full"
+        className="shrink-0 flex items-center justify-center gap-2 px-4 py-1.5 text-[0.625rem] opacity-70 w-full min-w-full"
       >
         <span>© {new Date().getFullYear()} WorkFit</span>
         <span>·</span>

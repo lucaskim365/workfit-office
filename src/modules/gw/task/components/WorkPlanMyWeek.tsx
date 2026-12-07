@@ -187,15 +187,15 @@ export function WorkPlanMyWeek({ viewSwitch, actor, weekStart, onWeekChange, cel
         <button type="button" aria-label="지난주" onClick={() => onWeekChange(shiftDate(weekStart, -7))} className="grid h-8 w-8 place-items-center rounded-lg border border-border text-ink2 hover:bg-panel-alt">
           <ChevronLeft size={16} />
         </button>
-        <button type="button" onClick={() => onWeekChange(mondayOf(calendarToday()))} className="rounded-lg border border-border px-3 py-1.5 text-[11.5px] font-bold text-ink hover:bg-panel-alt">
+        <button type="button" onClick={() => onWeekChange(mondayOf(calendarToday()))} className="rounded-lg border border-border px-3 py-1.5 text-[0.71875rem] font-bold text-ink hover:bg-panel-alt">
           이번 주
         </button>
         <button type="button" aria-label="다음 주" onClick={() => onWeekChange(shiftDate(weekStart, 7))} className="grid h-8 w-8 place-items-center rounded-lg border border-border text-ink2 hover:bg-panel-alt">
           <ChevronRight size={16} />
         </button>
-        <h2 className="ml-1 text-[14px] font-extrabold text-ink">
+        <h2 className="ml-1 text-[0.875rem] font-extrabold text-ink">
           {w ? `${w.month}월 ${w.week}주차` : ''}
-          <span className="ml-2 text-[12px] font-semibold text-ink3">{sm}/{sd} ~ {em}/{ed}</span>
+          <span className="ml-2 text-[0.75rem] font-semibold text-ink3">{sm}/{sd} ~ {em}/{ed}</span>
         </h2>
       </div>
 
@@ -209,13 +209,13 @@ export function WorkPlanMyWeek({ viewSwitch, actor, weekStart, onWeekChange, cel
           const isToday = d.date === today;
           return (
             <div key={d.date} className={`flex min-w-0 items-center justify-center gap-1 border-l border-border px-1 py-1.5 ${tone}`}>
-              <span className="text-[11px] font-semibold opacity-75">{d.weekday}</span>
+              <span className="text-[0.6875rem] font-semibold opacity-75">{d.weekday}</span>
               {isToday ? (
-                <span className="grid h-[1.6em] min-w-[1.6em] place-items-center rounded-full bg-sky-600 px-1 text-[12px] font-extrabold tabular-nums text-white">{Number(d.date.slice(8))}</span>
+                <span className="grid h-[1.6em] min-w-[1.6em] place-items-center rounded-full bg-sky-600 px-1 text-[0.75rem] font-extrabold tabular-nums text-white">{Number(d.date.slice(8))}</span>
               ) : (
-                <span className="text-[13px] font-extrabold tabular-nums">{Number(d.date.slice(8))}</span>
+                <span className="text-[0.8125rem] font-extrabold tabular-nums">{Number(d.date.slice(8))}</span>
               )}
-              {holiday && <span className="min-w-0 truncate text-[10px] font-bold">{holiday}</span>}
+              {holiday && <span className="min-w-0 truncate text-[0.625rem] font-bold">{holiday}</span>}
             </div>
           );
         })}
@@ -223,7 +223,7 @@ export function WorkPlanMyWeek({ viewSwitch, actor, weekStart, onWeekChange, cel
 
       {/* 종일·시간 미정 줄 */}
       <div className={`${gridCols} overflow-hidden border-b border-border`}>
-        <div className="px-1 py-1 text-right text-[11px] text-ink3">종일</div>
+        <div className="px-1 py-1 text-right text-[0.6875rem] text-ink3">종일</div>
         {days.map((d) => (
           <div
             key={d.date}
@@ -263,7 +263,7 @@ export function WorkPlanMyWeek({ viewSwitch, actor, weekStart, onWeekChange, cel
                     e.stopPropagation();
                     onOpenEntry(entry);
                   }}
-                  className={`flex w-full items-center gap-1 truncate rounded border px-1.5 py-px text-left text-[11px] font-semibold ${badgeClass} ${untimedItem?.id === item?.id && item ? 'opacity-50' : ''}`}
+                  className={`flex w-full items-center gap-1 truncate rounded border px-1.5 py-px text-left text-[0.6875rem] font-semibold ${badgeClass} ${untimedItem?.id === item?.id && item ? 'opacity-50' : ''}`}
                 >
                   {dotClass && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} aria-hidden />}
                   <span className="truncate">{label}</span>
@@ -288,7 +288,7 @@ export function WorkPlanMyWeek({ viewSwitch, actor, weekStart, onWeekChange, cel
         >
           <div className="relative">
             {Array.from({ length: 23 }, (_, i) => i + 1).map((h) => (
-              <span key={h} className="absolute right-1.5 -translate-y-1/2 text-[11px] text-ink3" style={{ top: pct(h * 60) }}>
+              <span key={h} className="absolute right-1.5 -translate-y-1/2 text-[0.6875rem] text-ink3" style={{ top: pct(h * 60) }}>
                 {String(h).padStart(2, '0')}:00
               </span>
             ))}
@@ -324,7 +324,7 @@ export function WorkPlanMyWeek({ viewSwitch, actor, weekStart, onWeekChange, cel
                         }
                         if (entry) onOpenEntry(entry);
                       }}
-                      className={`absolute overflow-hidden rounded border px-1 py-px text-left text-[11px] leading-tight shadow-2xs hover:brightness-95 ${TONE_CLASS[b.tone]} ${item ? 'cursor-grab' : ''} ${drag?.moved && drag.block.key === b.key ? 'opacity-40' : ''}`}
+                      className={`absolute overflow-hidden rounded border px-1 py-px text-left text-[0.6875rem] leading-tight shadow-2xs hover:brightness-95 ${TONE_CLASS[b.tone]} ${item ? 'cursor-grab' : ''} ${drag?.moved && drag.block.key === b.key ? 'opacity-40' : ''}`}
                       style={{
                         top: pct(b.start),
                         height: pct(b.end - b.start),
@@ -336,7 +336,7 @@ export function WorkPlanMyWeek({ viewSwitch, actor, weekStart, onWeekChange, cel
                         {b.dotClass && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${b.dotClass}`} aria-hidden />}
                         <span className="truncate">{b.label}</span>
                       </span>
-                      {b.time && <span className="block truncate text-[10px] opacity-75">{b.time}</span>}
+                      {b.time && <span className="block truncate text-[0.625rem] opacity-75">{b.time}</span>}
                     </button>
                   );
                 })}
@@ -344,11 +344,11 @@ export function WorkPlanMyWeek({ viewSwitch, actor, weekStart, onWeekChange, cel
                 {drag?.moved && drag.date === d.date && (
                   <div
                     aria-hidden
-                    className={`pointer-events-none absolute inset-x-0.5 z-20 overflow-hidden rounded border-2 border-teal px-1 py-px text-[11px] leading-tight shadow-md ${TONE_CLASS[drag.block.tone]}`}
+                    className={`pointer-events-none absolute inset-x-0.5 z-20 overflow-hidden rounded border-2 border-teal px-1 py-px text-[0.6875rem] leading-tight shadow-md ${TONE_CLASS[drag.block.tone]}`}
                     style={{ top: pct(drag.range.start), height: pct(drag.range.end - drag.range.start) }}
                   >
                     <span className="block truncate font-semibold">{drag.block.label}</span>
-                    <span className="block truncate text-[10px] opacity-75">
+                    <span className="block truncate text-[0.625rem] opacity-75">
                       {toHHmm(drag.range.start)}~{drag.block.open ? '' : drag.range.end >= DAY_END ? '24:00' : toHHmm(drag.range.end)}
                     </span>
                   </div>
@@ -356,7 +356,7 @@ export function WorkPlanMyWeek({ viewSwitch, actor, weekStart, onWeekChange, cel
                 {/* 지금 시각 선 */}
                 {isToday && (
                   <div aria-hidden className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-rose-500" style={{ top: pct(nowMinute) }}>
-                    <span className="absolute -left-1 -top-[5px] h-2 w-2 rounded-full bg-rose-500" />
+                    <span className="absolute -left-1 -top-[0.3125rem] h-2 w-2 rounded-full bg-rose-500" />
                   </div>
                 )}
               </div>

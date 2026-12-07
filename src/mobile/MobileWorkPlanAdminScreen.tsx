@@ -143,11 +143,11 @@ export default function MobileWorkPlanAdminScreen() {
         </button>
         <div className="flex items-center gap-1.5">
           <Calendar size={14} className="text-teal" />
-          <span className="text-[13px] font-black text-ink font-mono">
+          <span className="text-[0.8125rem] font-black text-ink font-mono">
             {selectedDateStr} ({dayWeekday})
           </span>
           {selectedDateStr === formatDate(new Date()) && (
-            <span className="rounded bg-teal/15 px-1.5 py-0.2 text-[9.5px] font-bold text-teal">
+            <span className="rounded bg-teal/15 px-1.5 py-0.2 text-[0.59375rem] font-bold text-teal">
               오늘
             </span>
           )}
@@ -164,16 +164,16 @@ export default function MobileWorkPlanAdminScreen() {
       {/* 2. 요약 배지 바 */}
       <div className="grid grid-cols-3 gap-1.5 px-4 py-2.5 bg-white border-b border-border/50 shrink-0 text-center">
         <div className="rounded-xl bg-emerald-500/10 p-2 border border-emerald-500/20">
-          <span className="text-[10px] text-emerald-700 block font-bold">100% 완료</span>
-          <span className="text-[14px] font-black text-emerald-600">{summary.completedCount}명</span>
+          <span className="text-[0.625rem] text-emerald-700 block font-bold">100% 완료</span>
+          <span className="text-[0.875rem] font-black text-emerald-600">{summary.completedCount}명</span>
         </div>
         <div className="rounded-xl bg-blue-500/10 p-2 border border-blue-500/20">
-          <span className="text-[10px] text-blue-700 block font-bold">진행 중</span>
-          <span className="text-[14px] font-black text-blue-600">{summary.inProgressCount}명</span>
+          <span className="text-[0.625rem] text-blue-700 block font-bold">진행 중</span>
+          <span className="text-[0.875rem] font-black text-blue-600">{summary.inProgressCount}명</span>
         </div>
         <div className="rounded-xl bg-panel-alt/60 p-2">
-          <span className="text-[10px] text-ink3 block">계획 미등록</span>
-          <span className="text-[14px] font-black text-ink3">{summary.notStartedCount}명</span>
+          <span className="text-[0.625rem] text-ink3 block">계획 미등록</span>
+          <span className="text-[0.875rem] font-black text-ink3">{summary.notStartedCount}명</span>
         </div>
       </div>
 
@@ -186,7 +186,7 @@ export default function MobileWorkPlanAdminScreen() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="사원명, 부서, 직급 검색..."
-            className="w-full rounded-xl border border-border bg-white pl-8 pr-3 py-1.5 text-[11.5px] text-ink outline-none placeholder:text-ink3 focus:border-teal"
+            className="w-full rounded-xl border border-border bg-white pl-8 pr-3 py-1.5 text-[0.71875rem] text-ink outline-none placeholder:text-ink3 focus:border-teal"
           />
         </div>
       </div>
@@ -194,7 +194,7 @@ export default function MobileWorkPlanAdminScreen() {
       {/* 4. 사원별 업무계획 카드 리스트 */}
       <div className="flex-1 overflow-y-auto px-4 py-2.5 space-y-2.5">
         {filteredRoster.length === 0 ? (
-          <div className="py-12 text-center text-[12px] text-ink3">
+          <div className="py-12 text-center text-[0.75rem] text-ink3">
             해당 조건에 부합하는 사원이 없습니다.
           </div>
         ) : (
@@ -206,14 +206,14 @@ export default function MobileWorkPlanAdminScreen() {
               {/* 사원 정보 헤더 & 진척률 */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-panel-alt text-[12px] font-bold text-ink">
+                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-panel-alt text-[0.75rem] font-bold text-ink">
                     {item.name.slice(-2)}
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[13px] font-bold text-ink">{item.name}</span>
-                      <span className="text-[11px] text-ink3">{item.position}</span>
-                      <span className="rounded bg-panel-alt px-1.5 py-0.2 text-[9px] text-ink2">
+                      <span className="text-[0.8125rem] font-bold text-ink">{item.name}</span>
+                      <span className="text-[0.6875rem] text-ink3">{item.position}</span>
+                      <span className="rounded bg-panel-alt px-1.5 py-0.2 text-[0.5625rem] text-ink2">
                         {item.dept}
                       </span>
                     </div>
@@ -222,11 +222,11 @@ export default function MobileWorkPlanAdminScreen() {
 
                 {item.hasPlan && item.progress && (
                   <div className="flex items-center gap-1.5 text-right">
-                    <span className="text-[10px] text-ink3">
+                    <span className="text-[0.625rem] text-ink3">
                       {item.progress.completed}/{item.progress.total}
                     </span>
                     <span
-                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                      className={`rounded-md px-1.5 py-0.5 text-[0.625rem] font-bold ${
                         item.progress.percent === 100
                           ? 'bg-emerald-500 text-white'
                           : 'bg-teal/15 text-teal'
@@ -246,7 +246,7 @@ export default function MobileWorkPlanAdminScreen() {
                     return (
                       <div
                         key={it.id}
-                        className="flex items-start gap-2 rounded-lg bg-panel-alt/40 px-2.5 py-1.5 text-[11px]"
+                        className="flex items-start gap-2 rounded-lg bg-panel-alt/40 px-2.5 py-1.5 text-[0.6875rem]"
                       >
                         <div className="mt-0.5 shrink-0">
                           {it.completed ? (
@@ -267,7 +267,7 @@ export default function MobileWorkPlanAdminScreen() {
                           </span>
                           {tagMeta && (
                             <span
-                              className={`ml-1.5 rounded px-1.5 py-0.2 text-[9px] font-bold ${tagMeta.badgeClass}`}
+                              className={`ml-1.5 rounded px-1.5 py-0.2 text-[0.5625rem] font-bold ${tagMeta.badgeClass}`}
                             >
                               {tagMeta.tag}
                             </span>
@@ -278,7 +278,7 @@ export default function MobileWorkPlanAdminScreen() {
                   })}
                 </div>
               ) : (
-                <div className="py-2 text-center text-[10.5px] text-ink3 border-t border-border/40">
+                <div className="py-2 text-center text-[0.65625rem] text-ink3 border-t border-border/40">
                   등록된 업무계획이 없습니다.
                 </div>
               )}

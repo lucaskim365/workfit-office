@@ -175,26 +175,26 @@ export function XlsxUploadPreview({
   return (
     <div className="fixed inset-0 z-[100] grid place-items-center bg-black/50 p-4 print:hidden" onClick={onClose}>
       <div
-        className="flex max-h-[calc(92vh/var(--font-scale,1))] w-full max-w-[860px] flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-[53.75rem] flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-3">
-          <div className="flex min-w-0 items-center gap-2 text-[14px] font-extrabold text-ink">
+          <div className="flex min-w-0 items-center gap-2 text-[0.875rem] font-extrabold text-ink">
             <FileSpreadsheet size={16} className="shrink-0 text-teal" />
             <span className="shrink-0">엑셀 올리기 미리보기</span>
-            <span className="truncate text-[11.5px] font-normal text-ink3">{result.fileName}</span>
+            <span className="truncate text-[0.71875rem] font-normal text-ink3">{result.fileName}</span>
           </div>
           <button type="button" onClick={onClose} className="grid h-7 w-7 place-items-center rounded-lg text-ink3 hover:bg-panel-alt" title="닫기">
             <X size={16} />
           </button>
         </div>
 
-        <div className="space-y-1.5 border-b border-border bg-panel-alt/30 px-5 py-2.5 text-[11.5px] text-ink2">
+        <div className="space-y-1.5 border-b border-border bg-panel-alt/30 px-5 py-2.5 text-[0.71875rem] text-ink2">
           {result.summary.map((line) => (
             <div key={line}>{line}</div>
           ))}
           {result.notes.length > 0 && (
-            <ul className="list-disc rounded-lg border border-amber-500/40 bg-amber-500/10 py-1.5 pl-6 pr-3 text-[12px] leading-relaxed text-ink">
+            <ul className="list-disc rounded-lg border border-amber-500/40 bg-amber-500/10 py-1.5 pl-6 pr-3 text-[0.75rem] leading-relaxed text-ink">
               {result.notes.map((n) => (
                 <li key={n}>{n}</li>
               ))}
@@ -236,7 +236,7 @@ export function XlsxUploadPreview({
           ref={boxRef}
           // 스크롤 상자를 따로 그리는 층으로(transform-gpu·contain) — 스크롤할 때 뒤의 기안 화면·창 그림자까지 다시 그리지 않게.
           // overscroll-contain: 끝까지 내린 뒤 뒤쪽 기안 화면이 따라 움직이지 않게
-          className="min-h-0 flex-1 transform-gpu overflow-auto overscroll-contain bg-white px-6 py-4 text-[12px] text-[#111] [contain:layout_paint]"
+          className="min-h-0 flex-1 transform-gpu overflow-auto overscroll-contain bg-white px-6 py-4 text-[0.75rem] text-[#111] [contain:layout_paint]"
           style={COLOR_VARS}
           onMouseDown={onPickStart}
           onMouseOver={onPickMove}
@@ -266,11 +266,11 @@ export function XlsxUploadPreview({
         </div>
 
         <div className="flex items-center justify-end gap-2 border-t border-border bg-panel-alt/20 px-5 py-3">
-          <span className="mr-auto text-[11px] text-ink3">[적용]을 누르기 전에는 문서가 바뀌지 않습니다.</span>
-          <button type="button" onClick={onClose} className="rounded-lg border border-border px-3.5 py-1.5 text-[12px] font-bold text-ink2 hover:bg-panel-alt">
+          <span className="mr-auto text-[0.6875rem] text-ink3">[적용]을 누르기 전에는 문서가 바뀌지 않습니다.</span>
+          <button type="button" onClick={onClose} className="rounded-lg border border-border px-3.5 py-1.5 text-[0.75rem] font-bold text-ink2 hover:bg-panel-alt">
             취소
           </button>
-          <button type="button" onClick={() => onApply(picked.values, picked.refs)} className="rounded-lg bg-teal px-4 py-1.5 text-[12px] font-bold text-white hover:opacity-90">
+          <button type="button" onClick={() => onApply(picked.values, picked.refs)} className="rounded-lg bg-teal px-4 py-1.5 text-[0.75rem] font-bold text-white hover:opacity-90">
             {changes.length ? `${applying}칸 적용` : '적용'}
           </button>
         </div>

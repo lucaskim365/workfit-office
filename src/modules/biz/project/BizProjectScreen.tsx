@@ -130,7 +130,7 @@ export default function BizProjectScreen() {
                   <td className={`${bizTd} font-mono text-ink`}>{p.code}</td>
                   <td className={bizTd}>
                     <div className="font-medium text-ink">{p.name}</div>
-                    {p.contractNo && <div className="font-mono text-[10.5px] text-ink3">계약 {p.contractNo}</div>}
+                    {p.contractNo && <div className="font-mono text-[0.65625rem] text-ink3">계약 {p.contractNo}</div>}
                   </td>
                   <td className={`${bizTd} text-ink2`}>{projectTypeLabel(p)}</td>
                   <td className={bizTd}>
@@ -139,8 +139,8 @@ export default function BizProjectScreen() {
                     ) : (
                       <div className="flex flex-wrap gap-1">
                         {tags.map((t) => (
-                          <span key={`${t.role}-${t.name}`} className="rounded-md bg-panel-alt px-1.5 py-0.5 text-[11px] text-ink2">
-                            <b className="mr-1 text-[10px] text-teal">{t.role}</b>{t.name}
+                          <span key={`${t.role}-${t.name}`} className="rounded-md bg-panel-alt px-1.5 py-0.5 text-[0.6875rem] text-ink2">
+                            <b className="mr-1 text-[0.625rem] text-teal">{t.role}</b>{t.name}
                           </span>
                         ))}
                       </div>

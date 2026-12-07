@@ -17,7 +17,7 @@ import type { RoutineScope } from './useWorkPlanEventForm';
 const WEEK_ORDER: Array<[string, number]> = [['월', 1], ['화', 2], ['수', 3], ['목', 4], ['금', 5], ['토', 6], ['일', 0]];
 
 const pill = (active: boolean) =>
-  `rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+  `rounded-full border px-2.5 py-1 text-[0.6875rem] font-semibold transition-colors ${
     active ? 'border-blue/40 bg-blue-soft text-blue' : 'border-border text-ink2 hover:bg-panel-alt'
   }`;
 
@@ -44,7 +44,7 @@ export function RoutineFields({ start, rule, onChange }: { start: string; rule: 
                   type="button"
                   aria-pressed={on}
                   onClick={() => onChange({ ...rule, days: on ? rule.days.filter((d) => d !== day) : [...rule.days, day] })}
-                  className={`grid h-6 w-6 place-items-center rounded-full border text-[11px] font-semibold ${
+                  className={`grid h-6 w-6 place-items-center rounded-full border text-[0.6875rem] font-semibold ${
                     on ? 'border-blue bg-blue text-white' : 'border-border text-ink2 hover:bg-panel-alt'
                   }`}
                 >
@@ -55,7 +55,7 @@ export function RoutineFields({ start, rule, onChange }: { start: string; rule: 
           </span>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-ink2">
+      <div className="flex flex-wrap items-center gap-2 text-[0.71875rem] text-ink2">
         <label htmlFor="work-plan-routine-until" className="font-semibold">끝 날짜</label>
         <DateInput
           id="work-plan-routine-until"
@@ -63,7 +63,7 @@ export function RoutineFields({ start, rule, onChange }: { start: string; rule: 
           min={start}
           max={addDays(start, ROUTINE_MAX_DAYS)}
           onChange={(e) => onChange({ ...rule, until: e.target.value })}
-          className="h-7 w-[9.5rem] text-[11.5px]"
+          className="h-7 w-[9.5rem] text-[0.71875rem]"
         />
         {invalid ? (
           <span role="alert" className="font-semibold text-danger">{invalid}</span>
@@ -90,7 +90,7 @@ export function RoutineScopeFields({
   readOnly: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5 border-b border-border bg-blue-soft/20 px-5 py-2 text-[11.5px]">
+    <div className="flex flex-wrap items-center gap-1.5 border-b border-border bg-blue-soft/20 px-5 py-2 text-[0.71875rem]">
       <Repeat size={13} className="mr-1 text-blue" aria-hidden />
       <span className="mr-2 font-semibold text-ink2">{routineLabel(date, routine)}</span>
       {!readOnly && (

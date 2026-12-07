@@ -8,7 +8,7 @@ export function StatusBadge({ chip, compact = false, className = '' }: { chip: S
   const tone = STATUS_TONES[chip.kind];
   if (chip.kind === 'normal' && compact) {
     return (
-      <span className={`inline-flex items-center justify-center text-[10px] font-bold ${tone.text} ${className}`} title={chip.label}>
+      <span className={`inline-flex items-center justify-center text-[0.625rem] font-bold ${tone.text} ${className}`} title={chip.label}>
         ●
       </span>
     );
@@ -17,7 +17,7 @@ export function StatusBadge({ chip, compact = false, className = '' }: { chip: S
     <span
       title={chip.label}
       className={`inline-flex items-center justify-center whitespace-nowrap rounded border font-bold ${
-        compact ? 'px-1 py-px text-[9px]' : 'px-1.5 py-0.5 text-[10px]'
+        compact ? 'px-1 py-px text-[0.5625rem]' : 'px-1.5 py-0.5 text-[0.625rem]'
       } ${tone.badge} ${className}`}
     >
       {compact ? chip.short : chip.label}

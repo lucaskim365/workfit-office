@@ -23,15 +23,15 @@ export function CompanyLetterheadBlock({ config }: { config: LetterheadConfig })
   const logoUrl = config.showLogo ? markUrlOf(marks, 'logo', config.logoId, company?.logoUrl) : '';
   const columns = config.columns ?? 1;
   return (
-    <div className="border-b-2 border-[#222] pb-2 text-[11.5px] leading-[1.7] text-[#222] print-avoid-break">
+    <div className="border-b-2 border-[#222] pb-2 text-[0.71875rem] leading-[1.7] text-[#222] print-avoid-break">
       {logoUrl && (
         <div className="mb-3 flex justify-center">
           {/* maxWidth none — 공통 스타일(img max-width:100%)에 눌려 줄어들지 않게 */}
-          <img src={logoUrl} alt="회사 로고" style={{ height: 56, width: 'auto', maxWidth: 'none' }} className="object-contain" />
+          <img src={logoUrl} alt="회사 로고" style={{ height: '3.5rem', width: 'auto', maxWidth: 'none' }} className="object-contain" />
         </div>
       )}
       {lines.length === 0 ? (
-        !logoUrl && <div className="text-center text-[11px] text-[#999]">회사 정보가 비어 있습니다</div>
+        !logoUrl && <div className="text-center text-[0.6875rem] text-[#999]">회사 정보가 비어 있습니다</div>
       ) : columns === 1 ? (
         // 한 줄에 하나 — 이름 칸을 맞춰 정렬
         <dl className="grid grid-cols-[auto_1fr] gap-x-3">

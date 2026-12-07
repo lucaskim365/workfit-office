@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react';
 import { Card } from '@/shared/ui/Card';
 import { MENU_TREE } from '@/app/menu-tree';
 import type { MenuNode } from '@/shared/types/menu';
+import { rem } from '@/shared/lib/uiScale';
 
 const LS_KEY = 'mes_menu_tree_v5';
 const LV_NAME = ['모듈', '그룹', '화면'];
@@ -55,7 +56,7 @@ function countNodes(tree: MenuNode[]): number {
   return c;
 }
 
-const inputCls = 'h-[38px] w-full rounded-md border border-border-hi bg-panel px-3 text-[12.5px] font-semibold text-ink outline-none focus:border-teal';
+const inputCls = 'h-[2.375rem] w-full rounded-md border border-border-hi bg-panel px-3 text-[0.78125rem] font-semibold text-ink outline-none focus:border-teal';
 
 /** 메뉴 관리 — 3단계 트리(모듈→그룹→화면) 편집기. 와이어프레임 menu-mgmt.jsx 정본. */
 export default function MenuMgmtScreen() {
@@ -120,19 +121,19 @@ export default function MenuMgmtScreen() {
         <div key={n.id}>
           <div
             onClick={() => setSelId(n.id)}
-            style={{ paddingLeft: 10 + level * 18, ...(active ? { boxShadow: 'inset 3px 0 0 0 var(--color-teal)' } : {}) }}
-            className={`flex cursor-pointer items-center gap-1.5 py-[7px] pr-2.5 ${active ? 'bg-teal-soft' : 'hover:bg-panel-alt'}`}
+            style={{ paddingLeft: rem(10 + level * 18), ...(active ? { boxShadow: 'inset 3px 0 0 0 var(--color-teal)' } : {}) }}
+            className={`flex cursor-pointer items-center gap-1.5 py-[0.4375rem] pr-2.5 ${active ? 'bg-teal-soft' : 'hover:bg-panel-alt'}`}
           >
             <span
               onClick={(e) => { e.stopPropagation(); if (level < 2) setExpanded((ex) => ({ ...ex, [n.id]: !ex[n.id] })); }}
-              className={`w-3.5 text-center text-[9px] text-ink3 ${level < 2 ? '' : 'opacity-0'}`}
+              className={`w-3.5 text-center text-[0.5625rem] text-ink3 ${level < 2 ? '' : 'opacity-0'}`}
             >
               {level < 2 ? (open ? '▾' : '▸') : ''}
             </span>
-            <span className={`text-[12.5px] opacity-80 ${accent}`}>{n.icon || '▫'}</span>
-            <span className={`flex-1 truncate text-[12px] ${level === 0 ? 'font-bold' : level === 1 ? 'font-semibold' : 'font-medium'} ${active ? 'text-teal' : level === 0 ? 'text-ink' : 'text-ink2'}`}>{n.name}</span>
-            <span className="rounded bg-panel-alt px-1.5 py-px text-[8.5px] font-bold text-ink3">{LV_NAME[level]}</span>
-            {!n.use && <span className="text-[8.5px] text-ink3">미사용</span>}
+            <span className={`text-[0.78125rem] opacity-80 ${accent}`}>{n.icon || '▫'}</span>
+            <span className={`flex-1 truncate text-[0.75rem] ${level === 0 ? 'font-bold' : level === 1 ? 'font-semibold' : 'font-medium'} ${active ? 'text-teal' : level === 0 ? 'text-ink' : 'text-ink2'}`}>{n.name}</span>
+            <span className="rounded bg-panel-alt px-1.5 py-px text-[0.53125rem] font-bold text-ink3">{LV_NAME[level]}</span>
+            {!n.use && <span className="text-[0.53125rem] text-ink3">미사용</span>}
           </div>
           {hasKids && open && renderNodes(n.children!, level + 1)}
         </div>
@@ -143,23 +144,23 @@ export default function MenuMgmtScreen() {
     <div className="flex flex-col gap-3.5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-ink">메뉴 관리 <span className="text-[11px] font-bold text-teal">· 3단계</span></h1>
+          <h1 className="text-xl font-extrabold tracking-tight text-ink">메뉴 관리 <span className="text-[0.6875rem] font-bold text-teal">· 3단계</span></h1>
           <p className="mt-0.5 text-xs text-ink3">시스템 관리 / 메뉴 관리 · 모듈 → 그룹 → 화면 (자동저장)</p>
         </div>
-        <span className="text-[10px] text-ink3">편집 즉시 자동저장</span>
+        <span className="text-[0.625rem] text-ink3">편집 즉시 자동저장</span>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-[380px_1fr]">
+      <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-[23.75rem_1fr]">
         {/* 트리 */}
         <Card
           title="메뉴 구조 (3단계)"
-          action={<button onClick={() => addChild(null, 0)} className="text-[10.5px] font-bold text-blue">＋ 모듈</button>}
+          action={<button onClick={() => addChild(null, 0)} className="text-[0.65625rem] font-bold text-blue">＋ 모듈</button>}
           bodyClassName="p-0"
         >
-          <div className="max-h-[460px] overflow-y-auto py-1.5">{renderNodes(tree, 0)}</div>
+          <div className="max-h-[28.75rem] overflow-y-auto py-1.5">{renderNodes(tree, 0)}</div>
           <div className="flex gap-2 border-t border-border bg-panel-alt p-3">
-            <button onClick={exportJSON} className="flex-1 rounded-lg bg-navy py-2 text-[11px] font-bold text-white">💾 파일 저장</button>
-            <button onClick={resetTree} title="기본값 복원" className="rounded-lg border border-border-hi bg-panel px-3 py-2 text-[11px] font-bold text-ink3">초기화</button>
+            <button onClick={exportJSON} className="flex-1 rounded-lg bg-navy py-2 text-[0.6875rem] font-bold text-white">💾 파일 저장</button>
+            <button onClick={resetTree} title="기본값 복원" className="rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.6875rem] font-bold text-ink3">초기화</button>
           </div>
         </Card>
 
@@ -168,7 +169,7 @@ export default function MenuMgmtScreen() {
           {sel ? (
             <Card
               title={<span>메뉴 속성 · <span className="text-teal">{LV_NAME[sel.level]}</span></span>}
-              action={<button onClick={() => removeNode(sel.node.id)} className="text-[10.5px] font-bold text-danger">삭제</button>}
+              action={<button onClick={() => removeNode(sel.node.id)} className="text-[0.65625rem] font-bold text-danger">삭제</button>}
             >
               <div className="grid grid-cols-2 gap-3.5">
                 <Field label="메뉴명" required>
@@ -194,7 +195,7 @@ export default function MenuMgmtScreen() {
                       <button
                         key={lbl}
                         onClick={() => updateField('use', v)}
-                        className={`flex-1 rounded-[7px] border py-2 text-[11.5px] font-bold ${sel.node.use === v ? 'border-teal bg-teal-soft text-teal' : 'border-border-hi bg-panel text-ink3'}`}
+                        className={`flex-1 rounded-[0.4375rem] border py-2 text-[0.71875rem] font-bold ${sel.node.use === v ? 'border-teal bg-teal-soft text-teal' : 'border-border-hi bg-panel text-ink3'}`}
                       >
                         {lbl}
                       </button>
@@ -204,20 +205,20 @@ export default function MenuMgmtScreen() {
               </div>
               {sel.level < 2 && (
                 <div className="mt-3.5 flex items-center gap-2.5 border-t border-border pt-3.5">
-                  <span className="text-[11.5px] font-semibold text-ink3">하위 {LV_NAME[sel.level + 1]} {sel.node.children?.length ?? 0}개</span>
-                  <button onClick={() => addChild(sel.node.id, sel.level + 1)} className="ml-auto rounded-lg bg-teal px-4 py-2 text-[11.5px] font-bold text-white">＋ {LV_NAME[sel.level + 1]} 추가</button>
+                  <span className="text-[0.71875rem] font-semibold text-ink3">하위 {LV_NAME[sel.level + 1]} {sel.node.children?.length ?? 0}개</span>
+                  <button onClick={() => addChild(sel.node.id, sel.level + 1)} className="ml-auto rounded-lg bg-teal px-4 py-2 text-[0.71875rem] font-bold text-white">＋ {LV_NAME[sel.level + 1]} 추가</button>
                 </div>
               )}
             </Card>
           ) : (
             <Card title="메뉴 속성">
-              <div className="py-6 text-center text-[12px] text-ink3">왼쪽 트리에서 메뉴를 선택하세요.</div>
+              <div className="py-6 text-center text-[0.75rem] text-ink3">왼쪽 트리에서 메뉴를 선택하세요.</div>
             </Card>
           )}
 
           <Card title="구조 미리보기">
             {sel ? (
-              <div className="flex flex-wrap items-center gap-2 text-[12px]">
+              <div className="flex flex-wrap items-center gap-2 text-[0.75rem]">
                 {breadcrumb(tree, sel.node.id).map((b, i, arr) => (
                   <Fragment key={b.id}>
                     <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 ${i === arr.length - 1 ? 'bg-teal-soft font-bold text-teal' : 'bg-panel-alt font-medium text-ink2'}`}>
@@ -228,9 +229,9 @@ export default function MenuMgmtScreen() {
                 ))}
               </div>
             ) : (
-              <div className="text-[12px] text-ink3">선택된 메뉴의 경로가 여기에 표시됩니다.</div>
+              <div className="text-[0.75rem] text-ink3">선택된 메뉴의 경로가 여기에 표시됩니다.</div>
             )}
-            <div className="mt-3 text-[10.5px] text-ink3">총 {countNodes(tree)}개 메뉴 · 모듈 {tree.length}개</div>
+            <div className="mt-3 text-[0.65625rem] text-ink3">총 {countNodes(tree)}개 메뉴 · 모듈 {tree.length}개</div>
           </Card>
         </div>
       </div>
@@ -240,8 +241,8 @@ export default function MenuMgmtScreen() {
 
 function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[80px_1fr] items-center gap-3">
-      <span className="text-[12px] font-bold text-ink2">{label}{required && <span className="text-danger"> *</span>}</span>
+    <div className="grid grid-cols-[5rem_1fr] items-center gap-3">
+      <span className="text-[0.75rem] font-bold text-ink2">{label}{required && <span className="text-danger"> *</span>}</span>
       {children}
     </div>
   );

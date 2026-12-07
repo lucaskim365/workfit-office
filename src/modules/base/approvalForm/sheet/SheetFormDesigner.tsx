@@ -54,8 +54,9 @@ import { missingAmountKeyIssues } from '@/domain/approvalRoute/amountRules';
 import { useRouteRules } from '@/features/gw/useRouteRules';
 import { deleteColsBlock, deleteRowsBlock, dropUnusedRuleNames, isLockedName, lockTitle, lockedCells, lockedNamesOf, mergeBlock, saveLockIssues, sheetChangeBlock } from '@/domain/approvalForm/sheet/linkLock';
 import { canEditCellLinks } from './cellLinkGate';
+import { rem, uiScale } from '@/shared/lib/uiScale';
 
-const inp ='w-full rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[12px] text-ink outline-none focus:border-teal disabled:bg-panel-alt disabled:text-ink3';
+const inp ='w-full rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal disabled:bg-panel-alt disabled:text-ink3';
 
 interface Props {
   /** 새 서식이면 id 가 빈 문자열 */
@@ -86,11 +87,11 @@ interface Props {
 export function SheetFormDesigner(props: Props) {
   const { data: loaded, isLoading, error } = useFormVersionSheet(props.form.id || null, props.version);
   if (props.version !== null && isLoading) {
-    return <div className="rounded-xl border border-border bg-panel p-10 text-center text-[12.5px] text-ink3">서식을 불러오는 중…</div>;
+    return <div className="rounded-xl border border-border bg-panel p-10 text-center text-[0.78125rem] text-ink3">서식을 불러오는 중…</div>;
   }
   if (props.version !== null && (error || !loaded)) {
     return (
-      <div className="space-y-3 rounded-xl border border-red-500/30 bg-red-500/5 p-6 text-[12.5px] text-red-600">
+      <div className="space-y-3 rounded-xl border border-red-500/30 bg-red-500/5 p-6 text-[0.78125rem] text-red-600">
         <div>서식 틀(v{props.version})을 읽지 못했습니다. {error instanceof Error ? error.message : ''}</div>
         <button type="button" onClick={props.onClose} className="rounded-lg border border-border bg-panel px-3 py-1.5 font-semibold text-ink2">
           서식 목록
@@ -398,16 +399,16 @@ function Designer({
           className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-1 text-sky-700/80"
         >
           <span>{form.docTitle || form.name || '문서 이름'}</span>
-          <span className="mt-0.5 text-[10px] font-normal tracking-normal text-sky-600/80">격식 문서명(없다면 서식명)이 자동으로 들어갑니다</span>
+          <span className="mt-0.5 text-[0.625rem] font-normal tracking-normal text-sky-600/80">격식 문서명(없다면 서식명)이 자동으로 들어갑니다</span>
         </span>
       ) : p.autoNo ? (
-        <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center px-1.5 text-[11px] italic text-sky-600/70">
+        <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center px-1.5 text-[0.6875rem] italic text-sky-600/70">
           {`{자동번호 · 예 ${autoNumberPreview(p.autoNo)}}`}
         </span>
       ) : p.bind === 'doc.approvalLine' ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-1 flex items-center justify-center rounded border-2 border-dashed border-indigo-300 bg-indigo-50/60 text-[11px] font-semibold text-indigo-500"
+          className="pointer-events-none absolute inset-1 flex items-center justify-center rounded border-2 border-dashed border-indigo-300 bg-indigo-50/60 text-[0.6875rem] font-semibold text-indigo-500"
         >
           결재란 — 결재선에 따라 칸 수가 바뀝니다
         </span>
@@ -417,7 +418,7 @@ function Designer({
           <span className="truncate">{titleHintOf(sheet, r, c)}</span>
         </span>
       ) : (p.bind?.startsWith('draft.') || p.bind?.startsWith('doc.')) && emptyCell ? (
-        <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center px-1.5 text-[11px] italic text-sky-600/70">
+        <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center px-1.5 text-[0.6875rem] italic text-sky-600/70">
           {`{${bindLabel(p.bind).replace(/^.+? · /, '')}}`}
         </span>
       ) : null;
@@ -454,11 +455,11 @@ function Designer({
     const rowsText = (x: { first: number; last: number }) => (x.first === x.last ? `${x.first + 1}행` : `${x.first + 1}~${x.last + 1}행`);
     const track = (on: boolean, run: { first: number; last: number } | null, color: string) => (
       // 묶음을 잇는 세로 막대 — 첫 행은 위를, 끝 행은 아래를 조금 띄워 묶음 경계가 보이게
-      <span className="flex w-[7px] shrink-0 justify-center">
-        {on && run && <span className={`w-[3px] ${color} ${r === run.first ? 'mt-1 rounded-t-full' : ''} ${r === run.last ? 'mb-1 rounded-b-full' : ''}`} />}
+      <span className="flex w-[0.4375rem] shrink-0 justify-center">
+        {on && run && <span className={`w-[0.1875rem] ${color} ${r === run.first ? 'mt-1 rounded-t-full' : ''} ${r === run.last ? 'mb-1 rounded-b-full' : ''}`} />}
       </span>
     );
-    const chip = 'flex items-center gap-0.5 self-center rounded-sm px-1 text-[9.5px] font-bold leading-[15px]';
+    const chip = 'flex items-center gap-0.5 self-center rounded-sm px-1 text-[0.59375rem] font-bold leading-[0.9375rem]';
     const condRun = ck ? runOf(r, (x) => condKey(x) === ck) : null;
     const extRun = ext ? runOf(r, extAt) : null;
     const cond = ck ? rowConditionOf(sheet, r) : undefined;
@@ -479,7 +480,7 @@ function Designer({
         {condRun && r === condRun.first && (
           <span
             title={`행 보이기 조건(${rowsText(condRun)}) — ${condText}일 때만 보입니다(작성·결재·인쇄 모두)`}
-            className={`${chip} max-w-[220px] bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200`}
+            className={`${chip} max-w-[13.75rem] bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200`}
           >
             <Filter className="h-2.5 w-2.5 shrink-0" />
             <span className="truncate">
@@ -510,7 +511,7 @@ function Designer({
     if (p.required && p.input) icons.push({ key: 'req', icon: <Asterisk className={ic} />, cls: 'text-rose-500', title: '필수 입력 — 비어 있으면 상신할 수 없음' });
     // 칸 이름 — 다른 기능에 쓰이는 칸은 🔒(지우거나 종류를 못 바꿈). 금액 칸·규칙이 지어 붙인 이름은 개발 빌드에서만 이름표
     if (isLockedName(locked, p.name)) {
-      icons.push({ key: 'name', icon: <span className="text-[8px] leading-none">🔒</span>, cls: '', title: lockTitle(p.name, link) });
+      icons.push({ key: 'name', icon: <span className="text-[0.5rem] leading-none">🔒</span>, cls: '', title: lockTitle(p.name, link) });
     } else if (p.name === 'amount') {
       icons.push({ key: 'name', icon: <Tag className={ic} />, cls: 'text-teal', title: devLinks ? `칸 이름: ${nameLabel(p.name)}` : '문서 금액 — 결재선 금액 조건에 쓰여요' });
     } else if (p.name && devLinks) {
@@ -551,7 +552,7 @@ function Designer({
         {sec && (
           <span
             title={`반복 구간: ${sec.label} (${sec.first + 1}~${sec.last + 1}행) — 기안자가 행을 추가·삭제`}
-            className="absolute inset-y-0 left-0 z-[1] w-[4px] bg-violet-500"
+            className="absolute inset-y-0 left-0 z-[1] w-[0.25rem] bg-violet-500"
           />
         )}
         {iconRow(icons, 'right-0.5 top-0.5')}
@@ -579,7 +580,7 @@ function Designer({
     if (!el) return;
     const measure = () => {
       const rect = el.getBoundingClientRect();
-      const scale = el.offsetWidth > 0 ? rect.width / el.offsetWidth : 1; // 화면 배율(body zoom)
+      const scale = uiScale(); // 글자 크기 배율 — 화면 px → 디자인 단위(px 숫자)
       setRootW(Math.floor((window.innerWidth - rect.left) / (scale || 1)) - 24); // 오른쪽 여백·스크롤 막대
     };
     measure();
@@ -620,8 +621,8 @@ function Designer({
     rootW === 0 || rootW >= needEditor + PALETTE_W + SIDE_W + GAP * 2 ? 'three' : rootW >= needEditor + SIDE_MIN_W + GAP ? 'two' : 'stack';
   // 새 탭 — 편집기가 남는 폭을 다 쓴다(높이는 앱 안과 같이: 문서는 아래로 펼치고 페이지가 스크롤, 도구 막대·열 머리·옆 막대는 위에 붙음)
   const fill = standalone && layout !== 'stack';
-  // 화면에 붙는 옆 막대(부품·설정) — 앱 상단바·탭 막대 바로 아래, 화면 높이를 넘지 않게(넘치면 안에서만 스크롤). 화면 높이는 글자 크기 배율(body zoom)로 나눈다
-  const stickyStyle = layout === 'stack' ? undefined : { top: stickTop + 8, maxHeight: `calc(100vh / var(--font-scale, 1) - ${stickTop + 16}px)` };
+  // 화면에 붙는 옆 막대(부품·설정) — 앱 상단바·탭 막대 바로 아래, 화면 높이를 넘지 않게(넘치면 안에서만 스크롤). stickTop 은 디자인 단위(px 숫자)라 rem 으로
+  const stickyStyle = layout === 'stack' ? undefined : { top: rem(stickTop + 8), maxHeight: `calc(100vh - ${rem(stickTop + 16)})` };
 
   const msgCls =
     msg?.kind === 'err'
@@ -638,19 +639,19 @@ function Designer({
           <button
             type="button"
             onClick={close}
-            className="flex shrink-0 items-center whitespace-nowrap gap-1.5 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[12px] font-bold text-ink2 hover:text-ink cursor-pointer"
+            className="flex shrink-0 items-center whitespace-nowrap gap-1.5 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[0.75rem] font-bold text-ink2 hover:text-ink cursor-pointer"
           >
             {standalone ? <X className="h-3.5 w-3.5" /> : <ArrowLeft className="h-3.5 w-3.5" />}
             <span>{standalone ? '탭 닫기' : '서식 목록'}</span>
           </button>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[14px] font-bold text-ink">{isNew ? '새 시트 서식' : form.name}</span>
-              <span className="rounded bg-sky-500/15 px-1.5 text-[10px] font-bold text-sky-600">{legacy ? '기존 양식 + 시트' : '시트'}</span>
-              {baseVersion !== null && <span className="rounded bg-teal-soft px-1.5 font-mono text-[10px] font-bold text-teal">v{baseVersion}</span>}
-              {dirty && <span className="text-[10.5px] font-bold text-amber-600">저장 안 됨</span>}
+              <span className="text-[0.875rem] font-bold text-ink">{isNew ? '새 시트 서식' : form.name}</span>
+              <span className="rounded bg-sky-500/15 px-1.5 text-[0.625rem] font-bold text-sky-600">{legacy ? '기존 양식 + 시트' : '시트'}</span>
+              {baseVersion !== null && <span className="rounded bg-teal-soft px-1.5 font-mono text-[0.625rem] font-bold text-teal">v{baseVersion}</span>}
+              {dirty && <span className="text-[0.65625rem] font-bold text-amber-600">저장 안 됨</span>}
             </div>
-            <span className={`text-[10.5px] text-ink3 ${standalone ? 'hidden' : ''}`}>
+            <span className={`text-[0.65625rem] text-ink3 ${standalone ? 'hidden' : ''}`}>
               {legacy
                 ? "기존 서식에 시트 틀을 붙입니다 — 서식 코드·항목 목록은 그대로라 옛 문서는 지금 모습, 결재선 규칙·권한도 그대로. '시트로 기안'을 켜면 새 기안부터 시트로"
                 : "엑셀처럼 틀을 만들고, 기안자가 쓸 칸을 '입력 칸'으로 정합니다 · 사용을 켜면 기안 서식 목록에 나옵니다"}
@@ -664,7 +665,7 @@ function Designer({
               type="button"
               onClick={() => setHelp(help === 'menu' ? null : 'menu')}
               aria-expanded={help === 'menu'}
-              className="flex items-center gap-1.5 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[12px] font-semibold text-ink2 hover:text-ink cursor-pointer"
+              className="flex items-center gap-1.5 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[0.75rem] font-semibold text-ink2 hover:text-ink cursor-pointer"
             >
               <CircleHelp className="h-3.5 w-3.5 text-teal" />
               <span>도움말</span>
@@ -673,7 +674,7 @@ function Designer({
               <>
                 {/* 바깥을 누르면 닫힌다 */}
                 <div className="fixed inset-0 z-30" onClick={() => setHelp(null)} />
-                <div className="absolute left-0 top-full z-40 mt-1 w-[230px] rounded-lg border border-border bg-panel p-1 shadow-lg">
+                <div className="absolute left-0 top-full z-40 mt-1 w-[14.375rem] rounded-lg border border-border bg-panel p-1 shadow-lg">
                   {(
                     [
                       ['화면 둘러보기', '화면을 하나씩 짚어 가며 쓰는 법을 알려 줍니다', CircleHelp, startTour],
@@ -683,8 +684,8 @@ function Designer({
                     <button key={label} type="button" onClick={run} className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left hover:bg-panel-alt">
                       <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" />
                       <span>
-                        <span className="block text-[12px] font-bold text-ink">{label}</span>
-                        <span className="block text-[10.5px] leading-snug text-ink3">{desc}</span>
+                        <span className="block text-[0.75rem] font-bold text-ink">{label}</span>
+                        <span className="block text-[0.65625rem] leading-snug text-ink3">{desc}</span>
                       </span>
                     </button>
                   ))}
@@ -702,7 +703,7 @@ function Designer({
                     onOpenLegacy();
                   }}
                   title="시트를 켜기 전까지 기안자가 쓰는 기존 양식(항목 목록) 편집"
-                  className="rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[12px] font-semibold text-ink2 hover:text-ink"
+                  className="rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[0.75rem] font-semibold text-ink2 hover:text-ink"
                 >
                   기존 양식 편집
                 </button>
@@ -728,7 +729,7 @@ function Designer({
                     setMsg({ kind: 'info', text: '기존 양식에서 다시 만들었습니다 — 모양을 다듬고 [미리보기]로 확인한 뒤 저장하세요.', list: res.warnings });
                   }}
                   title="붙여 둔 시트를 버리고 기존 양식에서 다시 변환(저장 전까지는 바뀌지 않음)"
-                  className="rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[12px] font-semibold text-ink2 hover:text-ink"
+                  className="rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[0.75rem] font-semibold text-ink2 hover:text-ink"
                 >
                   기존 양식에서 다시 만들기
                 </button>
@@ -751,7 +752,7 @@ function Designer({
                   );
                 }}
                 title={baseVersion === null ? '시트 틀을 한 번 저장한 뒤 켤 수 있습니다' : '켜면 새 기안부터 시트로, 끄면 기존 양식으로'}
-                className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-bold disabled:opacity-50 ${
+                className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.75rem] font-bold disabled:opacity-50 ${
                   applied ? 'border-teal bg-teal-soft text-teal' : 'border-amber-500/40 bg-amber-500/10 text-amber-700'
                 }`}
               >
@@ -760,7 +761,7 @@ function Designer({
               </button>
             </>
           )}
-          <label className="mr-1 flex cursor-pointer items-center gap-1.5 text-[12px] font-semibold text-ink2" title="켜면 기안 서식 목록에 나옵니다">
+          <label className="mr-1 flex cursor-pointer items-center gap-1.5 text-[0.75rem] font-semibold text-ink2" title="켜면 기안 서식 목록에 나옵니다">
             <input type="checkbox" checked={form.active} onChange={(e) => set({ active: e.target.checked })} className="h-3.5 w-3.5 accent-teal" />
             <span>사용</span>
           </label>
@@ -768,7 +769,7 @@ function Designer({
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="flex items-center gap-1.5 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[12px] font-semibold text-ink2 hover:text-ink cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[0.75rem] font-semibold text-ink2 hover:text-ink cursor-pointer"
           >
             <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" />
             <span>엑셀 불러오기</span>
@@ -777,7 +778,7 @@ function Designer({
             type="button"
             onClick={() => setPreview({ sheet, title: '지금 편집 중인 틀' })}
             title="지금 편집 중인 서식을 기안 화면·결재 화면 그대로 열어 봅니다(입력해 봐도 저장되지 않음)"
-            className="flex items-center gap-1.5 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[12px] font-semibold text-ink2 hover:text-ink cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[0.75rem] font-semibold text-ink2 hover:text-ink cursor-pointer"
           >
             <Eye className="h-3.5 w-3.5" />
             <span>미리보기</span>
@@ -790,13 +791,13 @@ function Designer({
             placeholder="이번 저장 메모 (예: 품목 표 열 추가)"
             title="저장하면 버전 기록에 이 메모가 같이 남습니다. 편집하는 동안 미리 적어 둘 수 있습니다"
             maxLength={255}
-            className="w-[230px] rounded-lg border border-teal/40 bg-white px-2.5 py-1.5 text-[12px] text-ink outline-none placeholder:text-ink3 focus:border-teal"
+            className="w-[14.375rem] rounded-lg border border-teal/40 bg-white px-2.5 py-1.5 text-[0.75rem] text-ink outline-none placeholder:text-ink3 focus:border-teal"
           />
           <button
             type="button"
             onClick={onSave}
             disabled={save.isPending}
-            className="flex items-center gap-1.5 rounded-lg bg-teal px-4 py-1.5 text-[12px] font-bold text-white shadow-xs hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg bg-teal px-4 py-1.5 text-[0.75rem] font-bold text-white shadow-xs hover:opacity-90 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{save.isPending ? '저장 중…' : '서식 저장'}</span>
@@ -805,7 +806,7 @@ function Designer({
       </div>
 
       {msg && (
-        <div className={`shrink-0 rounded-lg border px-4 py-2.5 text-[12px] font-bold ${msgCls}`}>
+        <div className={`shrink-0 rounded-lg border px-4 py-2.5 text-[0.75rem] font-bold ${msgCls}`}>
           <div className="flex items-start justify-between gap-3">
             <span>{msg.text}</span>
             <button type="button" onClick={() => setMsg(null)} className="opacity-60 hover:opacity-100" aria-label="닫기">
@@ -813,7 +814,7 @@ function Designer({
             </button>
           </div>
           {msg.list && msg.list.length > 0 && (
-            <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-[11.5px] font-medium">
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-[0.71875rem] font-medium">
               {msg.list.map((t, i) => (
                 <li key={i}>{t}</li>
               ))}
@@ -824,7 +825,7 @@ function Designer({
 
       <InfoBlock collapsible={standalone} title={fullHeader ? '서식 정보' : '서식 정보 · 문서 머리 항목'} linkLabel={devLinks ? (LINK_TYPES.find((t) => t.code === link)?.feature ?? null) : undefined}>
       {/* 서식 정보 */}
-      <div data-tour="info" className={`grid grid-cols-2 gap-2.5 rounded-xl border border-border bg-panel p-3 sm:grid-cols-3 ${devLinks ? 'xl:grid-cols-[70px_1fr_1fr_1fr_1fr_1fr]' : 'xl:grid-cols-[70px_1fr_1fr_1fr_1fr]'}`}>
+      <div data-tour="info" className={`grid grid-cols-2 gap-2.5 rounded-xl border border-border bg-panel p-3 sm:grid-cols-3 ${devLinks ? 'xl:grid-cols-[4.375rem_1fr_1fr_1fr_1fr_1fr]' : 'xl:grid-cols-[4.375rem_1fr_1fr_1fr_1fr]'}`}>
         <Field label="아이콘">
           <input className={inp} value={form.icon} onChange={(e) => set({ icon: e.target.value })} placeholder="📄" />
         </Field>
@@ -834,7 +835,7 @@ function Designer({
         <Field label="서식 코드">
           {isNew && !codeManual ? (
             // 코드는 서식명에서 저절로 — 연동·결재선 규칙이 쓰는 내부 이름이라 보통은 몰라도 된다
-            <div className="flex items-center gap-1.5 py-1.5 text-[11.5px] text-ink3">
+            <div className="flex items-center gap-1.5 py-1.5 text-[0.71875rem] text-ink3">
               <span className="truncate" title="서식명에서 저절로 정합니다. 저장하면 바꿀 수 없습니다.">
                 자동{form.name.trim() ? ` (${autoCode})` : ''}
               </span>
@@ -895,7 +896,7 @@ function Designer({
       {/* 문서 머리 항목 — 기존 서식과 같은 설정(hiddenHeaderItems). 시트 위·아래에 붙는 머리·맺음말 중 보일 것.
           결재란까지 시트 안에 있으면(새 서식·변환 서식의 기본) 문서 머리 전체가 시트 안이라 고를 것이 없다 */}
       {!fullHeader && (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border bg-panel px-3 py-2 text-[11.5px]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border bg-panel px-3 py-2 text-[0.71875rem]">
         <span className="font-semibold text-ink2" title="기안·결재·인쇄 화면에서 시트 위(로고·제목·문서 정보)와 아래(맺음말·서명)에 붙는 항목">
           문서 머리에 보일 항목
         </span>
@@ -939,10 +940,10 @@ function Designer({
       <div className={`flex gap-3 ${layout === 'stack' ? 'flex-col' : fill ? 'items-start gap-2' : 'items-start'}`}>
         {layout === 'three' && (
           // 부품 — 편집기 왼쪽(끌어다 놓기 거리가 짧고, 오른쪽 설정 패널이 짧아진다)
-          <div data-tour="palette" className="sticky shrink-0 overflow-y-auto rounded-xl border border-border bg-panel p-2" style={{ ...stickyStyle, width: PALETTE_W }}>
+          <div data-tour="palette" className="sticky shrink-0 overflow-y-auto rounded-xl border border-border bg-panel p-2" style={{ ...stickyStyle, width: rem(PALETTE_W) }}>
             <div className="mb-1.5 flex items-center justify-between">
               <Help text={PALETTE_HELP} size="h-3.5 w-3.5">
-                <span className="text-[12.5px] font-extrabold text-ink">부품</span>
+                <span className="text-[0.78125rem] font-extrabold text-ink">부품</span>
               </Help>
               <PartRemoveButton sheet={sheet} selection={selection} onChange={changeSheet} />
             </div>
@@ -952,7 +953,7 @@ function Designer({
         <div
           data-tour="sheet"
           className={`min-w-0 rounded-xl border border-border bg-panel p-2 ${layout === 'stack' ? 'w-full' : fill ? 'flex-1' : 'flex-none'}`}
-          style={layout === 'stack' || fill ? undefined : { width: editorWidth, maxWidth: '100%' }}
+          style={layout === 'stack' || fill ? undefined : { width: rem(editorWidth), maxWidth: '100%' }}
           onDragOver={(e) => {
             if (!e.dataTransfer.types.includes(PART_MIME)) return;
             e.preventDefault();
@@ -962,7 +963,7 @@ function Designer({
         >
           {user && view === 'grid' && !fullHeader && (
             <details open className="mb-2 rounded-lg bg-[#878d90] px-3 pb-3 pt-1.5 [&[open]>summary]:mb-2">
-              <summary className="cursor-pointer select-none text-[11px] font-semibold text-white/90">
+              <summary className="cursor-pointer select-none text-[0.6875rem] font-semibold text-white/90">
                 문서 머리 — 기안·결재·인쇄 화면에서 시트 위에 붙는 부분(위 '문서 머리에 보일 항목'으로 켜고 끔)
               </summary>
               <DocFrame form={docForm} me={user} only="header" />
@@ -1021,11 +1022,11 @@ function Designer({
                   });
                 }}
                 title="문서 머리 전체를 시트 안으로 — 위: 회사 로고·큰 제목·결재란·문서 정보 표, 아래: 맺음말·기안일·기안자 서명(거래처용에서는 숨김)"
-                className="h-7 rounded-md border border-border bg-white px-2 text-[11.5px] font-semibold text-ink2 hover:border-teal hover:text-teal"
+                className="h-7 rounded-md border border-border bg-white px-2 text-[0.71875rem] font-semibold text-ink2 hover:border-teal hover:text-teal"
               >
                 문서 머리 넣기
               </button>
-              <div className="flex rounded-md border border-border bg-white p-0.5 text-[11px] font-semibold" title="문서 보기: 실제 문서 모양 그대로 편집 · 격자 보기: 엑셀처럼 A·B·C 머리와 함께">
+              <div className="flex rounded-md border border-border bg-white p-0.5 text-[0.6875rem] font-semibold" title="문서 보기: 실제 문서 모양 그대로 편집 · 격자 보기: 엑셀처럼 A·B·C 머리와 함께">
                 {(
                   [
                     ['paper', '문서 보기'],
@@ -1042,7 +1043,7 @@ function Designer({
                 aria-pressed={marksOn}
                 onClick={() => changeMarks(!marksOn)}
                 title="칸 표시 — 기안자가 못 고치는 칸은 옅은 빗금, 특별한 칸(필수·잠금·직인 등)은 작은 아이콘. 끄면 표시 없이 엑셀처럼"
-                className={`h-7 rounded-md border px-2 text-[11.5px] font-semibold ${marksOn ? 'border-teal bg-teal text-white' : 'border-border bg-white text-ink3 hover:text-ink'}`}
+                className={`h-7 rounded-md border px-2 text-[0.71875rem] font-semibold ${marksOn ? 'border-teal bg-teal text-white' : 'border-border bg-white text-ink3 hover:text-ink'}`}
               >
                 칸 표시
               </button>
@@ -1051,19 +1052,19 @@ function Designer({
           />
           {/* 쓰는 법 설명은 위 [도움말]에 — 여기는 인쇄 폭 경고만 */}
           {pageScale < 1 && (
-            <div className="px-1 pt-1.5 text-[10.5px] font-semibold text-amber-700 dark:text-amber-400">
+            <div className="px-1 pt-1.5 text-[0.65625rem] font-semibold text-amber-700 dark:text-amber-400">
               A4 세로 폭보다 넓어(전체 {sheetWidth}px) 문서·인쇄에서는 약 {Math.round(pageScale * 100)}%로 줄여 한 쪽 폭에 맞춥니다 — 엑셀의 '한 페이지에 맞춤'과 같습니다. 글씨가 너무 작으면 열 너비를 줄여 주세요.
             </div>
           )}
         </div>
 
-        {/* 화면에 붙어 있고 안에서만 스크롤 — 시트를 내려 봐도 패널은 그 자리에. 높이는 글자 크기 배율(body zoom)로 나눠야 화면 높이와 맞는다 */}
+        {/* 화면에 붙어 있고 안에서만 스크롤 — 시트를 내려 봐도 패널은 그 자리에. 높이는 화면 높이를 넘지 않는다 */}
         <div
           data-tour="side"
           className={`rounded-xl border border-border bg-panel p-3 ${layout === 'stack' ? 'w-full' : 'sticky min-w-0 shrink overflow-y-auto'}`}
-          style={layout === 'stack' ? undefined : { ...stickyStyle, width: SIDE_W, minWidth: SIDE_MIN_W }}
+          style={layout === 'stack' ? undefined : { ...stickyStyle, width: rem(SIDE_W), minWidth: rem(SIDE_MIN_W) }}
         >
-          <div className="mb-3 flex rounded-lg border border-border bg-panel-alt p-0.5 text-[11.5px]">
+          <div className="mb-3 flex rounded-lg border border-border bg-panel-alt p-0.5 text-[0.71875rem]">
             {(
               [
                 ['cell', '칸 속성'],
@@ -1085,11 +1086,11 @@ function Designer({
             <>
               {(layout === 'two' || layout === 'stack') && (
               <details open data-tour="palette" className="group mb-3 border-b border-border pb-3">
-                <summary className="mb-1 flex cursor-pointer list-none items-center gap-2 text-[12.5px] font-extrabold text-ink">
+                <summary className="mb-1 flex cursor-pointer list-none items-center gap-2 text-[0.78125rem] font-extrabold text-ink">
                   <span className="mr-auto">부품</span>
                   <PartRemoveButton sheet={sheet} selection={selection} onChange={changeSheet} />
-                  <span className="text-[10.5px] font-semibold text-ink3 group-open:hidden">펼치기 ▾</span>
-                  <span className="hidden text-[10.5px] font-semibold text-ink3 group-open:inline">접기 ▴</span>
+                  <span className="text-[0.65625rem] font-semibold text-ink3 group-open:hidden">펼치기 ▾</span>
+                  <span className="hidden text-[0.65625rem] font-semibold text-ink3 group-open:inline">접기 ▴</span>
                 </summary>
                 <SheetPalette sheet={sheet} selection={selection} onApply={putPart} />
               </details>
@@ -1142,7 +1143,7 @@ function InfoBlock({
   if (!collapsible) return <>{children}</>;
   return (
     <details open className="group shrink-0 rounded-xl border border-border bg-panel [&[open]>summary]:border-b [&[open]>summary]:border-border">
-      <summary className="flex cursor-pointer select-none list-none items-center gap-2 px-3 py-1.5 text-[11.5px] font-bold text-ink2 hover:text-ink">
+      <summary className="flex cursor-pointer select-none list-none items-center gap-2 px-3 py-1.5 text-[0.71875rem] font-bold text-ink2 hover:text-ink">
         {/* 접기·펼치기 화살표 — 잘 보이게 크게, 펼치면 아래를 향함 */}
         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-border bg-panel-alt text-ink2 transition-transform group-open:rotate-90">
           <ChevronRight size={16} strokeWidth={2.5} />
@@ -1150,7 +1151,7 @@ function InfoBlock({
         {title}
         {linkLabel !== undefined && (
         <span
-          className={`ml-auto shrink-0 rounded-full px-2 py-px text-[10.5px] font-semibold ${linkLabel ? 'bg-teal-soft text-teal' : 'bg-panel-alt text-ink3'}`}
+          className={`ml-auto shrink-0 rounded-full px-2 py-px text-[0.65625rem] font-semibold ${linkLabel ? 'bg-teal-soft text-teal' : 'bg-panel-alt text-ink3'}`}
           title="이 서식으로 쓴 문서가 이어지는 기능 — 바꾸려면 펼쳐서 '연동 기능'"
         >
           연동: {linkLabel ?? '없음'}
@@ -1165,7 +1166,7 @@ function InfoBlock({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block min-w-0">
-      <span className="mb-0.5 block truncate text-[10.5px] font-semibold text-ink3">{label}</span>
+      <span className="mb-0.5 block truncate text-[0.65625rem] font-semibold text-ink3">{label}</span>
       {children}
     </label>
   );
@@ -1218,26 +1219,26 @@ function VersionHistory({
     );
   };
 
-  if (!formId) return <div className="text-[11.5px] text-ink3">처음 저장하면 v1 이 생깁니다. 이후 틀을 바꿔 저장할 때마다 버전이 하나씩 쌓입니다.</div>;
-  if (isLoading) return <div className="text-[11.5px] text-ink3">불러오는 중…</div>;
+  if (!formId) return <div className="text-[0.71875rem] text-ink3">처음 저장하면 v1 이 생깁니다. 이후 틀을 바꿔 저장할 때마다 버전이 하나씩 쌓입니다.</div>;
+  if (isLoading) return <div className="text-[0.71875rem] text-ink3">불러오는 중…</div>;
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-1.5 text-[11px] text-ink3">
+      <div className="flex items-center gap-1.5 text-[0.6875rem] text-ink3">
         <History className="h-3.5 w-3.5" />
         <span>저장할 때마다 쌓이며 틀은 고치거나 지우지 않습니다(메모는 저장한 사람이 고칠 수 있음). 문서는 쓸 때의 버전 모양으로 보입니다.</span>
       </div>
-      <ul className="max-h-[calc(100vh-380px)] space-y-1.5 overflow-y-auto">
+      <ul className="max-h-[calc(100vh-23.75rem)] space-y-1.5 overflow-y-auto">
         {versions.map((v) => (
           <li key={v.version} className="rounded-lg border border-border px-2.5 py-2">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[12px] font-bold text-ink">
+              <span className="font-mono text-[0.75rem] font-bold text-ink">
                 v{v.version}
-                {v.version === current && <span className="ml-1.5 rounded bg-teal px-1 text-[9px] text-white">최신</span>}
+                {v.version === current && <span className="ml-1.5 rounded bg-teal px-1 text-[0.5625rem] text-white">최신</span>}
               </span>
-              <span className="text-[10.5px] text-ink3">{fmt.format(new Date(v.createdAt))}</span>
+              <span className="text-[0.65625rem] text-ink3">{fmt.format(new Date(v.createdAt))}</span>
             </div>
-            <div className="mt-0.5 truncate text-[11px] text-ink2">{v.createdByName ?? v.createdBy}</div>
+            <div className="mt-0.5 truncate text-[0.6875rem] text-ink2">{v.createdByName ?? v.createdBy}</div>
             {editing?.version === v.version ? (
               <div className="mt-1 space-y-1">
                 <input
@@ -1250,21 +1251,21 @@ function VersionHistory({
                     if (e.key === 'Escape') setEditing(null);
                   }}
                   placeholder="메모 (비우면 메모 없음)"
-                  className="w-full rounded border border-border bg-panel px-2 py-1 text-[11px] text-ink outline-none focus:border-teal"
+                  className="w-full rounded border border-border bg-panel px-2 py-1 text-[0.6875rem] text-ink outline-none focus:border-teal"
                 />
                 <div className="flex gap-1.5">
-                  <button type="button" onClick={saveNote} disabled={setNote.isPending} className="rounded bg-teal px-2 py-0.5 text-[10.5px] font-semibold text-white disabled:opacity-50">
+                  <button type="button" onClick={saveNote} disabled={setNote.isPending} className="rounded bg-teal px-2 py-0.5 text-[0.65625rem] font-semibold text-white disabled:opacity-50">
                     {setNote.isPending ? '저장 중…' : '메모 저장'}
                   </button>
-                  <button type="button" onClick={() => setEditing(null)} className="rounded border border-border px-2 py-0.5 text-[10.5px] font-semibold text-ink2 hover:text-ink">
+                  <button type="button" onClick={() => setEditing(null)} className="rounded border border-border px-2 py-0.5 text-[0.65625rem] font-semibold text-ink2 hover:text-ink">
                     취소
                   </button>
                 </div>
-                {noteErr === v.version && <div className="text-[10.5px] text-rose-600">메모를 저장하지 못했습니다. 다시 눌러 주세요.</div>}
+                {noteErr === v.version && <div className="text-[0.65625rem] text-rose-600">메모를 저장하지 못했습니다. 다시 눌러 주세요.</div>}
               </div>
             ) : (
               (v.note || v.createdBy === myId) && (
-                <div className="mt-0.5 flex items-start gap-1.5 text-[11px] text-ink3">
+                <div className="mt-0.5 flex items-start gap-1.5 text-[0.6875rem] text-ink3">
                   <span className="min-w-0 flex-1 break-words">{v.note || '메모 없음'}</span>
                   {v.createdBy === myId && (
                     <button
@@ -1281,21 +1282,21 @@ function VersionHistory({
             )}
             <div className="mt-1.5 flex gap-1.5">
               {want?.version === v.version ? (
-                <span className="py-0.5 text-[10.5px] text-ink3">읽는 중…</span>
+                <span className="py-0.5 text-[0.65625rem] text-ink3">읽는 중…</span>
               ) : (
                 <>
-                  <button type="button" onClick={() => ask(v.version, 'preview')} className="rounded border border-border px-2 py-0.5 text-[10.5px] font-semibold text-ink2 hover:text-ink">
+                  <button type="button" onClick={() => ask(v.version, 'preview')} className="rounded border border-border px-2 py-0.5 text-[0.65625rem] font-semibold text-ink2 hover:text-ink">
                     미리보기
                   </button>
                   {v.version !== current && (
-                    <button type="button" onClick={() => ask(v.version, 'load')} className="rounded border border-teal/40 px-2 py-0.5 text-[10.5px] font-semibold text-teal hover:bg-teal-soft">
+                    <button type="button" onClick={() => ask(v.version, 'load')} className="rounded border border-teal/40 px-2 py-0.5 text-[0.65625rem] font-semibold text-teal hover:bg-teal-soft">
                       이 버전으로 되살리기
                     </button>
                   )}
                 </>
               )}
             </div>
-            {failed === v.version && <div className="mt-1 text-[10.5px] text-rose-600">이 버전의 틀을 읽지 못했습니다. 다시 눌러 주세요.</div>}
+            {failed === v.version && <div className="mt-1 text-[0.65625rem] text-rose-600">이 버전의 틀을 읽지 못했습니다. 다시 눌러 주세요.</div>}
           </li>
         ))}
       </ul>
@@ -1369,7 +1370,7 @@ function PreviewModal({ form, sheet, title, link, onClose }: { form: ApprovalFor
       }}
     />
   );
-  const tabCls = (on: boolean) => `rounded-md px-3 py-1 text-[12px] font-bold ${on ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'}`;
+  const tabCls = (on: boolean) => `rounded-md px-3 py-1 text-[0.75rem] font-bold ${on ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'}`;
   // 창 바깥을 누르면 닫는다 — 창 안에서 누른 채 바깥으로 끌어 놓은 경우(글자 고르기)는 닫지 않게, 누른 곳과 뗀 곳이 모두 바깥일 때만
   const downOutside = useRef(false);
   return (
@@ -1384,12 +1385,12 @@ function PreviewModal({ form, sheet, title, link, onClose }: { form: ApprovalFor
       tabIndex={-1}
       ref={boxRef}
     >
-      {/* 위 막대는 늘 보이고 문서만 창 안에서 스크롤 — 높이는 화면 배율(body zoom)로 나눠 실제 화면에 맞춘다 */}
-      <div className="flex max-h-[calc(100vh/var(--font-scale,1)-48px)] w-full max-w-[880px] flex-col overflow-hidden rounded-xl bg-panel shadow-2xl">
+      {/* 위 막대는 늘 보이고 문서만 창 안에서 스크롤 — 높이는 실제 화면에 맞춘다 */}
+      <div className="flex max-h-[calc(100vh-3rem)] w-full max-w-[55rem] flex-col overflow-hidden rounded-xl bg-panel shadow-2xl">
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div>
-            <div className="text-[13px] font-bold text-ink">미리보기 — {title}</div>
-            <div className="text-[11px] text-ink3">실제 문서 그대로입니다. 작성 화면에서 입력해 보고 결재·인쇄 화면으로 확인하세요(저장되지 않음).</div>
+            <div className="text-[0.8125rem] font-bold text-ink">미리보기 — {title}</div>
+            <div className="text-[0.6875rem] text-ink3">실제 문서 그대로입니다. 작성 화면에서 입력해 보고 결재·인쇄 화면으로 확인하세요(저장되지 않음).</div>
           </div>
           <div className="flex items-center gap-2">
             <div className="flex rounded-lg border border-border bg-panel-alt p-0.5">
@@ -1403,7 +1404,7 @@ function PreviewModal({ form, sheet, title, link, onClose }: { form: ApprovalFor
                 거래처용
               </button>
             </div>
-            <button type="button" onClick={() => setValues({})} className="rounded-lg border border-border px-2.5 py-1 text-[11.5px] font-semibold text-ink2 hover:text-ink">
+            <button type="button" onClick={() => setValues({})} className="rounded-lg border border-border px-2.5 py-1 text-[0.71875rem] font-semibold text-ink2 hover:text-ink">
               입력 지우기
             </button>
             <button type="button" onClick={onClose} className="rounded p-1 text-ink3 hover:bg-panel-alt" aria-label="닫기">
@@ -1417,17 +1418,17 @@ function PreviewModal({ form, sheet, title, link, onClose }: { form: ApprovalFor
           {user ? (
             tab === 'external' ? (
               // 거래처용 — 문서 머리·결재란·첨부·맺음말 없이 시트만(대외 숨김 행 뺌)
-              <div className="mx-auto w-full max-w-[800px] bg-white px-8 py-7">{viewBody()}</div>
+              <div className="mx-auto w-full max-w-[50rem] bg-white px-8 py-7">{viewBody()}</div>
             ) : (
               <DocFrame form={docForm} me={user} interactive={tab === 'draft'} body={tab === 'draft' ? draftBody : viewBody} />
             )
           ) : (
-            <div className="mx-auto w-full max-w-[800px] bg-white px-8 py-7">{tab === 'draft' ? draftBody({}) : viewBody()}</div>
+            <div className="mx-auto w-full max-w-[50rem] bg-white px-8 py-7">{tab === 'draft' ? draftBody({}) : viewBody()}</div>
           )}
         </div>
-        {tab === 'draft' && missing.length > 0 && <div className="mt-2 text-[11.5px] font-semibold text-rose-600">상신하면 막히는 칸: 비어 있는 필수 칸 — {missing.join(', ')}</div>}
-        {tab === 'draft' && issues.length > 0 && <div className="mt-2 text-[11.5px] font-semibold text-rose-600">상신하면 막히는 칸: 숫자 칸에 숫자가 아닌 값 — {issues.join(', ')}</div>}
-        {tab === 'view' && <div className="mt-2 text-[10.5px] text-ink3">결재 완료 모양(직인 칸엔 회사 직인) · 넓은 시트는 종이 폭에 맞춰 줄여 보입니다.</div>}
+        {tab === 'draft' && missing.length > 0 && <div className="mt-2 text-[0.71875rem] font-semibold text-rose-600">상신하면 막히는 칸: 비어 있는 필수 칸 — {missing.join(', ')}</div>}
+        {tab === 'draft' && issues.length > 0 && <div className="mt-2 text-[0.71875rem] font-semibold text-rose-600">상신하면 막히는 칸: 숫자 칸에 숫자가 아닌 값 — {issues.join(', ')}</div>}
+        {tab === 'view' && <div className="mt-2 text-[0.65625rem] text-ink3">결재 완료 모양(직인 칸엔 회사 직인) · 넓은 시트는 종이 폭에 맞춰 줄여 보입니다.</div>}
         </div>
       </div>
     </div>

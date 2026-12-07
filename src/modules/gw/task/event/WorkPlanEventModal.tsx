@@ -87,25 +87,25 @@ export function WorkPlanEventModal({ target, actor, deptId, users, cellOf, onClo
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="mr-1">{heading}</span>
           {owner.name && (
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-panel-alt px-2 py-0.5 text-[13px] font-bold text-ink">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-panel-alt px-2 py-0.5 text-[0.8125rem] font-bold text-ink">
               <UserRound size={13} className="text-ink3" />
               {owner.name}
             </span>
           )}
           {when.date && (
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-panel-alt px-2 py-0.5 text-[13px] font-bold text-ink">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-panel-alt px-2 py-0.5 text-[0.8125rem] font-bold text-ink">
               <CalendarDays size={13} className="text-ink3" />
               {when.date}
             </span>
           )}
           {when.week && (
-            <span className="rounded-md bg-teal/10 px-2 py-0.5 text-[12px] font-bold text-teal">{when.week}</span>
+            <span className="rounded-md bg-teal/10 px-2 py-0.5 text-[0.75rem] font-bold text-teal">{when.week}</span>
           )}
           {entry?.roomStatus === 'PENDING' && (
-            <span className="self-center rounded bg-amber-soft px-1.5 py-0.5 text-[10px] font-bold text-amber">회의실 승인 대기</span>
+            <span className="self-center rounded bg-amber-soft px-1.5 py-0.5 text-[0.625rem] font-bold text-amber">회의실 승인 대기</span>
           )}
           {entry?.roomStatus === 'REJECTED' && (
-            <span className="self-center rounded bg-danger/10 px-1.5 py-0.5 text-[10px] font-bold text-danger">회의실 반려</span>
+            <span className="self-center rounded bg-danger/10 px-1.5 py-0.5 text-[0.625rem] font-bold text-danger">회의실 반려</span>
           )}
         </span>
       )}
@@ -141,7 +141,7 @@ export function WorkPlanEventModal({ target, actor, deptId, users, cellOf, onClo
                   aria-checked={active}
                   disabled={readOnly}
                   onClick={() => form.setSubType(subType)}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors disabled:cursor-not-allowed ${
+                  className={`rounded-full border px-2.5 py-1 text-[0.6875rem] font-semibold transition-colors disabled:cursor-not-allowed ${
                     active ? 'border-blue/40 bg-blue-soft text-blue' : 'border-border text-ink2 hover:bg-panel-alt'
                   }`}
                 >
@@ -152,7 +152,7 @@ export function WorkPlanEventModal({ target, actor, deptId, users, cellOf, onClo
           </div>
         )}
 
-        <div className="grid grid-cols-[minmax(0,1fr)_240px]">
+        <div className="grid grid-cols-[minmax(0,1fr)_15rem]">
           {/* 시간표 높이에 맞추고 넘치는 입력은 왼쪽 안에서 스크롤 */}
           <div className="relative min-h-[16rem]">
             <div className="absolute inset-0 overflow-y-auto px-5 py-4">
@@ -187,7 +187,7 @@ export function WorkPlanEventModal({ target, actor, deptId, users, cellOf, onClo
 
         {/* 저장 실패 이유 — 왼쪽 스크롤과 상관없이 바닥 바로 위에 늘 보이게 */}
         {form.error && (
-          <p role="alert" className="border-t border-danger/20 bg-danger/5 px-5 py-2 text-[11px] font-semibold text-danger">
+          <p role="alert" className="border-t border-danger/20 bg-danger/5 px-5 py-2 text-[0.6875rem] font-semibold text-danger">
             {form.error}
           </p>
         )}
@@ -219,7 +219,7 @@ function KindToolbar({ form, target }: { form: EventForm; target: EventTarget })
   const routineAllowed = !readOnly && target.mode === 'create' && state.kind === 'ITEM';
 
   const segClass = (active: boolean) =>
-    `inline-flex items-center gap-1.5 border-r border-border px-3 py-1.5 text-[11.5px] font-semibold transition-colors last:border-r-0 disabled:cursor-not-allowed disabled:opacity-45 ${
+    `inline-flex items-center gap-1.5 border-r border-border px-3 py-1.5 text-[0.71875rem] font-semibold transition-colors last:border-r-0 disabled:cursor-not-allowed disabled:opacity-45 ${
       active ? 'bg-blue-soft text-blue' : 'text-ink2 hover:bg-panel-alt'
     }`;
 
@@ -295,7 +295,7 @@ function KindToolbar({ form, target }: { form: EventForm; target: EventTarget })
             className="absolute right-0 top-full z-30 mt-1 max-h-64 w-44 overflow-y-auto rounded-lg border border-border bg-panel p-1 shadow-lg"
           >
             {generalTags.length === 0 ? (
-              <div className="px-2 py-2 text-[11px] text-ink3">고를 수 있는 태그가 없습니다.</div>
+              <div className="px-2 py-2 text-[0.6875rem] text-ink3">고를 수 있는 태그가 없습니다.</div>
             ) : (
               generalTags.map((tag) => {
                 const active = state.kind === 'ITEM' && state.tagId === tag.id;
@@ -306,7 +306,7 @@ function KindToolbar({ form, target }: { form: EventForm; target: EventTarget })
                     role="option"
                     aria-selected={active}
                     onClick={() => pickTag(tag.id)}
-                    className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[11.5px] font-semibold ${
+                    className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[0.71875rem] font-semibold ${
                       active ? 'bg-blue-soft text-blue' : 'text-ink2 hover:bg-panel-alt'
                     }`}
                   >

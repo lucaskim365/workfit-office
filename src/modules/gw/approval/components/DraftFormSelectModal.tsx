@@ -217,13 +217,12 @@ export function DraftFormSelectModal({
         pressedOnBackdropRef.current = false;
       }}
     >
-      {/* 높이는 vh가 아니라 오버레이 기준(h-full)으로 잡는다 — body zoom(화면 배율)이 vh 값에 한 번 더 곱해져
-          모달이 화면보다 커지고 위쪽 닫기 버튼이 잘리던 문제를 막는다.
+      {/* 높이는 오버레이 기준(h-full)으로 잡아 모달이 화면 안에 들어오게 한다.
           너비는 카드(210px)가 몇 장 들어가는지에 맞춰 2·3·4장 폭 중 하나로 정해 빈 공간이 남지 않게 한다.
           (컨테이너 쿼리라 화면 배율이 반영된 실제 폭 기준) 폭 = 분류함 210 + 경계 1 + 좌우 여백 40 + 스크롤바 여유 12
           + 카드 n×210 + 간격 (n-1)×12 → 2장 695 / 3장 917 / 4장 1139 */}
       <div
-        className="flex h-full max-h-[600px] w-[695px] max-w-full @min-[917px]:w-[917px] @min-[1139px]:w-[1139px] flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl"
+        className="flex h-full max-h-[37.5rem] w-[43.4375rem] max-w-full @min-[57.3125rem]:w-[57.3125rem] @min-[71.1875rem]:w-[71.1875rem] flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 모달 상단 헤더 */}
@@ -272,10 +271,10 @@ export function DraftFormSelectModal({
         </div>
 
         {/* 모달 2단 본문: 좌측 카테고리 트리 + 우측 서식 카드 그리드 */}
-        <div className="grid grid-cols-[210px_1fr] flex-1 min-h-0 overflow-hidden">
+        <div className="grid grid-cols-[13.125rem_1fr] flex-1 min-h-0 overflow-hidden">
           {/* 좌측: 폴더 및 스마트 필터 네비게이션 */}
           <div className="border-r border-border bg-panel-alt/30 p-3 overflow-y-auto space-y-1 select-none shrink-0">
-            <div className="text-[11px] font-bold text-ink3 px-2 py-1 uppercase tracking-wider">
+            <div className="text-[0.6875rem] font-bold text-ink3 px-2 py-1 uppercase tracking-wider">
               스마트 보기
             </div>
             <button
@@ -291,7 +290,7 @@ export function DraftFormSelectModal({
                 <FileText className="h-4 w-4" />
                 <span>전체 서식</span>
               </span>
-              <span className="text-[11px] opacity-70">{entries.length}</span>
+              <span className="text-[0.6875rem] opacity-70">{entries.length}</span>
             </button>
 
             <button
@@ -307,7 +306,7 @@ export function DraftFormSelectModal({
                 <Star className={`h-4 w-4 ${selectedFolderId === 'favorites' ? 'fill-white' : 'text-amber-500 fill-amber-500/20'}`} />
                 <span>즐겨찾는 서식</span>
               </span>
-              <span className="text-[11px] opacity-70">
+              <span className="text-[0.6875rem] opacity-70">
                 {entries.filter((e) => favorites.includes(e.key)).length}
               </span>
             </button>
@@ -325,7 +324,7 @@ export function DraftFormSelectModal({
                 <Clock className="h-4 w-4" />
                 <span>최근 사용 서식</span>
               </span>
-              <span className="text-[11px] opacity-70">
+              <span className="text-[0.6875rem] opacity-70">
                 {entries.filter((e) => recents.includes(e.key)).length}
               </span>
             </button>
@@ -334,7 +333,7 @@ export function DraftFormSelectModal({
               <>
                 <div className="pt-3 pb-1">
                   <div className="border-t border-border/80 my-1" />
-                  <div className="text-[11px] font-bold text-ink3 px-2 py-1 uppercase tracking-wider">
+                  <div className="text-[0.6875rem] font-bold text-ink3 px-2 py-1 uppercase tracking-wider">
                     회사
                   </div>
                 </div>
@@ -351,14 +350,14 @@ export function DraftFormSelectModal({
                     <Building2 className="h-4 w-4 shrink-0" />
                     <span className="truncate">루미팹</span>
                   </span>
-                  <span className="text-[11px] opacity-70">{lumefabCount}</span>
+                  <span className="text-[0.6875rem] opacity-70">{lumefabCount}</span>
                 </button>
               </>
             )}
 
             <div className="pt-3 pb-1">
               <div className="border-t border-border/80 my-1" />
-              <div className="text-[11px] font-bold text-ink3 px-2 py-1 uppercase tracking-wider">
+              <div className="text-[0.6875rem] font-bold text-ink3 px-2 py-1 uppercase tracking-wider">
                 서식 분류함
               </div>
             </div>
@@ -377,7 +376,7 @@ export function DraftFormSelectModal({
                 <Folder className="h-4 w-4 shrink-0" />
                 <span className="truncate">기본 / 공통</span>
               </span>
-              <span className="text-[11px] opacity-70">
+              <span className="text-[0.6875rem] opacity-70">
                 {entries.filter((e) => !e.form.folderId).length}
               </span>
             </button>
@@ -400,7 +399,7 @@ export function DraftFormSelectModal({
                     <Folder className="h-4 w-4 shrink-0" />
                     <span className="truncate">{f.name}</span>
                   </span>
-                  <span className="text-[11px] opacity-70">{count}</span>
+                  <span className="text-[0.6875rem] opacity-70">{count}</span>
                 </button>
               );
             })}
@@ -415,13 +414,13 @@ export function DraftFormSelectModal({
                   <div className="flex items-center gap-1.5 text-xs font-extrabold text-ink">
                     <Clock className="h-3.5 w-3.5 text-teal" />
                     <span>최근 사용 서식</span>
-                    <span className="text-[10.5px] font-normal text-ink3">
+                    <span className="text-[0.65625rem] font-normal text-ink3">
                       (최근에 작성한 서식입니다)
                     </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-[repeat(auto-fill,210px)] gap-3">
+                <div className="grid grid-cols-[repeat(auto-fill,13.125rem)] gap-3">
                   {recentFormsList.map((entry) => (
                     <FormCard
                       key={`recent-${entry.key}`}
@@ -447,7 +446,7 @@ export function DraftFormSelectModal({
                 <FileText className="h-3.5 w-3.5 text-teal" />
                 <span>{currentFolderTitle}</span>
               </span>
-              <span className="text-[11px] text-ink3 font-semibold">
+              <span className="text-[0.6875rem] text-ink3 font-semibold">
                 총 {filteredEntries.length}개 서식
               </span>
             </div>
@@ -459,7 +458,7 @@ export function DraftFormSelectModal({
                 {search && <p className="text-xs mt-1">검색어를 다시 확인해주세요.</p>}
               </div>
             ) : (
-              <div className="grid grid-cols-[repeat(auto-fill,210px)] gap-3">
+              <div className="grid grid-cols-[repeat(auto-fill,13.125rem)] gap-3">
                 {filteredEntries.map((entry) => (
                   <FormCard
                     key={entry.key}
@@ -535,12 +534,12 @@ function FormCard({
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <h3 className="font-extrabold text-[13px] leading-snug text-ink line-clamp-2 break-keep group-hover:text-teal transition-colors" title={form.name}>
+                <h3 className="font-extrabold text-[0.8125rem] leading-snug text-ink line-clamp-2 break-keep group-hover:text-teal transition-colors" title={form.name}>
                   {company && <span className="text-indigo-600">[{COMPANY_LABEL[company]}] </span>}
                   {form.name}
                 </h3>
                 {form.system && (
-                  <span className="rounded bg-ink3/10 px-1 py-0.2 text-[8.5px] font-bold text-ink3 shrink-0">
+                  <span className="rounded bg-ink3/10 px-1 py-0.2 text-[0.53125rem] font-bold text-ink3 shrink-0">
                     기본
                   </span>
                 )}
@@ -565,16 +564,16 @@ function FormCard({
         </div>
 
         {/* 한 줄 직관 설명 (관리자용 코드 및 공식양식명 제거) */}
-        <p className="mt-2 text-[11.5px] text-ink3 line-clamp-2 leading-relaxed h-[34px]">
+        <p className="mt-2 text-[0.71875rem] text-ink3 line-clamp-2 leading-relaxed h-[2.125rem]">
           {desc}
         </p>
       </div>
 
       {/* 카드 하단: 현재 작성 중 상태 또는 [작성하기 →] 버튼 CTA */}
-      <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between text-[11px]">
+      <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between text-[0.6875rem]">
         <div>
           {isCurrent && (
-            <span className="flex items-center gap-1 text-teal font-extrabold text-[10.5px]">
+            <span className="flex items-center gap-1 text-teal font-extrabold text-[0.65625rem]">
               <Check className="h-3 w-3" />
               <span>작성 중</span>
             </span>
@@ -582,12 +581,12 @@ function FormCard({
         </div>
 
         {isAllowed ? (
-          <span className="inline-flex items-center gap-1 rounded-lg bg-teal-soft/70 px-2.5 py-1 text-[11px] font-bold text-teal group-hover:bg-teal group-hover:text-white transition-all shadow-2xs">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-teal-soft/70 px-2.5 py-1 text-[0.6875rem] font-bold text-teal group-hover:bg-teal group-hover:text-white transition-all shadow-2xs">
             <span>작성하기</span>
             <ChevronRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
           </span>
         ) : (
-          <span className="rounded bg-rose-500/10 px-2 py-0.5 text-[10px] font-bold text-rose-500">
+          <span className="rounded bg-rose-500/10 px-2 py-0.5 text-[0.625rem] font-bold text-rose-500">
             권한 제한
           </span>
         )}

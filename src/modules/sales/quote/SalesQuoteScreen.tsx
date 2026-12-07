@@ -20,17 +20,17 @@ export default function SalesQuoteScreen() {
         <span className="ml-auto flex gap-2"><ActionButton icon="search" label="조회" variant="primary" /></span>
       </FBar>
       <MKpis items={[['금월 견적', '24', '건'], ['수주 전환', '9', '건', 'teal'], ['전환율', '37.5', '%'], ['견적 금액', '4.8', '억원']]} />
-      <Card title="견적 내역" bodyClassName="p-0" action={<span className="text-[10.5px] text-ink3">견적 → 수주 전환 추적</span>}>
-        <table className="w-full border-collapse text-[11.5px]">
+      <Card title="견적 내역" bodyClassName="p-0" action={<span className="text-[0.65625rem] text-ink3">견적 → 수주 전환 추적</span>}>
+        <table className="w-full border-collapse text-[0.71875rem]">
           <thead><tr>{['견적번호', '거래처', '품목', '수량', '견적금액', '발송', '진행'].map((c, i) => <th key={c} className={th(i === 3 || i === 4 ? 'right' : i >= 5 ? 'center' : 'left')}>{c}</th>)}</tr></thead>
           <tbody>
             {rows.length === 0 ? (
-              <tr><td colSpan={7} className="px-3 py-10 text-center text-[12px] text-ink3">{isLoading ? '불러오는 중…' : '견적 내역이 없습니다.'}</td></tr>
+              <tr><td colSpan={7} className="px-3 py-10 text-center text-[0.75rem] text-ink3">{isLoading ? '불러오는 중…' : '견적 내역이 없습니다.'}</td></tr>
             ) : rows.map((r, i) => {
               const on = r.progress === '수주전환';
               return (
                 <tr key={r.no} style={{ background: on ? C.tealSoft : i % 2 ? C.panelAlt : '#fff' }} className="cursor-pointer">
-                  <td className={`${td('left')} font-mono text-[11px] font-bold`} style={{ color: on ? C.teal : C.ink, borderLeft: on ? `3px solid ${C.teal}` : '3px solid transparent' }}>{r.no}</td>
+                  <td className={`${td('left')} font-mono text-[0.6875rem] font-bold`} style={{ color: on ? C.teal : C.ink, borderLeft: on ? `3px solid ${C.teal}` : '3px solid transparent' }}>{r.no}</td>
                   <td className={`${td('left')} font-bold text-ink`}>{r.cust}</td>
                   <td className={td('left')}>{r.item}</td>
                   <td className={`${td('right')} tabular-nums`}>{r.qty}</td>

@@ -4,6 +4,7 @@ import { daysBetween } from './utils';
 import { useHolidays } from '@/features/holiday/useHolidays';
 import { UnpublishedYearNotice } from '@/features/holiday/UnpublishedYearNotice';
 import { dayTone, type DayTone } from '@/shared/ui/form/datePickerGrid';
+import { rem, uiScale } from '@/shared/lib/uiScale';
 
 /** 달력 크기(w-72·높이 대략) — 고정 위치에서 화면 밖으로 나가지 않게 */
 const POPUP_W = 288;
@@ -34,10 +35,10 @@ export function CalendarRangePicker({
   const containerRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 
-  // 고정 위치 — 화면 배율(--font-scale) 안이라 좌표를 배율로 나눈다(DateInput 과 같음). 스크롤하면 닫는다
+  // 고정 위치 — 디자인 단위(px 숫자)로 계산하고 rem 으로 그린다(DateInput 과 같음). 스크롤하면 닫는다
   useLayoutEffect(() => {
     if (!floating || !open || !containerRef.current) return;
-    const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--font-scale')) || 1;
+    const zoom = uiScale();
     const r = containerRef.current.getBoundingClientRect();
     const vw = window.innerWidth / zoom;
     const vh = window.innerHeight / zoom;
@@ -138,7 +139,7 @@ export function CalendarRangePicker({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-left text-[12.5px] text-ink outline-none focus:border-teal flex justify-between items-center hover:bg-panel-alt/80 transition-colors"
+        className="w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-left text-[0.78125rem] text-ink outline-none focus:border-teal flex justify-between items-center hover:bg-panel-alt/80 transition-colors"
       >
         <span>
           {start
@@ -157,35 +158,35 @@ export function CalendarRangePicker({
       {open && (
         <div
           className={`${floating ? 'fixed z-[400]' : 'absolute left-0 mt-1 z-50'} w-72 rounded-xl border border-border bg-panel p-3 shadow-xl`}
-          style={floating ? { left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden' } : undefined}
+          style={floating ? { left: rem(pos?.left ?? 0), top: rem(pos?.top ?? 0), visibility: pos ? 'visible' : 'hidden' } : undefined}
         >
           <div className="flex justify-between items-center mb-2.5">
             <button
               type="button"
               onClick={prevMonth}
-              className="p-1 text-ink2 hover:bg-panel-alt rounded-lg text-[13px] font-bold"
+              className="p-1 text-ink2 hover:bg-panel-alt rounded-lg text-[0.8125rem] font-bold"
             >
               ◀
             </button>
-            <span className="text-[12.5px] font-bold text-ink">
+            <span className="text-[0.78125rem] font-bold text-ink">
               {year}년 {month + 1}월
             </span>
             <button
               type="button"
               onClick={nextMonth}
-              className="p-1 text-ink2 hover:bg-panel-alt rounded-lg text-[13px] font-bold"
+              className="p-1 text-ink2 hover:bg-panel-alt rounded-lg text-[0.8125rem] font-bold"
             >
               ▶
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-y-1 text-center text-[10.5px] font-bold text-ink3 mb-1.5">
+          <div className="grid grid-cols-7 gap-y-1 text-center text-[0.65625rem] font-bold text-ink3 mb-1.5">
             {['일', '월', '화', '수', '목', '금', '토'].map((w) => (
               <span key={w} className={w === '일' ? 'text-danger' : w === '토' ? 'text-blue' : undefined}>{w}</span>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-y-1 text-center text-[11.5px]">
+          <div className="grid grid-cols-7 gap-y-1 text-center text-[0.71875rem]">
             {dateItems.map((item, idx) => {
               const { dateStr, day, currentMonth } = item;
               const isStart = start === dateStr;

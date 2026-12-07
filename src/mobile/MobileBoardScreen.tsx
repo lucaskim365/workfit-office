@@ -236,7 +236,7 @@ export default function MobileBoardScreen() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="게시글 제목, 작성자, 내용 검색…"
-            className="h-9 w-full rounded-xl border border-border bg-panel px-3 pl-8.5 text-[12px] text-ink outline-none focus:border-teal placeholder:text-ink3"
+            className="h-9 w-full rounded-xl border border-border bg-panel px-3 pl-8.5 text-[0.75rem] text-ink outline-none focus:border-teal placeholder:text-ink3"
           />
           <Search size={14} className="absolute left-2.5 top-2.5 text-ink3 pointer-events-none" />
         </div>
@@ -249,7 +249,7 @@ export default function MobileBoardScreen() {
             key={cat.id}
             type="button"
             onClick={() => setBoardLocation(cat.id, null)}
-            className={`flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold transition-all ${
+            className={`flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1 text-[0.6875rem] font-bold transition-all ${
               selectedCategory === cat.id
                 ? 'bg-teal text-white shadow-xs'
                 : 'bg-white text-ink3 hover:bg-panel-alt border border-border/80'
@@ -264,23 +264,23 @@ export default function MobileBoardScreen() {
       {/* 3. 게시글 목록 */}
       <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-2">
         {missingLinkedPost && (
-          <div role="alert" className="rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-[12px] text-ink2">
+          <div role="alert" className="rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-[0.75rem] text-ink2">
             <p>요청한 게시글을 찾을 수 없거나 열람할 수 없습니다.</p>
             <button type="button" onClick={closePost} className="mt-2 font-bold text-teal underline">게시글 목록 보기</button>
           </div>
         )}
         {isLoading ? (
-          <div className="py-16 text-center text-[12px] text-ink3">게시글을 불러오는 중입니다…</div>
+          <div className="py-16 text-center text-[0.75rem] text-ink3">게시글을 불러오는 중입니다…</div>
         ) : loadError ? (
           <div className="flex flex-col items-center gap-2 py-10">
             <ErrorNotice message={loadError} />
-            <button type="button" onClick={() => postsQuery.refetch()} className="rounded-xl border border-border bg-white px-4 py-2 text-[12px] font-bold text-ink2">다시 불러오기</button>
+            <button type="button" onClick={() => postsQuery.refetch()} className="rounded-xl border border-border bg-white px-4 py-2 text-[0.75rem] font-bold text-ink2">다시 불러오기</button>
           </div>
         ) : filteredPosts.length === 0 ? (
           <div className="py-16 text-center text-ink3 border border-dashed border-border/80 rounded-2xl bg-white/60">
             <FileText size={28} className="mx-auto mb-1.5 text-ink3/40" />
-            <p className="text-[12px] font-bold text-ink">게시글이 없습니다.</p>
-            <p className="text-[10.5px] text-ink3 mt-0.5">선택한 분류에 등록된 글이 없습니다.</p>
+            <p className="text-[0.75rem] font-bold text-ink">게시글이 없습니다.</p>
+            <p className="text-[0.65625rem] text-ink3 mt-0.5">선택한 분류에 등록된 글이 없습니다.</p>
           </div>
         ) : (
           filteredPosts.map((post) => {
@@ -298,33 +298,33 @@ export default function MobileBoardScreen() {
                 <div className="flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1.5">
                     {post.isPinned && (
-                      <span className="flex items-center gap-0.5 rounded bg-rose-500 px-1.5 py-0.2 text-[9.5px] font-bold text-white shadow-2xs">
+                      <span className="flex items-center gap-0.5 rounded bg-rose-500 px-1.5 py-0.2 text-[0.59375rem] font-bold text-white shadow-2xs">
                         <Pin size={10} />
                         <span>필독</span>
                       </span>
                     )}
-                    <span className={`flex items-center gap-1 rounded px-1.5 py-0.2 text-[9.5px] font-bold ${cat.badge}`}>
+                    <span className={`flex items-center gap-1 rounded px-1.5 py-0.2 text-[0.59375rem] font-bold ${cat.badge}`}>
                       {cat.icon}
                       <span>{cat.label}</span>
                     </span>
                   </div>
 
-                  <span className="text-[10.5px] text-ink3 font-mono">
+                  <span className="text-[0.65625rem] text-ink3 font-mono">
                     {postDateLabel(post.date)}
                   </span>
                 </div>
 
-                <h3 className="text-[13px] font-bold text-ink leading-snug line-clamp-2">
+                <h3 className="text-[0.8125rem] font-bold text-ink leading-snug line-clamp-2">
                   {post.title}
                 </h3>
 
-                <div className="flex items-center justify-between text-[11px] text-ink3 pt-1 border-t border-border/50">
+                <div className="flex items-center justify-between text-[0.6875rem] text-ink3 pt-1 border-t border-border/50">
                   <div className="flex items-center gap-1.5">
                     <User size={12} className="text-ink3" />
                     <span>{post.author}</span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-[10.5px]">
+                  <div className="flex items-center gap-2 text-[0.65625rem]">
                     {post.hasAttachment && (
                       <span className="flex items-center gap-0.5 text-ink3">
                         <Paperclip size={11} />
@@ -348,7 +348,7 @@ export default function MobileBoardScreen() {
         <button
           type="button"
           onClick={() => openWrite(null)}
-          className="fixed bottom-6 right-5 z-40 flex items-center gap-1.5 rounded-full bg-teal px-4 py-3 text-[12.5px] font-bold text-white shadow-lg active:scale-95 transition-transform hover:opacity-95"
+          className="fixed bottom-6 right-5 z-40 flex items-center gap-1.5 rounded-full bg-teal px-4 py-3 text-[0.78125rem] font-bold text-white shadow-lg active:scale-95 transition-transform hover:opacity-95"
           title="새 글 작성"
         >
           <PenSquare size={16} />
@@ -363,7 +363,7 @@ export default function MobileBoardScreen() {
           <header className="m-header flex items-center justify-between border-b border-border px-3.5 py-3 shrink-0 text-white">
             <div className="flex items-center gap-1.5">
               <PenSquare size={15} className="text-teal-soft" />
-              <span className="text-[13px] font-bold">{editing ? '게시글 수정' : '새 게시글 작성'}</span>
+              <span className="text-[0.8125rem] font-bold">{editing ? '게시글 수정' : '새 게시글 작성'}</span>
             </div>
             <button
               type="button"
@@ -379,7 +379,7 @@ export default function MobileBoardScreen() {
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {/* 분류 선택 */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-ink2">게시판 분류</label>
+                <label className="text-[0.6875rem] font-bold text-ink2">게시판 분류</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { id: 'notice' as const, label: '📢 공지사항' },
@@ -392,7 +392,7 @@ export default function MobileBoardScreen() {
                       type="button"
                       onClick={() => setNewCategory(cat.id)}
                       disabled={isSubmitting}
-                      className={`rounded-xl py-2 text-[11.5px] font-bold transition-all border ${
+                      className={`rounded-xl py-2 text-[0.71875rem] font-bold transition-all border ${
                         newCategory === cat.id
                           ? 'border-teal bg-teal text-white shadow-2xs'
                           : 'border-border bg-white text-ink2 hover:bg-panel-alt'
@@ -406,7 +406,7 @@ export default function MobileBoardScreen() {
 
               {/* 제목 */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-ink2">제목</label>
+                <label className="text-[0.6875rem] font-bold text-ink2">제목</label>
                 <input
                   type="text"
                   value={newTitle}
@@ -414,13 +414,13 @@ export default function MobileBoardScreen() {
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="제목을 입력하세요"
                   required
-                  className="w-full rounded-xl border border-border bg-white px-3 py-2 text-[13px] text-ink outline-none focus:border-teal"
+                  className="w-full rounded-xl border border-border bg-white px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-teal"
                 />
               </div>
 
               {/* 본문 */}
               <div className="space-y-1.5 flex-1 flex flex-col">
-                <label className="text-[11px] font-bold text-ink2">내용</label>
+                <label className="text-[0.6875rem] font-bold text-ink2">내용</label>
                 <textarea
                   value={newContent}
                   disabled={isSubmitting}
@@ -428,13 +428,13 @@ export default function MobileBoardScreen() {
                   placeholder="내용을 상세히 입력하세요…"
                   rows={8}
                   required
-                  className="w-full rounded-xl border border-border bg-white p-3 text-[12.5px] text-ink outline-none focus:border-teal resize-none"
+                  className="w-full rounded-xl border border-border bg-white p-3 text-[0.78125rem] text-ink outline-none focus:border-teal resize-none"
                 />
               </div>
 
               {/* 첨부파일 — 웹 게시판과 같은 스토리지/저장 형식 사용 */}
               <div className="space-y-1.5">
-                <label htmlFor="mobile-board-files" className="flex items-center gap-1 text-[11px] font-bold text-ink2">
+                <label htmlFor="mobile-board-files" className="flex items-center gap-1 text-[0.6875rem] font-bold text-ink2">
                   <Paperclip size={13} /> 첨부파일
                 </label>
                 <input
@@ -443,20 +443,20 @@ export default function MobileBoardScreen() {
                   multiple
                   onChange={handleFileSelect}
                   disabled={isSubmitting}
-                  className="block w-full text-[12px] text-ink2 file:mr-3 file:rounded-lg file:border file:border-border file:bg-white file:px-3 file:py-2 file:text-[12px] file:font-bold file:text-teal"
+                  className="block w-full text-[0.75rem] text-ink2 file:mr-3 file:rounded-lg file:border file:border-border file:bg-white file:px-3 file:py-2 file:text-[0.75rem] file:font-bold file:text-teal"
                 />
                 {keptFiles.length > 0 && (
                   <ul className="space-y-1.5">
                     {keptFiles.map((file, idx) => (
-                      <li key={`kept-${idx}`} className="flex items-center gap-2 rounded-lg border border-border/60 bg-panel-alt/60 p-2 text-[12px]">
+                      <li key={`kept-${idx}`} className="flex items-center gap-2 rounded-lg border border-border/60 bg-panel-alt/60 p-2 text-[0.75rem]">
                         <span className="min-w-0 flex-1 break-all text-ink">{file.name}</span>
-                        <span className="shrink-0 text-[10px] text-ink3">{file.size}</span>
+                        <span className="shrink-0 text-[0.625rem] text-ink3">{file.size}</span>
                         <button
                           type="button"
                           disabled={isSubmitting}
                           onClick={() => setKeptFiles((previous) => previous.filter((_, i) => i !== idx))}
                           aria-label={`${file.name} 첨부 빼기`}
-                          className="shrink-0 rounded-lg px-2 py-2 text-[11px] font-bold text-rose-500 disabled:opacity-50"
+                          className="shrink-0 rounded-lg px-2 py-2 text-[0.6875rem] font-bold text-rose-500 disabled:opacity-50"
                         >
                           빼기
                         </button>
@@ -467,15 +467,15 @@ export default function MobileBoardScreen() {
                 {selectedFiles.length > 0 && (
                   <ul className="space-y-1.5">
                     {selectedFiles.map((selected) => (
-                      <li key={selected.id} className="flex items-center gap-2 rounded-lg border border-border/60 bg-white p-2 text-[12px]">
+                      <li key={selected.id} className="flex items-center gap-2 rounded-lg border border-border/60 bg-white p-2 text-[0.75rem]">
                         <span className="min-w-0 flex-1 break-all text-ink">{selected.file.name}</span>
-                        <span className="shrink-0 text-[10px] text-ink3">{attachmentSizeLabel(selected.file.size)}</span>
+                        <span className="shrink-0 text-[0.625rem] text-ink3">{attachmentSizeLabel(selected.file.size)}</span>
                         <button
                           type="button"
                           disabled={isSubmitting}
                           onClick={() => setSelectedFiles((previous) => previous.filter((item) => item.id !== selected.id))}
                           aria-label={`${selected.file.name} 첨부 해제`}
-                          className="shrink-0 rounded-lg px-2 py-2 text-[11px] font-bold text-rose-500 disabled:opacity-50"
+                          className="shrink-0 rounded-lg px-2 py-2 text-[0.6875rem] font-bold text-rose-500 disabled:opacity-50"
                         >
                           제거
                         </button>
@@ -486,7 +486,7 @@ export default function MobileBoardScreen() {
               </div>
 
               {/* 중요 공지 — PC와 같은 기능(목록 맨 위 고정) */}
-              <label className="flex items-center gap-2 text-[12px] font-semibold text-ink2">
+              <label className="flex items-center gap-2 text-[0.75rem] font-semibold text-ink2">
                 <input type="checkbox" checked={newPinned} disabled={isSubmitting} onChange={(e) => setNewPinned(e.target.checked)} className="h-4 w-4" />
                 <Pin size={13} className="text-rose-500" />
                 중요 공지로 설정 (목록 맨 위 고정)
@@ -500,14 +500,14 @@ export default function MobileBoardScreen() {
                 type="button"
                 onClick={closeWrite}
                 disabled={isSubmitting}
-                className="flex-1 rounded-xl border border-border py-2.5 text-[12px] font-bold text-ink2 hover:bg-panel"
+                className="flex-1 rounded-xl border border-border py-2.5 text-[0.75rem] font-bold text-ink2 hover:bg-panel"
               >
                 취소
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-2 rounded-xl bg-teal py-2.5 text-[12px] font-bold text-white shadow-xs hover:opacity-90 disabled:opacity-50"
+                className="flex-2 rounded-xl bg-teal py-2.5 text-[0.75rem] font-bold text-white shadow-xs hover:opacity-90 disabled:opacity-50"
               >
                 {isSubmitting ? '저장 중…' : editing ? '수정 저장' : '게시글 등록'}
               </button>
@@ -522,7 +522,7 @@ export default function MobileBoardScreen() {
           {/* 모달 상단 헤더 */}
           <header className="m-header flex items-center justify-between border-b border-border px-3 py-3 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[13px] font-bold truncate">게시글 상세</span>
+              <span className="text-[0.8125rem] font-bold truncate">게시글 상세</span>
             </div>
             <button
               type="button"
@@ -540,34 +540,34 @@ export default function MobileBoardScreen() {
               <div className="space-y-1.5 border-b border-border/60 pb-3">
                 <div className="flex items-center gap-1.5">
                   {selectedPost.isPinned && (
-                    <span className="rounded bg-rose-500 px-1.5 py-0.2 text-[9.5px] font-bold text-white">
+                    <span className="rounded bg-rose-500 px-1.5 py-0.2 text-[0.59375rem] font-bold text-white">
                       필독 공지
                     </span>
                   )}
-                  <span className="rounded bg-panel-alt px-1.5 py-0.2 text-[10px] font-bold text-ink2">
+                  <span className="rounded bg-panel-alt px-1.5 py-0.2 text-[0.625rem] font-bold text-ink2">
                     {getCategoryLabel(selectedPost.boardId).label}
                   </span>
                 </div>
 
-                <h1 className="text-[16px] font-black text-ink leading-snug">
+                <h1 className="text-[1rem] font-black text-ink leading-snug">
                   {selectedPost.title}
                 </h1>
 
-                <div className="flex items-center justify-between text-[11px] text-ink3 pt-1">
+                <div className="flex items-center justify-between text-[0.6875rem] text-ink3 pt-1">
                   <span>작성자: {selectedPost.author}</span>
                   <span>{postDateLabel(selectedPost.date)} · 조회 {selectedPost.views ?? 0}</span>
                 </div>
               </div>
 
               {/* 게시글 본문 */}
-              <div className="text-[13px] text-ink2 leading-relaxed whitespace-pre-line py-2 min-h-[140px]">
+              <div className="text-[0.8125rem] text-ink2 leading-relaxed whitespace-pre-line py-2 min-h-[8.75rem]">
                 {selectedPost.content}
               </div>
 
               {/* 첨부파일 영역 */}
               {selectedPost.attachedFiles && selectedPost.attachedFiles.length > 0 && (
                 <div className="rounded-xl border border-border bg-panel-alt/50 p-3 space-y-1.5">
-                  <div className="flex items-center gap-1 text-[11.5px] font-bold text-ink">
+                  <div className="flex items-center gap-1 text-[0.71875rem] font-bold text-ink">
                     <Paperclip size={13} className="text-teal" />
                     <span>첨부파일 ({selectedPost.attachedFiles.length}개)</span>
                   </div>
@@ -581,14 +581,14 @@ export default function MobileBoardScreen() {
                         onClick={() => {
                           if (file.url?.trim()) void downloadFile(file.url, file.name);
                         }}
-                        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg bg-white p-2 border border-border/60 text-left text-[11.5px] enabled:hover:border-teal enabled:active:bg-teal-soft/20 disabled:opacity-60"
+                        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg bg-white p-2 border border-border/60 text-left text-[0.71875rem] enabled:hover:border-teal enabled:active:bg-teal-soft/20 disabled:opacity-60"
                       >
                         <span className="min-w-0 flex-1 truncate font-medium text-ink">{file.name}</span>
-                        <span className="shrink-0 text-ink3 text-[10px]">{file.size}</span>
+                        <span className="shrink-0 text-ink3 text-[0.625rem]">{file.size}</span>
                         {file.url?.trim() ? (
                           <Download size={14} className="shrink-0 text-teal" aria-hidden="true" />
                         ) : (
-                          <span className="shrink-0 text-[10px] text-ink3">파일 주소 없음</span>
+                          <span className="shrink-0 text-[0.625rem] text-ink3">파일 주소 없음</span>
                         )}
                       </button>
                     ))}
@@ -603,21 +603,21 @@ export default function MobileBoardScreen() {
                 {detailError && <ErrorNotice message={detailError} />}
                 {confirmDelete ? (
                   <div className="rounded-2xl border border-rose-500/30 bg-white p-3 space-y-2">
-                    <p className="text-[12px] text-ink2">이 글을 삭제할까요? 첨부파일도 함께 지워지며 되돌릴 수 없습니다.</p>
+                    <p className="text-[0.75rem] text-ink2">이 글을 삭제할까요? 첨부파일도 함께 지워지며 되돌릴 수 없습니다.</p>
                     <div className="flex gap-2">
-                      <button type="button" disabled={isSubmitting} onClick={() => setConfirmDelete(false)} className="flex-1 rounded-xl border border-border py-2.5 text-[12px] font-bold text-ink2 disabled:opacity-50">취소</button>
-                      <button type="button" disabled={isSubmitting} onClick={() => void handleDelete()} className="flex-1 rounded-xl bg-rose-500 py-2.5 text-[12px] font-bold text-white disabled:opacity-50">{isSubmitting ? '삭제 중…' : '삭제'}</button>
+                      <button type="button" disabled={isSubmitting} onClick={() => setConfirmDelete(false)} className="flex-1 rounded-xl border border-border py-2.5 text-[0.75rem] font-bold text-ink2 disabled:opacity-50">취소</button>
+                      <button type="button" disabled={isSubmitting} onClick={() => void handleDelete()} className="flex-1 rounded-xl bg-rose-500 py-2.5 text-[0.75rem] font-bold text-white disabled:opacity-50">{isSubmitting ? '삭제 중…' : '삭제'}</button>
                     </div>
                   </div>
                 ) : (
                   <div className="flex gap-2">
                     {canModifyPost(selectedPost, user, canUpdate) && (
-                      <button type="button" onClick={() => openWrite(selectedPost)} className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-border bg-white py-2.5 text-[12px] font-bold text-ink2">
+                      <button type="button" onClick={() => openWrite(selectedPost)} className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-border bg-white py-2.5 text-[0.75rem] font-bold text-ink2">
                         <Pencil size={13} /> 수정
                       </button>
                     )}
                     {canModifyPost(selectedPost, user, canDelete) && (
-                      <button type="button" onClick={() => setConfirmDelete(true)} className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-rose-500/40 bg-white py-2.5 text-[12px] font-bold text-rose-500">
+                      <button type="button" onClick={() => setConfirmDelete(true)} className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-rose-500/40 bg-white py-2.5 text-[0.75rem] font-bold text-rose-500">
                         <Trash2 size={13} /> 삭제
                       </button>
                     )}

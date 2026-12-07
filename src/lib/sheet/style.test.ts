@@ -11,7 +11,8 @@ test('엑셀 색 그대로', () => {
 
 test('글꼴·정렬', () => {
   assert.deepEqual(cellCss({ fontSize: 14, italic: true, underline: true, valign: 'middle', bold: true }), {
-    fontSize: '14pt',
+    // 14pt = 18.67px → rem(앱 글자 크기 배율과 함께 커짐)
+    fontSize: `${(14 * 4) / 3 / 16}rem`,
     fontStyle: 'italic',
     textDecoration: 'underline',
     verticalAlign: 'middle',

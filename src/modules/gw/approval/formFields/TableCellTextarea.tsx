@@ -1,5 +1,6 @@
 import React, { useRef, useLayoutEffect } from 'react';
 import { resizeTextareaToContent } from './autoResize';
+import { uiScale } from '@/shared/lib/uiScale';
 
 interface TableCellTextareaProps {
   value: string;
@@ -29,7 +30,7 @@ export function TableCellTextarea({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const resize = () => {
-    if (textareaRef.current) resizeTextareaToContent(textareaRef.current, 26);
+    if (textareaRef.current) resizeTextareaToContent(textareaRef.current, 26 * uiScale()); // 최소 높이 26px(디자인) — 화면 px 로
   };
 
   useLayoutEffect(() => {
@@ -66,7 +67,7 @@ export function TableCellTextarea({
       onBlur={onBlur}
       onKeyDown={handleKeyDown}
       placeholder={placeholder}
-      className={`w-full block bg-transparent px-2 py-1.5 text-[11.5px] text-ink outline-none resize-none overflow-hidden transition-colors hover:bg-teal-soft/10 focus:bg-white focus:ring-1 focus:ring-teal/70 rounded-none leading-relaxed whitespace-pre-wrap break-words ${className}`}
+      className={`w-full block bg-transparent px-2 py-1.5 text-[0.71875rem] text-ink outline-none resize-none overflow-hidden transition-colors hover:bg-teal-soft/10 focus:bg-white focus:ring-1 focus:ring-teal/70 rounded-none leading-relaxed whitespace-pre-wrap break-words ${className}`}
     />
   );
 }

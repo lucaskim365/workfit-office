@@ -70,11 +70,11 @@ export default function MobileTabLayout() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="m-header flex h-[60px] shrink-0 items-center gap-2 px-3.5 text-white select-none">
+      <header className="m-header flex h-[3.75rem] shrink-0 items-center gap-2 px-3.5 text-white select-none">
         <img src="/icons/icon-192.png" alt="" className="h-8 w-8 shrink-0 rounded-lg" />
         <div className="min-w-0 flex-1 leading-none">
-          <div className="truncate text-[15px] font-extrabold tracking-tight text-white">WorkFit Office</div>
-          <div className="mt-1 truncate text-[9px] text-white/60">Mobile Workspace</div>
+          <div className="truncate text-[0.9375rem] font-extrabold tracking-tight text-white">WorkFit Office</div>
+          <div className="mt-1 truncate text-[0.5625rem] text-white/60">Mobile Workspace</div>
         </div>
         <div className="flex items-center gap-1.5">
           {/* 보기 방식은 그룹웨어 탭에만 있다 */}
@@ -99,7 +99,7 @@ export default function MobileTabLayout() {
             {user?.photoUrl ? (
               <img src={smallPhotoOf(user)} alt={user.name} className="h-8 w-8 rounded-full border border-white/30 object-cover" />
             ) : (
-              <div className="grid h-8 w-8 place-items-center rounded-full text-[12px] font-bold text-white shadow-xs" style={{ background: '#17a89a' }}>
+              <div className="grid h-8 w-8 place-items-center rounded-full text-[0.75rem] font-bold text-white shadow-xs" style={{ background: '#17a89a' }}>
                 {initials}
               </div>
             )}

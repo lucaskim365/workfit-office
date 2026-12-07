@@ -212,7 +212,7 @@ export function BatchSubstituteHolidayModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-xl rounded-2xl border border-border bg-panel shadow-2xl overflow-hidden flex flex-col max-h-[calc(90vh/var(--font-scale,1))]">
+      <div className="w-full max-w-xl rounded-2xl border border-border bg-panel shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* 모달 헤더 */}
         <div className="flex items-center justify-between border-b border-border bg-panel-alt/50 px-5 py-4 shrink-0">
           <div className="flex items-center gap-2.5">
@@ -221,9 +221,9 @@ export function BatchSubstituteHolidayModal({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-[14.5px] font-extrabold text-ink">대체휴무 일괄 및 개별 부여 관리</h3>
+                <h3 className="text-[0.90625rem] font-extrabold text-ink">대체휴무 일괄 및 개별 부여 관리</h3>
               </div>
-              <p className="text-[11px] text-ink3 mt-0.5">
+              <p className="text-[0.6875rem] text-ink3 mt-0.5">
                 휴일·대체공휴일 특근에 대한 보상 대체휴무를 안전하게 부여하고 관리합니다.
               </p>
             </div>
@@ -242,7 +242,7 @@ export function BatchSubstituteHolidayModal({
           <button
             type="button"
             onClick={() => setActiveTab('grant')}
-            className={`flex items-center gap-1.5 px-3 py-2 text-[12px] font-bold border-b-2 transition-all ${activeTab === 'grant'
+            className={`flex items-center gap-1.5 px-3 py-2 text-[0.75rem] font-bold border-b-2 transition-all ${activeTab === 'grant'
               ? 'border-teal text-teal'
               : 'border-transparent text-ink3 hover:text-ink hover:border-border'
               }`}
@@ -253,7 +253,7 @@ export function BatchSubstituteHolidayModal({
           <button
             type="button"
             onClick={() => setActiveTab('history')}
-            className={`flex items-center gap-1.5 px-3 py-2 text-[12px] font-bold border-b-2 transition-all ${activeTab === 'history'
+            className={`flex items-center gap-1.5 px-3 py-2 text-[0.75rem] font-bold border-b-2 transition-all ${activeTab === 'history'
               ? 'border-teal text-teal'
               : 'border-transparent text-ink3 hover:text-ink hover:border-border'
               }`}
@@ -268,7 +268,7 @@ export function BatchSubstituteHolidayModal({
           {activeTab === 'grant' ? (
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* 안내 배너 */}
-              <div className="rounded-xl border border-teal/20 bg-teal/5 p-3 text-[11.5px] text-ink2 flex items-start gap-2.5">
+              <div className="rounded-xl border border-teal/20 bg-teal/5 p-3 text-[0.71875rem] text-ink2 flex items-start gap-2.5">
                 <Info size={16} className="text-teal shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold text-teal"> 부여된 대체휴무는 발생일 기준 1년간 유효하며, 전자결재 시 선입선출로 자동 차감됩니다.</span>
@@ -277,7 +277,7 @@ export function BatchSubstituteHolidayModal({
 
               {/* 1. 부여 대상 선택 */}
               <div className="space-y-1.5">
-                <label className="text-[11.5px] font-bold text-ink">부여 대상</label>
+                <label className="text-[0.71875rem] font-bold text-ink">부여 대상</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -311,9 +311,9 @@ export function BatchSubstituteHolidayModal({
                         placeholder="이름, 부서 검색…"
                         value={empSearch}
                         onChange={(e) => setEmpSearch(e.target.value)}
-                        className="h-7 w-48 rounded-lg border border-border bg-panel px-2 text-[11px] text-ink outline-none focus:border-teal"
+                        className="h-7 w-48 rounded-lg border border-border bg-panel px-2 text-[0.6875rem] text-ink outline-none focus:border-teal"
                       />
-                      <div className="flex items-center gap-1.5 text-[10.5px]">
+                      <div className="flex items-center gap-1.5 text-[0.65625rem]">
                         <button
                           type="button"
                           onClick={handleSelectAllFiltered}
@@ -332,7 +332,7 @@ export function BatchSubstituteHolidayModal({
                       </div>
                     </div>
 
-                    <div className="max-h-36 overflow-y-auto divide-y divide-border/60 rounded-lg border border-border bg-panel text-[11px]">
+                    <div className="max-h-36 overflow-y-auto divide-y divide-border/60 rounded-lg border border-border bg-panel text-[0.6875rem]">
                       {filteredEmployees.length === 0 ? (
                         <div className="p-3 text-center text-ink3">일치하는 사원이 없습니다.</div>
                       ) : (
@@ -356,12 +356,12 @@ export function BatchSubstituteHolidayModal({
                                   className="rounded border-border text-teal focus:ring-teal disabled:cursor-not-allowed"
                                 />
                                 <span className="font-bold text-ink">{emp.name}</span>
-                                <span className="text-[10px] text-ink3">
+                                <span className="text-[0.625rem] text-ink3">
                                   {emp.dept} · {emp.position}
                                 </span>
                               </div>
                               {isNotHiredYet && (
-                                <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-500 border border-rose-500/25">
+                                <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[0.59375rem] font-bold text-rose-500 border border-rose-500/25">
                                   미입사 ({emp.hireDate} 입사)
                                 </span>
                               )}
@@ -377,17 +377,17 @@ export function BatchSubstituteHolidayModal({
               {/* 2. 발생일 및 퀵 칩 */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11.5px] font-bold text-ink">특근 발생일</label>
+                  <label className="text-[0.71875rem] font-bold text-ink">특근 발생일</label>
                   {/* 최근 특근 일자 퀵 추천 칩 */}
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-ink3">추천:</span>
+                    <span className="text-[0.625rem] text-ink3">추천:</span>
                     <button
                       type="button"
                       onClick={() => {
                         handleOccurrenceChange('2026-08-17');
                         setReason('8/17 대체공휴일 특근');
                       }}
-                      className="rounded-md border border-border bg-panel-alt px-2 py-0.5 text-[10px] font-bold text-ink hover:border-teal hover:text-teal transition-all"
+                      className="rounded-md border border-border bg-panel-alt px-2 py-0.5 text-[0.625rem] font-bold text-ink hover:border-teal hover:text-teal transition-all"
                     >
                       8/17 대체공휴일
                     </button>
@@ -397,7 +397,7 @@ export function BatchSubstituteHolidayModal({
                         handleOccurrenceChange('2026-08-29');
                         setReason('8/29 토요 특근');
                       }}
-                      className="rounded-md border border-border bg-panel-alt px-2 py-0.5 text-[10px] font-bold text-ink hover:border-teal hover:text-teal transition-all"
+                      className="rounded-md border border-border bg-panel-alt px-2 py-0.5 text-[0.625rem] font-bold text-ink hover:border-teal hover:text-teal transition-all"
                     >
                       8/29 토요특근
                     </button>
@@ -415,7 +415,7 @@ export function BatchSubstituteHolidayModal({
               {/* 3. 부여 일수 & 유효 만료일 */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-[11.5px] font-bold text-ink">부여 일수</label>
+                  <label className="text-[0.71875rem] font-bold text-ink">부여 일수</label>
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
@@ -431,7 +431,7 @@ export function BatchSubstituteHolidayModal({
                       <button
                         type="button"
                         onClick={() => setDays(1.0)}
-                        className={`rounded-lg border px-2 py-1.5 text-[10.5px] font-bold ${days === 1.0 ? 'border-teal bg-teal text-white' : 'border-border bg-panel-alt text-ink3'
+                        className={`rounded-lg border px-2 py-1.5 text-[0.65625rem] font-bold ${days === 1.0 ? 'border-teal bg-teal text-white' : 'border-border bg-panel-alt text-ink3'
                           }`}
                       >
                         1일
@@ -439,7 +439,7 @@ export function BatchSubstituteHolidayModal({
                       <button
                         type="button"
                         onClick={() => setDays(0.5)}
-                        className={`rounded-lg border px-2 py-1.5 text-[10.5px] font-bold ${days === 0.5 ? 'border-teal bg-teal text-white' : 'border-border bg-panel-alt text-ink3'
+                        className={`rounded-lg border px-2 py-1.5 text-[0.65625rem] font-bold ${days === 0.5 ? 'border-teal bg-teal text-white' : 'border-border bg-panel-alt text-ink3'
                           }`}
                       >
                         0.5일
@@ -450,8 +450,8 @@ export function BatchSubstituteHolidayModal({
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11.5px] font-bold text-ink">유효 만료일</label>
-                    <span className="text-[10px] text-ink3 font-medium">(기본 발생+1년)</span>
+                    <label className="text-[0.71875rem] font-bold text-ink">유효 만료일</label>
+                    <span className="text-[0.625rem] text-ink3 font-medium">(기본 발생+1년)</span>
                   </div>
                   <DateInput
                     value={expirationDate}
@@ -465,26 +465,26 @@ export function BatchSubstituteHolidayModal({
               {/* 4. 부여 사유 */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11.5px] font-bold text-ink">발생 사유</label>
+                  <label className="text-[0.71875rem] font-bold text-ink">발생 사유</label>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => setReason('8/17 대체공휴일 특근')}
-                      className="text-[10px] text-ink3 hover:text-teal underline"
+                      className="text-[0.625rem] text-ink3 hover:text-teal underline"
                     >
                       #8/17특근
                     </button>
                     <button
                       type="button"
                       onClick={() => setReason('8/29 토요 특근')}
-                      className="text-[10px] text-ink3 hover:text-teal underline"
+                      className="text-[0.625rem] text-ink3 hover:text-teal underline"
                     >
                       #8/29특근
                     </button>
                     <button
                       type="button"
                       onClick={() => setReason('주말 비상 대응 근무')}
-                      className="text-[10px] text-ink3 hover:text-teal underline"
+                      className="text-[0.625rem] text-ink3 hover:text-teal underline"
                     >
                       #비상근무
                     </button>
@@ -513,7 +513,7 @@ export function BatchSubstituteHolidayModal({
           ) : (
             /* 이력 및 관리 탭 */
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-[11.5px] text-ink3">
+              <div className="flex items-center justify-between text-[0.71875rem] text-ink3">
                 <span>현재 등록된 관리자 부여 이력</span>
                 <span className="font-bold text-ink">총 {historyList.length}건</span>
               </div>
@@ -521,7 +521,7 @@ export function BatchSubstituteHolidayModal({
               {historyList.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-border p-10 text-center text-xs text-ink3 space-y-2">
                   <p>등록된 대체휴무 부여 내역이 없습니다.</p>
-                  <p className="text-[11px]">
+                  <p className="text-[0.6875rem]">
                     상단의 [대체휴무 부여] 탭에서 8/17 또는 8/29 특근 대체휴무를 등록해 주세요.
                   </p>
                 </div>
@@ -534,15 +534,15 @@ export function BatchSubstituteHolidayModal({
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="rounded-md bg-teal/15 px-2 py-0.5 text-[11px] font-extrabold text-teal">
+                          <span className="rounded-md bg-teal/15 px-2 py-0.5 text-[0.6875rem] font-extrabold text-teal">
                             +{item.days}일
                           </span>
                           <span className="font-bold text-ink text-xs">{item.reason}</span>
-                          <span className="rounded bg-panel-alt px-1.5 py-0.5 text-[10px] text-ink2 border border-border">
+                          <span className="rounded bg-panel-alt px-1.5 py-0.5 text-[0.625rem] text-ink2 border border-border">
                             {item.targetScopeLabel}
                           </span>
                         </div>
-                        <div className="text-[11px] text-ink3 flex items-center gap-3">
+                        <div className="text-[0.6875rem] text-ink3 flex items-center gap-3">
                           <span>발생일: <strong className="text-ink">{item.occurrenceDate}</strong></span>
                           <span>만료일: <strong className="text-ink">{item.expirationDate}</strong></span>
                           <span>등록: {item.grantedBy} ({item.grantedAt})</span>

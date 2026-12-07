@@ -68,7 +68,7 @@ export function WbsBoard({ list, d, people, shortOf, onOpen, mut }: {
 
   return (
     <div className="p-3">
-      {msg && <div className="mb-2 rounded-lg bg-amber-soft px-3 py-1.5 text-[11.5px] text-ink2">{msg}</div>}
+      {msg && <div className="mb-2 rounded-lg bg-amber-soft px-3 py-1.5 text-[0.71875rem] text-ink2">{msg}</div>}
       <div className="grid gap-3 md:grid-cols-3">
         {COLS.map(([st, nm]) => {
           const cards = col(st);
@@ -78,9 +78,9 @@ export function WbsBoard({ list, d, people, shortOf, onOpen, mut }: {
               onDragOver={(e) => { if (drag) { e.preventDefault(); setOver(st); } }}
               onDragLeave={() => setOver((o) => (o === st ? null : o))}
               onDrop={(e) => { e.preventDefault(); drop(st); }}
-              className={`min-h-[120px] rounded-xl border bg-panel-alt p-2 ${over === st ? 'border-teal' : 'border-border'}`}
+              className={`min-h-[7.5rem] rounded-xl border bg-panel-alt p-2 ${over === st ? 'border-teal' : 'border-border'}`}
             >
-              <div className="mb-2 flex items-center gap-2 px-1 text-[12px]"><b className="text-ink">{nm}</b><span className="text-ink3">{cards.length}</span></div>
+              <div className="mb-2 flex items-center gap-2 px-1 text-[0.75rem]"><b className="text-ink">{nm}</b><span className="text-ink3">{cards.length}</span></div>
               <div className="grid gap-2">
                 {cards.slice(0, MAX).map((t) => {
                   const l = L(t);
@@ -95,15 +95,15 @@ export function WbsBoard({ list, d, people, shortOf, onOpen, mut }: {
                       onDragEnd={() => { setDrag(null); setOver(null); }}
                       onClick={() => onOpen(t.id)}
                       title={`${t.name} · 끌어서 다른 칸에 놓으면 상태가 바뀝니다`}
-                      className={`cursor-pointer rounded-lg border bg-panel p-2 text-[11.5px] shadow-sm ${late ? 'border-danger' : 'border-border'} ${drag === t.id ? 'opacity-50' : ''}`}
+                      className={`cursor-pointer rounded-lg border bg-panel p-2 text-[0.71875rem] shadow-sm ${late ? 'border-danger' : 'border-border'} ${drag === t.id ? 'opacity-50' : ''}`}
                     >
                       <div className="flex items-center gap-1.5">
                         <ProjectTag>{shortOf(t.projectId)}</ProjectTag>
-                        <span className="text-[10.5px] text-ink3">{t.code}</span>
+                        <span className="text-[0.65625rem] text-ink3">{t.code}</span>
                         {t.milestone && <b className="text-amber">◆</b>}
                       </div>
                       <div className="my-1 line-clamp-2 font-bold leading-snug text-ink">{t.name}</div>
-                      <div className="flex items-center gap-1.5 text-[10.5px]">
+                      <div className="flex items-center gap-1.5 text-[0.65625rem]">
                         <span className={late ? 'font-bold text-danger' : 'text-ink3'}>{t.end ? (late ? `${diffDays(t.end, today)}일 경과` : `~${monthDay(t.end)}`) : '기한 없음'}</span>
                         <span className="flex-1" />
                         {as ? <span className="text-ink2">{people.nameOf(as)}{n > 1 ? ` 외 ${n - 1}` : ''}</span> : <span className="font-bold text-amber">담당 없음</span>}
@@ -112,8 +112,8 @@ export function WbsBoard({ list, d, people, shortOf, onOpen, mut }: {
                     </div>
                   );
                 })}
-                {cards.length > MAX && <div className="px-1 text-[10.5px] text-ink3">외 {cards.length - MAX}건 — 위에서 사업 · 담당으로 좁히면 모두 보입니다</div>}
-                {!cards.length && <div className="px-1 py-4 text-center text-[10.5px] text-ink3">업무를 이 칸으로 끌어 놓으세요</div>}
+                {cards.length > MAX && <div className="px-1 text-[0.65625rem] text-ink3">외 {cards.length - MAX}건 — 위에서 사업 · 담당으로 좁히면 모두 보입니다</div>}
+                {!cards.length && <div className="px-1 py-4 text-center text-[0.65625rem] text-ink3">업무를 이 칸으로 끌어 놓으세요</div>}
               </div>
             </div>
           );

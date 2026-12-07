@@ -9,6 +9,7 @@ import { useCreateRoom } from '@/features/chat/useChatRooms';
 import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
+import { rem, uiScale } from '@/shared/lib/uiScale';
 
 /**
  * 대화방 프로필 명함 — 프로필 사진·이름을 누르면 그 옆에 작게 뜬다.
@@ -90,9 +91,9 @@ function ProfileCard({
   const name = users.find((u) => u.id === target.userId)?.name ?? target.fallbackName ?? '알 수 없음';
 
   // 메신저 패널 바깥(왼쪽)에 — 패널 안에 뜨면 대화를 가린다. 바깥 자리가 모자라면 누른 자리 오른쪽(모자라면 왼쪽)에.
-  // 화면 밖으로 나가지 않게. 화면 배율(body zoom) 안의 고정 위치라 좌표를 배율로 나눈다.
+  // 화면 밖으로 나가지 않게. 계산은 디자인 단위(px 숫자)로 하고 rem 으로 그린다 — 화면 좌표는 글자 크기 배율로 나눈다.
   useLayoutEffect(() => {
-    const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--font-scale')) || 1;
+    const zoom = uiScale();
     const vw = window.innerWidth / zoom;
     const vh = window.innerHeight / zoom;
     const r = target.rect;
@@ -127,8 +128,8 @@ function ProfileCard({
       ref={ref}
       role="dialog"
       aria-label={`${name} 프로필`}
-      style={{ left: pos?.x ?? -9999, top: pos?.y ?? -9999, width: CARD_W }}
-      className="fixed z-[99999] overflow-hidden rounded-xl border border-border bg-white text-ink shadow-[0_12px_32px_rgba(16,24,48,0.22)]"
+      style={{ left: pos ? rem(pos.x) : -9999, top: pos ? rem(pos.y) : -9999, width: rem(CARD_W) }}
+      className="fixed z-[99999] overflow-hidden rounded-xl border border-border bg-white text-ink shadow-[0_0.75rem_2rem_rgba(16,24,48,0.22)]"
     >
       <ProfileCardContent userId={target.userId} fallbackName={target.fallbackName} me={me} meName={meName} onOpenRoom={onOpenRoom} />
     </div>,
@@ -199,7 +200,7 @@ export function ProfileCardContent({
           onClick={() => setPhotoOpen(true)}
           title={user?.photoUrl ? '사진 크게 보기' : undefined}
           style={{ backgroundColor: avatar.bg, color: avatar.text }}
-          className="relative overflow-hidden grid h-11 w-11 shrink-0 cursor-zoom-in place-items-center rounded-full text-[17px] font-bold disabled:cursor-default"
+          className="relative overflow-hidden grid h-11 w-11 shrink-0 cursor-zoom-in place-items-center rounded-full text-[1.0625rem] font-bold disabled:cursor-default"
         >
           {name[0] ?? '?'}
           <ChatAvatarPhoto userId={userId} />
@@ -207,22 +208,22 @@ export function ProfileCardContent({
         {photoOpen && user?.photoUrl && <ProfilePhotoViewer url={user.photoUrl} name={name} onClose={() => setPhotoOpen(false)} />}
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="truncate text-[14px] font-extrabold">{name}</span>
-            {title && <span className="shrink-0 text-[11px] font-semibold text-ink2">{title}</span>}
+            <span className="truncate text-[0.875rem] font-extrabold">{name}</span>
+            {title && <span className="shrink-0 text-[0.6875rem] font-semibold text-ink2">{title}</span>}
           </div>
-          <div className="mt-0.5 truncate text-[11px] text-ink2">{user ? (active ? user.dept : '퇴직') : ''}</div>
+          <div className="mt-0.5 truncate text-[0.6875rem] text-ink2">{user ? (active ? user.dept : '퇴직') : ''}</div>
           {active && presenceMap[userId] && <PresenceBadge presence={presenceMap[userId]} showMessage size="xs" className="mt-1" />}
         </div>
       </div>
 
       {user && active && (
-        <div className="space-y-1.5 px-4 py-3 text-[11.5px]">
+        <div className="space-y-1.5 px-4 py-3 text-[0.71875rem]">
           <div className="flex items-center gap-2">
             <Mail size={13} className="shrink-0 text-ink3" />
             <span className="min-w-0 flex-1 truncate font-mono text-ink2">{user.email || '-'}</span>
             {user.email && (
               <button type="button" onClick={copyEmail} title="이메일 복사" className="shrink-0 rounded p-0.5 text-ink3 hover:bg-black/5 hover:text-ink">
-                {copied ? <span className="text-[10px] font-bold text-teal">복사됨</span> : <Copy size={12} />}
+                {copied ? <span className="text-[0.625rem] font-bold text-teal">복사됨</span> : <Copy size={12} />}
               </button>
             )}
           </div>
@@ -239,7 +240,7 @@ export function ProfileCardContent({
             type="button"
             onClick={startDirect}
             disabled={createRoom.isPending}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-bold text-white transition-all hover:brightness-95 active:scale-[0.98] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[0.75rem] font-bold text-white transition-all hover:brightness-95 active:scale-[0.98] disabled:opacity-60"
             style={{ background: '#4ea8de' }}
           >
             <MessageCircle size={14} /> {createRoom.isPending ? '여는 중…' : '1:1 대화'}

@@ -17,7 +17,7 @@ const KIND_LABEL: Record<CompanyMarkKind, string> = {
   seal: "직인",
 };
 const btn =
-  "rounded-md border border-border-hi bg-panel px-2 py-0.5 text-[11px] font-bold text-ink transition-colors hover:bg-panel-alt disabled:opacity-50";
+  "rounded-md border border-border-hi bg-panel px-2 py-0.5 text-[0.6875rem] font-bold text-ink transition-colors hover:bg-panel-alt disabled:opacity-50";
 
 /**
  * 회사 로고·직인 목록 — 여러 개 등록하고 하나를 대표로. 대표는 회사 기본정보의 그림 칸(representative)에 복사돼
@@ -92,8 +92,8 @@ export function CompanyMarkList({
     <div
       className={`flex shrink-0 items-center justify-center overflow-hidden rounded-md border p-1 ${
         kind === "logo"
-          ? "h-[44px] w-[110px] border-[#2b313d] bg-[#3a414f]"
-          : "h-[48px] w-[48px] border-border-hi bg-white"
+          ? "h-[2.75rem] w-[6.875rem] border-[#2b313d] bg-[#3a414f]"
+          : "h-[3rem] w-[3rem] border-border-hi bg-white"
       }`}
     >
       <img src={url} alt={label} className="h-full w-full object-contain" />
@@ -106,7 +106,7 @@ export function CompanyMarkList({
         <div className="flex items-center gap-2 rounded-md border border-dashed border-border-hi px-2 py-1.5">
           {thumb(representative.url)}
           <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-            <span className="whitespace-nowrap text-[11.5px] font-semibold text-ink2">
+            <span className="whitespace-nowrap text-[0.71875rem] font-semibold text-ink2">
               지금 대표 {label}
             </span>
             <button
@@ -143,11 +143,11 @@ export function CompanyMarkList({
                 onKeyDown={(e) => {
                   if (e.key === "Enter") e.currentTarget.blur();
                 }}
-                className="w-full min-w-0 rounded-md border border-border-hi bg-panel px-2 py-1 text-[11.5px] text-ink outline-none focus:border-teal"
+                className="w-full min-w-0 rounded-md border border-border-hi bg-panel px-2 py-1 text-[0.71875rem] text-ink outline-none focus:border-teal"
               />
               <div className="flex items-center gap-1.5">
                 {isRep ? (
-                  <span className="shrink-0 rounded-md bg-teal/10 px-2 py-0.5 text-[11px] font-bold text-teal">
+                  <span className="shrink-0 rounded-md bg-teal/10 px-2 py-0.5 text-[0.6875rem] font-bold text-teal">
                     대표
                   </span>
                 ) : (
@@ -162,7 +162,7 @@ export function CompanyMarkList({
                 <button
                   type="button"
                   onClick={() => onRemove(mark)}
-                  className="shrink-0 rounded-md border border-border-hi px-2 py-0.5 text-[11px] font-bold text-danger transition-colors hover:border-danger hover:bg-danger/10"
+                  className="shrink-0 rounded-md border border-border-hi px-2 py-0.5 text-[0.6875rem] font-bold text-danger transition-colors hover:border-danger hover:bg-danger/10"
                 >
                   삭제
                 </button>
@@ -180,12 +180,12 @@ export function CompanyMarkList({
         >
           {add.isPending ? "업로드 중…" : `+ ${label} 추가`}
         </button>
-        <span className="text-[10.5px] text-ink3">
+        <span className="text-[0.65625rem] text-ink3">
           {kind === "seal" ? "배경 없는 PNG" : "PNG"} · 5MB 이하
         </span>
       </div>
       {error && (
-        <p className="text-[11px] font-semibold text-danger">{error}</p>
+        <p className="text-[0.6875rem] font-semibold text-danger">{error}</p>
       )}
       <input
         ref={fileRef}

@@ -42,9 +42,9 @@ function OrgTreeNode({
         onClick={() => toggleExpand(node.dept.id)}
         className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-2 active:bg-black/5"
       >
-        <span className="grid h-3 w-3 place-items-center text-[10px] text-ink3">{show ? '▼' : '▶'}</span>
-        <span className="text-[13px] font-bold text-ink2">{node.dept.name}</span>
-        <span className="text-[10px] text-ink3">({node.members.filter((u) => u.status === '사용').length})</span>
+        <span className="grid h-3 w-3 place-items-center text-[0.625rem] text-ink3">{show ? '▼' : '▶'}</span>
+        <span className="text-[0.8125rem] font-bold text-ink2">{node.dept.name}</span>
+        <span className="text-[0.625rem] text-ink3">({node.members.filter((u) => u.status === '사용').length})</span>
       </div>
 
       {show && (
@@ -59,7 +59,7 @@ function OrgTreeNode({
                 className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left active:bg-panel-alt"
               >
                 <div className="relative shrink-0">
-                  <span className="relative overflow-hidden grid h-8 w-8 place-items-center rounded-full bg-teal-soft text-[12px] font-bold text-teal">
+                  <span className="relative overflow-hidden grid h-8 w-8 place-items-center rounded-full bg-teal-soft text-[0.75rem] font-bold text-teal">
                     {u.name[0]}
                     <ChatAvatarPhoto userId={u.id} />
                   </span>
@@ -67,19 +67,19 @@ function OrgTreeNode({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[13px] font-medium text-ink">{u.name}</span>
-                    <span className="text-[11px] text-ink3">{u.position}</span>
+                    <span className="text-[0.8125rem] font-medium text-ink">{u.name}</span>
+                    <span className="text-[0.6875rem] text-ink3">{u.position}</span>
                     {p && p.status !== 'OFFLINE' && (
                       <PresenceBadge presence={p} showMessage={false} size="xs" />
                     )}
                   </div>
                   {p?.message && (
-                    <div className="text-[10px] text-ink3 truncate font-normal mt-0.5">
+                    <div className="text-[0.625rem] text-ink3 truncate font-normal mt-0.5">
                       {p.message}
                     </div>
                   )}
                 </div>
-                <span className={`grid h-[19px] w-[19px] shrink-0 place-items-center rounded-full border text-[10px] font-bold ${on ? 'border-amber bg-amber text-white' : 'border-border-hi text-transparent'}`}>✓</span>
+                <span className={`grid h-[1.1875rem] w-[1.1875rem] shrink-0 place-items-center rounded-full border text-[0.625rem] font-bold ${on ? 'border-amber bg-amber text-white' : 'border-border-hi text-transparent'}`}>✓</span>
               </button>
             );
           })}
@@ -109,7 +109,7 @@ export function MobileMemberPicker({ exclude, selected, onToggle }: { exclude: s
   const isExpanded = (id: string) => expanded[id] !== false; // 기본값 펼침
 
   if (isLoading) {
-    return <div className="p-10 text-center text-[12px] text-ink3">조직도를 불러오는 중...</div>;
+    return <div className="p-10 text-center text-[0.75rem] text-ink3">조직도를 불러오는 중...</div>;
   }
 
   return (

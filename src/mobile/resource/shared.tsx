@@ -14,7 +14,7 @@ const STATUS_TONE: Record<ReservationStatus, string> = {
 };
 
 export function StatusBadge({ status }: { status: ReservationStatus }) {
-  return <span className={`inline-block shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${STATUS_TONE[status]}`}>{RESERVATION_STATUS_LABELS[status]}</span>;
+  return <span className={`inline-block shrink-0 rounded-md px-1.5 py-0.5 text-[0.625rem] font-bold ${STATUS_TONE[status]}`}>{RESERVATION_STATUS_LABELS[status]}</span>;
 }
 
 export function ResourceTypeIcon({ typeCode, size = 16 }: { typeCode: ResourceType; size?: number }) {
@@ -25,11 +25,11 @@ export function ResourceTypeIcon({ typeCode, size = 16 }: { typeCode: ResourceTy
 }
 
 export function ErrorBox({ children }: { children: ReactNode }) {
-  return <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-[12px] font-semibold text-rose-600">{children}</p>;
+  return <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-[0.75rem] font-semibold text-rose-600">{children}</p>;
 }
 
 export function EmptyBox({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border border-dashed border-border bg-white py-14 text-center text-[12px] text-ink3">{children}</div>;
+  return <div className="rounded-2xl border border-dashed border-border bg-white py-14 text-center text-[0.75rem] text-ink3">{children}</div>;
 }
 
 interface SheetProps {
@@ -48,9 +48,9 @@ interface SheetProps {
 export function Sheet({ title, titleId, onClose, closeDisabled = false, raised = false, children, footer }: SheetProps) {
   return (
     <div className={`fixed inset-0 ${raised ? 'z-[60]' : 'z-50'} flex items-end justify-center bg-black/40 p-2 sm:p-4`}>
-      <section role="dialog" aria-modal="true" aria-labelledby={titleId} className="flex w-full max-w-[440px] max-h-[90dvh] flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
+      <section role="dialog" aria-modal="true" aria-labelledby={titleId} className="flex w-full max-w-[27.5rem] max-h-[90dvh] flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
         <header className="flex shrink-0 items-center justify-between gap-2 m-header border-b border-border px-4 py-3 text-white">
-          <h2 id={titleId} className="min-w-0 text-[13.5px] font-bold">{title}</h2>
+          <h2 id={titleId} className="min-w-0 text-[0.84375rem] font-bold">{title}</h2>
           <button type="button" aria-label="닫기" disabled={closeDisabled} onClick={onClose} className="shrink-0 p-1 disabled:opacity-50"><X size={18} /></button>
         </header>
         <div className="flex-1 overflow-y-auto">{children}</div>
@@ -60,12 +60,12 @@ export function Sheet({ title, titleId, onClose, closeDisabled = false, raised =
   );
 }
 
-export const inputClass = 'mt-1 h-10 w-full min-w-0 max-w-full rounded-xl border border-border bg-panel px-3 text-[13px] font-normal text-ink outline-none focus:border-teal disabled:opacity-50';
-export const labelClass = 'block min-w-0 text-[12px] font-bold text-ink2';
-export const secondaryButton = 'flex-1 rounded-xl bg-panel-alt py-2.5 text-[12.5px] font-bold text-ink2 disabled:opacity-50';
-export const primaryButton = 'flex-1 rounded-xl bg-teal py-2.5 text-[12.5px] font-bold text-white disabled:opacity-50';
-export const dangerButton = 'flex-1 rounded-xl bg-rose-600 py-2.5 text-[12.5px] font-bold text-white disabled:opacity-50';
-export const dangerOutlineButton = 'flex-1 rounded-xl border border-rose-500/30 bg-white py-2.5 text-[12.5px] font-bold text-rose-600 disabled:opacity-50';
+export const inputClass = 'mt-1 h-10 w-full min-w-0 max-w-full rounded-xl border border-border bg-panel px-3 text-[0.8125rem] font-normal text-ink outline-none focus:border-teal disabled:opacity-50';
+export const labelClass = 'block min-w-0 text-[0.75rem] font-bold text-ink2';
+export const secondaryButton = 'flex-1 rounded-xl bg-panel-alt py-2.5 text-[0.78125rem] font-bold text-ink2 disabled:opacity-50';
+export const primaryButton = 'flex-1 rounded-xl bg-teal py-2.5 text-[0.78125rem] font-bold text-white disabled:opacity-50';
+export const dangerButton = 'flex-1 rounded-xl bg-rose-600 py-2.5 text-[0.78125rem] font-bold text-white disabled:opacity-50';
+export const dangerOutlineButton = 'flex-1 rounded-xl border border-rose-500/30 bg-white py-2.5 text-[0.78125rem] font-bold text-rose-600 disabled:opacity-50';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 

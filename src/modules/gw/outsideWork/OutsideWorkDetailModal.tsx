@@ -46,7 +46,7 @@ function Row({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <div className="flex items-start gap-2.5 py-1.5">
       <span className="mt-0.5 shrink-0 text-ink3">{icon}</span>
-      <div className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[12.5px] text-ink">{children}</div>
+      <div className="min-w-0 flex-1 whitespace-pre-wrap break-words text-[0.78125rem] text-ink">{children}</div>
     </div>
   );
 }
@@ -144,7 +144,7 @@ export function OutsideWorkDetailModal({ view, viewer, users, onClose, onEdit, z
 
   // 결재 완료 건만 제목 옆에 작고 옅은 표시 — 직접 등록 건과 거의 같아 보이게 한다
   const sourceBadge = view.source === 'APPROVAL' ? (
-    <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-ink3">
+    <span className="inline-flex items-center gap-0.5 text-[0.625rem] font-medium text-ink3">
       <CheckCircle2 size={10} /> 결재 완료
     </span>
   ) : null;
@@ -211,7 +211,7 @@ export function OutsideWorkDetailModal({ view, viewer, users, onClose, onEdit, z
       <div className="divide-y divide-border/50">
         <Row icon={<UserIcon size={14} />}>
           {ownerLabel || '—'}
-          {owner?.dept && <span className="ml-1.5 text-[11px] text-ink3">· {owner.dept}</span>}
+          {owner?.dept && <span className="ml-1.5 text-[0.6875rem] text-ink3">· {owner.dept}</span>}
         </Row>
         <Row icon={<Calendar size={14} />}>
           {period}
@@ -221,7 +221,7 @@ export function OutsideWorkDetailModal({ view, viewer, users, onClose, onEdit, z
           <span className="flex items-start justify-between gap-2">
             <span>{view.destination || '—'}</span>
             {mapUrl && (
-              <a href={mapUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[10.5px] font-bold text-blue hover:underline">
+              <a href={mapUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[0.65625rem] font-bold text-blue hover:underline">
                 지도에서 보기
               </a>
             )}
@@ -242,17 +242,17 @@ export function OutsideWorkDetailModal({ view, viewer, users, onClose, onEdit, z
         {view.memo && <Row icon={<StickyNote size={14} />}>{view.memo}</Row>}
         {view.approval && (
           <Row icon={<FileText size={14} />}>
-            <span className="text-[11.5px] text-ink2">{view.approval.docTitle}</span>
-            {view.approval.docNo && <span className="ml-1.5 text-[10.5px] text-ink3">{view.approval.docNo}</span>}
+            <span className="text-[0.71875rem] text-ink2">{view.approval.docTitle}</span>
+            {view.approval.docNo && <span className="ml-1.5 text-[0.65625rem] text-ink3">{view.approval.docNo}</span>}
           </Row>
         )}
       </div>
       {history.length > 0 && (
         <div className="mt-3 rounded-lg border border-border bg-panel-alt/40 px-3 py-2">
-          <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold text-ink2"><History size={12} /> 결재 후 일정 변경</div>
+          <div className="mb-1 flex items-center gap-1.5 text-[0.6875rem] font-bold text-ink2"><History size={12} /> 결재 후 일정 변경</div>
           <ul className="m-0 list-none space-y-1 p-0">
             {history.map((h) => (
-              <li key={h.id} className="text-[11.5px] text-ink2">
+              <li key={h.id} className="text-[0.71875rem] text-ink2">
                 <span className="text-ink3 line-through">{scheduleRangeText(h.prevStartDate, h.prevEndDate, h.prevStartTime, h.prevEndTime)}</span>
                 <span className="mx-1 text-ink3">→</span>
                 <span className="font-semibold text-ink">{scheduleRangeText(h.startDate, h.endDate, h.startTime, h.endTime)}</span>
@@ -274,15 +274,15 @@ export function OutsideWorkDetailModal({ view, viewer, users, onClose, onEdit, z
           </div>
           <Field label="시간">
             <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink2">
+              <label className="flex items-center gap-1.5 text-[0.71875rem] font-semibold text-ink2">
                 <input type="checkbox" checked={cAllDay} onChange={(e) => setCAllDay(e.target.checked)} />
                 종일
               </label>
               {!cAllDay && (
                 <>
-                  <TextField type="time" value={cStartTime} onChange={(e) => setCStartTime(e.target.value)} className="w-[120px]" />
+                  <TextField type="time" value={cStartTime} onChange={(e) => setCStartTime(e.target.value)} className="w-[7.5rem]" />
                   <span className="text-ink3">~</span>
-                  <TextField type="time" value={cEndTime} onChange={(e) => setCEndTime(e.target.value)} className="w-[120px]" />
+                  <TextField type="time" value={cEndTime} onChange={(e) => setCEndTime(e.target.value)} className="w-[7.5rem]" />
                 </>
               )}
             </div>
@@ -294,22 +294,22 @@ export function OutsideWorkDetailModal({ view, viewer, users, onClose, onEdit, z
       )}
       {linking && canEdit && isMine && (
         <div className="mt-3 space-y-1.5 rounded-lg border border-border bg-panel-alt/40 p-2.5">
-          <p className="text-[11px] text-ink2">연결할 결재 문서를 고르세요. 연결하면 이 등록은 업무계획·캘린더·근태에서 빠지고 결재 건만 보입니다.</p>
+          <p className="text-[0.6875rem] text-ink2">연결할 결재 문서를 고르세요. 연결하면 이 등록은 업무계획·캘린더·근태에서 빠지고 결재 건만 보입니다.</p>
           {linkCandidates.map((c) => (
             <button
               key={c.key}
               type="button"
               disabled={link.isPending}
               onClick={() => void doLink(c.approval!.docId)}
-              className="flex w-full items-center justify-between gap-2 rounded-md border border-border bg-panel px-2.5 py-1.5 text-left text-[11.5px] hover:border-teal disabled:opacity-50"
+              className="flex w-full items-center justify-between gap-2 rounded-md border border-border bg-panel px-2.5 py-1.5 text-left text-[0.71875rem] hover:border-teal disabled:opacity-50"
             >
               <span className="min-w-0 truncate font-semibold text-ink">{c.approval!.docTitle}</span>
-              <span className="shrink-0 text-[10.5px] text-ink3">{c.startDate.slice(5)}~{c.endDate.slice(5)} · {c.approval!.docNo}</span>
+              <span className="shrink-0 text-[0.65625rem] text-ink3">{c.startDate.slice(5)}~{c.endDate.slice(5)} · {c.approval!.docNo}</span>
             </button>
           ))}
         </div>
       )}
-      {error && <p className="mt-2 text-[11px] font-semibold text-danger">{error}</p>}
+      {error && <p className="mt-2 text-[0.6875rem] font-semibold text-danger">{error}</p>}
     </Modal>
   );
 }

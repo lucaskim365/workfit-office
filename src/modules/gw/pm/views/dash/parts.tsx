@@ -24,7 +24,7 @@ export function StagePill({ s }: { s: SiteStage }) {
   return (
     <span
       title={SITE_STAGES[s.i].hint}
-      className={`inline-flex items-center whitespace-nowrap rounded px-1.5 py-px text-[10.5px] font-bold ${s.bad ? 'bg-danger/10 text-danger' : 'bg-blue-soft text-blue'}`}
+      className={`inline-flex items-center whitespace-nowrap rounded px-1.5 py-px text-[0.65625rem] font-bold ${s.bad ? 'bg-danger/10 text-danger' : 'bg-blue-soft text-blue'}`}
     >
       {s.n}{s.sub ? ` · ${s.sub}` : ''}
     </span>
@@ -36,7 +36,7 @@ export function CountChip({ n, onClick, title, bad }: { n: number; onClick: () =
   if (!n) return <span className="text-ink3">-</span>;
   return (
     <button type="button" onClick={onClick} title={title}
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-bold ${bad ? 'border-danger/30 bg-danger/10 text-danger' : 'border-border-hi bg-panel text-ink2 hover:border-teal'}`}>
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.6875rem] font-bold ${bad ? 'border-danger/30 bg-danger/10 text-danger' : 'border-border-hi bg-panel text-ink2 hover:border-teal'}`}>
       {n}건 <span aria-hidden>›</span>
     </button>
   );
@@ -70,14 +70,14 @@ export function deadlineLeft(x: Deadline, today: string): ReactNode {
 export function DeadlineRow({ x, today, project, right }: { x: Deadline; today: string; project?: string; right?: ReactNode }) {
   const lv = deadlineLevel(x, today);
   return (
-    <div className={`flex items-center gap-2 border-b border-border py-1.5 text-[12px] last:border-b-0 ${x.done ? 'opacity-55' : ''}`}>
+    <div className={`flex items-center gap-2 border-b border-border py-1.5 text-[0.75rem] last:border-b-0 ${x.done ? 'opacity-55' : ''}`}>
       <span className={`h-2 w-2 flex-none rounded-full ${DOT[lv]}`} />
       {project && <ProjectTag>{project}</ProjectTag>}
       <Tag>{x.src}</Tag>
-      <b className="w-[38px] flex-none text-ink" title={x.inner ? `실제 기한 ${x.due} · 내부 마감 ${x.inner}` : ''}>{x.due ? monthDay(x.due) : '미정'}</b>
+      <b className="w-[2.375rem] flex-none text-ink" title={x.inner ? `실제 기한 ${x.due} · 내부 마감 ${x.inner}` : ''}>{x.due ? monthDay(x.due) : '미정'}</b>
       {SIDE_TEXT[x.side] && <Tag tone={x.side === 'buyer' ? 'warn' : 'plain'} title={x.side === 'buyer' ? '도입기업이 해야 하는 일 — PM이 챙김' : '도입기업과 함께 하는 일'}>{SIDE_TEXT[x.side]}</Tag>}
       <span className="min-w-0 flex-1 truncate text-ink" title={`${x.t} — ${x.sub}`}>{x.t}</span>
-      <span className={`whitespace-nowrap text-[11px] ${lv === 'bad' ? 'text-danger' : 'text-ink3'}`}>
+      <span className={`whitespace-nowrap text-[0.6875rem] ${lv === 'bad' ? 'text-danger' : 'text-ink3'}`}>
         {deadlineLeft(x, today)}
         {x.shift ? <> · <span className={x.shift > 0 ? 'text-danger' : ''} title="기준선(최초 계획) 대비">최초 대비 {x.shift > 0 ? '+' : ''}{x.shift}일</span></> : null}
       </span>
@@ -90,7 +90,7 @@ export function DeadlineRow({ x, today, project, right }: { x: Deadline; today: 
 export function CardHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5">
-      <h3 className="text-[13px] font-bold text-ink">{title}</h3>
+      <h3 className="text-[0.8125rem] font-bold text-ink">{title}</h3>
       {children}
     </div>
   );
@@ -105,14 +105,14 @@ export function ScreenHead({ title, desc, children }: { title: ReactNode; desc: 
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-[15px] font-bold text-ink">{title}</h2>
+        <h2 className="text-[0.9375rem] font-bold text-ink">{title}</h2>
         <FavStar />
         <button type="button" onClick={() => setOn((o) => !o)} title={on ? '설명 닫기' : '이 화면 설명 보기'}
-          className={`grid h-5 w-5 place-items-center rounded-full border text-[11px] font-bold ${on ? 'border-teal bg-teal text-white' : 'border-border-hi text-ink3'}`}>?</button>
+          className={`grid h-5 w-5 place-items-center rounded-full border text-[0.6875rem] font-bold ${on ? 'border-teal bg-teal text-white' : 'border-border-hi text-ink3'}`}>?</button>
         <span className="flex-1" />
         {children}
       </div>
-      {on && <p className="mt-2 rounded-lg bg-panel-alt px-3 py-2 text-[11.5px] leading-relaxed text-ink2">{desc}</p>}
+      {on && <p className="mt-2 rounded-lg bg-panel-alt px-3 py-2 text-[0.71875rem] leading-relaxed text-ink2">{desc}</p>}
     </div>
   );
 }

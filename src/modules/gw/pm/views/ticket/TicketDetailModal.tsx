@@ -16,7 +16,7 @@ import { LegacyTag, PrioTag, StatusTag, TypeTag, workLabel } from './parts';
 
 type People = ReturnType<typeof usePmPeople>;
 const HIST_N = 7;
-const inp = 'rounded border border-border-hi bg-panel px-1.5 py-1 text-[12px]';
+const inp = 'rounded border border-border-hi bg-panel px-1.5 py-1 text-[0.75rem]';
 
 /**
  * 티켓 상세 창 (renderTk 1933): 처리 단계 · 상태 버튼 · 코멘트 · 세부 작업 · 산출물 · 처리 이력 /
@@ -100,7 +100,7 @@ export function TicketDetailModal({ no, d, people, mut, onClose, onOpenTicket, o
       }
       footer={
         <div className="flex w-full items-center gap-2">
-          <span className="text-[11px] text-ink3">현재 사용자: {who(me)}</span>
+          <span className="text-[0.6875rem] text-ink3">현재 사용자: {who(me)}</span>
           <span className="flex-1" />
           {open && dirty && <Button onClick={() => setDraft({})}>되돌리기</Button>}
           {open && <Button variant="primary" onClick={save} disabled={!dirty} title="바꾼 담당자·검토자·승인자·우선순위·마감일을 반영하고 처리 이력에 남깁니다">수정</Button>}
@@ -108,21 +108,21 @@ export function TicketDetailModal({ no, d, people, mut, onClose, onOpenTicket, o
         </div>
       }
     >
-      <div className="mb-3 text-[11.5px] text-ink3">
+      <div className="mb-3 text-[0.71875rem] text-ink3">
         {x.subtaskId && x.parent && <div>세부 작업 · 업무 {x.code} {x.parent}</div>}
         {x.projectId} · {p?.company ?? ''} · {p?.biz ?? ''} · {x.stage} · 업무 {workLabel(x)}
       </div>
-      {msg && <div className={`mb-3 rounded-lg px-3 py-1.5 text-[12px] ${msg.bad ? 'bg-danger/10 text-danger' : 'bg-teal-soft text-ink2'}`}>{msg.t}</div>}
+      {msg && <div className={`mb-3 rounded-lg px-3 py-1.5 text-[0.75rem] ${msg.bad ? 'bg-danger/10 text-danger' : 'bg-teal-soft text-ink2'}`}>{msg.t}</div>}
       <div className="grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div>
           <Sect>처리 단계</Sect>
           <div className="flex gap-1">
             {PM_TICKET_FLOW.map((s, i) => (
-              <div key={s} className={`flex-1 rounded px-1 py-1 text-center text-[11px] font-bold ${x.status === '완료' || (ci >= 0 && i < ci) ? 'bg-teal text-white' : i === ci ? 'bg-navy text-white' : 'bg-panel-alt text-ink3'}`}>{s}</div>
+              <div key={s} className={`flex-1 rounded px-1 py-1 text-center text-[0.6875rem] font-bold ${x.status === '완료' || (ci >= 0 && i < ci) ? 'bg-teal text-white' : i === ci ? 'bg-navy text-white' : 'bg-panel-alt text-ink3'}`}>{s}</div>
             ))}
           </div>
           {x.status === '검토요청' && (
-            <div className="mt-1.5 text-[11px] text-ink3">
+            <div className="mt-1.5 text-[0.6875rem] text-ink3">
               {tkReviewPending(x)
                 ? <>검토자 <b>{who(x.reviewerId)}</b> 검토 중 → 통과하면 승인자 <b>{who(x.approverId)}</b> 최종 승인</>
                 : <>{x.reviewerId ? `검토 통과 (${who(x.reviewerId)}) · ` : ''}승인자 <b>{who(x.approverId)}</b> 승인 대기</>}
@@ -135,21 +135,21 @@ export function TicketDetailModal({ no, d, people, mut, onClose, onOpenTicket, o
             {acts.map(([to, label, tone]) => (
               <Button key={to} size="sm" variant={tone === 'primary' ? 'primary' : tone === 'danger' ? 'danger' : tone === 'ok' ? 'accent' : 'secondary'} onClick={() => move(to)}>{label}</Button>
             ))}
-            {expect && expect !== me && acts.length > 0 && <span className="text-[11px] text-ink3">※ 처리할 사람: {who(expect)} (지금 {who(me)} — 누르면 대리 처리로 기록)</span>}
+            {expect && expect !== me && acts.length > 0 && <span className="text-[0.6875rem] text-ink3">※ 처리할 사람: {who(expect)} (지금 {who(me)} — 누르면 대리 처리로 기록)</span>}
           </div>
-          <textarea className={`${inp} min-h-[56px] w-full`} value={cmt} onChange={(e) => setCmt(e.target.value)} placeholder="코멘트 · 반려/보류 사유 입력" />
-          <div className="mt-1 flex items-center gap-2"><Button size="sm" onClick={comment}>💬 코멘트 등록</Button><span className="text-[11px] text-ink3">반려 · 보류 · 재오픈은 사유가 필요합니다</span></div>
+          <textarea className={`${inp} min-h-[3.5rem] w-full`} value={cmt} onChange={(e) => setCmt(e.target.value)} placeholder="코멘트 · 반려/보류 사유 입력" />
+          <div className="mt-1 flex items-center gap-2"><Button size="sm" onClick={comment}>💬 코멘트 등록</Button><span className="text-[0.6875rem] text-ink3">반려 · 보류 · 재오픈은 사유가 필요합니다</span></div>
 
           {t && <SubtaskBox taskId={t.id} d={d} people={people} mut={mut} onMsg={(m) => ok(m)} taskName={t.name} taskDone={false} onOpenTicket={onOpenTicket} />}
 
           <Sect>산출물 첨부 <span className="font-normal text-ink3">(선택) {x.output || ''}</span></Sect>
           {x.files.length ? x.files.map((f, i) => (
-            <div key={i} className="flex items-center gap-2 py-0.5 text-[12px]">
+            <div key={i} className="flex items-center gap-2 py-0.5 text-[0.75rem]">
               <Tag tone="ok">📎</Tag>
               <span className="flex-1">{f.name} <span className="text-ink3">· {who(f.by)} · {f.date}</span></span>
               {x.status !== '완료' && <Button size="sm" variant="ghost" onClick={() => mut.removeTicketFile.mutate({ no: x.no, index: i })}>지우기</Button>}
             </div>
-          )) : <div className="text-[11.5px] text-ink3">첨부된 산출물이 없습니다 (첨부 없이도 검토 요청할 수 있습니다)</div>}
+          )) : <div className="text-[0.71875rem] text-ink3">첨부된 산출물이 없습니다 (첨부 없이도 검토 요청할 수 있습니다)</div>}
           {open && (
             <div className="mt-1.5 flex gap-1.5">
               <input className={`${inp} flex-1`} value={file} onChange={(e) => setFile(e.target.value)} placeholder="문서명 / 링크 / Git 커밋" onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); void addFile(); } }} />
@@ -160,16 +160,16 @@ export function TicketDetailModal({ no, d, people, mut, onClose, onOpenTicket, o
           <Sect>처리 이력 <span className="font-normal text-ink3">{x.hist.length}건 · 최신순</span></Sect>
           <div className="rounded-lg border border-border px-2.5">
             {(allHist ? hist : hist.slice(0, HIST_N)).map((h, i) => (
-              <div key={i} className={`border-b border-border/60 py-1.5 text-[11.5px] last:border-b-0 ${h.comment ? 'bg-panel-alt' : ''}`}>
+              <div key={i} className={`border-b border-border/60 py-1.5 text-[0.71875rem] last:border-b-0 ${h.comment ? 'bg-panel-alt' : ''}`}>
                 <span className="text-ink3">{h.date}</span> <b>{who(h.by)}</b> — {h.text}
               </div>
             ))}
-            {hist.length > HIST_N && <button type="button" className="py-1 text-[11px] font-bold text-teal" onClick={() => setAllHist((v) => !v)}>{allHist ? '접기' : `나머지 ${hist.length - HIST_N}건 더 보기`}</button>}
+            {hist.length > HIST_N && <button type="button" className="py-1 text-[0.6875rem] font-bold text-teal" onClick={() => setAllHist((v) => !v)}>{allHist ? '접기' : `나머지 ${hist.length - HIST_N}건 더 보기`}</button>}
           </div>
         </div>
 
         <div>
-          <div className="grid grid-cols-[70px_1fr] items-center gap-x-2 gap-y-1.5 text-[12px]">
+          <div className="grid grid-cols-[4.375rem_1fr] items-center gap-x-2 gap-y-1.5 text-[0.75rem]">
             <K>담당자</K><span className={hl('assigneeId')}><PersonSelect people={people} value={D.assigneeId} onChange={(v) => setDraft((o) => ({ ...o, assigneeId: v }))} blank="— 지정 필요 —" full disabled={!open} /></span>
             <K>검토자</K><span className={hl('reviewerId')}><PersonSelect people={people} value={D.reviewerId} onChange={(v) => setDraft((o) => ({ ...o, reviewerId: v }))} blank="없음 — 승인자가 바로 검토" full disabled={!open} /></span>
             <K>승인자</K><span className={hl('approverId')}><PersonSelect people={people} value={D.approverId} onChange={(v) => setDraft((o) => ({ ...o, approverId: v }))} blank="— 지정 필요 —" full disabled={!open} /></span>
@@ -178,10 +178,10 @@ export function TicketDetailModal({ no, d, people, mut, onClose, onOpenTicket, o
             <K>마감일</K>
             <span>
               <input type="date" className={`${inp} ${hl('due')}`} value={D.due} disabled={!open} onChange={(e) => setDraft((o) => ({ ...o, due: e.target.value }))} />
-              {overDue && <div className="text-[11px] font-bold text-danger">업무 종료일 초과 — 일정 변경 협의 필요</div>}
+              {overDue && <div className="text-[0.6875rem] font-bold text-danger">업무 종료일 초과 — 일정 변경 협의 필요</div>}
             </span>
-            {open && <><span /><span className={`text-[11px] ${dirty ? 'font-bold text-danger' : 'text-ink3'}`}>{dirty ? '수정 전 — 아래 [수정]을 눌러야 반영됩니다' : '바꾼 뒤 아래 [수정]을 눌러야 반영됩니다'}</span></>}
-            <K>참여자</K><span className="text-[11.5px]">{x.watcherIds.map(who).join(', ') || '-'}</span>
+            {open && <><span /><span className={`text-[0.6875rem] ${dirty ? 'font-bold text-danger' : 'text-ink3'}`}>{dirty ? '수정 전 — 아래 [수정]을 눌러야 반영됩니다' : '바꾼 뒤 아래 [수정]을 눌러야 반영됩니다'}</span></>}
+            <K>참여자</K><span className="text-[0.71875rem]">{x.watcherIds.map(who).join(', ') || '-'}</span>
             <K>진행률</K>
             <span className="flex items-center gap-2">
               <input
@@ -189,7 +189,7 @@ export function TicketDetailModal({ no, d, people, mut, onClose, onOpenTicket, o
                 disabled={!(x.status === '접수' || x.status === '진행중')}
                 onMouseUp={(e) => { const n = +(e.target as HTMLInputElement).value; if (n !== x.prog) void mut.ticketProg.mutateAsync({ no: x.no, pct: n }); }}
                 onKeyUp={(e) => { const n = +(e.target as HTMLInputElement).value; if (n !== x.prog) void mut.ticketProg.mutateAsync({ no: x.no, pct: n }); }}
-                className="w-[130px]" aria-label="진행률"
+                className="w-[8.125rem]" aria-label="진행률"
               />
               <b>{x.prog}%</b>
             </span>
@@ -197,7 +197,7 @@ export function TicketDetailModal({ no, d, people, mut, onClose, onOpenTicket, o
 
           <Sect>업무 원본</Sect>
           {t ? (
-            <div className="grid grid-cols-[70px_1fr] gap-x-2 gap-y-1 text-[11.5px]">
+            <div className="grid grid-cols-[4.375rem_1fr] gap-x-2 gap-y-1 text-[0.71875rem]">
               <K>업무</K><span>{onOpenTask ? <button type="button" className="text-left font-bold text-teal" onClick={() => onOpenTask(t.id)}>{t.code} {t.name}</button> : `${t.code} ${t.name}`}</span>
               <K>기간</K><span>{t.start || t.end ? `${t.start || '-'} ~ ${t.end || '-'}` : '일정 없음'}</span>
               <K>업무 상태</K><span>{t.status} · 계획 {t.planPct}% / 실적 {t.actualPct}%</span>
@@ -210,7 +210,7 @@ export function TicketDetailModal({ no, d, people, mut, onClose, onOpenTicket, o
             <Note tone={x.legacyKey ? undefined : 'bad'}>{x.legacyKey ? `옛 업무 ${x.legacyKey} — 지금 업무 목록에 없음 (연결하지 않음)` : '지금 업무 목록에서 원본 업무를 찾을 수 없습니다 (삭제되었거나 번호 변경)'}</Note>
           )}
           <Sect>발행 정보</Sect>
-          <div className="grid grid-cols-[70px_1fr] gap-x-2 gap-y-1 text-[11.5px]">
+          <div className="grid grid-cols-[4.375rem_1fr] gap-x-2 gap-y-1 text-[0.71875rem]">
             <K>발행</K><span>{x.created} · {who(x.issuerId)}</span>
             {x.memo && <><K>메모</K><span>{x.memo}</span></>}
           </div>
@@ -220,9 +220,9 @@ export function TicketDetailModal({ no, d, people, mut, onClose, onOpenTicket, o
   );
 }
 
-const Sect = ({ children }: { children: ReactNode }) => <div className="mb-1.5 mt-4 text-[12px] font-bold text-ink">{children}</div>;
-const K = ({ children }: { children: ReactNode }) => <span className="text-[11.5px] font-bold text-ink3">{children}</span>;
+const Sect = ({ children }: { children: ReactNode }) => <div className="mb-1.5 mt-4 text-[0.75rem] font-bold text-ink">{children}</div>;
+const K = ({ children }: { children: ReactNode }) => <span className="text-[0.71875rem] font-bold text-ink3">{children}</span>;
 function Note({ children, tone }: { children: ReactNode; tone?: 'warn' | 'bad' }) {
   const c = tone === 'warn' ? 'bg-amber-soft text-ink2' : tone === 'bad' ? 'bg-danger/10 text-danger' : 'bg-panel-alt text-ink2';
-  return <div className={`mt-2 rounded-lg px-3 py-1.5 text-[11.5px] ${c}`}>{children}</div>;
+  return <div className={`mt-2 rounded-lg px-3 py-1.5 text-[0.71875rem] ${c}`}>{children}</div>;
 }

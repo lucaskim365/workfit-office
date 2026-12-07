@@ -1,4 +1,5 @@
 import { T } from '@/shared/theme/tokens';
+import { rem } from '@/shared/lib/uiScale';
 
 interface Series {
   key: string;
@@ -29,7 +30,7 @@ export function GroupedBars({ data, series, w = 460, h = 220, max, grid = 4 }: G
   const barW = Math.min(16, (groupW * 0.62 - barGap * (series.length - 1)) / series.length);
 
   return (
-    <svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet">
+    <svg width="100%" height={h} style={{ height: rem(h) }} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet">
       {Array.from({ length: grid + 1 }).map((_, i) => {
         const y = padT + (ih / grid) * i;
         return <line key={i} x1={padL} y1={y} x2={w - padR} y2={y} stroke={T.border} strokeWidth="1" />;

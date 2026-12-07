@@ -7,10 +7,10 @@ export function CommuteLoadNotice({ className = '' }: { className?: string }) {
   return (
     <div
       role="alert"
-      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-[12.5px] text-amber-900 ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-[0.78125rem] text-amber-900 ${className}`}
     >
       <span>근태를 불러오지 못했습니다. 아래 내용은 실제 기록과 다를 수 있습니다.</span>
-      <button type="button" onClick={retry} className="shrink-0 rounded-lg border border-amber-600/40 bg-white px-2.5 py-1 text-[12px] font-bold text-amber-900 hover:bg-amber-50">
+      <button type="button" onClick={retry} className="shrink-0 rounded-lg border border-amber-600/40 bg-white px-2.5 py-1 text-[0.75rem] font-bold text-amber-900 hover:bg-amber-50">
         다시 시도
       </button>
     </div>

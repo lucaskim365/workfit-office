@@ -125,7 +125,7 @@ export default function ReservationFormSheet({ actor, resources, users, departme
       ) : undefined}
     >
       {!resource ? (
-        <div className="py-14 text-center text-[12px] text-ink3">예약 가능한 자원이 없습니다.</div>
+        <div className="py-14 text-center text-[0.75rem] text-ink3">예약 가능한 자원이 없습니다.</div>
       ) : (
         <form id={formId} onSubmit={submit} className="space-y-3 p-4">
           {error && <ErrorBox>{error}</ErrorBox>}
@@ -135,7 +135,7 @@ export default function ReservationFormSheet({ actor, resources, users, departme
               {bookable.map((r) => <option key={r.id} value={r.id}>[{RESOURCE_TYPE_LABELS[r.typeCode]}] {r.name}{r.location ? ` · ${r.location}` : ''}</option>)}
             </select>
           </label>
-          <p className={`rounded-xl px-3 py-2 text-[11.5px] font-semibold ${resource.approvalMode === 'APPROVAL' ? 'bg-amber-500/10 text-amber-700' : 'bg-teal-soft/20 text-teal'}`}>
+          <p className={`rounded-xl px-3 py-2 text-[0.71875rem] font-semibold ${resource.approvalMode === 'APPROVAL' ? 'bg-amber-500/10 text-amber-700' : 'bg-teal-soft/20 text-teal'}`}>
             {resource.approvalMode === 'APPROVAL'
               ? `담당자(${users.find((u) => u.id === resource.managerUserId)?.name ?? '미지정'}) 승인 후 확정됩니다.`
               : '신청하면 바로 확정됩니다.'} 다른 예약과 겹치지 않으면 원하는 시간에 예약할 수 있습니다.
@@ -172,7 +172,7 @@ export default function ReservationFormSheet({ actor, resources, users, departme
           </label>
           <label className={labelClass}>
             사용 목적
-            <textarea required maxLength={500} rows={3} value={purpose} disabled={busy} onChange={(e) => setPurpose(e.target.value)} placeholder="사용 목적과 필요한 내용을 입력하세요." className="mt-1 w-full rounded-xl border border-border bg-panel p-3 text-[13px] font-normal text-ink outline-none focus:border-teal disabled:opacity-50" />
+            <textarea required maxLength={500} rows={3} value={purpose} disabled={busy} onChange={(e) => setPurpose(e.target.value)} placeholder="사용 목적과 필요한 내용을 입력하세요." className="mt-1 w-full rounded-xl border border-border bg-panel p-3 text-[0.8125rem] font-normal text-ink outline-none focus:border-teal disabled:opacity-50" />
           </label>
         </form>
       )}

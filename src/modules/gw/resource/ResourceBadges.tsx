@@ -19,9 +19,9 @@ const RESOURCE_TONE: Record<ResourceStatus, string> = {
 };
 
 export function ReservationStatusBadge({ status }: { status: ReservationStatus }) {
-  return <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${RESERVATION_TONE[status]}`}>{RESERVATION_STATUS_LABELS[status]}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-[0.625rem] font-bold ${RESERVATION_TONE[status]}`}>{RESERVATION_STATUS_LABELS[status]}</span>;
 }
 
 export function ResourceStatusBadge({ status }: { status: ResourceStatus }) {
-  return <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${RESOURCE_TONE[status]}`}>{RESOURCE_STATUS_LABELS[status]}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-[0.625rem] font-bold ${RESOURCE_TONE[status]}`}>{RESOURCE_STATUS_LABELS[status]}</span>;
 }

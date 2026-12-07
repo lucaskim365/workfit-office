@@ -5,7 +5,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
  *
  * 그룹웨어 화면들이 같은 용도의 버튼을 조금씩 다른 Tailwind 조합으로 60여 곳에 손으로
  * 적고 있었다. `hover:bg-ink3/8`과 `hover:bg-panel-alt`, `px-4`와 `px-5`,
- * `text-[11px]`과 `text-[11.5px]`처럼 의도한 차이가 아니라 그때그때 달라진 것들이라
+ * `text-[0.6875rem]`과 `text-[0.71875rem]`처럼 의도한 차이가 아니라 그때그때 달라진 것들이라
  * 화면을 옮겨 다니면 미세하게 어긋나 보인다.
  *
  * 여기 없는 모양이 필요하면 `className`으로 덧붙이지 말고 variant를 늘린다. 덧붙이기
@@ -41,9 +41,9 @@ const VARIANT: Record<ButtonVariant, string> = {
 
 const SIZE: Record<ButtonSize, string> = {
   /** 목록 행·카드 안. */
-  sm: 'rounded-md px-2.5 py-1.5 text-[10px]',
+  sm: 'rounded-md px-2.5 py-1.5 text-[0.625rem]',
   /** 툴바·모달 푸터. */
-  md: 'rounded-lg px-4 py-2 text-[11px]',
+  md: 'rounded-lg px-4 py-2 text-[0.6875rem]',
 };
 
 interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> {

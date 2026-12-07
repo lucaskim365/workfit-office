@@ -7,7 +7,7 @@ import { describeBirthday } from '@/domain/birthday/engine';
 import { DateInput } from '@/shared/ui/form/DateInput';
 
 const inputClass =
-  'w-full rounded-lg border border-border-hi bg-transparent px-3 py-2 text-[12.5px] text-ink outline-none focus:border-teal focus:ring-1 focus:ring-teal/30';
+  'w-full rounded-lg border border-border-hi bg-transparent px-3 py-2 text-[0.78125rem] text-ink outline-none focus:border-teal focus:ring-1 focus:ring-teal/30';
 
 /**
  * 프로필 설정 > 인사 정보(본인 입력).
@@ -17,7 +17,7 @@ const inputClass =
 export default function MyPersonalInfoSection({ user }: { user: User }) {
   const { data: profiles, isLoading } = useEmployeeProfiles();
   if (isLoading || !profiles) {
-    return <p className="text-[11.5px] text-ink3">불러오는 중…</p>;
+    return <p className="text-[0.71875rem] text-ink3">불러오는 중…</p>;
   }
   const mine = profiles.find((p) => p.userId === user.id || p.id === user.id) ?? null;
   // 저장 후 다시 읽힌 값으로 폼을 새로 채운다
@@ -65,7 +65,7 @@ function MyPersonalInfoForm({ user, profile }: { user: User; profile: EmployeePr
 
   const field = (label: string, value: string, set: (v: string) => void, props: Record<string, string> = {}) => (
     <div>
-      <label className="mb-0.5 block text-[10.5px] font-bold text-ink3">{label}</label>
+      <label className="mb-0.5 block text-[0.65625rem] font-bold text-ink3">{label}</label>
       <input value={value} onChange={(e) => set(e.target.value)} className={inputClass} {...props} />
     </div>
   );
@@ -80,37 +80,37 @@ function MyPersonalInfoForm({ user, profile }: { user: User; profile: EmployeePr
         <div className="col-span-2">{field('주소', address, setAddress)}</div>
 
         <div className="col-span-2">
-          <label className="mb-0.5 block text-[10.5px] font-bold text-ink3">생년월일</label>
+          <label className="mb-0.5 block text-[0.65625rem] font-bold text-ink3">생년월일</label>
           <div className="flex flex-wrap items-center gap-3">
-            <DateInput value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className={`${inputClass} !w-[170px]`} />
-            <label className="flex cursor-pointer items-center gap-1.5 text-[12px] font-bold text-ink">
+            <DateInput value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className={`${inputClass} !w-[10.625rem]`} />
+            <label className="flex cursor-pointer items-center gap-1.5 text-[0.75rem] font-bold text-ink">
               <input type="checkbox" checked={birthLunar} onChange={(e) => setBirthLunar(e.target.checked)} className="h-4 w-4 accent-teal" />
               음력
             </label>
-            <label className="flex cursor-pointer items-center gap-1.5 text-[12px] font-bold text-ink">
+            <label className="flex cursor-pointer items-center gap-1.5 text-[0.75rem] font-bold text-ink">
               <input type="checkbox" checked={birthdayPublic} onChange={(e) => setBirthdayPublic(e.target.checked)} className="h-4 w-4 accent-teal" />
               생일 공개
             </label>
             {birthDate && (
-              <button type="button" onClick={() => setBirthDate('')} className="text-[11px] font-semibold text-ink3 hover:text-danger">
+              <button type="button" onClick={() => setBirthDate('')} className="text-[0.6875rem] font-semibold text-ink3 hover:text-danger">
                 지우기
               </button>
             )}
           </div>
-          <p className="mt-1 text-[10.5px] text-ink3">
+          <p className="mt-1 text-[0.65625rem] text-ink3">
             {birthdayText ? `생일: ${birthdayText}. ` : ''}
             음력이면 매년 양력 날짜로 바꿔 계산합니다. 공개를 끄면 생일 알림·게시에서 빠집니다.
           </p>
         </div>
       </div>
 
-      {msg && <p className="mb-2 text-[11.5px] font-semibold text-teal">{msg}</p>}
-      {err && <p className="mb-2 text-[11.5px] font-semibold text-danger">{err}</p>}
+      {msg && <p className="mb-2 text-[0.71875rem] font-semibold text-teal">{msg}</p>}
+      {err && <p className="mb-2 text-[0.71875rem] font-semibold text-danger">{err}</p>}
 
       <button
         onClick={() => void save()}
         disabled={update.isPending}
-        className="rounded-lg bg-navy px-5 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-50"
+        className="rounded-lg bg-navy px-5 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-50"
       >
         {update.isPending ? '저장 중…' : '인사 정보 저장'}
       </button>

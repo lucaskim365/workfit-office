@@ -38,7 +38,7 @@ const EXPENSE_TONE: Record<ExpenseStatus, Tone> = { none: 'mute', drafting: 'inf
 
 const num = `${bizTd} text-right tabular-nums`;
 /** 두 줄 칸의 아랫줄(덜 중요한 값) */
-const sub = 'text-[11px] text-ink3';
+const sub = 'text-[0.6875rem] text-ink3';
 /** 끝난 칸의 배경 — 끝난 것과 남은 것을 한눈에 가른다(화면 위 '완료' 범례와 같은 색) */
 export const DONE_BG = 'bg-ok/10';
 const done = (yes: boolean) => (yes ? DONE_BG : '');
@@ -109,7 +109,7 @@ export function PurchaseTable({ rows, optionRows, filters, onFilters, groupMode,
   const renderRow = (r: PurchasePayment) => {
     const account = accounts[vendorKey(r.vendor)];
     const items = (
-      <button onClick={() => onPeek(r)} title={r.items.join(', ')} className="flex items-center gap-1 text-[11px] font-medium text-ink2 hover:text-teal">
+      <button onClick={() => onPeek(r)} title={r.items.join(', ')} className="flex items-center gap-1 text-[0.6875rem] font-medium text-ink2 hover:text-teal">
         <FileText size={11} className="shrink-0 text-ink3" />
         <span className="underline decoration-border-hi underline-offset-2">{shortItems(r.items)}</span>
       </button>
@@ -140,7 +140,7 @@ export function PurchaseTable({ rows, optionRows, filters, onFilters, groupMode,
             disabled={readOnly}
             onClick={() => onPatch(r.id, { salesVatCollected: !r.salesVatCollected })}
             title={readOnly ? undefined : '누르면 바뀝니다'}
-            className={`h-6 w-8 rounded-md text-[11px] font-semibold ${r.salesVatCollected ? 'text-ok' : 'bg-danger/10 text-danger'}`}
+            className={`h-6 w-8 rounded-md text-[0.6875rem] font-semibold ${r.salesVatCollected ? 'text-ok' : 'bg-danger/10 text-danger'}`}
           >
             {r.salesVatCollected ? 'O' : 'X'}
           </button>
@@ -166,7 +166,7 @@ export function PurchaseTable({ rows, optionRows, filters, onFilters, groupMode,
                 disabled={readOnly}
                 onClick={() => onPatch(r.id, { taxRequested: !r.taxRequested })}
                 title={readOnly ? undefined : '누르면 바뀝니다'}
-                className={`rounded-full px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${r.taxRequested ? 'bg-amber/10 text-amber' : 'bg-ink3/10 text-ink3'}`}
+                className={`rounded-full px-2 py-0.5 text-[0.625rem] font-medium whitespace-nowrap ${r.taxRequested ? 'bg-amber/10 text-amber' : 'bg-ink3/10 text-ink3'}`}
               >
                 {r.taxRequested ? '발행 요청함' : '발행 요청'}
               </button>
@@ -196,7 +196,7 @@ export function PurchaseTable({ rows, optionRows, filters, onFilters, groupMode,
       <thead>
         <tr>
           {headGroups.map((g, i) => (
-            <th key={i} colSpan={g.span} className={`border-l border-panel px-3 py-1.5 text-center text-[10.5px] font-semibold whitespace-nowrap first:border-l-0 ${g.tone}`}>
+            <th key={i} colSpan={g.span} className={`border-l border-panel px-3 py-1.5 text-center text-[0.65625rem] font-semibold whitespace-nowrap first:border-l-0 ${g.tone}`}>
               {g.label}
             </th>
           ))}
@@ -252,7 +252,7 @@ function GroupHead({ group, colCount, open, onToggle }: { group: PaymentGroup; c
   return (
     <tr className="bg-panel-alt/70">
       <td colSpan={colCount} className="border-b border-border px-3 py-2">
-        <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-2 text-left text-[12px]">
+        <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-2 text-left text-[0.75rem]">
           {open ? <ChevronDown size={14} className="shrink-0 text-ink3" /> : <ChevronRight size={14} className="shrink-0 text-ink3" />}
           <span className="font-semibold text-ink">{group.client}</span>
           <span className="text-ink3">{group.bizType}</span>
@@ -295,7 +295,7 @@ function Th2({ top, bottom, right = false, topExtra, bottomExtra }: { top: strin
   );
 }
 
-const dateLabel = 'w-6 shrink-0 text-[10px] text-ink3';
+const dateLabel = 'w-6 shrink-0 text-[0.625rem] text-ink3';
 
 /** 날짜 한 줄(읽기 전용) — 앞에 무슨 날짜인지 작은 이름표 */
 function DateLine({ label, value }: { label: string; value: string }) {

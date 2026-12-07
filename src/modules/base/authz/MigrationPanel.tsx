@@ -43,7 +43,7 @@ export function MigrationPanel({ org }: { org: OrgForAuthz }) {
     () => (groupsQ.data && !org.isLoading ? planMigration(groupsQ.data, toLegacyOrg(org), toLegacyUsers(org)) : null),
     [groupsQ.data, org],
   );
-  if (!plan) return <div className="grid h-60 place-items-center text-[12.5px] text-ink3">불러오는 중…</div>;
+  if (!plan) return <div className="grid h-60 place-items-center text-[0.78125rem] text-ink3">불러오는 중…</div>;
 
   const diffRows = plan.rows.filter((r) => r.missing.length || r.extra.length || r.scopeChanged.length);
   const superRows = plan.rows.filter((r) => r.superOnly.length);
@@ -69,16 +69,16 @@ export function MigrationPanel({ org }: { org: OrgForAuthz }) {
   };
 
   const stat = (label: string, value: number, tone?: string) => (
-    <div className="rounded-[10px] border border-border bg-panel px-4 py-3">
-      <div className="text-[11.5px] text-ink3">{label}</div>
-      <div className={`mt-1 text-[22px] font-extrabold tabular-nums ${tone ?? 'text-ink'}`}>{value}</div>
+    <div className="rounded-[0.625rem] border border-border bg-panel px-4 py-3">
+      <div className="text-[0.71875rem] text-ink3">{label}</div>
+      <div className={`mt-1 text-[1.375rem] font-extrabold tabular-nums ${tone ?? 'text-ink'}`}>{value}</div>
     </div>
   );
 
   return (
     <div className="flex flex-col gap-3.5">
       <Card title="새 권한 체계로 옮기기" bodyClassName="p-5">
-        <p className="m-0 text-[12.5px] leading-relaxed text-ink2">
+        <p className="m-0 text-[0.78125rem] leading-relaxed text-ink2">
           지금 쓰는 역할 그룹과 임원·부서장·운영자 판정을 새 역할로 바꿉니다. 아래 표에서 사람마다 옮기기 전과 후의 권한을 비교해 보고 옮기세요. 지금 역할 그룹 데이터는 그대로 남습니다.
         </p>
         <div className="mt-4 grid grid-cols-4 gap-3">
@@ -89,16 +89,16 @@ export function MigrationPanel({ org }: { org: OrgForAuthz }) {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {plan.roles.map((r) => (
-            <span key={r.id} className="rounded-full border border-border px-3 py-1 text-[11.5px] text-ink2">
+            <span key={r.id} className="rounded-full border border-border px-3 py-1 text-[0.71875rem] text-ink2">
               <b className="text-ink">{r.name}</b> 권한 {r.kind === 'super' ? '관리자 전체' : `${r.permissions.length}개`} · 지정 {plan.assignments.filter((a) => a.roleId === r.id).length}건
             </span>
           ))}
         </div>
         <div className="mt-5 flex items-center justify-end gap-3 border-t border-border pt-4">
-          {error && <span className="mr-auto text-[12px] text-danger">{error}</span>}
-          {!isSuperAdmin && <span className="mr-auto text-[12px] text-ink3">최고 관리자만 옮길 수 있습니다.</span>}
+          {error && <span className="mr-auto text-[0.75rem] text-danger">{error}</span>}
+          {!isSuperAdmin && <span className="mr-auto text-[0.75rem] text-ink3">최고 관리자만 옮길 수 있습니다.</span>}
           {diffRows.length > 0 && (
-            <label className="flex cursor-pointer items-center gap-2 text-[12px] text-ink2">
+            <label className="flex cursor-pointer items-center gap-2 text-[0.75rem] text-ink2">
               <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} className="accent-[var(--color-teal)]" />
               권한이 달라지는 {diffRows.length}명을 확인했습니다
             </label>
@@ -113,16 +113,16 @@ export function MigrationPanel({ org }: { org: OrgForAuthz }) {
         title="사람별 비교"
         bodyClassName="p-0"
         action={
-          <label className="flex cursor-pointer items-center gap-1.5 text-[11.5px] font-semibold text-ink2">
+          <label className="flex cursor-pointer items-center gap-1.5 text-[0.71875rem] font-semibold text-ink2">
             <input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} className="accent-[var(--color-teal)]" />
             달라지는 사람만
           </label>
         }
       >
-        <table className="w-full border-collapse text-[12px]">
+        <table className="w-full border-collapse text-[0.75rem]">
           <thead>
-            <tr className="text-left text-[10.5px] text-ink2">
-              <th className="w-[220px] border-b border-border bg-panel-alt px-5 py-2.5 font-bold">직원</th>
+            <tr className="text-left text-[0.65625rem] text-ink2">
+              <th className="w-[13.75rem] border-b border-border bg-panel-alt px-5 py-2.5 font-bold">직원</th>
               <th className="border-b border-border bg-panel-alt px-3 py-2.5 font-bold">달라지는 점</th>
             </tr>
           </thead>
@@ -150,7 +150,7 @@ function Row({ r }: { r: MigrationRow }) {
     <tr className="border-b border-border/60 align-top last:border-b-0">
       <td className="px-5 py-2.5">
         <div className="font-bold text-ink">{r.user.name}</div>
-        <div className="text-[11px] text-ink3">
+        <div className="text-[0.6875rem] text-ink3">
           {r.user.dept} · {r.user.position}
         </div>
       </td>

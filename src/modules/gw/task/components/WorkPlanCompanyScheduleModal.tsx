@@ -66,21 +66,21 @@ export function WorkPlanCompanyScheduleModal({
         {/* 안내 배너 */}
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-amber-800 dark:text-amber-200">
           <Megaphone size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
-          <div className="text-[11.5px] leading-relaxed">
+          <div className="text-[0.71875rem] leading-relaxed">
             <span className="font-extrabold">전사 공통 중요 일정</span>은 모든 임직원의 업무계획 상단에 빨간색 강조 텍스트로 공유됩니다.
             (예: 전체 회식, 선포식, 사내 행사, 프로젝트 오픈일 등)
           </div>
         </div>
 
         {/* 날짜 표시 */}
-        <div className="flex items-center gap-1.5 text-[12px] font-bold text-ink">
+        <div className="flex items-center gap-1.5 text-[0.75rem] font-bold text-ink">
           <Calendar size={14} className="text-teal" />
           <span>{formattedDate}</span>
         </div>
 
         {/* 입력란 */}
         <div className="space-y-1">
-          <label className="block text-[11px] font-bold text-ink2">
+          <label className="block text-[0.6875rem] font-bold text-ink2">
             주요 일정 내용
           </label>
           {/* Enter = 줄바꿈, Ctrl·Cmd+Enter = 저장 */}
@@ -96,7 +96,7 @@ export function WorkPlanCompanyScheduleModal({
               }
             }}
             placeholder={'예: 16시. 선포식(7층)\n전체 회식 (17:00~)'}
-            className="w-full resize-y rounded-xl border leading-relaxed border-border-hi bg-panel px-3 py-2 text-[12px] font-semibold text-rose-600 dark:text-rose-400 outline-none focus:border-rose-500 placeholder:text-ink3 placeholder:font-normal"
+            className="w-full resize-y rounded-xl border leading-relaxed border-border-hi bg-panel px-3 py-2 text-[0.75rem] font-semibold text-rose-600 dark:text-rose-400 outline-none focus:border-rose-500 placeholder:text-ink3 placeholder:font-normal"
           />
         </div>
 

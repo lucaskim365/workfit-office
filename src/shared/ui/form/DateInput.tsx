@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useHolidays } from '@/features/holiday/useHolidays';
 import { buildMonthGrid, dayTone, isDateSelectable, isRestDay, shiftMonth, toDateStr, type DayTone } from './datePickerGrid';
+import { rem, uiScale } from '@/shared/lib/uiScale';
 
 type DateInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   /** 주말·공휴일 관리에 등록된 날만 고를 수 있다(직접 입력 불가, 달력으로만) */
@@ -84,10 +85,10 @@ function DatePopup({ input, onClose, restDaysOnly }: { input: React.RefObject<HT
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const popRef = useRef<HTMLDivElement>(null);
 
-  // 화면 배율(body zoom) 안의 고정 위치라 좌표를 배율로 나눈다
+  // 고정 위치 — 디자인 단위(px 숫자)로 계산하고 rem 으로 그린다. 화면 좌표는 글자 크기 배율로 나눈다
   const place = useCallback(() => {
     if (!input.current) return;
-    const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--font-scale')) || 1;
+    const zoom = uiScale();
     const r = input.current.getBoundingClientRect();
     const vw = window.innerWidth / zoom;
     const vh = window.innerHeight / zoom;
@@ -135,14 +136,14 @@ function DatePopup({ input, onClose, restDaysOnly }: { input: React.RefObject<HT
       ref={popRef}
       role="dialog"
       aria-label="날짜 선택"
-      style={{ left: pos.left, top: pos.top, width: POPUP_W }}
+      style={{ left: rem(pos.left), top: rem(pos.top), width: rem(POPUP_W) }}
       className="fixed z-[1000001] rounded-xl border border-border bg-panel p-2.5 shadow-xl"
     >
       <div className="mb-1.5 flex items-center justify-between">
         <button type="button" aria-label="이전 달" onClick={() => move(-1)} className="grid h-7 w-7 place-items-center rounded-md text-ink2 hover:bg-panel-alt">
           <ChevronLeft size={15} />
         </button>
-        <span className="text-[13px] font-bold text-ink">
+        <span className="text-[0.8125rem] font-bold text-ink">
           {view.year}년 {view.month}월
         </span>
         <button type="button" aria-label="다음 달" onClick={() => move(1)} className="grid h-7 w-7 place-items-center rounded-md text-ink2 hover:bg-panel-alt">
@@ -151,7 +152,7 @@ function DatePopup({ input, onClose, restDaysOnly }: { input: React.RefObject<HT
       </div>
       <div className="grid grid-cols-7 text-center">
         {WEEKDAYS.map((w, i) => (
-          <span key={w} className={`py-1 text-[10.5px] font-bold ${i === 0 ? 'text-danger' : i === 6 ? 'text-blue' : 'text-ink3'}`}>
+          <span key={w} className={`py-1 text-[0.65625rem] font-bold ${i === 0 ? 'text-danger' : i === 6 ? 'text-blue' : 'text-ink3'}`}>
             {w}
           </span>
         ))}
@@ -167,7 +168,7 @@ function DatePopup({ input, onClose, restDaysOnly }: { input: React.RefObject<HT
               title={holidayName}
               disabled={!enabled}
               onClick={() => pick(c.date)}
-              className={`relative mx-auto my-px grid h-8 w-8 place-items-center rounded-full text-[12px] font-semibold ${tone} ${
+              className={`relative mx-auto my-px grid h-8 w-8 place-items-center rounded-full text-[0.75rem] font-semibold ${tone} ${
                 selected ? 'bg-teal' : 'hover:bg-panel-alt'
               } ${c.inMonth ? '' : 'opacity-35'} ${c.date === today && !selected ? 'ring-1 ring-teal' : ''} disabled:cursor-not-allowed disabled:opacity-20`}
             >
@@ -182,7 +183,7 @@ function DatePopup({ input, onClose, restDaysOnly }: { input: React.RefObject<HT
           type="button"
           disabled={!canPick(today)}
           onClick={() => pick(today)}
-          className="rounded-md px-2.5 py-1 text-[11.5px] font-bold text-teal hover:bg-teal/10 disabled:opacity-40"
+          className="rounded-md px-2.5 py-1 text-[0.71875rem] font-bold text-teal hover:bg-teal/10 disabled:opacity-40"
         >
           오늘
         </button>

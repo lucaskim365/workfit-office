@@ -1,4 +1,5 @@
 import { T } from '@/shared/theme/tokens';
+import { rem } from '@/shared/lib/uiScale';
 
 export interface DivergingDatum {
   label: string;
@@ -43,7 +44,7 @@ export function DivergingBars({
   const barW = Math.min(26, slot * 0.5);
 
   return (
-    <svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet">
+    <svg width="100%" height={h} style={{ height: rem(h) }} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet">
       {/* 0 기준선 */}
       <line x1={padL} y1={mid} x2={w - padR} y2={mid} stroke={T.borderHi} strokeWidth="1" />
       {data.map((d, i) => {

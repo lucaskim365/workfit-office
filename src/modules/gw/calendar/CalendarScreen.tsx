@@ -318,12 +318,12 @@ function LocalCalendarScreen() {
     setModalTarget(target);
   };
 
-  if (loading) return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center text-[12px] font-semibold text-ink3">일정을 불러오는 중…</div>;
-  if (queryError) return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center px-5 text-center text-[12px] font-semibold text-danger">일정을 불러오지 못했습니다.<br />{queryError instanceof Error ? queryError.message : ''}</div>;
-  if (!actor) return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center text-[12px] font-semibold text-ink3">사용자 정보를 불러올 수 없습니다.</div>;
+  if (loading) return <div className="grid min-h-[60vh] place-items-center text-[0.75rem] font-semibold text-ink3">일정을 불러오는 중…</div>;
+  if (queryError) return <div className="grid min-h-[60vh] place-items-center px-5 text-center text-[0.75rem] font-semibold text-danger">일정을 불러오지 못했습니다.<br />{queryError instanceof Error ? queryError.message : ''}</div>;
+  if (!actor) return <div className="grid min-h-[60vh] place-items-center text-[0.75rem] font-semibold text-ink3">사용자 정보를 불러올 수 없습니다.</div>;
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[93.75rem] px-4 py-5 sm:px-6 sm:py-6">
       <GwHead
         icon="📅"
         name="캘린더"
@@ -331,7 +331,7 @@ function LocalCalendarScreen() {
         right={(
           <div className="flex items-center gap-2">
             {!authenticatedUser && (
-              <select value={actor.id} onChange={(event) => { setDemoUserId(event.target.value); setModalTarget(null); setTab('me'); setTeamDeptSel(ALL_DEPTS); }} title="사용자 선택" className="h-9 rounded-lg border border-amber/30 bg-amber-soft/30 px-3 text-[10.5px] font-bold text-ink outline-none">
+              <select value={actor.id} onChange={(event) => { setDemoUserId(event.target.value); setModalTarget(null); setTab('me'); setTeamDeptSel(ALL_DEPTS); }} title="사용자 선택" className="h-9 rounded-lg border border-amber/30 bg-amber-soft/30 px-3 text-[0.65625rem] font-bold text-ink outline-none">
                 {users.filter((user) => user.status === '사용').map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}
               </select>
             )}
@@ -344,7 +344,7 @@ function LocalCalendarScreen() {
                     key={key}
                     type="button"
                     onClick={() => setTab(key)}
-                    className={`rounded-md px-3 py-1.5 text-[11.5px] font-bold transition-colors ${activeTab === key ? 'bg-teal text-white' : 'text-ink3 hover:text-ink2'}`}
+                    className={`rounded-md px-3 py-1.5 text-[0.71875rem] font-bold transition-colors ${activeTab === key ? 'bg-teal text-white' : 'text-ink3 hover:text-ink2'}`}
                   >
                     {label}
                   </button>
@@ -355,34 +355,34 @@ function LocalCalendarScreen() {
         )}
       />
 
-      {notice && <div aria-live="polite" className="mt-4 rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2 text-[10.5px] font-semibold text-teal">{notice}</div>}
+      {notice && <div aria-live="polite" className="mt-4 rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2 text-[0.65625rem] font-semibold text-teal">{notice}</div>}
 
       {/*
         2열 레이아웃: 좌측(선택한 날짜 카드 + 상세 일정) / 우측(월간 캘린더).
-        화면 배율(body zoom)을 따라가도록 뷰포트 대신 컨테이너 폭으로 나눈다.
+        글자 크기 배율을 따라가도록 뷰포트 대신 컨테이너 폭으로 나눈다.
         좌측은 좁게 두고 달력에 폭을 몰아 줘 칸 안의 중요 일정이 잘리지 않게 한다.
       */}
       <div className="@container mt-5">
-      <div className="flex flex-col items-start gap-4 @min-[860px]:flex-row @min-[860px]:items-stretch">
+      <div className="flex flex-col items-start gap-4 @min-[53.75rem]:flex-row @min-[53.75rem]:items-stretch">
         {/* ── 좌측 패널: 선택한 날의 상세 일정 ── */}
-        <aside className="flex w-full shrink-0 flex-col gap-3.5 @min-[860px]:w-[250px] @min-[1200px]:w-[280px]">
+        <aside className="flex w-full shrink-0 flex-col gap-3.5 @min-[53.75rem]:w-[15.625rem] @min-[75rem]:w-[17.5rem]">
           {/* 선택일 헤더 카드 */}
           <div className="rounded-xl border border-border bg-panel p-3.5 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[14px] font-extrabold text-ink">{dayTitle(selectedDate)}</span>
+                  <span className="text-[0.875rem] font-extrabold text-ink">{dayTitle(selectedDate)}</span>
                   {selectedDate === today && (
-                    <span className="rounded bg-teal px-1.5 py-0.5 text-[9.5px] font-extrabold text-white">
+                    <span className="rounded bg-teal px-1.5 py-0.5 text-[0.59375rem] font-extrabold text-white">
                       오늘
                     </span>
                   )}
                   {selectedHoliday && (
-                    <span className="text-[11px] font-bold text-danger">{selectedHoliday}</span>
+                    <span className="text-[0.6875rem] font-bold text-danger">{selectedHoliday}</span>
                   )}
                 </div>
                 {selectedImportant && (
-                  <p className="mt-0.5 whitespace-pre-line text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                  <p className="mt-0.5 whitespace-pre-line text-[0.6875rem] font-bold text-rose-600 dark:text-rose-400">
                     {selectedImportant}
                   </p>
                 )}
@@ -402,12 +402,12 @@ function LocalCalendarScreen() {
           </div>
 
           {/* 선택한 날의 상세 일정 목록 — 데스크톱에서는 달력 높이까지 늘어나고 목록은 안에서 스크롤한다 */}
-          <div className="relative rounded-xl border border-border bg-panel shadow-sm @min-[860px]:min-h-[200px] @min-[860px]:flex-1">
-            <div className="flex flex-col p-3.5 @min-[860px]:absolute @min-[860px]:inset-0">
+          <div className="relative rounded-xl border border-border bg-panel shadow-sm @min-[53.75rem]:min-h-[12.5rem] @min-[53.75rem]:flex-1">
+            <div className="flex flex-col p-3.5 @min-[53.75rem]:absolute @min-[53.75rem]:inset-0">
             <div className="mb-2.5 flex shrink-0 items-center justify-between border-b border-border/60 pb-2">
               <div className="flex items-center gap-1.5">
-                <span className="text-[12.5px] font-extrabold text-ink">상세 일정</span>
-                <span className="rounded-full bg-panel-alt px-1.5 py-0.2 text-[10px] font-bold text-ink3">
+                <span className="text-[0.78125rem] font-extrabold text-ink">상세 일정</span>
+                <span className="rounded-full bg-panel-alt px-1.5 py-0.2 text-[0.625rem] font-bold text-ink3">
                   {selectedDayEvents.length}건
                 </span>
               </div>
@@ -415,10 +415,10 @@ function LocalCalendarScreen() {
 
             {selectedDayEvents.length === 0 ? (
               <div className="py-6 text-center">
-                <p className="text-[11px] font-medium text-ink3">등록된 일정이 없습니다.</p>
+                <p className="text-[0.6875rem] font-medium text-ink3">등록된 일정이 없습니다.</p>
               </div>
             ) : (
-              <ul className="max-h-[260px] divide-y divide-border/60 overflow-y-auto pr-0.5 @min-[860px]:max-h-none @min-[860px]:min-h-0 @min-[860px]:flex-1">
+              <ul className="max-h-[16.25rem] divide-y divide-border/60 overflow-y-auto pr-0.5 @min-[53.75rem]:max-h-none @min-[53.75rem]:min-h-0 @min-[53.75rem]:flex-1">
                 {selectedDayEvents.map((event) => {
                   const owner = isTeam ? teamLabelOf(event) : ownerNameOf(event);
                   const masked = isTeam && isMaskedForSupervisor(actor.id, event);
@@ -429,17 +429,17 @@ function LocalCalendarScreen() {
                   const isTrip = event.title.includes('[출장]');
                   const isOutside = event.eventType === 'OUTSIDE' && !isTrip;
 
-                  let badge = <span className="shrink-0 rounded px-1 text-[9.5px] font-medium text-ink3">일반</span>;
+                  let badge = <span className="shrink-0 rounded px-1 text-[0.59375rem] font-medium text-ink3">일반</span>;
                   if (isCompany) {
-                    badge = <span className="shrink-0 rounded bg-teal-500/[0.07] px-1 text-[9.5px] font-medium text-teal">사내행사</span>;
+                    badge = <span className="shrink-0 rounded bg-teal-500/[0.07] px-1 text-[0.59375rem] font-medium text-teal">사내행사</span>;
                   } else if (isVacation) {
-                    badge = <span className={`shrink-0 rounded px-1 text-[9.5px] font-medium ${PERSON_TONES.leave.chip}`}>휴가</span>;
+                    badge = <span className={`shrink-0 rounded px-1 text-[0.59375rem] font-medium ${PERSON_TONES.leave.chip}`}>휴가</span>;
                   } else if (isTrip) {
-                    badge = <span className={`shrink-0 rounded px-1 text-[9.5px] font-medium ${PERSON_TONES.trip.chip}`}>출장</span>;
+                    badge = <span className={`shrink-0 rounded px-1 text-[0.59375rem] font-medium ${PERSON_TONES.trip.chip}`}>출장</span>;
                   } else if (isOutside) {
-                    badge = <span className={`shrink-0 rounded px-1 text-[9.5px] font-medium ${PERSON_TONES.outside.chip}`}>외근</span>;
+                    badge = <span className={`shrink-0 rounded px-1 text-[0.59375rem] font-medium ${PERSON_TONES.outside.chip}`}>외근</span>;
                   } else if (isMeeting) {
-                    badge = <span className={`shrink-0 rounded px-1 text-[9.5px] font-medium ${PERSON_TONES.meeting.chip}`}>회의</span>;
+                    badge = <span className={`shrink-0 rounded px-1 text-[0.59375rem] font-medium ${PERSON_TONES.meeting.chip}`}>회의</span>;
                   }
 
                   // 제목의 [휴가]/[출장]/[외근] 접두어는 뱃지와 겹치므로 뗀다
@@ -447,11 +447,11 @@ function LocalCalendarScreen() {
                   const row = (
                     <>
                       {badge}
-                      <span className={`min-w-0 flex-1 truncate text-[11.5px] font-semibold ${masked ? 'text-ink3' : 'text-ink'}`}>
+                      <span className={`min-w-0 flex-1 truncate text-[0.71875rem] font-semibold ${masked ? 'text-ink3' : 'text-ink'}`}>
                         {title}
                       </span>
                       {!event.allDay && (
-                        <span className="shrink-0 text-[10px] font-semibold text-teal">{scheduleTime(event)}</span>
+                        <span className="shrink-0 text-[0.625rem] font-semibold text-teal">{scheduleTime(event)}</span>
                       )}
                     </>
                   );
@@ -486,7 +486,7 @@ function LocalCalendarScreen() {
             <button type="button" onClick={() => setMonth(moveCalendarMonth(month, -1))} aria-label="이전 달" className="grid h-8 w-8 place-items-center rounded-lg border border-border text-ink2 hover:bg-panel-alt">‹</button>
             <Button size="sm" onClick={() => { setMonth(today.slice(0, 7)); setSelectedDate(today); }}>오늘</Button>
             <button type="button" onClick={() => setMonth(moveCalendarMonth(month, 1))} aria-label="다음 달" className="grid h-8 w-8 place-items-center rounded-lg border border-border text-ink2 hover:bg-panel-alt">›</button>
-            <h2 className="ml-1 text-[15px] font-extrabold text-ink">{monthLabel(month)}{isTeam ? ' · 팀 일정' : ''}</h2>
+            <h2 className="ml-1 text-[0.9375rem] font-extrabold text-ink">{monthLabel(month)}{isTeam ? ' · 팀 일정' : ''}</h2>
 
             {/* 내 일정 탭일 때: 관련 일정 필터 칩 */}
             {!isTeam && (
@@ -499,7 +499,7 @@ function LocalCalendarScreen() {
                     key={key}
                     type="button"
                     onClick={() => setScopeFilter(key)}
-                    className={`flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10.5px] font-bold transition-all ${
+                    className={`flex items-center gap-1 rounded-lg px-2 py-0.5 text-[0.65625rem] font-bold transition-all ${
                       scopeFilter === key
                         ? 'bg-teal text-white shadow-2xs'
                         : 'bg-panel-alt/70 text-ink3 hover:bg-panel-alt hover:text-ink'
@@ -519,17 +519,17 @@ function LocalCalendarScreen() {
                     value={effectiveDeptSel}
                     onChange={(event) => setTeamDeptSel(event.target.value)}
                     title="부서 선택"
-                    className="h-7 rounded-lg border border-border bg-panel px-2 text-[10px] font-bold text-ink outline-none"
+                    className="h-7 rounded-lg border border-border bg-panel px-2 text-[0.625rem] font-bold text-ink outline-none"
                   >
                     <option value={ALL_DEPTS}>전체 부서</option>
                     {teamDeptOptions.map((name) => <option key={name} value={name}>{name}</option>)}
                   </select>
                 ) : (
-                  <span className="rounded-lg border border-teal/25 bg-teal-soft/25 px-2.5 py-1 text-[10px] font-bold text-teal">
+                  <span className="rounded-lg border border-teal/25 bg-teal-soft/25 px-2.5 py-1 text-[0.625rem] font-bold text-teal">
                     {actor?.dept ?? '소속 부서'}
                   </span>
                 )}
-                <span className="text-[10px] font-semibold text-ink3">
+                <span className="text-[0.625rem] font-semibold text-ink3">
                   열람 범위 ·{' '}
                   {actorScope === 'ALL'
                     ? (effectiveDeptSel === ALL_DEPTS ? '전 직원' : effectiveDeptSel)
@@ -543,9 +543,9 @@ function LocalCalendarScreen() {
 
           {/* 팀 조회의 로딩·오류는 격자 자리에만 그린다 */}
           {isTeam && teamQuery.isLoading ? (
-            <div className="grid min-h-[calc(40vh/var(--font-scale,1))] place-items-center rounded-xl border border-border bg-panel text-[12px] font-semibold text-ink3">팀 일정을 불러오는 중…</div>
+            <div className="grid min-h-[40vh] place-items-center rounded-xl border border-border bg-panel text-[0.75rem] font-semibold text-ink3">팀 일정을 불러오는 중…</div>
           ) : isTeam && teamQuery.error ? (
-            <div className="grid min-h-[calc(40vh/var(--font-scale,1))] place-items-center gap-2 rounded-xl border border-border bg-panel px-5 text-center text-[12px] font-semibold text-danger">
+            <div className="grid min-h-[40vh] place-items-center gap-2 rounded-xl border border-border bg-panel px-5 text-center text-[0.75rem] font-semibold text-danger">
               팀 일정을 불러오지 못했습니다.
               <Button onClick={() => teamQuery.refetch()}>다시 시도</Button>
             </div>

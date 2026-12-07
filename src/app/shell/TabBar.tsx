@@ -44,11 +44,11 @@ export function TabBar({ tabs, homeId, activeTabId, onSelect, onClose, menuOpen,
 
   return (
     // 상단 메뉴(58px) 바로 아래에 고정 — 높이(h-9=36px)를 바꾸면 AppShell 의 --shell-top 도 맞춘다
-    <div className="sticky top-[58px] z-[45] flex h-9 shrink-0 items-end border-b border-border-hi bg-bg-deep pl-2.5 w-full min-w-full">
+    <div className="sticky top-[3.625rem] z-[45] flex h-9 shrink-0 items-end border-b border-border-hi bg-bg-deep pl-2.5 w-full min-w-full">
       {/* w-0 + flex-1: 탭 너비 합계가 셸 전체 너비(min-w-fit)를 밀어내지 않게 하고, 남는 폭만 차지한다 */}
       <div
         ref={listRef}
-        className="flex w-0 min-w-0 flex-1 items-end gap-[3px] overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex w-0 min-w-0 flex-1 items-end gap-[0.1875rem] overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((t) => {
           const a = t.id === activeTabId;
@@ -60,8 +60,8 @@ export function TabBar({ tabs, homeId, activeTabId, onSelect, onClose, menuOpen,
               data-active-tab={a}
               onClick={() => onSelect(t)}
               title={gw ? `그룹웨어 · ${t.name}` : t.name}
-              className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-t-[7px] pl-3 pr-2 ${
-                a ? 'h-[30px] border-l border-r border-t border-border-hi bg-panel shadow-[0_-1px_2px_rgba(23,34,65,0.04)]' : 'h-[26px] bg-[#dde3ee]'
+              className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-t-[0.4375rem] pl-3 pr-2 ${
+                a ? 'h-[1.875rem] border-l border-r border-t border-border-hi bg-panel shadow-[0_-1px_0.125rem_rgba(23,34,65,0.04)]' : 'h-[1.625rem] bg-[#dde3ee]'
               }`}
             >
               {home ? (
@@ -71,7 +71,7 @@ export function TabBar({ tabs, homeId, activeTabId, onSelect, onClose, menuOpen,
               ) : (
                 <span className={`h-1.5 w-1.5 rounded-full ${a ? 'bg-teal' : 'bg-ink3'}`} />
               )}
-              <span className={`whitespace-nowrap text-[11px] ${a ? 'font-bold text-ink' : 'font-semibold text-ink2'}`}>{t.name}</span>
+              <span className={`whitespace-nowrap text-[0.6875rem] ${a ? 'font-bold text-ink' : 'font-semibold text-ink2'}`}>{t.name}</span>
               {home ? (
                 <span className="w-1" />
               ) : (
@@ -85,7 +85,7 @@ export function TabBar({ tabs, homeId, activeTabId, onSelect, onClose, menuOpen,
             </button>
           );
         })}
-        <span className="grid h-[26px] w-[26px] shrink-0 place-items-center self-end text-ink3">
+        <span className="grid h-[1.625rem] w-[1.625rem] shrink-0 place-items-center self-end text-ink3">
           <Plus size={14} />
         </span>
       </div>
@@ -95,7 +95,7 @@ export function TabBar({ tabs, homeId, activeTabId, onSelect, onClose, menuOpen,
         <button
           onClick={() => setMenuOpen(!menuOpen)}
           title="전체 탭 목록"
-          className={`flex h-6 items-center gap-1.5 rounded-[7px] border border-border-hi px-2.5 text-[11px] font-bold text-ink2 ${menuOpen ? 'bg-panel' : 'bg-white'}`}
+          className={`flex h-6 items-center gap-1.5 rounded-[0.4375rem] border border-border-hi px-2.5 text-[0.6875rem] font-bold text-ink2 ${menuOpen ? 'bg-panel' : 'bg-white'}`}
         >
           <LayoutGrid size={11} className="text-ink3" />
           {tabs.length}
@@ -104,22 +104,22 @@ export function TabBar({ tabs, homeId, activeTabId, onSelect, onClose, menuOpen,
         {menuOpen && (
           <>
             <div className="fixed inset-0 z-[55]" onClick={() => setMenuOpen(false)} />
-            <div className="content-scroll absolute right-1.5 top-[calc(100%+4px)] z-[60] max-h-80 w-[248px] overflow-y-auto rounded-[10px] border border-border bg-panel p-1.5 shadow-[0_12px_32px_rgba(16,24,48,0.2)]">
-              <div className="px-2.5 pb-1.5 pt-1.5 text-[9.5px] font-extrabold tracking-wide text-ink3">열린 화면 {tabs.length}</div>
+            <div className="content-scroll absolute right-1.5 top-[calc(100%+0.25rem)] z-[60] max-h-80 w-[15.5rem] overflow-y-auto rounded-[0.625rem] border border-border bg-panel p-1.5 shadow-[0_0.75rem_2rem_rgba(16,24,48,0.2)]">
+              <div className="px-2.5 pb-1.5 pt-1.5 text-[0.59375rem] font-extrabold tracking-wide text-ink3">열린 화면 {tabs.length}</div>
               {tabs.map((t) => {
                 const a = t.id === activeTabId;
                 return (
                   <div
                     key={t.id}
                     onClick={() => { onSelect(t); setMenuOpen(false); }}
-                    className={`flex cursor-pointer items-center gap-2 rounded-[7px] px-2.5 py-[7px] ${a ? 'bg-teal-soft' : 'hover:bg-panel-alt'}`}
+                    className={`flex cursor-pointer items-center gap-2 rounded-[0.4375rem] px-2.5 py-[0.4375rem] ${a ? 'bg-teal-soft' : 'hover:bg-panel-alt'}`}
                   >
                     {isGwUrl(t.url) ? (
                       <MenuGlyph glyph={t.icon} size={13} className="shrink-0 text-ink2" />
                     ) : (
                       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${a ? 'bg-teal' : 'bg-ink3'}`} />
                     )}
-                    <span className={`min-w-0 flex-1 truncate text-[11.5px] ${a ? 'font-bold text-teal' : 'font-medium text-ink2'}`}>{t.name}</span>
+                    <span className={`min-w-0 flex-1 truncate text-[0.71875rem] ${a ? 'font-bold text-teal' : 'font-medium text-ink2'}`}>{t.name}</span>
                     {t.id !== homeId && (
                       <span onClick={(e) => onClose(t.id, e)} className="grid h-4 w-4 shrink-0 place-items-center rounded-full text-ink3 hover:text-ink">
                         <X size={11} />

@@ -25,24 +25,24 @@ export default function SalesOrderStatusScreen() {
         <span className="ml-auto"><ActionButton icon="search" label="조회" variant="primary" /></span>
       </FBar>
       <MKpis items={[['총 수주', String(orders.length), '건'], ['완납', String(filled), '건', 'teal'], ['부분/미납', String(partialOrUnshipped), '건'], ['미납 수량', pendingQty.toLocaleString('ko-KR'), 'EA']]} />
-      <Card title="거래처별 주문·납품 현황" bodyClassName="p-0" action={<span className="text-[10.5px] text-ink3">수주량 = 납품량 + 미납량</span>}>
-        <table className="w-full border-collapse text-[11.5px]">
+      <Card title="거래처별 주문·납품 현황" bodyClassName="p-0" action={<span className="text-[0.65625rem] text-ink3">수주량 = 납품량 + 미납량</span>}>
+        <table className="w-full border-collapse text-[0.71875rem]">
           <thead><tr>{['수주번호', '거래처', '납기일', '수주량', '납품량', '미납량', '진척', '상태'].map((c, i) => <th key={c} className={th(i >= 3 && i <= 5 ? 'right' : i === 7 ? 'center' : 'left')}>{c}</th>)}</tr></thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={8} className="px-3 py-8 text-center text-[11.5px] text-ink3">수주 데이터가 없습니다.</td></tr>
+              <tr><td colSpan={8} className="px-3 py-8 text-center text-[0.71875rem] text-ink3">수주 데이터가 없습니다.</td></tr>
             )}
             {rows.map(({ o, t, status }, i) => {
               const pct = t.ordered ? Math.round((t.delivered / t.ordered) * 100) : 0;
               return (
                 <tr key={o.no} style={{ background: i % 2 ? C.panelAlt : '#fff' }}>
-                  <td className={`${td('left')} font-mono text-[11px] font-bold text-ink`}>{o.no}</td>
+                  <td className={`${td('left')} font-mono text-[0.6875rem] font-bold text-ink`}>{o.no}</td>
                   <td className={`${td('left')} font-semibold text-ink`}>{o.customer}</td>
                   <td className={`${td('left')} tabular-nums`}>{o.reqDeliveryDate}</td>
                   <td className={`${td('right')} tabular-nums`}>{t.ordered.toLocaleString('ko-KR')}</td>
                   <td className={`${td('right')} tabular-nums`}>{t.delivered.toLocaleString('ko-KR')}</td>
                   <td className={`${td('right')} tabular-nums`} style={{ color: t.pending ? C.warn : C.ink3, fontWeight: t.pending ? 700 : 500 }}>{t.pending.toLocaleString('ko-KR')}</td>
-                  <td className={td('left')}><div className="w-[120px]"><Bar v={pct} color={pct === 100 ? C.ok : C.teal} /></div></td>
+                  <td className={td('left')}><div className="w-[7.5rem]"><Bar v={pct} color={pct === 100 ? C.ok : C.teal} /></div></td>
                   <td className={td('center')}><Pill tone={tone(status)}>{status}</Pill></td>
                 </tr>
               );

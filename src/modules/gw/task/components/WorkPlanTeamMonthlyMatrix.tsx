@@ -28,6 +28,7 @@ import {
 
 import { useHolidays } from '@/features/holiday/useHolidays';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
+import { rem } from '@/shared/lib/uiScale';
 
 const WEEKDAYS_KO_MON = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -59,9 +60,9 @@ const dayColBorderClass = (isToday: boolean) =>
 /** 본표와 상단 고정 날짜 머리행이 같은 열 너비를 쓰도록 공유한다 */
 const MATRIX_COLGROUP = (
   <colgroup>
-    <col style={{ width: '95px' }} />
+    <col style={{ width: '5.9375rem' }} />
     {Array.from({ length: 7 }, (_, i) => (
-      <col key={i} style={{ width: 'calc((100% - 95px) / 7)' }} />
+      <col key={i} style={{ width: 'calc((100% - 5.9375rem) / 7)' }} />
     ))}
   </colgroup>
 );
@@ -101,7 +102,7 @@ interface WorkPlanTeamMonthlyMatrixProps {
 }
 
 /** 칸 안 글 크기 */
-const LOOK = { chip: 'text-[11px] py-[3px]', time: 'text-[10px]', memo: 'text-[11.5px]', mark: 10, bar: 'text-[10.5px]' } as const;
+const LOOK = { chip: 'text-[0.6875rem] py-[0.1875rem]', time: 'text-[0.625rem]', memo: 'text-[0.71875rem]', mark: 10, bar: 'text-[0.65625rem]' } as const;
 type DensityLook = typeof LOOK;
 
 /** 'YYYY-MM-DD' 에 일수를 더한다(UTC) */
@@ -324,7 +325,7 @@ export function WorkPlanTeamMonthlyMatrix({
     <>
       <th
         title={`${week.days[0].monthNum}/${week.days[0].dayNum}~${week.days[6].monthNum}/${week.days[6].dayNum}`}
-        className={`border-r border-border px-2 py-1 text-center text-[11.5px] font-extrabold ${week.hasToday ? 'text-sky-700 dark:text-sky-300' : 'text-ink2'}`}
+        className={`border-r border-border px-2 py-1 text-center text-[0.71875rem] font-extrabold ${week.hasToday ? 'text-sky-700 dark:text-sky-300' : 'text-ink2'}`}
       >
         {week.weekNum}주차
       </th>
@@ -352,21 +353,21 @@ export function WorkPlanTeamMonthlyMatrix({
             className={`group/head ${dayColBorderClass(d.isToday)} px-1.5 py-1 transition-colors ${tint} ${tone} ${
               isOtherMonth ? 'opacity-45 hover:opacity-100' : ''
             } ${onOpenDay || isOtherMonth ? 'cursor-pointer hover:bg-panel-alt' : ''} ${
-              selectedDate === d.dateStr ? 'shadow-[inset_0_-2px_0_0] shadow-teal' : ''
+              selectedDate === d.dateStr ? 'shadow-[inset_0_-0.125rem_0_0] shadow-teal' : ''
             }`}
           >
             <div className="flex min-w-0 items-center justify-center gap-1 leading-none">
-              <span className={`text-[10.5px] ${d.isToday ? 'font-extrabold text-sky-700 dark:text-sky-300' : 'font-semibold opacity-75'}`}>{d.weekdayKo}</span>
+              <span className={`text-[0.65625rem] ${d.isToday ? 'font-extrabold text-sky-700 dark:text-sky-300' : 'font-semibold opacity-75'}`}>{d.weekdayKo}</span>
               {d.isToday ? (
-                <span className="grid h-[1.6em] min-w-[1.6em] place-items-center rounded-full bg-sky-600 px-1 text-[12px] font-extrabold tabular-nums text-white" aria-label="오늘">
+                <span className="grid h-[1.6em] min-w-[1.6em] place-items-center rounded-full bg-sky-600 px-1 text-[0.75rem] font-extrabold tabular-nums text-white" aria-label="오늘">
                   {d.dayNum}
                 </span>
               ) : (
-                <span className="text-[12.5px] font-extrabold tabular-nums">
+                <span className="text-[0.78125rem] font-extrabold tabular-nums">
                   {isOtherMonth ? `${d.monthNum}/${d.dayNum}` : d.dayNum}
                 </span>
               )}
-              {d.holidayName && <span className="min-w-0 truncate text-[9.5px] font-bold">{d.holidayName}</span>}
+              {d.holidayName && <span className="min-w-0 truncate text-[0.59375rem] font-bold">{d.holidayName}</span>}
               {/* 누르면 하루 상세가 열린다는 표시 — 마우스를 올렸을 때만 */}
               {onOpenDay && (
                 <PanelRightOpen size={11} className="shrink-0 text-ink3 opacity-0 transition-opacity group-hover/head:opacity-100" aria-hidden />
@@ -393,7 +394,7 @@ export function WorkPlanTeamMonthlyMatrix({
               <button type="button" onClick={() => onWeekChange(plusDays(weekStart, -7))} aria-label="지난주" className="grid h-8 w-8 place-items-center rounded-lg border border-border text-ink2 hover:bg-panel-alt transition-colors cursor-pointer">
                 <ChevronLeft size={16} />
               </button>
-              <button type="button" onClick={() => onWeekChange(mondayOfDate(todayStr))} className="rounded-lg border border-border bg-panel px-3 py-1.5 text-[11.5px] font-bold text-ink hover:bg-panel-alt transition-colors shadow-2xs cursor-pointer">
+              <button type="button" onClick={() => onWeekChange(mondayOfDate(todayStr))} className="rounded-lg border border-border bg-panel px-3 py-1.5 text-[0.71875rem] font-bold text-ink hover:bg-panel-alt transition-colors shadow-2xs cursor-pointer">
                 이번 주
               </button>
               <button type="button" onClick={() => onWeekChange(plusDays(weekStart, 7))} aria-label="다음 주" className="grid h-8 w-8 place-items-center rounded-lg border border-border text-ink2 hover:bg-panel-alt transition-colors cursor-pointer">
@@ -413,7 +414,7 @@ export function WorkPlanTeamMonthlyMatrix({
             <button
               type="button"
               onClick={handleThisMonth}
-              className="rounded-lg border border-border bg-panel px-3 py-1.5 text-[11.5px] font-bold text-ink hover:bg-panel-alt transition-colors shadow-2xs cursor-pointer"
+              className="rounded-lg border border-border bg-panel px-3 py-1.5 text-[0.71875rem] font-bold text-ink hover:bg-panel-alt transition-colors shadow-2xs cursor-pointer"
             >
               이번 달
             </button>
@@ -428,12 +429,12 @@ export function WorkPlanTeamMonthlyMatrix({
           </div>
           )}
 
-          <h2 className="ml-1 text-[14px] font-extrabold text-ink flex items-center gap-1.5">
+          <h2 className="ml-1 text-[0.875rem] font-extrabold text-ink flex items-center gap-1.5">
             <CalendarIcon size={16} className="text-teal" />
             {weekStart && weeks[0] ? (
               <span>
                 {weeks[0].days[0].monthNum}월 {weeks[0].weekNum}주차
-                <span className="ml-1.5 text-[12px] font-semibold text-ink3">
+                <span className="ml-1.5 text-[0.75rem] font-semibold text-ink3">
                   {weeks[0].days[0].monthNum}/{weeks[0].days[0].dayNum} ~ {weeks[0].days[6].monthNum}/{weeks[0].days[6].dayNum}
                 </span>
               </span>
@@ -446,7 +447,7 @@ export function WorkPlanTeamMonthlyMatrix({
             <button
               type="button"
               onClick={scrollToCurrentWeek}
-              className="ml-2 flex items-center gap-1 rounded-lg border border-teal/40 bg-teal-soft/20 px-2.5 py-1 text-[11px] font-bold text-teal hover:bg-teal-soft/40 transition-colors shadow-2xs cursor-pointer"
+              className="ml-2 flex items-center gap-1 rounded-lg border border-teal/40 bg-teal-soft/20 px-2.5 py-1 text-[0.6875rem] font-bold text-teal hover:bg-teal-soft/40 transition-colors shadow-2xs cursor-pointer"
             >
               <LocateFixed size={12} />
               <span>이번 주차로 이동</span>
@@ -461,7 +462,7 @@ export function WorkPlanTeamMonthlyMatrix({
             <button
               type="button"
               onClick={onOpenConfig}
-              className="flex items-center gap-1 rounded-xl border border-border bg-panel px-3 py-1.5 text-[11.5px] font-bold text-ink hover:bg-panel-alt transition-colors shadow-2xs cursor-pointer"
+              className="flex items-center gap-1 rounded-xl border border-border bg-panel px-3 py-1.5 text-[0.71875rem] font-bold text-ink hover:bg-panel-alt transition-colors shadow-2xs cursor-pointer"
             >
               <Settings size={12} className="text-ink3" />
               <span>태그 관리</span>
@@ -482,7 +483,7 @@ export function WorkPlanTeamMonthlyMatrix({
           }}
           className="absolute inset-x-0 top-full mt-1 overflow-hidden rounded-lg border border-border bg-panel shadow-md"
         >
-          <table className="w-full min-w-[980px] table-fixed border-collapse text-left text-[11px]">
+          <table className="w-full min-w-[61.25rem] table-fixed border-collapse text-left text-[0.6875rem]">
             {MATRIX_COLGROUP}
             <thead>
               <tr className={weekHeaderRowClass(stickyWeek)}>{renderWeekHeaderCells(stickyWeek)}</tr>
@@ -500,7 +501,7 @@ export function WorkPlanTeamMonthlyMatrix({
         }}
         className="overflow-x-auto rounded-xl border border-border bg-panel shadow-xs scrollbar-thin [contain:inline-size]"
       >
-        <table className="w-full min-w-[980px] table-fixed border-collapse text-left text-[11px] select-text">
+        <table className="w-full min-w-[61.25rem] table-fixed border-collapse text-left text-[0.6875rem] select-text">
           {MATRIX_COLGROUP}
 
           <tbody>
@@ -522,7 +523,7 @@ export function WorkPlanTeamMonthlyMatrix({
                   {/* ── 전사 공통 중요 일정 행 (사용자 요청: 모든 임직원이 작성 및 공유) ── */}
                   <tr className="border-b border-border bg-amber-50/20 dark:bg-amber-950/10">
                     <th className="border-r border-border p-1.5 text-center bg-amber-100/60 dark:bg-amber-950/40 select-none">
-                      <span className="text-[10.5px] font-black text-amber-800 dark:text-amber-300 tracking-tight">
+                      <span className="text-[0.65625rem] font-black text-amber-800 dark:text-amber-300 tracking-tight">
                         중요 일정
                       </span>
                     </th>
@@ -547,20 +548,20 @@ export function WorkPlanTeamMonthlyMatrix({
                           }`}
                           title="클릭하여 전사 주요 일정을 작성/수정합니다"
                         >
-                          <div className="flex flex-col gap-0.5 min-h-[26px] justify-center">
+                          <div className="flex flex-col gap-0.5 min-h-[1.625rem] justify-center">
                             {/* 공휴일: 심플한 빨간 텍스트 */}
                             {holidayName && (
-                              <span className="text-[9px] font-medium text-rose-400 dark:text-rose-300 truncate" title={holidayName}>
+                              <span className="text-[0.5625rem] font-medium text-rose-400 dark:text-rose-300 truncate" title={holidayName}>
                                 {holidayName}
                               </span>
                             )}
                             {/* 전사 주요 일정 내용 */}
                             {content ? (
-                              <div className="whitespace-pre-line text-[10px] font-bold text-rose-600 dark:text-rose-400 break-words leading-tight">
+                              <div className="whitespace-pre-line text-[0.625rem] font-bold text-rose-600 dark:text-rose-400 break-words leading-tight">
                                 {content}
                               </div>
                             ) : !holidayName ? (
-                              <div className="text-[9px] text-ink3 opacity-0 group-hover:opacity-70 transition-opacity flex items-center gap-0.5 italic">
+                              <div className="text-[0.5625rem] text-ink3 opacity-0 group-hover:opacity-70 transition-opacity flex items-center gap-0.5 italic">
                                 <Plus size={10} className="text-ink3" />
                                 <span>일정 등록</span>
                               </div>
@@ -598,7 +599,7 @@ export function WorkPlanTeamMonthlyMatrix({
                           <td className={`border-r border-border p-2.5 align-top text-center shadow-2xs ${isMe ? 'bg-sky-50 dark:bg-sky-950/30' : 'bg-panel'}`}>
                             <div className="flex flex-col items-center justify-center py-1">
                               <div className="flex items-center gap-1">
-                                <span className={`text-[12px] font-bold ${isMe ? 'text-teal' : 'text-ink'}`}>
+                                <span className={`text-[0.75rem] font-bold ${isMe ? 'text-teal' : 'text-ink'}`}>
                                   {/* 업무계획 한정: 대표이사 이름/직책은 '위원장'으로 표시 */}
                                   {member.name === '대표이사' || member.position === '대표이사' || member.jobTitle === '대표이사'
                                     ? '위원장'
@@ -606,17 +607,17 @@ export function WorkPlanTeamMonthlyMatrix({
                                 </span>
                                 <BirthdayMark userId={member.id} />
                                 {isMe && (
-                                  <span className="rounded bg-teal-soft/50 px-1 py-0.2 text-[8px] font-bold text-teal">
+                                  <span className="rounded bg-teal-soft/50 px-1 py-0.2 text-[0.5rem] font-bold text-teal">
                                     나
                                   </span>
                                 )}
                               </div>
                               {unwritten && (
-                                <span className="mt-0.5 rounded bg-amber-soft px-1 py-px text-[9px] font-bold text-amber" title="이번 주 평일에 업무·메모·회의·외근·휴가가 없습니다">
+                                <span className="mt-0.5 rounded bg-amber-soft px-1 py-px text-[0.5625rem] font-bold text-amber" title="이번 주 평일에 업무·메모·회의·외근·휴가가 없습니다">
                                   미작성
                                 </span>
                               )}
-                              <span className="text-[9px] text-ink3 truncate max-w-[80px] mt-0.5">
+                              <span className="text-[0.5625rem] text-ink3 truncate max-w-[5rem] mt-0.5">
                                 {/* 업무계획 한정: 대표이사 서브라벨을 '위원회'로 표시 */}
                                 {member.name === '대표이사' || member.position === '대표이사' || member.jobTitle === '대표이사'
                                   ? '위원회'
@@ -692,10 +693,10 @@ export function WorkPlanTeamMonthlyMatrix({
                                     look={look}
                                   />
                                 ))}
-                                <div className="flex h-full min-h-[85px] flex-col">
+                                <div className="flex h-full min-h-[5.3125rem] flex-col">
                                   {/* 1) 위 칸: 일정 — 여러 날 막대 자리 + 칩(종일 먼저, 시작 시각 순). 남는 높이는 여기가 가진다 */}
-                                  {barLanes > 0 && <div className="shrink-0" style={{ height: barLanes * SPAN_LANE_HEIGHT }} aria-hidden />}
-                                  <div className="min-h-[36px] flex-1 space-y-1">
+                                  {barLanes > 0 && <div className="shrink-0" style={{ height: rem(barLanes * SPAN_LANE_HEIGHT) }} aria-hidden />}
+                                  <div className="min-h-[2.25rem] flex-1 space-y-1">
                                     {entries.map((entry) => {
                                       const chip = <EntryChip entry={entry} onOpen={onOpenEntry} look={look} />;
                                       const item = entry.item;
@@ -761,10 +762,10 @@ function EntryChip({ entry, onOpen, look }: { entry: DayEntry; onOpen: (entry: D
       {dotClass && <span className={`-mx-0.5 h-2 w-2 shrink-0 scale-50 rounded-full ${dotClass}`} aria-hidden />}
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {entry.roomStatus === 'PENDING' && (
-        <span className="shrink-0 rounded bg-amber-soft px-1 text-[8px] font-bold text-amber">대기</span>
+        <span className="shrink-0 rounded bg-amber-soft px-1 text-[0.5rem] font-bold text-amber">대기</span>
       )}
       {entry.roomStatus === 'REJECTED' && (
-        <span className="shrink-0 rounded bg-danger/10 px-1 text-[8px] font-bold text-danger">회의실 반려</span>
+        <span className="shrink-0 rounded bg-danger/10 px-1 text-[0.5rem] font-bold text-danger">회의실 반려</span>
       )}
       {entry.outside?.source === 'APPROVAL' && (
         <Check size={look.mark} strokeWidth={3} className="shrink-0 opacity-40" aria-label="결재 완료" />
@@ -900,7 +901,7 @@ function CellMemo({
             }}
             className={`min-h-[3.5rem] rounded border border-sky-300 bg-panel px-1.5 py-1 ${look.memo} leading-relaxed text-ink focus-within:border-sky-400 dark:border-sky-700`}
           />
-          {error && <div role="alert" className="mt-0.5 text-[9px] font-semibold text-danger">{error}</div>}
+          {error && <div role="alert" className="mt-0.5 text-[0.5625rem] font-semibold text-danger">{error}</div>}
         </>
       ) : text ? (
         <WorkPlanMemoView
@@ -939,15 +940,15 @@ function OutsideSpanBar({ bar, entry, onOpen, look }: { bar: WeekBar; entry: Day
         bar.continuesBefore ? 'rounded-l-none border-l-0' : 'rounded-l'
       } ${bar.continuesAfter ? 'rounded-r-none border-r-0' : 'rounded-r'}`}
       style={{
-        top: CELL_PADDING + bar.lane * SPAN_LANE_HEIGHT,
-        left: bar.continuesBefore ? 0 : CELL_PADDING / 2,
-        width: `calc(${bar.span * 100}% + ${bar.span - 1}px - ${(bar.continuesBefore ? 0 : CELL_PADDING / 2) + (bar.continuesAfter ? 0 : CELL_PADDING / 2)}px)`,
-        height: SPAN_LANE_HEIGHT - 3,
+        top: rem(CELL_PADDING + bar.lane * SPAN_LANE_HEIGHT),
+        left: bar.continuesBefore ? 0 : rem(CELL_PADDING / 2),
+        width: `calc(${bar.span * 100}% + ${bar.span - 1}px - ${rem((bar.continuesBefore ? 0 : CELL_PADDING / 2) + (bar.continuesAfter ? 0 : CELL_PADDING / 2))})`,
+        height: rem(SPAN_LANE_HEIGHT - 3),
       }}
     >
       <span className="truncate">{bar.continuesBefore ? '◂ ' : ''}{label}</span>
       <span className="flex shrink-0 items-center gap-1">
-        <span className="text-[8px] font-normal opacity-80">{range}{bar.continuesAfter ? ' ▸' : ''}</span>
+        <span className="text-[0.5rem] font-normal opacity-80">{range}{bar.continuesAfter ? ' ▸' : ''}</span>
         {view?.source === 'APPROVAL' && <Check size={8} strokeWidth={3} className="opacity-40" aria-label="결재 완료" />}
       </span>
     </div>

@@ -22,7 +22,7 @@ export default function MobileProfileScreen() {
   return (
     <div className="flex h-full flex-col overflow-hidden" style={{ background: '#f2f8fc' }}>
       <MobileCommonHeader title="내 프로필" />
-      <div className="flex-1 space-y-3 overflow-y-auto px-3.5 py-3 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      <div className="flex-1 space-y-3 overflow-y-auto px-3.5 py-3 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
         <BasicInfoCard />
         <PersonalInfoCard user={user} />
         <NotificationPrefsCard userId={user.id} />
@@ -85,19 +85,19 @@ function BasicInfoCard() {
           aria-label="프로필 사진 변경"
           disabled={busy}
           onClick={() => inputRef.current?.click()}
-          className="relative h-[72px] w-[72px] shrink-0 rounded-full disabled:opacity-60"
+          className="relative h-[4.5rem] w-[4.5rem] shrink-0 rounded-full disabled:opacity-60"
         >
           <span className="grid h-full w-full place-items-center overflow-hidden rounded-full border border-border bg-panel-alt">
             {user.photoUrl ? (
               <img src={user.photoUrl} alt="프로필 사진" className="h-full w-full object-cover" />
             ) : (
-              <span className="text-[19px] font-black text-ink3">{user.name ? user.name.slice(-2) : 'WF'}</span>
+              <span className="text-[1.1875rem] font-black text-ink3">{user.name ? user.name.slice(-2) : 'WF'}</span>
             )}
           </span>
           <span className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full border-2 border-white bg-teal text-white"><Camera size={12} /></span>
         </button>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-extrabold text-ink">{user.name}</p>
+          <p className="truncate text-[0.9375rem] font-extrabold text-ink">{user.name}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleFile} />
             <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className={outlineButton}>
@@ -112,15 +112,15 @@ function BasicInfoCard() {
       <dl className="mt-1 divide-y divide-border/60">
         {rows.map(([label, value]) => (
           <div key={label} className="flex gap-3 py-2.5">
-            <dt className="w-16 shrink-0 text-[11.5px] font-bold text-ink3">{label}</dt>
-            <dd className="min-w-0 flex-1 break-words text-[12.5px] font-semibold text-ink">{value || '—'}</dd>
+            <dt className="w-16 shrink-0 text-[0.71875rem] font-bold text-ink3">{label}</dt>
+            <dd className="min-w-0 flex-1 break-words text-[0.78125rem] font-semibold text-ink">{value || '—'}</dd>
           </div>
         ))}
         <div className="flex gap-3 py-2.5">
-          <dt className="w-16 shrink-0 text-[11.5px] font-bold text-ink3">업무 이메일</dt>
+          <dt className="w-16 shrink-0 text-[0.71875rem] font-bold text-ink3">업무 이메일</dt>
           <dd className="min-w-0 flex-1">
-            <p className="break-all text-[12.5px] font-semibold text-ink">{user.email}</p>
-            <p className="mt-0.5 text-[10.5px] text-ink3">로그인 ID라 변경은 웹 프로필 설정에서 할 수 있습니다.</p>
+            <p className="break-all text-[0.78125rem] font-semibold text-ink">{user.email}</p>
+            <p className="mt-0.5 text-[0.65625rem] text-ink3">로그인 ID라 변경은 웹 프로필 설정에서 할 수 있습니다.</p>
           </dd>
         </div>
       </dl>
@@ -170,7 +170,7 @@ function PasswordCard() {
             <input type="password" autoComplete={autoComplete} value={value} disabled={saving} onChange={(e) => setter(e.target.value)} className={inputClass} />
           </label>
         ))}
-        <p className="text-[10.5px] text-ink3">영문자, 숫자, 특수기호를 포함해 9자 이상</p>
+        <p className="text-[0.65625rem] text-ink3">영문자, 숫자, 특수기호를 포함해 9자 이상</p>
         <Feedback msg={msg} err={err} />
         <button type="submit" disabled={saving} className={saveButton}>{saving ? '변경 중…' : '비밀번호 변경'}</button>
       </form>
