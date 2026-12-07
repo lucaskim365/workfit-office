@@ -2,14 +2,13 @@ import { useMemo, useState } from 'react';
 import { Plus, RotateCcw, Search } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
 import { Pill } from '@/shared/ui/Pill';
-import { Field } from '@/shared/ui/form/Field';
 import { TextField } from '@/shared/ui/form/TextField';
 import { SelectField } from '@/shared/ui/form/SelectField';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { usePermission } from '@/features/auth/usePermission';
 import { bizNoDigits, formatBizNo, type Company } from '@/domain/company/schema';
 import { useBankNames, useCompanies, useCompanyAccounts } from '@/features/company/useCompanies';
-import { BizEmptyRow, BizHead, BizListCard, BizPager, bizTd, bizTh } from '../_biz';
+import { BizEmptyRow, BizFilter, BizHead, BizListCard, BizPager, bizTd, bizTh } from '../_biz';
 import { CompanyFormModal } from './CompanyFormModal';
 import { CompanyDetailModal } from './CompanyDetailModal';
 
@@ -69,41 +68,36 @@ export default function CompanyScreen() {
   const inUse = companies.filter((c) => c.use).length;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col">
       <BizHead group="기업" title="기업 정보" desc="도입기업·매입기업 등 거래하는 기업의 사업자 정보와 계좌를 관리합니다." />
-
-      <div className="flex flex-wrap items-end gap-3 rounded-[10px] border border-border bg-panel p-4">
-        <div className="w-28">
-          <Field label="사용 여부">
-            <SelectField value={draft.use} onChange={(e) => setDraft({ ...draft, use: e.target.value })} options={[{ value: '', label: '전체' }, { value: 'Y', label: '사용' }, { value: 'N', label: '사용 안 함' }]} />
-          </Field>
-        </div>
-        <div className="min-w-[240px] flex-1">
-          <Field label="기업명·사업자등록번호 검색">
-            <TextField
-              value={draft.q}
-              onChange={(e) => setDraft({ ...draft, q: e.target.value })}
-              onKeyDown={(e) => e.key === 'Enter' && search()}
-              placeholder="기업명 또는 사업자등록번호를 입력하세요."
-              className="w-full"
-            />
-          </Field>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="primary" onClick={search}><Search size={13} /> 검색</Button>
-          <Button onClick={reset}><RotateCcw size={13} /> 초기화</Button>
-          {canCreate && <Button variant="accent" onClick={() => setForm({ company: null })}><Plus size={13} /> 신규 등록</Button>}
-        </div>
-      </div>
 
       <BizListCard
         title="기업 목록"
         count={
           <span className="flex items-center gap-3">
             <span>총 {rows.length}개 기업</span>
-            <span className="font-medium text-ink3">사용 {inUse} · 사용 안 함 {companies.length - inUse}</span>
+            <span className="text-ink3">사용 {inUse} · 사용 안 함 {companies.length - inUse}</span>
           </span>
         }
+        toolbar={
+          <>
+            <BizFilter label="사용 여부" width="w-28">
+              <SelectField value={draft.use} onChange={(e) => setDraft({ ...draft, use: e.target.value })} options={[{ value: '', label: '전체' }, { value: 'Y', label: '사용' }, { value: 'N', label: '사용 안 함' }]} />
+            </BizFilter>
+            <BizFilter label="검색" width="w-64">
+              <TextField
+                value={draft.q}
+                onChange={(e) => setDraft({ ...draft, q: e.target.value })}
+                onKeyDown={(e) => e.key === 'Enter' && search()}
+                placeholder="기업명 또는 사업자등록번호"
+                className="w-full"
+              />
+            </BizFilter>
+            <Button size="sm" variant="primary" onClick={search}><Search size={13} /> 검색</Button>
+            <Button size="sm" onClick={reset}><RotateCcw size={13} /> 초기화</Button>
+          </>
+        }
+        actions={canCreate && <Button size="sm" variant="accent" onClick={() => setForm({ company: null })}><Plus size={13} /> 신규 등록</Button>}
         footer={<BizPager total={rows.length} page={page} pageSize={pageSize} onPage={setPage} onPageSize={(n) => { setPageSize(n); setPage(1); }} />}
       >
         <table className="w-full border-collapse text-left">

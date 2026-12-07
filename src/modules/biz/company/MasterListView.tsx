@@ -50,16 +50,12 @@ export function MasterListView<T extends MasterRow>({
   const cols = ['No.', `${label} 이름`, ...(withSingle ? ['프로젝트당'] : []), '순서', '메모', '사용', ...(canEdit ? ['관리'] : [])];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-3">
       {head}
       <BizListCard
         title={`${label} 목록`}
-        count={
-          <span className="flex items-center gap-3">
-            <span>사용 {rows.filter((r) => r.use).length} · 사용 안 함 {rows.filter((r) => !r.use).length}</span>
-            {canEdit && <Button size="sm" variant="accent" onClick={() => setEditing({ item: newRow(nextOrder(rows)), isNew: true })}><Plus size={12} /> {label} 추가</Button>}
-          </span>
-        }
+        count={`사용 ${rows.filter((r) => r.use).length} · 사용 안 함 ${rows.filter((r) => !r.use).length}`}
+        actions={canEdit && <Button size="sm" variant="accent" onClick={() => setEditing({ item: newRow(nextOrder(rows)), isNew: true })}><Plus size={12} /> {label} 추가</Button>}
       >
         <table className="w-full border-collapse text-left">
           <thead>

@@ -286,8 +286,9 @@ export default function AppShell({ routes }: { routes: ReactNode }) {
             menuOpen={tabMenuOpen}
             setMenuOpen={setTabMenuOpen}
           />
-          <main ref={mainRef} className={activeUrl.startsWith('/gw') ? 'flex-1 bg-bg min-w-fit' : 'flex-1 bg-bg min-h-0 overflow-y-auto'}>
-            <div className={activeUrl.startsWith('/gw/') ? 'p-0' : 'p-[18px]'}>
+          {/* 사업관리(/biz/)는 상자 없이 흰 바탕 위에 바로 그린다 — 바탕을 흰색으로, 바깥 여백은 좁게 */}
+          <main ref={mainRef} className={activeUrl.startsWith('/gw') ? 'flex-1 bg-bg min-w-fit' : `flex-1 min-h-0 overflow-y-auto ${activeUrl.startsWith('/biz/') ? 'bg-panel' : 'bg-bg'}`}>
+            <div className={activeUrl.startsWith('/gw/') ? 'p-0' : activeUrl.startsWith('/biz/') ? 'px-5 py-3' : 'p-[18px]'}>
                 {viewTabs.map((tab) => (
                   <Activity key={tab.id} mode={tab.id === activeTabId ? 'visible' : 'hidden'}>
                     <Suspense fallback={<ScreenLoading />}>

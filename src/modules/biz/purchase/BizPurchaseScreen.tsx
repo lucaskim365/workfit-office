@@ -2,10 +2,9 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FlaskConical, RotateCcw, Search, X } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
-import { Field } from '@/shared/ui/form/Field';
 import { SelectField } from '@/shared/ui/form/SelectField';
 import { TextField } from '@/shared/ui/form/TextField';
-import { BizHead, BizListCard } from '../_biz';
+import { BizFilter, BizHead, BizListCard, BizStats } from '../_biz';
 import { PurchaseOrderPeek } from './PurchaseOrderPeek';
 import { DONE_BG, PurchaseTable } from './PurchaseTable';
 import { NO_FILTERS, activeFilters, clearFilter, matchFilters, type ColumnFilters } from './purchaseFilter';
@@ -79,9 +78,10 @@ export default function BizPurchaseScreen() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col">
       <BizHead group="사업 관리" title="매입 결제 관리" desc="결재가 끝난 발주서의 지급 조건(선금·중도금·잔금)을 한 줄씩 모아, 세금계산서 발행과 결제를 관리합니다." />
 
+      <div className="flex flex-col gap-2 pb-3 empty:hidden">
       {demo ? (
         <p className="flex items-center gap-2 rounded-[10px] border border-amber/30 bg-amber/10 px-4 py-2.5 text-[12px] font-semibold text-amber">
           <FlaskConical size={14} className="shrink-0" />
@@ -112,47 +112,44 @@ export default function BizPurchaseScreen() {
           )}
         </>
       )}
+      </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <BizStats>
         <SummaryCard label="매입 합계 · VAT 포함" value={`${won(summary.total)}원`} sub={`공급가액 ${won(summary.supply)} · 부가세 ${won(summary.vat)}`} />
         <SummaryCard label="세금계산서 발행 완료" value={`${won(summary.issuedTotal)}원`} sub={`${summary.issuedCount}건 / 총 ${summary.count}건`} />
         <SummaryCard label="진행률 (발행 완료 ÷ 매입 합계)" value={`${Math.round(summary.progress * 100)}%`} bar={summary.progress} />
         <SummaryCard label="결제 완료" value={`${won(summary.paidTotal)}원`} sub={`${summary.paidCount}건 · 남은 금액 ${won(summary.total - summary.paidTotal)}원`} />
-      </div>
-
-      <div className="flex flex-wrap items-end gap-3 rounded-[10px] border border-border bg-panel p-4">
-        <div className="w-36">
-          <Field label="결제 예정월">
-            <SelectField
-              value={draft.month}
-              onChange={(e) => setDraft({ ...draft, month: e.target.value })}
-              options={[{ value: ALL, label: '전체' }, ...months.map((m) => ({ value: m, label: `${m.slice(0, 4)}년 ${Number(m.slice(5))}월` }))]}
-            />
-          </Field>
-        </div>
-        <div className="min-w-[220px] flex-1">
-          <Field label="도입기업·발주처·발주 내역·문서번호 검색">
-            <TextField
-              value={draft.q}
-              onChange={(e) => setDraft({ ...draft, q: e.target.value })}
-              onKeyDown={(e) => e.key === 'Enter' && search()}
-              placeholder="도입기업, 발주처, 품목 또는 결재 문서번호"
-              className="w-full"
-            />
-          </Field>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="primary" onClick={search}><Search size={13} /> 검색</Button>
-          <Button onClick={reset}><RotateCcw size={13} /> 초기화</Button>
-        </div>
-      </div>
+      </BizStats>
 
       {/* contain:inline-size — 칸이 많은 표가 페이지 전체를 넓히지 않고 상자 안에서만 옆으로 밀리게(발주 현황과 같은 처리) */}
       <div className="[contain:inline-size]">
         <BizListCard
           title="매입 결제 목록"
-          count={
-            <span className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 font-medium text-ink2">
+          count={`총 ${shown.length}건`}
+          toolbar={
+            <>
+              <BizFilter label="결제 예정월" width="w-36">
+                <SelectField
+                  value={draft.month}
+                  onChange={(e) => setDraft({ ...draft, month: e.target.value })}
+                  options={[{ value: ALL, label: '전체' }, ...months.map((m) => ({ value: m, label: `${m.slice(0, 4)}년 ${Number(m.slice(5))}월` }))]}
+                />
+              </BizFilter>
+              <BizFilter label="검색" width="w-64">
+                <TextField
+                  value={draft.q}
+                  onChange={(e) => setDraft({ ...draft, q: e.target.value })}
+                  onKeyDown={(e) => e.key === 'Enter' && search()}
+                  placeholder="도입기업, 발주처, 품목, 문서번호"
+                  className="w-full"
+                />
+              </BizFilter>
+              <Button size="sm" variant="primary" onClick={search}><Search size={13} /> 검색</Button>
+              <Button size="sm" onClick={reset}><RotateCcw size={13} /> 초기화</Button>
+            </>
+          }
+          actions={
+            <span className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-[11px] text-ink2">
               <span className="flex items-center gap-1.5">
                 <span className={`h-3 w-3 rounded-sm border border-ok/30 ${DONE_BG}`} />
                 끝난 칸
@@ -184,13 +181,12 @@ export default function BizPurchaseScreen() {
                 />
                 예시 데이터
               </label>
-              <span className="text-teal">{shown.length}건</span>
             </span>
           }
         >
           {/* sticky — 표를 옆으로 밀어도 꼬리표는 제자리에 */}
           {chips.length > 0 && (
-            <div className="sticky left-0 flex flex-wrap items-center gap-1.5 px-4 pb-3">
+            <div className="sticky left-0 flex flex-wrap items-center gap-1.5 pb-2.5">
               <span className="text-[11px] font-medium text-ink3">열 필터</span>
               {chips.map((c) => (
                 <button
@@ -237,7 +233,7 @@ export default function BizPurchaseScreen() {
 
 function SummaryCard({ label, value, sub, bar }: { label: string; value: string; sub?: string; bar?: number }) {
   return (
-    <div className="flex flex-col gap-1 rounded-[10px] border border-border bg-panel px-4 py-3 shadow-[0_1px_2px_rgba(23,34,65,0.04)]">
+    <div className="flex flex-col gap-1 px-4 py-3">
       <span className="text-[11px] font-medium text-ink3">{label}</span>
       <span className="text-lg font-bold tracking-tight text-ink tabular-nums">{value}</span>
       {sub && <span className="text-[11px] text-ink3 tabular-nums">{sub}</span>}

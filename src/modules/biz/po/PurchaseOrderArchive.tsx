@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { Download, FileCheck2, FileText, Loader2, PackageCheck, Receipt, Search, Trash2, Upload } from 'lucide-react';
+import { Download, FileCheck2, FileText, Loader2, Receipt, Search, Trash2, Upload } from 'lucide-react';
 import { Modal } from '@/shared/ui/Modal';
 import { downloadFile } from '@/shared/lib/download';
 import { exportElementToPdf } from '@/shared/lib/pdf';
@@ -207,18 +207,10 @@ export function PurchaseOrderArchive({
   const poViewer: PoViewer = { userId: me.id, deptId: '', deptName: me.dept, isManager };
 
   return (
-    <main className="flex-1 flex flex-col gap-4 rounded-xl border border-border bg-panel p-5 shadow-sm overflow-hidden">
-      {/* 상단: 제목 + 검색 */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3 shrink-0">
-        <div>
-          <h1 className="text-base font-bold text-ink flex items-center gap-2">
-            <PackageCheck size={18} className="text-teal" />
-            <span>결재 보관함 / 발주서 보관함</span>
-          </h1>
-          <p className="text-[11px] text-ink3 mt-0.5">
-            결재가 완료된 발주서가 자동으로 보관됩니다. 거래처 직인이 찍힌 회신본을 올려 함께 보관하세요.
-          </p>
-        </div>
+    <section aria-label="발주서 목록" className="flex min-w-0 flex-1 flex-col">
+      {/* 도구 줄: 건수 + 거르기 — 다른 사업관리 표와 같은 모양(상자 없이 위 선만) */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border py-2.5 shrink-0">
+        <span className="text-[12px] text-ink2">총 {rows.length}건</span>
         <div className="flex flex-wrap items-center gap-2">
           <FilterGroup label="회신 문서" items={REPLY_FILTERS} value={query.reply} onChange={(reply) => setQuery({ ...query, reply })} />
           <FilterGroup label="매입 세금계산서" items={TAX_FILTERS} value={query.tax} onChange={(tax) => setQuery({ ...query, tax })} />
@@ -250,14 +242,14 @@ export function PurchaseOrderArchive({
         </div>
       </div>
 
-      {err && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-[11.5px] font-semibold text-red-500 shrink-0">{err}</p>}
+      {err && <p className="mb-2 rounded-lg bg-red-500/10 px-3 py-2 text-[11.5px] font-semibold text-red-500 shrink-0">{err}</p>}
 
       {/* 목록 */}
       {/*
         표는 상자 너비에 맞춘다(table-fixed) — 가로 스크롤 없이, 좁으면 제목은 말줄임·파일 칸은 줄을 바꿔 들어간다.
         contain:inline-size — 표 내용 너비가 페이지 전체를 넓히지 않게(넓어지면 상단바 오른쪽이 빈다)
       */}
-      <div className="flex-1 overflow-y-auto rounded-lg border border-border bg-panel [contain:inline-size]">
+      <div className="bg-panel [contain:inline-size]">
         <table className="w-full table-fixed border-collapse text-left text-[11.5px]">
           <colgroup>
             <col />
@@ -397,7 +389,7 @@ export function PurchaseOrderArchive({
           <ApprovalDocumentView doc={pdfDoc} currentUser={{ id: me.id, dept: me.dept }} external={pdfExternal} viewToggle={false} />
         </div>
       )}
-    </main>
+    </section>
   );
 }
 

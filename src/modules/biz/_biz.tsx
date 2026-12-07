@@ -1,10 +1,15 @@
 import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Home } from 'lucide-react';
 
-/** 사업관리 화면 머리말 — 경로(사업관리 › 그룹 › 화면) · 제목 · 설명. */
-export function BizHead({ group, title, desc }: { group: string; title: string; desc: string }) {
+/**
+ * 사업관리 화면 틀 — 상자(카드) 없이 흰 바탕 위에 머리말 → 도구 줄 → 표가 이어진다.
+ * 바탕·바깥 여백은 AppShell 이 /biz/ 화면에 준다.
+ */
+
+/** 머리말 — 경로(사업관리 › 그룹 › 화면) + 제목 + 오른쪽 단추. desc 는 화면에 쓰지 않고 제목에 올리면 보이는 도움말로만. */
+export function BizHead({ group, title, desc, actions }: { group: string; title: string; desc?: string; actions?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1 pb-3">
       <nav className="flex items-center gap-1.5 text-[11px] text-ink3">
         <Home size={12} />
         <span className="font-medium text-teal">사업관리</span>
@@ -13,24 +18,52 @@ export function BizHead({ group, title, desc }: { group: string; title: string; 
         <span>›</span>
         <span className="font-medium text-ink2">{title}</span>
       </nav>
-      <h1 className="text-xl font-bold tracking-tight text-ink">{title}</h1>
-      <p className="text-[12px] text-ink3">{desc}</p>
+      <div className="flex items-center justify-between gap-3">
+        <h1 title={desc} className="text-[17px] font-bold tracking-tight text-ink">{title}</h1>
+        {actions && <div className="flex items-center gap-2">{actions}</div>}
+      </div>
     </div>
   );
 }
 
-/** 목록 상자 — 제목 줄(왼쪽 제목, 오른쪽 건수) + 표 + 바닥(페이지). */
-export function BizListCard({ title, count, footer, children }: { title: string; count: ReactNode; footer?: ReactNode; children: ReactNode }) {
+/**
+ * 목록 — 도구 줄(건수 · 거르기 · 오른쪽 단추) + 표 + 바닥(페이지). 테두리 상자 없이 위아래 선으로만 나눈다.
+ * title 은 화면 제목과 겹쳐 보이지 않는다(읽기 도구용 이름으로만).
+ */
+export function BizListCard({ title, count, toolbar, actions, footer, children }: {
+  title?: string;
+  count: ReactNode;
+  toolbar?: ReactNode;
+  actions?: ReactNode;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex min-h-0 flex-col rounded-[10px] border border-border bg-panel shadow-[0_1px_2px_rgba(23,34,65,0.04)]">
-      <div className="flex items-center justify-between px-4 py-3">
-        <h2 className="text-[13px] font-semibold text-ink">{title}</h2>
-        <span className="text-[11px] font-medium text-teal">{count}</span>
+    <section aria-label={title} className="flex min-h-0 min-w-0 flex-col">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border py-2.5">
+        <span className="text-[12px] text-ink2">{count}</span>
+        {toolbar && <div className="flex flex-wrap items-center gap-x-3 gap-y-2">{toolbar}</div>}
+        {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
       </div>
-      <div className="overflow-x-auto">{children}</div>
-      {footer && <div className="flex items-center justify-between border-t border-border px-4 py-2.5">{footer}</div>}
-    </div>
+      <div className="overflow-x-auto bg-panel">{children}</div>
+      {footer && <div className="flex items-center justify-between border-t border-border py-2">{footer}</div>}
+    </section>
   );
+}
+
+/** 도구 줄의 거르기 칸 — 이름표를 칸 왼쪽에 붙인다. width 는 칸 너비(Tailwind w-*). */
+export function BizFilter({ label, width = 'w-32', children }: { label: string; width?: string; children: ReactNode }) {
+  return (
+    <label className="flex items-center gap-1.5 text-[11px] text-ink3">
+      <span className="whitespace-nowrap">{label}</span>
+      <span className={`${width} [&_input]:h-8 [&_input]:text-[12px] [&_select]:h-8 [&_select]:text-[12px]`}>{children}</span>
+    </label>
+  );
+}
+
+/** 요약 숫자 줄 — 상자 없이 세로선으로 나눈 한 줄. */
+export function BizStats({ children }: { children: ReactNode }) {
+  return <div className="mb-3 grid grid-cols-2 border-y border-border lg:grid-cols-4 [&>*]:border-r [&>*]:border-border [&>*:last-child]:border-r-0">{children}</div>;
 }
 
 /** 칸 사이 세로 구분선(border-r) — 줄의 마지막 칸은 목록 상자 테두리와 겹치지 않게 뺀다. */

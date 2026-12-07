@@ -15,7 +15,7 @@ export default function BizPoScreen() {
   const isManager = canAuthz('biz.po.manage');
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col">
       <BizHead group="사업 관리" title="발주 현황" desc="결재가 완료된 발주서를 모아 보고, PDF를 내려받거나 거래처 회신 문서를 올립니다." />
       <PurchaseOrderArchive me={me} isManager={isManager} />
     </div>
