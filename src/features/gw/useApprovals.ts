@@ -295,6 +295,12 @@ export function useCompletedDocsForSelection(params: {
   keyword?: string;
 }) {
   const { data: allDocs = [], isLoading } = useAllApprovals();
+  // 후열(공람)로 전달받은 문서 — 결재선에 없어도 관련 문서로 걸 수 있다
+  const { data: recvPostReads = [] } = useReceivedPostReads(params.userId ? [params.userId] : []);
+  const postReadIds = useMemo(
+    () => (params.userId ? postReadDocIdsFor(recvPostReads, params.userId) : new Set<string>()),
+    [recvPostReads, params.userId],
+  );
 
   const filteredDocs = useMemo(() => {
     if (!params.userId) return [];
@@ -328,7 +334,9 @@ export function useCompletedDocsForSelection(params: {
           return true;
         }
       }
-      // 5. 우리 부서 공개 완료 문서
+      // 5. 후열로 전달받은 문서(대결 원결재자 건 포함 — 후열함과 같은 기준)
+      if (postReadIds.has(doc.id) || doc.steps.some((s) => s.delegatedFromId === userId)) return true;
+      // 6. 우리 부서 공개 완료 문서
       if (
         doc.visibility === '부서' &&
         ((userDeptId && doc.drafterDeptId === userDeptId) || (userDept && doc.drafterDept === userDept))
@@ -350,7 +358,7 @@ export function useCompletedDocsForSelection(params: {
     }
 
     return list.sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''));
-  }, [allDocs, params.userId, params.userDept, params.userDeptId, params.keyword]);
+  }, [allDocs, postReadIds, params.userId, params.userDept, params.userDeptId, params.keyword]);
 
-  return { data: filteredDocs, isLoading };
+  return { data: filteredDocs, isLoading, postReadIds };
 }
