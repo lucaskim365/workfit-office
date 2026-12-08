@@ -2,9 +2,11 @@ import { useCallback, useMemo } from 'react';
 import { useOrgTree, type OrgNode } from '@/features/gw/useOrgTree';
 import { useRosterOrder } from '@/features/user/useRosterOrder';
 import { topPost, type DeptPost, type DeptRank } from '@/domain/user/rosterPlacement';
+import { isViceChairAccount } from '@/modules/gw/task/components/teamWeekGroups';
 
 interface Placeable {
   id: string;
+  name?: string | null;
   dept: string;
   jobTitle?: string | null;
 }
@@ -13,6 +15,7 @@ interface Placeable {
  * 업무계획 인원 순서 — 공통 순서([[useRosterOrder]])에 겸직을 더한다.
  * 겸직자는 본직·겸직 중 가장 상위 부서(조직도 깊이 → 부서 관리 순서)와 그 부서 직책으로 줄 세우고,
  * 부서 표기는 본직 그대로 둔다([[rosterPlacement]]).
+ * '부위원장' 계정은 직책 '부위원장'으로 본다 — 위원장 다음, 위원회의 다른 사람 앞.
  */
 export function useWorkPlanRosterOrder() {
   const org = useOrgTree();
@@ -53,7 +56,8 @@ export function useWorkPlanRosterOrder() {
     <T extends Placeable>(a: T, b: T) => {
       const place = (u: T) => {
         const p = placement.get(u.id);
-        return p ? { ...u, dept: p.dept, jobTitle: p.jobTitle } : u;
+        const placed = p ? { ...u, dept: p.dept, jobTitle: p.jobTitle } : u;
+        return isViceChairAccount(u) ? { ...placed, jobTitle: '부위원장' } : placed;
       };
       return baseCompare(place(a), place(b));
     },

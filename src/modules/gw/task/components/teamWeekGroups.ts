@@ -15,6 +15,9 @@ export const NONE_GROUP_KEY = '__NONE__';
 /** 업무계획 한정 — 대표이사 계정은 '위원장'으로 보인다 */
 export const isChairAccount = (m: User) => m.name === '대표이사' || m.position === '대표이사' || m.jobTitle === '대표이사';
 
+/** 업무계획 한정 — '부위원장' 계정(데이터상 직책은 '팀원')은 순서를 정할 때 직책 '부위원장'으로 본다 */
+export const isViceChairAccount = (m: { name?: string | null }) => (m.name ?? '').replace(/\s+/g, '') === '부위원장';
+
 /** 업무계획에서 위원장(대표이사 계정)이 들어갈 부서 */
 export const CHAIR_DEPT = '기술경영전략위원회';
 

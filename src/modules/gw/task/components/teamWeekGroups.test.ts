@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { User } from '@/domain/user/schema';
 import type { DayCell, DayEntry } from '@/domain/workPlan/dayEntries';
-import { chairToCommittee, groupRoster, isChairAccount, summarizeGroup } from './teamWeekGroups';
+import { chairToCommittee, groupRoster, isChairAccount, isViceChairAccount, summarizeGroup } from './teamWeekGroups';
+import { compareRoster } from '@/domain/user/rosterOrder';
 
 const u = (id: string, name: string, dept: string) => ({ id, name, dept }) as User;
 const DEPTS = ['경영지원팀', '개발팀', '기획팀'];
@@ -72,4 +73,18 @@ test('isChairAccount: 이름·직위·직책 중 하나가 대표이사면 위�
   assert.equal(isChairAccount({ id: 'x', name: '대표이사', dept: '대표이사' } as User), true);
   assert.equal(isChairAccount({ id: 'y', name: '홍길동', dept: '대표이사', jobTitle: '대표이사' } as User), true);
   assert.equal(isChairAccount(A), false);
+});
+
+test('위원회 순서 — 위원장(직책 대표) → 부위원장 계정(직책 부위원장으로 봄) → 상무이사(위원회 직책 없음)', () => {
+  const ctx = { isExecutive: () => false, deptOrder: () => 0, positionRank: (p: string) => ({ 대표이사: 1, 상무이사: 2 })[p] ?? 9 };
+  const asTitle = (m: { name: string; dept: string; position: string; jobTitle: string }) => (isViceChairAccount(m) ? { ...m, jobTitle: '부위원장' } : m);
+  const people = [
+    { name: '손승원', dept: '위원회', position: '상무이사', jobTitle: '' },
+    { name: '부위원장', dept: '위원회', position: '위원회', jobTitle: '팀원' },
+    { name: '대표이사', dept: '위원회', position: '대표이사', jobTitle: '대표' },
+  ];
+  const sorted = [...people].sort((a, b) => compareRoster(asTitle(a), asTitle(b), ctx)).map((m) => m.name);
+  assert.deepEqual(sorted, ['대표이사', '부위원장', '손승원']);
+  assert.equal(isViceChairAccount({ name: '부 위원장' }), true);
+  assert.equal(isViceChairAccount({ name: '손승원' }), false);
 });
