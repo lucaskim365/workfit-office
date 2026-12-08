@@ -466,3 +466,11 @@ html {
 .chat-rich .ProseMirror img.ProseMirror-selectednode { outline: 2px solid rgb(78 168 222); }
 .chat-rich .chat-mention { color: rgb(37 99 235); background: rgb(37 99 235 / 0.1); border-radius: 0.25rem; padding: 0 0.2em; font-weight: 700; }
 .chat-rich .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: rgb(148 163 184); float: left; height: 0; pointer-events: none; }
+
+/* 결재 문서 보기 — 진한 회색 책상 위에 A4 종이(210×297)를 펼친 모양. 화면 전용(인쇄는 위 @media print 규칙대로) */
+@media screen {
+  .approval-desk .approval-print {
+    min-height: calc(50rem * 297 / 210);
+    box-shadow: 0 0.25rem 1.125rem rgb(0 0 0 / 0.35);
+  }
+}

@@ -728,7 +728,7 @@ export function ApprovalDocumentView({
       {/* 내부용 | 거래처용 — 거래처용은 거래처에 보내는 모양(인쇄·엑셀도 이 모양으로). 화면 전용 */}
       {viewToggle && (
         <div className="mx-auto mb-2 flex max-w-[50rem] flex-wrap items-center justify-end gap-2 print:hidden" onClick={(e) => e.stopPropagation()}>
-          {externalView && <span className="text-[0.65625rem] text-ink3">거래처에 보내는 모양 — 결재란·문서 정보·첨부·맺음말과 '대외 문서에서 숨김' 항목이 빠집니다</span>}
+          {externalView && <span className="rounded-md bg-panel/90 px-2 py-0.5 text-[0.65625rem] text-ink3">거래처에 보내는 모양 — 결재란·문서 정보·첨부·맺음말과 '대외 문서에서 숨김' 항목이 빠집니다</span>}
           <div className="flex rounded-lg border border-border bg-panel-alt p-0.5">
             {([false, true] as const).map((on) => (
               <button
@@ -745,7 +745,7 @@ export function ApprovalDocumentView({
       )}
       {/* 보안 필드 안내 및 마스킹 토글 배너 (화면 전용, 인쇄 시 숨김) */}
       {hasSecretFields && (
-        <div className="mx-auto mb-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl max-w-[50rem] flex items-center justify-between text-[0.71875rem] font-bold text-amber-800 print:hidden shadow-2xs">
+        <div className="mx-auto mb-4 p-3 bg-amber-50 border border-amber-500/20 rounded-xl max-w-[50rem] flex items-center justify-between text-[0.71875rem] font-bold text-amber-800 print:hidden shadow-2xs">
           <div className="flex items-center gap-2">
             <Lock size={13} className="shrink-0 text-amber-700" />
             <span>

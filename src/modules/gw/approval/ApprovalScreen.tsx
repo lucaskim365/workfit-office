@@ -1501,6 +1501,37 @@ function DocDetail({
               <DocStatusBadge doc={doc} me={me} />
               <DocTypeIcon type={doc.docType} size={17} className="text-ink3 shrink-0" />
               <h2 className="text-[1rem] font-bold text-ink truncate">{doc.title}</h2>
+              <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 print:hidden">
+                {sheetExport && (
+                  <button
+                    type="button"
+                    disabled={exporting}
+                    onClick={async () => {
+                      setExporting(true);
+                      try {
+                        await sheetExport.run();
+                      } catch (e) {
+                        setErr(`엑셀 파일을 만들지 못했습니다: ${e instanceof Error ? e.message : String(e)}`);
+                      } finally {
+                        setExporting(false);
+                      }
+                    }}
+                    title="이 문서를 엑셀 파일(.xlsx)로 받기 — 화면에 보이는 모양 그대로(비공개 칸은 가린 대로)"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all disabled:opacity-50"
+                  >
+                    <FileSpreadsheet size={13} />
+                    <span>{exporting ? '만드는 중…' : '엑셀'}</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => window.print()}
+                  title="결재 문서 인쇄"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all"
+                >
+                  <Printer size={13} />
+                  <span>인쇄</span>
+                </button>
+              </div>
             </div>
             <div className="text-[0.71875rem] text-ink3">
               {docNoOf(doc)} · {doc.docType} · 기안 <span className="font-medium text-ink2">{nameOf(doc.drafterId)}</span>({doc.drafterDept}) · {fmtDateTime(doc.submittedAt ?? doc.createdAt)}
@@ -1868,47 +1899,9 @@ function DocDetail({
           </div>
         )}
 
-        {/* 하단: 결재 문서 */}
-
-        <div className="border-t border-border pt-4">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="text-[0.71875rem] font-bold text-ink2">결재 문서</div>
-            <div className="flex items-center gap-1.5 print:hidden">
-            {sheetExport && (
-              <button
-                type="button"
-                disabled={exporting}
-                onClick={async () => {
-                  setExporting(true);
-                  try {
-                    await sheetExport.run();
-                  } catch (e) {
-                    setErr(`엑셀 파일을 만들지 못했습니다: ${e instanceof Error ? e.message : String(e)}`);
-                  } finally {
-                    setExporting(false);
-                  }
-                }}
-                title="이 문서를 엑셀 파일(.xlsx)로 받기 — 화면에 보이는 모양 그대로(비공개 칸은 가린 대로)"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all disabled:opacity-50"
-              >
-                <FileSpreadsheet size={13} />
-                <span>{exporting ? '만드는 중…' : '엑셀'}</span>
-              </button>
-            )}
-            {/* 인쇄 버튼을 결재 문서 섹션으로 이동 */}
-            <button
-              onClick={() => window.print()}
-              title="결재 문서 인쇄"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all print:hidden"
-            >
-              <Printer size={13} />
-              <span>인쇄</span>
-            </button>
-            </div>
-          </div>
-          <div className="overflow-x-auto rounded-xl border border-border bg-white shadow-sm p-2">
-            <ApprovalDocumentView doc={doc} currentUser={{ id: me, dept: org.userById(me)?.dept }} onSheetExportReady={onSheetExportReady} />
-          </div>
+        {/* 결재 문서 — 머리줄 없이 바로 종이(A4)를 보인다. 종이 밖은 진한 회색 책상(실제 문서를 펼쳐 보는 느낌), 인쇄·엑셀은 위 제목 줄 */}
+        <div className="approval-desk overflow-x-auto rounded-xl bg-[#4b5058] px-2 py-6 print:bg-transparent print:p-0">
+          <ApprovalDocumentView doc={doc} currentUser={{ id: me, dept: org.userById(me)?.dept }} onSheetExportReady={onSheetExportReady} />
         </div>
 
         {err && <p className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-[0.71875rem] font-semibold text-red-500">{err}</p>}
