@@ -1134,6 +1134,7 @@ export default function ApprovalScreen() {
                     // 좁은 목록(상세 열림) — 정보는 최소로: 앞쪽 세로 색 띠(상태) · 제목 / 기안자 · 날짜
                     const stripe = docStatusStripe(d, me);
                     const day = (d.submittedAt ?? d.createdAt ?? '').slice(5, 10).replace('-', '.');
+                    const dimmed = !isUnread && !isActive;
                     return (
                       <button
                         key={d.id}
@@ -1141,14 +1142,15 @@ export default function ApprovalScreen() {
                         title={stripe.label}
                         className={`flex w-full items-stretch gap-2.5 border-b border-b-border py-2 pl-2 pr-3 text-left transition-colors ${isActive ? 'bg-teal-soft/50' : 'hover:bg-panel-alt'}`}
                       >
-                        <span className={`w-1 shrink-0 rounded-full ${stripe.bar}`} />
+                        {/* 읽은 문서는 띠·글자를 한 단계 흐리게(안읽은 문서의 굵기는 그대로) — 지금 연 문서·내 결재 순서는 흐리지 않는다 */}
+                        <span className={`w-1 shrink-0 rounded-full ${stripe.bar} ${dimmed && stripe.key !== 'myTurn' ? 'opacity-45' : ''}`} />
                         {isDocSelectable(d) && <span className="mt-0.5 flex shrink-0">{check}</span>}
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <span className="flex min-w-0 items-center gap-1.5">
                             {isUnread && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" title="안읽음" />}
-                            <span className={`min-w-0 truncate text-[0.78125rem] ${isUnread ? 'font-extrabold text-ink' : isActive ? 'font-bold text-ink' : 'font-medium text-ink2'}`}>{d.title}</span>
+                            <span className={`min-w-0 truncate text-[0.78125rem] ${isUnread ? 'font-extrabold text-ink' : isActive ? 'font-bold text-ink' : 'font-normal text-ink3'}`}>{d.title}</span>
                           </span>
-                          <span className="flex items-center justify-between gap-2 text-[0.65625rem] text-ink3">
+                          <span className={`flex items-center justify-between gap-2 text-[0.65625rem] ${dimmed ? 'text-ink3/75' : 'text-ink2'}`}>
                             <span className="truncate">{d.drafterName}</span>
                             <span className="shrink-0 tabular-nums">{day}</span>
                           </span>

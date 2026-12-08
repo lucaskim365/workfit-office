@@ -8,11 +8,12 @@ import { isActiveApprover } from '@/domain/approvalDoc/engine';
  * 내 결재 순서는 고령 사용자도 알아보게 깜빡임을 남긴다.
  */
 export const STATUS_STRIPES = [
-  { key: 'myTurn', label: '내 결재 순서', bar: 'bg-orange-500 animate-pulse' },
-  { key: 'progress', label: '진행중', bar: 'bg-sky-500' },
-  { key: 'done', label: '완료', bar: 'bg-emerald-500' },
-  { key: 'rejected', label: '반려', bar: 'bg-red-500' },
-  { key: 'other', label: '기타', bar: 'bg-ink3/40' },
+  // 서로 어울리게 채도를 맞춘 부드러운 색 — 코랄 주황 · 하늘 파랑 · 민트 초록 · 장미 빨강 · 연회색
+  { key: 'myTurn', label: '내 결재 순서', bar: 'bg-gradient-to-b from-[#ffa26b] to-[#ff7a45] animate-pulse' },
+  { key: 'progress', label: '진행중', bar: 'bg-gradient-to-b from-[#7cb4ff] to-[#4d8ef0]' },
+  { key: 'done', label: '완료', bar: 'bg-gradient-to-b from-[#5fdcb0] to-[#2fb88a]' },
+  { key: 'rejected', label: '반려', bar: 'bg-gradient-to-b from-[#ff8a95] to-[#ec5866]' },
+  { key: 'other', label: '기타', bar: 'bg-gradient-to-b from-[#d3d8e0] to-[#b9c0cc]' },
 ] as const;
 export type StatusStripeKey = (typeof STATUS_STRIPES)[number]['key'];
 
