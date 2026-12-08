@@ -1,4 +1,15 @@
 import type { DayEntry } from '@/domain/workPlan/dayEntries';
+import type { LineTone } from './entryKind';
+
+/** 여러 칸에 걸친 줄 하나의 높이(px, 디자인 단위) — 주간·월간 표가 같이 쓴다 */
+export const SPAN_LANE = 20;
+/** 걸친 줄 바탕 — 칸 경계를 덮어 한 줄로 이어 보이게, 아주 옅게 */
+export const SPAN_FILL: Record<LineTone, string> = {
+  item: 'bg-panel',
+  meeting: 'bg-panel',
+  outside: 'bg-[#eef6fc] dark:bg-sky-950/40',
+  leave: 'bg-[#fbf6dc] dark:bg-yellow-950/30',
+};
 
 /** 주간 표에서 여러 칸에 걸쳐 한 줄로 그릴 일정 — start·end 는 칸 번호(월=0 … 토·일=5), lane 은 위에서부터 몇 번째 줄 */
 export interface WeekSpan {

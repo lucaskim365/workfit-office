@@ -12,22 +12,13 @@ import { useHolidays } from '@/features/holiday/useHolidays';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { useRosterOrder } from '@/features/user/useRosterOrder';
 import { EntryLine } from './EntryLine';
-import { lineToneOf, type LineTone } from './entryKind';
-import { weekSpans } from './weekSpans';
+import { lineToneOf } from './entryKind';
+import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
 import { chairToCommittee, groupRoster, isChairAccount, isUnwrittenWeek, summarizeGroup } from './teamWeekGroups';
 
 /* 주간 보기 — 부서별로 접히는 조용한 표. 칸 안은 C 모양 줄 글, 칸을 누르면 칸 옆 상세 창(화면이 띄운다). */
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
-/** 여러 칸에 걸친 줄 하나의 높이(px) */
-const SPAN_LANE = 20;
-/** 걸친 줄 바탕 — 칸 경계를 덮어 한 줄로 이어 보이게, 아주 옅게 */
-const SPAN_FILL: Record<LineTone, string> = {
-  item: 'bg-panel',
-  meeting: 'bg-panel',
-  outside: 'bg-[#eef6fc] dark:bg-sky-950/40',
-  leave: 'bg-[#fbf6dc] dark:bg-yellow-950/30',
-};
 /** 칸당 보이는 줄 수 — 넘치면 '+N건 더' */
 const LINES_PER_CELL = 3;
 
