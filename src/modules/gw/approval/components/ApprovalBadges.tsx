@@ -8,24 +8,35 @@ import { isActiveApprover } from '@/domain/approvalDoc/engine';
  * 내 결재 순서는 고령 사용자도 알아보게 깜빡임을 남긴다.
  */
 export const STATUS_STRIPES = [
-  // 서로 어울리게 채도를 맞춘 부드러운 색 — 코랄 주황 · 하늘 파랑 · 민트 초록 · 장미 빨강 · 연회색
-  { key: 'myTurn', label: '내 결재 순서', bar: 'bg-gradient-to-b from-[#ffa26b] to-[#ff7a45] animate-pulse' },
-  { key: 'progress', label: '진행중', bar: 'bg-gradient-to-b from-[#7cb4ff] to-[#4d8ef0]' },
-  { key: 'done', label: '완료', bar: 'bg-gradient-to-b from-[#5fdcb0] to-[#2fb88a]' },
-  { key: 'rejected', label: '반려', bar: 'bg-gradient-to-b from-[#ff8a95] to-[#ec5866]' },
-  { key: 'other', label: '기타', bar: 'bg-gradient-to-b from-[#d3d8e0] to-[#b9c0cc]' },
+  // 파스텔 단색 — 문서 상태마다 정해진 색 하나(회색 '기타' 없음)
+  { key: 'myTurn', label: '내 결재 순서', bar: 'bg-[#ffb38a] animate-pulse' },
+  { key: 'progress', label: '진행중', bar: 'bg-[#93c5fd]' },
+  { key: 'done', label: '완료', bar: 'bg-[#86dfb6]' },
+  { key: 'rejected', label: '반려', bar: 'bg-[#fca5a5]' },
+  { key: 'draft', label: '임시저장', bar: 'bg-[#c4b5fd]' },
+  { key: 'recalled', label: '회수', bar: 'bg-[#fcd97d]' },
+  { key: 'canceled', label: '취소완료', bar: 'bg-[#f9a8d4]' },
+  { key: 'deleted', label: '삭제됨', bar: 'bg-[#d4b896]' },
 ] as const;
 export type StatusStripeKey = (typeof STATUS_STRIPES)[number]['key'];
 
+/** 문서 상태 → 띠 색. 모든 상태가 정해진 색 하나로 간다 */
+const STRIPE_OF_STATUS: Record<ApprovalDoc['status'], Exclude<StatusStripeKey, 'myTurn'>> = {
+  진행중: 'progress',
+  완료: 'done',
+  시행대기: 'done',
+  반려: 'rejected',
+  시행반송: 'rejected',
+  '긴급 조치 사후 검토 반려': 'rejected',
+  임시저장: 'draft',
+  회수: 'recalled',
+  취소완료: 'canceled',
+  삭제: 'deleted',
+};
+
 export function docStatusStripe(doc: ApprovalDoc, me?: string): (typeof STATUS_STRIPES)[number] {
   const key: StatusStripeKey =
-    doc.status === '진행중'
-      ? me && isActiveApprover(doc, me) ? 'myTurn' : 'progress'
-      : doc.status === '완료' || doc.status === '시행대기'
-        ? 'done'
-        : doc.status === '반려' || doc.status === '시행반송' || doc.status === '긴급 조치 사후 검토 반려'
-          ? 'rejected'
-          : 'other';
+    doc.status === '진행중' && me && isActiveApprover(doc, me) ? 'myTurn' : STRIPE_OF_STATUS[doc.status] ?? 'progress';
   return STATUS_STRIPES.find((s) => s.key === key)!;
 }
 

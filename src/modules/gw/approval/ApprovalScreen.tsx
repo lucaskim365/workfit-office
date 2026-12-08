@@ -1058,7 +1058,7 @@ export default function ApprovalScreen() {
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-border px-3 py-1.5 text-[0.625rem] text-ink3">
                       {STATUS_STRIPES.filter((s) => shown.has(s.key)).map((s) => (
                         <span key={s.key} className="flex items-center gap-1">
-                          <span className={`h-2.5 w-1 rounded-full ${s.bar}`} />
+                          <span className={`h-2.5 w-[0.1875rem] rounded-full ${s.bar}`} />
                           {s.label}
                         </span>
                       ))}
@@ -1143,7 +1143,7 @@ export default function ApprovalScreen() {
                         className={`flex w-full items-stretch gap-2.5 border-b border-b-border py-2 pl-2 pr-3 text-left transition-colors ${isActive ? 'bg-teal-soft/50' : 'hover:bg-panel-alt'}`}
                       >
                         {/* 읽은 문서는 띠·글자를 한 단계 흐리게(안읽은 문서의 굵기는 그대로) — 지금 연 문서·내 결재 순서는 흐리지 않는다 */}
-                        <span className={`w-1 shrink-0 rounded-full ${stripe.bar} ${dimmed && stripe.key !== 'myTurn' ? 'opacity-45' : ''}`} />
+                        <span className={`w-[0.1875rem] shrink-0 rounded-full ${stripe.bar} ${dimmed && stripe.key !== 'myTurn' ? 'opacity-60' : ''}`} />
                         {isDocSelectable(d) && <span className="mt-0.5 flex shrink-0">{check}</span>}
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <span className="flex min-w-0 items-center gap-1.5">
