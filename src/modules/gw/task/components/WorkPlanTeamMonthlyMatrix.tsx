@@ -12,6 +12,7 @@ import { canMoveEntry, type DayCell, type DayEntry, type MemoPlanRef } from '@/d
 import { EntryLine } from './EntryLine';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
 import { isChairAccount, isUnwrittenWeek } from './teamWeekGroups';
+import { useWorkPlanRosterOrder } from '@/features/workPlan/useWorkPlanRosterOrder';
 import { CellMemo } from './CellMemo';
 import { lineToneOf } from './entryKind';
 import {
@@ -54,7 +55,7 @@ const todayTint = (d: { isToday: boolean }) => (d.isToday ? 'bg-sky-50/60 dark:b
 
 /** 업무계획 한정 — 대표이사 계정은 '위원장 / 위원회'로 */
 const displayName = (m: User) => (isChairAccount(m) ? '위원장' : m.name);
-const displayRank = (m: User) => (isChairAccount(m) ? '위원회' : m.position || m.jobTitle || m.dept || '');
+const rankOf = (m: User) => (isChairAccount(m) ? '위원회' : m.position || m.jobTitle || m.dept || '');
 
 /** 본표와 상단 고정 날짜 머리행이 같은 열 너비를 쓰도록 공유한다 */
 const MATRIX_COLGROUP = (
@@ -138,6 +139,9 @@ export function WorkPlanTeamMonthlyMatrix({
   onWeekChange,
   viewSwitch,
 }: WorkPlanTeamMonthlyMatrixProps) {
+  const { placedElsewhere } = useWorkPlanRosterOrder();
+  /** 이름 아래 작은 글 — 겸직 부서 자리에 놓인 사람은 본직 부서, 아니면 직급 */
+  const displayRank = (m: User) => (!isChairAccount(m) && placedElsewhere(m) ? m.dept : rankOf(m));
   /** 끌고 있는 내 업무와, 놓으려는 내 칸의 날짜 */
   const [draggedItem, setDraggedItem] = useState<WorkPlanItem | null>(null);
   const [dropDate, setDropDate] = useState<string | null>(null);

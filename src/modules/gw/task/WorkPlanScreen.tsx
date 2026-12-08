@@ -6,7 +6,7 @@ import { useCreateWorkPlanItem, useRemoveWorkPlanItem, useUpdateWorkPlanItem } f
 import { movedDraft, pastedDraft, type WorkPlanItem } from '@/domain/workPlan/item';
 import { useLunchRange } from '@/features/workPlan/useLunchRange';
 import { chairToCommittee, isChairAccount } from './components/teamWeekGroups';
-import { useRosterOrder } from '@/features/user/useRosterOrder';
+import { useWorkPlanRosterOrder } from '@/features/workPlan/useWorkPlanRosterOrder';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { usePermission } from '@/features/auth/usePermission';
@@ -193,8 +193,8 @@ export default function WorkPlanScreen() {
   const remove = useRemoveWorkPlan();
   const saveMemo = useSaveWorkPlanMemo();
 
-  /** 인원 정렬 — 관리자가 정한 순서 → 임원(권한그룹) → 부서 → 직책 → 직급 → 이름([[rosterOrder]]) */
-  const { compare: compareRoster } = useRosterOrder();
+  /** 인원 정렬 — 임원(권한그룹) → 부서 → 직책 → 직급 → 이름([[rosterOrder]]). 겸직자는 가장 상위 부서·그 직책 자리로 */
+  const { compare: compareRoster } = useWorkPlanRosterOrder();
 
   /** 부서별 조직도 정렬 순서 맵 */
   const deptOrderMap = useMemo(() => {

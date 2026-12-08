@@ -29,12 +29,17 @@ export function chairToCommittee(members: User[], isChair: (u: User) => boolean)
  */
 export function groupRoster(
   members: User[],
-  opts: { deptOrder: (dept: string) => number; compare: (a: User, b: User) => number },
+  opts: {
+    deptOrder: (dept: string) => number;
+    compare: (a: User, b: User) => number;
+    /** 묶을 부서 — 없으면 m.dept. 겸직자를 가장 상위 부서 묶음에 넣을 때 쓴다 */
+    deptOf?: (m: User) => string;
+  },
 ): RosterGroup[] {
   const byDept = new Map<string, User[]>();
   const none: User[] = [];
   for (const m of members) {
-    const dept = (m.dept ?? '').trim();
+    const dept = (opts.deptOf ? opts.deptOf(m) : m.dept ?? '').trim();
     if (!dept) {
       if (!none.some((x) => x.id === m.id)) none.push(m);
       continue;

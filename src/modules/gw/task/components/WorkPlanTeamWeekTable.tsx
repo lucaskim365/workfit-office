@@ -10,7 +10,7 @@ import { canMoveEntry, type DayCell, type MemoPlanRef } from '@/domain/workPlan/
 import { CellMemo } from './CellMemo';
 import { useHolidays } from '@/features/holiday/useHolidays';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
-import { useRosterOrder } from '@/features/user/useRosterOrder';
+import { useWorkPlanRosterOrder } from '@/features/workPlan/useWorkPlanRosterOrder';
 import { EntryLine } from './EntryLine';
 import { lineToneOf } from './entryKind';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
@@ -32,7 +32,7 @@ const md = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8)
 /** 업무계획 한정 — 대표이사 계정은 '위원장 / 위원회'로 */
 const isChair = isChairAccount;
 const displayName = (m: User) => (isChair(m) ? '위원장' : m.name);
-const displayRank = (m: User) => (isChair(m) ? '위원회' : m.position || m.jobTitle || '');
+const rankOf = (m: User) => (isChair(m) ? '위원회' : m.position || m.jobTitle || '');
 
 export interface WorkPlanTeamWeekTableProps {
   actor: User;
@@ -86,7 +86,9 @@ export function WorkPlanTeamWeekTable({
   onPaste,
   onSaveMemo,
 }: WorkPlanTeamWeekTableProps) {
-  const { compare, deptOrder } = useRosterOrder();
+  const { compare, deptOrder, deptOf, placedElsewhere } = useWorkPlanRosterOrder();
+  /** 이름 아래 작은 글 — 겸직 부서 묶음에 놓인 사람은 본직 부서, 아니면 직급 */
+  const displayRank = (m: User) => (!isChair(m) && placedElsewhere(m) ? m.dept : rankOf(m));
   const weekDates = useMemo(() => Array.from({ length: 7 }, (_, i) => plusDays(weekStart, i)), [weekStart]);
   const weekdays = weekDates.slice(0, 5);
   const weekend = weekDates.slice(5);
@@ -107,8 +109,8 @@ export function WorkPlanTeamWeekTable({
   }, [workPlans]);
 
   const groups = useMemo(
-    () => groupRoster(chairToCommittee(members, isChair), { deptOrder, compare }),
-    [members, deptOrder, compare],
+    () => groupRoster(chairToCommittee(members, isChair), { deptOrder, compare, deptOf: (m) => (isChair(m) ? m.dept : deptOf(m)) }),
+    [members, deptOrder, compare, deptOf],
   );
 
   // 접은 부서 — 처음엔 모두 펼친다(모든 사람이 보이게)
