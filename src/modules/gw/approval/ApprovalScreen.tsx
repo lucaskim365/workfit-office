@@ -1,5 +1,5 @@
 import { useAuthz } from '@/features/authz/useAuthz';
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { drafterTitleOf, stepTitleOf } from '@/domain/approvalDoc/stampTitle';
 import { inCompanyView, isLumefabDoc, parseCompanyView, type CompanyView } from '@/domain/approvalDoc/company';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
@@ -390,7 +390,7 @@ export default function ApprovalScreen() {
   const revealContentTop = useCallback(() => {
     const el = contentRef.current;
     if (!el) return;
-    const barBottom = toolbarEl?.getBoundingClientRect().bottom ?? 0;
+    const barBottom = toolbarEl?.getBoundingClientRect().bottom ?? (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
     const gap = el.getBoundingClientRect().top - barBottom - 12;
     if (gap < 0) window.scrollBy({ top: gap });
   }, [toolbarEl]);
@@ -855,6 +855,8 @@ export default function ApprovalScreen() {
         <div className="flex-1 flex flex-col gap-3">
           {/* 목록 툴바(목록·상세 위 전체 너비) — 스크롤해도 상단에 고정
               첫 줄: 함 이름·개수 | 상태 필터·안읽음만 | 검색,  둘째 줄: 전체 선택·일괄 동작 | 정렬 */}
+          {/* 문서를 열면 목록 툴바(함 이름·필터·검색)는 숨기고, 문서 칸 맨 위의 문서 도구 모음이 대신한다 */}
+          {!selDoc && (
           <div ref={setToolbarEl} className="sticky top-[var(--shell-top)] z-20 -mt-3 pt-3 bg-bg">
           <div className="rounded-xl border border-border bg-panel shadow-sm text-[0.75rem] font-bold text-ink2">
             <div className="flex items-center gap-3 px-3.5 py-2">
@@ -1062,6 +1064,7 @@ export default function ApprovalScreen() {
             )}
           </div>
           </div>
+          )}
 
           <div ref={contentRef} className="flex items-start gap-3">
             {/* 목록 — 문서를 열기 전에는 전체 너비(한 줄 표), 열면 왼쪽 224px(두 줄 — 여러 문서를 빠르게 넘겨보기 좋게 분할 유지) */}
@@ -1223,48 +1226,50 @@ export default function ApprovalScreen() {
             {/* 상세 — 문서를 눌렀을 때만, 목록 오른쪽 */}
             {selDoc && (
             <div className="rounded-xl border border-border bg-panel flex-1 min-w-0 shadow-sm">
-              <div className="flex items-center justify-between gap-3 border-b border-border px-3 py-1.5">
-                <button
-                  type="button"
-                  onClick={handleCloseDoc}
-                  title="상세 닫기 — 목록만 보기"
-                  className="flex items-center gap-1 rounded-md px-2 py-1 text-[0.75rem] font-bold text-ink2 hover:bg-panel-alt hover:text-ink transition-colors cursor-pointer"
-                >
-                  ✕ 닫기
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsListCollapsed((v) => !v)}
-                  title={isListCollapsed ? '목록 다시 보기' : '목록을 접고 상세를 넓게 보기'}
-                  className="mr-auto flex items-center gap-1 rounded-md border border-teal/30 px-2 py-1 text-[0.71875rem] font-bold text-teal hover:bg-teal-soft/20 transition-colors cursor-pointer"
-                >
-                  {isListCollapsed ? '▶ 목록 펼치기' : '◀ 목록 접기'}
-                </button>
-                {position && position.index > 0 && (
-                  <div className="flex items-center gap-1.5 text-[0.71875rem] font-bold text-ink3">
-                    <span className="tabular-nums" data-testid="doc-position">{position.index} / {position.total}</span>
-                    <button
-                      type="button"
-                      disabled={!position.prevId}
-                      onClick={() => { const d = displayedList.find((x) => x.id === position.prevId); if (d) handleSelectDoc(d); }}
-                      title="이전 문서"
-                      className="grid h-7 w-7 place-items-center rounded-md border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-                    >
-                      ◀
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!position.nextId}
-                      onClick={() => { const d = displayedList.find((x) => x.id === position.nextId); if (d) handleSelectDoc(d); }}
-                      title="다음 문서"
-                      className="grid h-7 w-7 place-items-center rounded-md border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-                    >
-                      ▶
-                    </button>
-                  </div>
-                )}
-              </div>
                 <DocDetail
+                  nav={
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleCloseDoc}
+                        title="목록으로"
+                        className="flex shrink-0 items-center gap-1 rounded-lg border border-border px-2 py-1 text-[0.71875rem] font-bold text-ink2 hover:border-teal hover:text-teal transition-colors cursor-pointer"
+                      >
+                        ← 목록
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsListCollapsed((v) => !v)}
+                        title={isListCollapsed ? '왼쪽 목록 다시 보기' : '왼쪽 목록을 접고 문서를 넓게 보기'}
+                        className="shrink-0 rounded-lg px-1.5 py-1 text-[0.6875rem] font-bold text-ink3 hover:bg-panel-alt hover:text-teal transition-colors cursor-pointer"
+                      >
+                        {isListCollapsed ? '목록 펼치기' : '목록 접기'}
+                      </button>
+                      {position && position.index > 0 && (
+                        <div className="flex shrink-0 items-center gap-1 text-[0.71875rem] font-bold text-ink3">
+                          <button
+                            type="button"
+                            disabled={!position.prevId}
+                            onClick={() => { const d = displayedList.find((x) => x.id === position.prevId); if (d) handleSelectDoc(d); }}
+                            title="이전 문서"
+                            className="grid h-7 w-7 place-items-center rounded-md border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                          >
+                            ◀
+                          </button>
+                          <span className="tabular-nums" data-testid="doc-position">{position.index} / {position.total}</span>
+                          <button
+                            type="button"
+                            disabled={!position.nextId}
+                            onClick={() => { const d = displayedList.find((x) => x.id === position.nextId); if (d) handleSelectDoc(d); }}
+                            title="다음 문서"
+                            className="grid h-7 w-7 place-items-center rounded-md border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                          >
+                            ▶
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  }
                   key={selDoc.id}
                   doc={selDoc}
                   me={me}
@@ -1337,12 +1342,15 @@ function org_nameFallback(d: ApprovalDoc): string {
 }
 
 function DocDetail({
+  nav,
   doc,
   me,
   users,
   onEdit,
   onSelectDocId,
 }: {
+  /** 문서 도구 모음 왼쪽 — 목록으로·목록 접기·이전/다음 */
+  nav?: ReactNode;
   doc: ApprovalDoc;
   me: string;
   users: User[];
@@ -1383,6 +1391,14 @@ function DocDetail({
   // 내 차례(직접 활성 결재자 또는 대결자)의 seq.
   const [mySeq, setMySeq] = useState<number | null>(null);
   const myStep = useMemo(() => doc.steps.find((s) => s.seq === mySeq), [doc.steps, mySeq]);
+  /** 아래 결재 바 안내 — 내 다음 차례(참조 제외, 아직 결정 안 한 사람) */
+  const nextApproverName = useMemo(() => {
+    if (mySeq == null) return '';
+    const next = doc.steps
+      .filter((s) => s.seq > mySeq && s.kind !== '참조' && s.decision === '대기')
+      .sort((a, b) => a.seq - b.seq)[0];
+    return next ? next.approverName || org.userById(next.approverId)?.name || '' : '';
+  }, [doc.steps, mySeq, org]);
   const isMyStepAgreement = myStep?.kind === '합의';
 
   useEffect(() => {
@@ -1536,48 +1552,51 @@ function DocDetail({
   const activeIds = currentApproverIds(doc);
 
   return (
-    <div className="flex h-full flex-col min-w-0">
-      {/* 상세 헤더 & 미니 결재선 (너비 충분 시 우측 배치, 좁아지면 자연스럽게 아래로 래핑) */}
-      <div className="border-b border-border px-3 py-3 min-w-0">
+    <div className="flex flex-col min-w-0">
+      {/* 문서 도구 모음 — 화면 맨 위에 붙어 있다: 목록으로·이전/다음 · 상태·제목 · 엑셀·인쇄 (결재 동작은 맨 아래 바) */}
+      <div className="sticky top-[var(--shell-top)] z-20 flex items-center gap-2 rounded-t-xl border-b border-border bg-panel px-3 py-2 min-w-0 shadow-[0_6px_10px_-8px_rgb(0_0_0/0.18)] print:hidden">
+        {nav}
+        <span className="mx-0.5 h-4 w-px shrink-0 bg-border" />
+        <DocStatusBadge doc={doc} me={me} />
+        <h2 className="min-w-0 truncate text-[0.9375rem] font-bold text-ink">{doc.title}</h2>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">
+
+            {sheetExport && (
+              <button
+                type="button"
+                disabled={exporting}
+                onClick={async () => {
+                  setExporting(true);
+                  try {
+                    await sheetExport.run();
+                  } catch (e) {
+                    setErr(`엑셀 파일을 만들지 못했습니다: ${e instanceof Error ? e.message : String(e)}`);
+                  } finally {
+                    setExporting(false);
+                  }
+                }}
+                title="이 문서를 엑셀 파일(.xlsx)로 받기 — 화면에 보이는 모양 그대로(비공개 칸은 가린 대로)"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all disabled:opacity-50"
+              >
+                <FileSpreadsheet size={13} />
+                <span>{exporting ? '만드는 중…' : '엑셀'}</span>
+              </button>
+            )}
+            <button
+              onClick={() => window.print()}
+              title="결재 문서 인쇄"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all"
+            >
+              <Printer size={13} />
+              <span>인쇄</span>
+            </button>
+        </div>
+      </div>
+      {/* 문서 정보 & 미니 결재선 (너비 충분 시 우측 배치, 좁아지면 자연스럽게 아래로 래핑) */}
+      <div className="border-b border-border px-3 py-2.5 min-w-0">
         <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 min-w-0">
           {/* 좌측: 문서 기본 정보 */}
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex items-center gap-2">
-              <DocStatusBadge doc={doc} me={me} />
-              <DocTypeIcon type={doc.docType} size={17} className="text-ink3 shrink-0" />
-              <h2 className="text-[1rem] font-bold text-ink truncate">{doc.title}</h2>
-              <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 print:hidden">
-                {sheetExport && (
-                  <button
-                    type="button"
-                    disabled={exporting}
-                    onClick={async () => {
-                      setExporting(true);
-                      try {
-                        await sheetExport.run();
-                      } catch (e) {
-                        setErr(`엑셀 파일을 만들지 못했습니다: ${e instanceof Error ? e.message : String(e)}`);
-                      } finally {
-                        setExporting(false);
-                      }
-                    }}
-                    title="이 문서를 엑셀 파일(.xlsx)로 받기 — 화면에 보이는 모양 그대로(비공개 칸은 가린 대로)"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all disabled:opacity-50"
-                  >
-                    <FileSpreadsheet size={13} />
-                    <span>{exporting ? '만드는 중…' : '엑셀'}</span>
-                  </button>
-                )}
-                <button
-                  onClick={() => window.print()}
-                  title="결재 문서 인쇄"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal hover:text-teal transition-all"
-                >
-                  <Printer size={13} />
-                  <span>인쇄</span>
-                </button>
-              </div>
-            </div>
             <div className="text-[0.71875rem] text-ink3">
               {docNoOf(doc)} · {doc.docType} · 기안 <span className="font-medium text-ink2">{nameOf(doc.drafterId)}</span>({doc.drafterDept}) · {fmtDateTime(doc.submittedAt ?? doc.createdAt)}
             </div>
@@ -1949,11 +1968,15 @@ function DocDetail({
           <ApprovalDocumentView doc={doc} currentUser={{ id: me, dept: org.userById(me)?.dept }} onSheetExportReady={onSheetExportReady} />
         </div>
 
-        {err && <p className="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-[0.71875rem] font-semibold text-red-500">{err}</p>}
+      </div>
+
+      {/* 결재 바 — 결재선에 관여하는 동작(승인·반려·보류·회수·상신·후열 확인 등)은 화면 맨 아래에 붙여 둔다. 할 일이 없으면 바도 없다 */}
+      <div className="sticky bottom-0 z-20 rounded-b-xl border-t border-border bg-panel shadow-[0_-6px_14px_-8px_rgb(0_0_0/0.2)] [&:not(:has(>:not(:empty)))]:hidden print:hidden">
+        {err && <p className="mx-4 mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-[0.71875rem] font-semibold text-red-500">{err}</p>}
 
         {/* 반려 사유 입력 */}
         {reject && (
-          <div className="mt-3 rounded-xl border border-red-500/40 bg-red-500/5 p-3">
+          <div className="mx-4 mt-3 rounded-xl border border-red-500/40 bg-red-500/5 p-3">
             <div className="mb-1.5 text-[0.71875rem] font-bold text-red-500">반려 사유</div>
             <textarea
               value={reject.comment}
@@ -1969,10 +1992,14 @@ function DocDetail({
             </div>
           </div>
         )}
-      </div>
-
-      {/* 액션 바 */}
-      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border px-5 py-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 px-4 py-2.5 empty:hidden">
+        {mySeq != null && !reject && (
+          <span className="mr-auto flex items-center gap-2 text-[0.75rem] font-bold text-orange-600">
+            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-orange-500" />
+            내 결재 차례입니다
+            {nextApproverName && <span className="font-medium text-ink3">· 다음 결재: {nextApproverName}</span>}
+          </span>
+        )}
         {mySeq != null && !reject && (
           <>
             <button onClick={() => setReject({ seq: mySeq, comment: '' })} disabled={busy} className="rounded-lg border border-red-500/50 px-3.5 py-2 text-[0.78125rem] font-bold text-red-500 hover:bg-red-500/5 disabled:opacity-50">반려</button>
@@ -2083,11 +2110,7 @@ function DocDetail({
           </button>
         )}
 
-        {mySeq == null && !canRecall && !canEditDraft && !canResubmit && !isInTrash && !postReadStep && doc.status !== '완료' && doc.status !== '취소완료' && (
-          <span className="text-[0.6875rem] text-ink3">
-            {doc.status === '진행중' ? '다른 결재자의 차례입니다.' : ''}
-          </span>
-        )}
+      </div>
       </div>
 
       {/* 기결재 문서 후열(공람) 전달 모달 (시스템관리자/operator 전용) */}
