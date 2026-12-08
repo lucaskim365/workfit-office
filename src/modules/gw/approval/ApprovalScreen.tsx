@@ -261,7 +261,6 @@ export default function ApprovalScreen() {
   const [listOrder, setListOrder] = useState<ListOrder>('recent');
   const [unreadOnly, setUnreadOnly] = useState(false);
   // 문서를 열었을 때 목록을 접어 상세를 넓게 보기
-  const [isListCollapsed, setIsListCollapsed] = useState(false);
 
   const batchDecide = useBatchDecideStep();
   const batchRestore = useBatchRestoreFromTrash();
@@ -1131,7 +1130,7 @@ export default function ApprovalScreen() {
           <div ref={contentRef} className="flex items-start gap-3">
             {/* 목록 — 문서를 열기 전에는 전체 너비(한 줄 표), 열면 왼쪽 224px(두 줄 — 여러 문서를 빠르게 넘겨보기 좋게 분할 유지) */}
             {(
-              <div className={`min-w-0 flex flex-col self-start ${selDoc ? `w-[12rem] shrink-0 ${isListCollapsed ? 'hidden' : ''}` : 'flex-1'}`}>
+              <div className={`min-w-0 flex flex-col self-start ${selDoc ? 'w-[12rem] shrink-0' : 'flex-1'}`}>
               {/* 목록 상자는 따로 스크롤하지 않는다(쪽 나누기로 한 쪽 최대 50건) — 화면 스크롤 하나로만 움직여 이중 스크롤이 생기지 않게 */}
               <div className="rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn">
 
@@ -1291,24 +1290,23 @@ export default function ApprovalScreen() {
                 <DocDetail
                   onDecided={(decision) => handleDecidedRef.current(selDoc.id, decision)}
                   autoNext={box === '대기' ? { on: autoNext, toggle: toggleAutoNext } : null}
-                  nav={
-                    <>
-                      <button
+                  navLeft={
+                    <button
                         type="button"
                         onClick={handleCloseDoc}
                         title="목록으로 (Esc)"
                         className="flex shrink-0 items-center gap-1 rounded-lg border border-border px-2 py-1 text-[0.71875rem] font-bold text-ink2 hover:border-teal hover:text-teal transition-colors cursor-pointer"
                       >
                         ← 목록
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsListCollapsed((v) => !v)}
-                        title={isListCollapsed ? '왼쪽 목록 다시 보기' : '왼쪽 목록을 접고 문서를 넓게 보기'}
-                        className="shrink-0 rounded-lg px-1.5 py-1 text-[0.6875rem] font-bold text-ink3 hover:bg-panel-alt hover:text-teal transition-colors cursor-pointer"
-                      >
-                        {isListCollapsed ? '목록 펼치기' : '목록 접기'}
-                      </button>
+                    </button>
+                  }
+                  navRight={
+                    <>
+                      {box === '대기' && (
+                        <span className="shrink-0 rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[0.6875rem] font-extrabold text-orange-700 tabular-nums" title="내가 지금 결재할 문서">
+                          남은 결재 {activePendingCount}건
+                        </span>
+                      )}
                       {position && position.index > 0 && (
                         <div className="flex shrink-0 items-center gap-1 text-[0.71875rem] font-bold text-ink3">
                           <button
@@ -1331,11 +1329,6 @@ export default function ApprovalScreen() {
                             ▶
                           </button>
                         </div>
-                      )}
-                      {box === '대기' && (
-                        <span className="shrink-0 rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[0.6875rem] font-extrabold text-orange-700 tabular-nums" title="내가 지금 결재할 문서">
-                          남은 결재 {activePendingCount}건
-                        </span>
                       )}
                     </>
                   }
@@ -1427,7 +1420,8 @@ function org_nameFallback(d: ApprovalDoc): string {
 }
 
 function DocDetail({
-  nav,
+  navLeft,
+  navRight,
   onDecided,
   autoNext,
   doc,
@@ -1436,8 +1430,10 @@ function DocDetail({
   onEdit,
   onSelectDocId,
 }: {
-  /** 문서 도구 모음 왼쪽 — 목록으로·목록 접기·이전/다음 */
-  nav?: ReactNode;
+  /** 문서 도구 모음 왼쪽 끝 — 목록으로 */
+  navLeft?: ReactNode;
+  /** 문서 도구 모음 오른쪽 끝 — 남은 결재 · 이전/다음 문서 */
+  navRight?: ReactNode;
   /** 내가 승인·반려를 마쳤을 때(성공한 때만) — 받은 결재함이면 다음 문서를 연다 */
   onDecided?: (decision: '승인' | '반려') => void;
   /** 결재 바의 '처리 후 다음 문서 열기' 스위치 — 받은 결재함에서만 */
@@ -1481,6 +1477,8 @@ function DocDetail({
   // 내 차례(직접 활성 결재자 또는 대결자)의 seq.
   const [mySeq, setMySeq] = useState<number | null>(null);
   const myStep = useMemo(() => doc.steps.find((s) => s.seq === mySeq), [doc.steps, mySeq]);
+  /** 내부용 | 거래처용 — 위 도구 모음에서 바꾼다(문서를 바꾸면 DocDetail 이 새로 열려 내부용부터) */
+  const [externalView, setExternalView] = useState(false);
   /** 아래 결재 바 안내 — 내 다음 차례(참조 제외, 아직 결정 안 한 사람) */
   const nextApproverName = useMemo(() => {
     if (mySeq == null) return '';
@@ -1653,11 +1651,23 @@ function DocDetail({
     <div className="flex min-w-0 flex-1 flex-col rounded-xl border border-border bg-panel shadow-sm">
       {/* 문서 도구 모음 — 화면 맨 위에 붙어 있다: 목록으로·이전/다음 · 상태·제목 · 엑셀·인쇄 (결재 동작은 맨 아래 바) */}
       <div className="sticky top-[var(--shell-top)] z-20 flex items-center gap-2 rounded-t-xl border-b border-border bg-panel px-3 py-2 min-w-0 shadow-[0_6px_10px_-8px_rgb(0_0_0/0.18)] print:hidden">
-        {nav}
-        <span className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-        <DocStatusBadge doc={doc} me={me} />
+        {navLeft}
         <h2 className="min-w-0 truncate text-[0.9375rem] font-bold text-ink">{doc.title}</h2>
+        <DocStatusBadge doc={doc} me={me} />
         <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">
+            {/* 내부용 | 거래처용 — 거래처용은 결재란·문서 정보·첨부·맺음말과 '대외 문서에서 숨김' 항목을 뺀 모양(인쇄·엑셀도 이 모양) */}
+            <div className="flex rounded-lg border border-border bg-panel-alt p-0.5" title="거래처용 — 결재란·문서 정보·첨부·맺음말과 '대외 문서에서 숨김' 항목이 빠진 모양">
+              {([false, true] as const).map((on) => (
+                <button
+                  key={String(on)}
+                  type="button"
+                  onClick={() => setExternalView(on)}
+                  className={`rounded-md px-2 py-0.5 text-[0.6875rem] font-bold transition-colors ${externalView === on ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'}`}
+                >
+                  {on ? '거래처용' : '내부용'}
+                </button>
+              ))}
+            </div>
 
             {sheetExport && (
               <button
@@ -1689,6 +1699,7 @@ function DocDetail({
               <span>인쇄</span>
             </button>
         </div>
+        {navRight && <div className="flex shrink-0 items-center gap-2 border-l border-border pl-2">{navRight}</div>}
       </div>
       {/* 문서 정보 — 결재선·의견은 오른쪽 결재 정보 칸 */}
       <div className="border-b border-border px-3 py-2.5 min-w-0">
@@ -1717,7 +1728,7 @@ function DocDetail({
       <div className="px-2 py-2 min-w-0 flex-1">
         {/* 결재 문서 — 머리줄 없이 바로 종이(A4)를 보인다. 종이 밖은 진한 회색 책상(실제 문서를 펼쳐 보는 느낌), 인쇄·엑셀은 위 제목 줄 */}
         <div className="approval-desk overflow-x-auto rounded-xl bg-[#9aa0a8] px-2 py-6 print:bg-transparent print:p-0">
-          <ApprovalDocumentView doc={doc} currentUser={{ id: me, dept: org.userById(me)?.dept }} onSheetExportReady={onSheetExportReady} />
+          <ApprovalDocumentView doc={doc} currentUser={{ id: me, dept: org.userById(me)?.dept }} external={externalView} viewToggle={false} onSheetExportReady={onSheetExportReady} />
         </div>
 
       </div>
