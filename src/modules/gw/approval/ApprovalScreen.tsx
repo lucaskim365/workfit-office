@@ -1650,7 +1650,7 @@ function DocDetail({
     {/* 가운데 — 문서 칸(위 도구 모음 · 문서 정보 · 종이 · 아래 결재 바) */}
     <div className="flex min-w-0 flex-1 flex-col rounded-xl border border-border bg-panel shadow-sm">
       {/* 문서 도구 모음 — 화면 맨 위에 붙어 있다: 목록으로·이전/다음 · 상태·제목 · 엑셀·인쇄 (결재 동작은 맨 아래 바) */}
-      <div className="sticky top-[var(--shell-top)] z-20 flex items-center gap-2 rounded-t-xl border-b border-border bg-panel px-3 py-2 min-w-0 shadow-[0_6px_10px_-8px_rgb(0_0_0/0.18)] print:hidden">
+      <div className="sticky top-[var(--shell-top)] z-20 flex items-center gap-2 rounded-t-xl border-b border-border bg-panel px-3 py-2 min-w-0 shadow-[0_0.375rem_0.625rem_-0.5rem_rgb(0_0_0/0.18)] print:hidden">
         {navLeft}
         <h2 className="min-w-0 truncate text-[0.9375rem] font-bold text-ink">{doc.title}</h2>
         <DocStatusBadge doc={doc} me={me} />
@@ -1734,7 +1734,7 @@ function DocDetail({
       </div>
 
       {/* 결재 바 — 결재선에 관여하는 동작(승인·반려·보류·회수·상신·후열 확인 등)은 화면 맨 아래에 붙여 둔다. 할 일이 없으면 바도 없다 */}
-      <div className="sticky bottom-0 z-20 rounded-b-xl border-t border-border bg-panel shadow-[0_-6px_14px_-8px_rgb(0_0_0/0.2)] [&:not(:has(>:not(:empty)))]:hidden print:hidden">
+      <div className="sticky bottom-0 z-20 rounded-b-xl border-t border-border bg-panel shadow-[0_-0.375rem_0.875rem_-0.5rem_rgb(0_0_0/0.2)] [&:not(:has(>:not(:empty)))]:hidden print:hidden">
         {err && <p className="mx-4 mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-[0.71875rem] font-semibold text-red-500">{err}</p>}
 
         {/* 반려 사유 입력 */}

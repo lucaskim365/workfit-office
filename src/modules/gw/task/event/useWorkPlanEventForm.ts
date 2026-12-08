@@ -115,6 +115,8 @@ export function useWorkPlanEventForm(target: EventTarget, actor: User, deptId: s
   remove: (() => Promise<boolean>) | null;
   /** 새 일반 업무의 루틴 규칙(끄면 null) */
   routineRule: RoutineRule | null;
+  /** 루틴에서 빼는 쉬는 날(공휴일·회사 휴일) */
+  routineHolidays: ReadonlySet<string>;
   setRoutineRule: (rule: RoutineRule | null) => void;
   /** 고치는 일반 업무가 루틴으로 만든 것이면 그 루틴 */
   editingRoutine: Routine | null;
@@ -175,7 +177,8 @@ export function useWorkPlanEventForm(target: EventTarget, actor: User, deptId: s
   const updateFollowing = useUpdateFollowingWorkPlanItems();
   const removeFollowing = useRemoveFollowingWorkPlanItems();
   const [routineRule, setRoutineRule] = useState<RoutineRule | null>(null);
-  const holidayDates = useHolidayDates();
+  // 루틴은 공휴일을 빼고 만든다 — 휴일 관리(천문연 동기화·회사 지정) 기준, 누른 첫 날은 그대로
+  const routineHolidays = useHolidayDates();
   const editingRoutine = item?.routine ?? null;
   const [routineScope, setRoutineScope] = useState<RoutineScope>('one');
   const following = Boolean(editingRoutine) && routineScope === 'following';
@@ -396,8 +399,7 @@ export function useWorkPlanEventForm(target: EventTarget, actor: User, deptId: s
     } else if (routineRule) {
       const invalidRule = validateRoutineRule(draft.date, routineRule);
       if (invalidRule) return fail(invalidRule);
-      // 공휴일은 빼고 만든다(누른 첫 날은 그대로)
-      const drafts = routineDates(draft.date, routineRule, (d) => holidayDates.has(d)).map((date) => ({ ...draft, date }));
+      const drafts = routineDates(draft.date, routineRule, routineHolidays).map((date) => ({ ...draft, date }));
       await createRoutine.mutateAsync({ actor: itemActor, ownerUserId: ownerId, drafts, routine: { ...routineRule, id: newRoutineId() } });
     } else {
       await createItem.mutateAsync({ actor: itemActor, ownerUserId: ownerId, draft });
@@ -506,6 +508,7 @@ export function useWorkPlanEventForm(target: EventTarget, actor: User, deptId: s
     save,
     remove: target.mode === 'edit' ? removeEntry : null,
     routineRule: state.kind === 'ITEM' && target.mode === 'create' ? routineRule : null,
+    routineHolidays,
     setRoutineRule,
     editingRoutine,
     routineScope,
