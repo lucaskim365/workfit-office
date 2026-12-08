@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useOrgTree, type OrgNode } from '@/features/gw/useOrgTree';
 import { useRosterOrder } from '@/features/user/useRosterOrder';
 import { topPost, type DeptPost, type DeptRank } from '@/domain/user/rosterPlacement';
+import { compareRoster, type RosterOrderContext } from '@/domain/user/rosterOrder';
 import { committeeTier } from '@/modules/gw/task/components/teamWeekGroups';
 
 interface Placeable {
@@ -16,11 +17,16 @@ interface Placeable {
  * 업무계획 인원 순서 — 공통 순서([[useRosterOrder]])에 겸직을 더한다.
  * 겸직자는 본직·겸직 중 가장 상위 부서(조직도 깊이 → 부서 관리 순서)와 그 부서 직책으로 줄 세우고,
  * 부서 표기는 본직 그대로 둔다([[rosterPlacement]]).
- * 위원장(대표이사 계정) → 부위원장 계정은 맨 앞 — 임원 그룹(대표이사·상무이사)을 먼저 올리는 규칙보다 앞선다.
+ * 위원장(대표이사 계정) → 부위원장 계정은 맨 앞. 임원(권한 그룹)을 먼저 올리는 공통 규칙은 업무계획에서 쓰지 않는다.
  */
 export function useWorkPlanRosterOrder() {
   const org = useOrgTree();
-  const { compare: baseCompare, deptOrder } = useRosterOrder();
+  const { deptOrder } = useRosterOrder();
+  /** 공통 순서에서 임원(권한 그룹) 먼저 올리기만 뺀다 — 부서 → 직책 → 직급 → 이름 */
+  const ctx = useMemo<RosterOrderContext>(
+    () => ({ isExecutive: () => false, deptOrder, positionRank: (position) => org.rankOf(position) }),
+    [deptOrder, org],
+  );
 
   /** 겸직 부서로 줄 세우는 사람만 — userId → 그 소속 */
   const placement = useMemo(() => {
@@ -59,9 +65,9 @@ export function useWorkPlanRosterOrder() {
         const p = placement.get(u.id);
         return p ? { ...u, dept: p.dept, jobTitle: p.jobTitle } : u;
       };
-      return committeeTier(a) - committeeTier(b) || baseCompare(place(a), place(b));
+      return committeeTier(a) - committeeTier(b) || compareRoster(place(a), place(b), ctx);
     },
-    [baseCompare, placement],
+    [ctx, placement],
   );
 
   return { compare, deptOrder, deptOf, placedElsewhere };
