@@ -1,5 +1,5 @@
 import { useAuthz } from '@/features/authz/useAuthz';
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { drafterTitleOf, stepTitleOf } from '@/domain/approvalDoc/stampTitle';
 import { inCompanyView, isLumefabDoc, parseCompanyView, type CompanyView } from '@/domain/approvalDoc/company';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
@@ -80,6 +80,15 @@ import { canSeeCcBox, isTeamLeadFinalDoc } from '@/domain/approvalDoc/teamLeadFi
 /** 검색 드롭다운에 한 번에 그리는 최대 건수 — 넘치면 건수만 알리고 검색어를 더 좁히게 한다 */
 /** 왼쪽 함 개수 — 급하지 않은 것은 동그라미 없이 파란 글자만(급한 것은 빨간 동그라미) */
 const PLAIN_COUNT = 'text-teal';
+
+/** 문서를 연 동안 쓰는 함 고르기 상자 — 왼쪽 함 목록과 같은 순서·이름 */
+const BOX_PICKER_GROUPS: { title: string; boxes: { key: Exclude<ScreenBox, '수신참조'>; label: string }[] }[] = [
+  { title: '임시', boxes: [{ key: '임시', label: '임시 저장함' }] },
+  { title: '개인 문서함', boxes: [{ key: '상신', label: '상신함' }, { key: '참조', label: '참조함' }] },
+  { title: '결재함', boxes: [{ key: '대기', label: '받은 결재함' }, { key: '반려', label: '반려함' }, { key: '후열', label: '후열함' }] },
+  { title: '공유 문서함', boxes: [{ key: '수신', label: '수신함' }, { key: '문서함', label: '부서 문서함' }] },
+  { title: '관리', boxes: [{ key: '완료', label: '완료함' }, { key: '삭제', label: '휴지통' }] },
+];
 
 /** 화면의 함 — 저장된 결재함 + 부서 문서함 */
 type ScreenBox = ApprovalBox | '문서함' | '수신참조';
@@ -464,6 +473,16 @@ export default function ApprovalScreen() {
     setPage(1);
   }, [box, doneFilter, todoFilter, rejectFilter, draftFilter, formFilter, unreadOnly, listOrder, companyView, searchQuery, searchBoxFilter]);
   const pageList = pageSlice(displayedList, page, pageSize);
+  // 문서를 연 채 위 고르기 상자로 함을 바꾸면 — 그 함의 첫 문서를 이어서 연다(빈 함이면 목록 화면)
+  const [openFirstDoc, setOpenFirstDoc] = useState(false);
+  const firstDoc = displayedList[0];
+  // 그리기 전에 연다 — 왼쪽 함 목록이 한 번 깜빡 보였다 사라지지 않게
+  useLayoutEffect(() => {
+    if (!openFirstDoc) return;
+    setOpenFirstDoc(false);
+    if (firstDoc) handleSelectDoc(firstDoc);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openFirstDoc, firstDoc]);
   /** 쪽을 옮기면 체크한 문서는 풀린다(전체 선택이 지금 쪽 기준이라) */
   const goPage = (p: number) => {
     setPage(p);
@@ -592,8 +611,8 @@ export default function ApprovalScreen() {
     >
       {/* 너비 — 1906px 화면에서 문서를 열어도(왼쪽 함 + 목록 + 문서 종이 800) 가로 스크롤이 생기지 않게 여백·칸 폭을 맞췄다 */}
       <div className="flex gap-3 items-start w-full">
-        {/* 좌: 함 탭 (사이드바 - 상단 밀착형) */}
-        <div className="w-[10rem] rounded-xl border border-border bg-panel p-2 flex flex-col gap-1.5 self-start shadow-sm shrink-0 sticky top-[calc(var(--shell-top)+0.5rem)] z-10">
+        {/* 좌: 함 탭 (사이드바 - 상단 밀착형) — 문서를 열면 접고, 함 바꾸기는 좁은 목록 위 고르기 상자로 */}
+        <div className={`${selDoc ? 'hidden' : ''} w-[8.5rem] rounded-xl border border-border bg-panel p-1.5 flex flex-col gap-1.5 self-start shadow-sm shrink-0 sticky top-[calc(var(--shell-top)+0.5rem)] z-10`}>
 
           <button
             onClick={() => setShowFormSelectModal(true)}
@@ -625,7 +644,7 @@ export default function ApprovalScreen() {
           {/* 임시 저장함 단독 버튼 (새 상신 바로 밑 배치) */}
           <button
             onClick={() => handleSelectBox('임시')}
-            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[0.78125rem] transition-colors mb-1 ${box === '임시' ? 'bg-teal-soft font-bold text-teal' : 'text-ink2 hover:bg-panel-alt'
+            className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[0.78125rem] transition-colors mb-1 ${box === '임시' ? 'bg-teal-soft font-bold text-teal' : 'text-ink2 hover:bg-panel-alt'
               }`}
           >
             <span className="flex items-center gap-1.5">
@@ -672,7 +691,7 @@ export default function ApprovalScreen() {
           ].map((g) => (
             <div key={g.title} className="flex flex-col gap-0.5 border-t border-border/70 pt-2">
               {/* 구역 이름 — 연한 글씨로만(띠·바탕 없이) */}
-              <div className="px-2.5 pb-0.5 text-[0.625rem] font-bold tracking-wide text-ink3">
+              <div className="px-2 pb-0.5 text-[0.625rem] font-bold tracking-wide text-ink3">
                 {g.title}
               </div>
               <div className="space-y-0.5">
@@ -762,7 +781,7 @@ export default function ApprovalScreen() {
                     <button
                       key={b}
                       onClick={() => handleSelectBox(b)}
-                      className={`flex w-full items-center justify-between gap-1 rounded-lg pl-5 pr-2.5 py-1.5 text-[0.78125rem] transition-colors ${box === b && !(b === '완료' && formFilter && pinned.includes(formFilter)) ?'bg-teal-soft font-bold text-teal' : 'text-ink2 hover:bg-panel-alt'}`}
+                      className={`flex w-full items-center justify-between gap-1 rounded-lg pl-3 pr-2 py-1.5 text-[0.78125rem] transition-colors ${box === b && !(b === '완료' && formFilter && pinned.includes(formFilter)) ?'bg-teal-soft font-bold text-teal' : 'text-ink2 hover:bg-panel-alt'}`}
                     >
 
                       {/* 글자가 길어도 줄바꿈하지 않는다 — 넘치면 이름만 말줄임 */}
@@ -803,7 +822,7 @@ export default function ApprovalScreen() {
                         return (
                           <button
                             onClick={() => handleSelectBox('수신참조')}
-                            className={`flex w-full items-center justify-between gap-1 rounded-lg pl-8 pr-2.5 py-1 text-[0.75rem] transition-colors ${box === '수신참조' ? 'bg-teal-soft font-bold text-teal' : 'text-ink3 hover:bg-panel-alt hover:text-ink2'}`}
+                            className={`flex w-full items-center justify-between gap-1 rounded-lg pl-5 pr-2 py-1 text-[0.75rem] transition-colors ${box === '수신참조' ? 'bg-teal-soft font-bold text-teal' : 'text-ink3 hover:bg-panel-alt hover:text-ink2'}`}
                           >
                             <span className="truncate whitespace-nowrap">수신참조함</span>
                             {count > 0 && <span className="shrink-0 text-[0.625rem] font-bold">{count}</span>}
@@ -817,7 +836,7 @@ export default function ApprovalScreen() {
                           <button
                             key={code}
                             onClick={() => handleSelectBox('완료', code)}
-                            className={`flex w-full items-center justify-between gap-1 rounded-lg pl-8 pr-2.5 py-1 text-[0.75rem] transition-colors ${active ? 'bg-teal-soft font-bold text-teal' : 'text-ink3 hover:bg-panel-alt hover:text-ink2'}`}
+                            className={`flex w-full items-center justify-between gap-1 rounded-lg pl-5 pr-2 py-1 text-[0.75rem] transition-colors ${active ? 'bg-teal-soft font-bold text-teal' : 'text-ink3 hover:bg-panel-alt hover:text-ink2'}`}
                           >
                             <span className="truncate whitespace-nowrap">{formNameOf(code)}</span>
                             {count > 0 && <span className="shrink-0 text-[0.625rem] font-bold">{count}</span>}
@@ -1050,6 +1069,32 @@ export default function ApprovalScreen() {
               <div className={`min-w-0 flex flex-col self-start ${selDoc ? `w-[14rem] shrink-0 ${isListCollapsed ? 'hidden' : ''}` : 'flex-1'}`}>
               {/* 목록 상자는 따로 스크롤하지 않는다(쪽 나누기로 한 쪽 최대 50건) — 화면 스크롤 하나로만 움직여 이중 스크롤이 생기지 않게 */}
               <div className="rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn">
+
+                {/* 문서를 연 동안 함 바꾸기 — 왼쪽 함 목록 대신. 바꾸면 그 함의 첫 문서를 연다 */}
+                {selDoc && (
+                  <div className="flex items-center justify-between gap-2 border-b border-border px-2.5 py-2">
+                    <select
+                      value={searching ? '' : box}
+                      onChange={(e) => {
+                        handleSelectBox(e.target.value as ScreenBox);
+                        setOpenFirstDoc(true);
+                      }}
+                      title="결재함 바꾸기"
+                      className="min-w-0 flex-1 rounded-lg border border-border bg-panel px-2 py-1 text-[0.75rem] font-extrabold text-ink outline-none cursor-pointer hover:border-teal focus:border-teal"
+                    >
+                      {searching && <option value="">검색 결과</option>}
+                      {BOX_PICKER_GROUPS.map((g) => (
+                        <optgroup key={g.title} label={g.title}>
+                          {g.boxes.map((o) => (
+                            <option key={o.key} value={o.key}>{o.label}</option>
+                          ))}
+                        </optgroup>
+                      ))}
+                      {ccBoxVisible && <option value="수신참조">수신참조함</option>}
+                    </select>
+                    <span className="shrink-0 text-[0.6875rem] font-bold tabular-nums text-ink3">{displayedList.length}건</span>
+                  </div>
+                )}
 
                 {/* 좁은 목록의 색 띠 범례 — 지금 쪽에 있는 상태만 */}
                 {selDoc && pageList.length > 0 && (() => {
