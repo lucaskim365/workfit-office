@@ -473,6 +473,68 @@ export default function ApprovalScreen() {
     setPage(1);
   }, [box, doneFilter, todoFilter, rejectFilter, draftFilter, formFilter, unreadOnly, listOrder, companyView, searchQuery, searchBoxFilter]);
   const pageList = pageSlice(displayedList, page, pageSize);
+  // ── 이어서 보기 ──
+  // 처리 후 다음 문서 열기(받은 결재함) — 고른 값은 이 브라우저에 사람별로 기억
+  const autoNextKey = `wf_appr_autonext_${me}`;
+  const [autoNext, setAutoNext] = useState(() => {
+    try { return localStorage.getItem(autoNextKey) !== '0'; } catch { return true; }
+  });
+  const toggleAutoNext = () =>
+    setAutoNext((v) => {
+      try { localStorage.setItem(autoNextKey, v ? '0' : '1'); } catch { /* 저장 못 해도 이번 화면에서는 동작 */ }
+      return !v;
+    });
+  // 잠깐 뜨는 알림(아래 가운데) — 되돌아가기 버튼을 붙일 수 있다
+  const [toast, setToast] = useState<{ text: string; action?: { label: string; run: () => void } } | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showToast = (text: string, action?: { label: string; run: () => void }) => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast({ text, action });
+    toastTimer.current = setTimeout(() => setToast(null), 4500);
+  };
+  useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
+  /** 승인·반려를 마친 뒤 — 받은 결재함이고 스위치가 켜져 있으면 지금 문서 뒤의 다음 대기 문서(없으면 앞쪽)를 연다 */
+  const handleDecided = (decidedId: string, decision: '승인' | '반려') => {
+    const word = decision === '승인' ? '승인했습니다' : '반려했습니다';
+    if (!(autoNext && box === '대기')) {
+      showToast(word);
+      return;
+    }
+    const at = displayedList.findIndex((d) => d.id === decidedId);
+    const candidates = displayedList.filter((d) => d.id !== decidedId && isApprovable(d));
+    const next = candidates.find((d) => displayedList.indexOf(d) > at) ?? candidates[0];
+    if (next) {
+      handleSelectDoc(next);
+      showToast(`${word} · 다음 문서를 열었습니다`, { label: '방금 문서 다시 보기', run: () => handleSelectDocById(decidedId) });
+    } else {
+      handleCloseDoc();
+      showToast(`${word} · 대기 문서를 모두 처리했습니다`);
+    }
+  };
+  // DocDetail 은 누른 때의 함수를 들고 있으므로, 처리가 끝난 때의 최신 목록으로 계산하도록 ref 로 넘긴다
+  const handleDecidedRef = useRef(handleDecided);
+  handleDecidedRef.current = handleDecided;
+  // 키보드 — ← → 이전·다음 문서, Esc 목록으로. 글을 쓰는 중이거나 창이 떠 있으면 하지 않는다
+  const keyNavRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  keyNavRef.current = (e: KeyboardEvent) => {
+    if (!selDoc || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (document.querySelector('.fixed.inset-0[class*="bg-black"]')) return;
+    const go = (id: string | null | undefined) => {
+      const d = id ? displayedList.find((x) => x.id === id) : undefined;
+      if (d) handleSelectDoc(d);
+    };
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(position?.nextId); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(position?.prevId); }
+    else if (e.key === 'Escape') { e.preventDefault(); handleCloseDoc(); }
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyNavRef.current(e);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   // 문서를 연 채 위 고르기 상자로 함을 바꾸면 — 그 함의 첫 문서를 이어서 연다(빈 함이면 목록 화면)
   const [openFirstDoc, setOpenFirstDoc] = useState(false);
   const firstDoc = displayedList[0];
@@ -1227,12 +1289,14 @@ export default function ApprovalScreen() {
             {selDoc && (
             <div className="flex-1 min-w-0">
                 <DocDetail
+                  onDecided={(decision) => handleDecidedRef.current(selDoc.id, decision)}
+                  autoNext={box === '대기' ? { on: autoNext, toggle: toggleAutoNext } : null}
                   nav={
                     <>
                       <button
                         type="button"
                         onClick={handleCloseDoc}
-                        title="목록으로"
+                        title="목록으로 (Esc)"
                         className="flex shrink-0 items-center gap-1 rounded-lg border border-border px-2 py-1 text-[0.71875rem] font-bold text-ink2 hover:border-teal hover:text-teal transition-colors cursor-pointer"
                       >
                         ← 목록
@@ -1251,7 +1315,7 @@ export default function ApprovalScreen() {
                             type="button"
                             disabled={!position.prevId}
                             onClick={() => { const d = displayedList.find((x) => x.id === position.prevId); if (d) handleSelectDoc(d); }}
-                            title="이전 문서"
+                            title="이전 문서 (←)"
                             className="grid h-7 w-7 place-items-center rounded-md border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                           >
                             ◀
@@ -1261,12 +1325,17 @@ export default function ApprovalScreen() {
                             type="button"
                             disabled={!position.nextId}
                             onClick={() => { const d = displayedList.find((x) => x.id === position.nextId); if (d) handleSelectDoc(d); }}
-                            title="다음 문서"
+                            title="다음 문서 (→)"
                             className="grid h-7 w-7 place-items-center rounded-md border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                           >
                             ▶
                           </button>
                         </div>
+                      )}
+                      {box === '대기' && (
+                        <span className="shrink-0 rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[0.6875rem] font-extrabold text-orange-700 tabular-nums" title="내가 지금 결재할 문서">
+                          남은 결재 {activePendingCount}건
+                        </span>
                       )}
                     </>
                   }
@@ -1286,6 +1355,22 @@ export default function ApprovalScreen() {
 
 
 
+
+      {/* 잠깐 뜨는 알림 — 처리 결과·다음 문서 */}
+      {toast && (
+        <div className="fixed bottom-24 left-1/2 z-[90] flex -translate-x-1/2 items-center gap-3 rounded-xl bg-[#1f2633] px-4 py-2.5 text-[0.75rem] font-semibold text-white shadow-xl animate-fadeIn print:hidden" role="status">
+          <span>{toast.text}</span>
+          {toast.action && (
+            <button
+              type="button"
+              onClick={() => { toast.action!.run(); setToast(null); }}
+              className="font-extrabold text-teal-300 hover:underline cursor-pointer"
+            >
+              {toast.action.label}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* 일괄 승인 경고 및 의견 입력 모달 */}
       {showBatchApproveConfirm && (
@@ -1343,6 +1428,8 @@ function org_nameFallback(d: ApprovalDoc): string {
 
 function DocDetail({
   nav,
+  onDecided,
+  autoNext,
   doc,
   me,
   users,
@@ -1351,6 +1438,10 @@ function DocDetail({
 }: {
   /** 문서 도구 모음 왼쪽 — 목록으로·목록 접기·이전/다음 */
   nav?: ReactNode;
+  /** 내가 승인·반려를 마쳤을 때(성공한 때만) — 받은 결재함이면 다음 문서를 연다 */
+  onDecided?: (decision: '승인' | '반려') => void;
+  /** 결재 바의 '처리 후 다음 문서 열기' 스위치 — 받은 결재함에서만 */
+  autoNext?: { on: boolean; toggle: () => void } | null;
   doc: ApprovalDoc;
   me: string;
   users: User[];
@@ -1375,7 +1466,6 @@ function DocDetail({
   const onSheetExportReady = useCallback((fn: (() => Promise<void>) | null) => setSheetExport(fn ? { run: fn } : null), []);
   const [showApproveModal, setShowApproveModal] = useState(false);
   const [showRecallModal, setShowRecallModal] = useState(false);
-  const [approveComment, setApproveComment] = useState('');
   const [err, setErr] = useState('');
 
   const nameOf = (id: string) => {
@@ -1508,9 +1598,10 @@ function DocDetail({
   };
 
 
-  const run = async (fn: () => Promise<unknown>) => {
+  /** 처리 실행 — 잘 끝나면 true, 오류면 결재 바에 오류를 보이고 false */
+  const run = async (fn: () => Promise<unknown>): Promise<boolean> => {
     setErr('');
-    try { await fn(); } catch (e) { setErr(e instanceof Error ? e.message : '처리 중 오류가 발생했습니다.'); }
+    try { await fn(); return true; } catch (e) { setErr(e instanceof Error ? e.message : '처리 중 오류가 발생했습니다.'); return false; }
   };
 
   const toTrash = () => {
@@ -1525,7 +1616,8 @@ function DocDetail({
     }
   };
 
-  const handleConfirmApprove = () => {
+  // 의견은 창에서 바로 받는다 — 상태에 넣었다 곧바로 읽으면 갱신 전 값('')이라 적은 의견이 저장되지 않았다
+  const handleConfirmApprove = (comment: string) => {
     if (mySeq == null) return;
     run(() =>
       decide.mutateAsync({
@@ -1533,11 +1625,11 @@ function DocDetail({
         seq: mySeq,
         userId: me,
         decision: '승인',
-        comment: approveComment.trim() || undefined,
+        comment: comment.trim() || undefined,
       })
-    ).then(() => {
+    ).then((ok) => {
       setShowApproveModal(false);
-      setApproveComment('');
+      if (ok) onDecided?.('승인');
     });
   };
 
@@ -1546,7 +1638,11 @@ function DocDetail({
     if (!reject) return;
     if (!reject.comment.trim()) { setErr('반려 사유를 입력하세요.'); return; }
     run(() => decide.mutateAsync({ id: doc.id, seq: reject.seq, userId: me, decision: '반려', comment: reject.comment }))
-      .then(() => setReject(null));
+      .then((ok) => {
+        if (!ok) return; // 실패하면 적은 사유를 그대로 두어 다시 시도
+        setReject(null);
+        onDecided?.('반려');
+      });
   };
 
   const activeIds = currentApproverIds(doc);
@@ -1654,6 +1750,20 @@ function DocDetail({
             <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-orange-500" />
             내 결재 차례입니다
             {nextApproverName && <span className="font-medium text-ink3">· 다음 결재: {nextApproverName}</span>}
+            {autoNext && (
+              <label className="ml-2 flex cursor-pointer items-center gap-1.5 border-l border-border pl-3 text-[0.6875rem] font-semibold text-ink2" title="승인·반려하면 다음 대기 문서를 바로 엽니다">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autoNext.on}
+                  onClick={autoNext.toggle}
+                  className={`relative h-4 w-7 shrink-0 rounded-full transition-colors ${autoNext.on ? 'bg-teal' : 'bg-ink3/40'}`}
+                >
+                  <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${autoNext.on ? 'left-3.5' : 'left-0.5'}`} />
+                </button>
+                처리 후 다음 문서 열기
+              </label>
+            )}
           </span>
         )}
         {mySeq != null && !reject && (
@@ -1955,10 +2065,7 @@ function DocDetail({
           confirmText="승인 확정"
           confirmTone="bg-teal"
           busy={decide.isPending}
-          onConfirm={(comment) => {
-            setApproveComment(comment);
-            handleConfirmApprove();
-          }}
+          onConfirm={(comment) => handleConfirmApprove(comment)}
           onClose={() => setShowApproveModal(false)}
         />
       )}
