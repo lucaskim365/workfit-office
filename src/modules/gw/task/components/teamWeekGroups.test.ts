@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { User } from '@/domain/user/schema';
 import type { DayCell, DayEntry } from '@/domain/workPlan/dayEntries';
-import { chairToCommittee, groupRoster, isChairAccount, isViceChairAccount, summarizeGroup } from './teamWeekGroups';
+import { chairToCommittee, committeeTier, groupRoster, isChairAccount, isViceChairAccount, summarizeGroup } from './teamWeekGroups';
 import { compareRoster } from '@/domain/user/rosterOrder';
 
 const u = (id: string, name: string, dept: string) => ({ id, name, dept }) as User;
@@ -75,16 +75,21 @@ test('isChairAccount: 이름·직위·직책 중 하나가 대표이사면 위�
   assert.equal(isChairAccount(A), false);
 });
 
-test('위원회 순서 — 위원장(직책 대표) → 부위원장 계정(직책 부위원장으로 봄) → 상무이사(위원회 직책 없음)', () => {
-  const ctx = { isExecutive: () => false, deptOrder: () => 0, positionRank: (p: string) => ({ 대표이사: 1, 상무이사: 2 })[p] ?? 9 };
-  const asTitle = (m: { name: string; dept: string; position: string; jobTitle: string }) => (isViceChairAccount(m) ? { ...m, jobTitle: '부위원장' } : m);
+test('위원회 순서 — 위원장 → 부위원장 → 손승원(임원 그룹이어도 부위원장 뒤)', () => {
+  // 실제처럼 대표이사·손승원은 임원 그룹, 부위원장은 아님
+  const ctx = {
+    isExecutive: (p: { name?: string | null }) => p.name === '대표이사' || p.name === '손승원',
+    deptOrder: () => 0,
+    positionRank: (p: string) => ({ 대표이사: 1, 상무이사: 2 })[p] ?? 9,
+  };
   const people = [
     { name: '손승원', dept: '위원회', position: '상무이사', jobTitle: '' },
+    { name: '김팀원', dept: '위원회', position: '사원', jobTitle: '팀원' },
     { name: '부위원장', dept: '위원회', position: '위원회', jobTitle: '팀원' },
     { name: '대표이사', dept: '위원회', position: '대표이사', jobTitle: '대표' },
   ];
-  const sorted = [...people].sort((a, b) => compareRoster(asTitle(a), asTitle(b), ctx)).map((m) => m.name);
-  assert.deepEqual(sorted, ['대표이사', '부위원장', '손승원']);
+  const sorted = [...people].sort((a, b) => committeeTier(a) - committeeTier(b) || compareRoster(a, b, ctx)).map((m) => m.name);
+  assert.deepEqual(sorted, ['대표이사', '부위원장', '손승원', '김팀원']);
   assert.equal(isViceChairAccount({ name: '부 위원장' }), true);
   assert.equal(isViceChairAccount({ name: '손승원' }), false);
 });
