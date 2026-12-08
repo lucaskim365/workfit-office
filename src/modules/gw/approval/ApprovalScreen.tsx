@@ -44,7 +44,7 @@ import {
   byRecent,
   getEffectiveRecipients,
 } from '@/domain/approvalDoc/engine';
-import { type ApprovalBox, type ApprovalDoc } from '@/domain/approvalDoc/schema';
+import { type ApprovalBox, type ApprovalDoc, type ApprovalStep } from '@/domain/approvalDoc/schema';
 import {
   APPROVAL_SEARCH_SCOPES,
   resolveDocBox,
@@ -1656,7 +1656,7 @@ function DocDetail({
         <DocStatusBadge doc={doc} me={me} />
         <div className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">
             {/* 내부용 | 거래처용 — 거래처용은 결재란·문서 정보·첨부·맺음말과 '대외 문서에서 숨김' 항목을 뺀 모양(인쇄·엑셀도 이 모양) */}
-            <div className="flex rounded-lg border border-border bg-panel-alt p-0.5" title="거래처용 — 결재란·문서 정보·첨부·맺음말과 '대외 문서에서 숨김' 항목이 빠진 모양">
+            <div className="flex rounded-lg border border-border bg-panel-alt p-0.5" title="외부용 — 결재란·문서 정보·첨부·맺음말과 '대외 문서에서 숨김' 항목이 빠진 모양">
               {([false, true] as const).map((on) => (
                 <button
                   key={String(on)}
@@ -1664,7 +1664,7 @@ function DocDetail({
                   onClick={() => setExternalView(on)}
                   className={`rounded-md px-2 py-0.5 text-[0.6875rem] font-bold transition-colors ${externalView === on ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'}`}
                 >
-                  {on ? '거래처용' : '내부용'}
+                  {on ? '외부용' : '내부용'}
                 </button>
               ))}
             </div>
@@ -1902,10 +1902,9 @@ function DocDetail({
             title={drafterTitleOf(doc, org.userById(doc.drafterId))}
             line={`기안${doc.submittedAt ? ` · ${fmtDateTime(doc.submittedAt)}` : ''}`}
           />
-          {doc.steps
-            .filter((s) => s.kind !== '참조')
-            .sort((a, b) => a.seq - b.seq)
-            .map((s) => {
+          {(() => {
+            // 결재 칸 하나의 모양 — 결정 표시·한 줄 설명·의견
+            const itemOf = (s: ApprovalStep, inGroup: boolean) => {
               const isActive = activeIds.includes(s.approverId) && (s.decision === '대기' || s.decision === '보류');
               const state: TimelineState =
                 s.decision === '승인' ? 'ok' : s.decision === '반려' ? 'no' : isActive ? (s.decision === '보류' ? 'hold' : 'now') : s.decision === '보류' ? 'hold' : 'wait';
@@ -1914,18 +1913,49 @@ function DocDetail({
               return (
                 <TimelineItem
                   key={s.seq}
+                  inGroup={inGroup}
                   state={state}
                   name={s.approverName || nameOf(s.approverId)}
                   title={stepTitleOf(doc, s, org.userById(s.approverId))}
                   line={`${s.kind} · ${word}${s.decidedAt && s.decision !== '대기' ? ` · ${fmtDateTime(s.decidedAt)}` : ''}`}
-                  note={[
-                    s.parallelGroup ? '동시 진행' : '',
-                    s.delegatedFromId ? `${nameOf(s.delegatedFromId)} 대결` : '',
-                  ].filter(Boolean).join(' · ')}
+                  note={s.delegatedFromId ? `${nameOf(s.delegatedFromId)} 대결` : ''}
                   comment={s.decision !== '대기' ? s.comment?.trim() : ''}
                 />
               );
-            })}
+            };
+            // 같은 병렬 묶음(parallelGroup)으로 이어진 칸은 한 상자로
+            const ordered = doc.steps.filter((s) => s.kind !== '참조').sort((a, b) => a.seq - b.seq);
+            const runs: ApprovalStep[][] = [];
+            for (const s of ordered) {
+              const last = runs[runs.length - 1];
+              if (s.parallelGroup && last && last[0].parallelGroup === s.parallelGroup) last.push(s);
+              else runs.push([s]);
+            }
+            return runs.map((run) => {
+              if (run.length === 1 || !run[0].parallelGroup) return run.map((s) => itemOf(s, false));
+              const done = run.filter((s) => s.decision === '승인').length;
+              const kinds = new Set(run.map((s) => s.kind));
+              const label = kinds.size === 1 && kinds.has('합의') ? '동시 합의' : kinds.size === 1 && kinds.has('결재') ? '동시 결재' : '동시 진행';
+              const groupState: TimelineState = run.some((s) => s.decision === '반려')
+                ? 'no'
+                : done === run.length
+                  ? 'ok'
+                  : run.some((s) => activeIds.includes(s.approverId) && (s.decision === '대기' || s.decision === '보류'))
+                    ? 'now'
+                    : 'wait';
+              return (
+                <li key={`g-${run[0].parallelGroup}-${run[0].seq}`} className="relative">
+                  <TimelineDot state={groupState} />
+                  <div className="rounded-lg border border-border bg-panel-alt/40 px-2 py-1.5">
+                    <div className="mb-1.5 text-[0.625rem] font-extrabold text-ink2">
+                      {label} · {run.length}명 중 {done}명 완료
+                    </div>
+                    <ol className="space-y-2">{run.map((s) => itemOf(s, true))}</ol>
+                  </div>
+                </li>
+              );
+            });
+          })()}
         </ol>
       </section>
       {(() => {
@@ -2109,30 +2139,44 @@ const TIMELINE_DOT: Record<TimelineState, string> = {
 };
 
 /** 오른쪽 결재 정보 칸의 한 사람 — 결정 표시 · 이름·직책 · 구분·결정·시각 · 그 사람이 남긴 의견 */
-function TimelineItem({ state, name, title, line, note, comment }: {
+/** 결재선 줄기 위의 결정 표시 — 병렬 묶음 상자는 줄기에 하나, 그 안의 사람은 이름 앞에 작게 */
+function TimelineDot({ state, inline = false }: { state: TimelineState; inline?: boolean }) {
+  return (
+    <span
+      className={`${inline ? 'mt-0.5 h-3 w-3 text-[0.4375rem]' : 'absolute -left-5 top-0.5 h-3.5 w-3.5 text-[0.5rem]'} grid shrink-0 place-items-center rounded-full font-black ${TIMELINE_DOT[state]}`}
+    >
+      {state === 'ok' ? '✓' : state === 'no' ? '✕' : ''}
+    </span>
+  );
+}
+
+/** 오른쪽 결재 정보 칸의 한 사람 — 결정 표시 · 이름·직책 · 구분·결정·시각 · 그 사람이 남긴 의견 */
+function TimelineItem({ state, name, title, line, note, comment, inGroup = false }: {
   state: TimelineState;
   name: string;
   title?: string;
   line: string;
   note?: string;
   comment?: string;
+  /** 병렬 묶음 상자 안 — 결정 표시를 이름 앞에 작게 */
+  inGroup?: boolean;
 }) {
   return (
-    <li className="relative">
-      <span className={`absolute -left-5 top-0.5 grid h-3.5 w-3.5 place-items-center rounded-full text-[0.5rem] font-black ${TIMELINE_DOT[state]}`}>
-        {state === 'ok' ? '✓' : state === 'no' ? '✕' : ''}
-      </span>
-      <div className={`truncate font-bold ${state === 'now' ? 'text-orange-600' : 'text-ink'}`}>
-        {name}
-        {title && <span className="ml-1 text-[0.65625rem] font-medium text-ink3">{title}</span>}
-      </div>
-      <div className="text-[0.625rem] text-ink3">{line}</div>
-      {note && <div className="text-[0.625rem] font-semibold text-amber-600">{note}</div>}
-      {comment && (
-        <div className={`mt-1 whitespace-pre-wrap wrap-anywhere rounded-lg px-2 py-1.5 text-[0.6875rem] leading-relaxed ${state === 'no' ? 'border border-red-500/30 bg-red-500/5 text-red-700 dark:text-red-400' : 'bg-panel-alt text-ink'}`}>
-          “{comment}”
+    <li className={inGroup ? 'flex gap-1.5' : 'relative'}>
+      <TimelineDot state={state} inline={inGroup} />
+      <div className="min-w-0 flex-1">
+        <div className={`truncate font-bold ${state === 'now' ? 'text-orange-600' : 'text-ink'}`}>
+          {name}
+          {title && <span className="ml-1 text-[0.65625rem] font-medium text-ink3">{title}</span>}
         </div>
-      )}
+        <div className="text-[0.625rem] text-ink3">{line}</div>
+        {note && <div className="text-[0.625rem] font-semibold text-amber-600">{note}</div>}
+        {comment && (
+          <div className={`mt-1 whitespace-pre-wrap wrap-anywhere rounded-lg px-2 py-1.5 text-[0.6875rem] leading-relaxed ${state === 'no' ? 'border border-red-500/30 bg-red-500/5 text-red-700 dark:text-red-400' : inGroup ? 'bg-panel text-ink' : 'bg-panel-alt text-ink'}`}>
+            “{comment}”
+          </div>
+        )}
+      </div>
     </li>
   );
 }

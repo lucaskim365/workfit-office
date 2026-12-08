@@ -692,8 +692,8 @@ export function SheetCellPanel({
         <Check
           checked={rowsExternalHidden}
           onChange={(v) => onChange(setExternalHiddenRows(sheet, range.r1, range.r2, v))}
-          label="거래처용에서 숨김"
-          hint="문서를 거래처용으로 볼 때(문서 화면의 [거래처용]·발주서 PDF) 이 줄을 통째로 뺍니다."
+          label="외부용에서 숨김"
+          hint="문서를 외부용으로 볼 때(문서 화면의 [외부용]·발주서 PDF) 이 줄을 통째로 뺍니다."
         />
         <RepeatPanel sheet={sheet} selection={selection} onChange={onChange} />
       </div>

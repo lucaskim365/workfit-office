@@ -470,11 +470,11 @@ function Designer({
         {track(!!ck, condRun, 'bg-indigo-400')}
         {extRun && r === extRun.first && (
           <span
-            title={`거래처용에서 숨김(${rowsText(extRun)}) — 문서를 거래처용으로 볼 때(문서 화면 [거래처용]·발주서 PDF) 이 행들을 뺍니다`}
+            title={`외부용에서 숨김(${rowsText(extRun)}) — 문서를 외부용으로 볼 때(문서 화면 [외부용]·발주서 PDF) 이 행들을 뺍니다`}
             className={`${chip} bg-slate-100 text-slate-600 ring-1 ring-slate-300`}
           >
             <EyeOff className="h-2.5 w-2.5 shrink-0" />
-            거래처용 숨김 · {rowsText(extRun)}
+            외부용 숨김 · {rowsText(extRun)}
           </span>
         )}
         {condRun && r === condRun.first && (
@@ -1021,7 +1021,7 @@ function Designer({
                     text: '문서 머리(로고·큰 제목·결재란·문서 정보)를 맨 위에, 맺음말·서명을 맨 아래에 넣었습니다. 큰 제목이 엑셀 제목과 겹치면 한쪽을 지우세요(Ctrl+Z 로 되돌리기).',
                   });
                 }}
-                title="문서 머리 전체를 시트 안으로 — 위: 회사 로고·큰 제목·결재란·문서 정보 표, 아래: 맺음말·기안일·기안자 서명(거래처용에서는 숨김)"
+                title="문서 머리 전체를 시트 안으로 — 위: 회사 로고·큰 제목·결재란·문서 정보 표, 아래: 맺음말·기안일·기안자 서명(외부용에서는 숨김)"
                 className="h-7 rounded-md border border-border bg-white px-2 text-[0.71875rem] font-semibold text-ink2 hover:border-teal hover:text-teal"
               >
                 문서 머리 넣기
@@ -1400,8 +1400,8 @@ function PreviewModal({ form, sheet, title, link, onClose }: { form: ApprovalFor
               <button type="button" className={tabCls(tab === 'view')} onClick={() => setTab('view')}>
                 결재·인쇄 화면
               </button>
-              <button type="button" className={tabCls(tab === 'external')} onClick={() => setTab('external')} title="거래처에 보내는 모양 — 문서 화면의 [거래처용]·발주서 PDF와 같음">
-                거래처용
+              <button type="button" className={tabCls(tab === 'external')} onClick={() => setTab('external')} title="외부에 보내는 모양 — 문서 화면의 [외부용]·발주서 PDF와 같음">
+                외부용
               </button>
             </div>
             <button type="button" onClick={() => setValues({})} className="rounded-lg border border-border px-2.5 py-1 text-[0.71875rem] font-semibold text-ink2 hover:text-ink">

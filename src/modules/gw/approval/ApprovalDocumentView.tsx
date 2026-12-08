@@ -728,7 +728,7 @@ export function ApprovalDocumentView({
       {/* 내부용 | 거래처용 — 거래처용은 거래처에 보내는 모양(인쇄·엑셀도 이 모양으로). 화면 전용 */}
       {viewToggle && (
         <div className="mx-auto mb-2 flex max-w-[50rem] flex-wrap items-center justify-end gap-2 print:hidden" onClick={(e) => e.stopPropagation()}>
-          {externalView && <span className="rounded-md bg-panel/90 px-2 py-0.5 text-[0.65625rem] text-ink3">거래처에 보내는 모양 — 결재란·문서 정보·첨부·맺음말과 '대외 문서에서 숨김' 항목이 빠집니다</span>}
+          {externalView && <span className="rounded-md bg-panel/90 px-2 py-0.5 text-[0.65625rem] text-ink3">외부에 보내는 모양 — 결재란·문서 정보·첨부·맺음말과 '대외 문서에서 숨김' 항목이 빠집니다</span>}
           <div className="flex rounded-lg border border-border bg-panel-alt p-0.5">
             {([false, true] as const).map((on) => (
               <button
@@ -737,7 +737,7 @@ export function ApprovalDocumentView({
                 onClick={() => setExternalView(on)}
                 className={`rounded-md px-2.5 py-0.5 text-[0.6875rem] font-bold ${externalView === on ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'}`}
               >
-                {on ? '거래처용' : '내부용'}
+                {on ? '외부용' : '내부용'}
               </button>
             ))}
           </div>
