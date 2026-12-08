@@ -471,6 +471,6 @@ html {
 @media screen {
   .approval-desk .approval-print {
     min-height: calc(50rem * 297 / 210);
-    box-shadow: 0 0.25rem 1.125rem rgb(0 0 0 / 0.35);
+    box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.22);
   }
 }

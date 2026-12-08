@@ -1900,7 +1900,7 @@ function DocDetail({
         )}
 
         {/* 결재 문서 — 머리줄 없이 바로 종이(A4)를 보인다. 종이 밖은 진한 회색 책상(실제 문서를 펼쳐 보는 느낌), 인쇄·엑셀은 위 제목 줄 */}
-        <div className="approval-desk overflow-x-auto rounded-xl bg-[#4b5058] px-2 py-6 print:bg-transparent print:p-0">
+        <div className="approval-desk overflow-x-auto rounded-xl bg-[#9aa0a8] px-2 py-6 print:bg-transparent print:p-0">
           <ApprovalDocumentView doc={doc} currentUser={{ id: me, dept: org.userById(me)?.dept }} onSheetExportReady={onSheetExportReady} />
         </div>
 
