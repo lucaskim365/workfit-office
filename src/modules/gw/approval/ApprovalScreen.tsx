@@ -1290,7 +1290,6 @@ function DocDetail({
   const onSheetExportReady = useCallback((fn: (() => Promise<void>) | null) => setSheetExport(fn ? { run: fn } : null), []);
   const [showApproveModal, setShowApproveModal] = useState(false);
   const [showRecallModal, setShowRecallModal] = useState(false);
-  const [approveComment, setApproveComment] = useState('');
   const [err, setErr] = useState('');
 
   const nameOf = (id: string) => {
@@ -1432,7 +1431,8 @@ function DocDetail({
     }
   };
 
-  const handleConfirmApprove = () => {
+  // 의견은 창에서 바로 받는다 — 상태에 넣었다 곧바로 읽으면 갱신 전 값('')이라 적은 의견이 저장되지 않았다
+  const handleConfirmApprove = (comment: string) => {
     if (mySeq == null) return;
     run(() =>
       decide.mutateAsync({
@@ -1440,11 +1440,10 @@ function DocDetail({
         seq: mySeq,
         userId: me,
         decision: '승인',
-        comment: approveComment.trim() || undefined,
+        comment: comment.trim() || undefined,
       })
     ).then(() => {
       setShowApproveModal(false);
-      setApproveComment('');
     });
   };
 
@@ -2122,10 +2121,7 @@ function DocDetail({
           confirmText="승인 확정"
           confirmTone="bg-teal"
           busy={decide.isPending}
-          onConfirm={(comment) => {
-            setApproveComment(comment);
-            handleConfirmApprove();
-          }}
+          onConfirm={(comment) => handleConfirmApprove(comment)}
           onClose={() => setShowApproveModal(false)}
         />
       )}
