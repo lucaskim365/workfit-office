@@ -7,7 +7,7 @@ import { useApplyDeepLinkOnce } from '@/shared/lib/deepLink';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useOrgTree } from '@/features/gw/useOrgTree';
 import { useDeptArchiveDocs } from '@/features/gw/useDeptArchiveDocs';
-import { X, Send, Folder, User as UserIcon, MessageSquare, Printer, Check, Eye, Share2, RotateCcw, Search, Settings, FileSpreadsheet } from 'lucide-react';
+import { X, Send, Printer, Check, Eye, RotateCcw, Search, Settings, FileSpreadsheet } from 'lucide-react';
 import { useApprovalUnread } from '@/features/gw/useApprovalUnread';
 import { correctSelection, resolveSelectedDoc } from './selection';
 import { arrangeList, docPosition, type ListOrder } from './listView';
@@ -53,7 +53,7 @@ import {
   type DocBoxTarget,
 } from '@/domain/approvalDoc/search';
 import type { User } from '@/domain/user/schema';
-import { fmtDateTime, KIND_TONE, won } from './utils/approvalUtils';
+import { fmtDateTime, won } from './utils/approvalUtils';
 import { DocStatusBadge, STATUS_STRIPES, docStatusStripe } from './components/ApprovalBadges';
 import { DocTypeIcon } from './components/DocTypeIcon';
 import { useUsers } from '@/features/user/useUsers';
@@ -1069,7 +1069,7 @@ export default function ApprovalScreen() {
           <div ref={contentRef} className="flex items-start gap-3">
             {/* 목록 — 문서를 열기 전에는 전체 너비(한 줄 표), 열면 왼쪽 224px(두 줄 — 여러 문서를 빠르게 넘겨보기 좋게 분할 유지) */}
             {(
-              <div className={`min-w-0 flex flex-col self-start ${selDoc ? `w-[14rem] shrink-0 ${isListCollapsed ? 'hidden' : ''}` : 'flex-1'}`}>
+              <div className={`min-w-0 flex flex-col self-start ${selDoc ? `w-[12rem] shrink-0 ${isListCollapsed ? 'hidden' : ''}` : 'flex-1'}`}>
               {/* 목록 상자는 따로 스크롤하지 않는다(쪽 나누기로 한 쪽 최대 50건) — 화면 스크롤 하나로만 움직여 이중 스크롤이 생기지 않게 */}
               <div className="rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn">
 
@@ -1225,7 +1225,7 @@ export default function ApprovalScreen() {
             )}
             {/* 상세 — 문서를 눌렀을 때만, 목록 오른쪽 */}
             {selDoc && (
-            <div className="rounded-xl border border-border bg-panel flex-1 min-w-0 shadow-sm">
+            <div className="flex-1 min-w-0">
                 <DocDetail
                   nav={
                     <>
@@ -1552,7 +1552,9 @@ function DocDetail({
   const activeIds = currentApproverIds(doc);
 
   return (
-    <div className="flex flex-col min-w-0">
+    <div className="flex items-start gap-3 min-w-0">
+    {/* 가운데 — 문서 칸(위 도구 모음 · 문서 정보 · 종이 · 아래 결재 바) */}
+    <div className="flex min-w-0 flex-1 flex-col rounded-xl border border-border bg-panel shadow-sm">
       {/* 문서 도구 모음 — 화면 맨 위에 붙어 있다: 목록으로·이전/다음 · 상태·제목 · 엑셀·인쇄 (결재 동작은 맨 아래 바) */}
       <div className="sticky top-[var(--shell-top)] z-20 flex items-center gap-2 rounded-t-xl border-b border-border bg-panel px-3 py-2 min-w-0 shadow-[0_6px_10px_-8px_rgb(0_0_0/0.18)] print:hidden">
         {nav}
@@ -1592,7 +1594,7 @@ function DocDetail({
             </button>
         </div>
       </div>
-      {/* 문서 정보 & 미니 결재선 (너비 충분 시 우측 배치, 좁아지면 자연스럽게 아래로 래핑) */}
+      {/* 문서 정보 — 결재선·의견은 오른쪽 결재 정보 칸 */}
       <div className="border-b border-border px-3 py-2.5 min-w-0">
         <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 min-w-0">
           {/* 좌측: 문서 기본 정보 */}
@@ -1612,357 +1614,11 @@ function DocDetail({
             )}
           </div>
 
-          {/* 우측: 결재선 플로우차트 (우측 정렬 & 자연스러운 래핑) */}
-          <div className="shrink-0 flex items-center justify-end select-none">
-            {(() => {
-              const approvalSteps = doc.steps.filter((s) => s.kind !== '참조').sort((a, b) => a.seq - b.seq);
-
-              // 병렬 그룹으로 묶기
-              const flowGroups: any[] = [];
-              approvalSteps.forEach((s) => {
-                if (s.parallelGroup) {
-                  const existing = flowGroups.find((g) => g.isParallel && g.id === s.parallelGroup);
-                  if (existing) {
-                    existing.steps.push(s);
-                  } else {
-                    flowGroups.push({
-                      id: s.parallelGroup,
-                      isParallel: true,
-                      steps: [s],
-                    });
-                  }
-                } else {
-                  flowGroups.push({
-                    id: 'seq-' + s.seq,
-                    isParallel: false,
-                    steps: [s],
-                  });
-                }
-              });
-
-              const totalCount = 1 + flowGroups.length; // 기안자 + 결재 단계 수
-
-              // 일반 카드 크기 정의
-              let cardWidthClass = 'w-[5.625rem] h-[4.75rem]';
-              let nameFontClass = 'text-[0.6875rem]';
-              let subFontClass = 'text-[0.5625rem]';
-              let arrowFontClass = 'text-[0.6875rem]';
-              let gapClass = 'gap-1.5';
-              let paddingClass = 'p-2';
-
-              if (totalCount >= 6) {
-                cardWidthClass = 'w-[4.25rem] h-[4rem]';
-                nameFontClass = 'text-[0.59375rem]';
-                subFontClass = 'text-[0.46875rem]';
-                arrowFontClass = 'text-[0.53125rem]';
-                gapClass = 'gap-1';
-                paddingClass = 'p-1';
-              } else if (totalCount >= 5) {
-                cardWidthClass = 'w-[4.75rem] h-[4.25rem]';
-                nameFontClass = 'text-[0.625rem]';
-                subFontClass = 'text-[0.5rem]';
-                arrowFontClass = 'text-[0.5625rem]';
-                gapClass = 'gap-1';
-                paddingClass = 'p-1.5';
-              } else if (totalCount >= 4) {
-                cardWidthClass = 'w-[5.125rem] h-[4.5rem]';
-                nameFontClass = 'text-[0.65625rem]';
-                subFontClass = 'text-[0.53125rem]';
-                arrowFontClass = 'text-[0.625rem]';
-                gapClass = 'gap-1';
-                paddingClass = 'p-1.5';
-              }
-
-              // 병렬 카드 전용 크기 정의
-              let parallelCardWidthClass = 'w-[8.125rem] h-[2.875rem]';
-              let parallelPaddingClass = 'px-2 py-1.2';
-              let parallelNameFontClass = 'text-[0.6875rem]';
-              let parallelSubFontClass = 'text-[0.5625rem]';
-
-              if (totalCount >= 6) {
-                parallelCardWidthClass = 'w-[6.875rem] h-[2.5rem]';
-                parallelPaddingClass = 'px-1.5 py-1';
-                parallelNameFontClass = 'text-[0.59375rem]';
-                parallelSubFontClass = 'text-[0.46875rem]';
-              } else if (totalCount >= 5) {
-                parallelCardWidthClass = 'w-[7.375rem] h-[2.625rem]';
-                parallelPaddingClass = 'px-2 py-1';
-                parallelNameFontClass = 'text-[0.625rem]';
-                parallelSubFontClass = 'text-[0.5rem]';
-              }
-
-              return (
-                <div className={'flex flex-wrap items-center ' + gapClass}>
-                  {/* 기안자 카드 */}
-                  <div className={cardWidthClass + ' ' + paddingClass + ' shrink-0 flex flex-col justify-between rounded-xl border border-teal/20 bg-teal-soft/10 text-center shadow-xs'}>
-                    <div className={subFontClass + ' font-bold text-teal'}>기안</div>
-                    <div className="flex flex-col items-center justify-center flex-1 min-w-0">
-                      <span className={nameFontClass + ' font-semibold text-ink truncate w-full'}>
-                        {doc.drafterName || nameOf(doc.drafterId)}
-                      </span>
-                      <span className={subFontClass + ' text-ink3 truncate w-full mt-0.5'}>
-                        {drafterTitleOf(doc, org.userById(doc.drafterId)) || doc.drafterDept}
-                      </span>
-                    </div>
-                    <div className={'rounded bg-teal/15 py-0.2 ' + subFontClass + ' font-bold text-teal'}>상신</div>
-                  </div>
-
-                  {/* 결재권자 카드들 */}
-                  {flowGroups.map((group) => {
-                    return (
-                      <Fragment key={group.id}>
-                        <span className={'text-ink3 ' + arrowFontClass + ' font-bold shrink-0'} style={{ lineHeight: '1' }}>➔</span>
-                        {group.isParallel ? (
-                          // 병렬 단계: 슬림 가로형 카드
-                          <div className="flex flex-col gap-1 shrink-0">
-                            {group.steps.map((s: typeof approvalSteps[number]) => {
-                              const isActive = activeIds.includes(s.approverId) && (s.decision === '대기' || s.decision === '보류') && s.kind !== '참조';
-                              let statusText: string = s.decision;
-                              let statusBg = 'bg-ink3/10 text-ink3';
-                              if (s.decision === '승인') {
-                                statusText = '승인';
-                                statusBg = 'bg-teal-soft text-teal';
-                              } else if (s.decision === '반려') {
-                                statusText = '반려';
-                                statusBg = 'bg-red-500/10 text-red-500';
-                              } else if (s.decision === '보류') {
-                                statusText = s.kind === '합의' ? '협의요청' : '보류';
-                                statusBg = s.kind === '합의' ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/20 dark:text-purple-400 border border-purple-200' : 'bg-amber/10 text-amber';
-                              } else if (isActive) {
-                                statusText = s.kind === '합의' ? '합의대기' : '결재대기';
-                                statusBg = s.kind === '합의' ? 'bg-purple-600 text-white animate-pulse' : 'bg-amber text-white animate-pulse';
-                              }
-
-                              return (
-                                <div key={s.seq} className={parallelCardWidthClass + ' ' + parallelPaddingClass + ' flex items-center justify-between rounded-xl border shadow-xs transition-all gap-1.5 ' + (isActive ? 'border-teal bg-teal-soft/30 ring-2 ring-teal/30 scale-102' : 'border-border bg-panel')}>
-                                  <div className="flex flex-col items-start min-w-0 flex-1">
-                                    <span className={parallelNameFontClass + ' font-bold text-ink truncate w-full'}>
-                                      {s.approverName || nameOf(s.approverId)}
-                                    </span>
-                                    <span className={parallelSubFontClass + ' text-ink3 truncate w-full'}>
-                                      {stepTitleOf(doc, s, org.userById(s.approverId)) || '—'}
-                                      {s.delegatedFromId && <span className="ml-1 text-[0.46875rem] text-amber font-bold">(대결)</span>}
-                                    </span>
-                                  </div>
-                                  <div className="flex flex-col items-end shrink-0 gap-0.5">
-                                    <div className="flex items-center gap-1">
-                                      <span className="text-[0.5rem] text-ink3 font-medium">Seq{s.seq}</span>
-                                      <span className={(KIND_TONE[s.kind] || 'text-ink2') + ' ' + parallelSubFontClass + ' font-bold'}>{s.kind}</span>
-                                    </div>
-                                    <div className={'rounded px-1 py-0.2 ' + parallelSubFontClass + ' font-bold ' + statusBg}>
-                                      {statusText}
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        ) : (
-                          // 단일 순차 단계: 기존 세로 3단 카드 유지
-                          (() => {
-                            const s = group.steps[0];
-                            const isActive = activeIds.includes(s.approverId) && (s.decision === '대기' || s.decision === '보류') && s.kind !== '참조';
-                            let statusText: string = s.decision;
-                            let statusBg = 'bg-ink3/10 text-ink3';
-                            if (s.decision === '승인') {
-                              statusText = '승인';
-                              statusBg = 'bg-teal-soft text-teal';
-                            } else if (s.decision === '반려') {
-                              statusText = '반려';
-                              statusBg = 'bg-red-500/10 text-red-500';
-                            } else if (s.decision === '보류') {
-                              statusText = s.kind === '합의' ? '협의요청' : '보류';
-                              statusBg = s.kind === '합의' ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/20 dark:text-purple-400 border border-purple-200' : 'bg-amber/10 text-amber';
-                            } else if (isActive) {
-                              statusText = s.kind === '합의' ? '합의대기' : '결재대기';
-                              statusBg = s.kind === '합의' ? 'bg-purple-600 text-white animate-pulse' : 'bg-amber text-white animate-pulse';
-                            }
-
-                            return (
-                              <div className={cardWidthClass + ' ' + paddingClass + ' shrink-0 flex flex-col justify-between rounded-xl border text-center shadow-xs transition-all ' + (isActive ? 'border-teal bg-teal-soft/30 ring-2 ring-teal/30 scale-102' : 'border-border bg-panel')}>
-                                <div className={'flex items-center justify-between ' + subFontClass + ' font-bold'}>
-                                  <span className="text-ink3">Seq{s.seq}</span>
-                                  <span className={KIND_TONE[s.kind] || 'text-ink2'}>{s.kind}</span>
-                                </div>
-                                <div className="flex flex-col items-center justify-center flex-1 min-w-0">
-                                  <span className={nameFontClass + ' font-semibold text-ink truncate w-full'}>
-                                    {s.approverName || nameOf(s.approverId)}
-                                  </span>
-                                  <span className={subFontClass + ' text-ink3 truncate w-full mt-0.5'}>
-                                    {stepTitleOf(doc, s, org.userById(s.approverId)) || '—'}
-                                  </span>
-                                  {s.delegatedFromId && <span className="text-[0.46875rem] text-amber truncate w-full">대결</span>}
-                                </div>
-                                <div className={'rounded py-0.2 ' + subFontClass + ' font-bold ' + statusBg}>
-                                  {statusText}
-                                </div>
-                              </div>
-                            );
-                          })()
-                        )}
-                      </Fragment>
-                    );
-                  })}
-                </div>
-              );
-            })()}
-          </div>
         </div>
       </div>
 
-      {/* 헤더 아래 본문 영역 */}
-      <div className="px-3 py-4 min-w-0 flex-1">
-        {/* 수신/참조자 목록 (슬림 인라인 배치 & 수신/참조 태그 명시) */}
-        {(() => {
-          const effectiveRecipients = getEffectiveRecipients(doc);
-          if (effectiveRecipients.length === 0 && !doc.steps.some((s) => s.kind === '참조')) return null;
-          return (
-            <div className="mb-2.5 flex items-center gap-2 text-[0.6875rem] leading-none">
-              <span className="text-ink3 font-semibold shrink-0 select-none flex items-center gap-1">
-                <span>└─</span>
-                <Share2 size={11} className="text-teal shrink-0" />
-                <span>공유처:</span>
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {effectiveRecipients.map((r) => {
-                  let detailInfo = '';
-                  let isRetired = false;
-                  if (r.type === 'user') {
-                    const u = org.userById(r.id) || users.find((x) => x.id === r.id);
-                    if (u) {
-                      detailInfo = ` (${u.dept} ${u.position})`;
-                      isRetired = u.status === '미사용';
-                    }
-                  } else if (r.type === 'dept') {
-                    detailInfo = ' (부서)';
-                  }
-                  const label = r.type === 'drafter' ? '[기안자]' : '[수신]';
-                  const displayName = isRetired ? `${r.name.replace('(퇴사)', '')}(퇴사)` : r.name;
-                  return (
-                    <span key={r.id} className="inline-flex items-center gap-1 text-teal font-medium">
-                      <span className="text-[0.59375rem] opacity-75 font-bold">{label}</span>
-                      <span className="shrink-0">{r.type === 'dept' ? <Folder size={11} className="text-amber-500 inline" /> : <UserIcon size={11} className="text-teal inline" />}</span>
-                      <span>{displayName}{detailInfo}</span>
-                    </span>
-                  );
-                })}
-                {doc.steps.filter((s) => s.kind === '참조').map((s) => {
-                  const u = org.userById(s.approverId) || users.find((x) => x.id === s.approverId);
-                  const isRetired = u?.status === '미사용';
-                  const displayName = isRetired ? `${u?.name || s.approverName || s.approverId}(퇴사)` : (s.approverName || nameOf(s.approverId));
-
-                  const pos = s.approverPos || u?.position || '';
-                  const dept = s.approverDept || u?.dept || '';
-                  const posDept = dept || pos ? ` (${dept} ${pos})` : '';
-                  return (
-                    <span key={s.approverId} className="inline-flex items-center gap-1 text-teal font-medium">
-                      <span className="text-[0.59375rem] opacity-75 font-bold">[참조]</span>
-                      <span>{displayName}{posDept}</span>
-                    </span>
-                  );
-                })}
-
-              </div>
-            </div>
-          );
-        })()}
-        {/* 결재 진행 및 결재자 심사의견 / 코멘트 이력 카드 (기안자 및 모든 열람자 확인 가능, 인쇄 시에는 문서에 미표시) */}
-        {(() => {
-          const stepsWithComments = doc.steps.filter((s) => s.comment && s.comment.trim() && s.decision !== '대기');
-          if (stepsWithComments.length === 0) return null;
-          return (
-            <div className="mb-4 rounded-xl border border-teal/30 bg-teal/5 p-3.5 text-[0.75rem] text-ink animate-fade-in print:hidden">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-1.5 font-bold text-teal">
-                  <MessageSquare size={14} className="shrink-0" />
-                  <span>결재자 심사의견 / 코멘트 ({stepsWithComments.length}건)</span>
-                </div>
-                <span className="text-[0.65625rem] text-ink3 font-medium">결재자가 남긴 처리 의견입니다</span>
-              </div>
-              <div className="space-y-2">
-                {stepsWithComments.map((s, idx) => {
-                  const u = org.userById(s.approverId) || users.find((x) => x.id === s.approverId);
-                  const approverName = s.approverName || u?.name || s.approverId;
-                  const approverPos = s.approverPos || u?.position || '';
-                  const approverDept = s.approverDept || u?.dept || '';
-                  const isReject = s.decision === '반려';
-                  return (
-                    <div
-                      key={idx}
-                      className={`rounded-lg p-2.5 border ${isReject
-                          ? 'border-danger/30 bg-danger/5'
-                          : 'border-border/60 bg-panel shadow-2xs'
-                        }`}
-                    >
-                      <div className="flex items-center justify-between text-[0.6875rem] mb-1">
-                        <div className="flex items-center gap-1.5 font-bold">
-                          <span
-                            className={`px-1.5 py-0.5 rounded text-[0.625rem] font-extrabold ${isReject ? 'bg-danger text-white' : 'bg-teal/15 text-teal'
-                              }`}
-                          >
-                            {s.decision || s.kind}
-                          </span>
-                          <span className="text-ink">{approverName} {approverPos}</span>
-                          {approverDept && <span className="text-ink3 font-normal">({approverDept})</span>}
-                        </div>
-                        <span className="text-ink3">{s.decidedAt ? fmtDateTime(s.decidedAt) : ''}</span>
-                      </div>
-                      <div className="text-[0.71875rem] text-ink leading-relaxed whitespace-pre-wrap wrap-anywhere pl-2 border-l-2 border-teal/40 ml-1">
-                        “{s.comment}”
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* 기결재 문서 후열(공람) 전달 이력 */}
-        {docShares.length > 0 && (
-          <div className="mb-4 rounded-xl border border-teal/40 bg-teal-soft/20 p-3.5 text-[0.75rem] text-ink animate-fade-in print:hidden">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-1.5 font-bold text-teal">
-                <Send size={13} className="shrink-0" />
-                <span>후열(공람) 전달 이력 ({docShares.length}건)</span>
-              </div>
-              <span className="text-[0.65625rem] text-ink3 font-medium">기결재 완료 후 추가로 전달된 수신자 목록입니다</span>
-            </div>
-            <div className="space-y-1.5">
-              {docShares.map((share) => (
-                <div
-                  key={share.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-panel p-2.5 border border-border text-[0.71875rem]"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="rounded bg-teal-soft px-1.5 py-0.5 text-[0.625rem] font-bold text-teal">
-                      후열 수신
-                    </span>
-                    <span className="font-bold text-ink">{share.toUserName}</span>
-                    <span className="text-ink3 font-mono text-[0.6875rem]">({share.toUserDept})</span>
-                    {share.memo && (
-                      <span className="text-ink2 text-[0.6875rem] ml-1">
-                        — &ldquo;{share.memo}&rdquo;
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2 text-[0.65625rem] text-ink3">
-                    <span>전달자: {share.fromUserName}</span>
-                    <span>·</span>
-                    <span className="font-mono">{share.sentAt?.slice(0, 16).replace('T', ' ')}</span>
-                    <span>·</span>
-                    {share.readAt ? (
-                      <span className="font-semibold text-teal">확인함 ({share.readAt.slice(0, 16).replace('T', ' ')})</span>
-                    ) : (
-                      <span className="font-semibold text-amber-600">미확인</span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
+      {/* 헤더 아래 본문 영역 — 종이만 */}
+      <div className="px-2 py-2 min-w-0 flex-1">
         {/* 결재 문서 — 머리줄 없이 바로 종이(A4)를 보인다. 종이 밖은 진한 회색 책상(실제 문서를 펼쳐 보는 느낌), 인쇄·엑셀은 위 제목 줄 */}
         <div className="approval-desk overflow-x-auto rounded-xl bg-[#9aa0a8] px-2 py-6 print:bg-transparent print:p-0">
           <ApprovalDocumentView doc={doc} currentUser={{ id: me, dept: org.userById(me)?.dept }} onSheetExportReady={onSheetExportReady} />
@@ -2112,6 +1768,90 @@ function DocDetail({
 
       </div>
       </div>
+    </div>
+
+    {/* 오른쪽 — 결재 정보 칸: 결재선과 의견을 한 줄기로, 그 아래 공유처·후열. 스크롤해도 늘 보인다 */}
+    <aside className="sticky top-[calc(var(--shell-top)+0.5rem)] w-[11rem] shrink-0 self-start rounded-xl border border-border bg-panel shadow-sm text-[0.71875rem] print:hidden">
+      <section className="px-3 py-3">
+        <h4 className="mb-2.5 text-[0.65625rem] font-extrabold text-ink3">결재선 · 의견</h4>
+        <ol className="relative space-y-3 pl-5 before:absolute before:bottom-1.5 before:left-[0.375rem] before:top-1.5 before:w-0.5 before:bg-border">
+          <TimelineItem
+            state="ok"
+            name={nameOf(doc.drafterId)}
+            title={drafterTitleOf(doc, org.userById(doc.drafterId))}
+            line={`기안${doc.submittedAt ? ` · ${fmtDateTime(doc.submittedAt)}` : ''}`}
+          />
+          {doc.steps
+            .filter((s) => s.kind !== '참조')
+            .sort((a, b) => a.seq - b.seq)
+            .map((s) => {
+              const isActive = activeIds.includes(s.approverId) && (s.decision === '대기' || s.decision === '보류');
+              const state: TimelineState =
+                s.decision === '승인' ? 'ok' : s.decision === '반려' ? 'no' : isActive ? (s.decision === '보류' ? 'hold' : 'now') : s.decision === '보류' ? 'hold' : 'wait';
+              const word =
+                state === 'ok' ? '승인' : state === 'no' ? '반려' : state === 'hold' ? (s.kind === '합의' ? '협의 요청' : '보류') : state === 'now' ? (s.kind === '합의' ? '합의 차례' : '결재 차례') : '대기';
+              return (
+                <TimelineItem
+                  key={s.seq}
+                  state={state}
+                  name={s.approverName || nameOf(s.approverId)}
+                  title={stepTitleOf(doc, s, org.userById(s.approverId))}
+                  line={`${s.kind} · ${word}${s.decidedAt && s.decision !== '대기' ? ` · ${fmtDateTime(s.decidedAt)}` : ''}`}
+                  note={[
+                    s.parallelGroup ? '동시 진행' : '',
+                    s.delegatedFromId ? `${nameOf(s.delegatedFromId)} 대결` : '',
+                  ].filter(Boolean).join(' · ')}
+                  comment={s.decision !== '대기' ? s.comment?.trim() : ''}
+                />
+              );
+            })}
+        </ol>
+      </section>
+      {(() => {
+        const recipients = getEffectiveRecipients(doc);
+        const refs = doc.steps.filter((s) => s.kind === '참조');
+        if (recipients.length === 0 && refs.length === 0) return null;
+        return (
+          <section className="border-t border-border px-3 py-3">
+            <h4 className="mb-2 text-[0.65625rem] font-extrabold text-ink3">공유처</h4>
+            <div className="flex flex-wrap gap-1">
+              {recipients.map((r) => {
+                const retired = r.type === 'user' && (org.userById(r.id) || users.find((x) => x.id === r.id))?.status === '미사용';
+                return (
+                  <span key={`r-${r.id}`} className="rounded-md bg-panel-alt px-1.5 py-0.5 text-[0.6875rem] text-ink2">
+                    {r.type === 'drafter' ? '기안자' : `${r.name.replace('(퇴사)', '')}${retired ? '(퇴사)' : ''}`}
+                    <span className="ml-1 text-[0.59375rem] text-ink3">{r.type === 'dept' ? '부서 수신' : '수신'}</span>
+                  </span>
+                );
+              })}
+              {refs.map((s) => (
+                <span key={`c-${s.approverId}`} className="rounded-md bg-panel-alt px-1.5 py-0.5 text-[0.6875rem] text-ink2">
+                  {s.approverName || nameOf(s.approverId)}
+                  <span className="ml-1 text-[0.59375rem] text-ink3">참조</span>
+                </span>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
+      {docShares.length > 0 && (
+        <section className="border-t border-border px-3 py-3">
+          <h4 className="mb-2 text-[0.65625rem] font-extrabold text-ink3">후열 전달 {docShares.length}</h4>
+          <ul className="space-y-1.5">
+            {docShares.map((share) => (
+              <li key={share.id} className="leading-snug">
+                <span className="font-bold text-ink">{share.toUserName}</span>
+                <span className={`ml-1.5 text-[0.625rem] font-bold ${share.readAt ? 'text-teal' : 'text-amber-600'}`}>{share.readAt ? '확인함' : '미확인'}</span>
+                <div className="text-[0.625rem] text-ink3">
+                  {share.fromUserName} 전달 · {share.sentAt?.slice(5, 16).replace('T', ' ').replace('-', '.')}
+                </div>
+                {share.memo && <div className="mt-0.5 text-[0.65625rem] text-ink2">“{share.memo}”</div>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </aside>
 
       {/* 기결재 문서 후열(공람) 전달 모달 (시스템관리자/operator 전용) */}
       {canForwardPostRead && showForwardPostReadModal && (
@@ -2238,6 +1978,44 @@ function DocDetail({
         />
       )}
     </div>
+  );
+}
+
+type TimelineState = 'ok' | 'no' | 'now' | 'hold' | 'wait';
+const TIMELINE_DOT: Record<TimelineState, string> = {
+  ok: 'bg-emerald-500 text-white',
+  no: 'bg-red-500 text-white',
+  now: 'bg-orange-400 animate-pulse',
+  hold: 'bg-amber-400',
+  wait: 'border-2 border-border-hi bg-panel',
+};
+
+/** 오른쪽 결재 정보 칸의 한 사람 — 결정 표시 · 이름·직책 · 구분·결정·시각 · 그 사람이 남긴 의견 */
+function TimelineItem({ state, name, title, line, note, comment }: {
+  state: TimelineState;
+  name: string;
+  title?: string;
+  line: string;
+  note?: string;
+  comment?: string;
+}) {
+  return (
+    <li className="relative">
+      <span className={`absolute -left-5 top-0.5 grid h-3.5 w-3.5 place-items-center rounded-full text-[0.5rem] font-black ${TIMELINE_DOT[state]}`}>
+        {state === 'ok' ? '✓' : state === 'no' ? '✕' : ''}
+      </span>
+      <div className={`truncate font-bold ${state === 'now' ? 'text-orange-600' : 'text-ink'}`}>
+        {name}
+        {title && <span className="ml-1 text-[0.65625rem] font-medium text-ink3">{title}</span>}
+      </div>
+      <div className="text-[0.625rem] text-ink3">{line}</div>
+      {note && <div className="text-[0.625rem] font-semibold text-amber-600">{note}</div>}
+      {comment && (
+        <div className={`mt-1 whitespace-pre-wrap wrap-anywhere rounded-lg px-2 py-1.5 text-[0.6875rem] leading-relaxed ${state === 'no' ? 'border border-red-500/30 bg-red-500/5 text-red-700 dark:text-red-400' : 'bg-panel-alt text-ink'}`}>
+          “{comment}”
+        </div>
+      )}
+    </li>
   );
 }
 
