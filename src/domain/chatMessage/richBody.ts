@@ -208,6 +208,21 @@ export function imageIdsOfRich(doc: RichNode): string[] {
   return ids;
 }
 
+/**
+ * 메시지의 사진 전부 — 본문 속 사진(본문 순서) 다음에 본문에 없는 사진(첨부 순서).
+ * 말풍선의 '전체 저장'과 크게 보기의 넘겨 보기가 같은 목록·같은 순서를 쓰도록 이 함수 하나로 정한다.
+ */
+export function imagesOfRich<T extends { id?: string; mime: string }>(doc: RichNode, attachments: readonly T[]): T[] {
+  // 본문 속 사진은 파일 종류(mime)가 비었거나 달라도(윈도의 HEIC 등) 본문이 사진으로 그리므로 넣는다
+  const byId = new Map(attachments.filter((a) => a.id).map((a) => [a.id!, a]));
+  const inline: T[] = [];
+  for (const id of imageIdsOfRich(doc)) {
+    const a = byId.get(id);
+    if (a && !inline.includes(a)) inline.push(a);
+  }
+  return [...inline, ...attachments.filter((a) => a.mime.startsWith('image/') && !inline.includes(a))];
+}
+
 /** 본문에서 @멘션한 사용자 id(중복 제거) */
 export function mentionIdsOfRich(doc: RichNode): string[] {
   const ids = new Set<string>();

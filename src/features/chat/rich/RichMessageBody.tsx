@@ -1,7 +1,7 @@
 import { Fragment, useMemo, type ReactNode } from 'react';
 import { Download } from 'lucide-react';
 import type { Attachment } from '@/domain/chatMessage/schema';
-import { imageIdsOfRich, isSafeHref, parseRichBody, type RichNode } from '@/domain/chatMessage/richBody';
+import { imageIdsOfRich, imagesOfRich, isSafeHref, parseRichBody, type RichNode } from '@/domain/chatMessage/richBody';
 import { downloadAttachment, fmtSize } from '@/mobile/chatUtils';
 import { ChatFileStatusText } from '@/mobile/ChatFileStatusText';
 import { AutoLinkText } from '@/shared/ui/AutoLinkText';
@@ -28,11 +28,8 @@ export function RichMessageBody({
   const doc = useMemo(() => parseRichBody(body), [body]);
   const byId = useMemo(() => new Map(attachments.filter((a) => a.id).map((a) => [a.id!, a])), [attachments]);
   const inlineIds = useMemo(() => new Set(imageIdsOfRich(doc)), [doc]);
-  /** 크게 보기에서 넘겨 볼 사진 — 본문 순서 */
-  const imageList = useMemo(
-    () => imageIdsOfRich(doc).map((id) => byId.get(id)).filter((a): a is Attachment => Boolean(a)),
-    [doc, byId],
-  );
+  /** 크게 보기에서 넘겨 볼 사진 — 본문 속 사진(본문 순서) 다음 본문 아래 사진. '전체 저장'과 같은 목록 */
+  const imageList = useMemo(() => imagesOfRich(doc, attachments), [doc, attachments]);
   const extras = attachments.filter((a) => !(a.id && inlineIds.has(a.id)));
 
   const renderText = (n: RichNode, key: number): ReactNode => {
@@ -140,7 +137,7 @@ export function RichMessageBody({
         <div className="mt-1.5 space-y-1">
           {extras.map((att, idx) =>
             att.mime.startsWith('image/') ? (
-              <button key={idx} type="button" onClick={() => onOpenImage?.(att, [att])} className="block cursor-zoom-in">
+              <button key={idx} type="button" onClick={() => onOpenImage?.(att, imageList)} className="block cursor-zoom-in">
                 <img src={att.url} alt={att.name} loading="lazy" />
               </button>
             ) : (

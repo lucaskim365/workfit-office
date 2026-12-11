@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   imageIdsOfRich,
+  imagesOfRich,
   isEmptyRich,
   isPlainOnlyRich,
   isSafeHref,
@@ -80,4 +81,25 @@ test('평문 요약: Enter 로 만든 빈 줄은 그대로 남는다(앞뒤 빈 
   assert.equal(plainTextOfRich(doc(p(t('앞 문장')), p(), p(t('뒷 문장')))), '앞 문장\n\n뒷 문장');
   assert.equal(plainTextOfRich(doc(p(t('하나')), p(), p(), p(t('둘')))), '하나\n\n\n둘');
   assert.equal(plainTextOfRich(doc(p(), p(t('가운데')), p())), '가운데');
+});
+
+test('메시지 사진 목록: 본문 순서 다음 본문에 없는 사진, 파일·없는 id·겹침은 뺀다', () => {
+  const img = (id: string): RichNode => ({ type: 'image', attrs: { attachmentId: id } });
+  const body: RichNode = { type: 'doc', content: [{ type: 'paragraph', content: [img('b'), img('zz'), img('a'), img('b')] }] };
+  const atts = [
+    { id: 'a', mime: 'image/png', name: 'a' },
+    { id: 'f', mime: 'application/pdf', name: 'f' },
+    { id: 'b', mime: 'image/jpeg', name: 'b' },
+    { id: 'c', mime: 'image/png', name: 'c' },
+    { mime: 'image/png', name: 'noid' },
+  ];
+  assert.deepEqual(imagesOfRich(body, atts).map((a) => a.name), ['b', 'a', 'c', 'noid']);
+  assert.deepEqual(imagesOfRich({ type: 'doc' }, []), []);
+  // 본문 속 사진은 mime 이 비었거나 octet-stream 이어도 넣는다(본문에 없는 첨부는 image/ 만)
+  const heic = { type: 'doc', content: [img('h')] } as RichNode;
+  const raw = [
+    { id: 'h', mime: 'application/octet-stream', name: 'h' },
+    { id: 'z', mime: '', name: 'z' },
+  ];
+  assert.deepEqual(imagesOfRich(heic, raw).map((a) => a.name), ['h']);
 });

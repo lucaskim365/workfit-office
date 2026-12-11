@@ -10,6 +10,8 @@ import { useChatRooms, useUnreadCounts, useCreateRoom, useInviteMembers, useLeav
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
+import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
+import { imagesOfRich, parseRichBody } from '@/domain/chatMessage/richBody';
 import { CompositeMessageCard } from '@/features/chat/CompositeMessageCard';
 import { isSameMinute, processMessageBundles, isGroupedWithPrevious, bubbleMessagesOf, type RenderMessageItem } from '@/features/chat/messageBundles';
 import { useChatThread, useMarkRead, useEditMessage, useUpdateMessageReactions, useDeleteMessage, usePrefetchChatThread, useRoomFiles, CHAT_THREAD_KEY } from '@/features/chat/useChatThread';
@@ -480,7 +482,8 @@ function MessengerThread({
     }
   };
 
-  const [viewer, setViewer] = useState<{ attachments: Attachment[]; initialIdx: number } | null>(null);
+  /** saveAll: 메시지 하나의 사진들을 연 것 — 창에 '전체 저장'(방 전체 사진함에서 연 것은 아님) */
+  const [viewer, setViewer] = useState<{ attachments: Attachment[]; initialIdx: number; saveAll?: boolean } | null>(null);
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   /** 입력창(PC·모바일 공용) — 끌어놓기·붙여넣기 파일을 넘긴다 */
@@ -1035,7 +1038,7 @@ function MessengerThread({
                       me={me}
                       group={room.type === 'group'}
                       roomMembers={room.members}
-                      onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: list.indexOf(att) })}
+                      onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                       onReply={setReplyTo}
                       onJumpToMessage={jumpToMessage}
                       onToggleEmoji={handleToggleEmoji}
@@ -1059,7 +1062,8 @@ function MessengerThread({
                     me={me}
                     group={room.type === 'group'}
                     roomMembers={room.members}
-                    onOpenImage={(att) => setViewer({ attachments: [att], initialIdx: 0 })}
+                    // 서식 메시지는 본문 속 사진들을 함께 넘긴다 — 넘겨 보기·전체 저장(휴대폰과 같게)
+                    onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                     onReply={setReplyTo}
                     onJumpToMessage={jumpToMessage}
                     isEditing={editingMsgId === m.id}
@@ -1124,7 +1128,7 @@ function MessengerThread({
       </div>
       )}
       {/* 사진 크게 보기 — 대화 화면 바깥에 둔다(안에 두면 파일함을 연 동안엔 그려지지 않아, 파일함을 닫아야 사진이 떴다) */}
-      {viewer && <ImageViewer attachments={viewer.attachments} initialIdx={viewer.initialIdx} onClose={() => setViewer(null)} />}
+      {viewer && <ImageViewer attachments={viewer.attachments} initialIdx={viewer.initialIdx} saveAll={viewer.saveAll} onClose={() => setViewer(null)} />}
       {activeMenu && (
         <MessageContextMenuPortal
           activeMenu={activeMenu}
@@ -1508,6 +1512,7 @@ function CompositeMessageBubble({
               files={item.files}
               mine={mine}
               onOpenImage={(att, list) => onOpenImage(att, list)}
+              saveAllTarget="zip"
               onContextMenu={onContextMenu}
             />
             {bubbleMeta}
@@ -1722,7 +1727,10 @@ function MessageBubble({
       </div>
     );
   } else if (m.format === 'rich') {
-    // 서식 메시지 — 글·서식·본문 속 사진·파일이 한 말풍선(메시지 1건)
+    // 서식 메시지 — 글·서식·본문 속 사진·파일이 한 말풍선(메시지 1건). 사진이 여러 장이면 말풍선 맨 아래 줄에 '전체 저장'
+    // (글·파일 줄을 덮지 않게 따로 한 줄 — 크게 보기 창과 같은 목록·순서)
+    const atts = m.attachments ?? [];
+    const richImages = atts.filter((a) => a.mime.startsWith('image/')).length > 1 ? imagesOfRich(parseRichBody(m.body), atts) : [];
     body = (
       <div
         style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
@@ -1730,6 +1738,11 @@ function MessageBubble({
         onContextMenu={onContextMenu}
       >
         <RichMessageBody body={m.body} attachments={m.attachments} mine={mine} onOpenImage={onOpenImage} />
+        {richImages.length > 1 && (
+          <div className="mt-1.5 flex justify-end">
+            <BundleSaveButton attachments={richImages} target="zip" variant="row" />
+          </div>
+        )}
       </div>
     );
   } else {
@@ -1858,10 +1871,13 @@ const ZOOM_MAX = 6;
 function ImageViewer({
   attachments,
   initialIdx,
+  saveAll = false,
   onClose,
 }: {
   attachments: Attachment[];
   initialIdx: number;
+  /** 여러 장이면 위쪽 줄에 '전체 저장'(ZIP) */
+  saveAll?: boolean;
   onClose: () => void;
 }) {
   const [currentIdx, setCurrentIdx] = useState(initialIdx);
@@ -1965,10 +1981,11 @@ function ImageViewer({
         <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold">
           {att.name} {attachments.length > 1 ? `(${currentIdx + 1}/${attachments.length})` : ''}
         </span>
+        {saveAll && attachments.length > 1 && <BundleSaveButton attachments={attachments} target="zip" variant="viewer" />}
         <button
           type="button"
           onClick={() => downloadAttachment(att)}
-          title="다운로드"
+          title="이 사진 다운로드"
           className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg bg-white/15 text-[15px] hover:bg-white/25"
         >
           ⤓

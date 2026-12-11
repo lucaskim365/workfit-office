@@ -25,6 +25,8 @@ import { RichEditBox } from '@/features/chat/rich/RichEditBox';
 import type { MentionCandidate } from '@/features/chat/rich/ChatRichEditor';
 import { ChatComposer } from '@/features/chat/ChatComposer';
 import { OutboxBubbles } from '@/features/chat/OutboxBubbles';
+import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
+import { mobileSaveTarget } from '@/features/chat/imageBundleSave';
 import { getRoomDisplayName, fmtBubbleTime, fmtSize, msgPreview, downloadAttachment, openAttachment } from './chatUtils';
 import { ChatFileStatusText } from './ChatFileStatusText';
 import { groupRoomFilesByDay, roomFilesOf, type RoomFile } from '@/domain/chatMessage/roomFiles';
@@ -161,7 +163,8 @@ export default function MobileChatThread() {
       window.alert("방 이름 변경에 실패했습니다.");
     }
   };
-  const [viewer, setViewer] = useState<{ attachments: Attachment[]; initialIdx: number } | null>(null);
+  /** saveAll: 메시지 하나의 사진들을 연 것 — 창에 '전체 저장'(방 전체 사진함에서 연 것은 아님) */
+  const [viewer, setViewer] = useState<{ attachments: Attachment[]; initialIdx: number; saveAll?: boolean } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [textSizeOpen, setTextSizeOpen] = useState(false);
   const textSize = useChatTextSize(me);
@@ -490,7 +493,7 @@ export default function MobileChatThread() {
                   me={me}
                   group={room?.type === 'group'}
                   roomMembers={room?.members ?? []}
-                  onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: list.indexOf(att) })}
+                  onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}
                   showProfile={!groupedWithPrev}
                   onLongPress={setSheetMessage}
@@ -505,7 +508,7 @@ export default function MobileChatThread() {
                   me={me}
                   group={room?.type === 'group'}
                   roomMembers={room?.members ?? []}
-                  onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)) })}
+                  onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}
                   showProfile={!groupedWithPrev}
                   isEditing={editingMessageId === m.id}
@@ -557,7 +560,7 @@ export default function MobileChatThread() {
         />
       )}
 
-      {viewer && <ImageViewer attachments={viewer.attachments} initialIdx={viewer.initialIdx} onClose={() => setViewer(null)} />}
+      {viewer && <ImageViewer attachments={viewer.attachments} initialIdx={viewer.initialIdx} saveAll={viewer.saveAll} onClose={() => setViewer(null)} />}
       {menuOpen && <MobileActionSheet title={room?.name} actions={menuActions} onClose={() => setMenuOpen(false)} />}
       {showMembers && room && (
         <MobileMemberSheet
@@ -1258,10 +1261,13 @@ const ZOOM_MAX = 5;
 function ImageViewer({
   attachments,
   initialIdx,
+  saveAll = false,
   onClose,
 }: {
   attachments: Attachment[];
   initialIdx: number;
+  /** 여러 장이면 위쪽 줄에 '전체 저장'(아이폰 공유 창·안드로이드 한 장씩) */
+  saveAll?: boolean;
   onClose: () => void;
 }) {
   const [currentIdx, setCurrentIdx] = useState(initialIdx);
@@ -1483,7 +1489,8 @@ function ImageViewer({
         <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold">
           {att.name} {attachments.length > 1 ? `(${currentIdx + 1}/${attachments.length})` : ''}
         </span>
-        <button onClick={() => downloadAttachment(att)} title="다운로드" className="grid h-9 w-9 place-items-center rounded-lg bg-white/15 text-[15px] active:bg-white/25">⤓</button>
+        {saveAll && attachments.length > 1 && <BundleSaveButton attachments={attachments} target={mobileSaveTarget()} variant="viewer" className="!h-9" />}
+        <button onClick={() => downloadAttachment(att)} title="이 사진 다운로드" className="grid h-9 w-9 place-items-center rounded-lg bg-white/15 text-[15px] active:bg-white/25">⤓</button>
         <button onClick={onClose} title="닫기" className="grid h-9 w-9 place-items-center rounded-lg bg-white/15 active:bg-white/25">
           <X size={18} />
         </button>

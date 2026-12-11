@@ -96,10 +96,26 @@ async function deflateRaw(data: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** 파일들 → ZIP 바이트. 글자는 UTF-8 로. 압축 기능이 없는 환경이면 압축 없이(저장) 담는다 */
-export async function zip(files: [name: string, content: string | Uint8Array][]): Promise<Uint8Array> {
+/** 담은 시각(로컬) → ZIP 의 DOS 시각·날짜 칸. 1980년 이전은 담을 수 없어 1980-01-01 로 */
+function dosDateTime(d: Date | undefined): { time: number; date: number } {
+  if (!d || d.getFullYear() < 1980) return { time: 0, date: 0x21 };
+  return {
+    time: (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2),
+    date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
+  };
+}
+
+/**
+ * 파일들 → ZIP 바이트. 글자는 UTF-8 로. 압축 기능이 없는 환경이면 압축 없이(저장) 담는다.
+ * store: 이미 압축된 것(사진 등)은 다시 압축하지 않고 그대로 담는다. modified: 압축 프로그램에 보일 파일 시각
+ */
+export async function zip(
+  files: [name: string, content: string | Uint8Array][],
+  options: { store?: boolean; modified?: Date } = {},
+): Promise<Uint8Array> {
   const enc = new TextEncoder();
-  const canDeflate = typeof CompressionStream !== 'undefined';
+  const canDeflate = !options.store && typeof CompressionStream !== 'undefined';
+  const stamp = dosDateTime(options.modified);
   const locals: Uint8Array[] = [];
   const centrals: Uint8Array[] = [];
   let offset = 0;
@@ -115,8 +131,8 @@ export async function zip(files: [name: string, content: string | Uint8Array][])
     lv.setUint16(4, 20, true); // 풀 때 필요한 버전
     lv.setUint16(6, 0x0800, true); // 이름이 UTF-8
     lv.setUint16(8, method, true);
-    lv.setUint16(10, 0, true); // 시각
-    lv.setUint16(12, 0x21, true); // 날짜(1980-01-01)
+    lv.setUint16(10, stamp.time, true); // 시각
+    lv.setUint16(12, stamp.date, true); // 날짜(기본 1980-01-01)
     lv.setUint32(14, crc, true);
     lv.setUint32(18, packed.length, true);
     lv.setUint32(22, raw.length, true);
@@ -129,8 +145,8 @@ export async function zip(files: [name: string, content: string | Uint8Array][])
     cv.setUint16(6, 20, true);
     cv.setUint16(8, 0x0800, true);
     cv.setUint16(10, method, true);
-    cv.setUint16(12, 0, true);
-    cv.setUint16(14, 0x21, true);
+    cv.setUint16(12, stamp.time, true);
+    cv.setUint16(14, stamp.date, true);
     cv.setUint32(16, crc, true);
     cv.setUint32(20, packed.length, true);
     cv.setUint32(24, raw.length, true);

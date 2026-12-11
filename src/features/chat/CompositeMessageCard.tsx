@@ -5,6 +5,8 @@ import { fmtSize, downloadAttachment } from '@/mobile/chatUtils';
 import { ChatFileStatusText } from '@/mobile/ChatFileStatusText';
 import { Download } from 'lucide-react';
 import { FileKindIcon } from './FileKindIcon';
+import { BundleSaveButton } from './BundleSaveButton';
+import type { BundleSaveTarget } from './imageBundleSave';
 
 interface CompositeMessageCardProps {
   text?: string;
@@ -15,6 +17,8 @@ interface CompositeMessageCardProps {
   /** 파일 줄을 누르면 — 휴대폰은 앱 안에서 열기(PDF 보기·다른 앱으로 열기), 없으면(PC) 다운로드 단추만 */
   onOpenFile?: (att: Attachment) => void;
   onContextMenu?: (e: React.MouseEvent) => void;
+  /** 사진이 여러 장이면 묶음 위에 '전체 저장' 단추(마우스를 올렸을 때) — PC 에서만 준다 */
+  saveAllTarget?: BundleSaveTarget;
   searchQuery?: string;
   isSearchActive?: boolean;
 }
@@ -31,6 +35,7 @@ export function CompositeMessageCard({
   onOpenImage,
   onOpenFile,
   onContextMenu,
+  saveAllTarget,
 }: CompositeMessageCardProps) {
   const hasText = Boolean(text && text.trim());
   const hasImages = images.length > 0;
@@ -54,7 +59,7 @@ export function CompositeMessageCard({
 
       {/* 2. 사진 묶음 (그리드 / 단일 이미지) */}
       {hasImages && (
-        <div className="rounded-xl overflow-hidden border border-black/5 bg-black/[0.02]">
+        <div className="group/bundle relative rounded-xl overflow-hidden border border-black/5 bg-black/[0.02]">
           {images.length === 1 ? (
             <button
               type="button"
@@ -70,6 +75,9 @@ export function CompositeMessageCard({
             </button>
           ) : (
             <ImageBundleGrid attachments={images} onOpen={(att) => onOpenImage?.(att, images)} />
+          )}
+          {saveAllTarget && images.length > 1 && (
+            <BundleSaveButton attachments={images} target={saveAllTarget} variant="bubble" className="absolute bottom-2 right-2" />
           )}
         </div>
       )}
