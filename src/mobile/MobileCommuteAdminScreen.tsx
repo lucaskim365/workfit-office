@@ -14,6 +14,7 @@ import { useAllUserPresences } from '@/features/userPresence/useUserPresence';
 import { useCommuteEmployees, useCommuteDay } from '@/features/commute/useCommute';
 import { useUsers } from '@/features/user/useUsers';
 import { useCommuteEvaluation } from '@/features/commute/useCommuteEvaluation';
+import { CommuteLoadNotice } from '@/features/commute/CommuteLoadNotice';
 import { requiredWorkSpan, timeToMinutes } from '@/domain/commute/engine';
 import { commutePolicy } from '@/domain/security/policy/commutePolicy';
 import MobileCommonHeader from './MobileCommonHeader';
@@ -289,6 +290,9 @@ export default function MobileCommuteAdminScreen() {
           <ChevronRight size={16} />
         </button>
       </div>
+
+      {/* 근태를 끝내 받지 못했으면 — 전 직원이 출근 기록 없음으로 보이지 않게 알린다 */}
+      <CommuteLoadNotice className="mx-4 mt-2 shrink-0" />
 
       {/* 2. 요약 배지 바 */}
       <div className="grid grid-cols-4 gap-1.5 px-4 py-2.5 bg-white border-b border-border/50 shrink-0 text-center">

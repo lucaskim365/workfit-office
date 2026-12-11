@@ -6,6 +6,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { useBoardPosts } from '@/features/board/useBoardPosts';
 import { useCommuteBootstrap, useCommuteEmployees, useCommuteMonth, useCommuteViewer } from '@/features/commute/useCommute';
 import { useCommuteEvaluation } from '@/features/commute/useCommuteEvaluation';
+import { CommuteFailNotice } from '@/features/commute/CommuteLoadNotice';
 import type { ApprovalDayMap } from '@/domain/commute/approvalDayIndex';
 import { useDepartments } from '@/features/department/useDepartments';
 import { useEmployeeProfiles } from '@/features/employeeProfile/useEmployeeProfiles';
@@ -569,8 +570,10 @@ function useMyCommuteDays(month: string) {
   const { user: me } = useAuth();
   const today = todayKst();
   const boot = useCommuteBootstrap(month, false);
-  const viewer = useCommuteViewer({ enabled: boot.isSettled }).data;
-  const employees = useCommuteEmployees({ enabled: boot.isSettled }).data ?? [];
+  const viewerQuery = useCommuteViewer({ enabled: boot.isSettled });
+  const employeesQuery = useCommuteEmployees({ enabled: boot.isSettled });
+  const viewer = viewerQuery.data;
+  const employees = useMemo(() => employeesQuery.data ?? [], [employeesQuery.data]);
   const myEmpId = useMemo(() => {
     if (!viewer) return null;
     if (viewer.empId) return viewer.empId;
@@ -597,14 +600,49 @@ function useMyCommuteDays(month: string) {
       return { date, bucket, status: rec.status, minutes: rec.totalMin ?? 0, leaveMin: rec.leaveMin ?? 0, workedMin: rec.workedMin, actualMin, away, inAt: rec.inAt, outAt: rec.outAt };
     });
   }, [month, myMonthQuery.data, evaluate, approvalDaysOf, me?.id, me?.name, myEmpId, today]);
-  return { myDays, myEmpId, settled: boot.isSettled };
+
+  // 받아 둔 값 없이 실패한 조회 — 빈 결과를 "기록 없음"·"사번 없음"으로 보이지 않게 따로 알린다.
+  // isError 가 아니라 "받아 봤는데 값이 없다"로 본다: 값이 없는 조회는 다시 받는 동안 상태가 pending 으로 돌아가
+  // isError 가 꺼지지만, 그때도 안내(불러오는 중)를 유지해야 빈 결과가 보이지 않는다.
+  // 직원 목록은 열람 범위에 사번이 없어 이름으로 찾을 때만 필요하다.
+  const viewerFailed = viewerQuery.isFetched && viewer === undefined;
+  const employeesFailed = !!viewer && !viewer.empId && employeesQuery.isFetched && employeesQuery.data === undefined;
+  const monthFailed = myMonthQuery.isFetched && myMonthQuery.data === undefined;
+  const failed = viewerFailed || employeesFailed || monthFailed;
+  const retrying = viewerQuery.isFetching || employeesQuery.isFetching || myMonthQuery.isFetching;
+  // cancelRefetch:false — 같은 달 위젯 둘이 함께 눌려도 진행 중인 요청에 합류해 서버에 한 번만 묻는다
+  const retry = () => {
+    if (viewerFailed) void viewerQuery.refetch({ cancelRefetch: false });
+    if (employeesFailed) void employeesQuery.refetch({ cancelRefetch: false });
+    if (monthFailed) void myMonthQuery.refetch({ cancelRefetch: false });
+  };
+  return { myDays, myEmpId, settled: boot.isSettled, failed, retrying, retry };
+}
+
+/** 근태 위젯 여럿(같은 위젯 안의 다른 달)을 하나의 실패 안내로 묶는다 */
+function commuteFailureOf(...parts: { failed: boolean; retrying: boolean; retry: () => void }[]) {
+  return {
+    failed: parts.some((p) => p.failed),
+    retrying: parts.some((p) => p.retrying),
+    retry: () => parts.forEach((p) => p.failed && p.retry()),
+  };
+}
+
+/** 위젯 자리에 들어가는 근태 실패 안내 */
+function CommuteWidgetFailed({ failure }: { failure: ReturnType<typeof commuteFailureOf> }) {
+  return (
+    <CommuteFailNotice onRetry={failure.retry} busy={failure.retrying} className="my-auto">
+      근태를 불러오지 못했습니다.
+    </CommuteFailNotice>
+  );
 }
 
 export function AttendanceWidget() {
   const navigate = useGo();
   const today = todayKst();
   const [month, setMonth] = useState(today.slice(0, 7));
-  const { myDays, myEmpId, settled } = useMyCommuteDays(month);
+  const mine = useMyCommuteDays(month);
+  const { myDays, myEmpId, settled } = mine;
   const passed = myDays.filter((d) => d.date <= today);
   const counts = ATTENDANCE_BUCKETS.reduce((acc, k) => ({ ...acc, [k]: passed.filter((d) => d.bucket === k).length }), {} as Record<AttendanceBucket, number>);
   const workedDays = passed.filter((d) => d.minutes > 0);
@@ -615,6 +653,7 @@ export function AttendanceWidget() {
   // 오늘 출퇴근 — 다른 달을 보고 있어도 오늘 것(같은 달 조회는 한 번만 읽는다)
   const cur = useMyCommuteDays(today.slice(0, 7));
   const nowRec = cur.myDays.find((d) => d.date === today);
+  const failure = commuteFailureOf(mine, cur);
 
   if (tier === 'S') {
     const stats = [
@@ -626,11 +665,13 @@ export function AttendanceWidget() {
       <Panel>
         <Head
           title="내 근태"
-          note={todayRec?.inAt ? `오늘 ${new Date(todayRec.inAt).toTimeString().slice(0, 5)} 출근` : '오늘 출근 기록 없음'}
+          note={failure.failed ? undefined : todayRec?.inAt ? `오늘 ${new Date(todayRec.inAt).toTimeString().slice(0, 5)} 출근` : '오늘 출근 기록 없음'}
           to={() => navigate('/gw/commute')}
           toLabel="근태 화면"
         />
-        {myEmpId === null && settled ? (
+        {failure.failed ? (
+          <CommuteWidgetFailed failure={failure} />
+        ) : myEmpId === null && settled ? (
           <Empty>근태 기록과 연결된 사번이 없습니다.</Empty>
         ) : (
           <>
@@ -669,7 +710,9 @@ export function AttendanceWidget() {
         </div>
       </div>
 
-      {myEmpId === null && settled ? (
+      {failure.failed ? (
+        <CommuteWidgetFailed failure={failure} />
+      ) : myEmpId === null && settled ? (
         <Empty>근태 기록과 연결된 사번이 없어 근태를 불러오지 못했습니다. 인사 담당자에게 사번 연결을 요청하세요.</Empty>
       ) : (
         <div className={`grid gap-6 ${tier ? 'min-h-0 flex-1 grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
@@ -1004,7 +1047,9 @@ function Ring({ value, size = 104, stroke = 10, children }: { value: number; siz
 export function TodayCommuteWidget() {
   const navigate = useGo();
   const today = todayKst();
-  const { myDays, myEmpId, settled } = useMyCommuteDays(today.slice(0, 7));
+  const mine = useMyCommuteDays(today.slice(0, 7));
+  const { myDays, myEmpId, settled } = mine;
+  const failure = commuteFailureOf(mine);
   const rec = myDays.find((d) => d.date === today);
   // 아직 퇴근 전이면 지금까지 일한 시간
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -1019,15 +1064,17 @@ export function TodayCommuteWidget() {
     const status = rec && rec.bucket !== 'pending' && rec.status !== 'unknown' && !rec.inAt ? COMMUTE_STATUS_LABELS[rec.status] : null;
     return (
       <MiniPanel title="오늘 출퇴근" onClick={() => navigate('/gw/commute')}>
-        <span className={`${MINI_BIG} ${rec?.bucket === 'late' ? '!text-[#c4602f]' : ''}`}>{inClock ?? status ?? '--:--'}</span>
-        <span className={MINI_SUB}>{outClock ? `퇴근 ${outClock}` : `${hoursText(worked)} 근무`}</span>
+        <span className={`${MINI_BIG} ${rec?.bucket === 'late' ? '!text-[#c4602f]' : ''}`}>{failure.failed ? '--:--' : inClock ?? status ?? '--:--'}</span>
+        <span className={MINI_SUB}>{failure.failed ? '불러오지 못함' : outClock ? `퇴근 ${outClock}` : `${hoursText(worked)} 근무`}</span>
       </MiniPanel>
     );
   }
   return (
     <Panel>
       <Head title="오늘 출퇴근" to={() => navigate('/gw/commute')} toLabel="근태 화면" />
-      {myEmpId === null && settled ? (
+      {failure.failed ? (
+        <CommuteWidgetFailed failure={failure} />
+      ) : myEmpId === null && settled ? (
         <Empty>근태 기록과 연결된 사번이 없습니다.</Empty>
       ) : (
         <div className="flex items-center gap-5">
@@ -1113,6 +1160,7 @@ export function WeekHoursWidget() {
   // 주가 두 달에 걸칠 수 있어 두 달을 읽는다(같은 달이면 한 번만 읽는다)
   const a = useMyCommuteDays(week[0].slice(0, 7));
   const b = useMyCommuteDays(month);
+  const failure = commuteFailureOf(a, b);
   const byDate = new Map([...a.myDays, ...b.myDays].map((d) => [d.date, d]));
   const holidays = useHolidays(month.slice(0, 4)).data ?? [];
   const holidaySet = new Set(holidays.map((h) => h.date));
@@ -1135,10 +1183,14 @@ export function WeekHoursWidget() {
   if (useMini()) {
     return (
       <MiniPanel title={isWeek ? '이번 주 근무' : '이번 달 근무'} onClick={() => setMode(isWeek ? 'month' : 'week')}>
-        <span className={MINI_BIG}>{hoursText(total)}</span>
-        <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-panel-alt">
-          <span className="block h-full rounded-full bg-[#0876c8]" style={{ width: `${goal ? Math.min(100, (total / goal) * 100) : 0}%` }} />
-        </span>
+        <span className={MINI_BIG}>{failure.failed ? '--' : hoursText(total)}</span>
+        {failure.failed ? (
+          <span className={MINI_SUB}>불러오지 못함</span>
+        ) : (
+          <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-panel-alt">
+            <span className="block h-full rounded-full bg-[#0876c8]" style={{ width: `${goal ? Math.min(100, (total / goal) * 100) : 0}%` }} />
+          </span>
+        )}
       </MiniPanel>
     );
   }
@@ -1151,47 +1203,53 @@ export function WeekHoursWidget() {
           <button type="button" onClick={() => navigate('/gw/commute')} className="shrink-0 cursor-pointer text-[11.5px] font-bold text-[#2f86c4] hover:underline">근태 화면</button>
         </div>
       </div>
-      <div className="mb-1 flex items-baseline gap-2">
-        <span className="text-[24px] leading-none font-black tabular-nums text-ink">{hoursText(total)}</span>
-        <span className="text-[12px] text-ink3">/ {hoursText(goal)}</span>
-        <span className="ml-auto text-[11px] text-ink3">{isWeek ? '이번 주' : `${Number(month.slice(5))}월`}</span>
-      </div>
-      <div className="mb-1.5 h-1.5 overflow-hidden rounded-full bg-panel-alt">
-        <div className="h-full rounded-full bg-[#0876c8]" style={{ width: `${goal ? Math.min(100, (total / goal) * 100) : 0}%` }} />
-      </div>
-      <div className="mb-3 flex justify-between text-[11px] text-ink3">
-        {isWeek ? (
-          <span>남은 시간 <strong className="tabular-nums text-ink2">{hoursText(Math.max(0, goal - total))}</strong></span>
-        ) : (
-          <span>
-            오늘까지 기준보다{' '}
-            <strong className={`tabular-nums ${total >= dueSoFar ? 'text-[#0876c8]' : 'text-[#c4602f]'}`}>
-              {hoursText(Math.abs(total - dueSoFar))} {total >= dueSoFar ? '더' : '덜'}
-            </strong>
-          </span>
-        )}
-        <span>하루 평균 <strong className="tabular-nums text-ink2">{hoursText(avg)}</strong></span>
-      </div>
-      {isWeek ? (
-        <>
-          <div className="relative flex h-[84px] items-end gap-2">
-            <div className="absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: `${(DAY_GOAL_MIN / MAX) * 100}%` }} />
-            {weekDays.map((d) => (
-              <DayHoursColumn key={d.date} d={d} max={MAX} show radius="rounded-t-[5px]" label={WEEKDAYS[weekdayOf(d.date)]} />
-            ))}
-          </div>
-          <div className="mt-1.5 flex gap-2">
-            {weekDays.map((d) => (
-              <span key={d.date} className={`flex-1 text-center text-[10.5px] font-bold ${d.date === today ? 'text-[#0876c8]' : 'text-ink3'}`}>{WEEKDAYS[weekdayOf(d.date)]}</span>
-            ))}
-          </div>
-        </>
+      {failure.failed ? (
+        <CommuteWidgetFailed failure={failure} />
       ) : (
-        <HoursBars days={monthDays} today={today} />
-      )}
-      {/* 이 위젯은 원래 색 설명이 없다 — 외근·출장 날이 있을 때만 붙인다 */}
-      {(isWeek ? weekDays : monthDays.filter((d) => d.date <= today)).some((d) => d.away) && (
-        <HoursLegend days={isWeek ? weekDays : monthDays.filter((d) => d.date <= today)} />
+        <>
+          <div className="mb-1 flex items-baseline gap-2">
+            <span className="text-[24px] leading-none font-black tabular-nums text-ink">{hoursText(total)}</span>
+            <span className="text-[12px] text-ink3">/ {hoursText(goal)}</span>
+            <span className="ml-auto text-[11px] text-ink3">{isWeek ? '이번 주' : `${Number(month.slice(5))}월`}</span>
+          </div>
+          <div className="mb-1.5 h-1.5 overflow-hidden rounded-full bg-panel-alt">
+            <div className="h-full rounded-full bg-[#0876c8]" style={{ width: `${goal ? Math.min(100, (total / goal) * 100) : 0}%` }} />
+          </div>
+          <div className="mb-3 flex justify-between text-[11px] text-ink3">
+            {isWeek ? (
+              <span>남은 시간 <strong className="tabular-nums text-ink2">{hoursText(Math.max(0, goal - total))}</strong></span>
+            ) : (
+              <span>
+                오늘까지 기준보다{' '}
+                <strong className={`tabular-nums ${total >= dueSoFar ? 'text-[#0876c8]' : 'text-[#c4602f]'}`}>
+                  {hoursText(Math.abs(total - dueSoFar))} {total >= dueSoFar ? '더' : '덜'}
+                </strong>
+              </span>
+            )}
+            <span>하루 평균 <strong className="tabular-nums text-ink2">{hoursText(avg)}</strong></span>
+          </div>
+          {isWeek ? (
+            <>
+              <div className="relative flex h-[84px] items-end gap-2">
+                <div className="absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: `${(DAY_GOAL_MIN / MAX) * 100}%` }} />
+                {weekDays.map((d) => (
+                  <DayHoursColumn key={d.date} d={d} max={MAX} show radius="rounded-t-[5px]" label={WEEKDAYS[weekdayOf(d.date)]} />
+                ))}
+              </div>
+              <div className="mt-1.5 flex gap-2">
+                {weekDays.map((d) => (
+                  <span key={d.date} className={`flex-1 text-center text-[10.5px] font-bold ${d.date === today ? 'text-[#0876c8]' : 'text-ink3'}`}>{WEEKDAYS[weekdayOf(d.date)]}</span>
+                ))}
+              </div>
+            </>
+          ) : (
+            <HoursBars days={monthDays} today={today} />
+          )}
+          {/* 이 위젯은 원래 색 설명이 없다 — 외근·출장 날이 있을 때만 붙인다 */}
+          {(isWeek ? weekDays : monthDays.filter((d) => d.date <= today)).some((d) => d.away) && (
+            <HoursLegend days={isWeek ? weekDays : monthDays.filter((d) => d.date <= today)} />
+          )}
+        </>
       )}
     </Panel>
   );

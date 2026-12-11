@@ -1487,6 +1487,10 @@ function ApprovalDraftInner({
     if (forSubmit && isHolidayWorkDoc && String(values['workDate'] ?? '') > nowLocalIso().slice(0, 10)) {
       return '휴일근로는 근무를 마친 뒤(사후)에만 신청할 수 있습니다. 근무 일자를 오늘이나 지난 날로 골라 주세요.';
     }
+    // 근태 기록을 아직 받지 못했다(받는 중·끝내 실패) — 기록이 없다는 것과 구분한다
+    if (forSubmit && isHolidayWorkDoc && !overtimeFill && /^\d{4}-\d{2}-\d{2}$/.test(String(values['workDate'] ?? ''))) {
+      return '근태 기록을 아직 불러오지 못해 신청할 수 없습니다. 근태 안내의 [다시 시도]를 누르거나 잠시 뒤 다시 상신해 주세요.';
+    }
     if (
       forSubmit &&
       isHolidayWorkDoc &&
