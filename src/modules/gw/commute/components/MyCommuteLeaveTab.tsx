@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { formatMinutes } from '@/domain/leave/substituteLedger';
+import { substitutePendingHint, substitutePendingLabel } from '@/domain/leave/userLeaveBalance';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { usePermission } from '@/features/auth/usePermission';
@@ -673,6 +674,21 @@ export function MyCommuteLeaveTab({
                       <td className="p-2 text-ink2">{bal.isUnderOneYear ? '입사 1년 미만 — 1개월 개근마다 1일' : '연차 기간 시작 — 정기 연차 부여'}</td>
                       <td className="p-2 text-right text-ink3">—</td>
                     </tr>
+                    {/* 휴일근무 사전 신청 — 근무 다음 날 실제 근무시간으로 지급 */}
+                    {bal.substitutePending.map((p) => (
+                      <tr key={`subp-${p.docId}`} className="hover:bg-panel-alt/20 transition-colors">
+                        <td className="p-2 text-ink3 font-medium">{p.workDate}</td>
+                        <td className="p-2">
+                          <span className="rounded border border-border px-1.5 py-0.5 font-extrabold text-ink3">대체휴무</span>
+                        </td>
+                        <td className="p-2 font-bold text-ink3">—</td>
+                        <td className="p-2 text-ink">
+                          <span>{substitutePendingLabel(p)}</span>
+                          <span className="text-[10px] text-ink3 ml-2">{substitutePendingHint(p)}</span>
+                        </td>
+                        <td className="p-2 text-right text-[10.5px] text-ink3 font-medium">{p.docNo || '휴일근무 사전 신청서'}</td>
+                      </tr>
+                    ))}
                     {/* 휴일근로로 지급된 대체휴무(원장) */}
                     {bal.substituteHoliday.detailList.map((subItem) => (
                       <tr key={`sub-${subItem.entry.id}`} className="hover:bg-panel-alt/20 transition-colors">
@@ -682,15 +698,15 @@ export function MyCommuteLeaveTab({
                             대체휴무
                           </span>
                         </td>
-                        <td className={`p-2 font-extrabold ${subItem.status === 'REVOKED' || subItem.status === 'EXPIRED' ? 'text-ink3 line-through' : 'text-emerald-600'}`}>+{formatMinutes(subItem.entry.minutes)}</td>
+                        <td className={`p-2 font-extrabold ${subItem.status === 'REVOKED' || subItem.status === 'EXPIRED' ? 'text-ink3 line-through' : 'text-emerald-600'}`}>+{formatMinutes(subItem.grantedMin)}</td>
                         <td className="p-2 text-ink">
-                          <span>휴일근로 {formatMinutes(subItem.entry.workMinutes)}</span>
+                          <span>휴일근로 {formatMinutes(subItem.workMin)}</span>
                           <span className="text-[10px] text-ink3 ml-2">{subItem.status === 'REVOKED' ? '(취소됨)' : `(만료: ~${subItem.entry.expiresOn})`}</span>
                         </td>
                         <td className="p-2 text-right text-[10.5px] text-ink3 font-medium">{subItem.entry.sourceDocNo || '휴일근로 신청서'}</td>
                       </tr>
                     ))}
-                    {annualHistoryDocs.length === 0 && bal.substituteHoliday.detailList.length === 0 ? (
+                    {annualHistoryDocs.length === 0 && bal.substituteHoliday.detailList.length === 0 && bal.substitutePending.length === 0 ? (
                       <tr>
                         <td colSpan={5} className="p-6 text-center text-ink3">사용 완료된 연차가 없습니다.</td>
                       </tr>
@@ -865,9 +881,9 @@ export function MyCommuteLeaveTab({
                       <div key={item.entry.id} className="p-3.5 space-y-1.5 hover:bg-panel-alt/40 transition-colors">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="font-extrabold text-ink text-[12px]">휴일근로 {formatMinutes(item.entry.workMinutes)}</span>
+                            <span className="font-extrabold text-ink text-[12px]">휴일근로 {formatMinutes(item.workMin)}</span>
                             <span className="rounded bg-teal/15 px-1.5 py-0.5 text-[10px] font-extrabold text-teal">
-                              +{formatMinutes(item.entry.minutes)}
+                              +{formatMinutes(item.grantedMin)}
                             </span>
                           </div>
                           <div>

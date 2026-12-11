@@ -20,6 +20,7 @@ import {
   calculateUserLeaveBalance,
   type PastLeaveYear,
   type SubstituteHolidayDetailItem,
+  type SubstitutePendingItem,
 } from '@/domain/leave/userLeaveBalance';
 import { useHolidays } from '@/features/holiday/useHolidays';
 
@@ -56,6 +57,8 @@ export interface LeaveBalance {
 
   /** 대체휴무(대휴) 현황 — 분 단위(totalMin·usedMin·pendingMin·remainingMin), 선입선출 */
   substituteHoliday: SubstituteSummary;
+  /** 휴일근무 사전 신청 — 근무 다음 날 지급 대기 */
+  substitutePending: SubstitutePendingItem[];
 
   /** 내 휴가 문서(최근순) */
   myDocs: ApprovalDoc[];
@@ -124,6 +127,7 @@ export function useLeave(userId: string | undefined): LeaveBalance {
       pastYears: calculatePastLeaveYears(balanceInput),
       isUnderOneYear: balance.isUnderOneYear,
       substituteHoliday: balance.substituteHoliday,
+      substitutePending: balance.substitutePending,
       myDocs: balance.myDocs,
       isLoading: q.isLoading || profilesQ.isLoading,
     };

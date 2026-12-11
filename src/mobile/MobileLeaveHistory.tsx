@@ -7,6 +7,7 @@ import { StatusBadge } from '@/features/commute/StatusBadge';
 import type { LeaveBalance } from '@/features/gw/useLeave';
 import { PERSON_TONES } from '@/shared/theme/statusColors';
 import { formatMinutes } from '@/domain/leave/substituteLedger';
+import { substitutePendingHint, substitutePendingLabel } from '@/domain/leave/userLeaveBalance';
 
 const REQUEST_FILTERS = ['전체', '진행중', '완료', '반려'] as const;
 type RequestFilter = (typeof REQUEST_FILTERS)[number];
@@ -46,6 +47,19 @@ export default function MobileLeaveHistory({
 
       {tab === 'annual' ? (
         <ul className="divide-y divide-border/60">
+          {balance.substitutePending.map((p) => (
+            <li key={`subp-${p.docId}`} className="flex items-center justify-between gap-2 py-2.5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="rounded border border-border px-1.5 py-0.5 text-[10.5px] font-bold text-ink3">대체휴무</span>
+                  <span className="text-[11px] text-ink3">{p.workDate}</span>
+                </div>
+                <p className="mt-1 truncate text-[11.5px] text-ink2">{substitutePendingLabel(p)}</p>
+                <p className="text-[10.5px] text-ink3">{substitutePendingHint(p)}</p>
+              </div>
+              <b className="shrink-0 text-[13px] text-ink3">—</b>
+            </li>
+          ))}
           {substitutes.map((item) => (
             <li key={`sub-${item.entry.id}`} className="flex items-center justify-between gap-2 py-2.5">
               <div className="min-w-0">
@@ -53,10 +67,10 @@ export default function MobileLeaveHistory({
                   <span className={`rounded border px-1.5 py-0.5 text-[10.5px] font-bold ${PERSON_TONES.leave.badge}`}>대체휴무</span>
                   <span className="text-[11px] text-ink3">{item.entry.workDate}</span>
                 </div>
-                <p className="mt-1 truncate text-[11.5px] text-ink2">휴일근로 {formatMinutes(item.entry.workMinutes)}</p>
+                <p className="mt-1 truncate text-[11.5px] text-ink2">휴일근로 {formatMinutes(item.workMin)}</p>
                 <p className="text-[10.5px] text-ink3">{item.status === 'REVOKED' ? '취소됨' : item.status === 'EXPIRED' ? '만료됨' : `만료 ~${item.entry.expiresOn}`}</p>
               </div>
-              <b className={`shrink-0 text-[13px] ${item.status === 'REVOKED' || item.status === 'EXPIRED' ? 'text-ink3 line-through' : 'text-emerald-600'}`}>+{formatMinutes(item.entry.minutes)}</b>
+              <b className={`shrink-0 text-[13px] ${item.status === 'REVOKED' || item.status === 'EXPIRED' ? 'text-ink3 line-through' : 'text-emerald-600'}`}>+{formatMinutes(item.grantedMin)}</b>
             </li>
           ))}
 
@@ -87,7 +101,7 @@ export default function MobileLeaveHistory({
             </li>
           ))}
 
-          {usedDocs.length === 0 && substitutes.length === 0 && (
+          {usedDocs.length === 0 && substitutes.length === 0 && balance.substitutePending.length === 0 && (
             <li className="py-5 text-center text-[12px] text-ink3">사용 완료된 연차가 없습니다.</li>
           )}
         </ul>
