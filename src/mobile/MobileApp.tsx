@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/auth/AuthProvider';
+import { SubstituteGrantNotice } from '@/features/leave/SubstituteGrantNotice';
 import { applyTheme, loadUserTheme } from '@/shared/lib/theme';
 import { useCloseReadChatNotifications } from '@/features/chat/useCloseReadChatNotifications';
 import { useOutboxResume } from '@/features/chat/useOutboxSender';
@@ -164,6 +165,8 @@ export default function MobileApp() {
           <MobileLogin />
         ) : (
           <MobileWiddyProvider key={user.id}>
+          {/* 대체휴무 지급 — 처음 접속할 때 한 번 */}
+          <SubstituteGrantNotice userId={user.id} ledgerPath="/m/commute" />
           <Routes>
             {/* 하단 탭 — 상단바·하단바가 있는 공통 틀. 채팅방 등 안쪽 화면은 틀 밖이라 자기 헤더만 쓴다 */}
             <Route element={<MobileTabLayout />}>

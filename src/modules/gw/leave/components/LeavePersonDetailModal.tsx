@@ -3,6 +3,7 @@ import { SlidersHorizontal } from 'lucide-react';
 import type { LeaveLedgerEntry } from '@/domain/leave/ledger';
 import type { AdjustmentType } from '@/domain/leave/adjustmentStore';
 import { formatMinutes, substituteUseMinutes, type SubstituteDetail } from '@/domain/leave/substituteLedger';
+import { substitutePendingHint, substitutePendingLabel } from '@/domain/leave/userLeaveBalance';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
 
@@ -173,8 +174,21 @@ export function LeavePersonDetailModal({
         </Section>
 
         <Section title={`대체휴무 (${sub.detailList.length})`}>
+          {e.substitutePending.length > 0 && (
+            <ul className="space-y-1">
+              {e.substitutePending.map((p) => (
+                <li key={p.docId} className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-border px-2.5 py-1.5 text-[11.5px]">
+                  <span className="font-semibold text-ink2">
+                    {substitutePendingLabel(p)}
+                    <span className="ml-2 text-[10.5px] font-normal text-ink3">{substitutePendingHint(p)}</span>
+                  </span>
+                  <DocLink docId={p.docId} docNo={p.docNo} onOpen={setPreviewDocId} />
+                </li>
+              ))}
+            </ul>
+          )}
           {sub.detailList.length === 0 ? (
-            <p className="text-[11.5px] text-ink3">지급된 대체휴무가 없습니다. 휴일근로 결재가 끝나면 근로 시간의 1.5배가 지급됩니다.</p>
+            <p className="text-[11.5px] text-ink3">지급된 대체휴무가 없습니다. 휴일근로 결재가 끝나면 근로 시간(8시간까지)의 1.5배가 지급됩니다.</p>
           ) : (
             <>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -192,7 +206,7 @@ export function LeavePersonDetailModal({
                     <tr>
                       <th className={th}>근무일</th>
                       <th className={`${th} text-right`}>휴일근로</th>
-                      <th className={`${th} text-right`}>지급 (1.5배)</th>
+                      <th className={`${th} text-right`}>지급 (1.5배·8시간까지)</th>
                       <th className={`${th} text-right`}>사용</th>
                       <th className={`${th} text-right`}>남음</th>
                       <th className={th}>만료일</th>
@@ -207,8 +221,8 @@ export function LeavePersonDetailModal({
                       return (
                         <tr key={d.entry.id} className={live ? '' : 'opacity-55'}>
                           <td className={td}>{d.entry.workDate}</td>
-                          <td className={`${td} text-right`}>{formatMinutes(d.entry.workMinutes)}</td>
-                          <td className={`${td} text-right font-bold`}>+{formatMinutes(d.entry.minutes)}</td>
+                          <td className={`${td} text-right`}>{formatMinutes(d.workMin)}</td>
+                          <td className={`${td} text-right font-bold`}>+{formatMinutes(d.grantedMin)}</td>
                           <td className={`${td} text-right`}>
                             {live && d.usedMin > 0 ? formatMinutes(d.usedMin) : '—'}
                             {live && d.pendingMin > 0 && <span className="ml-1 text-[10px] text-amber-600">(신청중 {formatMinutes(d.pendingMin)})</span>}

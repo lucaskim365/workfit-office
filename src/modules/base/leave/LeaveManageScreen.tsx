@@ -9,6 +9,7 @@ import { LeaveLedgerTable } from '@/modules/gw/leave/components/LeaveLedgerTable
 import { LeaveLedgerSummary } from '@/modules/gw/leave/components/LeaveLedgerSummary';
 import { LeaveAdjustmentModal } from '@/modules/gw/leave/components/LeaveAdjustmentModal';
 import { LeavePersonDetailModal } from '@/modules/gw/leave/components/LeavePersonDetailModal';
+import { SubstitutePendingPanel } from './SubstitutePendingPanel';
 
 /**
  * 관리자 콘솔 › 근태·휴가 › 연차 관리 — 전사 연차 원장 + 수동 가감 + 직원별 연차 기간 내역.
@@ -39,6 +40,8 @@ export default function LeaveManageScreen() {
       </div>
 
       <LeaveLedgerSummary summary={summary} />
+
+      <SubstitutePendingPanel approvals={approvals} canManage={canManage} adminName={user?.name || '관리자'} />
 
       <LeaveLedgerTable
         entries={entries}

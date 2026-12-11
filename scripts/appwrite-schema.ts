@@ -370,11 +370,11 @@ const COLLECTIONS: CollectionDef[] = [
   {
     id: 'substituteHolidayLedger',
     name: '대체휴무 원장',
-    /* 결재 완료 휴일근로 → 분 × 1.5 지급(GRANT), 취소완료 → 같은 분 차감(REVOKE). 줄 id = 근거 문서(이중 지급 방지). 지우지 않는다. */
+    /* 휴일근로 → min(분, 480) × 1.5 지급(GRANT), 취소완료 → 차감(REVOKE), 사전 신청은 근무 다음 날 실제 근태로(substitute-grant 함수). 줄 id = 근거 문서(이중 지급 방지). 지우지 않는다. */
     attributes: [
       S('id', 64, true),
       S('userId', 64, true),
-      EN('kind', ['GRANT', 'REVOKE'], true),
+      EN('kind', ['GRANT', 'REVOKE', 'ADJUST'], true), // ADJUST: 사전 신청 예정 시간 지급 → 실제 근무로 차이 조정
       INT('minutes', true, undefined, -100000, 100000),
       S('sourceDocId', 64, true),
       S('sourceDocNo', 64),

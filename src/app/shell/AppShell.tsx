@@ -14,6 +14,7 @@ import { ToastFeed } from './ToastFeed';
 import { ScrollTopButton } from './ScrollTopButton';
 import { applyTheme, loadUserTheme } from '@/shared/lib/theme';
 import { useAuth } from '@/app/auth/AuthProvider';
+import { SubstituteGrantNotice } from '@/features/leave/SubstituteGrantNotice';
 import { useToastNotificationsTrigger } from '@/features/notification/useNotifications';
 import { ReloginDialog } from '@/app/auth/ReloginDialog';
 
@@ -238,6 +239,8 @@ export default function AppShell({ routes }: { routes: ReactNode }) {
   return (
     <div className="relative flex min-h-screen flex-col bg-bg w-full min-w-fit">
       <ReloginDialog />
+      {/* 대체휴무 지급 — 처음 접속할 때 한 번 */}
+      <SubstituteGrantNotice userId={user?.id} ledgerPath="/gw/commute" />
       <Topbar
         activeModuleId={activeModuleId}
         activeUrl={activeUrl}
