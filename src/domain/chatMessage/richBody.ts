@@ -234,6 +234,24 @@ export function mentionIdsOfRich(doc: RichNode): string[] {
   return [...ids];
 }
 
+/** 평문 메시지를 편집기 문서로 — 줄마다 한 문단(입력창에서 Enter 로 띄운 줄과 같은 모양). plainTextOfRich 와 짝 */
+export function richDocOfPlainText(text: string): RichNode {
+  return {
+    type: 'doc',
+    content: text.split('\n').map((line) => (line ? { type: 'paragraph', content: [{ type: 'text', text: line }] } : { type: 'paragraph' })),
+  };
+}
+
+/**
+ * 글자만 있는 본문(isPlainOnlyRich)의 글 — 줄마다 문단, 줄바꿈은 그대로. richDocOfPlainText 의 짝.
+ * plainTextOfRich(요약)와 달리 앞뒤 공백을 걷거나 길이를 자르지 않는다 — 평문 메시지를 고쳐 저장할 때 쓴다.
+ */
+export function textOfPlainOnlyRich(doc: RichNode): string {
+  return (doc.content ?? [])
+    .map((p) => (p.content ?? []).map((n) => (n.type === 'hardBreak' ? '\n' : (n.text ?? ''))).join(''))
+    .join('\n');
+}
+
 /** 글자만 있는 본문인가 — 꾸밈·목록·표·사진·멘션이 하나도 없으면 예전처럼 평문 메시지로 보낸다 */
 export function isPlainOnlyRich(doc: RichNode): boolean {
   return (doc.content ?? []).every(

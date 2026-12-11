@@ -9,6 +9,8 @@ import {
   mentionIdsOfRich,
   parseRichBody,
   plainTextOfRich,
+  richDocOfPlainText,
+  textOfPlainOnlyRich,
   sanitizeRichDoc,
   type RichNode,
 } from './richBody';
@@ -102,4 +104,18 @@ test('메시지 사진 목록: 본문 순서 다음 본문에 없는 사진, 파
     { id: 'z', mime: '', name: 'z' },
   ];
   assert.deepEqual(imagesOfRich(heic, raw).map((a) => a.name), ['h']);
+});
+
+test('평문 → 편집기 문서: 줄마다 문단, 빈 줄 유지, 되돌리면 같은 글이고 평문 그대로로 본다', () => {
+  for (const text of ['안녕', '첫 줄\n둘째 줄', '앞\n\n뒤', '']) {
+    const d = richDocOfPlainText(text);
+    assert.equal(plainTextOfRich(d), text);
+    assert.equal(isPlainOnlyRich(d), true);
+  }
+  assert.equal(isEmptyRich(richDocOfPlainText('')), true);
+  // 고쳐 저장할 때 쓰는 글: 자르거나 공백을 걷지 않는다(요약 plainTextOfRich 는 4000자에서 자름)
+  const long = '가'.repeat(5000);
+  for (const text of [long, '  앞뒤 공백  ', '줄 끝 공백 \n\n다음', '']) assert.equal(textOfPlainOnlyRich(richDocOfPlainText(text)), text);
+  assert.equal(plainTextOfRich(richDocOfPlainText(long)).length, 4000);
+  assert.equal(textOfPlainOnlyRich({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'a' }, { type: 'hardBreak' }, { type: 'text', text: 'b' }] }] }), 'a\nb');
 });

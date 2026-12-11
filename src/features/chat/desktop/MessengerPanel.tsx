@@ -14,10 +14,10 @@ import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
 import { imagesOfRich, parseRichBody } from '@/domain/chatMessage/richBody';
 import { CompositeMessageCard } from '@/features/chat/CompositeMessageCard';
 import { isSameMinute, processMessageBundles, isGroupedWithPrevious, bubbleMessagesOf, type RenderMessageItem } from '@/features/chat/messageBundles';
-import { useChatThread, useMarkRead, useEditMessage, useUpdateMessageReactions, useDeleteMessage, usePrefetchChatThread, useRoomFiles, CHAT_THREAD_KEY } from '@/features/chat/useChatThread';
+import { useChatThread, useMarkRead, useUpdateMessageReactions, useDeleteMessage, usePrefetchChatThread, useRoomFiles, CHAT_THREAD_KEY } from '@/features/chat/useChatThread';
 import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { type MentionCandidate } from '@/features/chat/rich/ChatRichEditor';
-import { RichEditBox } from '@/features/chat/rich/RichEditBox';
+import { RichEditBox, type EditBoxSize } from '@/features/chat/rich/RichEditBox';
 import { ChatComposer, type ChatComposerHandle } from '@/features/chat/ChatComposer';
 import { OutboxBubbles } from '@/features/chat/OutboxBubbles';
 import { useFailedOutboxRooms } from '@/features/chat/chatOutbox';
@@ -1067,6 +1067,7 @@ function MessengerThread({
                     onReply={setReplyTo}
                     onJumpToMessage={jumpToMessage}
                     isEditing={editingMsgId === m.id}
+                    mentionMembers={mentionCandidates}
                     onStartEdit={() => setEditingMsgId(m.id)}
                     onCancelEdit={() => setEditingMsgId(null)}
                     onToggleEmoji={handleToggleEmoji}
@@ -1569,6 +1570,7 @@ function MessageBubble({
   onReply,
   onJumpToMessage,
   isEditing,
+  mentionMembers,
   onStartEdit: _onStartEdit,
   onCancelEdit,
   onContextMenu,
@@ -1588,6 +1590,8 @@ function MessageBubble({
   /** 답장 인용 클릭 → 원본 메시지로 이동 */
   onJumpToMessage?: (messageId: string) => void;
   isEditing: boolean;
+  /** 수정 창의 @멘션 후보 — 입력창과 같게 */
+  mentionMembers?: MentionCandidate[];
   onStartEdit: () => void;
   onCancelEdit: () => void;
   onContextMenu: (e: React.MouseEvent) => void;
@@ -1600,14 +1604,16 @@ function MessageBubble({
   /** 앞 말풍선과 이어지면 false — 프로필 사진·이름을 숨기고 자리만 둔다 */
   showProfile?: boolean;
 }) {
-  const [editVal, setEditVal] = useState(m.text);
-  const editMsg = useEditMessage(m.roomId);
+  /** 말풍선 크기 — 메뉴를 열 때 재어 두고, 수정 창을 같은 크기로 연다 */
+  const rowRef = useRef<HTMLDivElement>(null);
+  const editSizeRef = useRef<EditBoxSize | null>(null);
+  const handleContextMenu = (e: React.MouseEvent) => {
+    const bubble = rowRef.current?.firstElementChild as HTMLElement | null | undefined;
+    if (bubble && !isEditing) editSizeRef.current = { width: bubble.offsetWidth, height: bubble.offsetHeight };
+    onContextMenu(e);
+  };
   const presenceMap = useAllUserPresences();
   const openProfile = useOpenProfileCard();
-
-  useEffect(() => {
-    setEditVal(m.text);
-  }, [m.text]);
 
   if (m.type === 'system') {
     return (
@@ -1630,56 +1636,12 @@ function MessageBubble({
   const unreadCount = roomMembers.filter((uid) => uid !== m.senderId && !m.readBy.includes(uid)).length;
 
   let body: ReactNode;
-  if (isEditing && m.format === 'rich') {
-    body = <RichEditBox message={m} onDone={onCancelEdit} />;
-  } else if (isEditing) {
-    body = (
-      <div className="flex flex-col gap-1 w-full min-w-[180px]">
-        <textarea
-          value={editVal}
-          onChange={(e) => setEditVal(e.target.value)}
-          className="w-full bg-[#f8fbfe] text-[11.5px] text-ink border border-[#bae0ff] rounded-lg px-2 py-1.5 outline-none resize-none"
-          rows={2}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              const val = editVal.trim();
-              if (val) {
-                editMsg.mutate({ messageId: m.id, text: val });
-                onCancelEdit();
-              }
-            }
-          }}
-        />
-        <div className="flex justify-end gap-1 text-[9.5px]">
-          <button
-            onClick={() => { onCancelEdit(); setEditVal(m.text); }}
-            className="px-1.5 py-0.5 bg-[#bae0ff]/30 text-ink2 rounded hover:bg-[#bae0ff]/50"
-          >
-            취소
-          </button>
-          <button
-            onClick={async () => {
-              const val = editVal.trim();
-              if (!val) return;
-              try {
-                await editMsg.mutateAsync({ messageId: m.id, text: val });
-                onCancelEdit();
-              } catch (e) {
-                window.alert("수정에 실패했습니다.");
-              }
-            }}
-            disabled={editMsg.isPending}
-            className="px-1.5 py-0.5 bg-amber text-white rounded hover:bg-amber-dark disabled:opacity-50"
-          >
-            {editMsg.isPending ? '...' : '저장'}
-          </button>
-        </div>
-      </div>
-    );
+  if (isEditing) {
+    // 글·서식 메시지 모두 입력창과 같은 편집기로 — 사진·파일 추가·빼기, 말풍선 크기로 연다
+    body = <RichEditBox message={m} onDone={onCancelEdit} fitTo={editSizeRef.current} members={mentionMembers} />;
   } else if (m.type === 'image' && att) {
     body = (
-      <div className="flex flex-col gap-1.5" onContextMenu={onContextMenu}>
+      <div className="flex flex-col gap-1.5" onContextMenu={handleContextMenu}>
         <button onClick={() => onOpenImage(att, [att])} title="크게 보기" className="block cursor-zoom-in overflow-hidden rounded-xl border border-border">
           <img src={att.url} alt={att.name} className="max-h-52 w-auto max-w-full object-cover" />
         </button>
@@ -1695,7 +1657,7 @@ function MessageBubble({
     );
   } else if (m.type === 'file' && att) {
     body = (
-      <div className="flex flex-col gap-1.5 min-w-0 max-w-full" onContextMenu={onContextMenu}>
+      <div className="flex flex-col gap-1.5 min-w-0 max-w-full" onContextMenu={handleContextMenu}>
         <button
           type="button"
           onClick={() => downloadAttachment(att)}
@@ -1735,7 +1697,7 @@ function MessageBubble({
       <div
         style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
         className={`max-w-full min-w-0 rounded-xl px-3 py-2.5 shadow-[0_1px_2px_rgba(16,24,48,0.05)] cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'} ${isSearchActive ? 'ring-2 ring-amber' : ''}`}
-        onContextMenu={onContextMenu}
+        onContextMenu={handleContextMenu}
       >
         <RichMessageBody body={m.body} attachments={m.attachments} mine={mine} onOpenImage={onOpenImage} />
         {richImages.length > 1 && (
@@ -1750,7 +1712,7 @@ function MessageBubble({
       <div
         style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
         className={`whitespace-pre-wrap break-words [word-break:break-word] max-w-full min-w-0 rounded-xl px-3 py-2.5 text-[12px] leading-relaxed shadow-[0_1px_2px_rgba(16,24,48,0.05)] select-text cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'}`}
-        onContextMenu={onContextMenu}
+        onContextMenu={handleContextMenu}
       >
         {renderHighlightedText(m.text, searchQuery, isSearchActive)}
       </div>
@@ -1823,6 +1785,7 @@ function MessageBubble({
             </button>
           )}
           <div
+            ref={rowRef}
             className={`flex items-end gap-1 ${mine ? 'flex-row-reverse' : 'flex-row'}`}
           >
             {body}

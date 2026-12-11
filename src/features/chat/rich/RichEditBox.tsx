@@ -1,47 +1,207 @@
-import { useMemo, useRef } from 'react';
-import { useEditRich } from '@/features/chat/useChatThread';
-import { ChatRichEditor, type ChatRichEditorHandle } from '@/features/chat/rich/ChatRichEditor';
-import { isEmptyRich, parseRichBody } from '@/domain/chatMessage/richBody';
-import type { ChatMessage } from '@/domain/chatMessage/schema';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { Paperclip, X } from 'lucide-react';
+import { useEditMessage, useEditRich } from '@/features/chat/useChatThread';
+import { ChatRichEditor, type ChatRichEditorHandle, type MentionCandidate } from '@/features/chat/rich/ChatRichEditor';
+import { FileKindIcon } from '@/features/chat/FileKindIcon';
+import {
+  isEmptyRich,
+  isPlainOnlyRich,
+  isRichBodyTooLong,
+  parseRichBody,
+  imageIdsOfRich,
+  textOfPlainOnlyRich,
+  richDocOfPlainText,
+} from '@/domain/chatMessage/richBody';
+import { MAX_ATTACHMENT_BYTES, type Attachment, type ChatMessage } from '@/domain/chatMessage/schema';
+import { fmtSize } from '@/mobile/chatUtils';
 
-/** 서식 메시지 수정 — 말풍선 자리에서 편집기를 열고 저장(Ctrl+Enter)·취소. PC와 모바일이 같이 쓴다. */
-export function RichEditBox({ message, onDone, variant = 'desktop' }: { message: ChatMessage; onDone: () => void; variant?: 'desktop' | 'mobile' }) {
+/** 수정 창 크기를 맞출 말풍선 크기(px) */
+export interface EditBoxSize {
+  width: number;
+  height: number;
+}
+
+/** 짧은 말풍선이라도 수정 창은 이만큼은 넓게 */
+const MIN_EDIT_WIDTH = 360;
+/** 한 줄짜리 말풍선이라도 편집 영역은 세 줄쯤은 보이게 */
+const MIN_EDIT_HEIGHT = 60;
+/** 사진이 많은 말풍선이라도 편집 영역은 이 높이까지만 늘리고 안에서 넘겨 본다 */
+const MAX_EDIT_HEIGHT = 480;
+
+/** 새로 붙인 파일(사진이 아닌 것 — 사진은 본문 커서 자리에 들어간다) */
+interface StagedFile {
+  id: string;
+  file: File;
+}
+
+/**
+ * 메시지 수정 — 말풍선 자리에서 입력창과 같은 편집기를 연다. PC와 모바일이 같이 쓴다.
+ * - 사진·파일은 처음 보낼 때처럼: 📎·붙여넣기·끌어놓기로 더하고, 본문 사진은 지우면 빠진다. 파일은 목록에서 뺀다.
+ * - 평문 메시지도 여기서 고친다. 글만 고치면 평문 그대로 저장하고, 꾸밈·사진·파일이 생기면 서식 메시지로 바꾼다.
+ * - fitTo — 수정을 누른 말풍선의 크기. 수정 창을 그 크기로 연다(너무 좁으면 MIN_EDIT_WIDTH).
+ */
+export function RichEditBox({
+  message,
+  onDone,
+  variant = 'desktop',
+  fitTo,
+  members,
+}: {
+  message: ChatMessage;
+  onDone: () => void;
+  variant?: 'desktop' | 'mobile';
+  fitTo?: EditBoxSize | null;
+  /** @멘션 후보 — 입력창과 같게 */
+  members?: MentionCandidate[];
+}) {
   const editorRef = useRef<ChatRichEditorHandle>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const editRich = useEditRich(message.roomId);
-  const initialDoc = useMemo(() => parseRichBody(message.body), [message.body]);
+  const editText = useEditMessage(message.roomId);
+  const isRich = message.format === 'rich';
+  const initialDoc = useMemo(
+    () => (isRich ? parseRichBody(message.body) : richDocOfPlainText(message.text ?? '')),
+    [isRich, message.body, message.text],
+  );
+  const existing = useMemo(() => message.attachments ?? [], [message.attachments]);
+  /** 본문 속 사진의 첨부 id — 파일 종류(mime)가 비었거나 달라도(HEIC 등) 사진이다 */
+  const inlineIds = useMemo(() => new Set(imageIdsOfRich(initialDoc)), [initialDoc]);
+  const isInline = (a: Attachment) => Boolean(a.id && inlineIds.has(a.id));
+  /** 이미 올라가 있는 파일(본문 밖, 사진 아닌 것) 중 남길 것 — 목록에서 X 로 뺀다. 본문 사진은 본문에서 지운다 */
+  const [keptFiles, setKeptFiles] = useState<Attachment[]>(() => existing.filter((a) => !isInline(a) && !a.mime.startsWith('image/')));
+  const [staged, setStaged] = useState<StagedFile[]>([]);
+  const pending = editRich.isPending || editText.isPending;
+  /** 저장 중 — Ctrl+Enter 를 연달아 눌러도 한 번만(편집기가 잠기기 전에 두 번 들어올 수 있다) */
+  const saving = useRef(false);
+
+  // PC: 열리면 바로 글 끝에서 쓰게 하고, 대화 맨 아래 메시지라도 창 전체가 보이게 내린다.
+  // 휴대폰은 예전처럼 두고(키보드가 올라오며 화면이 줄어 스크롤이 어긋난다) 사용자가 눌러서 쓴다.
+  useEffect(() => {
+    if (variant === 'mobile') return;
+    const t = requestAnimationFrame(() => {
+      editorRef.current?.focus();
+      boxRef.current?.scrollIntoView({ block: 'nearest' });
+    });
+    return () => cancelAnimationFrame(t);
+  }, [variant]);
+
+  /** 사진은 본문 커서 자리에, 그 밖의 파일은 아래 목록에 — 입력창과 같다 */
+  const attachFiles = (files: FileList | File[]) => {
+    const images: File[] = [];
+    const others: StagedFile[] = [];
+    for (const file of Array.from(files)) {
+      if (file.size > MAX_ATTACHMENT_BYTES) {
+        window.alert(`파일 [${file.name}]이 너무 큽니다. 최대 ${Math.floor(MAX_ATTACHMENT_BYTES / 1024 / 1024)}MB까지 전송할 수 있습니다.`);
+        continue;
+      }
+      if (file.type.startsWith('image/')) images.push(file);
+      else others.push({ id: `${file.name}-${Date.now()}-${Math.random()}`, file });
+    }
+    if (images.length) editorRef.current?.insertImages(images);
+    if (others.length) setStaged((prev) => [...prev, ...others]);
+  };
+  const onPickFile = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.length) attachFiles(e.target.files);
+    e.target.value = '';
+  };
+
   const save = async () => {
+    if (saving.current) return;
     const draft = editorRef.current?.getDraft();
     if (!draft) return;
-    if (isEmptyRich(draft.doc) && !(message.attachments ?? []).some((a) => !a.mime.startsWith('image/'))) {
+    const hasFiles = keptFiles.length > 0 || staged.length > 0;
+    if (isEmptyRich(draft.doc) && !hasFiles) {
       window.alert('내용을 입력해 주세요.');
       return;
     }
+    const plainEdit = !isRich && !hasFiles && isPlainOnlyRich(draft.doc);
+    if (!plainEdit && isRichBodyTooLong(draft.doc)) {
+      window.alert('메시지가 너무 깁니다. 나누어 보내 주세요.');
+      return;
+    }
+    saving.current = true;
     try {
-      await editRich.mutateAsync({ message, draft: { ...draft, files: [] }, actorName: message.senderName });
+      if (plainEdit) {
+        // 평문 메시지에서 글만 고침 — 평문 그대로. 자르지 않고(요약용 plainTextOfRich 는 4000자에서 자른다),
+        // 예전 수정 칸처럼 앞뒤 공백만 걷는다. 바뀐 게 없으면 저장하지 않는다('수정됨'이 붙지 않게).
+        const text = textOfPlainOnlyRich(draft.doc).trim();
+        if (text !== (message.text ?? '').trim()) await editText.mutateAsync({ messageId: message.id, text });
+      } else {
+        // 남길 첨부 = 본문 사진(본문에서 지운 것은 저장할 때 빠진다) + 목록에 남긴 파일
+        const keep = [...existing.filter((a) => isInline(a) || a.mime.startsWith('image/')), ...keptFiles];
+        await editRich.mutateAsync({
+          message: { ...message, attachments: keep },
+          draft: { doc: draft.doc, pendingImages: draft.pendingImages, files: staged.map((s) => s.file) },
+          actorName: message.senderName,
+        });
+      }
       onDone();
     } catch (e) {
       window.alert(e instanceof Error ? e.message : '수정에 실패했습니다.');
+    } finally {
+      saving.current = false;
     }
   };
+
   const mobile = variant === 'mobile';
   const btn = mobile ? 'rounded px-2.5 py-1 text-[12px]' : 'rounded px-1.5 py-0.5';
+  // 말풍선 안쪽 여백(위아래 10px씩)을 뺀 높이를 편집 영역으로
+  const editorHeight = fitTo ? Math.min(Math.max(fitTo.height - 20, MIN_EDIT_HEIGHT), MAX_EDIT_HEIGHT) : 0;
+  const fileChip = (key: string, name: string, size: number, onRemove: () => void) => (
+    <div key={key} className="flex min-w-0 max-w-full items-center gap-1.5 rounded-lg border border-border bg-white/80 py-1 pl-1.5 pr-1">
+      <FileKindIcon name={name} size={18} />
+      <span className="min-w-0 truncate text-[11px] font-semibold text-ink" title={name}>{name}</span>
+      <span className="shrink-0 text-[10px] text-ink3">{fmtSize(size)}</span>
+      <button type="button" onClick={onRemove} title="첨부 빼기" aria-label={`${name} 빼기`} className="grid h-4 w-4 shrink-0 place-items-center rounded-full text-ink3 hover:bg-black/10">
+        <X size={10} />
+      </button>
+    </div>
+  );
+
   return (
-    <div className="flex w-[min(420px,100%)] flex-col gap-1 rounded-xl border border-[#bae0ff] bg-[#f8fbfe] px-2 py-1.5">
+    <div
+      ref={boxRef}
+      className={`flex max-w-full flex-col gap-1 rounded-xl border border-[#bae0ff] bg-[#f8fbfe] px-2 py-1.5 ${fitTo ? '' : 'w-[min(420px,100%)]'}`}
+      style={fitTo ? { width: Math.max(fitTo.width, MIN_EDIT_WIDTH) } : undefined}
+    >
       <ChatRichEditor
         ref={editorRef}
         expanded
+        members={members}
         initialDoc={initialDoc}
-        initialAttachments={message.attachments}
+        initialAttachments={existing}
         onSubmit={() => void save()}
-        disabled={editRich.isPending}
-        maxHeight={240}
+        onFiles={attachFiles}
+        disabled={pending}
+        minHeight={editorHeight}
+        maxHeight={Math.max(240, editorHeight)}
       />
+      {(keptFiles.length > 0 || staged.length > 0) && (
+        <div className="flex flex-wrap gap-1 border-t border-[#bae0ff]/60 pt-1">
+          {keptFiles.map((a, i) => fileChip(`k-${a.path ?? a.url}-${i}`, a.name, a.size, () => setKeptFiles((prev) => prev.filter((x) => x !== a))))}
+          {staged.map((s) => fileChip(s.id, s.file.name, s.file.size, () => setStaged((prev) => prev.filter((x) => x.id !== s.id))))}
+        </div>
+      )}
       <div className="flex items-center justify-between gap-1 text-[9.5px]">
-        <span className="text-ink3">{mobile ? '' : 'Ctrl+Enter 저장 · 사진은 붙여넣어 추가'}</span>
-        <span className="flex gap-1">
+        <span className="flex min-w-0 items-center gap-1 text-ink3">
+          <input ref={fileRef} type="file" multiple className="hidden" onChange={onPickFile} />
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={pending}
+            title={`파일·사진 첨부 (최대 ${Math.floor(MAX_ATTACHMENT_BYTES / 1024 / 1024)}MB)`}
+            aria-label="파일·사진 첨부"
+            className={`grid ${mobile ? 'h-8 w-8' : 'h-6 w-6'} shrink-0 place-items-center rounded-full text-ink3 hover:bg-[#bae0ff]/40 disabled:opacity-40`}
+          >
+            <Paperclip size={mobile ? 16 : 13} />
+          </button>
+          {!mobile && <span className="truncate">Ctrl+Enter 저장 · 사진은 붙여넣기·끌어놓기도 돼요</span>}
+        </span>
+        <span className="flex shrink-0 gap-1">
           <button onClick={onDone} className={`${btn} bg-[#bae0ff]/30 text-ink2 hover:bg-[#bae0ff]/50`}>취소</button>
-          <button onClick={() => void save()} disabled={editRich.isPending} className={`${btn} bg-amber text-white hover:bg-amber-dark disabled:opacity-50`}>
-            {editRich.isPending ? '...' : '저장'}
+          <button onClick={() => void save()} disabled={pending} className={`${btn} bg-amber text-white hover:bg-amber-dark disabled:opacity-50`}>
+            {pending ? '...' : '저장'}
           </button>
         </span>
       </div>
