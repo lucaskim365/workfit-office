@@ -12,7 +12,7 @@ export function CellMemo({
   text,
   label,
   onSave,
-  look = { memo: 'text-[0.71875rem]', mark: 10 },
+  look = { memo: 'text-[0.75rem]', mark: 10 },
 }: {
   text: string | null;
   label: string;
@@ -108,7 +108,7 @@ export function CellMemo({
             }}
             className={`min-h-[3.5rem] rounded border border-sky-300 bg-panel px-1.5 py-1 ${look.memo} leading-relaxed text-ink focus-within:border-sky-400 dark:border-sky-700`}
           />
-          {error && <div role="alert" className="mt-0.5 text-[0.5625rem] font-semibold text-danger">{error}</div>}
+          {error && <div role="alert" className="mt-0.5 text-[0.6875rem] font-semibold text-danger">{error}</div>}
         </>
       ) : text ? (
         <WorkPlanMemoView

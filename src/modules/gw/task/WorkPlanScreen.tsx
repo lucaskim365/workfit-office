@@ -41,7 +41,6 @@ import { firstFreeStart } from '@/domain/workPlan/freeSlots';
 import { busyRangeOf, recentItemTitles } from './components/dayDetail';
 import type { EventKind } from './event/useWorkPlanEventForm';
 import { WorkPlanCompanyScheduleModal } from './components/WorkPlanCompanyScheduleModal';
-import { GwHead } from '@/modules/gw/_gw';
 import { OutsideWorkDetailModal } from '@/modules/gw/outsideWork/OutsideWorkDetailModal';
 import type { OutsideScheduleView } from '@/domain/outsideWork/view';
 import { resolveDeptId } from '@/domain/department/engine';
@@ -463,7 +462,7 @@ export default function WorkPlanScreen() {
           role="radio"
           aria-checked={view === option.id}
           onClick={() => setView(option.id)}
-          className={`rounded-md px-2.5 py-1 text-[0.71875rem] font-semibold transition-colors ${
+          className={`rounded-md px-2.5 py-1 text-[0.75rem] font-semibold transition-colors ${
             view === option.id ? 'bg-panel text-ink shadow-sm' : 'text-ink3 hover:text-ink'
           }`}
         >
@@ -493,7 +492,7 @@ export default function WorkPlanScreen() {
         value={deptFilter}
         onChange={(e) => setDeptFilter(e.target.value)}
         title="부서 필터"
-        className="h-7 rounded-md border border-transparent bg-panel-alt px-2 text-[0.71875rem] font-medium text-ink2 outline-none hover:text-ink focus:border-border focus:bg-panel"
+        className="h-7 rounded-md border border-transparent bg-panel-alt px-2 text-[0.75rem] font-medium text-ink2 outline-none hover:text-ink focus:border-border focus:bg-panel"
       >
         <option value="all">전체 부서 ({roster.length}명)</option>
         {departments.map((d) => (
@@ -508,7 +507,7 @@ export default function WorkPlanScreen() {
           value={searchKeyword}
           onChange={(e) => setSearchKeyword(e.target.value)}
           placeholder="이름 또는 부서 검색..."
-          className="h-7 w-full rounded-md border border-transparent bg-panel-alt pl-7 pr-7 text-[0.71875rem] text-ink placeholder:text-ink3 outline-none focus:border-border focus:bg-panel"
+          className="h-7 w-full rounded-md border border-transparent bg-panel-alt pl-7 pr-7 text-[0.75rem] text-ink placeholder:text-ink3 outline-none focus:border-border focus:bg-panel"
         />
         <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink3" />
         {searchKeyword && (
@@ -529,27 +528,22 @@ export default function WorkPlanScreen() {
   if (!actor) return <div className="grid min-h-[60vh] place-items-center text-[0.75rem] font-semibold text-ink3">사용자 정보를 불러올 수 없습니다.</div>;
 
   return (
-    <div className="mx-auto w-full max-w-[93.75rem] px-4 py-5 sm:px-6 sm:py-6 space-y-4">
-      <GwHead
-        icon="🗓️"
-        name="업무계획"
-        right={
-          <div className="flex items-center gap-2">
-            {!authenticatedUser && (
-              <select
-                value={actor.id}
-                onChange={(event) => setDemoUserId(event.target.value)}
-                title="사용자 선택"
-                className="h-9 rounded-lg border border-amber/30 bg-amber-soft/30 px-3 text-[0.65625rem] font-bold text-ink outline-none"
-              >
-                {users.filter((user) => user.status === '사용').map((user) => (
-                  <option key={user.id} value={user.id}>{user.name}</option>
-                ))}
-              </select>
-            )}
-          </div>
-        }
-      />
+    // 페이지 머리(경로·큰 제목) 없이 툴바가 곧 화면 머리 — 표가 위에서 바로 시작하게
+    <div className="mx-auto w-full max-w-[93.75rem] px-4 py-3 sm:px-6 space-y-3">
+      {!authenticatedUser && (
+        <div className="flex justify-end">
+          <select
+            value={actor.id}
+            onChange={(event) => setDemoUserId(event.target.value)}
+            title="사용자 선택"
+            className="h-9 rounded-lg border border-amber/30 bg-amber-soft/30 px-3 text-[0.6875rem] font-bold text-ink outline-none"
+          >
+            {users.filter((user) => user.status === '사용').map((user) => (
+              <option key={user.id} value={user.id}>{user.name}</option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {/* 사용 안내 — 처음 한 번 저절로, 그 뒤엔 상단 바 오른쪽 ? 로 켜고 끈다 */}
       {guideOpen && (

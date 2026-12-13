@@ -333,7 +333,7 @@ export function WorkPlanTeamMonthlyMatrix({
     <>
       <th
         title={`${week.days[0].monthNum}/${week.days[0].dayNum}~${week.days[6].monthNum}/${week.days[6].dayNum}`}
-        className={`${NAME_COL} border-b border-b-border-hi px-2 py-1.5 text-left text-[0.6875rem] font-semibold ${week.hasToday ? 'text-sky-700 dark:text-sky-300' : 'text-ink3'}`}
+        className={`${NAME_COL} border-b border-b-border-hi px-2 py-1.5 text-left text-[0.8125rem] font-semibold ${week.hasToday ? 'text-sky-700 dark:text-sky-300' : 'text-ink3'}`}
       >
         {week.weekNum}주차
       </th>
@@ -354,7 +354,7 @@ export function WorkPlanTeamMonthlyMatrix({
               else if (isOtherMonth) setCurrentMonth(targetMonth);
             }}
             title={onOpenDay ? '그날 모두의 일정 보기' : d.holidayName}
-            className={`truncate border-b border-b-border-hi ${look.edge} px-2 py-1.5 text-left text-[0.71875rem] font-semibold ${tone} ${
+            className={`truncate border-b border-b-border-hi ${look.edge} px-2 py-1.5 text-left text-[0.8125rem] font-semibold ${tone} ${
               isOtherMonth ? 'opacity-45 hover:opacity-100' : ''
             } ${onOpenDay || isOtherMonth ? 'cursor-pointer' : ''} ${
               selectedDate === d.dateStr ? 'shadow-[inset_0_-0.125rem_0_0] shadow-teal' : ''
@@ -362,7 +362,7 @@ export function WorkPlanTeamMonthlyMatrix({
           >
             {d.weekdayKo} {isOtherMonth ? `${d.monthNum}/${d.dayNum}` : d.dayNum}
             {d.isToday && <span className="font-normal"> · 오늘</span>}
-            {d.holidayName && <span className="ml-1 text-[0.625rem] font-normal">{d.holidayName}</span>}
+            {d.holidayName && <span className="ml-1 text-[0.6875rem] font-normal">{d.holidayName}</span>}
           </th>
         );
       })}
@@ -385,7 +385,7 @@ export function WorkPlanTeamMonthlyMatrix({
               <button type="button" onClick={() => onWeekChange(plusDays(weekStart, -7))} aria-label="지난주" className="grid h-7 w-7 place-items-center rounded-md text-ink3 transition-colors hover:bg-panel-alt hover:text-ink">
                 <ChevronLeft size={16} />
               </button>
-              <button type="button" onClick={() => onWeekChange(mondayOfDate(todayStr))} className="h-7 rounded-md px-2 text-[0.71875rem] font-semibold text-ink2 transition-colors hover:bg-panel-alt hover:text-ink">
+              <button type="button" onClick={() => onWeekChange(mondayOfDate(todayStr))} className="h-7 rounded-md px-2 text-[0.75rem] font-semibold text-ink2 transition-colors hover:bg-panel-alt hover:text-ink">
                 이번 주
               </button>
               <button type="button" onClick={() => onWeekChange(plusDays(weekStart, 7))} aria-label="다음 주" className="grid h-7 w-7 place-items-center rounded-md text-ink3 transition-colors hover:bg-panel-alt hover:text-ink">
@@ -405,7 +405,7 @@ export function WorkPlanTeamMonthlyMatrix({
             <button
               type="button"
               onClick={handleThisMonth}
-              className="h-7 rounded-md px-2 text-[0.71875rem] font-semibold text-ink2 transition-colors hover:bg-panel-alt hover:text-ink"
+              className="h-7 rounded-md px-2 text-[0.75rem] font-semibold text-ink2 transition-colors hover:bg-panel-alt hover:text-ink"
             >
               이번 달
             </button>
@@ -437,7 +437,7 @@ export function WorkPlanTeamMonthlyMatrix({
             <button
               type="button"
               onClick={scrollToCurrentWeek}
-              title="이번 주로" className="flex h-7 items-center gap-1 rounded-md px-2 text-[0.71875rem] font-semibold text-ink3 transition-colors hover:bg-panel-alt hover:text-ink"
+              title="이번 주로" className="flex h-7 items-center gap-1 rounded-md px-2 text-[0.75rem] font-semibold text-ink3 transition-colors hover:bg-panel-alt hover:text-ink"
             >
               <LocateFixed size={12} />
               <span>이번 주</span>
@@ -507,7 +507,7 @@ export function WorkPlanTeamMonthlyMatrix({
                     }}
                     className="bg-panel"
                   >
-                    <th className={`${NAME_COL} border-b border-b-border px-2 py-1 text-left text-[0.6875rem] font-semibold text-amber-700 dark:text-amber-300`}>중요 일정</th>
+                    <th className={`${NAME_COL} border-b border-b-border px-2 py-1 text-left text-[0.75rem] font-semibold text-amber-700 dark:text-amber-300`}>중요 일정</th>
                     {week.days.map((d) => {
                       const dayStr = d.dateStr;
                       const cPlan = companyPlansMap.get(dayStr);
@@ -516,12 +516,12 @@ export function WorkPlanTeamMonthlyMatrix({
                         <td
                           key={dayStr}
                           onClick={() => onOpenCompanySchedule?.(dayStr, content, cPlan?.id)}
-                          className={`group/cell cursor-pointer border-b border-b-border ${colCls(d)} px-2 py-1 align-top text-[0.6875rem] text-rose-600 ${!d.inCurrentMonth ? 'opacity-50' : ''}`}
+                          className={`group/cell cursor-pointer border-b border-b-border ${colCls(d)} px-2 py-1 align-top text-[0.75rem] text-rose-600 ${!d.inCurrentMonth ? 'opacity-50' : ''}`}
                         >
                           {content ? (
                             <span className="line-clamp-2 whitespace-pre-line">{content}</span>
                           ) : (
-                            <span className="text-[0.65625rem] text-ink3 opacity-0 group-hover/cell:opacity-70">+ 등록</span>
+                            <span className="text-[0.6875rem] text-ink3 opacity-0 group-hover/cell:opacity-70">+ 등록</span>
                           )}
                         </td>
                       );
@@ -559,7 +559,7 @@ export function WorkPlanTeamMonthlyMatrix({
                                 {displayName(member)}
                               </span>
                               <BirthdayMark userId={member.id} />
-                              {isMe && <span className="rounded bg-teal-soft/60 px-1 text-[0.5625rem] font-bold text-teal">나</span>}
+                              {isMe && <span className="rounded bg-teal-soft/60 px-1 text-[0.6875rem] font-bold text-teal">나</span>}
                             </div>
                             <div className={`truncate ${RANK_TEXT} leading-tight text-ink3`}>{displayRank(member)}</div>
                           </th>

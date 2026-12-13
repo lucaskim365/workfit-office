@@ -190,7 +190,7 @@ export function WorkPlanTeamWeekTable({
                 className={dates.length > 1 ? 'pl-1' : ''}
               />
             );
-            const prefix = dates.length > 1 ? <span className="w-3 shrink-0 text-[0.59375rem] text-ink3">{WEEKDAYS[weekDates.indexOf(date)]}</span> : null;
+            const prefix = dates.length > 1 ? <span className="w-3 shrink-0 text-[0.6875rem] text-ink3">{WEEKDAYS[weekDates.indexOf(date)]}</span> : null;
             const item = entry.item;
             const draggable = isMe && !!onMoveItem && !!item && canMoveEntry(entry, actor.id);
             return (
@@ -227,7 +227,7 @@ export function WorkPlanTeamWeekTable({
                 return next;
               });
             }}
-            className="mt-0.5 pl-2 text-[0.65625rem] text-ink3 hover:text-ink"
+            className="mt-0.5 pl-2 text-[0.6875rem] text-ink3 hover:text-ink"
           >
             {showAll ? '접기' : `+${more}건 더`}
           </button>
@@ -262,11 +262,11 @@ export function WorkPlanTeamWeekTable({
         key={date}
         onClick={onOpenDay ? () => onOpenDay(date) : undefined}
         title={onOpenDay ? '그날 모두의 일정 보기' : undefined}
-        className={`border-b border-b-border-hi ${look.edge} px-2 py-1.5 text-left text-[0.71875rem] font-semibold ${isToday ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300' : `${look.bg} ${tone}`} ${onOpenDay ? 'cursor-pointer' : ''}`}
+        className={`border-b border-b-border-hi ${look.edge} px-2 py-1.5 text-left text-[0.8125rem] font-semibold ${isToday ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300' : `${look.bg} ${tone}`} ${onOpenDay ? 'cursor-pointer' : ''}`}
       >
         {WEEKDAYS[i]} {Number(date.slice(8))}
         {isToday && <span className="font-normal"> · 오늘</span>}
-        {holiday && <span className="ml-1 text-[0.625rem] font-normal">{holiday}</span>}
+        {holiday && <span className="ml-1 text-[0.6875rem] font-normal">{holiday}</span>}
       </th>
     );
   };
@@ -410,7 +410,7 @@ export function WorkPlanTeamWeekTable({
               {displayName(member)}
             </span>
             <BirthdayMark userId={member.id} />
-            {isMe && <span className="rounded bg-teal-soft/60 px-1 text-[0.5625rem] font-bold text-teal">나</span>}
+            {isMe && <span className="rounded bg-teal-soft/60 px-1 text-[0.6875rem] font-bold text-teal">나</span>}
           </div>
           <div className={`truncate ${RANK_TEXT} leading-tight text-ink3`}>{displayRank(member)}</div>
         </th>
@@ -433,8 +433,8 @@ export function WorkPlanTeamWeekTable({
         style={{ top: `calc(var(--shell-top) + ${barHeight + headHeight}px)` }}
       >
         <div className="flex flex-wrap items-baseline gap-x-2 text-[0.6875rem] leading-tight">
-          {o.onToggle && <span className="w-2.5 shrink-0 text-[0.625rem] text-ink3">{o.opened ? '▾' : '▸'}</span>}
-          <span className="text-[0.71875rem] font-semibold text-ink2">{o.label}</span>
+          {o.onToggle && <span className="w-2.5 shrink-0 text-[0.6875rem] text-ink3">{o.opened ? '▾' : '▸'}</span>}
+          <span className="text-[0.8125rem] font-semibold text-ink2">{o.label}</span>
           {o.children}
         </div>
       </th>
@@ -453,7 +453,7 @@ export function WorkPlanTeamWeekTable({
               <button type="button" onClick={() => onWeekChange(plusDays(weekStart, -7))} aria-label="지난주" className="grid h-7 w-7 place-items-center rounded-md text-ink3 transition-colors hover:bg-panel-alt hover:text-ink">
                 <ChevronLeft size={16} />
               </button>
-              <button type="button" onClick={() => onWeekChange(mondayOfDate(todayStr))} className="h-7 rounded-md px-2 text-[0.71875rem] font-semibold text-ink2 transition-colors hover:bg-panel-alt hover:text-ink">
+              <button type="button" onClick={() => onWeekChange(mondayOfDate(todayStr))} className="h-7 rounded-md px-2 text-[0.75rem] font-semibold text-ink2 transition-colors hover:bg-panel-alt hover:text-ink">
                 이번 주
               </button>
               <button type="button" onClick={() => onWeekChange(plusDays(weekStart, 7))} aria-label="다음 주" className="grid h-7 w-7 place-items-center rounded-md text-ink3 transition-colors hover:bg-panel-alt hover:text-ink">
@@ -468,22 +468,22 @@ export function WorkPlanTeamWeekTable({
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
+            {/* 부서 모두 펼치기·접기 — 따로 줄을 두지 않고 필터 앞에 */}
+            {!forceOpen && (
+              <div className="flex items-center gap-1.5 px-1 text-[0.75rem] text-ink3">
+                <button type="button" onClick={() => setClosed(new Set())} className="hover:text-ink">
+                  모두 펼치기
+                </button>
+                <span aria-hidden>·</span>
+                <button type="button" onClick={() => setClosed(new Set(groups.map((g) => g.key)))} className="hover:text-ink">
+                  모두 접기
+                </button>
+                <span aria-hidden className="ml-1 h-4 w-px bg-border" />
+              </div>
+            )}
             {filters}
           </div>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center justify-end gap-2 px-1">
-          {!forceOpen && (
-            <div className="flex items-center gap-2 text-[0.6875rem] text-ink3">
-              <button type="button" onClick={() => setClosed(new Set())} className="hover:text-ink">
-                모두 펼치기
-              </button>
-              <span aria-hidden>·</span>
-              <button type="button" onClick={() => setClosed(new Set(groups.map((g) => g.key)))} className="hover:text-ink">
-                모두 접기
-              </button>
-            </div>
-          )}
       </div>
 
       <div className="rounded-xl border border-border-hi bg-panel [overflow-x:clip]">
@@ -491,14 +491,14 @@ export function WorkPlanTeamWeekTable({
           {cols}
           <thead ref={headRef} className="sticky z-30 bg-panel" style={{ top: `calc(var(--shell-top) + ${barHeight}px)` }}>
             <tr>
-              <th className={`${NAME_COL} border-b border-b-border-hi px-2 py-1.5 text-[0.6875rem] font-semibold text-ink3`}>이름</th>
+              <th className={`${NAME_COL} border-b border-b-border-hi px-2 py-1.5 text-[0.8125rem] font-semibold text-ink3`}>이름</th>
               {weekDates.map((d, i) => dayHead(d, i))}
             </tr>
           </thead>
           <tbody>
             {/* 중요 일정 — 전사 공통 */}
             <tr>
-              <th className={`${NAME_COL} border-b border-b-border px-2 py-1 text-[0.6875rem] font-semibold text-amber-700 dark:text-amber-300`}>중요 일정</th>
+              <th className={`${NAME_COL} border-b border-b-border px-2 py-1 text-[0.75rem] font-semibold text-amber-700 dark:text-amber-300`}>중요 일정</th>
               {weekDates.map((date) => {
                 const plan = companyPlanOf.get(date);
                 const text = plan?.content?.trim() ?? '';
@@ -506,12 +506,12 @@ export function WorkPlanTeamWeekTable({
                   <td
                     key={date}
                     onClick={() => onOpenCompanySchedule?.(date, text, plan?.id)}
-                    className={`group/cell cursor-pointer border-b border-b-border ${colLook(date).edge} ${colLook(date).bg} px-2 py-1 align-top text-[0.6875rem] text-rose-600`}
+                    className={`group/cell cursor-pointer border-b border-b-border ${colLook(date).edge} ${colLook(date).bg} px-2 py-1 align-top text-[0.75rem] text-rose-600`}
                   >
                     {text ? (
                       <span className="line-clamp-2 whitespace-pre-line">{text}</span>
                     ) : (
-                      <span className="text-[0.65625rem] text-ink3 opacity-0 group-hover/cell:opacity-70">+ 등록</span>
+                      <span className="text-[0.6875rem] text-ink3 opacity-0 group-hover/cell:opacity-70">+ 등록</span>
                     )}
                   </td>
                 );

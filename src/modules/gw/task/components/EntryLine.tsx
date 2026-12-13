@@ -35,14 +35,14 @@ export function EntryLine({ entry, onOpen, className = '', wrap = false, hideTim
   const range = timeRangeOf(entry);
   const title = range ? `${hint} (${range})` : hint;
   const openable = !!onOpen && !(entry.source === 'APPROVAL' && !entry.outside);
-  const cls = `flex w-full min-w-0 ${wrap ? 'items-start' : 'items-center'} gap-1 border-l-2 pl-1.5 text-left text-[0.71875rem] leading-[1.45] ${LINE_TONE_CLASS[lineToneOf(entry)]} ${className}`;
+  const cls = `flex w-full min-w-0 ${wrap ? 'items-start' : 'items-center'} gap-1 border-l-2 pl-1.5 text-left text-[0.75rem] leading-[1.45] ${LINE_TONE_CLASS[lineToneOf(entry)]} ${className}`;
   const body = (
     <>
       {/* 시각이 없는 줄(연차 등)은 빈 시각 칸 없이 붙인다 */}
-      {!hideTime && timeOf(entry) && <span className="w-[2.8em] shrink-0 text-[0.65625rem] tabular-nums text-ink3">{timeOf(entry)}</span>}
+      {!hideTime && timeOf(entry) && <span className="w-[2.8em] shrink-0 text-[0.6875rem] tabular-nums text-ink3">{timeOf(entry)}</span>}
       <span className={`min-w-0 flex-1 ${wrap ? 'line-clamp-2 [overflow-wrap:anywhere]' : 'truncate'} ${entry.item?.routine ? 'font-normal text-ink3' : ''}`}>{lineTitleOf(entry)}</span>
-      {entry.roomStatus === 'PENDING' && <span className="shrink-0 text-[0.5625rem] text-amber">대기</span>}
-      {entry.roomStatus === 'REJECTED' && <span className="shrink-0 text-[0.5625rem] text-danger">회의실 반려</span>}
+      {entry.roomStatus === 'PENDING' && <span className="shrink-0 text-[0.6875rem] text-amber">대기</span>}
+      {entry.roomStatus === 'REJECTED' && <span className="shrink-0 text-[0.6875rem] text-danger">회의실 반려</span>}
       {entry.outside?.source === 'APPROVAL' && <Check size={10} strokeWidth={3} className="shrink-0 opacity-40" aria-label="결재 완료" />}
       {entry.item?.routine && <Repeat size={10} strokeWidth={3} className="shrink-0 opacity-40" aria-label="반복" />}
     </>

@@ -32,3 +32,9 @@ export const dayHeadTone = (d: { isRed: boolean; isSat: boolean }) =>
 /** 이름 열 글자 — 이름은 크게(13px)·조금 굵게, 아래 직급(또는 본직 부서)은 11px */
 export const NAME_TEXT = 'text-[0.8125rem] font-semibold';
 export const RANK_TEXT = 'text-[0.6875rem]';
+
+/*
+ * 글자 크기는 세 단계만 쓴다(업무계획 표·툴바·칸 글 공통):
+ *   13px(0.8125rem) 이름·날짜 머리·부서명·표 머리 / 12px(0.75rem) 칸 안 일정 글·중요 일정·툴바 / 11px(0.6875rem) 직급·시각·메모·요약·작은 표시
+ * 툴바 제목(14px)만 예외.
+ */

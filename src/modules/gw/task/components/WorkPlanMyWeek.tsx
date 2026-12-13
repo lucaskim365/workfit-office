@@ -219,7 +219,7 @@ export function WorkPlanMyWeek({ viewSwitch, helpButton, actor, weekStart, onWee
               <button type="button" aria-label="지난주" onClick={() => onWeekChange(shiftDate(weekStart, -7))} className="grid h-7 w-7 place-items-center rounded-md text-ink3 transition-colors hover:bg-panel-alt hover:text-ink">
                 <ChevronLeft size={16} />
               </button>
-              <button type="button" onClick={() => onWeekChange(mondayOf(calendarToday()))} className="h-7 rounded-md px-2 text-[0.71875rem] font-semibold text-ink2 transition-colors hover:bg-panel-alt hover:text-ink">
+              <button type="button" onClick={() => onWeekChange(mondayOf(calendarToday()))} className="h-7 rounded-md px-2 text-[0.75rem] font-semibold text-ink2 transition-colors hover:bg-panel-alt hover:text-ink">
                 이번 주
               </button>
               <button type="button" aria-label="다음 주" onClick={() => onWeekChange(shiftDate(weekStart, 7))} className="grid h-7 w-7 place-items-center rounded-md text-ink3 transition-colors hover:bg-panel-alt hover:text-ink">
@@ -252,10 +252,10 @@ export function WorkPlanMyWeek({ viewSwitch, helpButton, actor, weekStart, onWee
             ? 'text-ink3'
             : 'text-ink2';
           return (
-            <div key={d.date} className={`min-w-0 truncate px-2 py-1.5 text-left text-[0.71875rem] font-semibold ${tone}`}>
+            <div key={d.date} className={`min-w-0 truncate px-2 py-1.5 text-left text-[0.8125rem] font-semibold ${tone}`}>
               {d.weekday} {Number(d.date.slice(8))}
               {isToday && <span className="font-normal"> · 오늘</span>}
-              {holiday && <span className="ml-1 text-[0.625rem] font-normal">{holiday}</span>}
+              {holiday && <span className="ml-1 text-[0.6875rem] font-normal">{holiday}</span>}
             </div>
           );
         })}
@@ -325,7 +325,7 @@ export function WorkPlanMyWeek({ viewSwitch, helpButton, actor, weekStart, onWee
         >
           <div className="relative">
             {Array.from({ length: 23 }, (_, i) => i + 1).map((h) => (
-              <span key={h} className="absolute right-1.5 -translate-y-1/2 text-[0.65625rem] tabular-nums text-ink3" style={{ top: pct(h * 60) }}>
+              <span key={h} className="absolute right-1.5 -translate-y-1/2 text-[0.6875rem] tabular-nums text-ink3" style={{ top: pct(h * 60) }}>
                 {String(h).padStart(2, '0')}:00
               </span>
             ))}
@@ -362,7 +362,7 @@ export function WorkPlanMyWeek({ viewSwitch, helpButton, actor, weekStart, onWee
                         }
                         if (entry) onOpenEntry(entry);
                       }}
-                      className={`absolute overflow-hidden rounded-r border-l-2 py-px pl-1.5 pr-1 text-left text-[0.71875rem] leading-tight hover:brightness-95 ${LINE_TONE_CLASS[tone]} ${BLOCK_FILL[tone]} ${b.tone === 'room' ? 'border-dashed' : ''} ${item ? 'cursor-grab' : ''} ${drag?.moved && drag.block.key === b.key ? 'opacity-40' : ''}`}
+                      className={`absolute overflow-hidden rounded-r border-l-2 py-px pl-1.5 pr-1 text-left text-[0.75rem] leading-tight hover:brightness-95 ${LINE_TONE_CLASS[tone]} ${BLOCK_FILL[tone]} ${b.tone === 'room' ? 'border-dashed' : ''} ${item ? 'cursor-grab' : ''} ${drag?.moved && drag.block.key === b.key ? 'opacity-40' : ''}`}
                       style={{
                         top: pct(b.start),
                         height: pct(b.end - b.start),
@@ -370,7 +370,7 @@ export function WorkPlanMyWeek({ viewSwitch, helpButton, actor, weekStart, onWee
                         width: `calc(${100 / b.cols}% - 2px)`,
                       }}
                     >
-                      {b.time && <span className="block truncate text-[0.65625rem] tabular-nums text-ink3">{b.time}</span>}
+                      {b.time && <span className="block truncate text-[0.6875rem] tabular-nums text-ink3">{b.time}</span>}
                       <span className={`block truncate ${entry?.item?.routine ? 'font-normal text-ink3' : ''}`}>{entry ? lineTitleOf(entry) : b.label}</span>
                     </button>
                   );
@@ -379,12 +379,12 @@ export function WorkPlanMyWeek({ viewSwitch, helpButton, actor, weekStart, onWee
                 {drag?.moved && drag.date === d.date && (
                   <div
                     aria-hidden
-                    className={`pointer-events-none absolute inset-x-0.5 z-20 overflow-hidden rounded border-2 border-teal bg-panel px-1 py-px text-[0.71875rem] leading-tight text-ink shadow-md`}
+                    className={`pointer-events-none absolute inset-x-0.5 z-20 overflow-hidden rounded border-2 border-teal bg-panel px-1 py-px text-[0.75rem] leading-tight text-ink shadow-md`}
                     style={{ top: pct(drag.range.start), height: pct(drag.range.end - drag.range.start) }}
                   >
                     <span className="block truncate font-semibold">{drag.block.label.replace(/^\[[^\]]*\]\s*/, '')}</span>
                     {dragCopy && <span className={COPY_BADGE_CLASS}>+ 복사</span>}
-                    <span className="block truncate text-[0.625rem] opacity-75">
+                    <span className="block truncate text-[0.6875rem] opacity-75">
                       {toHHmm(drag.range.start)}~{drag.block.open ? '' : drag.range.end >= DAY_END ? '24:00' : toHHmm(drag.range.end)}
                     </span>
                   </div>
