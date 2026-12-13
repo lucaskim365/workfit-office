@@ -11,7 +11,7 @@ export const SPAN_FILL: Record<LineTone, string> = {
   leave: 'bg-[#fbf6dc] dark:bg-yellow-950/30',
 };
 
-/** 주간 표에서 여러 칸에 걸쳐 한 줄로 그릴 일정 — start·end 는 칸 번호(월=0 … 토·일=5), lane 은 위에서부터 몇 번째 줄 */
+/** 주간 표에서 여러 칸에 걸쳐 한 줄로 그릴 일정 — start·end 는 칸 번호(월=0 … 일=6), lane 은 위에서부터 몇 번째 줄 */
 export interface WeekSpan {
   key: string;
   entry: DayEntry;
@@ -25,7 +25,7 @@ const isMultiDay = (e: DayEntry) => !!e.outside && e.outside.startDate !== e.out
 
 /**
  * 한 사람의 한 주에서 여러 칸에 걸친 일정을 찾는다.
- * cols — 칸마다 그 칸의 날짜들(주말은 토·일 두 날이 한 칸). 두 칸 이상 이어질 때만 묶는다.
+ * cols — 칸마다 그 칸의 날짜들(보통 한 칸에 한 날). 두 칸 이상 이어질 때만 묶는다.
  */
 export function weekSpans(cols: string[][], entriesOf: (date: string) => DayEntry[]): WeekSpan[] {
   const found = new Map<string, { entry: DayEntry; cols: number[] }>();

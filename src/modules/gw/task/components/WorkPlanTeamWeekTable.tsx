@@ -90,10 +90,8 @@ export function WorkPlanTeamWeekTable({
   /** 이름 아래 작은 글 — 겸직 부서 묶음에 놓인 사람은 본직 부서, 아니면 직급 */
   const displayRank = (m: User) => (!isChair(m) && placedElsewhere(m) ? m.dept : rankOf(m));
   const weekDates = useMemo(() => Array.from({ length: 7 }, (_, i) => plusDays(weekStart, i)), [weekStart]);
-  const weekdays = weekDates.slice(0, 5);
-  const weekend = weekDates.slice(5);
-  /** 칸마다 날짜 — 월~금 한 날씩, 토·일은 한 칸 */
-  const spanCols = [...weekdays.map((d) => [d]), weekend];
+  /** 칸마다 날짜 — 주말 근무도 있어 토·일도 평일과 같은 폭의 한 날씩 */
+  const spanCols = useMemo(() => weekDates.map((d) => [d]), [weekDates]);
 
   const holidaysQuery = useHolidays();
   const holidayOf = useMemo(() => {
@@ -122,7 +120,7 @@ export function WorkPlanTeamWeekTable({
     let n = 0;
     for (const g of groups) {
       rowStart.set(g.key, n);
-      n += !isOpen(g.key) ? 1 : g.members.length;
+      if (isOpen(g.key)) n += g.members.length;
     }
   }
   /** 마우스 옆 안내 — 누구의 며칠인지만(글자 최소) */
@@ -257,12 +255,14 @@ export function WorkPlanTeamWeekTable({
   const dayHead = (date: string, i: number) => {
     const isToday = date === todayStr;
     const holiday = holidayOf.get(date);
+    // 일요일·공휴일 빨강, 토요일 파랑
+    const tone = holiday || i === 6 ? 'text-rose-600' : i === 5 ? 'text-blue-600 dark:text-blue-300' : 'text-ink2';
     return (
       <th
         key={date}
         onClick={onOpenDay ? () => onOpenDay(date) : undefined}
         title={onOpenDay ? '그날 모두의 일정 보기' : undefined}
-        className={`border-b border-[#e4e8ee] px-2 py-1.5 text-left text-[0.71875rem] font-semibold ${isToday ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300' : holiday ? 'text-rose-600' : 'text-ink2'} ${onOpenDay ? 'cursor-pointer' : ''}`}
+        className={`border-b border-[#e4e8ee] px-2 py-1.5 text-left text-[0.71875rem] font-semibold ${isToday ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300' : tone} ${onOpenDay ? 'cursor-pointer' : ''}`}
       >
         {WEEKDAYS[i]} {Number(date.slice(8))}
         {isToday && <span className="font-normal"> · 오늘</span>}
@@ -274,11 +274,9 @@ export function WorkPlanTeamWeekTable({
   const cols = (
     <colgroup>
       <col style={{ width: rem(100) }} />
-      <col style={{ width: rem(92) }} />
-      {weekdays.map((d) => (
+      {weekDates.map((d) => (
         <col key={d} />
       ))}
-      <col style={{ width: rem(54) }} />
     </colgroup>
   );
 
@@ -294,7 +292,7 @@ export function WorkPlanTeamWeekTable({
     const canAdd = isMe && !!onCreate && !onPaste;
     const droppable = isMe && dragged !== null && dates.length === 1;
     // 여러 날 출장·휴가 — 시작 칸에서 한 줄로 길게 그리고, 걸친 칸은 그만큼 위를 비운다
-    const col = dates.length > 1 ? 5 : weekDates.indexOf(date);
+    const col = weekDates.indexOf(date);
     const spans = weekSpans(spanCols, (d) => cellOf(member.id, d).entries);
     const covering = spans.filter((sp) => sp.start <= col && col <= sp.end);
     const lanes = covering.length ? Math.max(...covering.map((sp) => sp.lane)) + 1 : 0;
@@ -307,7 +305,7 @@ export function WorkPlanTeamWeekTable({
         }}
         onMouseLeave={() => setHover(null)}
         onClick={(e) => {
-          // 붙여넣기 중이면 내 칸에 붙여넣기(토·일 칸은 토요일), 내 빈 칸은 바로 새 일정, 나머지는 칸 옆 상세
+          // 붙여넣기 중이면 내 칸에 붙여넣기, 내 빈 칸은 바로 새 일정, 나머지는 칸 옆 상세
           if (isMe && onPaste) onPaste(date);
           else if (isMe && empty && onCreate && dates.length === 1) onCreate(date, member);
           else {
@@ -347,7 +345,7 @@ export function WorkPlanTeamWeekTable({
         <div className="flex h-full flex-col">
         {lanes > 0 && <div style={{ height: rem(lanes * SPAN_LANE) }} />}
         {starting.map((sp) => {
-          const days = Math.min(sp.end, 4) - sp.start + 1;
+          const days = sp.end - sp.start + 1;
           return (
             <div
               key={sp.key}
@@ -355,7 +353,7 @@ export function WorkPlanTeamWeekTable({
               style={{
                 top: rem(4 + sp.lane * SPAN_LANE),
                 left: rem(6),
-                width: `calc(${days} * 100% + ${days - 1}px ${sp.end === 5 ? `+ ${rem(54)}` : ''} - ${rem(12)})`,
+                width: `calc(${days} * 100% + ${days - 1}px - ${rem(12)})`,
               }}
             >
               {/* 여러 날이라 종일 표시는 빼고 제목만. 걸친 칸의 + 는 마우스를 올릴 때만 */}
@@ -387,22 +385,20 @@ export function WorkPlanTeamWeekTable({
   /** 나 — 표에 있을 때만 맨 위에 고정 */
   const pinned = members.find((m) => m.id === actor.id) ?? null;
 
-  /** 사람 한 줄 — lead 는 맨 앞 칸(부서 합친 칸·'내 일정'), first 는 부서 첫 줄(굵은 위 선), last 는 고정 줄(굵은 아래 선), dim 은 고정 줄과 겹치는 내 줄 */
-  const personRow = (member: User, o: { key: string; zebra: boolean; lead: ReactNode; first?: boolean; last?: boolean; dim?: boolean }) => {
+  /** 사람 한 줄 — dim 은 고정 줄과 겹치는 내 줄 */
+  const personRow = (member: User, o: { key: string; zebra: boolean; dim?: boolean }) => {
     const isMe = member.id === actor.id;
     const unwritten = isUnwrittenWeek(member.id, cellOf, todayStr, weekDates);
     const todayTint = (d: string) => (d === todayStr ? 'bg-sky-50/60 dark:bg-sky-950/20' : '');
-    const edge = `${o.first ? 'border-t-2 border-t-[#d9dee6]' : ''} ${o.last ? 'border-b-2 border-b-[#d9dee6]' : ''}`;
     return (
       <tr
         key={o.key}
         className={`group/row ${o.zebra ? 'bg-[#f8f9fb] dark:bg-panel-alt/30' : 'bg-panel'} ${o.dim ? 'text-ink3 [&_*]:!text-ink3' : ''} hover:bg-[#fafbfc] dark:hover:bg-panel-alt/20`}
       >
-        {o.lead}
         <th
           scope="row"
           onClick={() => onOpenPerson(member)}
-          className={`cursor-pointer border-b border-[#eef0f3] px-2 py-1 text-left align-top font-normal dark:border-border ${edge}`}
+          className={`cursor-pointer border-b border-[#eef0f3] px-2 py-1 text-left align-top font-normal dark:border-border`}
         >
           <div className="flex items-center gap-1">
             {/* 이번 주 미작성 — 이름을 진한 주황으로(글자를 덧붙이지 않는다) */}
@@ -414,11 +410,32 @@ export function WorkPlanTeamWeekTable({
           </div>
           <div className="truncate text-[0.625rem] leading-tight text-ink3">{displayRank(member)}</div>
         </th>
-        {weekdays.map((d) => renderCell(member, [d], `${todayTint(d)} ${edge}`, o.key))}
-        {renderCell(member, weekend, `${weekend.includes(todayStr) ? 'bg-sky-50/60 dark:bg-sky-950/20' : ''} ${edge}`, o.key)}
+        {weekDates.map((d) => renderCell(member, [d], todayTint(d), o.key))}
       </tr>
     );
   };
+
+  /**
+   * 묶음 머리 줄 — 표 폭 전체를 가로지르는 한 줄(부서명·인원·오늘 휴가·외근). 아래로 내려도 날짜 머리 밑에 붙어
+   * 지금 보고 있는 부서가 보인다. onToggle 이 있으면 눌러서 접고 편다.
+   */
+  const groupHead = (o: { key: string; label: ReactNode; opened?: boolean; onToggle?: () => void; children?: ReactNode; tone?: string }) => (
+    <tr key={`head-${o.key}`}>
+      <th
+        colSpan={8}
+        onClick={o.onToggle}
+        title={o.onToggle ? (o.opened ? '부서 접기' : '부서 펼치기') : undefined}
+        className={`sticky z-20 border-y border-y-[#d9dee6] px-2 py-1 text-left font-normal dark:border-border ${o.tone ?? 'bg-[#f1f3f6] dark:bg-panel-alt'} ${o.onToggle ? 'cursor-pointer select-none' : ''}`}
+        style={{ top: `calc(var(--shell-top) + ${barHeight + headHeight}px)` }}
+      >
+        <div className="flex flex-wrap items-baseline gap-x-2 text-[0.6875rem] leading-tight">
+          {o.onToggle && <span className="w-2.5 shrink-0 text-[0.625rem] text-ink3">{o.opened ? '▾' : '▸'}</span>}
+          <span className="text-[0.71875rem] font-semibold text-ink2">{o.label}</span>
+          {o.children}
+        </div>
+      </th>
+    </tr>
+  );
 
   return (
     <div className="space-y-2">
@@ -470,31 +487,22 @@ export function WorkPlanTeamWeekTable({
           {cols}
           <thead ref={headRef} className="sticky z-30 bg-panel" style={{ top: `calc(var(--shell-top) + ${barHeight}px)` }}>
             <tr>
-              <th className="border-b border-[#e4e8ee] px-2 py-1.5 text-[0.6875rem] font-semibold text-ink3">부서</th>
               <th className="border-b border-[#e4e8ee] px-2 py-1.5 text-[0.6875rem] font-semibold text-ink3">이름</th>
-              {weekdays.map((d, i) => dayHead(d, i))}
-              <th
-                onClick={onOpenDay ? () => onOpenDay(weekend[0]) : undefined}
-                title={onOpenDay ? '토요일 모두의 일정 보기' : undefined}
-                className={`border-b border-[#e4e8ee] px-1 py-1.5 text-center text-[0.6875rem] font-semibold ${weekend.includes(todayStr) ? 'bg-sky-50 text-sky-700' : 'text-ink3'} ${onOpenDay ? 'cursor-pointer' : ''}`}
-              >
-                토·일
-              </th>
+              {weekDates.map((d, i) => dayHead(d, i))}
             </tr>
           </thead>
           <tbody>
             {/* 중요 일정 — 전사 공통 */}
             <tr>
-              <th colSpan={2} className="border-b border-[#e4e8ee] px-2 py-1 text-[0.6875rem] font-semibold text-amber-700 dark:text-amber-300">중요 일정</th>
-              {[...weekdays, weekend[0]].map((date, i) => {
-                const dates = i === 5 ? weekend : [date];
+              <th className="border-b border-[#e4e8ee] px-2 py-1 text-[0.6875rem] font-semibold text-amber-700 dark:text-amber-300">중요 일정</th>
+              {weekDates.map((date) => {
                 const plan = companyPlanOf.get(date);
-                const text = dates.map((d) => companyPlanOf.get(d)?.content?.trim()).filter(Boolean).join(' · ');
+                const text = plan?.content?.trim() ?? '';
                 return (
                   <td
                     key={date}
-                    onClick={() => onOpenCompanySchedule?.(date, plan?.content?.trim() ?? '', plan?.id)}
-                    className={`group/cell cursor-pointer border-b border-l border-[#e4e8ee] px-2 py-1 align-top text-[0.6875rem] text-rose-600 dark:border-border ${dates.includes(todayStr) ? 'bg-sky-50/60 dark:bg-sky-950/20' : ''}`}
+                    onClick={() => onOpenCompanySchedule?.(date, text, plan?.id)}
+                    className={`group/cell cursor-pointer border-b border-l border-[#e4e8ee] px-2 py-1 align-top text-[0.6875rem] text-rose-600 dark:border-border ${date === todayStr ? 'bg-sky-50/60 dark:bg-sky-950/20' : ''}`}
                   >
                     {text ? (
                       <span className="line-clamp-2 whitespace-pre-line">{text}</span>
@@ -515,78 +523,51 @@ export function WorkPlanTeamWeekTable({
             )}
 
             {/* 내 일정 — 중요 일정 바로 아래 고정 */}
-            {pinned &&
-              personRow(pinned, {
-                key: 'pinned',
-                zebra: false,
-                last: true,
-                lead: (
-                  <th className="border-b-2 border-r border-[#d9dee6] border-r-[#eef0f3] bg-sky-50/50 px-2 py-1 text-left align-top text-[0.6875rem] font-semibold text-sky-700 dark:border-border dark:bg-sky-950/20 dark:text-sky-300">
-                    내 일정
-                  </th>
-                ),
-              })}
+            {pinned && (
+              <Fragment key="pinned">
+                {groupHead({ key: 'pinned', label: <span className="text-sky-700 dark:text-sky-300">내 일정</span>, tone: 'bg-sky-50 dark:bg-sky-950/40' })}
+                {personRow(pinned, { key: 'pinned', zebra: false })}
+              </Fragment>
+            )}
 
             {groups.map((group) => {
               const opened = isOpen(group.key);
               const sum = summarizeGroup(group.members, cellOf, todayStr, weekDates);
-              const deptCell = (rowSpan: number) => (
-                <th
-                  rowSpan={rowSpan}
-                  onClick={() => toggle(group.key)}
-                  title={opened ? '부서 접기' : '부서 펼치기'}
-                  className="cursor-pointer select-none border-b border-r border-t-2 border-[#d9dee6] border-r-[#eef0f3] bg-panel px-2 py-1.5 text-left align-top font-normal dark:border-border"
-                >
-                  {/* 긴 부서는 내려도 부서명이 날짜 머리 아래에 붙어 따라온다 */}
-                  <div className="sticky" style={{ top: `calc(var(--shell-top) + ${barHeight + headHeight}px + ${rem(4)})` }}>
-                    <div className="flex items-start gap-0.5 text-[0.71875rem] font-medium leading-tight text-ink2 [word-break:keep-all] [overflow-wrap:anywhere]">
-                      <span className="w-2.5 shrink-0 text-[0.625rem] text-ink3">{opened ? '▾' : '▸'}</span>
-                      <span className="min-w-0">{group.label}</span>
-                    </div>
-                    {opened && <div className="mt-0.5 space-y-px pl-3 text-[0.625rem] leading-tight">
-                      <div className="text-ink3">{group.members.length}명</div>
-                      {sum.leave > 0 && <div className="text-[#6f630f] dark:text-yellow-300">휴가 {sum.leave}</div>}
-                      {sum.outside > 0 && <div className="text-[#155f8d] dark:text-sky-300">외근·출장 {sum.outside}</div>}
-                    </div>}
-                  </div>
-                </th>
-              );
-              if (!opened) {
-                return (
-                  <tr key={group.key} className="bg-panel-alt/40">
-                    {deptCell(1)}
-                    <td
-                      colSpan={7}
-                      onClick={() => toggle(group.key)}
-                      className="cursor-pointer border-b border-t-2 border-[#d9dee6] px-2 py-1.5 align-top text-[0.6875rem] text-ink3 dark:border-border"
-                    >
-                      <span className="text-ink2">{group.members.length}명</span>
-                      {sum.leave > 0 && <span className="ml-2 text-[#6f630f] dark:text-yellow-300">휴가 {sum.leave}</span>}
-                      {sum.outside > 0 && <span className="ml-2 text-[#155f8d] dark:text-sky-300">외근·출장 {sum.outside}</span>}
-                      <span className="ml-3">
-                        {group.members.slice(0, 6).map((m, i) => (
-                          <Fragment key={m.id}>
-                            {i > 0 && ', '}
-                            <span className={isUnwrittenWeek(m.id, cellOf, todayStr, weekDates) ? 'text-orange-700 dark:text-orange-300' : ''}>{displayName(m)}</span>
-                          </Fragment>
-                        ))}
-                        {group.members.length > 6 ? ` 외 ${group.members.length - 6}명` : ''}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              }
               return (
                 <Fragment key={group.key}>
-                  {group.members.map((member, idx) =>
-                    personRow(member, {
-                      key: `${group.key}-${member.id}`,
-                      zebra: ((rowStart.get(group.key) ?? 0) + idx) % 2 === 1,
-                      lead: idx === 0 ? deptCell(group.members.length) : null,
-                      first: idx === 0,
-                      dim: !!pinned && member.id === actor.id,
-                    }),
-                  )}
+                  {groupHead({
+                    key: group.key,
+                    label: group.label,
+                    opened,
+                    onToggle: () => toggle(group.key),
+                    children: (
+                      <>
+                        <span className="text-ink3">{group.members.length}명</span>
+                        {sum.leave > 0 && <span className="text-[#6f630f] dark:text-yellow-300">휴가 {sum.leave}</span>}
+                        {sum.outside > 0 && <span className="text-[#155f8d] dark:text-sky-300">외근·출장 {sum.outside}</span>}
+                        {/* 접었을 때 — 누가 있는지 이름만 */}
+                        {!opened && (
+                          <span className="min-w-0 truncate text-ink3">
+                            {group.members.slice(0, 8).map((m, i) => (
+                              <Fragment key={m.id}>
+                                {i > 0 && ', '}
+                                <span className={isUnwrittenWeek(m.id, cellOf, todayStr, weekDates) ? 'text-orange-700 dark:text-orange-300' : ''}>{displayName(m)}</span>
+                              </Fragment>
+                            ))}
+                            {group.members.length > 8 ? ` 외 ${group.members.length - 8}명` : ''}
+                          </span>
+                        )}
+                      </>
+                    ),
+                  })}
+                  {opened &&
+                    group.members.map((member, idx) =>
+                      personRow(member, {
+                        key: `${group.key}-${member.id}`,
+                        zebra: ((rowStart.get(group.key) ?? 0) + idx) % 2 === 1,
+                        dim: !!pinned && member.id === actor.id,
+                      }),
+                    )}
                 </Fragment>
               );
             })}
