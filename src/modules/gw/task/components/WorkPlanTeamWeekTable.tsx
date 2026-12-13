@@ -13,6 +13,7 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { useWorkPlanRosterOrder } from '@/features/workPlan/useWorkPlanRosterOrder';
 import { EntryLine } from './EntryLine';
 import { lineToneOf } from './entryKind';
+import { weekOfMonthLabel } from '@/domain/workPlan/weekOfMonth';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
 import { GROUP_TOP_EDGE, NAME_COL, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
 import { chairToCommittee, groupRoster, isChairAccount, isUnwrittenWeek, summarizeGroup } from './teamWeekGroups';
@@ -165,9 +166,7 @@ export function WorkPlanTeamWeekTable({
 
   const first = weekDates[0];
   const last = weekDates[6];
-  // 주차 — 월간 표와 같이 그 달 달력의 몇째 줄인지(1일이 든 주가 1주차)
-  const firstOfMonth = `${first.slice(0, 8)}01`;
-  const weekNo = Math.floor((Number(first.slice(8)) - 1 + ((new Date(`${firstOfMonth}T00:00:00Z`).getUTCDay() + 6) % 7)) / 7) + 1;
+  // 주차 — 목요일이 든 달 기준(weekOfMonth, 월간·내 주간과 같다)
 
   const cellKey = (userId: string, date: string) => `${userId}|${date}`;
 
@@ -461,7 +460,7 @@ export function WorkPlanTeamWeekTable({
               </button>
             </div>
             <h2 className="ml-1 text-[0.875rem] font-bold text-ink">
-              {Number(first.slice(5, 7))}월 {weekNo}주차
+              {weekOfMonthLabel(first)}
               <span className="ml-1.5 text-[0.75rem] font-medium text-ink3">
                 {md(first)} ~ {md(last)}
               </span>

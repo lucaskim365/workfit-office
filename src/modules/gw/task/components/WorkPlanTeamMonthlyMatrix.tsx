@@ -11,6 +11,7 @@ import {
 import { canMoveEntry, type DayCell, type DayEntry, type MemoPlanRef } from '@/domain/workPlan/dayEntries';
 import { EntryLine } from './EntryLine';
 import { GROUP_TOP_EDGE, NAME_COL, NAME_COL_EDGE, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
+import { weekOfMonth, weekOfMonthLabel } from '@/domain/workPlan/weekOfMonth';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
 import { isChairAccount, isUnwrittenWeek } from './teamWeekGroups';
 import { useWorkPlanRosterOrder } from '@/features/workPlan/useWorkPlanRosterOrder';
@@ -46,6 +47,8 @@ interface DayInfo {
 
 interface WeekBlock {
   weekNum: number;
+  /** 화면에 보이는 주차 — '2주차', 다른 달 주차면 '12월 5주차' */
+  title: string;
   label: string;
   hasToday: boolean;
   days: DayInfo[];
@@ -204,12 +207,15 @@ export function WorkPlanTeamMonthlyMatrix({
 
       const first = chunk[0];
       const last = chunk[6];
+      // weekNum 은 달력 줄 번호(내부 키·스크롤 순서), 화면에 보이는 주차는 title(목요일이 든 달 기준)
       const weekNum = Math.floor(i / 7) + 1;
+      const wk = weekOfMonth(first.date);
+      const title = !wk ? `${weekNum}주차` : wk.month === Number(currentMonth.slice(5, 7)) ? `${wk.week}주차` : `${wk.month}월 ${wk.week}주차`;
       const fM = Number(first.date.slice(5, 7));
       const fD = Number(first.date.slice(8));
       const lM = Number(last.date.slice(5, 7));
       const lD = Number(last.date.slice(8));
-      const label = `${weekNum}주차 (${fM}월 ${fD}일 ~ ${lM}월 ${lD}일)`;
+      const label = `${title} (${fM}월 ${fD}일 ~ ${lM}월 ${lD}일)`;
       const hasToday = chunk.some((c) => c.date === todayStr);
 
       const days: DayInfo[] = chunk.map((c, colIdx) => {
@@ -235,6 +241,7 @@ export function WorkPlanTeamMonthlyMatrix({
 
       list.push({
         weekNum,
+        title,
         label,
         hasToday,
         // 주 보기는 달 경계를 넘는 날도 흐리게 하지 않는다
@@ -335,7 +342,7 @@ export function WorkPlanTeamMonthlyMatrix({
         title={`${week.days[0].monthNum}/${week.days[0].dayNum}~${week.days[6].monthNum}/${week.days[6].dayNum}`}
         className={`${NAME_COL} border-b border-b-border-hi px-2 py-1.5 text-left text-[0.8125rem] font-semibold ${week.hasToday ? 'text-sky-700 dark:text-sky-300' : 'text-ink3'}`}
       >
-        {week.weekNum}주차
+        {week.title}
       </th>
 
       {week.days.map((d) => {
@@ -423,7 +430,7 @@ export function WorkPlanTeamMonthlyMatrix({
           <h2 className="ml-1 text-[0.875rem] font-bold text-ink flex items-center gap-1.5">
             {weekStart && weeks[0] ? (
               <span>
-                {weeks[0].days[0].monthNum}월 {weeks[0].weekNum}주차
+                {weekOfMonthLabel(weeks[0].days[0].dateStr)}
                 <span className="ml-1.5 text-[0.75rem] font-medium text-ink3">
                   {weeks[0].days[0].monthNum}/{weeks[0].days[0].dayNum} ~ {weeks[0].days[6].monthNum}/{weeks[0].days[6].dayNum}
                 </span>

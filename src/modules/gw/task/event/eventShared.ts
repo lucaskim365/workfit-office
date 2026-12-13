@@ -59,7 +59,9 @@ export function eventWhenLabel(date: string, endDate?: string): { date: string; 
     ? ` ~ ${endDate.slice(0, 4) !== date.slice(0, 4) ? `${endDate.slice(0, 4)}년 ` : ''}${dateLabel(endDate)}`
     : '';
   const w = weekOfMonth(date);
-  return { date: `${year}${dateLabel(date)}${range}`, week: w ? `${w.week}주차` : '' };
+  // 목요일 기준이라 달 첫머리·끝은 앞뒤 달 주차일 수 있다 — 그때만 달을 붙인다
+  const week = !w ? '' : w.month === Number(date.slice(5, 7)) ? `${w.week}주차` : `${w.month}월 ${w.week}주차`;
+  return { date: `${year}${dateLabel(date)}${range}`, week };
 }
 
 /** 시간표에 보일 그날 일정(종일·미정 포함) — 주인 + (회의면) 참석자, 고른 회의실 예약. 고치는 일정 자신은 뺀다. */
