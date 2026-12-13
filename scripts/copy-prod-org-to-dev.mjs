@@ -22,7 +22,8 @@
  *  2) 알림 발송·일정 알림 함수를 잠시 끔(끝나면 원래대로)
  *  3) 대상 컬렉션 문서를 모두 지우고, 가린 운영 문서를 같은 ID 로 만든다
  *  4) 확인 — 문서 수, 토큰·주민번호가 남지 않았는지
- *  결재·업무계획·메신저 등 다른 컬렉션은 건드리지 않는다.
+ *  결재 문서·서식·업무계획·메신저 등 다른 컬렉션은 건드리지 않는다.
+ *  개발의 마스터 계정(admin)은 지우지도 덮어쓰지도 않는다(KEEP_DEV).
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -46,6 +47,12 @@ const COLLECTIONS = [
   'attendanceTargets',
   'birthdaySettings',
 ];
+
+/**
+ * 개발에만 있고 그대로 둘 문서 — 지우지도 덮어쓰지도 않는다.
+ * admin: 개발의 마스터 계정(운영에는 없음, 잠금 복구용). users 에만 있다.
+ */
+const KEEP_DEV = { users: new Set(['admin']) };
 
 /** 옮기는 동안 끌 개발 함수 — 알림을 보내는 것들 */
 const PAUSE_FUNCTIONS = ['push-notifications', 'calendar-reminder'];
@@ -168,12 +175,19 @@ async function setFunctionEnabled(fn, enabled) {
 
 // ── 개발 대상 컬렉션 비우고 채우기 ──────────────────────────
 async function replaceDevCollection(coll, bodiesById) {
+  const keep = KEEP_DEV[coll] ?? new Set();
   const current = await listAll(devGet, coll);
-  for (const d of current) await devRequest('DELETE', `/databases/${DATABASE_ID}/collections/${coll}/documents/${d.$id}`);
+  for (const d of current) {
+    if (keep.has(d.$id)) continue;
+    await devRequest('DELETE', `/databases/${DATABASE_ID}/collections/${coll}/documents/${d.$id}`);
+  }
   for (const [id, data] of bodiesById) {
+    if (keep.has(id)) continue; // 남겨 둔 문서는 덮어쓰지 않는다
     await devRequest('POST', `/databases/${DATABASE_ID}/collections/${coll}/documents`, { documentId: id, data });
   }
 }
+/** 그 컬렉션에서 개발에 남겨 둔 문서 수 — 확인 때 운영 수에 더한다 */
+const keptCount = (coll, devDocs) => devDocs.filter((d) => KEEP_DEV[coll]?.has(d.$id)).length;
 
 async function devAttrKeys(coll) {
   const c = await devGet(`/databases/${DATABASE_ID}/collections/${coll}`);
@@ -239,11 +253,13 @@ async function main() {
     const { keys, required } = await devAttrKeys(coll);
     const prodKeys = new Set(prodDocs.flatMap((d) => Object.keys(stripMeta(d))));
     const dropped = [...prodKeys].filter((k) => !keys.has(k));
-    const bodies = new Map(prodDocs.map((d) => [d.$id, toDevBody(coll, d, keys, devPasswordHash)]));
+    // 남겨 둘 ID 가 운영에도 있으면 개발 것을 그대로 둔다(운영 문서는 넣지 않음)
+    const bodies = new Map(prodDocs.filter((d) => !KEEP_DEV[coll]?.has(d.$id)).map((d) => [d.$id, toDevBody(coll, d, keys, devPasswordHash)]));
+    const kept = keptCount(coll, devDocs);
     const missingRequired = [...bodies.values()].filter((b) => required.some((k) => b[k] === undefined || b[k] === null || b[k] === '')).length;
     plan.push({ coll, prodDocs, devDocs, bodies });
     console.log(
-      `  ${coll.padEnd(18)} 운영 ${String(prodDocs.length).padStart(4)}건 → 개발(지금 ${devDocs.length}건)` +
+      `  ${coll.padEnd(18)} 개발 ${String(devDocs.length).padStart(4)}건 → ${bodies.size + kept}건(운영 ${bodies.size}${kept ? ` + 개발에 남김 ${kept}` : ''})` +
         (dropped.length ? ` · 개발에 없는 칸이라 빠짐: ${dropped.join(', ')}` : '') +
         (missingRequired ? ` · ⚠ 필수 칸 빈 문서 ${missingRequired}건` : ''),
     );
@@ -284,9 +300,10 @@ async function main() {
   let ok = true;
   for (const p of plan) {
     const n = (await listAll(devGet, p.coll)).length;
-    if (n !== p.bodies.size) { ok = false; console.error(`  ⚠ ${p.coll}: 개발 ${n}건 ≠ 운영 ${p.bodies.size}건`); }
+    const want = p.bodies.size + keptCount(p.coll, p.devDocs);
+    if (n !== want) { ok = false; console.error(`  ⚠ ${p.coll}: 개발 ${n}건 ≠ 기대 ${want}건`); }
   }
-  const devUsers = await listAll(devGet, 'users');
+  const devUsers = (await listAll(devGet, 'users')).filter((u) => !KEEP_DEV.users.has(u.$id));
   const tokenLeft = devUsers.filter((u) => (u.fcmTokens?.length ?? 0) > 0 || u.fcmToken).length;
   const devProfiles = await listAll(devGet, 'employeeProfiles');
   const rrnLeft = devProfiles.filter((p) => p.rrn).length;
