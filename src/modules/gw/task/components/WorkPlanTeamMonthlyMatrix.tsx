@@ -10,6 +10,7 @@ import {
 } from '@/domain/calendarEvent/calendarDate';
 import { canMoveEntry, type DayCell, type DayEntry, type MemoPlanRef } from '@/domain/workPlan/dayEntries';
 import { EntryLine } from './EntryLine';
+import { GROUP_TOP_EDGE, NAME_COL, NAME_COL_EDGE, dayColLook, dayHeadTone } from './gridLook';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
 import { isChairAccount, isUnwrittenWeek } from './teamWeekGroups';
 import { useWorkPlanRosterOrder } from '@/features/workPlan/useWorkPlanRosterOrder';
@@ -50,8 +51,12 @@ interface WeekBlock {
   days: DayInfo[];
 }
 
-/** 오늘 열만 옅은 하늘 바탕 — 주간 탭과 같다(주말·공휴일 바탕 없음) */
-const todayTint = (d: { isToday: boolean }) => (d.isToday ? 'bg-sky-50/60 dark:bg-sky-950/20' : '');
+/** 날짜 열 선·바탕 — 주간 탭과 같다(gridLook) */
+const colLook = (d: DayInfo) => dayColLook({ isToday: d.isToday, isRed: d.isRedDay, isSat: d.isSat });
+const colCls = (d: DayInfo) => {
+  const look = colLook(d);
+  return `${look.edge} ${look.bg}`;
+};
 
 /** 업무계획 한정 — 대표이사 계정은 '위원장 / 위원회'로 */
 const displayName = (m: User) => (isChairAccount(m) ? '위원장' : m.name);
@@ -322,13 +327,13 @@ export function WorkPlanTeamMonthlyMatrix({
 
   /**
    * 주차 날짜 머리행의 칸들 (주차 + 월~일) — 본표와 상단 고정 머리행이 함께 쓴다. 주간 탭 날짜 머리와 같은 모양:
-   * 왼쪽 정렬 '요일 날짜', 오늘은 옅은 하늘 바탕 + '· 오늘', 일요일·공휴일 빨간 글(공휴일 이름은 옆에), 다른 달은 'M/D' 흐리게.
+   * 왼쪽 정렬 '요일 날짜', 오늘은 하늘 바탕 + 좌우 2px 선 + '· 오늘', 토요일 파랑·일요일·공휴일 빨강(공휴일 이름은 옆에), 다른 달은 'M/D' 흐리게.
    */
   const renderWeekHeaderCells = (week: WeekBlock) => (
     <>
       <th
         title={`${week.days[0].monthNum}/${week.days[0].dayNum}~${week.days[6].monthNum}/${week.days[6].dayNum}`}
-        className={`border-b border-[#e4e8ee] px-2 py-1.5 text-left text-[0.6875rem] font-semibold dark:border-border ${week.hasToday ? 'text-sky-700 dark:text-sky-300' : 'text-ink3'}`}
+        className={`${NAME_COL} border-b border-b-border-hi px-2 py-1.5 text-left text-[0.6875rem] font-semibold ${week.hasToday ? 'text-sky-700 dark:text-sky-300' : 'text-ink3'}`}
       >
         {week.weekNum}주차
       </th>
@@ -336,13 +341,10 @@ export function WorkPlanTeamMonthlyMatrix({
       {week.days.map((d) => {
         const isOtherMonth = !d.inCurrentMonth;
         const targetMonth = d.dateStr.slice(0, 7);
+        const look = colLook(d);
         const tone = d.isToday
           ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300'
-          : d.isRedDay
-          ? 'text-rose-600'
-          : d.isSat
-          ? 'text-ink3'
-          : 'text-ink2';
+          : `${look.bg} ${dayHeadTone({ isRed: d.isRedDay, isSat: d.isSat })}`;
 
         return (
           <th
@@ -352,7 +354,7 @@ export function WorkPlanTeamMonthlyMatrix({
               else if (isOtherMonth) setCurrentMonth(targetMonth);
             }}
             title={onOpenDay ? '그날 모두의 일정 보기' : d.holidayName}
-            className={`truncate border-b border-[#e4e8ee] px-2 py-1.5 text-left text-[0.71875rem] font-semibold dark:border-border ${tone} ${
+            className={`truncate border-b border-b-border-hi ${look.edge} px-2 py-1.5 text-left text-[0.71875rem] font-semibold ${tone} ${
               isOtherMonth ? 'opacity-45 hover:opacity-100' : ''
             } ${onOpenDay || isOtherMonth ? 'cursor-pointer' : ''} ${
               selectedDate === d.dateStr ? 'shadow-[inset_0_-0.125rem_0_0] shadow-teal' : ''
@@ -459,7 +461,7 @@ export function WorkPlanTeamMonthlyMatrix({
             stickyWeekScrollRef.current = el;
             if (el && tableScrollRef.current) el.scrollLeft = tableScrollRef.current.scrollLeft;
           }}
-          className="absolute inset-x-0 top-full mt-1 overflow-hidden rounded-lg border border-[#e4e8ee] bg-panel shadow-md dark:border-border"
+          className="absolute inset-x-0 top-full mt-1 overflow-hidden rounded-lg border border-border-hi bg-panel shadow-md"
         >
           <table className="w-full min-w-[61.25rem] table-fixed border-collapse text-left text-[0.6875rem]">
             {MATRIX_COLGROUP}
@@ -477,7 +479,7 @@ export function WorkPlanTeamMonthlyMatrix({
         onScroll={(e) => {
           if (stickyWeekScrollRef.current) stickyWeekScrollRef.current.scrollLeft = e.currentTarget.scrollLeft;
         }}
-        className="overflow-x-auto rounded-xl border border-[#e4e8ee] bg-panel scrollbar-thin [contain:inline-size] dark:border-border"
+        className="overflow-x-auto rounded-xl border border-border-hi bg-panel scrollbar-thin [contain:inline-size]"
       >
         <table className="w-full min-w-[61.25rem] table-fixed border-collapse text-left text-[0.6875rem] select-text">
           {MATRIX_COLGROUP}
@@ -493,7 +495,7 @@ export function WorkPlanTeamMonthlyMatrix({
                       else weekHeaderRefs.current.delete(week.weekNum);
                       if (week.hasToday) currentWeekRef.current = row;
                     }}
-                    className={`${wIdx > 0 ? 'border-t-2 border-t-[#d9dee6] dark:border-t-border' : ''} ${weekHeaderRowClass(week)}`}
+                    className={`${wIdx > 0 ? GROUP_TOP_EDGE : ''} ${weekHeaderRowClass(week)}`}
                   >
                     {renderWeekHeaderCells(week)}
                   </tr>
@@ -505,7 +507,7 @@ export function WorkPlanTeamMonthlyMatrix({
                     }}
                     className="bg-panel"
                   >
-                    <th className="border-b border-[#e4e8ee] px-2 py-1 text-left text-[0.6875rem] font-semibold text-amber-700 dark:border-border dark:text-amber-300">중요 일정</th>
+                    <th className={`${NAME_COL} border-b border-b-border px-2 py-1 text-left text-[0.6875rem] font-semibold text-amber-700 dark:text-amber-300`}>중요 일정</th>
                     {week.days.map((d) => {
                       const dayStr = d.dateStr;
                       const cPlan = companyPlansMap.get(dayStr);
@@ -514,7 +516,7 @@ export function WorkPlanTeamMonthlyMatrix({
                         <td
                           key={dayStr}
                           onClick={() => onOpenCompanySchedule?.(dayStr, content, cPlan?.id)}
-                          className={`group/cell cursor-pointer border-b border-l border-[#e4e8ee] px-2 py-1 align-top text-[0.6875rem] text-rose-600 dark:border-border ${todayTint(d)} ${!d.inCurrentMonth ? 'opacity-50' : ''}`}
+                          className={`group/cell cursor-pointer border-b border-b-border ${colCls(d)} px-2 py-1 align-top text-[0.6875rem] text-rose-600 ${!d.inCurrentMonth ? 'opacity-50' : ''}`}
                         >
                           {content ? (
                             <span className="line-clamp-2 whitespace-pre-line">{content}</span>
@@ -534,22 +536,23 @@ export function WorkPlanTeamMonthlyMatrix({
                       </td>
                     </tr>
                   ) : (
-                    members.map((member, idx) => {
+                    members.map((member) => {
                       const isMe = member.id === actor.id;
                       const weekDates = week.days.map((day) => day.dateStr);
                       const spans = weekSpans(weekDates.map((date) => [date]), (date) => cellOf(member.id, date).entries);
                       const spanKeys = new Set(spans.map((sp) => sp.key));
                       // 이번 주 미작성 — 이름을 진한 주황으로(글자를 덧붙이지 않는다)
                       const unwritten = isUnwrittenWeek(member.id, cellOf, todayStr, weekDates);
-                      const edge = isMe && members.length > 1 ? 'border-b-2 border-b-[#d9dee6]' : '';
+                      // 줄 아래 선 — 나는 맨 위라 굵은 선으로 다른 사람과 나눈다
+                      const edge = isMe && members.length > 1 ? 'border-b-2 border-b-[#c9d1dc]' : 'border-b border-b-border';
                       return (
                         <tr
                           key={`${week.weekNum}-${member.id}`}
-                          className={`group/row ${idx % 2 === 1 ? 'bg-[#f8f9fb] dark:bg-panel-alt/30' : 'bg-panel'} hover:bg-[#fafbfc] dark:hover:bg-panel-alt/20`}
+                          className="group/row bg-panel hover:bg-[#fafbfc] dark:hover:bg-panel-alt/20"
                         >
                           <th
                             scope="row"
-                            className={`border-b border-[#eef0f3] px-2 py-1 text-left align-top font-normal dark:border-border ${isMe ? 'bg-sky-50/50 dark:bg-sky-950/20' : ''} ${edge}`}
+                            className={`${isMe ? `${NAME_COL_EDGE} bg-sky-50/70 dark:bg-sky-950/20` : NAME_COL} px-2 py-1 text-left align-top font-normal ${edge}`}
                           >
                             <div className="flex items-center gap-1">
                               <span className={`truncate text-[0.71875rem] ${unwritten ? 'text-orange-700 dark:text-orange-300' : 'text-ink'}`} title={unwritten ? '이번 주 미작성' : undefined}>
@@ -598,7 +601,7 @@ export function WorkPlanTeamMonthlyMatrix({
                                 onClick={onCellClick}
                                 title={isMe && onPaste ? '여기에 붙여넣기' : undefined}
                                 // h-px: 칸 안 div 가 행 높이를 꽉 채우게(h-full) — 줄이 늘면 위 일정 칸만 늘고 메모 칸은 바닥에 그대로
-                                className={`group/cell relative h-px border-b border-l border-[#eef0f3] px-1.5 py-1 align-top dark:border-border ${todayTint(d)} ${edge} ${
+                                className={`group/cell relative h-px px-1.5 py-1 align-top ${colCls(d)} ${edge} ${
                                   isMe && onPaste ? 'cursor-copy hover:!bg-teal-soft/20' : onCellClick ? 'cursor-pointer' : ''
                                 } ${!d.inCurrentMonth ? 'opacity-50' : ''} ${droppable && dropDate === dayStr ? 'outline outline-2 -outline-offset-2 outline-teal' : ''}`}
                               >

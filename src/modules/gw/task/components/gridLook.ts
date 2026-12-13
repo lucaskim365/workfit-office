@@ -1,0 +1,30 @@
+/* 업무계획 주간·월간 표가 같이 쓰는 칸 모양 — 둘이 늘 같은 선·바탕으로 보이게 한 곳에 둔다 */
+
+/** 이름 열 — 옅은 회색 바탕, 오른쪽 2px 선으로 일정 칸과 나눈다 */
+export const NAME_COL_EDGE = 'border-r-2 border-r-border-hi';
+export const NAME_COL_BG = 'bg-[#f4f6f9] dark:bg-panel-alt/40';
+export const NAME_COL = `${NAME_COL_EDGE} ${NAME_COL_BG}`;
+
+/** 묶음(부서·주차)이 바뀌는 굵은 위 선 */
+export const GROUP_TOP_EDGE = 'border-t-2 border-t-[#c9d1dc]';
+
+/**
+ * 날짜 열 모양 — 머리·중요 일정·사람 칸이 같이 쓴다.
+ * 세로 선(날짜 구분)은 가로 선(border-border)보다 한 단계 진하게, 오늘은 좌우 2px 하늘 테두리,
+ * 토 옅은 파랑·일/공휴일 옅은 빨강 바탕(오늘이면 오늘 바탕이 먼저).
+ */
+export function dayColLook(d: { isToday: boolean; isRed: boolean; isSat: boolean }): { edge: string; bg: string } {
+  const edge = d.isToday ? 'border-x-2 border-x-sky-300/80' : 'border-l border-l-border-hi';
+  const bg = d.isToday
+    ? 'bg-sky-50/70 dark:bg-sky-950/25'
+    : d.isRed
+      ? 'bg-rose-50/50 dark:bg-rose-950/15'
+      : d.isSat
+        ? 'bg-blue-50/50 dark:bg-blue-950/20'
+        : '';
+  return { edge, bg };
+}
+
+/** 날짜 머리 글 색 — 일요일·공휴일 빨강, 토요일 파랑 */
+export const dayHeadTone = (d: { isRed: boolean; isSat: boolean }) =>
+  d.isRed ? 'text-rose-600' : d.isSat ? 'text-blue-600 dark:text-blue-300' : 'text-ink2';

@@ -14,6 +14,7 @@ import { useWorkPlanRosterOrder } from '@/features/workPlan/useWorkPlanRosterOrd
 import { EntryLine } from './EntryLine';
 import { lineToneOf } from './entryKind';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
+import { GROUP_TOP_EDGE, NAME_COL, dayColLook, dayHeadTone } from './gridLook';
 import { chairToCommittee, groupRoster, isChairAccount, isUnwrittenWeek, summarizeGroup } from './teamWeekGroups';
 
 /* 주간 보기 — 부서별로 접히는 조용한 표. 칸 안은 C 모양 줄 글, 칸을 누르면 칸 옆 상세 창(화면이 띄운다). */
@@ -21,8 +22,6 @@ import { chairToCommittee, groupRoster, isChairAccount, isUnwrittenWeek, summari
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 /** 칸당 보이는 줄 수 — 넘치면 '+N건 더' */
 const LINES_PER_CELL = 3;
-/** 이름 열 — 옅은 회색 바탕, 오른쪽 2px 선으로 일정 칸과 나눈다 */
-const NAME_COL = 'border-r-2 border-r-border-hi bg-[#f4f6f9] dark:bg-panel-alt/40';
 
 const plusDays = (date: string, days: number) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -102,23 +101,12 @@ export function WorkPlanTeamWeekTable({
     return map;
   }, [holidaysQuery.data]);
 
-  /**
-   * 날짜 열 모양 — 머리·중요 일정·사람 칸이 같이 쓴다.
-   * 세로 선(날짜 구분)은 가로 선보다 한 단계 진하게, 오늘은 좌우 2px 하늘 테두리, 토 옅은 파랑·일/공휴일 옅은 빨강 바탕.
-   */
-  const colLook = (date: string) => {
+  /** 날짜 열의 오늘·일요일(공휴일)·토요일 — 선·바탕은 gridLook(월간 표와 같다) */
+  const dayFlags = (date: string) => {
     const i = weekDates.indexOf(date);
-    const edge = date === todayStr ? 'border-x-2 border-x-sky-300/80' : 'border-l border-l-border-hi';
-    const bg =
-      date === todayStr
-        ? 'bg-sky-50/70 dark:bg-sky-950/25'
-        : holidayOf.has(date) || i === 6
-          ? 'bg-rose-50/50 dark:bg-rose-950/15'
-          : i === 5
-            ? 'bg-blue-50/50 dark:bg-blue-950/20'
-            : '';
-    return { edge, bg };
+    return { isToday: date === todayStr, isRed: holidayOf.has(date) || i === 6, isSat: i === 5 };
   };
+  const colLook = (date: string) => dayColLook(dayFlags(date));
 
   const companyPlanOf = useMemo(() => {
     const map = new Map<string, WorkPlan>();
@@ -267,7 +255,7 @@ export function WorkPlanTeamWeekTable({
     const isToday = date === todayStr;
     const holiday = holidayOf.get(date);
     // 일요일·공휴일 빨강, 토요일 파랑
-    const tone = holiday || i === 6 ? 'text-rose-600' : i === 5 ? 'text-blue-600 dark:text-blue-300' : 'text-ink2';
+    const tone = dayHeadTone(dayFlags(date));
     const look = colLook(date);
     return (
       <th
@@ -441,7 +429,7 @@ export function WorkPlanTeamWeekTable({
         colSpan={8}
         onClick={o.onToggle}
         title={o.onToggle ? (o.opened ? '부서 접기' : '부서 펼치기') : undefined}
-        className={`sticky z-20 border-b border-t-2 border-b-border-hi border-t-[#c9d1dc] px-2 py-1 text-left font-normal ${o.tone ?? 'bg-[#e9edf2] dark:bg-panel-alt'} ${o.onToggle ? 'cursor-pointer select-none' : ''}`}
+        className={`sticky z-20 ${GROUP_TOP_EDGE} border-b border-b-border-hi px-2 py-1 text-left font-normal ${o.tone ?? 'bg-[#e9edf2] dark:bg-panel-alt'} ${o.onToggle ? 'cursor-pointer select-none' : ''}`}
         style={{ top: `calc(var(--shell-top) + ${barHeight + headHeight}px)` }}
       >
         <div className="flex flex-wrap items-baseline gap-x-2 text-[0.6875rem] leading-tight">
