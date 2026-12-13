@@ -10,7 +10,7 @@ import {
 } from '@/domain/calendarEvent/calendarDate';
 import { canMoveEntry, type DayCell, type DayEntry, type MemoPlanRef } from '@/domain/workPlan/dayEntries';
 import { EntryLine } from './EntryLine';
-import { GROUP_TOP_EDGE, NAME_COL, NAME_COL_EDGE, dayColLook, dayHeadTone } from './gridLook';
+import { GROUP_TOP_EDGE, NAME_COL, NAME_COL_EDGE, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
 import { isChairAccount, isUnwrittenWeek } from './teamWeekGroups';
 import { useWorkPlanRosterOrder } from '@/features/workPlan/useWorkPlanRosterOrder';
@@ -555,13 +555,13 @@ export function WorkPlanTeamMonthlyMatrix({
                             className={`${isMe ? `${NAME_COL_EDGE} bg-sky-50/70 dark:bg-sky-950/20` : NAME_COL} px-2 py-1 text-left align-top font-normal ${edge}`}
                           >
                             <div className="flex items-center gap-1">
-                              <span className={`truncate text-[0.71875rem] ${unwritten ? 'text-orange-700 dark:text-orange-300' : 'text-ink'}`} title={unwritten ? '이번 주 미작성' : undefined}>
+                              <span className={`truncate ${NAME_TEXT} ${unwritten ? 'text-orange-700 dark:text-orange-300' : 'text-ink'}`} title={unwritten ? '이번 주 미작성' : undefined}>
                                 {displayName(member)}
                               </span>
                               <BirthdayMark userId={member.id} />
                               {isMe && <span className="rounded bg-teal-soft/60 px-1 text-[0.5625rem] font-bold text-teal">나</span>}
                             </div>
-                            <div className="truncate text-[0.625rem] leading-tight text-ink3">{displayRank(member)}</div>
+                            <div className={`truncate ${RANK_TEXT} leading-tight text-ink3`}>{displayRank(member)}</div>
                           </th>
 
                           {/* 7일치 칸 (월~일) */}

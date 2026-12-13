@@ -28,3 +28,7 @@ export function dayColLook(d: { isToday: boolean; isRed: boolean; isSat: boolean
 /** 날짜 머리 글 색 — 일요일·공휴일 빨강, 토요일 파랑 */
 export const dayHeadTone = (d: { isRed: boolean; isSat: boolean }) =>
   d.isRed ? 'text-rose-600' : d.isSat ? 'text-blue-600 dark:text-blue-300' : 'text-ink2';
+
+/** 이름 열 글자 — 이름은 크게(13px)·조금 굵게, 아래 직급(또는 본직 부서)은 11px */
+export const NAME_TEXT = 'text-[0.8125rem] font-semibold';
+export const RANK_TEXT = 'text-[0.6875rem]';

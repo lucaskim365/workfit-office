@@ -14,7 +14,7 @@ import { useWorkPlanRosterOrder } from '@/features/workPlan/useWorkPlanRosterOrd
 import { EntryLine } from './EntryLine';
 import { lineToneOf } from './entryKind';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
-import { GROUP_TOP_EDGE, NAME_COL, dayColLook, dayHeadTone } from './gridLook';
+import { GROUP_TOP_EDGE, NAME_COL, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
 import { chairToCommittee, groupRoster, isChairAccount, isUnwrittenWeek, summarizeGroup } from './teamWeekGroups';
 
 /* 주간 보기 — 부서별로 접히는 조용한 표. 칸 안은 C 모양 줄 글, 칸을 누르면 칸 옆 상세 창(화면이 띄운다). */
@@ -406,13 +406,13 @@ export function WorkPlanTeamWeekTable({
         >
           <div className="flex items-center gap-1">
             {/* 이번 주 미작성 — 이름을 진한 주황으로(글자를 덧붙이지 않는다) */}
-            <span className={`truncate text-[0.71875rem] ${unwritten ? 'text-orange-700 dark:text-orange-300' : 'text-ink'}`} title={unwritten ? '이번 주 미작성' : undefined}>
+            <span className={`truncate ${NAME_TEXT} ${unwritten ? 'text-orange-700 dark:text-orange-300' : 'text-ink'}`} title={unwritten ? '이번 주 미작성' : undefined}>
               {displayName(member)}
             </span>
             <BirthdayMark userId={member.id} />
             {isMe && <span className="rounded bg-teal-soft/60 px-1 text-[0.5625rem] font-bold text-teal">나</span>}
           </div>
-          <div className="truncate text-[0.625rem] leading-tight text-ink3">{displayRank(member)}</div>
+          <div className={`truncate ${RANK_TEXT} leading-tight text-ink3`}>{displayRank(member)}</div>
         </th>
         {weekDates.map((d) => renderCell(member, [d], cellLook(d), o.key))}
       </tr>
