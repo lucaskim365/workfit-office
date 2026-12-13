@@ -43,13 +43,13 @@ export function RelatedDocSearchModal({
   const [tempSelected, setTempSelected] = useState<ApprovalDoc[]>([]);
   const [linkToo, setLinkToo] = useState(true);
 
-  const [scopeFilter, setScopeFilter] = useState<'all' | 'mine' | 'approver' | 'dept'>('all');
+  const [scopeFilter, setScopeFilter] = useState<'all' | 'mine' | 'approver' | 'postRead' | 'dept'>('all');
   const [selectedDocType, setSelectedDocType] = useState('전체 서식');
   const [dateRange, setDateRange] = useState('전체');
   const [limit, setLimit] = useState<number | 'all'>(10);
 
   // 모달 레벨 다차원 필터링을 위해 keyword를 비우고 본인이 권한을 가진 전체 문서를 훅에서 로드함
-  const { data: docs = [], isLoading } = useCompletedDocsForSelection({
+  const { data: docs = [], isLoading, postReadIds } = useCompletedDocsForSelection({
     userId,
     userDept,
     userDeptId,
@@ -73,6 +73,8 @@ export function RelatedDocSearchModal({
       list = list.filter((d) => d.drafterId === userId);
     } else if (scopeFilter === 'approver') {
       list = list.filter((d) => d.steps.some((s) => s.approverId === userId));
+    } else if (scopeFilter === 'postRead') {
+      list = list.filter((d) => postReadIds.has(d.id) || d.steps.some((s) => s.delegatedFromId === userId));
     } else if (scopeFilter === 'dept') {
       list = list.filter(
         (d) => d.visibility === '부서' && ((userDeptId && d.drafterDeptId === userDeptId) || (userDept && d.drafterDept === userDept))
@@ -112,7 +114,7 @@ export function RelatedDocSearchModal({
     }
 
     return list;
-  }, [docs, scopeFilter, selectedDocType, dateRange, keyword, userId, userDept, userDeptId]);
+  }, [docs, postReadIds, scopeFilter, selectedDocType, dateRange, keyword, userId, userDept, userDeptId]);
 
   // 4. 표시 제한 슬라이싱
   const displayDocs = useMemo(() => {
@@ -207,6 +209,7 @@ export function RelatedDocSearchModal({
                 <option value="all">전체 문서</option>
                 <option value="mine">내가 기안한 문서</option>
                 <option value="approver">내가 결재/합의한 문서</option>
+                <option value="postRead">후열로 받은 문서</option>
                 <option value="dept">우리 부서 공개 문서</option>
               </select>
             </div>

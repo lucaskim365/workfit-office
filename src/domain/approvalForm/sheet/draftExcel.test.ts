@@ -481,6 +481,76 @@ test('엑셀에서 줄을 통째로 지우지 않고 칸만 지워 위로 당긴
   assert.equal(after.rows[4][tpl.cols[2]], '12000');
 });
 
+test("표 아래 '합계' 칸이 입력 칸인 서식 — 칸을 끼워 넣어 합계 줄이 밀린 파일도 표의 끝을 찾는다(줄 표시가 옛 자리·지워짐)", async () => {
+  // 운영 법인카드 서식처럼 '합계' 글자 칸이 입력 칸이고, 그 아래에 맺음말 줄이 있다
+  let tpl = template();
+  tpl = setCellMeta(tpl, APPROVAL_NS.input, 6, 0, { type: 'text' });
+  tpl = recalculate(setCellValue(insertRow(tpl, 7), 7, 0, '위와 같이 신청합니다.'));
+  const got = await roundTrip(tpl, {}, extractValues(tpl));
+  // 표 끝에 칸을 두 줄 끼워 넣어 합계·맺음말이 두 줄 밀린다 — 이름(줄 표시)은 따라가지 않는다
+  let xlsx = insertRow(insertRow(got.xlsx, 6), 6);
+  [3, 4, 5, 6, 7].forEach((r, i) => {
+    xlsx = setX(setX(setX(xlsx, r, 0, String(i + 1)), r, 1, `내역${i + 1}`), r, 2, String((i + 1) * 1000));
+  });
+  const check = (names: XlsxNames, label: string) => {
+    const res = fillFromXlsx({ template: tpl, formKey: KEY, extras: {}, values: extractValues(tpl), refs: {}, xlsx, names });
+    assert.ok(res.ok, label);
+    assert.deepEqual(res.extras, { items: 2 }, `${label}: 표는 다섯 줄`);
+    assert.deepEqual(res.notes, [], label);
+    const after = applyValues(expandRepeats(tpl, res.extras), res.values, { recalc: true });
+    assert.deepEqual([3, 4, 5, 6, 7].map((r) => after.rows[r][tpl.cols[1]]), ['내역1', '내역2', '내역3', '내역4', '내역5'], label);
+    assert.equal(after.rows[8][tpl.cols[0]], '합계', `${label}: 합계 줄이 표 바로 아래`);
+    assert.equal(String(after.rows[8][tpl.cols[2]]), '15000', label);
+    assert.equal(after.rows[9][tpl.cols[0]], '위와 같이 신청합니다.', label);
+  };
+  check(got.names, '줄 표시가 옛 자리');
+  // 합계·맺음말 줄의 표시가 지워진 파일
+  const lost = Object.fromEntries(Object.entries(got.names.rows).filter(([, r]) => r < 6));
+  check({ ...got.names, rows: lost }, '줄 표시가 지워짐');
+});
+
+test("표 아래에 고칠 수 없는 글자가 없는 서식 — 입력 칸에 미리 쓴 '합계'로 표의 끝을 찾고, 고쳐 썼거나 같은 글자가 둘이면 자리를 옮기지 않는다", async () => {
+  const tpl = setCellMeta(template(), APPROVAL_NS.input, 6, 0, { type: 'text' });
+  const got = await roundTrip(tpl, {}, extractValues(tpl));
+  // 표 끝에 칸을 두 줄 끼워 넣어 합계가 두 줄 밀린다 — 이름(줄 표시)은 따라가지 않는다
+  let xlsx = insertRow(insertRow(got.xlsx, 6), 6);
+  [3, 4, 5, 6, 7].forEach((r, i) => {
+    xlsx = setX(setX(setX(xlsx, r, 0, String(i + 1)), r, 1, `내역${i + 1}`), r, 2, String((i + 1) * 1000));
+  });
+  const fill = (x: Sheet) => {
+    const res = fillFromXlsx({ template: tpl, formKey: KEY, extras: {}, values: extractValues(tpl), refs: {}, xlsx: x, names: got.names });
+    assert.ok(res.ok);
+    return res;
+  };
+  const res = fill(xlsx);
+  assert.deepEqual(res.extras, { items: 2 });
+  const after = applyValues(expandRepeats(tpl, res.extras), res.values, { recalc: true });
+  assert.equal(after.rows[8][tpl.cols[0]], '합계');
+  assert.equal(String(after.rows[8][tpl.cols[2]]), '15000');
+  // '합계'를 고쳐 쓴 파일, 표 안에도 '합계'라고 쓴 파일 — 어느 줄인지 알 수 없어 줄 표시대로 둔다(고치기 전과 같다)
+  assert.deepEqual(fill(setX(xlsx, 8, 0, '총계')).extras, {});
+  assert.deepEqual(fill(setX(xlsx, 4, 0, '합계')).extras, {});
+});
+
+test('표 둘이 붙은 서식 — 아래 표에 값을 써도 그 표의 줄(번호가 줄마다 같은 글자)을 기준으로 삼아 자리를 옮기지 않는다', async () => {
+  let tpl = createSheet(7, 2);
+  for (let r = 0; r < 6; r++) {
+    tpl = setCellValue(tpl, r, 0, String((r % 3) + 1));
+    tpl = setCellValue(tpl, r, 1, '2026.');
+    for (const c of [0, 1]) tpl = setCellMeta(tpl, APPROVAL_NS.input, r, c, { type: 'text' });
+    tpl = setRowMeta(tpl, APPROVAL_NS.repeat, r, r < 3 ? { id: 'a', label: 'A' } : { id: 'b', label: 'B' });
+  }
+  tpl = setCellValue(tpl, 6, 0, '끝');
+  const got = await roundTrip(tpl, {}, extractValues(tpl));
+  // 아래 표 첫 줄에만 쓴다 — 위 표의 안 쓴 줄들이 아래 표의 줄과 같은 글자다
+  const res = fillFromXlsx({ template: tpl, formKey: KEY, extras: {}, values: extractValues(tpl), refs: {}, xlsx: setX(got.xlsx, 3, 1, '2026.12.08'), names: got.names });
+  assert.ok(res.ok);
+  assert.deepEqual(res.extras, {});
+  assert.deepEqual(res.notes, []);
+  const s = applyValues(expandRepeats(tpl, res.extras), res.values, { recalc: true });
+  assert.deepEqual(s.rows.map((r) => r[s.cols[1]]), ['2026.', '2026.', '2026.', '2026.12.08', '2026.', '2026.', '']);
+});
+
 test('옛 버전에서 받은 양식 — 칸 배치가 그대로면 받고(칸 종류만 바뀜), 줄·열 구성이 바뀌었으면 받지 않는다', async () => {
   const old = template();
   const got = await roundTrip(old, {}, extractValues(old));

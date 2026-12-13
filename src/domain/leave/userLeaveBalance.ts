@@ -25,7 +25,9 @@ import { normalizeLegacyLeaveDoc, type NormalizedLeaveRecord } from './legacyAda
 import { docLinkType } from '@/domain/approvalDoc/linkType';
 import {
   allocateSubstitute,
+  pendingPlanDocs,
   substituteUseMinutes,
+  type PlanGrantState,
   type SubstituteDetail,
   type SubstituteLedgerEntry,
   type SubstituteSummary,
@@ -70,6 +72,8 @@ export interface UserLeaveBalance {
 
   // 대체휴무(대휴) 현황 — 분 단위, 원장 지급분을 오래된 것부터 사용(선입선출)
   substituteHoliday: SubstituteSummary;
+  /** 결재 완료된 휴일근무 사전 신청서 중 아직 지급 전 — 근무 다음 날 실제 근태로 들어온다(근무일 순) */
+  substitutePending: SubstitutePendingItem[];
 
   // 이력 데이터
   leaveHistory: Array<{
@@ -86,6 +90,14 @@ export interface UserLeaveBalance {
   }>;
   adjustmentHistory: LeaveAdjustmentTransaction[];
   myDocs: ApprovalDoc[];
+}
+
+export interface SubstitutePendingItem {
+  docId: string;
+  docNo: string;
+  workDate: string;
+  /** BEFORE_WORK: 근무 전·당일, WAITING: 근무일 지남(다음 날 아침 지급 또는 근태 확인 중) */
+  state: Extract<PlanGrantState, 'BEFORE_WORK' | 'WAITING'>;
 }
 
 export interface CalculateUserLeaveBalanceOptions {
@@ -264,6 +276,13 @@ export function calculateUserLeaveBalance(
     substituteUseMinutes(pendingSubDays),
     refDateStr,
   );
+  const substitutePending: SubstitutePendingItem[] = targetUserId
+    ? pendingPlanDocs(
+        approvalDocs.filter((d) => !d.cancelTargetDocId && String(d.drafterId ?? '').trim() === targetUserId),
+        myLedger,
+        refDateStr,
+      ).map((p) => ({ docId: p.doc.id, docNo: p.doc.docNo ?? '', workDate: p.workDate, state: p.state }))
+    : [];
 
   return {
     userId: targetUserId,
@@ -294,6 +313,7 @@ export function calculateUserLeaveBalance(
     advanceStatus,
 
     substituteHoliday,
+    substitutePending,
 
     leaveHistory: leaveHistory.sort((a, b) => b.startDate.localeCompare(a.startDate)),
     adjustmentHistory: empAdjustments.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
@@ -357,3 +377,10 @@ export function calculatePastLeaveYears(options: CalculateUserLeaveBalanceOption
   }
   return out;
 }
+
+/** 휴가 원장의 지급 대기 줄 — '지급 대기 · 근무일 12/13' */
+export const substitutePendingLabel = (p: Pick<SubstitutePendingItem, 'workDate'>) =>
+  `지급 대기 · 근무일 ${Number(p.workDate.slice(5, 7))}/${Number(p.workDate.slice(8, 10))}`;
+/** 지급 대기 줄의 보조 설명 */
+export const substitutePendingHint = (p: Pick<SubstitutePendingItem, 'state'>) =>
+  p.state === 'BEFORE_WORK' ? '근무 다음 날 실제 근무시간으로 지급됩니다' : '근태 기록을 확인하는 중입니다';

@@ -336,32 +336,77 @@ export function fillFromXlsx({ template, formKey, extras, values, refs, xlsx, na
   /** 받을 때 모양 — 줄마다 서식이 써 둔 글자(라벨)를 읽는다 */
   const gotShape = expandRepeats(gotTemplate, gotExtras);
   const flat = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim();
-  /** 그 줄에 서식이 써 둔 글자 — 기안자가 쓰는 칸·수식·시스템이 채우는 칸은 뺀다(엑셀에서 바뀌지 않는 글자만) */
-  const labelsOf = (g: number): { xc: number; text: string }[] =>
-    gotShape.cols.flatMap((col, c) => {
+  type Label = { xc: number; text: string };
+  /**
+   * 그 줄에 서식이 써 둔 글자 — 수식·시스템이 채우는 칸은 뺀다.
+   * fixed: 기안자가 고칠 수 없는 글자(엑셀에서 바뀌지 않는다). preset: 입력 칸에 미리 써 둔 글자('합계' 칸을 입력 칸으로 둔 서식)
+   */
+  const labelsOf = (g: number): { fixed: Label[]; preset: Label[] } => {
+    const out = { fixed: [] as Label[], preset: [] as Label[] };
+    gotShape.cols.forEach((col, c) => {
       const xc = names.cols[colName(c)];
       const text = flat(gotShape.rows[g]?.[col]);
       const p = approvalCellProps(gotShape, g, c);
-      if (xc === undefined || !text || draftInputOf(gotShape, g, c) || gotShape.formulas[cellKey(g, col)] !== undefined || p.bind || p.autoNo || p.guide) return [];
-      return [{ xc, text }];
+      if (xc === undefined || !text || gotShape.formulas[cellKey(g, col)] !== undefined || p.bind || p.autoNo || p.guide) return;
+      (draftInputOf(gotShape, g, c) ? out.preset : out.fixed).push({ xc, text });
     });
-  const labelsAt = (labels: { xc: number; text: string }[], x: number) => labels.every((l) => flat(xlsx.rows[x]?.[xlsx.cols[l.xc]]) === l.text);
-  /** 표 아래 첫 라벨 줄이 이름이 가리키는 자리에 없으면, 그 글자가 있는 줄을 찾아 표 아래 줄들의 자리를 옮긴다 */
+    return out;
+  };
+  const labelsAt = (labels: Label[], x: number) => labels.every((l) => flat(xlsx.rows[x]?.[xlsx.cols[l.xc]]) === l.text);
+  /**
+   * 표 아래 줄이 이름이 가리키는 자리에 없으면, 그 줄의 글자가 있는 줄을 찾아 표 아래 줄들의 자리를 옮긴다.
+   * 고칠 수 없는 글자가 있는 줄을 위에서부터 보고(이름이 지워졌거나 글자를 못 찾으면 그 아래 줄로),
+   * 그런 줄로 못 찾으면 입력 칸에 미리 써 둔 글자로 찾는다 — 기안자가 고쳤을 수 있는 글자라 파일에 꼭 한 줄만 있을 때만 믿는다
+   */
   const realign = (first: number, len: number, above: number | undefined) => {
-    let g = first + len;
-    while (g < got.length && labelsOf(g).length === 0) g++;
-    const at = g < got.length ? xMap[g] : undefined;
-    if (at === undefined) return;
-    const labels = labelsOf(g);
-    if (labelsAt(labels, at)) return;
-    let y = (above ?? -1) + 1;
-    while (y <= lastXRow && !labelsAt(labels, y)) y++;
-    if (y > lastXRow) return;
-    const delta = y - at;
-    for (let k = first + len; k < got.length; k++) if (xMap[k] !== undefined) xMap[k] = xMap[k]! + delta;
-    // 표 안 줄의 이름 — 표 밖으로 나간 자리를 가리키면 버린다
-    const below = xMap[first + len];
-    for (let k = first; k < first + len; k++) if (xMap[k] !== undefined && below !== undefined && xMap[k]! >= below) xMap[k] = undefined;
+    const from = (above ?? -1) + 1;
+    /** 표 아래 줄 g 가 올린 파일의 y 줄에 있다 — 표 아래 줄들의 자리를 거기에 맞춘다 */
+    const moveTo = (g: number, y: number) => {
+      // 옮길 거리 — 이 줄의 이름이 없으면 표 아래에서 이름이 남은 가장 가까운 줄을 기준으로(줄 사이 간격은 받을 때 그대로라고 본다)
+      let ref = xMap[g] === undefined ? undefined : { k: g, x: xMap[g]! };
+      for (let d = 1; !ref && (g - d >= first + len || g + d < got.length); d++) {
+        for (const k of [g - d, g + d]) {
+          if (!ref && k >= first + len && k < got.length && xMap[k] !== undefined) ref = { k, x: xMap[k]! };
+        }
+      }
+      const delta = ref ? y + (ref.k - g) - ref.x : 0;
+      for (let k = first + len; k < got.length; k++) if (xMap[k] !== undefined) xMap[k] = xMap[k]! + delta;
+      xMap[g] = y;
+      // 표 바로 아래 줄의 이름이 없으면 표의 끝을 알 수 없다 — 찾은 줄에서 거슬러 자리를 준다
+      for (let k = g - 1; k >= first + len && xMap[k] === undefined; k--) xMap[k] = y - (g - k);
+      // 그 아래로 이름이 지워진 줄 — 바로 윗줄 다음 자리에 제 글자가 있거나, 쓸 칸이 없는 줄(날짜·서명 등)이면 그 자리로 본다
+      const used = new Set(xMap);
+      for (let k = g + 1; k < got.length; k++) {
+        const x = xMap[k - 1] === undefined ? undefined : xMap[k - 1]! + 1;
+        if (xMap[k] !== undefined || x === undefined || x > lastXRow || used.has(x)) continue;
+        const own = labelsOf(k);
+        const fits = own.fixed.length ? labelsAt(own.fixed, x) : !gotShape.cols.some((_, c) => fillable(gotShape, k, c, skipNames));
+        if (fits) {
+          xMap[k] = x;
+          used.add(x);
+        }
+      }
+      // 표 안 줄의 이름 — 표 밖으로 나간 자리를 가리키면 버린다
+      const below = xMap[first + len];
+      for (let k = first; k < first + len; k++) if (xMap[k] !== undefined && below !== undefined && xMap[k]! >= below) xMap[k] = undefined;
+    };
+    for (let g = first + len; g < got.length; g++) {
+      const labels = labelsOf(g).fixed;
+      if (labels.length === 0) continue;
+      if (xMap[g] !== undefined && labelsAt(labels, xMap[g]!)) return;
+      let y = from;
+      while (y <= lastXRow && !labelsAt(labels, y)) y++;
+      if (y <= lastXRow) return moveTo(g, y);
+    }
+    for (let g = first + len; g < got.length; g++) {
+      // 다른 표의 줄은 같은 글자(번호·'2026.')가 줄마다 있어 기준으로 쓰지 않는다
+      const labels = got[g].startsWith('s') ? [] : labelsOf(g).preset;
+      if (labels.length === 0) continue;
+      if (xMap[g] !== undefined && labelsAt(labels, xMap[g]!)) return;
+      const hits: number[] = [];
+      for (let y = from; y <= lastXRow && hits.length < 2; y++) if (labelsAt(labels, y)) hits.push(y);
+      if (hits.length === 1) return moveTo(g, hits[0]);
+    }
   };
 
   // 반복 구간 — 올린 파일에서 구간이 차지한 줄(구간 위·아래 줄 사이 전부). 넣은 줄·지운 줄이 여기서 드러난다

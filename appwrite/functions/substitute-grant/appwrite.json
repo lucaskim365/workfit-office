@@ -1,0 +1,17 @@
+{
+  "projectId": "6a8288390007f641306d",
+  "functions": [
+    {
+      "$id": "substitute-grant",
+      "name": "Substitute Grant",
+      "runtime": "node-22.0",
+      "entrypoint": "src/main.js",
+      "commands": "npm install",
+      "path": ".",
+      "execute": [],
+      "schedule": "0 22 * * *",
+      "scopes": ["documents.read", "documents.write"],
+      "timeout": 120
+    }
+  ]
+}

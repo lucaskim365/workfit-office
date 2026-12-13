@@ -42,6 +42,8 @@ export interface LeaveLedgerEntry {
 
   // 대체휴무(분 단위, 원장 기준)
   substituteHoliday: import('./substituteLedger').SubstituteSummary;
+  /** 휴일근무 사전 신청 — 근무 다음 날 지급 대기 */
+  substitutePending: UserLeaveBalance['substitutePending'];
 
   // 상세 이력 링크
   leaveHistory: UserLeaveBalance['leaveHistory'];
@@ -155,6 +157,7 @@ export function buildLeaveLedger(
       usageRate: balance.usageRate,
       advanceStatus: balance.advanceStatus,
       substituteHoliday: balance.substituteHoliday,
+      substitutePending: balance.substitutePending,
       leaveHistory: balance.leaveHistory,
       adjustmentHistory: balance.adjustmentHistory,
       isRetired: balance.isRetired,

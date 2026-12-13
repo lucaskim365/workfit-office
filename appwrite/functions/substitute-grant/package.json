@@ -1,0 +1,13 @@
+{
+  "name": "workfit-substitute-grant",
+  "version": "1.0.0",
+  "description": "Appwrite Function — 휴일근무 사전 신청서를 근무 다음 날 실제 근태로 대체휴무 지급(매일 07:00 KST)",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js"
+  },
+  "dependencies": {
+    "node-appwrite": "^17.0.0"
+  }
+}

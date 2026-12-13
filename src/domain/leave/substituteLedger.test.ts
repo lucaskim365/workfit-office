@@ -1,13 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  actualGrantEntryOf,
+  adjustEntryOf,
   allocateSubstitute,
+  creditedHolidayMinutes,
   formatMinutes,
   grantEntryOf,
   holidayWorkMinutes,
   isHolidayWorkDoc,
   missingLedgerEntries,
+  pendingPlanDocs,
+  planGrantStateOf,
+  PLAN_ESTIMATE_NOTE,
   revokeEntryOf,
+  substituteGrantMinutes,
   substituteUseMinutes,
   type SubstituteLedgerEntry,
 } from './substituteLedger';
@@ -45,28 +52,43 @@ test('휴일근로 판정 — 서식·근무 구분(없으면 주말)', () => {
   assert.equal(isHolidayWorkDoc(doc({ docType: '휴가' })), false);
 });
 
-test('지급 줄 — 510분 근로 → 765분, 유효기간 1년, 완료 문서만', () => {
+test('지급 줄 — 510분 근로는 8시간까지 인정 → 720분, 유효기간 1년, 완료 문서만', () => {
   const g = grantEntryOf(doc(), policy, NOW)!;
   assert.equal(g.id, 'SHL-G-D1');
   assert.equal(g.kind, 'GRANT');
-  assert.equal(g.minutes, 765);
+  assert.equal(g.minutes, 720);
   assert.equal(g.workMinutes, 510);
+  assert.equal(g.note, '8시간까지 인정');
   assert.equal(g.userId, 'U1');
   assert.equal(g.workDate, '2026-11-08');
   assert.equal(g.expiresOn, '2027-11-08');
   assert.equal(g.sourceDocNo, 'AP-261108-001');
+  assert.equal(grantEntryOf(doc({}, { workStart: '09:00', workEnd: '18:00' }), policy, NOW)!.minutes, 720);
+  assert.equal(grantEntryOf(doc({}, { workStart: '09:00', workEnd: '18:00' }), policy, NOW)!.note, '');
   assert.equal(grantEntryOf(doc({}, { workStart: '09:00', workEnd: '09:01' }), policy, NOW)!.minutes, 1); // 1.5 → 1 버림
   assert.equal(grantEntryOf(doc({ status: '진행중' }), policy, NOW), null);
   assert.equal(grantEntryOf(doc({}, { workKind: '연장' }), policy, NOW), null);
   assert.equal(grantEntryOf(doc({}, { workStart: '' }), policy, NOW), null);
 });
 
-test('차감 줄 — 지급과 같은 분을 음수로', () => {
-  const r = revokeEntryOf(grantEntryOf(doc(), policy, NOW)!, NOW);
+test('인정·지급 분 — 8시간 상한', () => {
+  assert.equal(creditedHolidayMinutes(389), 389);
+  assert.equal(creditedHolidayMinutes(600), 480);
+  assert.equal(substituteGrantMinutes(390), 585);
+  assert.equal(substituteGrantMinutes(480), 720);
+  assert.equal(substituteGrantMinutes(600), 720);
+  assert.equal(substituteGrantMinutes(0), 0);
+  assert.equal(substituteGrantMinutes(-5), 0);
+});
+
+test('차감 줄 — 지급(+조정)과 같은 분을 음수로', () => {
+  const g = grantEntryOf(doc(), policy, NOW)!;
+  const r = revokeEntryOf(g, NOW);
   assert.equal(r.id, 'SHL-R-D1');
   assert.equal(r.kind, 'REVOKE');
-  assert.equal(r.minutes, -765);
+  assert.equal(r.minutes, -720);
   assert.equal(r.sourceDocId, 'D1');
+  assert.equal(revokeEntryOf(g, NOW, -135).minutes, -585);
 });
 
 test('대조 — 빠진 지급·차감만, 두 번 돌려도 그대로', () => {
@@ -83,30 +105,73 @@ const planDoc = (over: Record<string, unknown> = {}, fv: Record<string, unknown>
   ...over,
 });
 
-test('사전 신청서 — 결재 완료면 예정 근무 시간 × 1.5 지급(평일 공휴일도)', () => {
+test('사전 신청서 — 결재 완료 때는 지급하지 않는다(근무 뒤 실제 근태로)', () => {
   assert.equal(isHolidayWorkDoc(planDoc()), true); // 2026-12-25 는 금요일(공휴일)
   assert.equal(isHolidayWorkDoc(planDoc({}, { planDate: '' })), false);
-  const g = grantEntryOf(planDoc(), policy, NOW)!;
-  assert.equal(g.id, 'SHL-G-P1');
-  assert.equal(g.workDate, '2026-12-25');
-  assert.equal(g.workMinutes, 240);
-  assert.equal(g.minutes, 360);
-  assert.equal(g.expiresOn, '2027-12-25');
-  assert.equal(grantEntryOf(planDoc({}, { planHours: '' }), policy, NOW), null);
-  assert.equal(grantEntryOf(planDoc({ status: '진행중' }), policy, NOW), null);
+  assert.equal(grantEntryOf(planDoc(), policy, NOW), null);
+  assert.deepEqual(missingLedgerEntries([planDoc()], [], policy, NOW), []);
 });
 
-test('같은 사람·같은 근무일은 한 번만 지급 — 사전·사후 둘 다 완료, 먼저 지급된 쪽이 취소되면 남은 쪽 지급', () => {
+test('사전 신청서 실제 근무 지급 — 389분 → 583분, 600분 → 720분(8시간까지)', () => {
+  const g = actualGrantEntryOf(planDoc(), 389, NOW)!;
+  assert.equal(g.id, 'SHL-G-P1');
+  assert.equal(g.kind, 'GRANT');
+  assert.equal(g.workDate, '2026-12-25');
+  assert.equal(g.workMinutes, 389);
+  assert.equal(g.minutes, 583);
+  assert.equal(g.expiresOn, '2027-12-25');
+  assert.equal(g.createdBy, '시스템');
+  assert.equal(g.note, '사전 신청 · 실제 근무 6시간 29분');
+  const capped = actualGrantEntryOf(planDoc(), 600, NOW, { by: '관리자' })!;
+  assert.equal(capped.minutes, 720);
+  assert.equal(capped.createdBy, '관리자');
+  assert.equal(capped.note, '사전 신청 · 실제 근무 10시간(8시간까지 인정)');
+  assert.equal(actualGrantEntryOf(planDoc(), 0, NOW), null);
+  assert.equal(actualGrantEntryOf(doc(), 300, NOW), null); // 사후 신청서는 대상 아님
+});
+
+test('예전 규칙 지급 조정 — 720(예정) → 실제 390분이면 -135, 상한 넘으면 0', () => {
+  const old: SubstituteLedgerEntry = { ...actualGrantEntryOf(planDoc(), 480, NOW)!, note: PLAN_ESTIMATE_NOTE };
+  const a = adjustEntryOf(old, 390, NOW);
+  assert.equal(a.id, 'SHL-A-P1');
+  assert.equal(a.kind, 'ADJUST');
+  assert.equal(a.minutes, -135);
+  assert.equal(a.sourceDocId, 'P1');
+  assert.equal(adjustEntryOf(old, 540, NOW).minutes, 0);
+  const r = allocateSubstitute([old, a], 0, 0, '2026-12-26');
+  assert.equal(r.totalMin, 585);
+});
+
+test('사전 신청서 지급 상태 — 근무 전·대기·지급·취소, 같은 날 다른 문서 지급', () => {
+  const today = '2026-12-26';
+  const pre = planDoc();
+  assert.equal(planGrantStateOf(pre, [], '2026-12-25'), 'BEFORE_WORK');
+  assert.equal(planGrantStateOf(pre, [], today), 'WAITING');
+  const grant = actualGrantEntryOf(pre, 389, NOW)!;
+  assert.equal(planGrantStateOf(pre, [grant], today), 'GRANTED');
+  const old = { ...grant, note: PLAN_ESTIMATE_NOTE };
+  assert.equal(planGrantStateOf(pre, [old], today), 'WAITING'); // 예정 시간 지급은 조정 전까지 대기
+  assert.equal(planGrantStateOf(pre, [old, adjustEntryOf(old, 389, NOW)], today), 'GRANTED');
+  assert.equal(planGrantStateOf({ ...pre, status: '취소완료' }, [], today), 'CANCELLED');
+  const post = grantEntryOf(doc({ id: 'D9' }, { workDate: '2026-12-25' }), policy, NOW)!;
+  assert.equal(planGrantStateOf(pre, [post], today), 'GRANTED');
+  assert.deepEqual(pendingPlanDocs([pre, planDoc({ id: 'P2', status: '진행중' })], [], today).map((p) => [p.doc.id, p.state]), [['P1', 'WAITING']]);
+});
+
+test('같은 사람·같은 근무일은 한 번만 지급 — 실제 근무 지급이 있으면 사후 신청서는 건너뜀, 취소되면 사후로 지급', () => {
   const pre = planDoc({}, { planDate: '2026-11-08' });
   const post = doc();
-  assert.deepEqual(missingLedgerEntries([pre, post], [], policy, NOW).map((e) => e.id), ['SHL-G-P1']);
-  const preGrant = grantEntryOf(pre, policy, NOW)!;
-  assert.deepEqual(missingLedgerEntries([post], [preGrant], policy, NOW), []);
+  const preGrant = actualGrantEntryOf(pre, 389, NOW)!;
+  assert.deepEqual(missingLedgerEntries([pre, post], [preGrant], policy, NOW), []);
   // 다른 사람·다른 날은 따로 지급
   assert.equal(missingLedgerEntries([doc({ drafterId: 'U2' })], [preGrant], policy, NOW).length, 1);
   // 사전 문서가 취소되어 차감까지 들어갔으면 사후 문서로 지급
   const revoked = [preGrant, revokeEntryOf(preGrant, NOW)];
   assert.deepEqual(missingLedgerEntries([{ ...pre, status: '취소완료' }, post], revoked, policy, NOW).map((e) => e.id), ['SHL-G-D1']);
+  // 취소완료로 넘어오면 차감은 조정까지 포함
+  const old = { ...actualGrantEntryOf(pre, 480, NOW)!, note: PLAN_ESTIMATE_NOTE };
+  const adj = adjustEntryOf(old, 390, NOW);
+  assert.equal(missingLedgerEntries([{ ...pre, status: '취소완료' }], [old, adj], policy, NOW)[0].minutes, -585);
 });
 
 test('사용 분 — 종일 480·반차 240·반반차 120', () => {

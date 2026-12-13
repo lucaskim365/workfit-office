@@ -27,7 +27,7 @@ test('완료 → 지급 한 줄, 다시 불러도 그대로', async () => {
   const rec = createSubstituteLedgerRecorder(b, async () => policy);
   assert.equal(await rec.recordForDoc(doc('완료')), 1);
   assert.equal(await rec.recordForDoc(doc('완료')), 0);
-  assert.equal(b.rows.get('SHL-G-D1')!.minutes, 765);
+  assert.equal(b.rows.get('SHL-G-D1')!.minutes, 720); // 510분 근로 → 8시간까지 인정
 });
 
 test('시행대기도 완료로 본다', async () => {
@@ -41,7 +41,7 @@ test('취소완료 → 차감 한 줄', async () => {
   const rec = createSubstituteLedgerRecorder(b, async () => policy);
   await rec.recordForDoc(doc('완료'));
   assert.equal(await rec.recordForDoc(doc('취소완료')), 1);
-  assert.equal(b.rows.get('SHL-R-D1')!.minutes, -765);
+  assert.equal(b.rows.get('SHL-R-D1')!.minutes, -720);
 });
 
 test('다른 곳에서 먼저 넣었으면(같은 id) 건너뛴다', async () => {

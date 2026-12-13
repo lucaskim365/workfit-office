@@ -7,6 +7,7 @@
  *   - 조직·권한·직원(SNAPSHOT): 컬렉션을 통째로 읽어 두고 조건은 여기서 가린다 — 누가 묻든 같은 사본을 쓴다.
  *     권한·소속을 바꾸면 최대 ttlMs 뒤에 반영된다.
  *   - 그 밖(근태 기록 등): 같은 조건의 조회 결과를 기억한다. 적재가 끝나면 비운다(clear).
+ *     비우지 못한 경우(다른 프로세스가 적재를 받음 등)에도 recordTtlMs 뒤에는 새로 읽는다.
  *   - 한 번 되묻는 데 callTimeoutMs 를 넘기면 포기한다(ReadBusyError) — 서로 기다리는 상태가 한도까지 가지 않고 풀린다.
  */
 import { Query } from 'node-appwrite';
@@ -60,7 +61,28 @@ export function applyQueries(docs, queries) {
   return { documents: limit ? rows.slice(0, Number(limit.values[0])) : rows, total };
 }
 
-export function createReads({ ttlMs = 60_000, recordTtlMs = 10 * 60_000, callTimeoutMs = 3000, now = Date.now } = {}) {
+/** 제한 시간을 넘기면 ReadBusyError 로 끝낸다. 늦게 온 응답은 버린다. */
+function timedCall(promise, ms) {
+  let timer;
+  const limit = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new ReadBusyError()), ms);
+  });
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * 적재용 창구 — 읽기·쓰기 한 번마다 제한 시간을 둔다(기억하지 않는다). 서버가 막혔을 때 실행이 한도까지
+ * 붙잡히지 않고 실패로 끝나, 에이전트의 다음 전송이 이어서 채운다(적재는 몇 번을 받아도 결과가 같다).
+ */
+export function withCallTimeout(dbs, ms = 3000) {
+  return {
+    listDocuments: (...args) => timedCall(dbs.listDocuments(...args), ms),
+    createDocument: (...args) => timedCall(dbs.createDocument(...args), ms),
+    updateDocument: (...args) => timedCall(dbs.updateDocument(...args), ms),
+  };
+}
+
+export function createReads({ ttlMs = 60_000, recordTtlMs = 2 * 60_000, callTimeoutMs = 3000, now = Date.now } = {}) {
   /** key → { collection, expires, promise } */
   const cache = new Map();
 
@@ -77,13 +99,7 @@ export function createReads({ ttlMs = 60_000, recordTtlMs = 10 * 60_000, callTim
     return promise;
   };
 
-  const timed = (promise) => {
-    let timer;
-    const limit = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new ReadBusyError()), callTimeoutMs);
-    });
-    return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
-  };
+  const timed = (promise) => timedCall(promise, callTimeoutMs);
 
   /** 컬렉션 전체. 너무 크면 null */
   const loadAll = async (dbs, DB, collection) => {
