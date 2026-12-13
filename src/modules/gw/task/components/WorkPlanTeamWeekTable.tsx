@@ -21,6 +21,8 @@ import { chairToCommittee, groupRoster, isChairAccount, isUnwrittenWeek, summari
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 /** 칸당 보이는 줄 수 — 넘치면 '+N건 더' */
 const LINES_PER_CELL = 3;
+/** 이름 열 — 옅은 회색 바탕, 오른쪽 2px 선으로 일정 칸과 나눈다 */
+const NAME_COL = 'border-r-2 border-r-border-hi bg-[#f4f6f9] dark:bg-panel-alt/40';
 
 const plusDays = (date: string, days: number) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -100,6 +102,24 @@ export function WorkPlanTeamWeekTable({
     return map;
   }, [holidaysQuery.data]);
 
+  /**
+   * 날짜 열 모양 — 머리·중요 일정·사람 칸이 같이 쓴다.
+   * 세로 선(날짜 구분)은 가로 선보다 한 단계 진하게, 오늘은 좌우 2px 하늘 테두리, 토 옅은 파랑·일/공휴일 옅은 빨강 바탕.
+   */
+  const colLook = (date: string) => {
+    const i = weekDates.indexOf(date);
+    const edge = date === todayStr ? 'border-x-2 border-x-sky-300/80' : 'border-l border-l-border-hi';
+    const bg =
+      date === todayStr
+        ? 'bg-sky-50/70 dark:bg-sky-950/25'
+        : holidayOf.has(date) || i === 6
+          ? 'bg-rose-50/50 dark:bg-rose-950/15'
+          : i === 5
+            ? 'bg-blue-50/50 dark:bg-blue-950/20'
+            : '';
+    return { edge, bg };
+  };
+
   const companyPlanOf = useMemo(() => {
     const map = new Map<string, WorkPlan>();
     for (const p of workPlans) if (p.ownerUserId === '__COMPANY__') map.set(p.date, p);
@@ -114,15 +134,6 @@ export function WorkPlanTeamWeekTable({
   // 접은 부서 — 처음엔 모두 펼친다(모든 사람이 보이게)
   const [closed, setClosed] = useState<Set<string>>(() => new Set());
   const isOpen = (key: string) => forceOpen || !closed.has(key);
-  // 줄무늬는 부서마다 새로 세지 않고 표 전체 줄 순서로 — 부서를 넘어가도 번갈아 이어진다
-  const rowStart = new Map<string, number>();
-  {
-    let n = 0;
-    for (const g of groups) {
-      rowStart.set(g.key, n);
-      if (isOpen(g.key)) n += g.members.length;
-    }
-  }
   /** 마우스 옆 안내 — 누구의 며칠인지만(글자 최소) */
   const [hover, setHover] = useState<{ name: string; date: string; x: number; y: number } | null>(null);
   const toggle = (key: string) =>
@@ -257,12 +268,13 @@ export function WorkPlanTeamWeekTable({
     const holiday = holidayOf.get(date);
     // 일요일·공휴일 빨강, 토요일 파랑
     const tone = holiday || i === 6 ? 'text-rose-600' : i === 5 ? 'text-blue-600 dark:text-blue-300' : 'text-ink2';
+    const look = colLook(date);
     return (
       <th
         key={date}
         onClick={onOpenDay ? () => onOpenDay(date) : undefined}
         title={onOpenDay ? '그날 모두의 일정 보기' : undefined}
-        className={`border-b border-[#e4e8ee] px-2 py-1.5 text-left text-[0.71875rem] font-semibold ${isToday ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300' : tone} ${onOpenDay ? 'cursor-pointer' : ''}`}
+        className={`border-b border-b-border-hi ${look.edge} px-2 py-1.5 text-left text-[0.71875rem] font-semibold ${isToday ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300' : `${look.bg} ${tone}`} ${onOpenDay ? 'cursor-pointer' : ''}`}
       >
         {WEEKDAYS[i]} {Number(date.slice(8))}
         {isToday && <span className="font-normal"> · 오늘</span>}
@@ -280,7 +292,8 @@ export function WorkPlanTeamWeekTable({
     </colgroup>
   );
 
-  const tdBase = 'group/cell relative h-px border-b border-l border-[#eef0f3] px-1.5 py-1 align-top dark:border-border';
+  /** 칸 — 가로 선(사람 구분)은 border, 세로 선은 colLook 이 준다 */
+  const tdBase = 'group/cell relative h-px border-b border-b-border px-1.5 py-1 align-top';
 
   const renderCell = (member: User, dates: string[], tint: string, rowKey: string) => {
     const date = dates[0];
@@ -386,19 +399,22 @@ export function WorkPlanTeamWeekTable({
   const pinned = members.find((m) => m.id === actor.id) ?? null;
 
   /** 사람 한 줄 — dim 은 고정 줄과 겹치는 내 줄 */
-  const personRow = (member: User, o: { key: string; zebra: boolean; dim?: boolean }) => {
+  const personRow = (member: User, o: { key: string; dim?: boolean }) => {
     const isMe = member.id === actor.id;
     const unwritten = isUnwrittenWeek(member.id, cellOf, todayStr, weekDates);
-    const todayTint = (d: string) => (d === todayStr ? 'bg-sky-50/60 dark:bg-sky-950/20' : '');
+    const cellLook = (d: string) => {
+      const look = colLook(d);
+      return `${look.edge} ${look.bg}`;
+    };
     return (
       <tr
         key={o.key}
-        className={`group/row ${o.zebra ? 'bg-[#f8f9fb] dark:bg-panel-alt/30' : 'bg-panel'} ${o.dim ? 'text-ink3 [&_*]:!text-ink3' : ''} hover:bg-[#fafbfc] dark:hover:bg-panel-alt/20`}
+        className={`group/row bg-panel ${o.dim ? 'text-ink3 [&_*]:!text-ink3' : ''} hover:bg-[#fafbfc] dark:hover:bg-panel-alt/20`}
       >
         <th
           scope="row"
           onClick={() => onOpenPerson(member)}
-          className={`cursor-pointer border-b border-[#eef0f3] px-2 py-1 text-left align-top font-normal dark:border-border`}
+          className={`${NAME_COL} cursor-pointer border-b border-b-border px-2 py-1 text-left align-top font-normal`}
         >
           <div className="flex items-center gap-1">
             {/* 이번 주 미작성 — 이름을 진한 주황으로(글자를 덧붙이지 않는다) */}
@@ -410,7 +426,7 @@ export function WorkPlanTeamWeekTable({
           </div>
           <div className="truncate text-[0.625rem] leading-tight text-ink3">{displayRank(member)}</div>
         </th>
-        {weekDates.map((d) => renderCell(member, [d], todayTint(d), o.key))}
+        {weekDates.map((d) => renderCell(member, [d], cellLook(d), o.key))}
       </tr>
     );
   };
@@ -425,7 +441,7 @@ export function WorkPlanTeamWeekTable({
         colSpan={8}
         onClick={o.onToggle}
         title={o.onToggle ? (o.opened ? '부서 접기' : '부서 펼치기') : undefined}
-        className={`sticky z-20 border-y border-y-[#d9dee6] px-2 py-1 text-left font-normal dark:border-border ${o.tone ?? 'bg-[#f1f3f6] dark:bg-panel-alt'} ${o.onToggle ? 'cursor-pointer select-none' : ''}`}
+        className={`sticky z-20 border-b border-t-2 border-b-border-hi border-t-[#c9d1dc] px-2 py-1 text-left font-normal ${o.tone ?? 'bg-[#e9edf2] dark:bg-panel-alt'} ${o.onToggle ? 'cursor-pointer select-none' : ''}`}
         style={{ top: `calc(var(--shell-top) + ${barHeight + headHeight}px)` }}
       >
         <div className="flex flex-wrap items-baseline gap-x-2 text-[0.6875rem] leading-tight">
@@ -482,19 +498,19 @@ export function WorkPlanTeamWeekTable({
           )}
       </div>
 
-      <div className="rounded-xl border border-[#e4e8ee] bg-panel [overflow-x:clip] dark:border-border">
+      <div className="rounded-xl border border-border-hi bg-panel [overflow-x:clip]">
         <table className="w-full table-fixed border-collapse text-left">
           {cols}
           <thead ref={headRef} className="sticky z-30 bg-panel" style={{ top: `calc(var(--shell-top) + ${barHeight}px)` }}>
             <tr>
-              <th className="border-b border-[#e4e8ee] px-2 py-1.5 text-[0.6875rem] font-semibold text-ink3">이름</th>
+              <th className={`${NAME_COL} border-b border-b-border-hi px-2 py-1.5 text-[0.6875rem] font-semibold text-ink3`}>이름</th>
               {weekDates.map((d, i) => dayHead(d, i))}
             </tr>
           </thead>
           <tbody>
             {/* 중요 일정 — 전사 공통 */}
             <tr>
-              <th className="border-b border-[#e4e8ee] px-2 py-1 text-[0.6875rem] font-semibold text-amber-700 dark:text-amber-300">중요 일정</th>
+              <th className={`${NAME_COL} border-b border-b-border px-2 py-1 text-[0.6875rem] font-semibold text-amber-700 dark:text-amber-300`}>중요 일정</th>
               {weekDates.map((date) => {
                 const plan = companyPlanOf.get(date);
                 const text = plan?.content?.trim() ?? '';
@@ -502,7 +518,7 @@ export function WorkPlanTeamWeekTable({
                   <td
                     key={date}
                     onClick={() => onOpenCompanySchedule?.(date, text, plan?.id)}
-                    className={`group/cell cursor-pointer border-b border-l border-[#e4e8ee] px-2 py-1 align-top text-[0.6875rem] text-rose-600 dark:border-border ${date === todayStr ? 'bg-sky-50/60 dark:bg-sky-950/20' : ''}`}
+                    className={`group/cell cursor-pointer border-b border-b-border ${colLook(date).edge} ${colLook(date).bg} px-2 py-1 align-top text-[0.6875rem] text-rose-600`}
                   >
                     {text ? (
                       <span className="line-clamp-2 whitespace-pre-line">{text}</span>
@@ -526,7 +542,7 @@ export function WorkPlanTeamWeekTable({
             {pinned && (
               <Fragment key="pinned">
                 {groupHead({ key: 'pinned', label: <span className="text-sky-700 dark:text-sky-300">내 일정</span>, tone: 'bg-sky-50 dark:bg-sky-950/40' })}
-                {personRow(pinned, { key: 'pinned', zebra: false })}
+                {personRow(pinned, { key: 'pinned' })}
               </Fragment>
             )}
 
@@ -561,10 +577,9 @@ export function WorkPlanTeamWeekTable({
                     ),
                   })}
                   {opened &&
-                    group.members.map((member, idx) =>
+                    group.members.map((member) =>
                       personRow(member, {
                         key: `${group.key}-${member.id}`,
-                        zebra: ((rowStart.get(group.key) ?? 0) + idx) % 2 === 1,
                         dim: !!pinned && member.id === actor.id,
                       }),
                     )}
