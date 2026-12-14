@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, PlayCircle } from 'lucide-react';
 import { Modal } from '@/shared/ui/Modal';
 
 interface HelpStep {
-  /** 영상 파일 이름 — public/help/workplan/<key>.webm */
+  /** 영상 파일 이름 — public/help/workplan/<key>.mp4 */
   key: string;
   title: string;
   lines: string[];
@@ -76,7 +76,7 @@ export const WORK_PLAN_HELP_STEPS: HelpStep[] = [
   },
 ];
 
-const videoSrc = (key: string) => `${import.meta.env.BASE_URL}help/workplan/${key}.webm`;
+const videoSrc = (key: string) => `${import.meta.env.BASE_URL}help/workplan/${key}.mp4`;
 
 interface WorkPlanHelpModalProps {
   open: boolean;
@@ -89,9 +89,11 @@ export function WorkPlanHelpModal({ open, onClose }: WorkPlanHelpModalProps) {
   const last = WORK_PLAN_HELP_STEPS.length - 1;
   const step = WORK_PLAN_HELP_STEPS[index];
 
-  // 열 때마다 처음부터
+  // 열 때마다 처음부터 — 지난번에 못 불러온 영상도 다시 시도
   useEffect(() => {
-    if (open) setIndex(0);
+    if (!open) return;
+    setIndex(0);
+    setMissing({});
   }, [open]);
 
   // ← → 로 넘기기

@@ -1,7 +1,7 @@
 /**
  * 업무계획 도움말 영상 녹화 — 개발 서버(3050)·개발 DB·테스터A 계정.
  *   node .claude/skills/run-app/rec-workplan-help.mjs [장면키...]
- * 결과: public/help/workplan/<키>.webm  (녹화 중 만든 테스터A 일정은 끝나고 지운다: cleanup)
+ * 결과: public/help/workplan/<키>.mp4  (VP9 webm 은 Chrome 에서 decode error — H.264 mp4 로)  (녹화 중 만든 테스터A 일정은 끝나고 지운다: cleanup)
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
@@ -138,7 +138,7 @@ for (const key of Object.keys(SCENES)) {
   await ctx.close(); await browser.close();
   const raw = readdirSync(RAW).find((f) => f.endsWith('.webm'));
   if (!ok || !raw) continue;
-  execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-ss', String(start), '-i', `${RAW}/${raw}`, '-vf', 'scale=1360:-2', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '36', '-row-mt', '1', '-an', `${OUT}/${key}.webm`]);
+  execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-ss', String(start), '-i', `${RAW}/${raw}`, '-vf', 'scale=1360:-2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', '-an', `${OUT}/${key}.mp4`]);
   console.log(key, '완료');
 }
 await revokeOutside();
