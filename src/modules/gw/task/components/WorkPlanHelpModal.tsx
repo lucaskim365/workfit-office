@@ -118,7 +118,7 @@ export function WorkPlanHelpModal({ open, onClose }: WorkPlanHelpModalProps) {
           <button type="button" onClick={() => setIndex((i) => i - 1)} disabled={index === 0} aria-label="이전 도움말" className={arrow}>
             <ChevronLeft size={28} />
           </button>
-          <div className="relative mx-auto aspect-[1360/820] w-full max-w-[calc((88vh-19rem)*1.66)] min-w-0 overflow-hidden rounded-xl border border-border bg-panel-alt">
+          <div className="relative mx-auto aspect-[1360/820] w-full max-w-[calc((88vh-19rem)*1.66)] min-w-0 overflow-hidden rounded-xl border border-border-hi bg-panel-alt">
             {missing[step.key] ? (
               <div className="grid h-full place-items-center text-ink3/40">
                 <PlayCircle size={56} strokeWidth={1.25} />
@@ -132,7 +132,8 @@ export function WorkPlanHelpModal({ open, onClose }: WorkPlanHelpModalProps) {
                 loop
                 playsInline
                 onError={() => setMissing((m) => ({ ...m, [step.key]: true }))}
-                className="h-full w-full object-contain"
+                // 영상은 흰 화면이 대부분이라 창 안에서 번쩍여 보인다 — 밝기를 조금 낮춘다
+                className="h-full w-full object-contain brightness-[0.86] contrast-[1.04]"
               />
             )}
           </div>
