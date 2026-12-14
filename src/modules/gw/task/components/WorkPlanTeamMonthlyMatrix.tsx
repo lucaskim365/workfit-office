@@ -10,6 +10,7 @@ import {
 } from '@/domain/calendarEvent/calendarDate';
 import { canMoveEntry, type DayCell, type DayEntry, type MemoPlanRef } from '@/domain/workPlan/dayEntries';
 import { EntryLine } from './EntryLine';
+import { ImportantScheduleText } from './ImportantScheduleText';
 import { ENTRY_GAP, GROUP_TOP_EDGE, IMPORTANT_HEAD, NAME_COL, NAME_COL_EDGE, PERSON_EDGE, IMPORTANT_CELL_BG, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
 import { weekOfMonth, weekOfMonthLabel } from '@/domain/workPlan/weekOfMonth';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
@@ -530,7 +531,7 @@ export function WorkPlanTeamMonthlyMatrix({
                           className={`group/cell cursor-pointer border-b border-b-border ${colLook(d).edge} ${IMPORTANT_CELL_BG} px-2 py-1 align-top text-[0.75rem] text-rose-600 ${!d.inCurrentMonth ? 'opacity-50' : ''}`}
                         >
                           {content ? (
-                            <span className="whitespace-pre-line break-words">{content}</span>
+                            <ImportantScheduleText text={content} />
                           ) : (
                             <span className="text-[0.6875rem] text-ink3 opacity-0 group-hover/cell:opacity-70">+ 등록</span>
                           )}

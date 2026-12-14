@@ -12,6 +12,7 @@ import { useHolidays } from '@/features/holiday/useHolidays';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { useWorkPlanRosterOrder } from '@/features/workPlan/useWorkPlanRosterOrder';
 import { EntryLine } from './EntryLine';
+import { ImportantScheduleText } from './ImportantScheduleText';
 import { lineToneOf } from './entryKind';
 import { weekOfMonthLabel } from '@/domain/workPlan/weekOfMonth';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
@@ -484,7 +485,7 @@ export function WorkPlanTeamWeekTable({
                     className={`group/cell cursor-pointer border-b border-b-border ${colLook(date).edge} ${IMPORTANT_CELL_BG} px-2 py-1 align-top text-[0.75rem] text-rose-600`}
                   >
                     {text ? (
-                      <span className="whitespace-pre-line break-words">{text}</span>
+                      <ImportantScheduleText text={text} />
                     ) : (
                       <span className="text-[0.6875rem] text-ink3 opacity-0 group-hover/cell:opacity-70">+ 등록</span>
                     )}
