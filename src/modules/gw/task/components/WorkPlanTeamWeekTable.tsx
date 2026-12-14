@@ -15,7 +15,7 @@ import { EntryLine } from './EntryLine';
 import { lineToneOf } from './entryKind';
 import { weekOfMonthLabel } from '@/domain/workPlan/weekOfMonth';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
-import { GROUP_TOP_EDGE, NAME_COL, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
+import { GROUP_TOP_EDGE, NAME_COL, PERSON_EDGE, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
 import { chairToCommittee, groupRoster, isChairAccount, isUnwrittenWeek, summarizeGroup } from './teamWeekGroups';
 
 /* 주간 보기 — 부서별로 접히는 조용한 표. 칸 안은 C 모양 줄 글, 칸을 누르면 칸 옆 상세 창(화면이 띄운다). */
@@ -256,7 +256,7 @@ export function WorkPlanTeamWeekTable({
   );
 
   /** 칸 — 가로 선(사람 구분)은 border, 세로 선은 colLook 이 준다 */
-  const tdBase = 'group/cell relative h-px border-b border-b-border px-1.5 py-1 align-top';
+  const tdBase = `group/cell relative h-px ${PERSON_EDGE} px-1.5 py-1 align-top`;
 
   const renderCell = (member: User, dates: string[], tint: string, rowKey: string) => {
     const date = dates[0];
@@ -377,7 +377,7 @@ export function WorkPlanTeamWeekTable({
         <th
           scope="row"
           onClick={() => onOpenPerson(member)}
-          className={`${NAME_COL} cursor-pointer border-b border-b-border px-2 py-1 text-left align-top font-normal`}
+          className={`${NAME_COL} cursor-pointer ${PERSON_EDGE} px-2 py-1 text-left align-top font-normal`}
         >
           <div className="flex items-center gap-1">
             {/* 이번 주 미작성 — 이름을 진한 주황으로(글자를 덧붙이지 않는다) */}

@@ -10,7 +10,7 @@ import {
 } from '@/domain/calendarEvent/calendarDate';
 import { canMoveEntry, type DayCell, type DayEntry, type MemoPlanRef } from '@/domain/workPlan/dayEntries';
 import { EntryLine } from './EntryLine';
-import { GROUP_TOP_EDGE, NAME_COL, NAME_COL_EDGE, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
+import { GROUP_TOP_EDGE, NAME_COL, NAME_COL_EDGE, PERSON_EDGE, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
 import { weekOfMonth, weekOfMonthLabel } from '@/domain/workPlan/weekOfMonth';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
 import { isChairAccount, isUnwrittenWeek } from './teamWeekGroups';
@@ -555,7 +555,7 @@ export function WorkPlanTeamMonthlyMatrix({
                       // 이번 주 미작성 — 이름을 진한 주황으로(글자를 덧붙이지 않는다)
                       const unwritten = isUnwrittenWeek(member.id, cellOf, todayStr, weekDates);
                       // 줄 아래 선 — 나는 맨 위라 굵은 선으로 다른 사람과 나눈다
-                      const edge = isMe && members.length > 1 ? 'border-b-2 border-b-[#c9d1dc]' : 'border-b border-b-border';
+                      const edge = isMe && members.length > 1 ? 'border-b-2 border-b-[#c9d1dc]' : PERSON_EDGE;
                       return (
                         <tr
                           key={`${week.weekNum}-${member.id}`}
