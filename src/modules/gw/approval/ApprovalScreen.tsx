@@ -386,6 +386,8 @@ export default function ApprovalScreen() {
   const [toolbarH, setToolbarH] = useState(60);
   /** 목록·상세 칸 — 쪽을 옮기거나 문서를 열 때 그 윗부분이 고정 툴바 바로 아래 보이게 화면을 올린다(목록이 따로 스크롤되지 않으므로) */
   const contentRef = useRef<HTMLDivElement>(null);
+  /** 문서를 연 좁은 목록(화면 높이 고정, 안에서 스크롤) — 연 문서 줄이 늘 보이게 */
+  const listScrollRef = useRef<HTMLDivElement>(null);
   const revealContentTop = useCallback(() => {
     const el = contentRef.current;
     if (!el) return;
@@ -468,6 +470,13 @@ export default function ApprovalScreen() {
   // 쪽 나누기 — 함·필터·정렬이 바뀌면 1쪽부터
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  useEffect(() => {
+    const box = listScrollRef.current;
+    if (!box || !selDoc) return;
+    const row = box.querySelector<HTMLElement>('[data-active="true"]');
+    if (row) row.scrollIntoView({ block: 'nearest' });
+    else box.scrollTop = 0;
+  }, [selDoc?.id, page]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     setPage(1);
   }, [box, doneFilter, todoFilter, rejectFilter, draftFilter, formFilter, unreadOnly, listOrder, companyView, searchQuery, searchBoxFilter]);
@@ -1130,9 +1139,9 @@ export default function ApprovalScreen() {
           <div ref={contentRef} className="flex items-start gap-3">
             {/* 목록 — 문서를 열기 전에는 전체 너비(한 줄 표), 열면 왼쪽 224px(두 줄 — 여러 문서를 빠르게 넘겨보기 좋게 분할 유지) */}
             {(
-              <div className={`min-w-0 flex flex-col self-start ${selDoc ? 'w-[12rem] shrink-0' : 'flex-1'}`}>
-              {/* 목록 상자는 따로 스크롤하지 않는다(쪽 나누기로 한 쪽 최대 50건) — 화면 스크롤 하나로만 움직여 이중 스크롤이 생기지 않게 */}
-              <div className="rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn">
+              <div className={`min-w-0 flex flex-col self-start ${selDoc ? 'sticky top-[calc(var(--shell-top)+0.5rem)] h-[calc(100dvh-var(--shell-top)-3.75rem)] w-[12rem] shrink-0' : 'flex-1'}`}>
+              {/* 넓은 목록은 따로 스크롤하지 않는다(화면 스크롤 하나). 문서를 연 좁은 목록은 화면 높이에 고정 — 목록만 안에서 스크롤하고 쪽 번호는 늘 맨 아래에. 높이에서 3.75rem = 위 틈 0.5rem + 아래 여백·바닥글(약 3.25rem) — 맨 아래까지 내려도 목록 머리가 탭 줄 뒤로 밀려 올라가지 않게 */}
+              <div className={`rounded-xl border border-border bg-panel flex flex-col min-w-0 shadow-sm animate-fadeIn ${selDoc ? "h-full min-h-0" : ""}`}>
 
                 {/* 문서를 연 동안 함 바꾸기 — 왼쪽 함 목록 대신. 바꾸면 그 함의 첫 문서를 연다 */}
                 {selDoc && (
@@ -1176,7 +1185,7 @@ export default function ApprovalScreen() {
                 })()}
 
                 {/* 목록 데이터 영역 */}
-                <div>
+                <div ref={listScrollRef} className={selDoc ? "min-h-0 flex-1 overflow-y-auto" : undefined}>
                   {isLoading && <div className="py-10 text-center text-[0.75rem] text-ink3">불러오는 중…</div>}
                   {!isLoading && displayedList.length === 0 && (
                     <div className="py-14 text-center text-[0.75rem] text-ink3">{searching ? '검색 조건과 일치하는 문서가 없습니다.' : unreadOnly && isTrackedBox ? '안읽은 문서가 없습니다.' : '문서가 없습니다.'}</div>
@@ -1248,6 +1257,7 @@ export default function ApprovalScreen() {
                       <button
                         key={d.id}
                         onClick={() => handleSelectDoc(d)}
+                        data-active={isActive ? 'true' : undefined}
                         title={stripe.label}
                         className={`flex w-full items-stretch gap-2.5 border-b border-b-border py-2 pl-2 pr-3 text-left transition-colors ${isActive ? 'bg-teal-soft/50' : 'hover:bg-panel-alt'}`}
                       >

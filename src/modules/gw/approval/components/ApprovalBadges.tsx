@@ -53,7 +53,7 @@ export function DocStatusBadge({ doc, me }: { doc: ApprovalDoc; me?: string }) {
   }
 
   return (
-    <div className="inline-flex items-center gap-1">
+    <div className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
       {doc.isPostApproval && (
         <span className="inline-flex items-center gap-0.5 rounded-md border border-rose-500/40 bg-rose-500/10 px-1.5 py-0.5 text-[0.625rem] font-extrabold text-rose-600 dark:text-rose-400">
           <AlertTriangle size={10} className="shrink-0" />
