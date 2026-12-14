@@ -4,7 +4,7 @@ import { SeatLayoutView } from './SeatLayoutView';
 import { useOrgTree } from '@/features/gw/useOrgTree';
 import { useEmployeeProfiles } from '@/features/employeeProfile/useEmployeeProfiles';
 import type { User } from '@/domain/user/schema';
-import { displayEmpNo, hasDisplayEmpNo, publicEmailOf } from '@/domain/user/publicContact';
+import { displayEmpNo, emptyContactText, formatPhone, hasDisplayEmpNo, isPrivateContact, publicEmailOf } from '@/domain/user/publicContact';
 import { Button } from '@/shared/ui/Button';
 
 // 테스트 계정 숨김은 사람 목록 repo 가 접속자 기준으로 처리한다([[testAccountVisibility]]).
@@ -200,29 +200,29 @@ export default function OrgChartScreen() {
 
                   <div>
                     <span className="block text-[0.6875rem] text-ink3">업무 이메일</span>
-                    {(selectedUser.position.includes('대표') || selectedUser.dept === '대표이사' || selectedUser.dept.includes('위원회')) && !publicEmailOf(selectedUser) ? (
-                      <span className="mt-1 block font-mono text-[0.6875rem] text-ink3 italic">비공개</span>
+                    {!(publicEmailOf(selectedUser) ?? (isPrivateContact(selectedUser) ? '' : selectedUser.email)) ? (
+                      <span className="mt-1 block font-mono text-[0.6875rem] text-ink3 italic">{emptyContactText(selectedUser)}</span>
                     ) : (
                       <a
                         href={`mailto:${publicEmailOf(selectedUser) ?? selectedUser.email}`}
                         className="mt-1 flex items-center gap-1 font-mono font-semibold text-teal hover:underline break-all"
                       >
                         <Mail size={12} className="shrink-0" />
-                        <span>{publicEmailOf(selectedUser) ?? (selectedUser.email || '-')}</span>
+                        <span>{publicEmailOf(selectedUser) ?? selectedUser.email}</span>
                       </a>
                     )}
                   </div>
 
                   <div>
                     <span className="block text-[0.6875rem] text-ink3">업무 연락처</span>
-                    {selectedUser.position.includes('대표') || selectedUser.dept === '대표이사' || selectedUser.dept.includes('위원회') ? (
-                      <span className="mt-1 block font-mono text-[0.6875rem] text-ink3 italic">비공개</span>
+                    {isPrivateContact(selectedUser) || !selectedProfile?.phone ? (
+                      <span className="mt-1 block font-mono text-[0.6875rem] text-ink3 italic">{emptyContactText(selectedUser)}</span>
                     ) : (
                       <span className="mt-1 flex items-center gap-1 font-mono font-semibold text-ink">
                         {selectedProfile?.phone ? (
                           <>
                             <Phone size={12} className="shrink-0 text-ink3" />
-                            <span>{selectedProfile.phone}</span>
+                            <span>{formatPhone(selectedProfile.phone)}</span>
                           </>
                         ) : '—'}
                       </span>
@@ -797,13 +797,10 @@ function EmergencyContactView({
 
     return sorted.map((u, idx) => {
       const profile = profileMap.get(u.id);
-      const isPrivate =
-        u.position.includes('대표') ||
-        u.dept === '대표이사' ||
-        u.dept.includes('위원회') ||
-        u.name === '대표이사';
+      // 연락처 비공개는 대표이사·부위원장만 — 나머지는 비어 있으면 '-'
+      const isPrivate = isPrivateContact(u);
 
-      const phone = profile?.phone || (u as any).phone || '';
+      const phone = formatPhone(profile?.phone || (u as any).phone || '');
       const email = u.email || '';
       const engName = (profile as any)?.engName || (u as any).engName || '';
 
@@ -818,6 +815,7 @@ function EmergencyContactView({
         duty: u.jobTitle || '',
         phone: isPrivate ? '' : phone,
         email: publicEmailOf(u) ?? (isPrivate ? '' : email),
+        emptyText: emptyContactText(u),
         isTopLeader: idx === 0 || u.position.includes('대표') || u.dept === '대표이사',
       };
     });
@@ -834,7 +832,7 @@ function EmergencyContactView({
         c.department.toLowerCase().includes(q) ||
         c.position.toLowerCase().includes(q) ||
         c.duty.toLowerCase().includes(q) ||
-        (c.phone && c.phone.includes(q)) ||
+        (c.phone && (c.phone.includes(q) || (/\d/.test(q) && c.phone.replace(/\D/g, '').includes(q.replace(/\D/g, ''))))) ||
         (c.email && c.email.toLowerCase().includes(q)),
     );
   }, [contactList, keyword]);
@@ -1029,7 +1027,7 @@ function EmergencyContactView({
                           </button>
                         </div>
                       ) : (
-                        <span className="text-ink3 text-[0.6875rem] italic">비공개</span>
+                        <span className="text-ink3 text-[0.6875rem] italic">{item.emptyText}</span>
                       )}
                     </td>
 
@@ -1055,7 +1053,7 @@ function EmergencyContactView({
                           </button>
                         </div>
                       ) : (
-                        <span className="text-ink3 text-[0.6875rem] italic">비공개</span>
+                        <span className="text-ink3 text-[0.6875rem] italic">{item.emptyText}</span>
                       )}
                     </td>
 

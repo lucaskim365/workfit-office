@@ -17,7 +17,7 @@ import {
 import { useOrgTree } from '@/features/gw/useOrgTree';
 import { useEmployeeProfiles } from '@/features/employeeProfile/useEmployeeProfiles';
 import type { User } from '@/domain/user/schema';
-import { displayEmpNo, publicEmailOf } from '@/domain/user/publicContact';
+import { displayEmpNo, emptyContactText, formatPhone, isPrivateContact, publicEmailOf } from '@/domain/user/publicContact';
 import MobileCommonHeader from './MobileCommonHeader';
 import MobileSeatLayoutView from './MobileSeatLayoutView';
 
@@ -526,12 +526,9 @@ function EmergencyContactMobileView({
     return validUsers
       .map((u) => {
         const profile = profileMap.get(u.id);
-        const isPrivate =
-          u.position.includes('대표') ||
-          u.dept === '대표이사' ||
-          u.dept.includes('위원회') ||
-          u.name === '대표이사';
-        const phone = isPrivate ? '' : (profile?.phone || (u as any).phone || '');
+        // 연락처 비공개는 대표이사·부위원장만 — 나머지는 비어 있으면 '-'
+        const isPrivate = isPrivateContact(u);
+        const phone = isPrivate ? '' : formatPhone(profile?.phone || (u as any).phone || '');
         const email = publicEmailOf(u) ?? (isPrivate ? '' : (u.email || ''));
 
         return {
@@ -553,7 +550,8 @@ function EmergencyContactMobileView({
           u.name.toLowerCase().includes(kw) ||
           u.dept.toLowerCase().includes(kw) ||
           u.position.toLowerCase().includes(kw) ||
-          u.phone.includes(kw)
+          u.phone.includes(kw) ||
+          (/\d/.test(kw) && u.phone.replace(/\D/g, '').includes(kw.replace(/\D/g, '')))
         );
       });
   }, [validUsers, profileMap, keyword]);
@@ -591,7 +589,7 @@ function EmergencyContactMobileView({
                     {c.phone}
                   </span>
                 ) : (
-                  <span className="text-ink3 italic">연락처 미등록</span>
+                  <span className="text-ink3 italic">{c.isPrivate ? '비공개' : '-'}</span>
                 )}
               </div>
             </div>
@@ -625,13 +623,9 @@ function EmployeeDetailModal({
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
-  const isPrivate =
-    user.position.includes('대표') ||
-    user.dept === '대표이사' ||
-    user.dept.includes('위원회') ||
-    user.name === '대표이사';
+  const isPrivate = isPrivateContact(user);
 
-  const phone = isPrivate ? '' : (profile?.phone || (user as any).phone || '');
+  const phone = isPrivate ? '' : formatPhone(profile?.phone || (user as any).phone || '');
   const email = publicEmailOf(user) ?? (isPrivate ? '' : (user.email || ''));
   const empNo = displayEmpNo(user);
 
@@ -732,7 +726,7 @@ function EmployeeDetailModal({
                 <div>
                   <span className="text-[0.625rem] text-ink3 block">전화번호</span>
                   <span className="font-mono font-bold text-ink text-[0.78125rem]">
-                    {phone || (isPrivate ? '비공개' : '미등록')}
+                    {phone || emptyContactText(user)}
                   </span>
                 </div>
               </div>
@@ -752,7 +746,7 @@ function EmployeeDetailModal({
                 <div className="min-w-0">
                   <span className="text-[0.625rem] text-ink3 block">이메일</span>
                   <span className="font-mono font-bold text-ink text-[0.75rem] truncate block">
-                    {email || (isPrivate ? '비공개' : '미등록')}
+                    {email || emptyContactText(user)}
                   </span>
                 </div>
               </div>
