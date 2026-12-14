@@ -8,8 +8,12 @@ export const NAME_COL = `${NAME_COL_EDGE} ${NAME_COL_BG}`;
 /** 사람과 사람 사이 가로 선 — 기본 칸 선(#e3e8f0)보다 조금 진하게, 날짜 세로 선(#d4dbe7)보다는 옅게 */
 export const PERSON_EDGE = 'border-b border-b-[#d9dfe8] dark:border-b-border-hi';
 
-/** 한 칸 안 업무 줄 사이 간격 — 4px(화면 배율과 상관없이 고정). 업무끼리 분리되어 보이게 */
-export const ENTRY_GAP = 'space-y-[4px]';
+/** 한 칸 안 업무 줄 사이 간격 — 2px(화면 배율과 상관없이 고정). 1px 은 붙어 보였음 */
+export const ENTRY_GAP = 'space-y-[2px]';
+
+/** 중요 일정 줄 — 예전 화면처럼 노란 칸. 이름 칸은 진한 노랑, 날짜 칸은 오늘·토·일·공휴일 구분 없이 늘 옅은 노랑 */
+export const IMPORTANT_HEAD = `${NAME_COL_EDGE} bg-amber-100/70 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300`;
+export const IMPORTANT_CELL_BG = 'bg-amber-50 dark:bg-amber-950/20';
 
 /** 묶음(부서·주차)이 바뀌는 굵은 위 선 */
 export const GROUP_TOP_EDGE = 'border-t-2 border-t-[#c9d1dc]';

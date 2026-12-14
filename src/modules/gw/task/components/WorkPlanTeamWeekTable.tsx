@@ -15,7 +15,7 @@ import { EntryLine } from './EntryLine';
 import { lineToneOf } from './entryKind';
 import { weekOfMonthLabel } from '@/domain/workPlan/weekOfMonth';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
-import { ENTRY_GAP, GROUP_TOP_EDGE, NAME_COL, PERSON_EDGE, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
+import { ENTRY_GAP, GROUP_TOP_EDGE, IMPORTANT_HEAD, NAME_COL, PERSON_EDGE, IMPORTANT_CELL_BG, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
 import { chairToCommittee, groupRoster, isChairAccount, isUnwrittenWeek, summarizeGroup } from './teamWeekGroups';
 
 /* 주간 보기 — 부서별로 접히는 조용한 표. 칸 안은 C 모양 줄 글, 칸을 누르면 칸 옆 상세 창(화면이 띄운다). */
@@ -473,7 +473,7 @@ export function WorkPlanTeamWeekTable({
           <tbody>
             {/* 중요 일정 — 전사 공통 */}
             <tr>
-              <th className={`${NAME_COL} border-b border-b-border px-2 py-1 text-[0.75rem] font-semibold text-amber-700 dark:text-amber-300`}>중요 일정</th>
+              <th className={`${IMPORTANT_HEAD} border-b border-b-border px-2 py-1 text-[0.75rem] font-bold`}>중요 일정</th>
               {weekDates.map((date) => {
                 const plan = companyPlanOf.get(date);
                 const text = plan?.content?.trim() ?? '';
@@ -481,7 +481,7 @@ export function WorkPlanTeamWeekTable({
                   <td
                     key={date}
                     onClick={() => onOpenCompanySchedule?.(date, text, plan?.id)}
-                    className={`group/cell cursor-pointer border-b border-b-border ${colLook(date).edge} ${colLook(date).bg} px-2 py-1 align-top text-[0.75rem] text-rose-600`}
+                    className={`group/cell cursor-pointer border-b border-b-border ${colLook(date).edge} ${IMPORTANT_CELL_BG} px-2 py-1 align-top text-[0.75rem] text-rose-600`}
                   >
                     {text ? (
                       <span className="whitespace-pre-line break-words">{text}</span>

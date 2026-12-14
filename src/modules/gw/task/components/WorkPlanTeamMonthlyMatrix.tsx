@@ -10,7 +10,7 @@ import {
 } from '@/domain/calendarEvent/calendarDate';
 import { canMoveEntry, type DayCell, type DayEntry, type MemoPlanRef } from '@/domain/workPlan/dayEntries';
 import { EntryLine } from './EntryLine';
-import { ENTRY_GAP, GROUP_TOP_EDGE, NAME_COL, NAME_COL_EDGE, PERSON_EDGE, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
+import { ENTRY_GAP, GROUP_TOP_EDGE, IMPORTANT_HEAD, NAME_COL, NAME_COL_EDGE, PERSON_EDGE, IMPORTANT_CELL_BG, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
 import { weekOfMonth, weekOfMonthLabel } from '@/domain/workPlan/weekOfMonth';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
 import { isChairAccount, isUnwrittenWeek } from './teamWeekGroups';
@@ -518,7 +518,7 @@ export function WorkPlanTeamMonthlyMatrix({
                     }}
                     className="bg-panel"
                   >
-                    <th className={`${NAME_COL} border-b border-b-border px-2 py-1 text-left text-[0.75rem] font-semibold text-amber-700 dark:text-amber-300`}>중요 일정</th>
+                    <th className={`${IMPORTANT_HEAD} border-b border-b-border px-2 py-1 text-left text-[0.75rem] font-bold`}>중요 일정</th>
                     {week.days.map((d) => {
                       const dayStr = d.dateStr;
                       const cPlan = companyPlansMap.get(dayStr);
@@ -527,7 +527,7 @@ export function WorkPlanTeamMonthlyMatrix({
                         <td
                           key={dayStr}
                           onClick={() => onOpenCompanySchedule?.(dayStr, content, cPlan?.id)}
-                          className={`group/cell cursor-pointer border-b border-b-border ${colCls(d)} px-2 py-1 align-top text-[0.75rem] text-rose-600 ${!d.inCurrentMonth ? 'opacity-50' : ''}`}
+                          className={`group/cell cursor-pointer border-b border-b-border ${colLook(d).edge} ${IMPORTANT_CELL_BG} px-2 py-1 align-top text-[0.75rem] text-rose-600 ${!d.inCurrentMonth ? 'opacity-50' : ''}`}
                         >
                           {content ? (
                             <span className="whitespace-pre-line break-words">{content}</span>
