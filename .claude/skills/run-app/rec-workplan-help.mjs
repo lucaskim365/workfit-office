@@ -4,9 +4,9 @@
  * 결과: public/help/workplan/<키>.mp4  (VP9 webm 은 Chrome 에서 decode error — H.264 mp4 로)  (녹화 중 만든 테스터A 일정은 끝나고 지운다: cleanup)
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import { cleanup, grantOutside, revokeOutside } from './rec-cleanup.mjs';
-import { open, glide, center, clickOn, typeSlow } from './rec-lib.mjs';
+import { open, glide, center, clickOn, typeSlow, startCapture } from './rec-lib.mjs';
 
 const RAW = process.env.RAW ?? 'C:/Users/user/AppData/Local/Temp/workfit-help-raw';
 const OUT = 'public/help/workplan';
@@ -130,15 +130,21 @@ await grantOutside();
 for (const key of Object.keys(SCENES)) {
   if (only.length && !only.includes(key)) continue;
   rmSync(RAW, { recursive: true, force: true }); mkdirSync(RAW, { recursive: true });
-  const { browser, ctx, page, t0 } = await open({ video: RAW });
-  const start = (Date.now() - t0) / 1000;
+  const { browser, ctx, page } = await open();
+  const stop = await startCapture(page, RAW);
+  await page.waitForTimeout(600);
   let ok = true;
   try { await SCENES[key](page); await page.waitForTimeout(800); }
   catch (e) { ok = false; console.log(key, '실패:', e.message.split('\n')[0]); await page.screenshot({ path: `${RAW}/../fail-${key}.png` }); }
+  const { list, count } = await stop();
   await ctx.close(); await browser.close();
-  const raw = readdirSync(RAW).find((f) => f.endsWith('.webm'));
-  if (!ok || !raw) continue;
-  execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-ss', String(start), '-i', `${RAW}/${raw}`, '-vf', 'scale=1360:-2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-crf', '28', '-preset', 'slow', '-movflags', '+faststart', '-an', `${OUT}/${key}.mp4`]);
+  if (!ok || !count) continue;
+  // 색 범위·색 공간을 표준(BT.709 제한 범위)으로 — 전체 범위(pc)로 두면 Chrome 이 물 빠진 색으로 보여 준다
+  execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list,
+    '-vf', 'fps=25,scale=1360:-2:flags=lanczos:out_range=tv:out_color_matrix=bt709,format=yuv420p',
+    '-c:v', 'libx264', '-profile:v', 'high', '-crf', '20', '-preset', 'slow', '-tune', 'animation',
+    '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+    '-movflags', '+faststart', '-an', `${OUT}/${key}.mp4`]);
   console.log(key, '완료');
 }
 await revokeOutside();

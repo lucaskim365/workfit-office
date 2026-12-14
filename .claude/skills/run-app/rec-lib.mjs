@@ -26,7 +26,7 @@ const CURSOR = `(() => {
 
 export async function open({ video, id = 'test1', pw = 'rec-1234' } = {}) {
   const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'], ...(process.env.SHOW_SCROLLBARS ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {}) });
-  const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 1, ...(video ? { recordVideo: { dir: video, size: VIEW } } : {}) });
+  const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 2, ...(video ? { recordVideo: { dir: video, size: VIEW } } : {}) });
   const t0 = Date.now();
   await ctx.addInitScript(CURSOR);
   const page = await ctx.newPage();
@@ -59,3 +59,35 @@ export async function clickOn(page, loc, pause = 500) {
   await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(pause);
 }
 export async function typeSlow(page, text) { await page.keyboard.type(text, { delay: 90 }); }
+
+/**
+ * 고화질 녹화 — 녹화 도구(recordVideo)는 화질이 낮아(VP8 1Mbps) 글자가 번지고 색이 바랜다.
+ * 브라우저 화면을 PNG 로 받아 두었다가 ffmpeg 로 묶는다. stop() 이 ffconcat 목록 파일 경로를 돌려준다.
+ */
+export async function startCapture(page, dir) {
+  const { mkdirSync, writeFileSync } = await import('node:fs');
+  mkdirSync(dir, { recursive: true });
+  const cdp = await page.context().newCDPSession(page);
+  const frames = [];
+  cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
+    const file = `${dir}/f${String(frames.length).padStart(5, '0')}.png`;
+    writeFileSync(file, Buffer.from(data, 'base64'));
+    frames.push({ file, t: metadata.timestamp });
+    await cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  });
+  await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
+  return async function stop() {
+    const end = Date.now() / 1000;
+    await cdp.send('Page.stopScreencast').catch(() => {});
+    await new Promise((r) => setTimeout(r, 300));
+    const lines = ['ffconcat version 1.0'];
+    frames.forEach((f, i) => {
+      const next = i + 1 < frames.length ? frames[i + 1].t : Math.max(end, f.t + 0.5);
+      lines.push(`file '${f.file}'`, `duration ${Math.max(0.01, next - f.t).toFixed(3)}`);
+    });
+    if (frames.length) lines.push(`file '${frames[frames.length - 1].file}'`);
+    const list = `${dir}/list.txt`;
+    writeFileSync(list, lines.join('\n'));
+    return { list, count: frames.length };
+  };
+}
