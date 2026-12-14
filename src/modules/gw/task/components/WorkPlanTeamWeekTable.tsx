@@ -15,7 +15,7 @@ import { EntryLine } from './EntryLine';
 import { lineToneOf } from './entryKind';
 import { weekOfMonthLabel } from '@/domain/workPlan/weekOfMonth';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
-import { GROUP_TOP_EDGE, NAME_COL, PERSON_EDGE, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
+import { ENTRY_GAP, GROUP_TOP_EDGE, NAME_COL, PERSON_EDGE, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
 import { chairToCommittee, groupRoster, isChairAccount, isUnwrittenWeek, summarizeGroup } from './teamWeekGroups';
 
 /* 주간 보기 — 부서별로 접히는 조용한 표. 칸 안은 C 모양 줄 글, 칸을 누르면 칸 옆 상세 창(화면이 띄운다). */
@@ -173,7 +173,7 @@ export function WorkPlanTeamWeekTable({
     const rows = dates.flatMap((date) => cellOf(member.id, date).entries.filter((entry) => !skip?.has(entry.key)).map((entry) => ({ date, entry })));
     return (
       <>
-        <div className="space-y-px">
+        <div className={ENTRY_GAP}>
           {rows.map(({ date, entry }) => {
             const line = (
               <EntryLine

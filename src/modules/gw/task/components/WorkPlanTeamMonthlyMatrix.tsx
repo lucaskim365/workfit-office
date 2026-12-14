@@ -10,7 +10,7 @@ import {
 } from '@/domain/calendarEvent/calendarDate';
 import { canMoveEntry, type DayCell, type DayEntry, type MemoPlanRef } from '@/domain/workPlan/dayEntries';
 import { EntryLine } from './EntryLine';
-import { GROUP_TOP_EDGE, NAME_COL, NAME_COL_EDGE, PERSON_EDGE, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
+import { ENTRY_GAP, GROUP_TOP_EDGE, NAME_COL, NAME_COL_EDGE, PERSON_EDGE, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
 import { weekOfMonth, weekOfMonthLabel } from '@/domain/workPlan/weekOfMonth';
 import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
 import { isChairAccount, isUnwrittenWeek } from './teamWeekGroups';
@@ -637,7 +637,7 @@ export function WorkPlanTeamMonthlyMatrix({
                                       </div>
                                     );
                                   })}
-                                  <div className={`min-h-[1.375rem] space-y-px ${canAdd ? 'pr-5' : ''}`}>
+                                  <div className={`min-h-[1.375rem] ${ENTRY_GAP} ${canAdd ? 'pr-5' : ''}`}>
                                     {entries.map((entry) => {
                                       const line = <EntryLine entry={entry} onOpen={onOpenEntry} wrap />;
                                       const item = entry.item;
