@@ -108,15 +108,15 @@ export function WorkPlanHelpModal({ open, onClose }: WorkPlanHelpModalProps) {
   const arrow = 'grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink3 transition-colors hover:bg-panel-alt hover:text-ink disabled:pointer-events-none disabled:opacity-25';
 
   return (
-    <Modal open={open} onClose={onClose} title="업무계획 사용법" width={1200} flush>
-      <div className="flex flex-col items-center gap-4 px-4 pb-5 pt-5">
-        <h3 className="text-[1.25rem] font-bold text-ink">{step.title}</h3>
+    <Modal open={open} onClose={onClose} title="업무계획 사용법" width={640} flush>
+      <div className="flex flex-col items-center gap-3 px-3 pb-4 pt-4">
+        <h3 className="text-[1.0625rem] font-bold text-ink">{step.title}</h3>
 
         <div className="flex w-full items-center gap-3">
           <button type="button" onClick={() => setIndex((i) => i - 1)} disabled={index === 0} aria-label="이전 도움말" className={arrow}>
             <ChevronLeft size={28} />
           </button>
-          <div className="relative mx-auto aspect-[1360/820] w-full max-w-[calc((88vh-17rem)*1.66)] min-w-0 overflow-hidden rounded-xl border border-border bg-panel-alt">
+          <div className="relative mx-auto aspect-[1360/820] w-full max-w-[calc((88vh-19rem)*1.66)] min-w-0 overflow-hidden rounded-xl border border-border bg-panel-alt">
             {missing[step.key] ? (
               <div className="grid h-full place-items-center text-ink3/40">
                 <PlayCircle size={56} strokeWidth={1.25} />
@@ -140,7 +140,7 @@ export function WorkPlanHelpModal({ open, onClose }: WorkPlanHelpModalProps) {
         </div>
 
         {/* 한 줄씩 — 줄바꿈하지 않는다 */}
-        <ul className="min-h-[5.5rem] space-y-1 whitespace-nowrap text-[0.875rem] leading-relaxed text-ink2">
+        <ul className="min-h-[4.75rem] space-y-0.5 whitespace-nowrap text-[0.8125rem] leading-relaxed text-ink2">
           {step.lines.map((line) => (
             <li key={line} className="flex gap-2">
               <span className="mt-[0.55rem] h-1 w-1 shrink-0 rounded-full bg-ink3" />
