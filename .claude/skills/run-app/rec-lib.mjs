@@ -25,7 +25,7 @@ const CURSOR = `(() => {
 })();`;
 
 export async function open({ video, id = 'test1', pw = 'rec-1234' } = {}) {
-  const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'], ...(process.env.SHOW_SCROLLBARS ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {}) });
   const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 1, ...(video ? { recordVideo: { dir: video, size: VIEW } } : {}) });
   const t0 = Date.now();
   await ctx.addInitScript(CURSOR);
