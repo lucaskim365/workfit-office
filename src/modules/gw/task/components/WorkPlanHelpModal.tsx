@@ -118,7 +118,7 @@ export function WorkPlanHelpModal({ open, onClose }: WorkPlanHelpModalProps) {
           <button type="button" onClick={() => setIndex((i) => i - 1)} disabled={index === 0} aria-label="이전 도움말" className={arrow}>
             <ChevronLeft size={28} />
           </button>
-          <div className="relative mx-auto aspect-[1360/820] w-full max-w-[calc((88vh-19rem)*1.66)] min-w-0 overflow-hidden rounded-xl border-2 border-[#b8c2d0] bg-panel-alt shadow-sm">
+          <div className="relative mx-auto aspect-[1680/1012] w-full max-w-[calc((88vh-19rem)*1.66)] min-w-0 overflow-hidden rounded-xl border-2 border-[#b8c2d0] bg-panel-alt shadow-sm">
             {missing[step.key] ? (
               <div className="grid h-full place-items-center text-ink3/40">
                 <PlayCircle size={56} strokeWidth={1.25} />

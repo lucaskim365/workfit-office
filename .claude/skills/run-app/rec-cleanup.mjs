@@ -34,3 +34,33 @@ export async function grantOutside() {
 export async function revokeOutside() {
   await fetch(`${B}/authAssignments/documents/${ASG}`, { method: 'DELETE', headers: H });
 }
+
+/** 영상 배경용 — 테스트 부서 다른 사람들의 이번 주 일정(있으면 건너뜀). 테스터A 것이 아니라 cleanup 이 지우지 않는다 */
+export async function seedTesters() {
+  const now = new Date().toISOString();
+  const rows = [
+    ['U025', '2026-12-14', '09:30', '10:30', '주간 회의'], ['U025', '2026-12-14', '14:00', '15:00', '거래처 통화'],
+    ['U025', '2026-12-15', '10:00', '12:00', '사업계획 초안'], ['U025', '2026-12-16', '13:00', '14:00', '품질 회의'],
+    ['U025', '2026-12-16', '15:00', '16:00', '자료 취합'], ['U025', '2026-12-18', '09:00', '10:00', '월말 정산'],
+    ['U026', '2026-12-14', '11:00', '12:00', '도면 검토'], ['U026', '2026-12-15', '13:30', '15:00', '현장 확인'],
+    ['U026', '2026-12-16', '09:00', '10:00', '샘플 발송'], ['U026', '2026-12-17', '10:00', '11:30', '교육 자료 검토'],
+    ['U026', '2026-12-19', '10:00', '13:00', '주말 근무'],
+    ['U027', '2026-12-14', '15:00', '16:00', '발주 확인'], ['U027', '2026-12-15', '09:30', '10:00', '시스템 점검'],
+    ['U027', '2026-12-17', '14:00', '15:30', '계약서 검토'], ['U027', '2026-12-18', '11:00', '12:00', '보고서 정리'],
+    ['U014', '2026-12-15', '10:00', '11:00', '설비 점검'], ['U014', '2026-12-17', '16:00', '17:00', '견적서 작성'],
+    ['U029', '2026-12-16', '10:00', '11:00', '시스템 점검'],
+  ];
+  const seq = {};
+  let n = 0;
+  for (const [owner, date, s, e, title] of rows) {
+    seq[date] = (seq[date] ?? 0) + 1;
+    const id = `WI-${date.replaceAll('-', '')}-08${String(seq[date]).padStart(2, '0')}`;
+    const ex = await fetch(`${B}/workPlanItems/documents/${id}`, { headers: H });
+    if (ex.ok) continue;
+    const data = { id, ownerUserId: owner, date, allDay: false, startTime: s, endTime: e, tagId: 'WT-0001', title, memo: '', routine: null, createdBy: owner, createdAt: now, updatedAt: now };
+    const r = await fetch(`${B}/workPlanItems/documents`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ documentId: id, data }) });
+    if (!r.ok) throw new Error(`시험 일정 넣기 실패 ${id} ${r.status}`);
+    n++;
+  }
+  if (n) console.log('테스트 부서 시험 일정', n, '건 넣음');
+}

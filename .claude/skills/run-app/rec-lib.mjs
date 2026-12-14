@@ -2,11 +2,14 @@
 import { chromium } from 'playwright-core';
 export const BASE = process.env.BASE ?? 'http://localhost:3050';
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-export const VIEW = { width: 1360, height: 820 };
+// 1600px 보다 좁으면 업무계획 윗줄(보기 전환·필터)이 두 줄이 된다
+export const VIEW = { width: 1680, height: 1012 };
 
 const CURSOR = `(() => {
   if (window.__fakeCursor) return; window.__fakeCursor = 1;
   const add = () => {
+    // 녹화 브라우저는 스크롤바를 숨긴다 — 남겨 둔 스크롤바 자리(scrollbar-gutter)가 오른쪽 빈 띠로 찍히지 않게
+    const st = document.createElement('style'); st.textContent = 'html{scrollbar-gutter:auto!important}'; document.head.appendChild(st);
     const c = document.createElement('div');
     c.id='__cur';
     c.style.cssText='position:fixed;left:0;top:0;width:22px;height:22px;z-index:2147483647;pointer-events:none;transform:translate(-3px,-2px)';
@@ -37,7 +40,8 @@ export async function open({ video, id = 'test1', pw = 'rec-1234' } = {}) {
   await page.fill('input[autocomplete="current-password"]', pw);
   await page.click('button:has-text("로그인")');
   await page.waitForSelector('input[autocomplete="current-password"]', { state: 'detached', timeout: 15000 }).catch(async (e) => { console.log(await page.locator('body').innerText().then(t=>t.slice(0,400))); throw e; });
-  await page.evaluate(() => localStorage.setItem('workPlan.guideSeen', '1'));
+  // 사용법 창은 닫아 두고, 부서는 테스트 부서만
+  await page.evaluate(() => { localStorage.setItem('workPlan.guideSeen', '1'); localStorage.setItem('workPlan.dept', '테스트'); });
   await page.waitForTimeout(1500);
   await page.evaluate(() => { history.pushState({}, '', '/gw/work-plan'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForTimeout(4000);

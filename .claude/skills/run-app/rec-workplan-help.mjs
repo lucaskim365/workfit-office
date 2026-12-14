@@ -5,7 +5,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
-import { cleanup, grantOutside, revokeOutside } from './rec-cleanup.mjs';
+import { cleanup, grantOutside, revokeOutside, seedTesters } from './rec-cleanup.mjs';
 import { open, glide, center, clickOn, typeSlow, startCapture } from './rec-lib.mjs';
 
 const RAW = process.env.RAW ?? 'C:/Users/user/AppData/Local/Temp/workfit-help-raw';
@@ -113,10 +113,10 @@ const SCENES = {
     await clickOn(page, page.getByRole('checkbox', { name: '완료' }).first().or(page.locator('[aria-label="완료"]').first()), 1500);
   },
   async others(page) {
-    const other = page.locator('table').getByText('품질 회의', { exact: true }).first();
+    const other = page.locator('table').getByText('사업계획 초안', { exact: true }).first();
     await clickOn(page, other, 2200);
     await page.keyboard.press('Escape'); await page.waitForTimeout(600);
-    const name = page.locator('table').getByText('이재원', { exact: true }).first();
+    const name = page.locator('table').getByText('테스터C', { exact: true }).first();
     await name.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
     await clickOn(page, name, 2500);
     await page.keyboard.press('Escape'); await page.waitForTimeout(800);
@@ -125,6 +125,7 @@ const SCENES = {
 
 const only = process.argv.slice(2);
 if (!only.length || only.includes('create')) await cleanup();
+await seedTesters();
 await grantOutside();
 
 for (const key of Object.keys(SCENES)) {
@@ -141,7 +142,7 @@ for (const key of Object.keys(SCENES)) {
   if (!ok || !count) continue;
   // 색 범위·색 공간을 표준(BT.709 제한 범위)으로 — 전체 범위(pc)로 두면 Chrome 이 물 빠진 색으로 보여 준다
   execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list,
-    '-vf', 'fps=25,scale=1360:-2:flags=lanczos:out_range=tv:out_color_matrix=bt709,format=yuv420p',
+    '-vf', 'fps=25,scale=1680:-2:flags=lanczos:out_range=tv:out_color_matrix=bt709,format=yuv420p',
     '-c:v', 'libx264', '-profile:v', 'high', '-crf', '20', '-preset', 'slow', '-tune', 'animation',
     '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
     '-movflags', '+faststart', '-an', `${OUT}/${key}.mp4`]);
