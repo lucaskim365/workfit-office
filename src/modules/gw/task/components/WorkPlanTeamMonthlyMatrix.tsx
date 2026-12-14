@@ -207,7 +207,7 @@ export function WorkPlanTeamMonthlyMatrix({
 
       const first = chunk[0];
       const last = chunk[6];
-      // weekNum 은 달력 줄 번호(내부 키·스크롤 순서), 화면에 보이는 주차는 title(목요일이 든 달 기준)
+      // weekNum 은 달력 줄 번호(내부 키·스크롤 순서), 화면에 보이는 주차는 title(수요일이 든 달 기준)
       const weekNum = Math.floor(i / 7) + 1;
       const wk = weekOfMonth(first.date);
       const title = !wk ? `${weekNum}주차` : wk.month === Number(currentMonth.slice(5, 7)) ? `${wk.week}주차` : `${wk.month}월 ${wk.week}주차`;

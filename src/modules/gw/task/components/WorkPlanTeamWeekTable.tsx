@@ -21,8 +21,6 @@ import { chairToCommittee, groupRoster, isChairAccount, isUnwrittenWeek, summari
 /* 주간 보기 — 부서별로 접히는 조용한 표. 칸 안은 C 모양 줄 글, 칸을 누르면 칸 옆 상세 창(화면이 띄운다). */
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
-/** 칸당 보이는 줄 수 — 넘치면 '+N건 더' */
-const LINES_PER_CELL = 3;
 
 const plusDays = (date: string, days: number) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -134,8 +132,6 @@ export function WorkPlanTeamWeekTable({
     });
 
 
-  /** '+N건 더'를 누른 칸 */
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   /** 상세 창을 연 줄 — 같은 사람이 두 줄(내 일정·부서 안)에 있어도 누른 줄만 테두리 */
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
   const [dragged, setDragged] = useState<WorkPlanItem | null>(null);
@@ -166,22 +162,19 @@ export function WorkPlanTeamWeekTable({
 
   const first = weekDates[0];
   const last = weekDates[6];
-  // 주차 — 목요일이 든 달 기준(weekOfMonth, 월간·내 주간과 같다)
+  // 주차 — 수요일이 든 달 기준(weekOfMonth, 월간·내 주간과 같다)
 
   const cellKey = (userId: string, date: string) => `${userId}|${date}`;
 
-  /** 한 칸의 줄 글 — 3줄까지, 넘치면 '+N건 더'/'접기' */
-  const renderLines = (member: User, dates: string[], key: string, skip?: Set<string>) => {
+  /** 한 칸의 줄 글 — 일정이 몇 건이든 모두 보인다(칸이 그만큼 길어진다) */
+  const renderLines = (member: User, dates: string[], skip?: Set<string>) => {
     const isMe = member.id === actor.id;
     // skip — 여러 칸에 걸쳐 한 줄로 따로 그리는 일정(출장 등)은 칸 안에서 빼고
     const rows = dates.flatMap((date) => cellOf(member.id, date).entries.filter((entry) => !skip?.has(entry.key)).map((entry) => ({ date, entry })));
-    const showAll = expanded.has(key);
-    const shown = showAll ? rows : rows.slice(0, LINES_PER_CELL);
-    const more = rows.length - shown.length;
     return (
       <>
         <div className="space-y-px">
-          {shown.map(({ date, entry }) => {
+          {rows.map(({ date, entry }) => {
             const line = (
               <EntryLine
                 entry={entry}
@@ -214,23 +207,6 @@ export function WorkPlanTeamWeekTable({
             );
           })}
         </div>
-        {(more > 0 || showAll) && rows.length > LINES_PER_CELL && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setExpanded((prev) => {
-                const next = new Set(prev);
-                if (next.has(key)) next.delete(key);
-                else next.add(key);
-                return next;
-              });
-            }}
-            className="mt-0.5 pl-2 text-[0.6875rem] text-ink3 hover:text-ink"
-          >
-            {showAll ? '접기' : `+${more}건 더`}
-          </button>
-        )}
       </>
     );
   };
@@ -361,7 +337,7 @@ export function WorkPlanTeamWeekTable({
             </div>
           );
         })}
-        <div className={`min-h-[1.375rem] ${canAdd ? 'pr-5' : ''}`}>{renderLines(member, dates, key, new Set(spans.map((sp) => sp.key)))}</div>
+        <div className={`min-h-[1.375rem] ${canAdd ? 'pr-5' : ''}`}>{renderLines(member, dates, new Set(spans.map((sp) => sp.key)))}</div>
         {dates.length === 1 && <div className="mt-auto">{renderMemo(member, date)}</div>}
         </div>
         {canAdd && (

@@ -59,7 +59,7 @@ export function eventWhenLabel(date: string, endDate?: string): { date: string; 
     ? ` ~ ${endDate.slice(0, 4) !== date.slice(0, 4) ? `${endDate.slice(0, 4)}년 ` : ''}${dateLabel(endDate)}`
     : '';
   const w = weekOfMonth(date);
-  // 목요일 기준이라 달 첫머리·끝은 앞뒤 달 주차일 수 있다 — 그때만 달을 붙인다
+  // 수요일 기준이라 달 첫머리·끝은 앞뒤 달 주차일 수 있다 — 그때만 달을 붙인다
   const week = !w ? '' : w.month === Number(date.slice(5, 7)) ? `${w.week}주차` : `${w.month}월 ${w.week}주차`;
   return { date: `${year}${dateLabel(date)}${range}`, week };
 }

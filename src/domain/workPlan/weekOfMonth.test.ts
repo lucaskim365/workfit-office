@@ -2,29 +2,31 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { weekOfMonth, weekOfMonthLabel } from './weekOfMonth';
 
-test('weekOfMonth — 목요일이 든 달의 주차 (2026-10-01 목요일)', () => {
-  assert.deepEqual(weekOfMonth('2026-10-01'), { year: 2026, month: 10, week: 1 });
-  assert.deepEqual(weekOfMonth('2026-09-28'), { year: 2026, month: 10, week: 1 }); // 그 주 월요일도 10월 1주차
-  assert.deepEqual(weekOfMonth('2026-10-04'), { year: 2026, month: 10, week: 1 }); // 일요일까지 1주차
-  assert.deepEqual(weekOfMonth('2026-10-05'), { year: 2026, month: 10, week: 2 });
-  assert.deepEqual(weekOfMonth('2026-10-20'), { year: 2026, month: 10, week: 4 });
-  assert.deepEqual(weekOfMonth('2026-10-31'), { year: 2026, month: 10, week: 5 });
+test('weekOfMonth — 수요일이 든 달의 주차 (2026-10-01 목요일 → 그 주는 9월)', () => {
+  // 9/28(월)~10/4(일): 수요일 9/30 이 9월이라 9월 5주차
+  assert.deepEqual(weekOfMonth('2026-10-01'), { year: 2026, month: 9, week: 5 });
+  assert.deepEqual(weekOfMonth('2026-09-28'), { year: 2026, month: 9, week: 5 });
+  assert.deepEqual(weekOfMonth('2026-10-04'), { year: 2026, month: 9, week: 5 });
+  assert.deepEqual(weekOfMonth('2026-10-05'), { year: 2026, month: 10, week: 1 });
+  assert.deepEqual(weekOfMonth('2026-10-20'), { year: 2026, month: 10, week: 3 });
+  assert.deepEqual(weekOfMonth('2026-10-31'), { year: 2026, month: 10, week: 4 });
 });
 
-test('weekOfMonth — 달이 바뀌는 주는 날이 많은 쪽 달, 6주차·건너뜀 없음', () => {
-  // 2026-12-01 화요일: 11/30~12/6 은 12월 1주차(예전엔 11월 6주차 → 다음 주 12월 2주차로 건너뜀)
+test('weekOfMonth — 달이 바뀌는 주, 6주차·건너뜀 없음', () => {
+  // 2026-12-01 화요일: 11/30~12/6 은 수요일 12/2 라 12월 1주차(예전엔 11월 6주차 → 다음 주 12월 2주차로 건너뜀)
   assert.equal(weekOfMonthLabel('2026-11-30'), '12월 1주차');
   assert.equal(weekOfMonthLabel('2026-12-07'), '12월 2주차');
   assert.equal(weekOfMonthLabel('2026-11-23'), '11월 4주차');
-  // 2027-01-01 금요일: 12/28~1/3 은 목요일 12/31 이라 12월 5주차, 1/4 부터 1월 1주차
+  // 2027-01-01 금요일: 12/28~1/3 은 수요일 12/30 이라 12월 5주차, 1/4 부터 1월 1주차
   assert.deepEqual(weekOfMonth('2027-01-01'), { year: 2026, month: 12, week: 5 });
   assert.equal(weekOfMonthLabel('2027-01-04'), '1월 1주차');
 });
 
-test('weekOfMonth — 1일이 월요일·일요일인 달', () => {
+test('weekOfMonth — 1일이 월요일·수요일·일요일인 달', () => {
   assert.deepEqual(weekOfMonth('2026-06-01'), { year: 2026, month: 6, week: 1 }); // 월요일
   assert.deepEqual(weekOfMonth('2026-06-08'), { year: 2026, month: 6, week: 2 });
-  assert.deepEqual(weekOfMonth('2026-11-01'), { year: 2026, month: 10, week: 5 }); // 일요일 — 그 주 목요일은 10/29
+  assert.deepEqual(weekOfMonth('2026-04-01'), { year: 2026, month: 4, week: 1 }); // 수요일 — 그 주는 4월 1주차
+  assert.deepEqual(weekOfMonth('2026-11-01'), { year: 2026, month: 10, week: 4 }); // 일요일 — 그 주 수요일은 10/28
   assert.deepEqual(weekOfMonth('2026-11-02'), { year: 2026, month: 11, week: 1 });
 });
 
