@@ -371,7 +371,7 @@ export function WorkPlanMyWeek({ viewSwitch, helpButton, actor, weekStart, onWee
                       }}
                     >
                       {b.time && <span className="block truncate text-[0.6875rem] tabular-nums text-ink3">{b.time}</span>}
-                      <span className={`block truncate ${entry?.item?.routine ? 'font-normal text-ink3' : ''}`}>{entry ? lineTitleOf(entry) : b.label}</span>
+                      <span className={"block truncate"}>{entry ? lineTitleOf(entry) : b.label}</span>
                     </button>
                   );
                 })}

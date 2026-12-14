@@ -28,7 +28,7 @@ export function lineTitleOf(entry: DayEntry): string {
 
 /**
  * wrap — 제목이 길면 두 줄까지 접어 보인다(주간 표). 없으면 한 줄 말줄임.
- * 반복 업무는 제목을 옅게 — 매일 같은 일이 외근·휴가 같은 일정과 같은 무게로 보이지 않게.
+ * 반복 업무도 일반 업무와 같은 글 색으로 보인다(끝의 반복 표시만 다름).
  */
 export function EntryLine({ entry, onOpen, className = '', wrap = false, hideTime = false }: { entry: DayEntry; onOpen?: (entry: DayEntry) => void; className?: string; wrap?: boolean; hideTime?: boolean }) {
   const { hint } = chipLook(entry);
@@ -40,7 +40,7 @@ export function EntryLine({ entry, onOpen, className = '', wrap = false, hideTim
     <>
       {/* 시각이 없는 줄(연차 등)은 빈 시각 칸 없이 붙인다 */}
       {!hideTime && timeOf(entry) && <span className="w-[2.8em] shrink-0 text-[0.6875rem] tabular-nums text-ink3">{timeOf(entry)}</span>}
-      <span className={`min-w-0 flex-1 ${wrap ? 'line-clamp-2 [overflow-wrap:anywhere]' : 'truncate'} ${entry.item?.routine ? 'font-normal text-ink3' : ''}`}>{lineTitleOf(entry)}</span>
+      <span className={`min-w-0 flex-1 ${wrap ? 'line-clamp-2 [overflow-wrap:anywhere]' : 'truncate'}`}>{lineTitleOf(entry)}</span>
       {entry.roomStatus === 'PENDING' && <span className="shrink-0 text-[0.6875rem] text-amber">대기</span>}
       {entry.roomStatus === 'REJECTED' && <span className="shrink-0 text-[0.6875rem] text-danger">회의실 반려</span>}
       {entry.outside?.source === 'APPROVAL' && <Check size={10} strokeWidth={3} className="shrink-0 opacity-40" aria-label="결재 완료" />}
