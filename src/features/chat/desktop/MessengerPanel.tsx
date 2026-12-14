@@ -44,6 +44,7 @@ import { groupRoomFilesByDay, roomFilesOf, type RoomFile } from '@/domain/chatMe
 import { RoomPhotoGrid } from '@/features/chat/RoomPhotoGrid';
 import { FileKindIcon } from '@/features/chat/FileKindIcon';
 import { ReadStatusList } from '@/features/chat/ReadStatusList';
+import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
 
 /** ISO 시각 → 오늘 HH:MM / 어제 / MM/DD 표시. */
 export function fmtTime(iso?: string): string {
@@ -2233,16 +2234,22 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
   const create = useCreateRoom();
   const [selected, setSelected] = useState<string[]>([]);
   const [name, setName] = useState('');
+  /** 여럿이면 일반 대화방 / 과제방을 고른다 — 과제방은 모두의 목록에서 [과제]로 모인다 */
+  const [kind, setKind] = useState<'group' | 'project'>('group');
   const isGroup = selected.length >= 2;
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const pickedNames = users.filter((u) => selected.includes(u.id)).map((u) => u.name);
 
   const submit = async () => {
     if (!selected.length || create.isPending) return;
+    if (isGroup && kind === 'project' && !name.trim()) {
+      window.alert('과제방 이름을 적어 주세요. (예: 기업명_사업구분)');
+      return;
+    }
     const roomName = isGroup ? (name.trim() || pickedNames.join(', ')) : (pickedNames[0] ?? '새 대화');
     const room = await create.mutateAsync({
       name: roomName,
-      type: isGroup ? 'group' : 'direct',
+      type: isGroup ? kind : 'direct',
       members: [me, ...selected],
     });
     onCreated(room.id);
@@ -2258,15 +2265,16 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
           disabled={!selected.length || create.isPending}
           className="rounded-lg bg-amber px-3 py-1.5 text-[11.5px] font-bold text-white transition-opacity disabled:opacity-40"
         >
-          {isGroup ? `그룹 만들기 (${selected.length})` : '대화 시작'}
+          {isGroup ? `${kind === 'project' ? '과제방' : '그룹'} 만들기 (${selected.length})` : '대화 시작'}
         </button>
       </div>
       {isGroup && (
-        <div className="shrink-0 border-b border-border bg-panel px-4 py-2.5">
+        <div className="shrink-0 space-y-2 border-b border-border bg-panel px-4 py-2.5">
+          <RoomKindPicker value={kind} onChange={setKind} />
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={pickedNames.join(', ')}
+            placeholder={kind === 'project' ? '과제방 이름 (예: 기업명_사업구분)' : pickedNames.join(', ')}
             className="w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[12px] text-ink outline-none placeholder:text-ink3"
           />
         </div>
