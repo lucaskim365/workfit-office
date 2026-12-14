@@ -20,6 +20,7 @@ import { useChatRooms, useUnreadCounts } from '@/features/chat/useChatRooms';
 import { useGwNewCounts } from '@/features/gw/useGwNewCounts';
 import { useOutboxResume } from '@/features/chat/useOutboxSender';
 import { requestOpenChatRoom } from './QuickDock';
+import { selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { useMyPresence } from '@/features/userPresence/useUserPresence';
 import { setShowTestAccounts, useShowTestAccounts } from '@/features/auth/testAccountToggle';
 import { isTestAccount } from '@/domain/user/testAccount';
@@ -459,6 +460,14 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
           {userOpen && (
             <UserMenu
               onClose={() => setUserOpen(false)}
+              onOpenSelfChat={
+                user
+                  ? () => {
+                      setDockOpen('msg');
+                      requestOpenChatRoom(selfRoomIdOf(user.id));
+                    }
+                  : undefined
+              }
             />
           )}
         </div>

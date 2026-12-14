@@ -17,6 +17,7 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { useChatRooms, useCreateRoom } from '@/features/chat/useChatRooms';
 import MobileCommonHeader from './MobileCommonHeader';
 import { smallPhotoOf } from '@/domain/user/schema';
+import { selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 
 export default function MobileContactScreen() {
   const { user } = useAuth();
@@ -308,9 +309,16 @@ export default function MobileContactScreen() {
                       <span>채팅</span>
                     </button>
                   ) : (
-                    <span className="flex items-center justify-center rounded-xl bg-panel-alt py-1.5 text-[10.5px] font-bold text-ink3">
-                      본인
-                    </span>
+                    // 본인 — 나와의 채팅으로 바로 간다
+                    <button
+                      type="button"
+                      onClick={() => nav(`/m/room/${selfRoomIdOf(me)}`)}
+                      className="flex items-center justify-center gap-1 rounded-xl bg-teal py-1.5 text-[11px] font-bold text-white hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-2xs"
+                      title="나와의 채팅"
+                    >
+                      <MessageSquare size={13} />
+                      <span>나에게</span>
+                    </button>
                   )}
                 </div>
                   );

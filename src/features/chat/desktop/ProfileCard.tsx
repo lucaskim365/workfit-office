@@ -9,6 +9,7 @@ import { useCreateRoom } from '@/features/chat/useChatRooms';
 import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
+import { selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 
 /**
  * 대화방 프로필 명함 — 프로필 사진·이름을 누르면 그 옆에 작게 뜬다.
@@ -243,6 +244,19 @@ export function ProfileCardContent({
             style={{ background: '#4ea8de' }}
           >
             <MessageCircle size={14} /> {createRoom.isPending ? '여는 중…' : '1:1 대화'}
+          </button>
+        </div>
+      )}
+      {/* 내 명함 — 나와의 채팅으로 바로 간다(목록에서 고정을 풀어 아래로 내려가도 찾기 쉽게) */}
+      {userId === me && (
+        <div className="border-t border-border p-2">
+          <button
+            type="button"
+            onClick={() => onOpenRoom(selfRoomIdOf(me))}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-bold text-white transition-all hover:brightness-95 active:scale-[0.98]"
+            style={{ background: '#4ea8de' }}
+          >
+            <MessageCircle size={14} /> 나와의 채팅
           </button>
         </div>
       )}

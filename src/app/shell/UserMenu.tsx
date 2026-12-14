@@ -8,6 +8,8 @@ import { smallPhotoOf } from '@/domain/user/schema';
 
 interface UserMenuProps {
   onClose: () => void;
+  /** 메신저에서 나와의 채팅을 연다 */
+  onOpenSelfChat?: () => void;
 }
 
 function Item({ icon, label, sub, onClick }: { icon: ReactNode; label: string; sub?: string; onClick?: () => void }) {
@@ -23,7 +25,7 @@ function Item({ icon, label, sub, onClick }: { icon: ReactNode; label: string; s
 }
 
 /** 계정 팝업 — 실시간 근무 상태(Teams/Discord 스타일) 및 프로필 메뉴. */
-export function UserMenu({ onClose }: UserMenuProps) {
+export function UserMenu({ onClose, onOpenSelfChat }: UserMenuProps) {
   const { signOutUser, user } = useAuth();
   const navigate = useNavigate();
   const { presence, ownMessage, meta, updatePresence } = useMyPresence();
@@ -176,6 +178,17 @@ export function UserMenu({ onClose }: UserMenuProps) {
             sub="프로필 사진 및 개인정보 설정"
             onClick={goProfile}
           />
+          {onOpenSelfChat && (
+            <Item
+              icon={<MessageSquare size={14} />}
+              label="나와의 채팅"
+              sub="내 PC·휴대폰 사이 파일·메모 옮기기"
+              onClick={() => {
+                onClose();
+                onOpenSelfChat();
+              }}
+            />
+          )}
           <Item
             icon={<Settings size={14} />}
             label="환경설정"
