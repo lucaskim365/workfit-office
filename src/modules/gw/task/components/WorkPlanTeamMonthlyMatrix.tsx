@@ -62,6 +62,8 @@ const colCls = (d: DayInfo) => {
 };
 
 /** 업무계획 한정 — 대표이사 계정은 '위원장 / 위원회'로 */
+/** 마우스 옆 안내의 요일(일요일=0) */
+const HOVER_WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const displayName = (m: User) => (isChairAccount(m) ? '위원장' : m.name);
 const rankOf = (m: User) => (isChairAccount(m) ? '위원회' : m.position || m.jobTitle || m.dept || '');
 
@@ -154,6 +156,8 @@ export function WorkPlanTeamMonthlyMatrix({
   const [draggedItem, setDraggedItem] = useState<WorkPlanItem | null>(null);
   const [dropDate, setDropDate] = useState<string | null>(null);
   const [dropCopy, setDropCopy] = useState(false);
+  /** 마우스 옆 안내 — 누구·며칠(주간 표와 같게) */
+  const [hover, setHover] = useState<{ name: string; date: string; x: number; y: number } | null>(null);
   const endDrag = () => {
     setDraggedItem(null);
     setDropDate(null);
@@ -591,6 +595,8 @@ export function WorkPlanTeamMonthlyMatrix({
                             return (
                               <td
                                 key={dayStr}
+                                onMouseMove={(e) => setHover({ name: displayName(member), date: dayStr, x: e.clientX, y: e.clientY })}
+                                onMouseLeave={() => setHover(null)}
                                 onDragOver={droppable ? (e) => {
                                   e.preventDefault();
                                   const copy = isCopyGesture(e);
@@ -691,6 +697,17 @@ export function WorkPlanTeamMonthlyMatrix({
           </tbody>
         </table>
       </div>
+
+      {/* 마우스 옆 안내 — 누구·며칠 */}
+      {hover && !draggedItem && (
+        <div
+          role="tooltip"
+          className="pointer-events-none fixed z-50 rounded bg-ink/85 px-1.5 py-0.5 text-[0.6875rem] text-panel"
+          style={{ left: hover.x + 12, top: hover.y + 14 }}
+        >
+          {hover.name} · {Number(hover.date.slice(5, 7))}월 {Number(hover.date.slice(8))}일 {HOVER_WEEKDAYS[new Date(`${hover.date}T00:00:00Z`).getUTCDay()]}
+        </div>
+      )}
     </div>
   );
 }
