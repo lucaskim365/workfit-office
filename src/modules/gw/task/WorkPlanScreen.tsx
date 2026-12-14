@@ -1,4 +1,4 @@
-import { CircleHelp, Search, X } from 'lucide-react';
+import { CircleHelp, Search } from 'lucide-react';
 import { useAuthz } from '@/features/authz/useAuthz';
 import { OUTSIDE_DIRECT_KEY } from '@/domain/authz/permissions';
 import { useMemo, useState, useEffect } from 'react';
@@ -41,6 +41,7 @@ import { firstFreeStart } from '@/domain/workPlan/freeSlots';
 import { busyRangeOf, recentItemTitles } from './components/dayDetail';
 import type { EventKind } from './event/useWorkPlanEventForm';
 import { WorkPlanCompanyScheduleModal } from './components/WorkPlanCompanyScheduleModal';
+import { WorkPlanHelpModal } from './components/WorkPlanHelpModal';
 import { OutsideWorkDetailModal } from '@/modules/gw/outsideWork/OutsideWorkDetailModal';
 import type { OutsideScheduleView } from '@/domain/outsideWork/view';
 import { resolveDeptId } from '@/domain/department/engine';
@@ -545,25 +546,8 @@ export default function WorkPlanScreen() {
         </div>
       )}
 
-      {/* 사용 안내 — 처음 한 번 저절로, 그 뒤엔 상단 바 오른쪽 ? 로 켜고 끈다 */}
-      {guideOpen && (
-        <div role="complementary" aria-label="업무계획 사용법" className="fixed bottom-6 right-6 z-30 w-[18.75rem] rounded-xl border border-border bg-panel p-4 shadow-xl">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-[0.8125rem] font-extrabold text-ink">업무계획 사용법</h3>
-            <button type="button" onClick={closeGuide} aria-label="도움말 닫기" className="rounded p-0.5 text-ink3 hover:text-ink">
-              <X size={14} />
-            </button>
-          </div>
-          <ul className="space-y-1.5 text-[0.75rem] leading-relaxed text-ink2">
-            <li><b className="text-ink">칸</b> 누르기 — 그날 일정</li>
-            <li><b className="text-ink">내 칸 +</b> — 새 일정</li>
-            <li><b className="text-ink">이름</b> 누르기 — 그 사람의 한 주</li>
-            <li><b className="text-ink">끌어 놓기</b> — 이동, <b className="text-ink">Ctrl</b>+끌기 — 복사</li>
-            <li><b className="text-ink">복사</b> 후 내 칸 누르기 — 붙여넣기</li>
-            <li><span className="font-semibold text-orange-700 dark:text-orange-300">주황 이름</span> — 이번 주 미작성</li>
-          </ul>
-        </div>
-      )}
+      {/* 사용법 — 처음 한 번 저절로, 그 뒤엔 상단 바 오른쪽 ? 로 연다 */}
+      <WorkPlanHelpModal open={guideOpen} onClose={closeGuide} />
 
       {/* 저장 알림 — 왼쪽 아래 토스트(화면을 밀지 않는다). 가운데에 두면 그날 상세 창 아래 버튼을 가린다 — 왼쪽은 부서·이름 칸이라 상세 창이 열리지 않는다 */}
       <div aria-live="polite" className="pointer-events-none fixed bottom-6 left-6 z-[60] flex max-w-[calc(100vw-3rem)] flex-col items-start gap-2">
