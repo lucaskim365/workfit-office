@@ -318,7 +318,7 @@ export default function MobileChatThread() {
         { label: '글자 크기', onClick: () => setTextSizeOpen(true) },
         ...(room.type === 'group' && (room.createdBy === me || !room.createdBy) ? [{ label: '대화방 이름 변경', onClick: handleRenameRoom }] : []),
         ...(room.type === 'group' || room.type === 'dept' ? [{ label: '방 나가기', danger: true, onClick: onLeave }] : []),
-        ...(isAdmin && room.type !== 'dept' ? [{ label: '방 삭제 (관리자)', danger: true, onClick: onDelete }] : []),
+        ...(isAdmin && room.type !== 'dept' && room.type !== 'self' ? [{ label: '방 삭제 (관리자)', danger: true, onClick: onDelete }] : []),
         ...(room.type === 'direct' ? [{ label: '채팅방 삭제', danger: true, onClick: onDeleteDirect }] : []),
       ]
     : [];
@@ -331,27 +331,28 @@ export default function MobileChatThread() {
     <div className="flex h-full flex-col relative min-w-0" style={{ background: '#f2f8fc', ...chatTextScaleStyle(textSize) }}>
       {(() => {
         const isDirect = room?.type === 'direct';
+        const isSelf = room?.type === 'self';
         const otherId = isDirect ? room.members.find((m) => m !== me) : null;
         const otherPresence = otherId ? presenceMap[otherId] : null;
 
         return (
           <header className="m-header flex shrink-0 items-center gap-1.5 px-2 py-3 text-white">
             <button onClick={back} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[18px] hover:bg-white/10">←</button>
-            {isDirect && (
+            {(isDirect || isSelf) && (
               <button
                 type="button"
-                onClick={() => otherId && openProfile(otherId, displayName)}
-                title={`${displayName} 프로필`}
+                onClick={() => (isSelf ? openProfile(me, meName) : otherId && openProfile(otherId, displayName))}
+                title={isSelf ? '내 프로필' : `${displayName} 프로필`}
                 className="relative shrink-0 mr-1"
               >
                 <span
                   style={{ background: (room?.color || '#101830') + '33', color: '#fff' }}
                   className="relative overflow-hidden grid h-8 w-8 place-items-center rounded-[10px] text-[13px] font-bold border border-white/20"
                 >
-                  {displayName[0] ?? '?'}
-                  <ChatAvatarPhoto userId={otherId} />
+                  {isSelf ? '나' : (displayName[0] ?? '?')}
+                  <ChatAvatarPhoto userId={isSelf ? me : otherId} />
                 </span>
-                <PresenceDot presence={otherPresence} size="sm" />
+                {isDirect && <PresenceDot presence={otherPresence} size="sm" />}
               </button>
             )}
             <div className="min-w-0 flex-1">
@@ -359,8 +360,8 @@ export default function MobileChatThread() {
                 {/* 1:1 방은 상대 명함, 단체방은 참여자 목록 */}
                 <button
                   type="button"
-                  onClick={() => (isDirect ? otherId && openProfile(otherId, displayName) : room && setShowMembers(true))}
-                  title={isDirect ? `${displayName} 프로필` : '참여자 목록 보기'}
+                  onClick={() => (isSelf ? openProfile(me, meName) : isDirect ? otherId && openProfile(otherId, displayName) : room && setShowMembers(true))}
+                  title={isSelf ? '내 프로필' : isDirect ? `${displayName} 프로필` : '참여자 목록 보기'}
                   className="min-w-0 truncate text-left text-[14.5px] font-bold text-white"
                 >
                   {displayName}
@@ -379,7 +380,9 @@ export default function MobileChatThread() {
                   </button>
                 )}
               </div>
-              {room && room.type !== 'direct' ? (
+              {isSelf ? (
+                <div className="text-[10px] text-white/60">나만 보는 대화방</div>
+              ) : room && room.type !== 'direct' ? (
                 <button type="button" onClick={() => setShowMembers(true)} title="참여자 목록 보기" className="block text-left text-[10px] text-white/60">
                   {room.members.length}명 ▾
                 </button>

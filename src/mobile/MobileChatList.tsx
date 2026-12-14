@@ -4,7 +4,8 @@ import { Search, Pin } from 'lucide-react';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useLeaveRoom } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom as hideRoomFor, unhideRooms } from '@/features/chat/hiddenRooms';
-import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
+import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst, pinRoomOnce } from '@/features/chat/pinnedRooms';
+import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { useFailedOutboxRooms } from '@/features/chat/chatOutbox';
 import { usePrefetchChatThread } from '@/features/chat/useChatThread';
@@ -55,6 +56,12 @@ export default function MobileChatList() {
 
   const hideRoom = (roomId: string) => hideRoomFor(me, roomId);
 
+  // 나와의 채팅은 처음 한 번 맨 위에 고정해 둔다(풀면 그대로 둔다)
+  const selfRoomId = rooms.find(isSelfRoom)?.id;
+  useEffect(() => {
+    if (selfRoomId) pinRoomOnce(me, selfRoomId);
+  }, [selfRoomId, me]);
+
   // 새 메시지(미읽음)가 도착한 숨김 방은 자동으로 숨김 해제
   useEffect(() => {
     const arrived = hiddenIds.filter((id) => (unread[id] ?? 0) > 0);
@@ -64,7 +71,7 @@ export default function MobileChatList() {
   const kw = q.trim().toLowerCase();
 
   const sortedRooms = useMemo(() => {
-    const visible = rooms.filter((r) => !hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0);
+    const visible = rooms.filter((r) => isSelfRoom(r) || !hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0);
     const named = visible.map((r) => ({ ...r, displayName: getRoomDisplayName(r, me, users) }));
     const filtered = kw ? named.filter((r) => r.displayName.toLowerCase().includes(kw)) : named;
     const byRecent = [...filtered].sort((a, b) => {
@@ -111,6 +118,7 @@ export default function MobileChatList() {
           const n = unread[r.id] ?? 0;
           const isPinned = pinnedIds.includes(r.id);
           const isDirect = r.type === 'direct';
+          const isSelf = isSelfRoom(r);
           const otherId = isDirect ? r.members.find((m) => m !== me) : null;
           const otherPresence = otherId ? presenceMap[otherId] : null;
 
@@ -129,8 +137,8 @@ export default function MobileChatList() {
                     style={{ background: (r.color || '#101830') + '22', color: r.color || '#101830' }}
                     className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[10px] text-[15px] font-bold"
                   >
-                    {isDirect ? r.displayName[0] : r.type === 'dept' ? '🏢' : r.type === 'group' ? '👥' : (r.displayName[0] ?? '#')}
-                    <ChatAvatarPhoto userId={isDirect ? otherId : null} />
+                    {isSelf ? '나' : isDirect ? r.displayName[0] : r.type === 'dept' ? '🏢' : r.type === 'group' ? '👥' : (r.displayName[0] ?? '#')}
+                    <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
                   </span>
                   {isDirect && <PresenceDot presence={otherPresence} size="sm" />}
                 </div>

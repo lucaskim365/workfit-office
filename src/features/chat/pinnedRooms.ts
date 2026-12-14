@@ -43,6 +43,25 @@ export function togglePinnedRoom(me: string, roomId: string): void {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+/**
+ * 처음 한 번만 맨 위에 고정한다(나와의 채팅). 이미 한 번 고정했던 방이면 아무것도 하지 않는다 —
+ * 사용자가 고정을 풀었으면 그대로 둔다. 고정했으면 true.
+ */
+export function pinRoomOnce(me: string, roomId: string): boolean {
+  const seededKey = `workfit-pinned-once-${me}`;
+  try {
+    const seeded = parse(localStorage.getItem(seededKey) ?? '[]');
+    if (seeded.includes(roomId)) return false;
+    localStorage.setItem(seededKey, JSON.stringify([...seeded, roomId]));
+    const ids = readPinnedRooms(me).filter((id) => id !== roomId);
+    localStorage.setItem(keyOf(me), JSON.stringify([roomId, ...ids])); // 맨 위
+  } catch {
+    return false; // 저장 불가 — 고정은 부가 기능이라 무시
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+  return true;
+}
+
 function subscribe(onChange: () => void): () => void {
   window.addEventListener(CHANGE_EVENT, onChange);
   window.addEventListener('storage', onChange); // 다른 탭에서 바꾼 경우

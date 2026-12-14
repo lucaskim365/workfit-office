@@ -8,7 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useCreateRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useUpdateRoomName, useKickMember, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
-import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
+import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst, pinRoomOnce } from '@/features/chat/pinnedRooms';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
 import { FileBoxSelectBar, FileBoxSelectToggle, SelectMark, useFileBoxSelection } from '@/features/chat/FileBoxSelect';
@@ -30,6 +30,7 @@ import { useAllUserPresences } from '@/features/userPresence/useUserPresence';
 import { PresenceDot, PresenceBadge } from '@/features/userPresence/PresenceIndicator';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
+import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
@@ -69,6 +70,7 @@ export function requestOpenChatRoom(roomId: string): void {
 }
 
 function getRoomDisplayName(room: ChatRoom, me: string, users: any[]): string {
+  if (room.type === 'self') return SELF_ROOM_NAME;
   if (room.type !== 'direct') return room.name;
   const otherId = room.members.find((m) => m !== me);
   if (!otherId) return room.name;
@@ -154,6 +156,12 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     hideRoom(me, roomId);
   };
 
+  // 나와의 채팅은 처음 한 번 맨 위에 고정해 둔다(풀면 그대로 둔다)
+  const selfRoomId = rooms.find(isSelfRoom)?.id;
+  useEffect(() => {
+    if (selfRoomId) pinRoomOnce(me, selfRoomId);
+  }, [selfRoomId, me]);
+
   // 방에 들어가면(알림 클릭 포함) 숨김 해제
   useEffect(() => {
     if (openRoomId) unhideRooms(me, [openRoomId]);
@@ -166,7 +174,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   }, [hiddenIds, unreadMap, me]);
 
   const visibleRooms = useMemo(() => {
-    const list = rooms.filter((r) => !hiddenIds.includes(r.id) || (unreadMap[r.id] ?? 0) > 0);
+    // 나와의 채팅은 숨기지 않는다(나 혼자라 새 메시지로 다시 나타날 일이 없다)
+    const list = rooms.filter((r) => isSelfRoom(r) || !hiddenIds.includes(r.id) || (unreadMap[r.id] ?? 0) > 0);
     const kw = q.trim().toLowerCase();
     const filtered = kw ? list.filter((r) => getRoomDisplayName(r, me, users).toLowerCase().includes(kw)) : list;
     // 고정한 방을 맨 위로(고정한 순서), 나머지는 최근 대화순 그대로
@@ -239,6 +248,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             // 내 미읽음 수
             const n = unreadMap[r.id] ?? 0;
             const isDirect = r.type === 'direct';
+            const isSelf = isSelfRoom(r);
             const otherId = isDirect ? r.members.find((m) => m !== me) : null;
             const otherPresence = otherId ? presenceMap[otherId] : null;
             const pinned = pinnedIds.includes(r.id);
@@ -276,8 +286,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                     style={{ background: r.color + '22', color: r.color }}
                     className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[10px] text-[15px] font-bold"
                   >
-                    {isDirect ? display[0] : '👥'}
-                    <ChatAvatarPhoto userId={isDirect ? otherId : null} />
+                    {isSelf ? '나' : isDirect ? display[0] : '👥'}
+                    <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
                   </span>
                   {isDirect && <PresenceDot presence={otherPresence} size="sm" />}
                 </div>
@@ -316,17 +326,19 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                     )}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleHideRoom(r.id);
-                  }}
-                  title="대화방 숨기기"
-                  className="absolute right-2 top-2 hidden h-5 w-5 place-items-center rounded bg-black/5 text-ink3 hover:bg-black/10 group-hover:grid"
-                >
-                  <X size={11} />
-                </button>
+                {!isSelf && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleHideRoom(r.id);
+                    }}
+                    title="대화방 숨기기"
+                    className="absolute right-2 top-2 hidden h-5 w-5 place-items-center rounded bg-black/5 text-ink3 hover:bg-black/10 group-hover:grid"
+                  >
+                    <X size={11} />
+                  </button>
+                )}
               </div>
             );
           })
@@ -351,19 +363,21 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             <span>📌</span>
             {pinnedIds.includes(roomMenu.roomId) ? '고정 해제' : '상단 고정'}
           </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              const id = roomMenu.roomId;
-              setRoomMenu(null);
-              handleHideRoom(id);
-            }}
-            className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
-          >
-            <X size={12} className="text-ink3" />
-            대화방 숨기기
-          </button>
+          {roomMenu.roomId !== selfRoomIdOf(me) && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                const id = roomMenu.roomId;
+                setRoomMenu(null);
+                handleHideRoom(id);
+              }}
+              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
+            >
+              <X size={12} className="text-ink3" />
+              대화방 숨기기
+            </button>
+          )}
         </div>,
         document.body,
       )}
@@ -602,7 +616,7 @@ function MessengerThread({
 
   const canLeave = room.type === 'group' || room.type === 'dept';
   // 부서방은 부서가 있는 한 유지 — 관리자도 삭제하지 않는다(부서 삭제 시 일반 단체방으로 전환).
-  const canDelete = isAdmin && room.type !== 'dept';
+  const canDelete = isAdmin && room.type !== 'dept' && !isSelfRoom(room);
 
   const onLeave = async () => {
     if (leave.isPending) return;
@@ -740,13 +754,14 @@ function MessengerThread({
 
       {(() => {
         const isDirect = room.type === 'direct';
+        const isSelf = isSelfRoom(room);
         const otherId = isDirect ? room.members.find((m) => m !== me) : null;
         const otherPresence = otherId ? presenceMap[otherId] : null;
 
         return (
           <div className="relative flex shrink-0 items-center gap-2.5 border-b border-border bg-panel px-2.5 py-2.5">
             {/* 참여자 목록 — 머리 아래에 가볍게 뜨는 창. 바깥을 누르면 닫힌다 */}
-            {showMemberList && !isDirect && (
+            {showMemberList && !isDirect && !isSelf && (
               <>
                 <div className="fixed inset-0 z-20" onClick={closeMemberList} />
                 <div className="absolute left-2 right-2 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-border bg-panel p-2 shadow-lg">
@@ -829,19 +844,20 @@ function MessengerThread({
             )}
             <button onClick={onBack} title="목록" className="grid h-7 w-7 place-items-center rounded-lg text-[16px] text-ink2 hover:bg-panel-alt">←</button>
             <div className="relative shrink-0">
-              {/* 방 사진 — 단체방은 참여자 목록 열고 닫기, 1:1은 상대 명함 */}
+              {/* 방 사진 — 단체방은 참여자 목록 열고 닫기, 1:1은 상대 명함, 나와의 채팅은 내 명함 */}
               <button
                 type="button"
                 onClick={(e) => {
-                  if (!isDirect) setShowMemberList((prev) => !prev);
+                  if (isSelf) openProfile?.(me, e.currentTarget, meName);
+                  else if (!isDirect) setShowMemberList((prev) => !prev);
                   else if (otherId) openProfile?.(otherId, e.currentTarget, displayName);
                 }}
-                title={isDirect ? `${displayName} 프로필` : showMemberList ? '참여자 목록 닫기' : '참여자 목록 보기'}
+                title={isSelf ? '내 프로필' : isDirect ? `${displayName} 프로필` : showMemberList ? '참여자 목록 닫기' : '참여자 목록 보기'}
                 className="relative overflow-hidden grid h-8 w-8 cursor-pointer place-items-center rounded-[10px] text-[14px] font-bold hover:ring-2 hover:ring-[#4ea8de]/50"
                 style={{ background: room.color + '22', color: room.color }}
               >
-                {isDirect ? displayName[0] : '👥'}
-                <ChatAvatarPhoto userId={isDirect ? otherId : null} />
+                {isSelf ? '나' : isDirect ? displayName[0] : '👥'}
+                <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
               </button>
               {isDirect && <PresenceDot presence={otherPresence} size="md" />}
             </div>
@@ -862,7 +878,9 @@ function MessengerThread({
                   </button>
                 )}
               </div>
-              {room.type !== 'direct' ? (
+              {isSelf ? (
+                <div className="text-[10px] text-ink3">나만 보는 대화방</div>
+              ) : room.type !== 'direct' ? (
                 <button
                   onClick={() => setShowMemberList((prev) => !prev)}
                   className="text-[10px] text-ink3 hover:text-teal font-semibold hover:underline transition-colors flex items-center gap-0.5"

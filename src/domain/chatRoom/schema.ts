@@ -5,11 +5,11 @@ import { z } from 'zod';
  * 사내 메신저(퀵 도크)의 대화방 마스터. ([[메신저_개발_계획서.md]] §5.1)
  *
  * type: group(그룹) / direct(1:1) / notice(공지·읽기전용).
- *   그룹방 = type:'group' + members.length ≥ 3, 1:1 = 'direct'(정확히 2명).
+ *   그룹방 = type:'group' + members.length ≥ 3, 1:1 = 'direct'(정확히 2명), 나와의 채팅 = 'self'(나 한 명, selfRoom.ts).
  * members: 참여자 users.id 배열(FK). 그룹초대 = members 에 append.
  * lastMessage: 목록 표시·정렬용 비정규화(매번 메시지를 훑지 않도록).
  */
-export const CHAT_ROOM_TYPES = ['group', 'direct', 'notice', 'dept'] as const;
+export const CHAT_ROOM_TYPES = ['group', 'direct', 'notice', 'dept', 'self'] as const;
 export type ChatRoomType = (typeof CHAT_ROOM_TYPES)[number];
 
 /** 방 목록 표시용 마지막 메시지 요약(비정규화). */

@@ -1,4 +1,5 @@
 import type { ChatRoom } from '@/domain/chatRoom/schema';
+import { SELF_ROOM_NAME } from '@/domain/chatRoom/selfRoom';
 import type { ChatMessage, Attachment } from '@/domain/chatMessage/schema';
 
 /**
@@ -8,8 +9,9 @@ import type { ChatMessage, Attachment } from '@/domain/chatMessage/schema';
 
 type UserLite = { id: string; name: string; position: string };
 
-/** 1:1 방은 상대방 "이름 직급", 그 외(그룹·공지)는 저장된 방 이름. */
+/** 1:1 방은 상대방 "이름 직급", 나와의 채팅은 고정 이름, 그 외(그룹·공지)는 저장된 방 이름. */
 export function getRoomDisplayName(room: ChatRoom, me: string, users: UserLite[]): string {
+  if (room.type === 'self') return SELF_ROOM_NAME;
   if (room.type !== 'direct') return room.name;
   const otherId = room.members.find((m) => m !== me);
   if (!otherId) return room.name;

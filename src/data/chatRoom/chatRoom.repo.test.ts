@@ -87,3 +87,32 @@ test('미리 보기(dryRun)는 뺄 방과 사람만 알려 주고 저장하지 �
   assert.deepEqual(preview, [{ roomId: 'RM-T8', removed: ['P1'] }]);
   assert.deepEqual((await find('RM-T8')).members, ['P1', 'P2', 'P3']);
 });
+
+test('내 방 목록을 보면 나와의 채팅방이 하나 생기고, 다시 봐도 더 생기지 않는다', async () => {
+  const first = await chatRoomRepo.list('SELF-A');
+  const mine = first.filter((r) => r.type === 'self');
+  assert.equal(mine.length, 1);
+  assert.equal(mine[0].id, 'RM-SELF-SELF-A');
+  assert.deepEqual(mine[0].members, ['SELF-A']);
+  const again = await chatRoomRepo.list('SELF-A');
+  assert.equal(again.filter((r) => r.type === 'self').length, 1);
+  // 남의 나와의 채팅방은 내 목록에 없다
+  assert.equal((await chatRoomRepo.list('SELF-B')).filter((r) => r.id === 'RM-SELF-SELF-A').length, 0);
+});
+
+test('관리자가 지운 나와의 채팅방은 되살리지 않고, 퇴직 정리에서도 건드리지 않는다', async () => {
+  await save({ id: 'RM-SELF-SELF-C', type: 'self', members: ['SELF-C'], deletedAt: '2026-12-01T00:00:00' });
+  assert.equal((await chatRoomRepo.list('SELF-C')).filter((r) => r.type === 'self').length, 0);
+  assert.equal((await find('RM-SELF-SELF-C')).deletedAt, '2026-12-01T00:00:00');
+
+  await chatRoomRepo.list('SELF-D');
+  assert.deepEqual(await chatRoomRepo.removeMembersFromSharedRooms(['SELF-D']), []);
+  assert.deepEqual((await find('RM-SELF-SELF-D')).members, ['SELF-D']);
+});
+
+test('나와의 채팅방이 이번 목록에서 빠졌어도 이미 있는 방을 덮어쓰지 않는다', async () => {
+  const last = { text: '보낸 파일', at: '2026-12-14T10:00:00', senderId: 'SELF-E' };
+  await save({ id: 'RM-SELF-SELF-E', type: 'self', members: ['SELF-E'], lastMessage: last });
+  await chatRoomRepo.ensureSelfRoom([], 'SELF-E');
+  assert.deepEqual((await find('RM-SELF-SELF-E')).lastMessage, last);
+});

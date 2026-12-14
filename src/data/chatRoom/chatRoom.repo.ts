@@ -1,4 +1,4 @@
-import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 import { db } from '@/shared/lib/firebase';
 import { databases, APPWRITE_DATABASE_ID, Query, assertAppwriteId } from '@/shared/lib/appwrite';
 import { dbDriver } from '@/shared/lib/dbDriver';
@@ -9,6 +9,7 @@ import { departmentRepo } from '@/data/department/department.repo';
 import { userRepo } from '@/data/user/user.repo';
 import { deptIdOfRoom, isDeptRoomSyncDue, planDeptRoomSync } from '@/domain/chatRoom/deptRoom';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
+import { SELF_ROOM_NAME, hasSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 
 /**
  * 채팅방 Repository — DB 접근을 캡슐화하는 유일한 계층.
@@ -36,6 +37,8 @@ interface ChatRoomBackend {
   loadAll(): Promise<ChatRoom[]>;
   /** id 기준 upsert(생성/갱신 공용). */
   save(room: ChatRoom): Promise<void>;
+  /** 없을 때만 만든다 — 이미 있으면 그대로 둔다(덮어쓰지 않음). */
+  createIfAbsent(room: ChatRoom): Promise<void>;
 }
 
 // 1) In-memory (미설정 폴백)
@@ -48,6 +51,9 @@ class MemoryBackend implements ChatRoomBackend {
     const i = this.rows.findIndex((x) => x.id === room.id);
     if (i >= 0) this.rows[i] = room;
     else this.rows = [...this.rows, room];
+  }
+  async createIfAbsent(room: ChatRoom) {
+    if (!this.rows.some((x) => x.id === room.id)) this.rows = [...this.rows, room];
   }
 }
 
@@ -64,6 +70,10 @@ class FirestoreBackend implements ChatRoomBackend {
   }
   async save(room: ChatRoom) {
     await setDoc(doc(db!, COLL, room.id), room);
+  }
+  async createIfAbsent(room: ChatRoom) {
+    const ref = doc(db!, COLL, room.id);
+    if (!(await getDoc(ref)).exists()) await setDoc(ref, room);
   }
 }
 
@@ -132,6 +142,13 @@ class AppwriteBackend implements ChatRoomBackend {
       }
     }
   }
+  async createIfAbsent(room: ChatRoom) {
+    try {
+      await this.dbs.createDocument(APPWRITE_DATABASE_ID, COLL, assertAppwriteId(room.id), this.toAttrs(room));
+    } catch (e) {
+      if ((e as { code?: number })?.code !== 409) throw e; // 이미 있음(다른 탭·기기가 먼저 만듦) — 그대로 둔다
+    }
+  }
 }
 
 function selectBackend(): ChatRoomBackend {
@@ -177,6 +194,10 @@ export interface CreateRoomInput {
   createdBy?: string;
 }
 
+// 나와의 채팅방 만들기를 실패한 시각(사용자별) — 목록을 읽을 때마다 다시 시도하지 않고 10분 뒤에
+const selfRoomFailedAt = new Map<string, number>();
+const SELF_ROOM_RETRY_MS = 10 * 60_000;
+
 // 부서방 동기화 마지막 실행 시각 — 접속 때 한 번, 그 뒤 30분마다(isDeptRoomSyncDue)
 let lastDeptSyncAt = 0;
 
@@ -191,6 +212,8 @@ export const chatRoomRepo = {
     // 부서방: 방 없는 부서에 한 번 개설 + 부서명 변경 시 이름 따라가기만 (참여자는 직접 관리).
     // 부서를 저장한 관리자 화면이 바로 맞추고(syncDeptRooms), 여기서는 접속 때 한 번·30분마다 놓친 것만 메운다
     if (isDeptRoomSyncDue(lastDeptSyncAt, Date.now())) rows = await this.syncDeptRooms(rows);
+    // 내 방 목록을 볼 때 나와의 채팅방이 없으면 만든다(사람마다 하나)
+    if (memberId) rows = await this.ensureSelfRoom(rows, memberId);
 
     if (!opts?.includeDeleted) rows = rows.filter((r) => !r.deletedAt);
     const scoped = memberId ? rows.filter((r) => r.members.includes(memberId)) : rows;
@@ -229,6 +252,35 @@ export const chatRoomRepo = {
       console.warn('Background dept room sync skipped:', (e as Error)?.message || e);
     }
     return rows;
+  },
+
+  /**
+   * 나와의 채팅방 만들기 — 지운 것까지 포함해 하나도 없을 때만 만든다(관리자가 지운 방을 되살리지 않는다).
+   * 실패해도 던지지 않는다(방 목록 표시는 그대로). 만든 뒤의 방 목록을 돌려준다.
+   */
+  async ensureSelfRoom(current: ChatRoom[], userId: string): Promise<ChatRoom[]> {
+    if (hasSelfRoom(current, userId)) return current;
+    if (Date.now() - (selfRoomFailedAt.get(userId) ?? 0) < SELF_ROOM_RETRY_MS) return current;
+    try {
+      const room = chatRoomSchema.parse({
+        id: selfRoomIdOf(userId),
+        name: SELF_ROOM_NAME,
+        type: 'self',
+        members: [userId],
+        color: ROOM_COLORS[1],
+        lastMessage: null,
+        createdAt: nowLocalIso(),
+        createdBy: userId,
+      });
+      // 없을 때만 만든다 — 이번 목록 읽기에서 빠졌을 뿐 이미 있는 방(지운 방 포함)을 덮어쓰지 않게.
+      // 이미 있었다면 다음 목록 읽기에서 실제 방이 보인다
+      await backend.createIfAbsent(room);
+      return [...current, room];
+    } catch (e) {
+      selfRoomFailedAt.set(userId, Date.now());
+      console.warn('Self chat room create skipped:', (e as Error)?.message || e);
+      return current;
+    }
   },
 
   async get(id: string): Promise<ChatRoom | null> {
@@ -316,7 +368,7 @@ export const chatRoomRepo = {
 
   /**
    * 퇴사자 정리 — 살아있는 여럿이 쓰는 방(부서방·단체방·공지방)에서 그 사람들을 뺀다. 안내 메시지는 남기지 않는다.
-   * 1:1 방은 남은 사람이 지난 대화를 계속 볼 수 있게 그대로 두고, 지운 방(보관)도 건드리지 않는다.
+   * 1:1 방은 남은 사람이 지난 대화를 계속 볼 수 있게 그대로 두고, 나와의 채팅·지운 방(보관)도 건드리지 않는다.
    * 방마다 한 번만 저장하고, 실제로 뺀 방과 사람을 돌려준다. 대화 내용은 그대로 남는다.
    * dryRun 이면 저장하지 않고 뺄 방과 사람만 돌려준다(실행 전 확인용).
    */
@@ -328,7 +380,7 @@ export const chatRoomRepo = {
     if (targets.size === 0) return [];
     const result: { roomId: string; removed: string[] }[] = [];
     for (const r of await backend.loadAll()) {
-      if (r.type === 'direct' || r.deletedAt) continue;
+      if (r.type === 'direct' || r.type === 'self' || r.deletedAt) continue;
       const removed = r.members.filter((m) => targets.has(m));
       if (removed.length === 0) continue;
       if (!opts.dryRun) await this.save({ ...r, members: r.members.filter((m) => !targets.has(m)) });
