@@ -2,9 +2,9 @@ import type { Attachment } from '@/domain/chatMessage/schema';
 import { zip } from '@/lib/sheet/zip';
 
 /**
- * 사진 묶음 전체 저장 — 화면에서 받아 저장만 한다(저장된 메시지·파일은 건드리지 않음).
+ * 사진·파일 묶음 전체 저장 — 화면에서 받아 저장만 한다(저장된 메시지·파일은 건드리지 않음).
  * - PC: ZIP 파일 하나
- * - 아이폰: 공유 창의 "이미지 N개 저장"으로 사진첩에 한 번에
+ * - 아이폰: 공유 창의 "이미지 N개 저장"으로 사진첩에 한 번에(파일은 공유 창의 "파일에 저장")
  * - 안드로이드: 한 장씩 다운로드(다운로드 폴더 사진은 갤러리에 바로 보인다 — 공유 창에는 '사진첩에 저장'이 따로 없다)
  */
 export type BundleSaveTarget = 'zip' | 'share' | 'each';
@@ -32,9 +32,21 @@ export function uniqueFileNames(names: string[]): string[] {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** 사진_2026-12-11_5장.zip */
-export function bundleZipName(count: number, now = new Date()): string {
-  return `사진_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${count}장.zip`;
+/** 사진 묶음인가 파일 묶음인가 — 안내 글자·ZIP 이름만 다르다 */
+export type BundleKind = 'photo' | 'file';
+
+/** 사진_2026-12-11_5장.zip · 파일_2026-12-11_3개.zip */
+export function bundleZipName(count: number, now = new Date(), kind: BundleKind = 'photo'): string {
+  const day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return kind === 'file' ? `파일_${day}_${count}개.zip` : `사진_${day}_${count}장.zip`;
+}
+
+/** 한 번에 받을 수 있는 크기 — 휴대폰·PC 메모리에 다 올려 묶으므로(첨부 하나는 10MB까지) */
+export const MAX_BUNDLE_BYTES = 300 * 1024 * 1024;
+
+/** 묶음 안에 들어갈 수 있는 크기인가 — 크기를 모르는 첨부는 0 으로 센다 */
+export function bundleTooBig(attachments: readonly Attachment[]): boolean {
+  return attachments.reduce((sum, a) => sum + (a.size || 0), 0) > MAX_BUNDLE_BYTES;
 }
 
 export interface BundleFetchResult {
@@ -87,7 +99,7 @@ export async function fetchBundle(
   return { files, failed: total - files.length };
 }
 
-/** 받은 사진 → ZIP. 사진은 이미 압축돼 있어 다시 압축하지 않는다 */
+/** 받은 사진·파일 → ZIP. 사진·문서(엑셀·워드·PDF)는 대개 이미 압축돼 있어 다시 압축하지 않는다 */
 export async function zipBundle(files: File[], now = new Date()): Promise<Blob> {
   const entries = await Promise.all(files.map(async (f) => [f.name, new Uint8Array(await f.arrayBuffer())] as [string, Uint8Array]));
   const bytes = await zip(entries, { store: true, modified: now });

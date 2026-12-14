@@ -17,7 +17,7 @@ interface CompositeMessageCardProps {
   /** 파일 줄을 누르면 — 휴대폰은 앱 안에서 열기(PDF 보기·다른 앱으로 열기), 없으면(PC) 다운로드 단추만 */
   onOpenFile?: (att: Attachment) => void;
   onContextMenu?: (e: React.MouseEvent) => void;
-  /** 사진이 여러 장이면 묶음 위에 '전체 저장' 단추(마우스를 올렸을 때) — PC 에서만 준다 */
+  /** 사진이 여러 장이면 묶음 위에 '전체 저장' 단추(마우스를 올렸을 때), 파일이 여러 개면 파일 목록 위에 '파일 전체 저장' — PC 에서만 준다 */
   saveAllTarget?: BundleSaveTarget;
   searchQuery?: string;
   isSearchActive?: boolean;
@@ -85,9 +85,12 @@ export function CompositeMessageCard({
       {/* 3. 일반 첨부파일 목록 (Teams 스타일 카드) */}
       {hasFiles && (
         <div className="space-y-1 pt-0.5">
-          <div className="chat-text-[0.6875rem] font-bold opacity-75 px-1 flex items-center gap-1">
-            <span>📎</span>
-            <span>첨부파일 ({files.length}개)</span>
+          <div className="px-1 flex flex-wrap items-center gap-1">
+            <span className="chat-text-[0.6875rem] font-bold opacity-75">📎</span>
+            <span className="chat-text-[0.6875rem] font-bold opacity-75 flex-1 min-w-0 truncate">첨부파일 ({files.length}개)</span>
+            {saveAllTarget && files.length > 1 && (
+              <BundleSaveButton attachments={files} target={saveAllTarget} variant="row" kind="file" label="파일 전체 저장" />
+            )}
           </div>
 
           <div className="space-y-1">

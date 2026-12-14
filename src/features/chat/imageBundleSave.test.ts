@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Attachment } from '@/domain/chatMessage/schema';
 import { unzip } from '@/lib/sheet/zip';
-import { bundleZipName, fetchBundle, uniqueFileNames, zipBundle } from './imageBundleSave';
+import { bundleTooBig, bundleZipName, fetchBundle, uniqueFileNames, zipBundle } from './imageBundleSave';
 
 const img = (name: string, url = `u/${name}`): Attachment => ({ url, name, size: 1, mime: 'image/jpeg' });
 const bytes = (s: string) => new TextEncoder().encode(s);
@@ -32,8 +32,16 @@ test('파일 이름으로 못 쓰는 글자는 _ 로 — 압축을 풀 때 폴�
   ]);
 });
 
-test('압축 파일 이름은 날짜와 장수', () => {
+test('압축 파일 이름은 날짜와 장수 — 파일 묶음은 개수', () => {
   assert.equal(bundleZipName(5, new Date(2026, 11, 9, 14, 3)), '사진_2026-12-09_5장.zip');
+  assert.equal(bundleZipName(3, new Date(2026, 11, 9, 14, 3), 'file'), '파일_2026-12-09_3개.zip');
+});
+
+test('한 번에 받는 크기는 300MB까지', () => {
+  const mb = (n: number): Attachment => ({ url: 'u', name: 'a.pdf', size: n * 1024 * 1024, mime: 'application/pdf' });
+  assert.equal(bundleTooBig([mb(10), mb(10)]), false);
+  assert.equal(bundleTooBig(Array.from({ length: 30 }, () => mb(10))), false);
+  assert.equal(bundleTooBig(Array.from({ length: 31 }, () => mb(10))), true);
 });
 
 test('받기: 묶음 순서를 지키고, 못 받은 장은 빼고 세며, 진행을 끝까지 알린다', async () => {

@@ -11,6 +11,7 @@ import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRoo
 import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
+import { FileBoxSelectBar, FileBoxSelectToggle, SelectMark, useFileBoxSelection } from '@/features/chat/FileBoxSelect';
 import { imagesOfRich, parseRichBody } from '@/domain/chatMessage/richBody';
 import { CompositeMessageCard } from '@/features/chat/CompositeMessageCard';
 import { isSameMinute, processMessageBundles, isGroupedWithPrevious, bubbleMessagesOf, type RenderMessageItem } from '@/features/chat/messageBundles';
@@ -1680,10 +1681,12 @@ function MessageBubble({
       </div>
     );
   } else if (m.format === 'rich') {
-    // 서식 메시지 — 글·서식·본문 속 사진·파일이 한 말풍선(메시지 1건). 사진이 여러 장이면 말풍선 맨 아래 줄에 '전체 저장'
-    // (글·파일 줄을 덮지 않게 따로 한 줄 — 크게 보기 창과 같은 목록·순서)
+    // 서식 메시지 — 글·서식·본문 속 사진·파일이 한 말풍선(메시지 1건). 사진이 여러 장이면 말풍선 맨 아래 줄에 '사진 전체 저장'
+    // (글·파일 줄을 덮지 않게 따로 한 줄 — 크게 보기 창과 같은 목록·순서), 파일이 여러 개면 '파일 전체 저장'을 따로
     const atts = m.attachments ?? [];
-    const richImages = atts.filter((a) => a.mime.startsWith('image/')).length > 1 ? imagesOfRich(parseRichBody(m.body), atts) : [];
+    const allImages = atts.length > 1 ? imagesOfRich(parseRichBody(m.body), atts) : [];
+    const richImages = allImages.length > 1 ? allImages : [];
+    const richFiles = atts.length > 1 ? atts.filter((a) => !allImages.includes(a)) : [];
     body = (
       <div
         style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
@@ -1691,9 +1694,10 @@ function MessageBubble({
         onContextMenu={handleContextMenu}
       >
         <RichMessageBody body={m.body} attachments={m.attachments} mine={mine} onOpenImage={onOpenImage} />
-        {richImages.length > 1 && (
-          <div className="mt-1.5 flex justify-end">
-            <BundleSaveButton attachments={richImages} target="zip" variant="row" />
+        {(richImages.length > 1 || richFiles.length > 1) && (
+          <div className="mt-1.5 flex flex-wrap justify-end gap-1.5">
+            {richImages.length > 1 && <BundleSaveButton attachments={richImages} target="zip" variant="row" label="사진 전체 저장" />}
+            {richFiles.length > 1 && <BundleSaveButton attachments={richFiles} target="zip" variant="row" kind="file" label="파일 전체 저장" />}
           </div>
         )}
       </div>
@@ -2560,7 +2564,8 @@ function renderHighlightedText(text: string, query: string, isActive: boolean) {
   );
 }
 
-/** 파일함 모아보기(PC) — [사진]은 날짜별 바둑판(누르면 크게 보기), [파일]은 날짜별 목록(이름을 누르면 내려받기) */
+/** 파일함 모아보기(PC) — [사진]은 날짜별 바둑판(누르면 크게 보기), [파일]은 날짜별 목록(이름을 누르면 내려받기).
+ *  [선택]을 누르면 여러 개를 골라 압축 파일(ZIP) 하나로 받는다 */
 function DesktopFileBoxPanel({
   files,
   onClose,
@@ -2574,6 +2579,8 @@ function DesktopFileBoxPanel({
   const docs = useMemo(() => files.filter((f) => f.type !== 'image'), [files]);
   const docDays = useMemo(() => groupRoomFilesByDay(docs), [docs]);
   const [tab, setTab] = useState<'photo' | 'file'>(() => (photos.length === 0 && docs.length > 0 ? 'file' : 'photo'));
+  // 골라 받기 — 탭마다 따로(탭을 바꾸면 고른 것을 비운다)
+  const sel = useFileBoxSelection(tab === 'photo' ? photos : docs);
 
   const handleGoToMessage = (messageId: string) => {
     onClose();
@@ -2593,7 +2600,11 @@ function DesktopFileBoxPanel({
   const tabBtn = (key: 'photo' | 'file', label: string, count: number) => (
     <button
       type="button"
-      onClick={() => setTab(key)}
+      onClick={() => {
+        if (sel.locked) return; // 받는 중에는 탭을 바꾸지 않는다
+        if (key !== tab) sel.stop();
+        setTab(key);
+      }}
       className={`flex-1 py-2 text-[0.75rem] font-bold border-b-2 cursor-pointer transition-colors ${tab === key ? 'border-amber text-ink' : 'border-transparent text-ink3 hover:text-ink2'}`}
     >
       {label} <span className="tabular-nums font-semibold">{count}</span>
@@ -2611,6 +2622,7 @@ function DesktopFileBoxPanel({
           ←
         </button>
         <span className="text-[0.8125rem] font-bold text-ink flex-1">📁 파일함 모아보기</span>
+        <FileBoxSelectToggle sel={sel} disabled={(tab === 'photo' ? photos : docs).length === 0} className="text-ink2 hover:bg-panel-alt" />
       </header>
       <div className="flex shrink-0 border-b border-border bg-white">
         {tabBtn('photo', '사진', photos.length)}
@@ -2618,7 +2630,7 @@ function DesktopFileBoxPanel({
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto menu-scroll">
         {tab === 'photo' ? (
-          <RoomPhotoGrid photos={photos} onOpen={onOpenImage} cols={4} />
+          <RoomPhotoGrid photos={photos} onOpen={onOpenImage} cols={4} sel={sel} />
         ) : docs.length === 0 ? (
           <div className="py-24 text-center text-[0.6875rem] text-ink3">공유된 파일이 없습니다.</div>
         ) : (
@@ -2627,7 +2639,32 @@ function DesktopFileBoxPanel({
               <section key={d.day}>
                 <h3 className="sticky top-0 z-[1] bg-white/95 px-3.5 pb-1.5 pt-3 text-[0.6875rem] font-bold text-ink2">{d.label}</h3>
                 <div className="space-y-2 px-3.5">
-                {d.files.map((f) => (
+                {d.files.map((f) =>
+                  sel.selecting ? (
+                    // 고르는 동안 — 줄 전체가 고르기 단추
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => sel.toggle(f.key)}
+                      aria-pressed={sel.isChosen(f.key)}
+                      className={`flex w-full cursor-pointer items-center gap-3 rounded-lg border p-2.5 text-left shadow-3xs transition-colors ${
+                        sel.isChosen(f.key) ? 'border-[#1890ff] bg-[#e6f4ff]' : 'border-border bg-panel hover:border-amber/40'
+                      }`}
+                    >
+                      <SelectMark on={sel.isChosen(f.key)} />
+                      <FileKindIcon name={f.attachment.name} size={40} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[0.71875rem] font-bold text-ink">{f.attachment.name}</span>
+                        <span className="mt-0.5 flex items-center gap-1 text-[0.59375rem] text-ink3">
+                          <span className="truncate max-w-[3.75rem]">{f.senderName}</span>
+                          <span>·</span>
+                          <span>{fmtSize(f.attachment.size)}</span>
+                          <span>·</span>
+                          <span className="tabular-nums">{f.at.slice(11, 16)}</span>
+                        </span>
+                      </span>
+                    </button>
+                  ) : (
                   <div key={f.key} className="flex items-center gap-3 rounded-lg border border-border bg-panel p-2.5 shadow-3xs hover:border-amber/40 transition-colors">
                     <FileKindIcon name={f.attachment.name} size={40} />
                     <div className="min-w-0 flex-1">
@@ -2663,13 +2700,15 @@ function DesktopFileBoxPanel({
                       </button>
                     </div>
                   </div>
-                ))}
+                  ),
+                )}
                 </div>
               </section>
             ))}
           </div>
         )}
       </div>
+      <FileBoxSelectBar sel={sel} kind={tab === 'photo' ? 'photo' : 'file'} target="zip" />
     </div>
   );
 }
