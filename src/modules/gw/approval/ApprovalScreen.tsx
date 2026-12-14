@@ -1726,8 +1726,9 @@ function DocDetail({
 
       {/* 헤더 아래 본문 영역 — 종이만 */}
       <div className="px-2 py-2 min-w-0 flex-1">
+        {/* 책상은 contain:inline-size — 종이 폭(800)이 앱 틀(min-w-fit)을 밀어 화면 전체가 넓어지지 않게. 좁으면 종이는 이 안에서만 가로로 넘긴다(배율 그대로) */}
         {/* 결재 문서 — 머리줄 없이 바로 종이(A4)를 보인다. 종이 밖은 진한 회색 책상(실제 문서를 펼쳐 보는 느낌), 인쇄·엑셀은 위 제목 줄 */}
-        <div className="approval-desk overflow-x-auto rounded-xl bg-[#9aa0a8] px-2 py-6 print:bg-transparent print:p-0">
+        <div className="approval-desk overflow-x-auto [contain:inline-size] print:[contain:none] rounded-xl bg-[#9aa0a8] px-2 py-6 print:bg-transparent print:p-0">
           <ApprovalDocumentView doc={doc} currentUser={{ id: me, dept: org.userById(me)?.dept }} external={externalView} viewToggle={false} onSheetExportReady={onSheetExportReady} />
         </div>
 
