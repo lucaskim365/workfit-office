@@ -53,6 +53,15 @@ export function useCreateRoom() {
   });
 }
 
+/** 과제방 지정·해제 — 목록 칩에서 바로 옮겨 보이게 방 목록을 다시 받는다. */
+export function useSetProjectRoom() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ roomId, project }: { roomId: string; project: boolean }) => chatRoomRepo.setProjectRoom(roomId, project),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] }),
+  });
+}
+
 interface InviteVars {
   roomId: string;
   /** 초대할 users.id */

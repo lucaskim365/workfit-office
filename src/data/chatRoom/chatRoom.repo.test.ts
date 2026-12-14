@@ -116,3 +116,16 @@ test('나와의 채팅방이 이번 목록에서 빠졌어도 이미 있는 방�
   await chatRoomRepo.ensureSelfRoom([], 'SELF-E');
   assert.deepEqual((await find('RM-SELF-SELF-E')).lastMessage, last);
 });
+
+test('과제방 지정은 종류만 바꾸고, 마지막 메시지 저장은 과제방 지정을 되돌리지 않는다', async () => {
+  await save({ id: 'RM-P1', type: 'group', members: ['P1', 'P2', 'P3'] });
+  await chatRoomRepo.setProjectRoom('RM-P1', true);
+  await chatRoomRepo.updateLastMessage('RM-P1', { text: '안녕', at: '2026-12-14T10:00:00', senderId: 'P1' });
+  const room = await find('RM-P1');
+  assert.equal(room.type, 'project');
+  assert.deepEqual(room.members, ['P1', 'P2', 'P3']);
+  assert.equal(room.lastMessage?.text, '안녕');
+  await chatRoomRepo.setProjectRoom('RM-P1', false);
+  assert.equal((await find('RM-P1')).type, 'group');
+  await assert.rejects(chatRoomRepo.setProjectRoom('RM-DIR-R1-R2', true));
+});

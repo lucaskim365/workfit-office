@@ -10,7 +10,8 @@ import { isSameMinute, processMessageBundles, isGroupedWithPrevious, bubbleMessa
 import { useChatThread, useMarkRead, useEditMessage, useUpdateMessageReactions, useDeleteMessage, useRoomFiles } from '@/features/chat/useChatThread';
 import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { canDeleteMessage, DELETED_MESSAGE_TEXT, isDeletedMessage } from '@/domain/chatMessage/deletion';
-import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, useUpdateRoomName, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
+import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, useUpdateRoomName, useSetProjectRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
+import { canToggleProjectRoom, isGroupLike } from '@/domain/chatRoom/roomKinds';
 import { hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useUsers } from '@/features/user/useUsers';
 import { type ChatMessage, type Attachment, type ApprovalBotPayload } from '@/domain/chatMessage/schema';
@@ -78,6 +79,7 @@ export default function MobileChatThread() {
   }, [room?.id]);
   const markRead = useMarkRead();
   const leave = useLeaveRoom();
+  const setProject = useSetProjectRoom();
   const remove = useDeleteRoom();
   const updateRoomName = useUpdateRoomName();
   const updateReactions = useUpdateMessageReactions(roomId);
@@ -312,12 +314,28 @@ export default function MobileChatThread() {
     back();
   };
 
+  const onToggleProject = async () => {
+    if (!room || setProject.isPending) return;
+    const toProject = room.type !== 'project';
+    const msg = toProject
+      ? `'${room.name}' 방을 과제방으로 지정할까요?
+참여자 모두의 목록에서 [과제]로 모여 보입니다. 이름·참여자·대화는 그대로입니다.`
+      : `'${room.name}' 방을 일반 단체방으로 되돌릴까요?`;
+    if (!window.confirm(msg)) return;
+    try {
+      await setProject.mutateAsync({ roomId: room.id, project: toProject });
+    } catch (e) {
+      window.alert(`바꾸지 못했습니다: ${(e as Error)?.message || e}`);
+    }
+  };
+
   const menuActions: SheetAction[] = room
     ? [
         { label: '파일함 모아보기 (📁)', onClick: () => { setMenuOpen(false); setShowFileBox(true); } },
         { label: '글자 크기', onClick: () => setTextSizeOpen(true) },
-        ...(room.type === 'group' && (room.createdBy === me || !room.createdBy) ? [{ label: '대화방 이름 변경', onClick: handleRenameRoom }] : []),
-        ...(room.type === 'group' || room.type === 'dept' ? [{ label: '방 나가기', danger: true, onClick: onLeave }] : []),
+        ...(isGroupLike(room.type) && (room.createdBy === me || !room.createdBy) ? [{ label: '대화방 이름 변경', onClick: handleRenameRoom }] : []),
+        ...(canToggleProjectRoom(room, me, isAdmin) ? [{ label: room.type === 'project' ? '일반 단체방으로' : '과제방으로 지정', onClick: () => void onToggleProject() }] : []),
+        ...(isGroupLike(room.type) || room.type === 'dept' ? [{ label: '방 나가기', danger: true, onClick: onLeave }] : []),
         ...(isAdmin && room.type !== 'dept' && room.type !== 'self' ? [{ label: '방 삭제 (관리자)', danger: true, onClick: onDelete }] : []),
         ...(room.type === 'direct' ? [{ label: '채팅방 삭제', danger: true, onClick: onDeleteDirect }] : []),
       ]
@@ -370,7 +388,7 @@ export default function MobileChatThread() {
                 {isDirect && otherPresence && (
                   <PresenceBadge presence={otherPresence} showMessage={false} size="xs" />
                 )}
-                {room && room.type === 'group' && (room.createdBy === me || !room.createdBy) && (
+                {room && isGroupLike(room.type) && (room.createdBy === me || !room.createdBy) && (
                   <button
                     onClick={handleRenameRoom}
                     title="방 이름 변경"
@@ -399,7 +417,7 @@ export default function MobileChatThread() {
             >
               <Search size={16} />
             </button>
-            {(room?.type === 'group' || room?.type === 'dept') && (
+            {(isGroupLike(room?.type) || room?.type === 'dept') && (
               <button onClick={() => setInviting(true)} title="멤버 초대" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[19px] leading-none hover:bg-white/10">＋</button>
             )}
             {menuActions.length > 0 && (
@@ -495,7 +513,7 @@ export default function MobileChatThread() {
                 <CompositeMessageBubble
                   item={item}
                   me={me}
-                  group={room?.type === 'group'}
+                  group={isGroupLike(room?.type)}
                   roomMembers={room?.members ?? []}
                   onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}
@@ -510,7 +528,7 @@ export default function MobileChatThread() {
                 <MessageBubble
                   m={m}
                   me={me}
-                  group={room?.type === 'group'}
+                  group={isGroupLike(room?.type)}
                   roomMembers={room?.members ?? []}
                   onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}

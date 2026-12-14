@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/shared/lib/firebase';
 import { databases, APPWRITE_DATABASE_ID, Query, assertAppwriteId } from '@/shared/lib/appwrite';
 import { dbDriver } from '@/shared/lib/dbDriver';
@@ -39,7 +39,16 @@ interface ChatRoomBackend {
   save(room: ChatRoom): Promise<void>;
   /** 없을 때만 만든다 — 이미 있으면 그대로 둔다(덮어쓰지 않음). */
   createIfAbsent(room: ChatRoom): Promise<void>;
+  /** 새로 만든다 — 같은 ID가 이미 있으면 던진다(덮어쓰지 않음). */
+  createNew(room: ChatRoom): Promise<void>;
+  /** 일부 칸만 저장 — 다른 칸(참여자·마지막 메시지 등)을 옛 값으로 덮지 않게. */
+  patch(id: string, fields: RoomPatch): Promise<void>;
 }
+
+/** 부분 저장할 수 있는 칸 */
+type RoomPatch = Partial<Pick<ChatRoom, 'type' | 'lastMessage'>>;
+
+const roomExists = (id: string) => new Error(`이미 있는 방 번호입니다: ${id}`);
 
 // 1) In-memory (미설정 폴백)
 class MemoryBackend implements ChatRoomBackend {
@@ -54,6 +63,13 @@ class MemoryBackend implements ChatRoomBackend {
   }
   async createIfAbsent(room: ChatRoom) {
     if (!this.rows.some((x) => x.id === room.id)) this.rows = [...this.rows, room];
+  }
+  async createNew(room: ChatRoom) {
+    if (this.rows.some((x) => x.id === room.id)) throw roomExists(room.id);
+    this.rows = [...this.rows, room];
+  }
+  async patch(id: string, fields: RoomPatch) {
+    this.rows = this.rows.map((x) => (x.id === id ? { ...x, ...fields } : x));
   }
 }
 
@@ -74,6 +90,14 @@ class FirestoreBackend implements ChatRoomBackend {
   async createIfAbsent(room: ChatRoom) {
     const ref = doc(db!, COLL, room.id);
     if (!(await getDoc(ref)).exists()) await setDoc(ref, room);
+  }
+  async createNew(room: ChatRoom) {
+    const ref = doc(db!, COLL, room.id);
+    if ((await getDoc(ref)).exists()) throw roomExists(room.id);
+    await setDoc(ref, room);
+  }
+  async patch(id: string, fields: RoomPatch) {
+    await updateDoc(doc(db!, COLL, id), fields);
   }
 }
 
@@ -148,6 +172,20 @@ class AppwriteBackend implements ChatRoomBackend {
     } catch (e) {
       if ((e as { code?: number })?.code !== 409) throw e; // 이미 있음(다른 탭·기기가 먼저 만듦) — 그대로 둔다
     }
+  }
+  async createNew(room: ChatRoom) {
+    try {
+      await this.dbs.createDocument(APPWRITE_DATABASE_ID, COLL, assertAppwriteId(room.id), this.toAttrs(room));
+    } catch (e) {
+      if ((e as { code?: number })?.code === 409) throw roomExists(room.id);
+      throw e;
+    }
+  }
+  async patch(id: string, fields: RoomPatch) {
+    const attrs: Record<string, unknown> = {};
+    if (fields.type !== undefined) attrs.type = fields.type;
+    if (fields.lastMessage !== undefined) attrs.lastMessage = fields.lastMessage ? JSON.stringify(fields.lastMessage) : null;
+    await this.dbs.updateDocument(APPWRITE_DATABASE_ID, COLL, assertAppwriteId(id), attrs);
   }
 }
 
@@ -319,7 +357,10 @@ export const chatRoomRepo = {
       createdAt: nowLocalIso(),
       createdBy: input.createdBy || input.members[0] || '',
     });
-    await this.save(room);
+    // 1:1 방은 정해진 번호라 지운 방이 있으면 그 자리에 다시 쓴다(예전 그대로).
+    // 번호를 매기는 방은 새로 만들기만 한다 — 이 화면이 못 읽은 방(예: 새 버전이 만든 종류)과 번호가 겹쳐도 덮어쓰지 않게
+    if (input.type === 'direct' && input.members.length === 2) await this.save(room);
+    else await backend.createNew(room);
     return room;
   },
 
@@ -328,6 +369,15 @@ export const chatRoomRepo = {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
     await this.save({ ...room, name });
+  },
+
+  /** 과제방 지정·해제 — 단체방 ↔ 과제방. 이름·참여자·대화는 그대로, 종류만 바꾼다. */
+  async setProjectRoom(id: string, project: boolean): Promise<void> {
+    const room = await this.get(id);
+    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
+    if (room.type !== 'group' && room.type !== 'project') throw new Error('단체방만 과제방으로 바꿀 수 있습니다');
+    // 종류 칸만 저장 — 그사이 바뀐 참여자·마지막 메시지를 옛 값으로 덮지 않게
+    await backend.patch(id, { type: project ? 'project' : 'group' });
   },
 
   /** 그룹초대 — 기존 방 members 에 userIds 추가(중복 제거). */
@@ -413,6 +463,7 @@ export const chatRoomRepo = {
   async updateLastMessage(id: string, last: LastMessage): Promise<void> {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
-    await this.save({ ...room, lastMessage: last });
+    // 마지막 메시지 칸만 저장 — 그사이 바뀐 종류(과제방 지정)·참여자를 옛 값으로 덮지 않게
+    await backend.patch(id, { lastMessage: last });
   },
 };
