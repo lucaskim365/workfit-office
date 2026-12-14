@@ -484,7 +484,7 @@ export function WorkPlanTeamWeekTable({
                     className={`group/cell cursor-pointer border-b border-b-border ${colLook(date).edge} ${colLook(date).bg} px-2 py-1 align-top text-[0.75rem] text-rose-600`}
                   >
                     {text ? (
-                      <span className="line-clamp-2 whitespace-pre-line">{text}</span>
+                      <span className="whitespace-pre-line break-words">{text}</span>
                     ) : (
                       <span className="text-[0.6875rem] text-ink3 opacity-0 group-hover/cell:opacity-70">+ 등록</span>
                     )}

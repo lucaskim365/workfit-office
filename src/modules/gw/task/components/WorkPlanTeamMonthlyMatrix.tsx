@@ -530,7 +530,7 @@ export function WorkPlanTeamMonthlyMatrix({
                           className={`group/cell cursor-pointer border-b border-b-border ${colCls(d)} px-2 py-1 align-top text-[0.75rem] text-rose-600 ${!d.inCurrentMonth ? 'opacity-50' : ''}`}
                         >
                           {content ? (
-                            <span className="line-clamp-2 whitespace-pre-line">{content}</span>
+                            <span className="whitespace-pre-line break-words">{content}</span>
                           ) : (
                             <span className="text-[0.6875rem] text-ink3 opacity-0 group-hover/cell:opacity-70">+ 등록</span>
                           )}
