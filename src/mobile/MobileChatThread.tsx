@@ -26,6 +26,7 @@ import type { MentionCandidate } from '@/features/chat/rich/ChatRichEditor';
 import { ChatComposer } from '@/features/chat/ChatComposer';
 import { OutboxBubbles } from '@/features/chat/OutboxBubbles';
 import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
+import { FileBoxSelectBar, FileBoxSelectToggle, SelectMark, useFileBoxSelection } from '@/features/chat/FileBoxSelect';
 import { mobileSaveTarget } from '@/features/chat/imageBundleSave';
 import { getRoomDisplayName, fmtBubbleTime, fmtSize, msgPreview, downloadAttachment, openAttachment } from './chatUtils';
 import { ChatFileStatusText } from './ChatFileStatusText';
@@ -1942,6 +1943,8 @@ function MobileFileBoxModal({
   const docs = useMemo(() => files.filter((f) => f.type !== 'image'), [files]);
   const docDays = useMemo(() => groupRoomFilesByDay(docs), [docs]);
   const [tab, setTab] = useState<'photo' | 'file'>(() => (photos.length === 0 && docs.length > 0 ? 'file' : 'photo'));
+  // 골라 받기 — 탭마다 따로(탭을 바꾸면 고른 것을 비운다). 아이폰은 공유 창, 안드로이드는 하나씩 다운로드
+  const sel = useFileBoxSelection(tab === 'photo' ? photos : docs);
 
   const handleGoToMessage = (messageId: string) => {
     onClose();
@@ -1961,7 +1964,11 @@ function MobileFileBoxModal({
   const tabBtn = (key: 'photo' | 'file', label: string, count: number) => (
     <button
       type="button"
-      onClick={() => setTab(key)}
+      onClick={() => {
+        if (sel.locked) return; // 받는 중에는 탭을 바꾸지 않는다
+        if (key !== tab) sel.stop();
+        setTab(key);
+      }}
       className={`flex-1 py-2.5 text-[13px] font-bold border-b-2 cursor-pointer ${tab === key ? 'border-[#1890ff] text-ink' : 'border-transparent text-ink3'}`}
     >
       {label} <span className="tabular-nums font-semibold">{count}</span>
@@ -1972,7 +1979,10 @@ function MobileFileBoxModal({
     <div className="fixed inset-0 z-[150] flex flex-col bg-white" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <header className="m-header flex shrink-0 items-center justify-between border-b border-black/10 px-4 py-3 text-white">
         <span className="text-[15px] font-bold">📁 파일함 모아보기</span>
-        <button onClick={onClose} className="text-[14px] font-semibold text-white/80 hover:text-white px-2 cursor-pointer">닫기</button>
+        <div className="flex items-center gap-1">
+          <FileBoxSelectToggle sel={sel} disabled={(tab === 'photo' ? photos : docs).length === 0} className="!text-[14px] text-white/90 active:bg-white/15" />
+          <button onClick={onClose} className="text-[14px] font-semibold text-white/80 hover:text-white px-2 cursor-pointer">닫기</button>
+        </div>
       </header>
       <div className="flex shrink-0 border-b border-black/10 bg-white">
         {tabBtn('photo', '사진', photos.length)}
@@ -1980,7 +1990,7 @@ function MobileFileBoxModal({
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {tab === 'photo' ? (
-          <RoomPhotoGrid photos={photos} onOpen={onOpenImage} />
+          <RoomPhotoGrid photos={photos} onOpen={onOpenImage} sel={sel} />
         ) : docs.length === 0 ? (
           <div className="py-20 text-center text-[12px] text-ink3">공유된 파일이 없습니다.</div>
         ) : (
@@ -1989,7 +1999,32 @@ function MobileFileBoxModal({
               <section key={d.day}>
                 <h3 className="sticky top-0 z-[1] bg-white/95 px-3 pb-1.5 pt-3 text-[11.5px] font-bold text-ink2">{d.label}</h3>
                 <div className="space-y-2 px-3">
-                {d.files.map((f) => (
+                {d.files.map((f) =>
+                  sel.selecting ? (
+                    // 고르는 동안 — 줄 전체가 고르기 단추
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => sel.toggle(f.key)}
+                      aria-pressed={sel.isChosen(f.key)}
+                      className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border p-3 text-left shadow-3xs ${
+                        sel.isChosen(f.key) ? 'border-[#1890ff] bg-[#e6f4ff]' : 'border-black/5 bg-black/[0.01]'
+                      }`}
+                    >
+                      <SelectMark on={sel.isChosen(f.key)} />
+                      <FileKindIcon name={f.attachment.name} size={40} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[12.5px] font-bold text-ink">{f.attachment.name}</span>
+                        <span className="mt-0.5 flex items-center gap-1.5 text-[10px] text-ink3">
+                          <span>{f.senderName || '알 수 없음'}</span>
+                          <span>·</span>
+                          <span>{fmtSize(f.attachment.size)}</span>
+                          <span>·</span>
+                          <span className="tabular-nums">{f.at.slice(11, 16)}</span>
+                        </span>
+                      </span>
+                    </button>
+                  ) : (
                   <div key={f.key} className="flex items-center gap-1 rounded-xl border border-black/5 bg-black/[0.01] shadow-3xs">
                     <button
                       type="button"
@@ -2017,13 +2052,15 @@ function MobileFileBoxModal({
                       💬
                     </button>
                   </div>
-                ))}
+                  ),
+                )}
                 </div>
               </section>
             ))}
           </div>
         )}
       </div>
+      <FileBoxSelectBar sel={sel} kind={tab === 'photo' ? 'photo' : 'file'} target={mobileSaveTarget()} />
     </div>
   );
 }
