@@ -4,7 +4,7 @@ import { Search, Pin, MessageSquare } from 'lucide-react';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useOpenSelfRoom } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom as hideRoomFor, unhideRooms } from '@/features/chat/hiddenRooms';
-import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
+import { usePinnedRooms, togglePinnedRoom, shiftPinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
 import { ROOM_FILTERS, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, roomInfoAccess, matchesRoomFilter, projectAvatar, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
@@ -111,6 +111,11 @@ export default function MobileChatList() {
   const sheetActions: SheetAction[] = sheetRoom
     ? [
         { label: pinnedIds.includes(sheetRoom.id) ? '고정 해제' : '상단 고정', onClick: () => togglePin(sheetRoom.id) },
+        // 고정 순서 — 한 칸씩(끝에 있으면 그쪽은 안 보인다)
+        ...(pinnedIds.indexOf(sheetRoom.id) > 0 ? [{ label: '고정 순서 위로', onClick: () => shiftPinnedRoom(me, sheetRoom.id, -1) }] : []),
+        ...(pinnedIds.includes(sheetRoom.id) && pinnedIds.indexOf(sheetRoom.id) < pinnedIds.length - 1
+          ? [{ label: '고정 순서 아래로', onClick: () => shiftPinnedRoom(me, sheetRoom.id, 1) }]
+          : []),
         ...(sheetFull && hasRoomInfo(sheetFull)
           ? [{ label: canEditRoomInfo(roomInfoAccess(sheetFull, me, isAdmin)) ? '방 정보 수정' : '방 정보', onClick: () => setInfoRoomId(sheetFull.id) }]
           : []),

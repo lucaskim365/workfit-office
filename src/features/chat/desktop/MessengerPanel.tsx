@@ -8,7 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useCreateRoom, useCreateGroupRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useKickMember, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
-import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
+import { usePinnedRooms, togglePinnedRoom, movePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
 import { FileBoxSelectBar, FileBoxSelectToggle, SelectMark, useFileBoxSelection } from '@/features/chat/FileBoxSelect';
@@ -201,6 +201,13 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
 
   /** 상단 고정한 방 — PWA 와 같은 저장 키(같은 브라우저면 함께 보인다) */
   const pinnedIds = usePinnedRooms(me);
+  /** 고정한 방 끌어 놓기 — 끄는 방과 놓을 자리(그 방 위·아래 줄 표시) */
+  const [dragPinId, setDragPinId] = useState<string | null>(null);
+  const [dropPinId, setDropPinId] = useState<string | null>(null);
+  const endPinDrag = () => {
+    setDragPinId(null);
+    setDropPinId(null);
+  };
   /** 방 우클릭 메뉴 */
   const [roomMenu, setRoomMenu] = useState<{ roomId: string; x: number; y: number } | null>(null);
   const menuRoom = roomMenu ? rooms.find((r) => r.id === roomMenu.roomId) ?? null : null;
@@ -331,9 +338,33 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             const otherId = isDirect ? r.members.find((m) => m !== me) : null;
             const otherPresence = otherId ? presenceMap[otherId] : null;
             const pinned = pinnedIds.includes(r.id);
+            // 끌어 놓을 자리 표시 — 아래로 옮기면 그 방 아래, 위로 옮기면 위에 줄
+            const dropHere = dropPinId === r.id && dragPinId !== null && dragPinId !== r.id;
+            const dropBelow = dropHere && pinnedIds.indexOf(dragPinId!) < pinnedIds.indexOf(r.id);
             return (
               <div
                 key={r.id}
+                draggable={pinned}
+                title={pinned ? '끌어서 고정 순서 바꾸기' : undefined}
+                onDragStart={(e) => {
+                  if (!pinned) return;
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', r.id);
+                  setDragPinId(r.id);
+                }}
+                onDragOver={(e) => {
+                  if (!dragPinId || !pinned) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  if (dropPinId !== r.id) setDropPinId(r.id);
+                }}
+                onDrop={(e) => {
+                  if (!dragPinId || !pinned) return;
+                  e.preventDefault();
+                  movePinnedRoom(me, dragPinId, r.id);
+                  endPinDrag();
+                }}
+                onDragEnd={endPinDrag}
                 onMouseEnter={() => prefetchThread(r.id)}
                 onClick={() => setOpenRoomId(r.id)}
                 onContextMenu={(e) => {
@@ -342,8 +373,11 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                   const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--font-scale')) || 1;
                   setRoomMenu({ roomId: r.id, x: e.clientX / zoom, y: e.clientY / zoom });
                 }}
-                className={`group relative flex items-center gap-3 border-b border-border px-4 py-3 hover:bg-panel-alt cursor-pointer ${pinned ? 'bg-amber-50/60 dark:bg-amber-500/5' : ''}`}
+                className={`group relative flex items-center gap-3 border-b border-border px-4 py-3 hover:bg-panel-alt cursor-pointer ${pinned ? 'bg-amber-50/60 dark:bg-amber-500/5' : ''} ${dragPinId === r.id ? 'opacity-40' : ''}`}
               >
+                {dropHere && (
+                  <div className={`pointer-events-none absolute inset-x-0 h-0.5 bg-[#4ea8de] ${dropBelow ? 'bottom-0' : 'top-0'}`} />
+                )}
                 {/* 왼쪽 위 📌 — 누르면 상단 고정/해제. 고정한 방은 늘 보이고, 아니면 마우스를 올렸을 때만 */}
                 <button
                   type="button"
