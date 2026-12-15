@@ -115,7 +115,7 @@ export interface SaveRoomInfoVars {
 }
 
 /**
- * 방 정보 저장(이름·종류·사진) — 바뀐 것만 한 번에 저장하고 "○○님이 방 정보를 바꿨습니다" 한 줄을 남긴다.
+ * 방 정보 저장(이름·종류·사진) — 바뀐 것만 한 번에 저장한다. 이름·종류가 바뀌면 대화방에 한 줄 남기고, 사진만 바꾸면 남기지 않는다.
  */
 export function useSaveRoomInfo() {
   const qc = useQueryClient();

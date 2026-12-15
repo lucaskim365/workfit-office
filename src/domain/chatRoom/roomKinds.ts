@@ -93,16 +93,16 @@ export function roomInfoChangeOf(
   return change;
 }
 
-/** 방 정보 저장 뒤 대화방에 남기는 한 줄. 바뀐 게 없으면 null */
+/**
+ * 방 정보 저장 뒤 대화방에 남기는 한 줄 — 이름·종류만 알린다(다른 참여자가 헷갈리는 것).
+ * 사진은 목록에서 바로 보여 남기지 않는다. 알릴 게 없으면 null.
+ */
 export function describeRoomInfoChange(userName: string, c: RoomInfoChange): string | null {
-  const parts: string[] = [];
-  if (c.name !== undefined) parts.push(`이름 '${c.name}'`);
-  if (c.kind) parts.push(c.kind === 'project' ? '과제방으로' : '일반 대화방으로');
-  if (c.photo) parts.push(c.photo === 'set' ? '사진' : '사진 지움');
-  if (parts.length === 0) return null;
-  if (parts.length === 1 && c.name !== undefined) return `${userName}님이 대화방 이름을 '${c.name}'(으)로 변경했습니다`;
-  if (parts.length === 1 && c.photo) return c.photo === 'set' ? `${userName}님이 방 사진을 바꿨습니다` : `${userName}님이 방 사진을 지웠습니다`;
-  return `${userName}님이 방 정보를 바꿨습니다 (${parts.join(' · ')})`;
+  const kindText = c.kind ? (c.kind === 'project' ? '과제방으로' : '일반 대화방으로') : '';
+  if (c.name !== undefined && kindText) return `${userName}님이 방 정보를 바꿨습니다 (이름 '${c.name}' · ${kindText})`;
+  if (c.name !== undefined) return `${userName}님이 대화방 이름을 '${c.name}'(으)로 변경했습니다`;
+  if (kindText) return `${userName}님이 이 방을 ${kindText} 바꿨습니다`;
+  return null;
 }
 
 /**

@@ -51,15 +51,17 @@ test('기본 표시 — 과제방은 기업명 글자, 다른 단체방은 👥 
   assert.deepEqual(roomAvatar({ type: 'group', name: '다우텔레콤_K방산', color: '#123456' }), { label: '👥', color: '#123456' });
 });
 
-test('방 정보 저장 안내 — 하나만 바뀌면 예전 문구, 여럿이면 한 줄로 묶는다', () => {
+test('방 정보 저장 안내 — 이름·종류만 알리고 사진은 남기지 않는다', () => {
   assert.equal(describeRoomInfoChange('홍길동', {}), null);
+  assert.equal(describeRoomInfoChange('홍길동', { photo: 'set' }), null);
+  assert.equal(describeRoomInfoChange('홍길동', { photo: 'cleared' }), null);
   assert.equal(describeRoomInfoChange('홍길동', { name: '새방' }), "홍길동님이 대화방 이름을 '새방'(으)로 변경했습니다");
-  assert.equal(describeRoomInfoChange('홍길동', { photo: 'set' }), '홍길동님이 방 사진을 바꿨습니다');
-  assert.equal(describeRoomInfoChange('홍길동', { photo: 'cleared' }), '홍길동님이 방 사진을 지웠습니다');
-  assert.equal(describeRoomInfoChange('홍길동', { kind: 'project' }), '홍길동님이 방 정보를 바꿨습니다 (과제방으로)');
+  assert.equal(describeRoomInfoChange('홍길동', { name: 'B', photo: 'cleared' }), "홍길동님이 대화방 이름을 'B'(으)로 변경했습니다");
+  assert.equal(describeRoomInfoChange('홍길동', { kind: 'project' }), '홍길동님이 이 방을 과제방으로 바꿨습니다');
+  assert.equal(describeRoomInfoChange('홍길동', { kind: 'group', photo: 'set' }), '홍길동님이 이 방을 일반 대화방으로 바꿨습니다');
   assert.equal(
     describeRoomInfoChange('홍길동', { name: 'A_K방산', kind: 'project', photo: 'set' }),
-    "홍길동님이 방 정보를 바꿨습니다 (이름 'A_K방산' · 과제방으로 · 사진)",
+    "홍길동님이 방 정보를 바꿨습니다 (이름 'A_K방산' · 과제방으로)",
   );
 });
 
@@ -70,7 +72,6 @@ test('방 정보 창 — 바뀐 칸만, 권한 없는 칸은 빼고 저장한다
   assert.deepEqual(roomInfoChangeOf(room, all, { name: '기획', kind: 'group', photo: 'clear' }), {}, '사진이 없으면 지울 것도 없음');
   assert.deepEqual(roomInfoChangeOf({ ...room, photoUrl: 'u' }, all, { name: '기획', kind: 'group', photo: 'clear' }), { photo: 'cleared' });
   assert.deepEqual(roomInfoChangeOf(room, all, { name: '   ', kind: 'group', photo: 'keep' }), {}, '빈 이름은 바꾸지 않음');
-  assert.equal(describeRoomInfoChange('홍길동', { name: 'B', photo: 'cleared' }), "홍길동님이 방 정보를 바꿨습니다 (이름 'B' · 사진 지움)");
   const dept = { type: 'dept' as const, name: '경영지원팀', photoUrl: '' };
   const deptAdmin = { name: false, kind: false, photo: true };
   assert.deepEqual(roomInfoChangeOf(dept, deptAdmin, { name: '다른 이름', kind: 'project', photo: 'set' }), { photo: 'set' });
