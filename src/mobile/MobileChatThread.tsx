@@ -10,8 +10,8 @@ import { isSameMinute, processMessageBundles, isGroupedWithPrevious, bubbleMessa
 import { useChatThread, useMarkRead, useEditMessage, useUpdateMessageReactions, useDeleteMessage, useRoomFiles } from '@/features/chat/useChatThread';
 import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { canDeleteMessage, DELETED_MESSAGE_TEXT, isDeletedMessage } from '@/domain/chatMessage/deletion';
-import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, useUpdateRoomName, useSetProjectRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
-import { canToggleProjectRoom, isGroupLike } from '@/domain/chatRoom/roomKinds';
+import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, useUpdateRoomName, useSetProjectRoom, useSetRoomPhoto, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
+import { canEditRoomPhoto, canToggleProjectRoom, isGroupLike } from '@/domain/chatRoom/roomKinds';
 import { hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useUsers } from '@/features/user/useUsers';
 import { type ChatMessage, type Attachment, type ApprovalBotPayload } from '@/domain/chatMessage/schema';
@@ -80,6 +80,8 @@ export default function MobileChatThread() {
   const markRead = useMarkRead();
   const leave = useLeaveRoom();
   const setProject = useSetProjectRoom();
+  const setRoomPhoto = useSetRoomPhoto();
+  const roomPhotoInputRef = useRef<HTMLInputElement>(null);
   const remove = useDeleteRoom();
   const updateRoomName = useUpdateRoomName();
   const updateReactions = useUpdateMessageReactions(roomId);
@@ -329,11 +331,24 @@ export default function MobileChatThread() {
     }
   };
 
+  // 방 사진 — 방장·관리자. file=null 이면 지운다
+  const onPickRoomPhoto = async (file: File | null) => {
+    if (!room || setRoomPhoto.isPending) return;
+    if (!file && !window.confirm('방 사진을 지우고 기본 표시로 되돌릴까요?')) return;
+    try {
+      await setRoomPhoto.mutateAsync({ roomId: room.id, file, userName: meName });
+    } catch (e) {
+      window.alert(`방 사진을 바꾸지 못했습니다: ${(e as Error)?.message || e}`);
+    }
+  };
+
   const menuActions: SheetAction[] = room
     ? [
         { label: '파일함 모아보기 (📁)', onClick: () => { setMenuOpen(false); setShowFileBox(true); } },
         { label: '글자 크기', onClick: () => setTextSizeOpen(true) },
         ...(isGroupLike(room.type) && (room.createdBy === me || !room.createdBy) ? [{ label: '대화방 이름 변경', onClick: handleRenameRoom }] : []),
+        ...(canEditRoomPhoto(room, me, isAdmin) ? [{ label: setRoomPhoto.isPending ? '사진 올리는 중…' : '방 사진 바꾸기', onClick: () => roomPhotoInputRef.current?.click() }] : []),
+        ...(canEditRoomPhoto(room, me, isAdmin) && room.photoUrl ? [{ label: '방 사진 지우기', onClick: () => void onPickRoomPhoto(null) }] : []),
         ...(canToggleProjectRoom(room, me, isAdmin) ? [{ label: room.type === 'project' ? '일반 단체방으로' : '과제방으로 지정', onClick: () => void onToggleProject() }] : []),
         ...(isGroupLike(room.type) || room.type === 'dept' ? [{ label: '방 나가기', danger: true, onClick: onLeave }] : []),
         ...(isAdmin && room.type !== 'dept' && room.type !== 'self' ? [{ label: '방 삭제 (관리자)', danger: true, onClick: onDelete }] : []),
@@ -584,6 +599,17 @@ export default function MobileChatThread() {
 
       {viewer && <ImageViewer attachments={viewer.attachments} initialIdx={viewer.initialIdx} saveAll={viewer.saveAll} onClose={() => setViewer(null)} />}
       {menuOpen && <MobileActionSheet title={room?.name} actions={menuActions} onClose={() => setMenuOpen(false)} />}
+      <input
+        ref={roomPhotoInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0] ?? null;
+          e.target.value = '';
+          if (file) void onPickRoomPhoto(file);
+        }}
+      />
       {showMembers && room && (
         <MobileMemberSheet
           memberIds={room.members}

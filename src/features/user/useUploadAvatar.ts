@@ -41,8 +41,8 @@ export function useUploadAvatar() {
   return { upload, uploading, error };
 }
 
-/** File → canvas 리사이즈 → base64 JPEG (투명한 부분은 흰색) */
-function resizeImage(file: File, maxW: number, maxH: number): Promise<string> {
+/** File → canvas 리사이즈 → base64 JPEG (투명한 부분은 흰색). 방 사진도 같이 쓴다 */
+export function resizeImage(file: File, maxW: number, maxH: number): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -70,6 +70,6 @@ function resizeImage(file: File, maxW: number, maxH: number): Promise<string> {
   });
 }
 
-function dataUrlToBlob(dataUrl: string): Promise<Blob> {
+export function dataUrlToBlob(dataUrl: string): Promise<Blob> {
   return fetch(dataUrl).then((r) => r.blob());
 }

@@ -18,6 +18,7 @@ import { PresenceDot, PresenceBadge } from '@/features/userPresence/PresenceIndi
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { chatTextScaleStyle, useChatTextSize } from './chatTextSize';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
+import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 
 /** 모바일 채팅방 목록 — 검색·상대 이름·상단 고정·숨김·새 대화. */
 export default function MobileChatList() {
@@ -194,6 +195,7 @@ export default function MobileChatList() {
                   >
                     {isSelf ? '나' : isDirect ? r.displayName[0] : r.type === 'dept' ? '🏢' : r.type === 'group' ? '👥' : project ? project.label : (r.displayName[0] ?? '#')}
                     <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
+                    {!isDirect && !isSelf && <RoomAvatarPhoto url={r.photoUrl} />}
                   </span>
                   {isDirect && <PresenceDot presence={otherPresence} size="sm" />}
                 </div>

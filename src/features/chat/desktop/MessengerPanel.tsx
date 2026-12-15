@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { Search, X, Pencil, Download, MoreVertical, MessageSquare } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
-import { useChatRooms, useUnreadCounts, useCreateRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useUpdateRoomName, useKickMember, useSetProjectRoom, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
+import { useChatRooms, useUnreadCounts, useCreateRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useUpdateRoomName, useKickMember, useSetProjectRoom, useOpenSelfRoom, useSetRoomPhoto, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
@@ -31,7 +31,8 @@ import { PresenceDot, PresenceBadge } from '@/features/userPresence/PresenceIndi
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
-import { ROOM_FILTERS, canToggleProjectRoom, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
+import { ROOM_FILTERS, canEditRoomPhoto, canToggleProjectRoom, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
@@ -362,6 +363,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                   >
                     {isSelf ? '나' : isDirect ? display[0] : project ? project.label : '👥'}
                     <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
+                    {!isDirect && !isSelf && <RoomAvatarPhoto url={r.photoUrl} />}
                   </span>
                   {isDirect && <PresenceDot presence={otherPresence} size="sm" />}
                 </div>
@@ -689,6 +691,19 @@ function MessengerThread({
   const canLeave = isGroupLike(room.type) || room.type === 'dept';
   const setProject = useSetProjectRoom();
   const canToggleProject = canToggleProjectRoom(room, me, isAdmin);
+  // 방 사진 — 방장·관리자
+  const setRoomPhoto = useSetRoomPhoto();
+  const canEditPhoto = canEditRoomPhoto(room, me, isAdmin);
+  const roomPhotoInputRef = useRef<HTMLInputElement>(null);
+  const onPickRoomPhoto = async (file: File | null) => {
+    if (setRoomPhoto.isPending) return;
+    if (!file && !window.confirm('방 사진을 지우고 기본 표시로 되돌릴까요?')) return;
+    try {
+      await setRoomPhoto.mutateAsync({ roomId: room.id, file, userName: meName });
+    } catch (e) {
+      window.alert(`방 사진을 바꾸지 못했습니다: ${(e as Error)?.message || e}`);
+    }
+  };
   const onToggleProject = async () => {
     if (setProject.isPending) return;
     const toProject = room.type !== 'project';
@@ -947,6 +962,7 @@ function MessengerThread({
               >
                 {isSelf ? '나' : isDirect ? displayName[0] : headerAvatar.label}
                 <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
+                {!isDirect && !isSelf && <RoomAvatarPhoto url={room.photoUrl} />}
               </button>
               {isDirect && <PresenceDot presence={otherPresence} size="md" />}
             </div>
@@ -1004,13 +1020,32 @@ function MessengerThread({
             {(isGroupLike(room.type) || room.type === 'dept') && (
               <button onClick={() => setInviting(true)} title="멤버 초대" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[17px] leading-none text-ink2 hover:bg-panel-alt">＋</button>
             )}
-            {(canLeave || canDelete || canToggleProject || room.type === 'direct') && (
+            {(canLeave || canDelete || canToggleProject || canEditPhoto || room.type === 'direct') && (
               <div className="relative shrink-0">
+                <input
+                  ref={roomPhotoInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    e.target.value = '';
+                    if (file) void onPickRoomPhoto(file);
+                  }}
+                />
                 <button onClick={() => setMenuOpen((v) => !v)} title="더보기" className="grid h-7 w-7 place-items-center rounded-lg text-[16px] leading-none text-ink2 hover:bg-panel-alt">⋮</button>
                 {menuOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
                     <div className="absolute right-0 top-8 z-20 w-32 overflow-hidden rounded-lg border border-border bg-panel py-1 shadow-lg">
+                      {canEditPhoto && (
+                        <button onClick={() => { setMenuOpen(false); roomPhotoInputRef.current?.click(); }} className="block w-full px-3 py-2 text-left text-[12px] text-ink hover:bg-panel-alt">
+                          {setRoomPhoto.isPending ? '사진 올리는 중…' : '방 사진 바꾸기'}
+                        </button>
+                      )}
+                      {canEditPhoto && room.photoUrl && (
+                        <button onClick={() => { setMenuOpen(false); void onPickRoomPhoto(null); }} className="block w-full px-3 py-2 text-left text-[12px] text-ink hover:bg-panel-alt">방 사진 지우기</button>
+                      )}
                       {canToggleProject && (
                         <button onClick={() => { setMenuOpen(false); void onToggleProject(); }} className="block w-full px-3 py-2 text-left text-[12px] text-ink hover:bg-panel-alt">
                           {room.type === 'project' ? '일반 단체방으로' : '과제방으로 지정'}

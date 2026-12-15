@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chatRoomRepo, type CreateRoomInput } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
+import { fileStorage } from '@/shared/lib/storage';
+import { dataUrlToBlob, resizeImage } from '@/features/user/useUploadAvatar';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
 import { CHAT_THREAD_KEY } from './useChatThread';
 import { chatPollInterval, useChatRealtime } from './chatRealtime';
@@ -60,6 +62,39 @@ export function useOpenSelfRoom() {
     mutationFn: (userId: string) => chatRoomRepo.openSelfRoom(userId),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
+    },
+  });
+}
+
+/** 방 사진 — 목록·방 머리에만 쓰는 작은 사진이라 한 크기(256px)만 저장한다 */
+const ROOM_PHOTO_PX = 256;
+
+/**
+ * 방 사진 바꾸기(file) · 지우기(null) — "○○님이 방 사진을 바꿨습니다" 를 남긴다.
+ * 예전 사진 파일은 지우지 않는다(파일 저장소를 개발·운영이 같이 쓴다). 매번 새 주소로 올린다.
+ */
+export function useSetRoomPhoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ roomId, file, userName }: { roomId: string; file: File | null; userName: string }) => {
+      let url = '';
+      if (file) {
+        const blob = await dataUrlToBlob(await resizeImage(file, ROOM_PHOTO_PX, ROOM_PHOTO_PX));
+        url = await fileStorage.put(`room-photos/${roomId}/${Date.now()}.jpg`, blob, { contentType: 'image/jpeg' });
+        // 파일 저장소가 없으면 사진 자체(data URL)가 돌아온다 — 방 정보에 넣기엔 너무 커서 막는다
+        if (url.startsWith('data:')) throw new Error('파일 저장소가 설정되지 않아 방 사진을 올릴 수 없습니다.');
+      }
+      await chatRoomRepo.setRoomPhoto(roomId, url);
+      // 사진은 이미 바뀌었다 — 안내 메시지가 실패해도 실패로 알리지 않는다
+      try {
+        await appendSystemMessage(roomId, file ? `${userName}님이 방 사진을 바꿨습니다` : `${userName}님이 방 사진을 지웠습니다`);
+      } catch (e) {
+        console.warn('Room photo system message skipped:', (e as Error)?.message || e);
+      }
+    },
+    onSuccess: (_data, { roomId }) => {
+      qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
+      qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
     },
   });
 }

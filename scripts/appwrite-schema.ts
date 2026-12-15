@@ -168,6 +168,7 @@ const COLLECTIONS: CollectionDef[] = [
       S('deletedAt', 40),
       S('deletedBy', 64),
       J('lastMessage', 8000), // text/at/senderId
+      S('photoUrl', 1000), // 방 사진(목록용 작은 사진 주소) — 방장·관리자가 바꿈
     ],
     indexes: [IX('type', ['type'])],
   },

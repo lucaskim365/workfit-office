@@ -35,6 +35,12 @@ export function unreadByFilter(rooms: Pick<ChatRoom, 'id' | 'type'>[], unread: R
   return out;
 }
 
+/** 방 사진 바꾸기 — 단체방·과제방은 방장(만든 사람)·관리자, 부서방은 관리자만 */
+export function canEditRoomPhoto(room: Pick<ChatRoom, 'type' | 'createdBy'>, me: string, isAdmin: boolean): boolean {
+  if (room.type === 'dept') return isAdmin;
+  return isGroupLike(room.type) && (isAdmin || room.createdBy === me);
+}
+
 /** 과제방 지정·해제 — 단체방·과제방만, 관리자나 방을 만든 사람 */
 export function canToggleProjectRoom(room: Pick<ChatRoom, 'type' | 'createdBy'>, me: string, isAdmin: boolean): boolean {
   return isGroupLike(room.type) && (isAdmin || room.createdBy === me);
@@ -66,7 +72,7 @@ export function projectAvatar(name: string): { label: string; color: string } {
   // 앞에 붙은 (주)·㈜·주식회사는 건너뛴다
   const company = (cut >= 0 ? title.slice(0, cut) : title).replace(/^(\(주\)|㈜|주식회사)\s*/, '').trim();
   const biz = cut >= 0 ? title.slice(cut + 1).trim() : '';
-  const label = [...(company || title)][0] ?? '#';
+  const label = [...(company || title.replace(/^[_\s]+/, ''))][0] ?? '#';
   const color = biz ? (BIZ_COLORS[biz] ?? autoColor(biz)) : autoColor(title || '#');
   return { label, color };
 }

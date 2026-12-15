@@ -124,3 +124,22 @@ test('과제방 지정은 종류만 바꾸고, 마지막 메시지 저장은 과
   assert.equal((await find('RM-P1')).type, 'group');
   await assert.rejects(chatRoomRepo.setProjectRoom('RM-DIR-R1-R2', true));
 });
+
+test('방 사진은 사진 칸만 바꾸고, 이름 바꾸기가 사진을 지우지 않는다. 1:1 방에는 넣지 않는다', async () => {
+  await save({ id: 'RM-PH1', type: 'group', members: ['P1', 'P2'], createdBy: 'P1' });
+  await chatRoomRepo.setRoomPhoto('RM-PH1', 'https://files/room-photos/RM-PH1/1.jpg');
+  await chatRoomRepo.updateName('RM-PH1', '새 이름');
+  const room = await find('RM-PH1');
+  assert.equal(room.photoUrl, 'https://files/room-photos/RM-PH1/1.jpg');
+  assert.equal(room.name, '새 이름');
+  // 사진을 넣기 전에 읽어 둔 옛 방으로 전체 저장해도 사진이 지워지지 않는다
+  const stale = { ...room, photoUrl: '' };
+  await chatRoomRepo.save(stale);
+  assert.equal((await find('RM-PH1')).photoUrl, 'https://files/room-photos/RM-PH1/1.jpg');
+  await chatRoomRepo.setRoomPhoto('RM-PH1', '');
+  assert.equal((await find('RM-PH1')).photoUrl, '');
+  await save({ id: 'RM-DIR-P1-P2', type: 'direct', members: ['P1', 'P2'] });
+  await assert.rejects(chatRoomRepo.setRoomPhoto('RM-DIR-P1-P2', 'x'));
+  await save({ id: 'RM-SELF-P1', type: 'self', members: ['P1'] });
+  await assert.rejects(chatRoomRepo.setRoomPhoto('RM-SELF-P1', 'x'));
+});

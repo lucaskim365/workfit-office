@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canToggleProjectRoom, matchesRoomFilter, projectAvatar, unreadByFilter } from './roomKinds';
+import { canEditRoomPhoto, canToggleProjectRoom, matchesRoomFilter, projectAvatar, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -36,4 +36,16 @@ test('과제방 표시 — 기업명 첫 글자, 정해 둔 사업구분은 정�
   assert.equal(a.color, projectAvatar('다라_제조AI').color, '같은 사업구분은 같은 색');
   assert.ok(!['#2e9e5b', '#d64545', '#2f7fd1'].includes(a.color), '자동 색은 정해 둔 색과 겹치지 않음');
   assert.equal(projectAvatar('에너에버 사업계획서').label, '에');
+  assert.equal(projectAvatar('_K방산').label, 'K', '기업명이 비면 _ 뒤 글자');
+  assert.equal(projectAvatar('').label, '#');
+});
+
+test('방 사진 — 단체방·과제방은 방장·관리자, 부서방은 관리자만, 1:1·나와의 채팅은 없음', () => {
+  assert.equal(canEditRoomPhoto({ type: 'group', createdBy: 'A' }, 'A', false), true);
+  assert.equal(canEditRoomPhoto({ type: 'project', createdBy: 'A' }, 'B', false), false);
+  assert.equal(canEditRoomPhoto({ type: 'project', createdBy: 'A' }, 'B', true), true);
+  assert.equal(canEditRoomPhoto({ type: 'dept', createdBy: 'A' }, 'A', false), false);
+  assert.equal(canEditRoomPhoto({ type: 'dept', createdBy: '' }, 'B', true), true);
+  assert.equal(canEditRoomPhoto({ type: 'direct', createdBy: 'A' }, 'A', true), false);
+  assert.equal(canEditRoomPhoto({ type: 'self', createdBy: 'A' }, 'A', true), false);
 });

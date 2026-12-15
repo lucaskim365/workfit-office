@@ -46,7 +46,7 @@ interface ChatRoomBackend {
 }
 
 /** 부분 저장할 수 있는 칸 */
-type RoomPatch = Partial<Pick<ChatRoom, 'type' | 'lastMessage'>>;
+type RoomPatch = Partial<Pick<ChatRoom, 'type' | 'lastMessage' | 'photoUrl'>>;
 
 const roomExists = (id: string) => new Error(`이미 있는 방 번호입니다: ${id}`);
 
@@ -58,7 +58,8 @@ class MemoryBackend implements ChatRoomBackend {
   }
   async save(room: ChatRoom) {
     const i = this.rows.findIndex((x) => x.id === room.id);
-    if (i >= 0) this.rows[i] = room;
+    // 방 사진은 patch 로만 — 방 전체 저장은 저장돼 있던 사진을 그대로 둔다(다른 백엔드와 같게)
+    if (i >= 0) this.rows[i] = { ...room, photoUrl: this.rows[i].photoUrl };
     else this.rows = [...this.rows, room];
   }
   async createIfAbsent(room: ChatRoom) {
@@ -85,7 +86,9 @@ class FirestoreBackend implements ChatRoomBackend {
     return out;
   }
   async save(room: ChatRoom) {
-    await setDoc(doc(db!, COLL, room.id), room);
+    // 방 사진은 patch 로만 — 방 전체 저장은 저장돼 있던 사진을 그대로 둔다(merge 라 빠진 칸은 남는다)
+    const { photoUrl: _photo, ...rest } = room;
+    await setDoc(doc(db!, COLL, room.id), rest, { merge: true });
   }
   async createIfAbsent(room: ChatRoom) {
     const ref = doc(db!, COLL, room.id);
@@ -120,6 +123,7 @@ class AppwriteBackend implements ChatRoomBackend {
       deletedAt: r.deletedAt,
       deletedBy: r.deletedBy,
       lastMessage: r.lastMessage ? JSON.stringify(r.lastMessage) : null,
+      // photoUrl 은 싣지 않는다 — patch 로만 쓴다(방 전체 저장이 옛 사진으로 덮지 않게, 칸이 아직 없는 DB 에서도 저장되게)
     };
   }
   private fromRow(row: AppwriteRow): ChatRoom | null {
@@ -135,6 +139,7 @@ class AppwriteBackend implements ChatRoomBackend {
       deletedAt: row.deletedAt,
       deletedBy: row.deletedBy,
       lastMessage: parseJson(row.lastMessage),
+      photoUrl: typeof row.photoUrl === 'string' ? row.photoUrl : '',
     });
   }
   async loadAll() {
@@ -185,6 +190,7 @@ class AppwriteBackend implements ChatRoomBackend {
     const attrs: Record<string, unknown> = {};
     if (fields.type !== undefined) attrs.type = fields.type;
     if (fields.lastMessage !== undefined) attrs.lastMessage = fields.lastMessage ? JSON.stringify(fields.lastMessage) : null;
+    if (fields.photoUrl !== undefined) attrs.photoUrl = fields.photoUrl;
     await this.dbs.updateDocument(APPWRITE_DATABASE_ID, COLL, assertAppwriteId(id), attrs);
   }
 }
@@ -441,6 +447,14 @@ export const chatRoomRepo = {
     const targets = rows.filter((r) => deptIdOfRoom(r) === deptId);
     for (const r of targets) await this.save({ ...r, type: 'group', deptId: null });
     return targets.map((r) => r.id);
+  },
+
+  /** 방 사진 바꾸기·지우기(빈 문자열). 사진 칸만 저장한다. 예전 사진 파일은 지우지 않는다. */
+  async setRoomPhoto(id: string, photoUrl: string): Promise<void> {
+    const room = await this.get(id);
+    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
+    if (room.type === 'direct' || room.type === 'self') throw new Error('1:1 방과 나와의 채팅에는 방 사진을 넣지 않습니다.');
+    await backend.patch(id, { photoUrl });
   },
 
   /** 새 메시지 전송 시 목록 표시용 lastMessage 갱신. */

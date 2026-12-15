@@ -38,6 +38,11 @@ export const chatRoomSchema = z.object({
   deletedAt: z.string().default(''),
   /** 삭제를 실행한 관리자 users.id(감사 추적용). */
   deletedBy: z.string().default(''),
+  /**
+   * 방 사진(목록용 작은 사진 주소). 빈 문자열 = 없음 → 기본 표시(과제방 기업명 첫 글자, 단체방 👥).
+   * 방장·관리자가 바꾼다. 방 전체 저장(save)에는 싣지 않고 patch 로만 쓴다(옛 값으로 덮지 않게).
+   */
+  photoUrl: z.string().default(''),
 });
 
 export type ChatRoom = z.infer<typeof chatRoomSchema>;
