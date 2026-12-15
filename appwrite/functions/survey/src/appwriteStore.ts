@@ -49,6 +49,13 @@ export function forgetDirectory(): void {
   directoryCache.clear();
 }
 
+/**
+ * 읽기 하나를 기다리는 시간과 다시 보내는 횟수. 보통 조회는 0.02~0.3초(연결 차례 기다림 포함)인데,
+ * 드물게 응답 없이 멈추는 요청이 있어 빨리 버리고 다시 보낸다(4초 → 1.5초, 최악 6초에서 포기).
+ */
+const READ_TIMEOUT_MS = 1500;
+const READ_ATTEMPTS = 4;
+
 type Parser<T> = { safeParse(value: unknown): { success: boolean; data?: T } };
 const isCode = (error: unknown, code: number) => (error as { code?: number })?.code === code;
 
@@ -79,7 +86,7 @@ export function createAppwritePorts(
         try {
           return await withDeadline(
             () => (value as (...a: unknown[]) => Promise<unknown>).apply(target, args),
-            read ? { timeoutMs: 4000, attempts: 3, label, until } : { timeoutMs: 10000, attempts: 1, label, until },
+            read ? { timeoutMs: READ_TIMEOUT_MS, attempts: READ_ATTEMPTS, label, until } : { timeoutMs: 10000, attempts: 1, label, until },
           );
         } finally {
           trace?.(`← ${label} ${Date.now() - started}ms`);
