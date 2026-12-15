@@ -6,7 +6,7 @@ import { useChatRooms, useUnreadCounts, useLeaveRoom, useOpenSelfRoom } from '@/
 import { useHiddenRooms, hideRoom as hideRoomFor, unhideRooms } from '@/features/chat/hiddenRooms';
 import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
-import { ROOM_FILTERS, isGroupLike, isProjectRoom, matchesRoomFilter, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { useFailedOutboxRooms } from '@/features/chat/chatOutbox';
 import { usePrefetchChatThread } from '@/features/chat/useChatThread';
@@ -171,6 +171,9 @@ export default function MobileChatList() {
           const isPinned = pinnedIds.includes(r.id);
           const isDirect = r.type === 'direct';
           const isSelf = isSelfRoom(r);
+          // 과제방 — 기업명 첫 글자 + 사업구분 색
+          const project = isProjectRoom(r) ? projectAvatar(r.name) : null;
+          const avatarColor = project?.color ?? (r.color || '#101830');
           const otherId = isDirect ? r.members.find((m) => m !== me) : null;
           const otherPresence = otherId ? presenceMap[otherId] : null;
 
@@ -186,10 +189,10 @@ export default function MobileChatList() {
               >
                 <div className="relative shrink-0">
                   <span
-                    style={{ background: (r.color || '#101830') + '22', color: r.color || '#101830' }}
+                    style={{ background: avatarColor + '22', color: avatarColor }}
                     className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[10px] text-[15px] font-bold"
                   >
-                    {isSelf ? '나' : isDirect ? r.displayName[0] : r.type === 'dept' ? '🏢' : r.type === 'group' ? '👥' : r.type === 'project' ? '📁' : (r.displayName[0] ?? '#')}
+                    {isSelf ? '나' : isDirect ? r.displayName[0] : r.type === 'dept' ? '🏢' : r.type === 'group' ? '👥' : project ? project.label : (r.displayName[0] ?? '#')}
                     <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
                   </span>
                   {isDirect && <PresenceDot presence={otherPresence} size="sm" />}

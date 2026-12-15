@@ -31,7 +31,7 @@ import { PresenceDot, PresenceBadge } from '@/features/userPresence/PresenceIndi
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
-import { ROOM_FILTERS, canToggleProjectRoom, isGroupLike, isProjectRoom, matchesRoomFilter, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, canToggleProjectRoom, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
@@ -320,6 +320,9 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             const n = unreadMap[r.id] ?? 0;
             const isDirect = r.type === 'direct';
             const isSelf = isSelfRoom(r);
+            // 과제방 — 기업명 첫 글자 + 사업구분 색
+            const project = isProjectRoom(r) ? projectAvatar(r.name) : null;
+            const avatarColor = project?.color ?? r.color;
             const otherId = isDirect ? r.members.find((m) => m !== me) : null;
             const otherPresence = otherId ? presenceMap[otherId] : null;
             const pinned = pinnedIds.includes(r.id);
@@ -354,10 +357,10 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                 </button>
                 <div className="relative shrink-0">
                   <span
-                    style={{ background: r.color + '22', color: r.color }}
+                    style={{ background: avatarColor + '22', color: avatarColor }}
                     className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[10px] text-[15px] font-bold"
                   >
-                    {isSelf ? '나' : isDirect ? display[0] : isProjectRoom(r) ? '📁' : '👥'}
+                    {isSelf ? '나' : isDirect ? display[0] : project ? project.label : '👥'}
                     <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
                   </span>
                   {isDirect && <PresenceDot presence={otherPresence} size="sm" />}
@@ -841,6 +844,8 @@ function MessengerThread({
         const isSelf = isSelfRoom(room);
         const otherId = isDirect ? room.members.find((m) => m !== me) : null;
         const otherPresence = otherId ? presenceMap[otherId] : null;
+        // 과제방은 기업명 첫 글자 + 사업구분 색, 다른 단체방은 👥
+        const headerAvatar = isProjectRoom(room) ? projectAvatar(room.name) : { label: '👥', color: room.color };
 
         return (
           <div className="relative flex shrink-0 items-center gap-2.5 border-b border-border bg-panel px-2.5 py-2.5">
@@ -938,9 +943,9 @@ function MessengerThread({
                 }}
                 title={isSelf ? '내 프로필' : isDirect ? `${displayName} 프로필` : showMemberList ? '참여자 목록 닫기' : '참여자 목록 보기'}
                 className="relative overflow-hidden grid h-8 w-8 cursor-pointer place-items-center rounded-[10px] text-[14px] font-bold hover:ring-2 hover:ring-[#4ea8de]/50"
-                style={{ background: room.color + '22', color: room.color }}
+                style={{ background: headerAvatar.color + '22', color: headerAvatar.color }}
               >
-                {isSelf ? '나' : isDirect ? displayName[0] : isProjectRoom(room) ? '📁' : '👥'}
+                {isSelf ? '나' : isDirect ? displayName[0] : headerAvatar.label}
                 <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
               </button>
               {isDirect && <PresenceDot presence={otherPresence} size="md" />}

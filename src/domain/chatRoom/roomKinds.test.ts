@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canToggleProjectRoom, matchesRoomFilter, unreadByFilter } from './roomKinds';
+import { canToggleProjectRoom, matchesRoomFilter, projectAvatar, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -25,4 +25,15 @@ test('과제방 지정은 단체방·과제방에서 관리자나 만든 사람�
   assert.equal(canToggleProjectRoom({ type: 'project', createdBy: 'x' }, 'me', true), true);
   assert.equal(canToggleProjectRoom({ type: 'dept', createdBy: 'me' }, 'me', true), false);
   assert.equal(canToggleProjectRoom({ type: 'direct', createdBy: 'me' }, 'me', true), false);
+});
+
+test('과제방 표시 — 기업명 첫 글자, 정해 둔 사업구분은 정한 색, 나머지는 이름으로 늘 같은 자동 색', () => {
+  assert.deepEqual(projectAvatar('다우텔레콤_K방산'), { label: '다', color: '#d64545' });
+  assert.equal(projectAvatar('해찬_정부일반').color, '#2e9e5b');
+  assert.equal(projectAvatar('부흥_조선해양').color, '#2f7fd1');
+  assert.equal(projectAvatar('(주)미르특수강_정부일반').label, '미');
+  const a = projectAvatar('가나_제조AI');
+  assert.equal(a.color, projectAvatar('다라_제조AI').color, '같은 사업구분은 같은 색');
+  assert.ok(!['#2e9e5b', '#d64545', '#2f7fd1'].includes(a.color), '자동 색은 정해 둔 색과 겹치지 않음');
+  assert.equal(projectAvatar('에너에버 사업계획서').label, '에');
 });

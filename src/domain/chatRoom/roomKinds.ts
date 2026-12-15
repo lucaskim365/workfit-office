@@ -39,3 +39,34 @@ export function unreadByFilter(rooms: Pick<ChatRoom, 'id' | 'type'>[], unread: R
 export function canToggleProjectRoom(room: Pick<ChatRoom, 'type' | 'createdBy'>, me: string, isAdmin: boolean): boolean {
   return isGroupLike(room.type) && (isAdmin || room.createdBy === me);
 }
+
+/**
+ * 과제방 표시 — 제목 '기업명_사업구분'에서 기업명 첫 글자를 보이고, 사업구분으로 색을 정한다.
+ * 지금 쓰는 사업구분 3개만 색을 정해 두고, 나머지는 이름으로 자동(같은 이름은 늘 같은 색).
+ * 사업 목록(사업관리)이 생기면 그 목록에서 색을 정한다.
+ * '_'가 없는 제목은 제목 첫 글자 + 제목으로 자동 색.
+ */
+const BIZ_COLORS: Record<string, string> = {
+  정부일반: '#2e9e5b',
+  K방산: '#d64545',
+  조선해양: '#2f7fd1',
+};
+/** 자동 색 — 위 3색과 겹치지 않는 색만 */
+const AUTO_COLORS = ['#e6960c', '#8b5cf6', '#0d9488', '#db2777', '#a16207', '#4f46e5', '#475569', '#65a30d'];
+
+function autoColor(key: string): string {
+  let h = 0;
+  for (const ch of key) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
+  return AUTO_COLORS[h % AUTO_COLORS.length];
+}
+
+export function projectAvatar(name: string): { label: string; color: string } {
+  const title = name.trim();
+  const cut = title.indexOf('_');
+  // 앞에 붙은 (주)·㈜·주식회사는 건너뛴다
+  const company = (cut >= 0 ? title.slice(0, cut) : title).replace(/^(\(주\)|㈜|주식회사)\s*/, '').trim();
+  const biz = cut >= 0 ? title.slice(cut + 1).trim() : '';
+  const label = [...(company || title)][0] ?? '#';
+  const color = biz ? (BIZ_COLORS[biz] ?? autoColor(biz)) : autoColor(title || '#');
+  return { label, color };
+}
