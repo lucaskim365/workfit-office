@@ -27,7 +27,8 @@ test('과제방 표시 — 기업명 첫 글자, 정해 둔 사업구분은 정�
   const a = projectAvatar('가나_제조AI');
   assert.equal(a.color, projectAvatar('다라_제조AI').color, '같은 사업구분은 같은 색');
   assert.ok(!['#2e9e5b', '#d64545', '#2f7fd1'].includes(a.color), '자동 색은 정해 둔 색과 겹치지 않음');
-  assert.equal(projectAvatar('에너에버 사업계획서').label, '에');
+  assert.deepEqual(projectAvatar('에너에버 사업계획서'), { label: '에', color: '#8a94a6' }, '사업구분이 없으면 회색');
+  assert.equal(projectAvatar('다우텔레콤_').color, '#8a94a6', '_ 뒤가 비어도 회색');
   assert.equal(projectAvatar('_K방산').label, 'K', '기업명이 비면 _ 뒤 글자');
   assert.equal(projectAvatar('').label, '#');
 });

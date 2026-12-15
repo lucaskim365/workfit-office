@@ -109,15 +109,17 @@ export function describeRoomInfoChange(userName: string, c: RoomInfoChange): str
  * 과제방 표시 — 제목 '기업명_사업구분'에서 기업명 첫 글자를 보이고, 사업구분으로 색을 정한다.
  * 지금 쓰는 사업구분 3개만 색을 정해 두고, 나머지는 이름으로 자동(같은 이름은 늘 같은 색).
  * 사업 목록(사업관리)이 생기면 그 목록에서 색을 정한다.
- * '_'가 없는 제목은 제목 첫 글자 + 제목으로 자동 색.
+ * '_'가 없거나 사업구분이 빈 제목은 제목 첫 글자 + 회색.
  */
 const BIZ_COLORS: Record<string, string> = {
   정부일반: '#2e9e5b',
   K방산: '#d64545',
   조선해양: '#2f7fd1',
 };
-/** 자동 색 — 위 3색과 겹치지 않는 색만 */
-const AUTO_COLORS = ['#e6960c', '#8b5cf6', '#0d9488', '#db2777', '#a16207', '#4f46e5', '#475569', '#65a30d'];
+/** 자동 색 — 위 3색·회색과 겹치지 않는 색만(자리를 바꾸면 이미 있는 방 색이 바뀐다) */
+const AUTO_COLORS = ['#e6960c', '#8b5cf6', '#0d9488', '#db2777', '#a16207', '#4f46e5', '#0891b2', '#65a30d'];
+/** 제목이 '기업명_사업구분' 모양이 아닌 과제방 — 회색으로 보여 제목 규칙을 알린다 */
+export const PROJECT_NO_BIZ_COLOR = '#8a94a6';
 
 function autoColor(key: string): string {
   let h = 0;
@@ -132,6 +134,6 @@ export function projectAvatar(name: string): { label: string; color: string } {
   const company = (cut >= 0 ? title.slice(0, cut) : title).replace(/^(\(주\)|㈜|주식회사)\s*/, '').trim();
   const biz = cut >= 0 ? title.slice(cut + 1).trim() : '';
   const label = [...(company || title.replace(/^[_\s]+/, ''))][0] ?? '#';
-  const color = biz ? (BIZ_COLORS[biz] ?? autoColor(biz)) : autoColor(title || '#');
+  const color = biz ? (BIZ_COLORS[biz] ?? autoColor(biz)) : PROJECT_NO_BIZ_COLOR;
   return { label, color };
 }

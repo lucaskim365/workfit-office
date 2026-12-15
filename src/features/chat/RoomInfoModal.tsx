@@ -15,6 +15,8 @@ export interface RoomInfoValues {
 
 /** 만들기 화면에서 새 방 미리보기 색(방 색은 만들 때 정해진다) */
 const NEW_ROOM_COLOR = '#4ea8de';
+/** 이름을 멈추고 이만큼 지나면 미리보기를 바꾼다 */
+const PREVIEW_SETTLE_MS = 500;
 
 /**
  * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름).
@@ -56,7 +58,13 @@ export function RoomInfoModal({
   const previewPhoto = photo === undefined ? room?.photoUrl ?? '' : pickedUrl;
 
   // 기본 표시 미리보기 — 이름·종류를 바꾸면 바로 바뀐다(목록에 보일 모양)
-  const shownName = name.trim() || namePlaceholder || '';
+  // 이름을 치는 동안은 그대로 두고, 손을 멈추면 바꾼다 — 한 글자마다 색이 바뀌지 않게
+  const [settledName, setSettledName] = useState(name);
+  useEffect(() => {
+    const t = setTimeout(() => setSettledName(name), PREVIEW_SETTLE_MS);
+    return () => clearTimeout(t);
+  }, [name]);
+  const shownName = settledName.trim() || namePlaceholder || '';
   const avatar = isDept && room ? roomAvatar(room) : roomAvatar({ type: kind, name: shownName, color: room?.color ?? NEW_ROOM_COLOR });
 
   useEffect(() => {
