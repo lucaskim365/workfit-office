@@ -41,7 +41,7 @@ import { nowLocalIso } from '@/shared/lib/datetime';
 import { AutoLinkText } from '@/shared/ui/AutoLinkText';
 import { registerViewedChatRoom } from '@/shared/lib/viewedChatRoom';
 import { useWindowActive } from '@/shared/lib/useWindowActive';
-import { ProfileCardHost, useOpenProfileCard } from './ProfileCard';
+import { ProfileCardHost, useOpenProfileCard, useOpenRoomCard } from './ProfileCard';
 import { groupRoomFilesByDay, roomFilesOf, type RoomFile } from '@/domain/chatMessage/roomFiles';
 import { RoomPhotoGrid } from '@/features/chat/RoomPhotoGrid';
 import { FileKindIcon } from '@/features/chat/FileKindIcon';
@@ -273,7 +273,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
 
   if (openRoom) {
     return (
-      <ProfileCardHost me={me} meName={meName} onOpenRoom={handleCreated}>
+      <ProfileCardHost key={`thread-${openRoom.id}`} me={me} meName={meName} isAdmin={isAdmin} onOpenRoom={handleCreated}>
         <MessengerThread
           room={openRoom}
           me={me}
@@ -287,6 +287,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   }
 
   return (
+    <ProfileCardHost key="list" me={me} meName={meName} isAdmin={isAdmin} onOpenRoom={handleCreated}>
     <div className="flex h-full flex-col">
       {/* 검색 + 새 대화 (PWA와 완벽히 동일화) */}
       <div className="flex items-center gap-2 border-b border-border bg-white px-4 py-2.5 select-none">
@@ -394,7 +395,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                 >
                   📌
                 </button>
-                <div className="relative shrink-0">
+                <ListThumb room={r} me={me} meName={meName} otherId={otherId ?? null} display={display}>
                   <span
                     style={{ background: avatarColor + '22', color: avatarColor }}
                     className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[10px] text-[15px] font-bold"
@@ -404,7 +405,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                     {!isDirect && !isSelf && <RoomAvatarPhoto url={r.photoUrl} />}
                   </span>
                   {isDirect && <PresenceDot presence={otherPresence} size="sm" />}
-                </div>
+                </ListThumb>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -511,6 +512,36 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
         <EditRoomInfoModal room={infoRoom} me={me} meName={meName} isAdmin={isAdmin} variant="dialog" onClose={() => setInfoRoomId(null)} />
       )}
     </div>
+    </ProfileCardHost>
+  );
+}
+
+/**
+ * 목록 썸네일 — 누르면 방을 여는 대신 명함을 띄운다(PC). 1:1은 상대, 나와의 채팅은 나, 단체방은 방 명함.
+ * 명함 틀(ProfileCardHost) 안에서 그려야 해서 따로 둔다.
+ */
+function ListThumb({ room, me, meName, otherId, display, children }: { room: ChatRoom; me: string; meName: string; otherId: string | null; display: string; children: ReactNode }) {
+  const openProfile = useOpenProfileCard();
+  const openRoomCard = useOpenRoomCard();
+  const isSelf = isSelfRoom(room);
+  const isDirect = room.type === 'direct';
+  const canOpen = isSelf || (isDirect ? !!otherId : hasRoomInfo(room));
+  // 명함이 없는 방(공지방 등)은 썸네일도 줄처럼 — 누르면 방이 열린다
+  if (!canOpen) return <div className="relative shrink-0">{children}</div>;
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        if (isSelf) openProfile?.(me, e.currentTarget, meName);
+        else if (isDirect) { if (otherId) openProfile?.(otherId, e.currentTarget, display); }
+        else openRoomCard?.(room.id, e.currentTarget);
+      }}
+      title={isSelf ? '내 프로필' : isDirect ? `${display} 프로필` : '방 정보'}
+      className="relative shrink-0 cursor-pointer rounded-[10px] hover:ring-2 hover:ring-[#4ea8de]/50"
+    >
+      {children}
+    </button>
   );
 }
 
@@ -532,6 +563,7 @@ function MessengerThread({
   const displayName = getRoomDisplayName(room, me, users);
   const presenceMap = useAllUserPresences();
   const openProfile = useOpenProfileCard();
+  const openRoomCard = useOpenRoomCard();
   const { data: messages = [] } = useChatThread(room.id);
   const { data: rooms = [] } = useChatRooms(me);
   const markRead = useMarkRead();
@@ -964,15 +996,16 @@ function MessengerThread({
             )}
             <button onClick={onBack} title="목록" className="grid h-7 w-7 place-items-center rounded-lg text-[16px] text-ink2 hover:bg-panel-alt">←</button>
             <div className="relative shrink-0">
-              {/* 방 사진 — 단체방은 참여자 목록 열고 닫기, 1:1은 상대 명함, 나와의 채팅은 내 명함 */}
+              {/* 방 사진 — 단체방은 방 명함, 1:1은 상대 명함, 나와의 채팅은 내 명함(참여자 목록은 'N명 ▼') */}
               <button
                 type="button"
                 onClick={(e) => {
                   if (isSelf) openProfile?.(me, e.currentTarget, meName);
-                  else if (!isDirect) setShowMemberList((prev) => !prev);
+                  else if (hasRoomInfo(room)) openRoomCard?.(room.id, e.currentTarget, { inRoom: true });
+                  else if (!isDirect) setShowMemberList((prev) => !prev); // 공지방 등 — 예전처럼 참여자 목록
                   else if (otherId) openProfile?.(otherId, e.currentTarget, displayName);
                 }}
-                title={isSelf ? '내 프로필' : isDirect ? `${displayName} 프로필` : showMemberList ? '참여자 목록 닫기' : '참여자 목록 보기'}
+                title={isSelf ? '내 프로필' : isDirect ? `${displayName} 프로필` : hasRoomInfo(room) ? '방 정보' : '참여자 목록 보기'}
                 className="relative overflow-hidden grid h-8 w-8 cursor-pointer place-items-center rounded-[10px] text-[14px] font-bold hover:ring-2 hover:ring-[#4ea8de]/50"
                 style={{ background: headerAvatar.color + '22', color: headerAvatar.color }}
               >
