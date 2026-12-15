@@ -2,7 +2,7 @@
 export function RoomKindPicker({ value, onChange }: { value: 'group' | 'project'; onChange: (v: 'group' | 'project') => void }) {
   const opts = [
     { key: 'group' as const, label: '일반 대화방' },
-    { key: 'project' as const, label: '📁 과제방' },
+    { key: 'project' as const, label: '과제방' },
   ];
   return (
     <div role="radiogroup" aria-label="대화방 종류" className="flex gap-1.5">

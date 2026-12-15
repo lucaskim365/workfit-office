@@ -114,21 +114,21 @@ test('이미 있는 나와의 채팅방을 다시 열어도 덮어쓰지 않는�
 
 test('과제방 지정은 종류만 바꾸고, 마지막 메시지 저장은 과제방 지정을 되돌리지 않는다', async () => {
   await save({ id: 'RM-P1', type: 'group', members: ['P1', 'P2', 'P3'] });
-  await chatRoomRepo.setProjectRoom('RM-P1', true);
+  await chatRoomRepo.updateInfo('RM-P1', { type: 'project' });
   await chatRoomRepo.updateLastMessage('RM-P1', { text: '안녕', at: '2026-12-14T10:00:00', senderId: 'P1' });
   const room = await find('RM-P1');
   assert.equal(room.type, 'project');
   assert.deepEqual(room.members, ['P1', 'P2', 'P3']);
   assert.equal(room.lastMessage?.text, '안녕');
-  await chatRoomRepo.setProjectRoom('RM-P1', false);
+  await chatRoomRepo.updateInfo('RM-P1', { type: 'group' });
   assert.equal((await find('RM-P1')).type, 'group');
-  await assert.rejects(chatRoomRepo.setProjectRoom('RM-DIR-R1-R2', true));
+  await assert.rejects(chatRoomRepo.updateInfo('RM-DIR-R1-R2', { type: 'project' }));
 });
 
 test('방 사진은 사진 칸만 바꾸고, 이름 바꾸기가 사진을 지우지 않는다. 1:1 방에는 넣지 않는다', async () => {
   await save({ id: 'RM-PH1', type: 'group', members: ['P1', 'P2'], createdBy: 'P1' });
-  await chatRoomRepo.setRoomPhoto('RM-PH1', 'https://files/room-photos/RM-PH1/1.jpg');
-  await chatRoomRepo.updateName('RM-PH1', '새 이름');
+  await chatRoomRepo.updateInfo('RM-PH1', { photoUrl: 'https://files/room-photos/RM-PH1/1.jpg' });
+  await chatRoomRepo.updateInfo('RM-PH1', { name: '  새 이름 ' });
   const room = await find('RM-PH1');
   assert.equal(room.photoUrl, 'https://files/room-photos/RM-PH1/1.jpg');
   assert.equal(room.name, '새 이름');
@@ -136,10 +136,26 @@ test('방 사진은 사진 칸만 바꾸고, 이름 바꾸기가 사진을 지�
   const stale = { ...room, photoUrl: '' };
   await chatRoomRepo.save(stale);
   assert.equal((await find('RM-PH1')).photoUrl, 'https://files/room-photos/RM-PH1/1.jpg');
-  await chatRoomRepo.setRoomPhoto('RM-PH1', '');
+  await chatRoomRepo.updateInfo('RM-PH1', { photoUrl: '' });
   assert.equal((await find('RM-PH1')).photoUrl, '');
   await save({ id: 'RM-DIR-P1-P2', type: 'direct', members: ['P1', 'P2'] });
-  await assert.rejects(chatRoomRepo.setRoomPhoto('RM-DIR-P1-P2', 'x'));
+  await assert.rejects(chatRoomRepo.updateInfo('RM-DIR-P1-P2', { photoUrl: 'x' }));
   await save({ id: 'RM-SELF-P1', type: 'self', members: ['P1'] });
-  await assert.rejects(chatRoomRepo.setRoomPhoto('RM-SELF-P1', 'x'));
+  await assert.rejects(chatRoomRepo.updateInfo('RM-SELF-P1', { photoUrl: 'x' }));
+});
+
+test('방 정보는 이름·종류·사진을 한 번에 저장하고, 빈 이름은 막는다. 부서방 종류는 못 바꾼다', async () => {
+  await save({ id: 'RM-INFO1', type: 'group', members: ['I1', 'I2', 'I3'], createdBy: 'I1' });
+  await chatRoomRepo.updateInfo('RM-INFO1', { name: '해찬_정부일반', type: 'project', photoUrl: 'https://files/chat/RM-INFO1/p.jpg' });
+  const room = await find('RM-INFO1');
+  assert.equal(room.name, '해찬_정부일반');
+  assert.equal(room.type, 'project');
+  assert.equal(room.photoUrl, 'https://files/chat/RM-INFO1/p.jpg');
+  assert.deepEqual(room.members, ['I1', 'I2', 'I3']);
+  await assert.rejects(chatRoomRepo.updateInfo('RM-INFO1', { name: '   ' }));
+  assert.equal((await find('RM-INFO1')).name, '해찬_정부일반');
+  await save({ id: 'RM-INFO-D', type: 'dept', members: ['I1'] });
+  await assert.rejects(chatRoomRepo.updateInfo('RM-INFO-D', { type: 'project' }));
+  await chatRoomRepo.updateInfo('RM-INFO-D', { photoUrl: 'https://files/chat/RM-INFO-D/p.jpg' });
+  assert.equal((await find('RM-INFO-D')).photoUrl, 'https://files/chat/RM-INFO-D/p.jpg');
 });

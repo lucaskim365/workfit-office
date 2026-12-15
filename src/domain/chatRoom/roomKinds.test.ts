@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canEditRoomPhoto, canToggleProjectRoom, matchesRoomFilter, projectAvatar, unreadByFilter } from './roomKinds';
+import { describeRoomInfoChange, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -19,14 +19,6 @@ test('칩마다 안 읽은 수를 나눠 센다', () => {
   assert.deepEqual(unreadByFilter(rooms, { a: 2, b: 1, d: 3 }), { all: 6, talk: 2, project: 4 });
 });
 
-test('과제방 지정은 단체방·과제방에서 관리자나 만든 사람만', () => {
-  assert.equal(canToggleProjectRoom({ type: 'group', createdBy: 'me' }, 'me', false), true);
-  assert.equal(canToggleProjectRoom({ type: 'group', createdBy: 'x' }, 'me', false), false);
-  assert.equal(canToggleProjectRoom({ type: 'project', createdBy: 'x' }, 'me', true), true);
-  assert.equal(canToggleProjectRoom({ type: 'dept', createdBy: 'me' }, 'me', true), false);
-  assert.equal(canToggleProjectRoom({ type: 'direct', createdBy: 'me' }, 'me', true), false);
-});
-
 test('과제방 표시 — 기업명 첫 글자, 정해 둔 사업구분은 정한 색, 나머지는 이름으로 늘 같은 자동 색', () => {
   assert.deepEqual(projectAvatar('다우텔레콤_K방산'), { label: '다', color: '#d64545' });
   assert.equal(projectAvatar('해찬_정부일반').color, '#2e9e5b');
@@ -40,12 +32,45 @@ test('과제방 표시 — 기업명 첫 글자, 정해 둔 사업구분은 정�
   assert.equal(projectAvatar('').label, '#');
 });
 
-test('방 사진 — 단체방·과제방은 방장·관리자, 부서방은 관리자만, 1:1·나와의 채팅은 없음', () => {
-  assert.equal(canEditRoomPhoto({ type: 'group', createdBy: 'A' }, 'A', false), true);
-  assert.equal(canEditRoomPhoto({ type: 'project', createdBy: 'A' }, 'B', false), false);
-  assert.equal(canEditRoomPhoto({ type: 'project', createdBy: 'A' }, 'B', true), true);
-  assert.equal(canEditRoomPhoto({ type: 'dept', createdBy: 'A' }, 'A', false), false);
-  assert.equal(canEditRoomPhoto({ type: 'dept', createdBy: '' }, 'B', true), true);
-  assert.equal(canEditRoomPhoto({ type: 'direct', createdBy: 'A' }, 'A', true), false);
-  assert.equal(canEditRoomPhoto({ type: 'self', createdBy: 'A' }, 'A', true), false);
+const all = { name: true, kind: true, photo: true };
+const none = { name: false, kind: false, photo: false };
+
+test('방 정보 — 단체방·과제방은 방장·관리자가 다, 부서방은 사진만 관리자, 1:1·나와의 채팅·공지방은 없음', () => {
+  assert.deepEqual(roomInfoAccess({ type: 'group', createdBy: 'A' }, 'A', false), all);
+  assert.deepEqual(roomInfoAccess({ type: 'project', createdBy: 'A' }, 'B', false), none);
+  assert.deepEqual(roomInfoAccess({ type: 'project', createdBy: 'A' }, 'B', true), all);
+  assert.deepEqual(roomInfoAccess({ type: 'group', createdBy: '' }, '', false), none, '만든 사람이 비어 있으면 관리자만');
+  assert.deepEqual(roomInfoAccess({ type: 'dept', createdBy: 'A' }, 'A', false), none);
+  assert.deepEqual(roomInfoAccess({ type: 'dept', createdBy: '' }, 'B', true), { name: false, kind: false, photo: true });
+  for (const type of ['direct', 'self', 'notice'] as const) assert.deepEqual(roomInfoAccess({ type, createdBy: 'A' }, 'A', true), none);
+});
+
+test('기본 표시 — 과제방은 기업명 글자, 다른 단체방은 👥 와 방 색', () => {
+  assert.deepEqual(roomAvatar({ type: 'project', name: '다우텔레콤_K방산', color: '#000' }), { label: '다', color: '#d64545' });
+  assert.deepEqual(roomAvatar({ type: 'group', name: '다우텔레콤_K방산', color: '#123456' }), { label: '👥', color: '#123456' });
+});
+
+test('방 정보 저장 안내 — 하나만 바뀌면 예전 문구, 여럿이면 한 줄로 묶는다', () => {
+  assert.equal(describeRoomInfoChange('홍길동', {}), null);
+  assert.equal(describeRoomInfoChange('홍길동', { name: '새방' }), "홍길동님이 대화방 이름을 '새방'(으)로 변경했습니다");
+  assert.equal(describeRoomInfoChange('홍길동', { photo: 'set' }), '홍길동님이 방 사진을 바꿨습니다');
+  assert.equal(describeRoomInfoChange('홍길동', { photo: 'cleared' }), '홍길동님이 방 사진을 지웠습니다');
+  assert.equal(describeRoomInfoChange('홍길동', { kind: 'project' }), '홍길동님이 방 정보를 바꿨습니다 (과제방으로)');
+  assert.equal(
+    describeRoomInfoChange('홍길동', { name: 'A_K방산', kind: 'project', photo: 'set' }),
+    "홍길동님이 방 정보를 바꿨습니다 (이름 'A_K방산' · 과제방으로 · 사진)",
+  );
+});
+
+test('방 정보 창 — 바뀐 칸만, 권한 없는 칸은 빼고 저장한다', () => {
+  const room = { type: 'group' as const, name: '기획', photoUrl: '' };
+  assert.deepEqual(roomInfoChangeOf(room, all, { name: ' 기획 ', kind: 'group', photo: 'keep' }), {}, '그대로면 빈 값');
+  assert.deepEqual(roomInfoChangeOf(room, all, { name: '해찬_정부일반', kind: 'project', photo: 'set' }), { name: '해찬_정부일반', kind: 'project', photo: 'set' });
+  assert.deepEqual(roomInfoChangeOf(room, all, { name: '기획', kind: 'group', photo: 'clear' }), {}, '사진이 없으면 지울 것도 없음');
+  assert.deepEqual(roomInfoChangeOf({ ...room, photoUrl: 'u' }, all, { name: '기획', kind: 'group', photo: 'clear' }), { photo: 'cleared' });
+  assert.deepEqual(roomInfoChangeOf(room, all, { name: '   ', kind: 'group', photo: 'keep' }), {}, '빈 이름은 바꾸지 않음');
+  assert.equal(describeRoomInfoChange('홍길동', { name: 'B', photo: 'cleared' }), "홍길동님이 방 정보를 바꿨습니다 (이름 'B' · 사진 지움)");
+  const dept = { type: 'dept' as const, name: '경영지원팀', photoUrl: '' };
+  const deptAdmin = { name: false, kind: false, photo: true };
+  assert.deepEqual(roomInfoChangeOf(dept, deptAdmin, { name: '다른 이름', kind: 'project', photo: 'set' }), { photo: 'set' });
 });

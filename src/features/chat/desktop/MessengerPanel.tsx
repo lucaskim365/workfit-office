@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { Search, X, Pencil, Download, MoreVertical, MessageSquare } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
-import { useChatRooms, useUnreadCounts, useCreateRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useKickMember, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
+import { useChatRooms, useUnreadCounts, useCreateRoom, useCreateGroupRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useKickMember, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
@@ -32,8 +32,8 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
-import { useRoomActions } from '@/features/chat/useRoomActions';
-import { ROOM_FILTERS, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { EditRoomInfoModal, RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
+import { ROOM_FILTERS, ROOM_INFO_ALL, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
@@ -46,7 +46,6 @@ import { groupRoomFilesByDay, roomFilesOf, type RoomFile } from '@/domain/chatMe
 import { RoomPhotoGrid } from '@/features/chat/RoomPhotoGrid';
 import { FileKindIcon } from '@/features/chat/FileKindIcon';
 import { ReadStatusList } from '@/features/chat/ReadStatusList';
-import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
 
 /** ISO 시각 → 오늘 HH:MM / 어제 / MM/DD 표시. */
 export function fmtTime(iso?: string): string {
@@ -204,11 +203,10 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   const pinnedIds = usePinnedRooms(me);
   /** 방 우클릭 메뉴 */
   const [roomMenu, setRoomMenu] = useState<{ roomId: string; x: number; y: number } | null>(null);
-  // 우클릭 메뉴의 방 이름·사진·과제방 지정 — 방 안 메뉴와 같은 규칙
-  const roomActions = useRoomActions(me, meName, isAdmin);
   const menuRoom = roomMenu ? rooms.find((r) => r.id === roomMenu.roomId) ?? null : null;
-  const photoInputRef = useRef<HTMLInputElement>(null);
-  const photoRoomRef = useRef<ChatRoom | null>(null);
+  /** 우클릭 [방 정보] 로 연 방 — 이름·종류·사진을 한 창에서 */
+  const [infoRoomId, setInfoRoomId] = useState<string | null>(null);
+  const infoRoom = infoRoomId ? rooms.find((r) => r.id === infoRoomId) ?? null : null;
 
   // [＋]로 숨긴 방을 다시 열면(1:1은 기존 방 재사용) 그 즉시 숨김을 푼다 — 메시지를 안 보내고 나와도 목록에 남게.
   const handleCreated = (id: string) => {
@@ -312,21 +310,6 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
           ＋
         </button>
       </div>
-
-      {/* 우클릭 메뉴의 [방 사진 바꾸기] — 메뉴가 닫혀도 남아 있어야 고른 파일을 받는다 */}
-      <input
-        ref={photoInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          const file = e.target.files?.[0] ?? null;
-          const target = photoRoomRef.current;
-          e.target.value = '';
-          photoRoomRef.current = null;
-          if (file && target) void roomActions.changePhoto(target, file);
-        }}
-      />
 
       {hasProjectRooms && (
         <RoomFilterChips value={roomFilter} onChange={setRoomFilter} unread={filterUnread} />
@@ -460,61 +443,18 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             <span>📌</span>
             {pinnedIds.includes(roomMenu.roomId) ? '고정 해제' : '상단 고정'}
           </button>
-          {menuRoom && roomActions.canRename(menuRoom) && (
+          {menuRoom && hasRoomInfo(menuRoom) && (
             <button
               type="button"
               role="menuitem"
               onClick={() => {
                 setRoomMenu(null);
-                void roomActions.rename(menuRoom);
+                setInfoRoomId(menuRoom.id);
               }}
               className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
             >
-              <Pencil size={12} className="text-ink3" />
-              방 이름 바꾸기
-            </button>
-          )}
-          {menuRoom && roomActions.canEditPhoto(menuRoom) && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                photoRoomRef.current = menuRoom;
-                setRoomMenu(null);
-                photoInputRef.current?.click();
-              }}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
-            >
-              <span>🖼️</span>
-              {roomActions.photoPending ? '사진 올리는 중…' : '방 사진 바꾸기'}
-            </button>
-          )}
-          {menuRoom && roomActions.canEditPhoto(menuRoom) && menuRoom.photoUrl && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setRoomMenu(null);
-                void roomActions.changePhoto(menuRoom, null);
-              }}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
-            >
-              <X size={12} className="text-ink3" />
-              방 사진 지우기
-            </button>
-          )}
-          {menuRoom && roomActions.canToggleProject(menuRoom) && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setRoomMenu(null);
-                void roomActions.toggleProject(menuRoom);
-              }}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
-            >
-              <span>{menuRoom.type === 'project' ? '💬' : '🏷️'}</span>
-              {menuRoom.type === 'project' ? '일반 단체방으로' : '과제방으로 지정'}
+              <span>⚙️</span>
+              {canEditRoomInfo(roomInfoAccess(menuRoom, me, isAdmin)) ? '방 정보 수정' : '방 정보'}
             </button>
           )}
           <button
@@ -532,6 +472,9 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
           </button>
         </div>,
         document.body,
+      )}
+      {infoRoom && (
+        <EditRoomInfoModal room={infoRoom} me={me} meName={meName} isAdmin={isAdmin} variant="dialog" onClose={() => setInfoRoomId(null)} />
       )}
     </div>
   );
@@ -560,8 +503,9 @@ function MessengerThread({
   const markRead = useMarkRead();
   const leave = useLeaveRoom();
   const remove = useDeleteRoom();
-  // 방 이름·사진·과제방 지정 — 방 목록 우클릭 메뉴와 같은 규칙(useRoomActions)
-  const roomActions = useRoomActions(me, meName, isAdmin);
+  // 방 정보(이름·종류·사진) — 방 목록 우클릭 메뉴와 같은 창·같은 규칙
+  const infoAccess = roomInfoAccess(room, me, isAdmin);
+  const [infoOpen, setInfoOpen] = useState(false);
   const updateReactions = useUpdateMessageReactions(room.id);
   const deleteMessage = useDeleteMessage(room.id);
   const handleDeleteMessage = async (msg: ChatMessage) => {
@@ -635,8 +579,6 @@ function MessengerThread({
       window.removeEventListener('contextmenu', close);
     };
   }, [activeMenu]);
-
-  const handleRenameRoom = () => void roomActions.rename(room);
 
   /** saveAll: 메시지 하나의 사진들을 연 것 — 창에 '전체 저장'(방 전체 사진함에서 연 것은 아님) */
   const [viewer, setViewer] = useState<{ attachments: Attachment[]; initialIdx: number; saveAll?: boolean } | null>(null);
@@ -756,11 +698,7 @@ function MessengerThread({
   const processedItems = useMemo(() => processMessageBundles(filteredMessages), [filteredMessages]);
 
   const canLeave = isGroupLike(room.type) || room.type === 'dept';
-  const canToggleProject = roomActions.canToggleProject(room);
-  const canEditPhoto = roomActions.canEditPhoto(room);
-  const roomPhotoInputRef = useRef<HTMLInputElement>(null);
-  const onPickRoomPhoto = (file: File | null) => roomActions.changePhoto(room, file);
-  const onToggleProject = () => roomActions.toggleProject(room);
+  const showRoomInfo = hasRoomInfo(room);
   // 부서방은 부서가 있는 한 유지 — 관리자도 삭제하지 않는다(부서 삭제 시 일반 단체방으로 전환).
   const canDelete = isAdmin && room.type !== 'dept' && !isSelfRoom(room);
 
@@ -904,7 +842,7 @@ function MessengerThread({
         const otherId = isDirect ? room.members.find((m) => m !== me) : null;
         const otherPresence = otherId ? presenceMap[otherId] : null;
         // 과제방은 기업명 첫 글자 + 사업구분 색, 다른 단체방은 👥
-        const headerAvatar = isProjectRoom(room) ? projectAvatar(room.name) : { label: '👥', color: room.color };
+        const headerAvatar = roomAvatar(room);
 
         return (
           <div className="relative flex shrink-0 items-center gap-2.5 border-b border-border bg-panel px-2.5 py-2.5">
@@ -1017,10 +955,10 @@ function MessengerThread({
                 {isDirect && otherPresence && (
                   <PresenceBadge presence={otherPresence} showMessage={false} size="xs" />
                 )}
-                {roomActions.canRename(room) && (
+                {showRoomInfo && canEditRoomInfo(infoAccess) && (
                   <button
-                    onClick={handleRenameRoom}
-                    title="대화방 이름 변경"
+                    onClick={() => setInfoOpen(true)}
+                    title="방 정보 수정"
                     className="opacity-60 hover:opacity-100 hover:text-teal transition-all shrink-0 cursor-pointer p-0.5"
                   >
                     <Pencil size={11} />
@@ -1064,35 +1002,16 @@ function MessengerThread({
             {(isGroupLike(room.type) || room.type === 'dept') && (
               <button onClick={() => setInviting(true)} title="멤버 초대" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[17px] leading-none text-ink2 hover:bg-panel-alt">＋</button>
             )}
-            {(canLeave || canDelete || canToggleProject || canEditPhoto || room.type === 'direct') && (
+            {(canLeave || canDelete || showRoomInfo || room.type === 'direct') && (
               <div className="relative shrink-0">
-                <input
-                  ref={roomPhotoInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] ?? null;
-                    e.target.value = '';
-                    if (file) void onPickRoomPhoto(file);
-                  }}
-                />
                 <button onClick={() => setMenuOpen((v) => !v)} title="더보기" className="grid h-7 w-7 place-items-center rounded-lg text-[16px] leading-none text-ink2 hover:bg-panel-alt">⋮</button>
                 {menuOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
                     <div className="absolute right-0 top-8 z-20 w-32 overflow-hidden rounded-lg border border-border bg-panel py-1 shadow-lg">
-                      {canEditPhoto && (
-                        <button onClick={() => { setMenuOpen(false); roomPhotoInputRef.current?.click(); }} className="block w-full px-3 py-2 text-left text-[12px] text-ink hover:bg-panel-alt">
-                          {roomActions.photoPending ? '사진 올리는 중…' : '방 사진 바꾸기'}
-                        </button>
-                      )}
-                      {canEditPhoto && room.photoUrl && (
-                        <button onClick={() => { setMenuOpen(false); void onPickRoomPhoto(null); }} className="block w-full px-3 py-2 text-left text-[12px] text-ink hover:bg-panel-alt">방 사진 지우기</button>
-                      )}
-                      {canToggleProject && (
-                        <button onClick={() => { setMenuOpen(false); void onToggleProject(); }} className="block w-full px-3 py-2 text-left text-[12px] text-ink hover:bg-panel-alt">
-                          {room.type === 'project' ? '일반 단체방으로' : '과제방으로 지정'}
+                      {showRoomInfo && (
+                        <button onClick={() => { setMenuOpen(false); setInfoOpen(true); }} className="block w-full px-3 py-2 text-left text-[12px] text-ink hover:bg-panel-alt">
+                          {canEditRoomInfo(infoAccess) ? '방 정보 수정' : '방 정보'}
                         </button>
                       )}
                       {canLeave && (
@@ -1363,6 +1282,9 @@ function MessengerThread({
           }}
         />,
         document.body
+      )}
+      {infoOpen && (
+        <EditRoomInfoModal room={room} me={me} meName={meName} isAdmin={isAdmin} variant="dialog" onClose={() => setInfoOpen(false)} />
       )}
     </div>
   );
@@ -2338,27 +2260,36 @@ function MemberPicker({ exclude, selected, onToggle }: { exclude: string[]; sele
 function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => void; onCreated: (id: string) => void }) {
   const { data: users = [] } = useUsers();
   const create = useCreateRoom();
+  const createGroup = useCreateGroupRoom();
   const [selected, setSelected] = useState<string[]>([]);
-  const [name, setName] = useState('');
-  /** 여럿이면 일반 대화방 / 과제방을 고른다 — 과제방은 모두의 목록에서 [과제]로 모인다 */
-  const [kind, setKind] = useState<'group' | 'project'>('group');
+  /** 여럿을 고르면 방 정보 창(종류·사진·이름)을 띄운다 — 1:1은 바로 시작 */
+  const [infoOpen, setInfoOpen] = useState(false);
   const isGroup = selected.length >= 2;
+  const pending = create.isPending || createGroup.isPending;
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const pickedNames = users.filter((u) => selected.includes(u.id)).map((u) => u.name);
 
-  const submit = async () => {
-    if (!selected.length || create.isPending) return;
-    if (isGroup && kind === 'project' && !name.trim()) {
-      window.alert('과제방 이름을 적어 주세요. (예: 기업명_사업구분)');
-      return;
-    }
-    const roomName = isGroup ? (name.trim() || pickedNames.join(', ')) : (pickedNames[0] ?? '새 대화');
-    const room = await create.mutateAsync({
-      name: roomName,
-      type: isGroup ? kind : 'direct',
-      members: [me, ...selected],
-    });
+  const startDirect = async () => {
+    if (selected.length !== 1 || pending) return;
+    const room = await create.mutateAsync({ name: pickedNames[0] ?? '새 대화', type: 'direct', members: [me, ...selected] });
     onCreated(room.id);
+  };
+
+  const createGroupRoom = async (v: RoomInfoValues) => {
+    if (pending) return;
+    try {
+      const { room, photoError } = await createGroup.mutateAsync({
+        name: v.name || pickedNames.join(', '),
+        type: v.kind,
+        members: [me, ...selected],
+        photo: v.photo ?? null,
+      });
+      if (photoError) window.alert(`방은 만들었지만 사진을 올리지 못했습니다: ${photoError}
+방 정보 수정에서 다시 넣어 주세요.`);
+      onCreated(room.id);
+    } catch (e) {
+      window.alert(`방을 만들지 못했습니다: ${(e as Error)?.message || e}`);
+    }
   };
 
   return (
@@ -2367,27 +2298,27 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
         <button onClick={onCancel} title="취소" className="grid h-7 w-7 place-items-center rounded-lg text-[16px] text-ink2 hover:bg-panel-alt">←</button>
         <div className="flex-1 text-[12.5px] font-bold text-ink">새 대화</div>
         <button
-          onClick={submit}
-          disabled={!selected.length || create.isPending}
+          onClick={() => (isGroup ? setInfoOpen(true) : void startDirect())}
+          disabled={!selected.length || pending}
           className="rounded-lg bg-amber px-3 py-1.5 text-[11.5px] font-bold text-white transition-opacity disabled:opacity-40"
         >
-          {isGroup ? `${kind === 'project' ? '과제방' : '그룹'} 만들기 (${selected.length})` : '대화 시작'}
+          {isGroup ? `다음 (${selected.length})` : '대화 시작'}
         </button>
       </div>
-      {isGroup && (
-        <div className="shrink-0 space-y-2 border-b border-border bg-panel px-4 py-2.5">
-          <RoomKindPicker value={kind} onChange={setKind} />
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={kind === 'project' ? '과제방 이름 (예: 기업명_사업구분)' : pickedNames.join(', ')}
-            className="w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[12px] text-ink outline-none placeholder:text-ink3"
-          />
-        </div>
-      )}
       <div className="menu-scroll min-h-0 flex-1 overflow-y-auto">
         <MemberPicker exclude={[me]} selected={selected} onToggle={toggle} />
       </div>
+      {infoOpen && isGroup && (
+        <RoomInfoModal
+          variant="dialog"
+          mode="create"
+          access={ROOM_INFO_ALL}
+          namePlaceholder={pickedNames.join(', ')}
+          pending={createGroup.isPending}
+          onSubmit={(v) => void createGroupRoom(v)}
+          onClose={() => setInfoOpen(false)}
+        />
+      )}
     </div>
   );
 }

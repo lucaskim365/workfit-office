@@ -6,7 +6,7 @@ import { useChatRooms, useUnreadCounts, useLeaveRoom, useOpenSelfRoom } from '@/
 import { useHiddenRooms, hideRoom as hideRoomFor, unhideRooms } from '@/features/chat/hiddenRooms';
 import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
-import { ROOM_FILTERS, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, roomInfoAccess, matchesRoomFilter, projectAvatar, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { useFailedOutboxRooms } from '@/features/chat/chatOutbox';
 import { usePrefetchChatThread } from '@/features/chat/useChatThread';
@@ -19,12 +19,18 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { chatTextScaleStyle, useChatTextSize } from './chatTextSize';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
+import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
+import { useAuthz } from '@/features/authz/useAuthz';
 
 /** 모바일 채팅방 목록 — 검색·상대 이름·상단 고정·숨김·새 대화. */
 export default function MobileChatList() {
   const { user } = useAuth();
   const nav = useNavigate();
   const me = user!.id;
+  const { can: canAuthz } = useAuthz();
+  const isAdmin = Boolean(canAuthz('messenger.manage'));
+  /** 길게 눌러 [방 정보] 로 연 방 */
+  const [infoRoomId, setInfoRoomId] = useState<string | null>(null);
   const textSize = useChatTextSize(me);
   const { data: rooms = [] } = useChatRooms(me);
   const failedRooms = useFailedOutboxRooms(me);
@@ -100,9 +106,14 @@ export default function MobileChatList() {
     return sortPinnedFirst(byRecent, pinnedIds);
   }, [rooms, hiddenIds, unread, users, me, kw, pinnedIds, hasProjectRooms, roomFilter]);
 
+  const sheetFull = sheetRoom ? rooms.find((r) => r.id === sheetRoom.id) ?? null : null;
+  const infoRoom = infoRoomId ? rooms.find((r) => r.id === infoRoomId) ?? null : null;
   const sheetActions: SheetAction[] = sheetRoom
     ? [
         { label: pinnedIds.includes(sheetRoom.id) ? '고정 해제' : '상단 고정', onClick: () => togglePin(sheetRoom.id) },
+        ...(sheetFull && hasRoomInfo(sheetFull)
+          ? [{ label: canEditRoomInfo(roomInfoAccess(sheetFull, me, isAdmin)) ? '방 정보 수정' : '방 정보', onClick: () => setInfoRoomId(sheetFull.id) }]
+          : []),
         ...(sheetRoom.type === 'direct'
           ? [{ label: '채팅방 삭제', danger: true, onClick: () => hideRoom(sheetRoom.id) }]
           : []),
@@ -245,6 +256,9 @@ export default function MobileChatList() {
       </div>
 
       {sheetRoom && <MobileActionSheet actions={sheetActions} onClose={() => setSheetRoom(null)} />}
+      {infoRoom && (
+        <EditRoomInfoModal room={infoRoom} me={me} meName={user!.name} isAdmin={isAdmin} variant="sheet" onClose={() => setInfoRoomId(null)} />
+      )}
     </div>
   );
 }

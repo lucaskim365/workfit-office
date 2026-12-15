@@ -46,7 +46,7 @@ interface ChatRoomBackend {
 }
 
 /** 부분 저장할 수 있는 칸 */
-type RoomPatch = Partial<Pick<ChatRoom, 'type' | 'lastMessage' | 'photoUrl'>>;
+type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl'>>;
 
 const roomExists = (id: string) => new Error(`이미 있는 방 번호입니다: ${id}`);
 
@@ -188,6 +188,7 @@ class AppwriteBackend implements ChatRoomBackend {
   }
   async patch(id: string, fields: RoomPatch) {
     const attrs: Record<string, unknown> = {};
+    if (fields.name !== undefined) attrs.name = fields.name;
     if (fields.type !== undefined) attrs.type = fields.type;
     if (fields.lastMessage !== undefined) attrs.lastMessage = fields.lastMessage ? JSON.stringify(fields.lastMessage) : null;
     if (fields.photoUrl !== undefined) attrs.photoUrl = fields.photoUrl;
@@ -354,20 +355,30 @@ export const chatRoomRepo = {
     return room;
   },
 
-  /** 방 이름 변경 — 생성자 전용. */
-  async updateName(id: string, name: string): Promise<void> {
+  /**
+   * 방 정보(이름·종류·사진) 저장 — 준 칸만 저장한다. 그사이 바뀐 참여자·마지막 메시지를 옛 값으로 덮지 않게.
+   * 종류는 단체방 ↔ 과제방만, 사진은 1:1·나와의 채팅에 넣지 않는다. 사진 지우기는 빈 문자열.
+   * 예전 사진 파일은 지우지 않는다. 누가 바꿀 수 있는지는 화면이 roomInfoAccess 로 가린다.
+   */
+  async updateInfo(id: string, info: { name?: string; type?: 'group' | 'project'; photoUrl?: string }): Promise<void> {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
-    await this.save({ ...room, name });
-  },
-
-  /** 과제방 지정·해제 — 단체방 ↔ 과제방. 이름·참여자·대화는 그대로, 종류만 바꾼다. */
-  async setProjectRoom(id: string, project: boolean): Promise<void> {
-    const room = await this.get(id);
-    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
-    if (room.type !== 'group' && room.type !== 'project') throw new Error('단체방만 과제방으로 바꿀 수 있습니다');
-    // 종류 칸만 저장 — 그사이 바뀐 참여자·마지막 메시지를 옛 값으로 덮지 않게
-    await backend.patch(id, { type: project ? 'project' : 'group' });
+    const fields: RoomPatch = {};
+    if (info.name !== undefined) {
+      const name = info.name.trim();
+      if (!name) throw new Error('방 이름을 비울 수 없습니다');
+      fields.name = name;
+    }
+    if (info.type !== undefined) {
+      if (room.type !== 'group' && room.type !== 'project') throw new Error('단체방만 과제방으로 바꿀 수 있습니다');
+      fields.type = info.type;
+    }
+    if (info.photoUrl !== undefined) {
+      if (room.type === 'direct' || room.type === 'self') throw new Error('1:1 방과 나와의 채팅에는 방 사진을 넣지 않습니다.');
+      fields.photoUrl = info.photoUrl;
+    }
+    if (Object.keys(fields).length === 0) return;
+    await backend.patch(id, fields);
   },
 
   /** 그룹초대 — 기존 방 members 에 userIds 추가(중복 제거). */
@@ -447,14 +458,6 @@ export const chatRoomRepo = {
     const targets = rows.filter((r) => deptIdOfRoom(r) === deptId);
     for (const r of targets) await this.save({ ...r, type: 'group', deptId: null });
     return targets.map((r) => r.id);
-  },
-
-  /** 방 사진 바꾸기·지우기(빈 문자열). 사진 칸만 저장한다. 예전 사진 파일은 지우지 않는다. */
-  async setRoomPhoto(id: string, photoUrl: string): Promise<void> {
-    const room = await this.get(id);
-    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
-    if (room.type === 'direct' || room.type === 'self') throw new Error('1:1 방과 나와의 채팅에는 방 사진을 넣지 않습니다.');
-    await backend.patch(id, { photoUrl });
   },
 
   /** 새 메시지 전송 시 목록 표시용 lastMessage 갱신. */

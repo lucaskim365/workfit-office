@@ -1,0 +1,249 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
+import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
+import { useSaveRoomInfo } from '@/features/chat/useChatRooms';
+import { canEditRoomInfo, roomAvatar, roomInfoAccess, roomInfoChangeOf, type RoomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import type { ChatRoom } from '@/domain/chatRoom/schema';
+
+/** 방 정보 창에서 고른 값 — photo: undefined=그대로, File=새 사진, null=지움 */
+export interface RoomInfoValues {
+  name: string;
+  kind: 'group' | 'project';
+  photo: File | null | undefined;
+}
+
+/** 만들기 화면에서 새 방 미리보기 색(방 색은 만들 때 정해진다) */
+const NEW_ROOM_COLOR = '#4ea8de';
+
+/**
+ * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름).
+ * PC는 가운데 창(dialog), 휴대폰은 아래에서 올라오는 창(sheet). 항목과 규칙은 같다.
+ * 권한이 없는 칸은 잠기고, 아무것도 못 바꾸면 보기 전용으로 열린다.
+ */
+export function RoomInfoModal({
+  variant,
+  mode,
+  room,
+  access,
+  namePlaceholder,
+  pending,
+  onSubmit,
+  onClose,
+}: {
+  variant: 'dialog' | 'sheet';
+  mode: 'create' | 'edit';
+  /** 고칠 때 지금 방 */
+  room?: ChatRoom;
+  /** 만들 때는 다 열린 값(ROOM_INFO_ALL) */
+  access: RoomInfoAccess;
+  /** 이름을 비워 둘 때 쓸 이름(만들 때 — 참여자 이름들) */
+  namePlaceholder?: string;
+  pending: boolean;
+  onSubmit: (v: RoomInfoValues) => void;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState(room?.name ?? '');
+  const [kind, setKind] = useState<'group' | 'project'>(room?.type === 'project' ? 'project' : 'group');
+  const [photo, setPhoto] = useState<File | null | undefined>(undefined);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const isDept = room?.type === 'dept';
+  const editable = canEditRoomInfo(access);
+
+  // 고른 사진 미리보기 — 창을 닫거나 다른 사진을 고르면 주소를 돌려준다
+  const pickedUrl = useMemo(() => (photo ? URL.createObjectURL(photo) : ''), [photo]);
+  useEffect(() => () => { if (pickedUrl) URL.revokeObjectURL(pickedUrl); }, [pickedUrl]);
+  const previewPhoto = photo === undefined ? room?.photoUrl ?? '' : pickedUrl;
+
+  // 기본 표시 미리보기 — 이름·종류를 바꾸면 바로 바뀐다(목록에 보일 모양)
+  const shownName = name.trim() || namePlaceholder || '';
+  const avatar = isDept && room ? roomAvatar(room) : roomAvatar({ type: kind, name: shownName, color: room?.color ?? NEW_ROOM_COLOR });
+
+  useEffect(() => {
+    // 한글 입력 중 Esc 는 글자 조합만 끝낸다 — 창을 닫아 입력을 잃지 않게
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !pending) onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, pending]);
+
+  /** 빠르게 두 번 눌러도 한 번만 — pending 은 다음 그리기 때에야 바뀐다 */
+  const submittedRef = useRef(false);
+  useEffect(() => { if (!pending) submittedRef.current = false; }, [pending]);
+
+  const submit = () => {
+    if (pending || submittedRef.current) return;
+    if (kind === 'project' && !name.trim() && access.kind) {
+      window.alert('과제방 이름을 적어 주세요. (예: 기업명_사업구분)');
+      return;
+    }
+    if (mode === 'edit' && access.name && !name.trim()) {
+      window.alert('방 이름을 적어 주세요.');
+      return;
+    }
+    submittedRef.current = true;
+    onSubmit({ name: name.trim(), kind, photo });
+  };
+
+  const sheet = variant === 'sheet';
+  const title = mode === 'create' ? (kind === 'project' ? '새 과제방' : '새 단체방') : '방 정보';
+
+  return createPortal(
+    <div
+      className={`fixed inset-0 z-[999999] flex bg-black/40 ${sheet ? 'flex-col justify-end' : 'items-center justify-center p-4'}`}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !pending) onClose(); }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={`w-full bg-panel shadow-xl ${sheet ? 'rounded-t-2xl px-5 pt-4' : 'max-w-sm rounded-xl px-5 pt-4'}`}
+        style={sheet ? { paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' } : { paddingBottom: '1rem' }}
+      >
+        <div className="mb-3 text-[14px] font-bold text-ink">{title}</div>
+
+        {/* 사진 — 없으면 목록에 보일 기본 표시 */}
+        <div className="mb-4 flex items-center gap-3">
+          <div
+            className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[14px] text-[22px] font-bold"
+            style={{ background: avatar.color + '22', color: avatar.color }}
+          >
+            {avatar.label}
+            <RoomAvatarPhoto url={previewPhoto} />
+          </div>
+          {access.photo ? (
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => fileRef.current?.click()}
+                className="rounded-lg border border-border px-2.5 py-1.5 text-[12px] font-semibold text-ink hover:bg-panel-alt disabled:opacity-50"
+              >
+                사진 {previewPhoto ? '바꾸기' : '넣기'}
+              </button>
+              {previewPhoto && (
+                <button
+                  type="button"
+                  disabled={pending}
+                  // 방금 고른 사진이면 고르기만 취소(원래 사진으로), 원래 사진이면 지운다
+                  onClick={() => setPhoto(photo ? undefined : null)}
+                  className="rounded-lg border border-border px-2.5 py-1.5 text-[12px] text-ink2 hover:bg-panel-alt disabled:opacity-50"
+                >
+                  {photo && room?.photoUrl ? '원래 사진으로' : '지우기'}
+                </button>
+              )}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  e.target.value = '';
+                  if (file) setPhoto(file);
+                }}
+              />
+            </div>
+          ) : (
+            <div className="text-[11.5px] text-ink3">{isDept ? '부서방 사진은 관리자가 바꿀 수 있어요.' : ''}</div>
+          )}
+        </div>
+
+        {/* 종류 — 부서방은 부서 정보를 따라가서 없다 */}
+        {!isDept && (
+          <div className="mb-3">
+            <div className="mb-1 text-[11.5px] font-semibold text-ink2">종류</div>
+            <div className={access.kind ? '' : 'pointer-events-none opacity-60'}>
+              <RoomKindPicker value={kind} onChange={setKind} />
+            </div>
+          </div>
+        )}
+
+        <div className="mb-4">
+          <div className="mb-1 text-[11.5px] font-semibold text-ink2">이름</div>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit(); }}
+            readOnly={!access.name}
+            placeholder={kind === 'project' ? '기업명_사업구분 (예: 다우텔레콤_K방산)' : namePlaceholder || '방 이름'}
+            className="w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[13px] text-ink outline-none placeholder:text-ink3 read-only:bg-panel-alt read-only:text-ink2 focus:border-[#4ea8de]"
+          />
+          {isDept && <div className="mt-1 text-[11px] text-ink3">부서방 이름은 부서 이름을 따라갑니다.</div>}
+        </div>
+
+        {!editable && <div className="mb-3 text-[11.5px] text-ink3">방장(만든 사람)과 관리자만 바꿀 수 있어요.</div>}
+
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={onClose}
+            className="rounded-lg px-3.5 py-2 text-[12.5px] font-semibold text-ink2 hover:bg-panel-alt disabled:opacity-50"
+          >
+            {editable ? '취소' : '닫기'}
+          </button>
+          {editable && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={submit}
+              className="rounded-lg px-3.5 py-2 text-[12.5px] font-bold text-white disabled:opacity-50"
+              style={{ background: '#4ea8de' }}
+            >
+              {pending ? (mode === 'create' ? '만드는 중…' : '저장 중…') : mode === 'create' ? '만들기' : '저장'}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** 지금 방의 정보 창 — 권한을 가려 열고, 바뀐 것만 저장한다(PC·휴대폰 공용) */
+export function EditRoomInfoModal({
+  room,
+  me,
+  meName,
+  isAdmin,
+  variant,
+  onClose,
+}: {
+  room: ChatRoom;
+  me: string;
+  meName: string;
+  isAdmin: boolean;
+  variant: 'dialog' | 'sheet';
+  onClose: () => void;
+}) {
+  const save = useSaveRoomInfo();
+  // 연 때의 방과 비교한다 — 창을 연 사이 다른 사람이 바꾼 이름·종류를, 내가 안 건드렸으면 되돌리지 않게
+  const [opened] = useState(room);
+  const access = roomInfoAccess(opened, me, isAdmin);
+
+  const onSubmit = async (v: RoomInfoValues) => {
+    const change = roomInfoChangeOf(opened, access, { ...v, photo: v.photo ? 'set' : v.photo === null ? 'clear' : 'keep' });
+    if (Object.keys(change).length === 0) {
+      onClose();
+      return;
+    }
+    try {
+      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, userName: meName });
+      onClose();
+    } catch (e) {
+      window.alert(`방 정보를 저장하지 못했습니다: ${(e as Error)?.message || e}`);
+    }
+  };
+
+  return (
+    <RoomInfoModal
+      variant={variant}
+      mode="edit"
+      room={opened}
+      access={access}
+      pending={save.isPending}
+      onSubmit={(v) => void onSubmit(v)}
+      onClose={onClose}
+    />
+  );
+}

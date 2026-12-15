@@ -35,15 +35,74 @@ export function unreadByFilter(rooms: Pick<ChatRoom, 'id' | 'type'>[], unread: R
   return out;
 }
 
-/** 방 사진 바꾸기 — 단체방·과제방은 방장(만든 사람)·관리자, 부서방은 관리자만 */
-export function canEditRoomPhoto(room: Pick<ChatRoom, 'type' | 'createdBy'>, me: string, isAdmin: boolean): boolean {
-  if (room.type === 'dept') return isAdmin;
-  return isGroupLike(room.type) && (isAdmin || room.createdBy === me);
+/** 방 정보 창에서 바꿀 수 있는 칸 */
+export interface RoomInfoAccess {
+  name: boolean;
+  kind: boolean;
+  photo: boolean;
 }
 
-/** 과제방 지정·해제 — 단체방·과제방만, 관리자나 방을 만든 사람 */
-export function canToggleProjectRoom(room: Pick<ChatRoom, 'type' | 'createdBy'>, me: string, isAdmin: boolean): boolean {
-  return isGroupLike(room.type) && (isAdmin || room.createdBy === me);
+/**
+ * 방 정보(이름·종류·사진)를 누가 바꾸나 — 한 규칙으로 맞춘다.
+ * 단체방·과제방: 방장(만든 사람)과 관리자가 셋 다.
+ * 부서방: 이름·종류는 부서 정보를 따라가서 잠그고, 사진만 관리자.
+ * 1:1·나와의 채팅·공지방: 없음.
+ */
+export function roomInfoAccess(room: Pick<ChatRoom, 'type' | 'createdBy'>, me: string, isAdmin: boolean): RoomInfoAccess {
+  if (room.type === 'dept') return { name: false, kind: false, photo: isAdmin };
+  const ok = isGroupLike(room.type) && (isAdmin || (!!room.createdBy && room.createdBy === me));
+  return { name: ok, kind: ok, photo: ok };
+}
+
+/** 방 정보 창을 여는 방 — 단체방·과제방·부서방(권한이 없으면 보기만) */
+export const hasRoomInfo = (room: Pick<ChatRoom, 'type'>): boolean => isGroupLike(room.type) || room.type === 'dept';
+
+export const canEditRoomInfo = (a: RoomInfoAccess): boolean => a.name || a.kind || a.photo;
+
+/** 새 방을 만들 때 — 다 고를 수 있다 */
+export const ROOM_INFO_ALL: RoomInfoAccess = { name: true, kind: true, photo: true };
+
+/** 목록·방 머리에 그리는 기본 표시(사진이 없을 때) — 과제방은 기업명 첫 글자 + 사업구분 색, 다른 단체방은 👥 */
+export function roomAvatar(room: Pick<ChatRoom, 'type' | 'name' | 'color'>): { label: string; color: string } {
+  return isProjectRoom(room) ? projectAvatar(room.name) : { label: '👥', color: room.color };
+}
+
+/** 방 정보 저장에서 바뀐 것 — 안 바뀐 칸은 비운다 */
+export interface RoomInfoChange {
+  name?: string;
+  kind?: 'group' | 'project';
+  /** set=새 사진, cleared=지움 */
+  photo?: 'set' | 'cleared';
+}
+
+/**
+ * 방 정보 창에서 고친 값 중 바뀐 것만 — 권한 없는 칸과 안 바뀐 칸은 뺀다.
+ * photo: keep=그대로, set=새 사진, clear=지움(사진이 있을 때만 바뀐 것)
+ */
+export function roomInfoChangeOf(
+  room: Pick<ChatRoom, 'type' | 'name' | 'photoUrl'>,
+  access: RoomInfoAccess,
+  v: { name: string; kind: 'group' | 'project'; photo: 'keep' | 'set' | 'clear' },
+): RoomInfoChange {
+  const change: RoomInfoChange = {};
+  const name = v.name.trim();
+  if (access.name && name && name !== room.name) change.name = name;
+  if (access.kind && isGroupLike(room.type) && room.type !== v.kind) change.kind = v.kind;
+  if (access.photo && v.photo === 'set') change.photo = 'set';
+  else if (access.photo && v.photo === 'clear' && room.photoUrl) change.photo = 'cleared';
+  return change;
+}
+
+/** 방 정보 저장 뒤 대화방에 남기는 한 줄. 바뀐 게 없으면 null */
+export function describeRoomInfoChange(userName: string, c: RoomInfoChange): string | null {
+  const parts: string[] = [];
+  if (c.name !== undefined) parts.push(`이름 '${c.name}'`);
+  if (c.kind) parts.push(c.kind === 'project' ? '과제방으로' : '일반 대화방으로');
+  if (c.photo) parts.push(c.photo === 'set' ? '사진' : '사진 지움');
+  if (parts.length === 0) return null;
+  if (parts.length === 1 && c.name !== undefined) return `${userName}님이 대화방 이름을 '${c.name}'(으)로 변경했습니다`;
+  if (parts.length === 1 && c.photo) return c.photo === 'set' ? `${userName}님이 방 사진을 바꿨습니다` : `${userName}님이 방 사진을 지웠습니다`;
+  return `${userName}님이 방 정보를 바꿨습니다 (${parts.join(' · ')})`;
 }
 
 /**

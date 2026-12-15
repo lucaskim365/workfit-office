@@ -4,6 +4,7 @@ import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
 import { fileStorage } from '@/shared/lib/storage';
 import { dataUrlToBlob, resizeImage } from '@/features/user/useUploadAvatar';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
+import { describeRoomInfoChange, type RoomInfoChange } from '@/domain/chatRoom/roomKinds';
 import { CHAT_THREAD_KEY } from './useChatThread';
 import { chatPollInterval, useChatRealtime } from './chatRealtime';
 
@@ -70,42 +71,76 @@ export function useOpenSelfRoom() {
 const ROOM_PHOTO_PX = 256;
 
 /**
- * 방 사진 바꾸기(file) · 지우기(null) — "○○님이 방 사진을 바꿨습니다" 를 남긴다.
- * 예전 사진 파일은 지우지 않는다(파일 저장소를 개발·운영이 같이 쓴다). 매번 새 주소로 올린다.
+ * 방 사진 올리기 — 저장 주소를 돌려준다. 매번 새 주소로 올리고, 예전 사진 파일은 지우지 않는다
+ * (파일 저장소를 개발·운영이 같이 쓴다).
  */
-export function useSetRoomPhoto() {
+async function uploadRoomPhoto(roomId: string, file: File): Promise<string> {
+  const blob = await dataUrlToBlob(await resizeImage(file, ROOM_PHOTO_PX, ROOM_PHOTO_PX));
+  // 서명 API 가 허용한 폴더(chat/방/)에 둔다 — 새 폴더(room-photos/)는 서명 API 에서 거절된다
+  const url = await fileStorage.put(`chat/${roomId}/room-photo-${Date.now()}.jpg`, blob, { contentType: 'image/jpeg' });
+  // 파일 저장소가 없으면 사진 자체(data URL)가 돌아온다 — 방 정보에 넣기엔 너무 커서 막는다
+  if (url.startsWith('data:')) throw new Error('파일 저장소가 설정되지 않아 방 사진을 올릴 수 없습니다.');
+  return url;
+}
+
+/** 새 단체방·과제방 — 방을 만든 뒤 사진을 올린다. 사진이 실패해도 방은 남고, photoError 로 알린다. */
+export function useCreateGroupRoom() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, file, userName }: { roomId: string; file: File | null; userName: string }) => {
-      let url = '';
-      if (file) {
-        const blob = await dataUrlToBlob(await resizeImage(file, ROOM_PHOTO_PX, ROOM_PHOTO_PX));
-        // 서명 API 가 허용한 폴더(chat/방/)에 둔다 — 새 폴더(room-photos/)는 서명 API 에서 거절된다
-        url = await fileStorage.put(`chat/${roomId}/room-photo-${Date.now()}.jpg`, blob, { contentType: 'image/jpeg' });
-        // 파일 저장소가 없으면 사진 자체(data URL)가 돌아온다 — 방 정보에 넣기엔 너무 커서 막는다
-        if (url.startsWith('data:')) throw new Error('파일 저장소가 설정되지 않아 방 사진을 올릴 수 없습니다.');
+    mutationFn: async ({ photo, ...input }: CreateRoomInput & { photo?: File | null }) => {
+      const room = await chatRoomRepo.create(input);
+      let photoError: string | null = null;
+      if (photo) {
+        try {
+          await chatRoomRepo.updateInfo(room.id, { photoUrl: await uploadRoomPhoto(room.id, photo) });
+        } catch (e) {
+          photoError = (e as Error)?.message || String(e);
+        }
       }
-      await chatRoomRepo.setRoomPhoto(roomId, url);
-      // 사진은 이미 바뀌었다 — 안내 메시지가 실패해도 실패로 알리지 않는다
-      try {
-        await appendSystemMessage(roomId, file ? `${userName}님이 방 사진을 바꿨습니다` : `${userName}님이 방 사진을 지웠습니다`);
-      } catch (e) {
-        console.warn('Room photo system message skipped:', (e as Error)?.message || e);
+      return { room, photoError };
+    },
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
+    },
+  });
+}
+
+export interface SaveRoomInfoVars {
+  roomId: string;
+  /** 바뀐 칸만 — 빠진 칸은 그대로 둔다 */
+  change: RoomInfoChange;
+  /** change.photo === 'set' 일 때 올릴 사진 */
+  photoFile?: File | null;
+  userName: string;
+}
+
+/**
+ * 방 정보 저장(이름·종류·사진) — 바뀐 것만 한 번에 저장하고 "○○님이 방 정보를 바꿨습니다" 한 줄을 남긴다.
+ */
+export function useSaveRoomInfo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ roomId, change, photoFile, userName }: SaveRoomInfoVars) => {
+      let photoUrl: string | undefined;
+      if (change.photo === 'set') {
+        if (!photoFile) throw new Error('올릴 사진이 없습니다.');
+        photoUrl = await uploadRoomPhoto(roomId, photoFile);
+      } else if (change.photo === 'cleared') photoUrl = '';
+      await chatRoomRepo.updateInfo(roomId, { name: change.name, type: change.kind, photoUrl });
+      const text = describeRoomInfoChange(userName, change);
+      // 방 정보는 이미 바뀌었다 — 안내 메시지가 실패해도 실패로 알리지 않는다
+      if (text) {
+        try {
+          await appendSystemMessage(roomId, text);
+        } catch (e) {
+          console.warn('Room info system message skipped:', (e as Error)?.message || e);
+        }
       }
     },
     onSuccess: (_data, { roomId }) => {
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
       qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
     },
-  });
-}
-
-/** 과제방 지정·해제 — 목록 칩에서 바로 옮겨 보이게 방 목록을 다시 받는다. */
-export function useSetProjectRoom() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ roomId, project }: { roomId: string; project: boolean }) => chatRoomRepo.setProjectRoom(roomId, project),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] }),
   });
 }
 
@@ -180,21 +215,6 @@ export function useDeleteRoom() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
       qc.invalidateQueries({ queryKey: [CHAT_UNREAD_KEY] });
-    },
-  });
-}
-
-/** 방 이름 변경 — 생성자 전용. */
-export function useUpdateRoomName() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ roomId, name, userName }: { roomId: string; name: string; userName: string }) => {
-      await chatRoomRepo.updateName(roomId, name);
-      await appendSystemMessage(roomId, `${userName}님이 대화방 이름을 '${name}'(으)로 변경했습니다`);
-    },
-    onSuccess: (_data, { roomId }) => {
-      qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
-      qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
     },
   });
 }
