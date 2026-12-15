@@ -80,7 +80,8 @@ export function useSetRoomPhoto() {
       let url = '';
       if (file) {
         const blob = await dataUrlToBlob(await resizeImage(file, ROOM_PHOTO_PX, ROOM_PHOTO_PX));
-        url = await fileStorage.put(`room-photos/${roomId}/${Date.now()}.jpg`, blob, { contentType: 'image/jpeg' });
+        // 서명 API 가 허용한 폴더(chat/방/)에 둔다 — 새 폴더(room-photos/)는 서명 API 에서 거절된다
+        url = await fileStorage.put(`chat/${roomId}/room-photo-${Date.now()}.jpg`, blob, { contentType: 'image/jpeg' });
         // 파일 저장소가 없으면 사진 자체(data URL)가 돌아온다 — 방 정보에 넣기엔 너무 커서 막는다
         if (url.startsWith('data:')) throw new Error('파일 저장소가 설정되지 않아 방 사진을 올릴 수 없습니다.');
       }
