@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Pin } from 'lucide-react';
+import { Search, Pin, MessageSquare } from 'lucide-react';
 import { useAuth } from '@/app/auth/AuthProvider';
-import { useChatRooms, useUnreadCounts, useLeaveRoom } from '@/features/chat/useChatRooms';
+import { useChatRooms, useUnreadCounts, useLeaveRoom, useOpenSelfRoom } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom as hideRoomFor, unhideRooms } from '@/features/chat/hiddenRooms';
-import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst, pinRoomOnce } from '@/features/chat/pinnedRooms';
+import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
 import { ROOM_FILTERS, isGroupLike, isProjectRoom, matchesRoomFilter, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
@@ -65,11 +65,17 @@ export default function MobileChatList() {
 
   const hideRoom = (roomId: string) => hideRoomFor(me, roomId);
 
-  // 나와의 채팅은 처음 한 번 맨 위에 고정해 둔다(풀면 그대로 둔다)
-  const selfRoomId = rooms.find(isSelfRoom)?.id;
-  useEffect(() => {
-    if (selfRoomId) pinRoomOnce(me, selfRoomId);
-  }, [selfRoomId, me]);
+  // 나와의 채팅 — 처음 누를 때 방을 만들고, 목록이 그 방을 받은 뒤 연다
+  const openSelfRoom = useOpenSelfRoom();
+  const openSelf = async () => {
+    try {
+      const id = await openSelfRoom.mutateAsync(me);
+      unhideRooms(me, [id]);
+      nav(`/m/room/${id}`);
+    } catch {
+      window.alert('나와의 채팅을 열지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    }
+  };
 
   // 새 메시지(미읽음)가 도착한 숨김 방은 자동으로 숨김 해제
   useEffect(() => {
@@ -81,7 +87,7 @@ export default function MobileChatList() {
 
   const sortedRooms = useMemo(() => {
     const visible = rooms
-      .filter((r) => isSelfRoom(r) || !hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0)
+      .filter((r) => !hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0)
       .filter((r) => !hasProjectRooms || matchesRoomFilter(r, roomFilter));
     const named = visible.map((r) => ({ ...r, displayName: getRoomDisplayName(r, me, users) }));
     const filtered = kw ? named.filter((r) => r.displayName.toLowerCase().includes(kw)) : named;
@@ -118,6 +124,15 @@ export default function MobileChatList() {
             className="w-full bg-transparent text-[12.5px] text-ink outline-none placeholder:text-ink3"
           />
         </div>
+        <button
+          onClick={() => void openSelf()}
+          disabled={openSelfRoom.isPending}
+          title="나와의 채팅"
+          aria-label="나와의 채팅"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-black/5 text-ink2 active:bg-black/10 disabled:opacity-50"
+        >
+          <MessageSquare size={16} />
+        </button>
         <button onClick={() => nav('/m/new')} title="새 대화" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[20px] leading-none text-white" style={{ background: '#4ea8de' }}>＋</button>
       </div>
 

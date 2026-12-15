@@ -9,7 +9,7 @@ import { departmentRepo } from '@/data/department/department.repo';
 import { userRepo } from '@/data/user/user.repo';
 import { deptIdOfRoom, isDeptRoomSyncDue, planDeptRoomSync } from '@/domain/chatRoom/deptRoom';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
-import { SELF_ROOM_NAME, hasSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
+import { SELF_ROOM_NAME, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 
 /**
  * 채팅방 Repository — DB 접근을 캡슐화하는 유일한 계층.
@@ -232,10 +232,6 @@ export interface CreateRoomInput {
   createdBy?: string;
 }
 
-// 나와의 채팅방 만들기를 실패한 시각(사용자별) — 목록을 읽을 때마다 다시 시도하지 않고 10분 뒤에
-const selfRoomFailedAt = new Map<string, number>();
-const SELF_ROOM_RETRY_MS = 10 * 60_000;
-
 // 부서방 동기화 마지막 실행 시각 — 접속 때 한 번, 그 뒤 30분마다(isDeptRoomSyncDue)
 let lastDeptSyncAt = 0;
 
@@ -250,8 +246,6 @@ export const chatRoomRepo = {
     // 부서방: 방 없는 부서에 한 번 개설 + 부서명 변경 시 이름 따라가기만 (참여자는 직접 관리).
     // 부서를 저장한 관리자 화면이 바로 맞추고(syncDeptRooms), 여기서는 접속 때 한 번·30분마다 놓친 것만 메운다
     if (isDeptRoomSyncDue(lastDeptSyncAt, Date.now())) rows = await this.syncDeptRooms(rows);
-    // 내 방 목록을 볼 때 나와의 채팅방이 없으면 만든다(사람마다 하나)
-    if (memberId) rows = await this.ensureSelfRoom(rows, memberId);
 
     if (!opts?.includeDeleted) rows = rows.filter((r) => !r.deletedAt);
     const scoped = memberId ? rows.filter((r) => r.members.includes(memberId)) : rows;
@@ -293,32 +287,22 @@ export const chatRoomRepo = {
   },
 
   /**
-   * 나와의 채팅방 만들기 — 지운 것까지 포함해 하나도 없을 때만 만든다(관리자가 지운 방을 되살리지 않는다).
-   * 실패해도 던지지 않는다(방 목록 표시는 그대로). 만든 뒤의 방 목록을 돌려준다.
+   * 나와의 채팅방 열기 — [나와의 채팅]을 처음 누를 때 만든다(사람마다 하나, 방 번호가 정해져 있어 두 번 생기지 않는다).
+   * 이미 있으면(다른 탭·기기가 먼저 만든 방 포함) 그대로 두고 방 번호만 돌려준다.
    */
-  async ensureSelfRoom(current: ChatRoom[], userId: string): Promise<ChatRoom[]> {
-    if (hasSelfRoom(current, userId)) return current;
-    if (Date.now() - (selfRoomFailedAt.get(userId) ?? 0) < SELF_ROOM_RETRY_MS) return current;
-    try {
-      const room = chatRoomSchema.parse({
-        id: selfRoomIdOf(userId),
-        name: SELF_ROOM_NAME,
-        type: 'self',
-        members: [userId],
-        color: ROOM_COLORS[1],
-        lastMessage: null,
-        createdAt: nowLocalIso(),
-        createdBy: userId,
-      });
-      // 없을 때만 만든다 — 이번 목록 읽기에서 빠졌을 뿐 이미 있는 방(지운 방 포함)을 덮어쓰지 않게.
-      // 이미 있었다면 다음 목록 읽기에서 실제 방이 보인다
-      await backend.createIfAbsent(room);
-      return [...current, room];
-    } catch (e) {
-      selfRoomFailedAt.set(userId, Date.now());
-      console.warn('Self chat room create skipped:', (e as Error)?.message || e);
-      return current;
-    }
+  async openSelfRoom(userId: string): Promise<string> {
+    const room = chatRoomSchema.parse({
+      id: selfRoomIdOf(userId),
+      name: SELF_ROOM_NAME,
+      type: 'self',
+      members: [userId],
+      color: ROOM_COLORS[1],
+      lastMessage: null,
+      createdAt: nowLocalIso(),
+      createdBy: userId,
+    });
+    await backend.createIfAbsent(room);
+    return room.id;
   },
 
   async get(id: string): Promise<ChatRoom | null> {

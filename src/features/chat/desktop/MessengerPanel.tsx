@@ -3,12 +3,12 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } fr
 import { useCanDesignate } from '@/features/auth/useCanDesignate';
 import type { MouseEvent, PointerEvent, ReactNode, WheelEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, X, Pencil, Download, MoreVertical } from 'lucide-react';
+import { Search, X, Pencil, Download, MoreVertical, MessageSquare } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
-import { useChatRooms, useUnreadCounts, useCreateRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useUpdateRoomName, useKickMember, useSetProjectRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
+import { useChatRooms, useUnreadCounts, useCreateRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useUpdateRoomName, useKickMember, useSetProjectRoom, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
-import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst, pinRoomOnce } from '@/features/chat/pinnedRooms';
+import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
 import { FileBoxSelectBar, FileBoxSelectToggle, SelectMark, useFileBoxSelection } from '@/features/chat/FileBoxSelect';
@@ -166,19 +166,37 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     return registerViewedChatRoom(openRoom.id);
   }, [isVisible, composing, openRoom?.id]);
 
-  // 알림 클릭(데스크톱) → 지정된 방 열기. 마운트 직후 대기값 소비 + 이후 이벤트 수신.
+  // 나와의 채팅 — 처음 누를 때 방을 만들고, 목록이 그 방을 받은 뒤 연다
+  const openSelfRoom = useOpenSelfRoom();
+  const openSelf = async () => {
+    setComposing(false);
+    try {
+      setOpenRoomId(await openSelfRoom.mutateAsync(me));
+    } catch {
+      window.alert('나와의 채팅을 열지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    }
+  };
+  const openSelfRef = useRef(openSelf);
+  openSelfRef.current = openSelf;
+
+  // 알림 클릭(데스크톱)·바로가기 → 지정된 방 열기. 마운트 직후 대기값 소비 + 이후 이벤트 수신.
   useEffect(() => {
     const consume = () => {
       if (pendingChatRoomId) {
-        setComposing(false);
-        setOpenRoomId(pendingChatRoomId);
+        const id = pendingChatRoomId;
         pendingChatRoomId = null;
+        if (id === selfRoomIdOf(me)) {
+          void openSelfRef.current();
+          return;
+        }
+        setComposing(false);
+        setOpenRoomId(id);
       }
     };
     consume();
     window.addEventListener('workfit-open-chat-room', consume);
     return () => window.removeEventListener('workfit-open-chat-room', consume);
-  }, []);
+  }, [me]);
 
   /** 상단 고정한 방 — PWA 와 같은 저장 키(같은 브라우저면 함께 보인다) */
   const pinnedIds = usePinnedRooms(me);
@@ -187,6 +205,10 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
 
   // [＋]로 숨긴 방을 다시 열면(1:1은 기존 방 재사용) 그 즉시 숨김을 푼다 — 메시지를 안 보내고 나와도 목록에 남게.
   const handleCreated = (id: string) => {
+    if (id === selfRoomIdOf(me)) {
+      void openSelf(); // 내 명함의 [나와의 채팅] — 아직 없으면 만든다
+      return;
+    }
     unhideRooms(me, [id]);
     setComposing(false);
     setOpenRoomId(id);
@@ -196,12 +218,6 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     if (!window.confirm('이 채팅방을 대화 목록에서 숨기시겠습니까?\n(새로운 메시지가 오면 다시 표시됩니다.)')) return;
     hideRoom(me, roomId);
   };
-
-  // 나와의 채팅은 처음 한 번 맨 위에 고정해 둔다(풀면 그대로 둔다)
-  const selfRoomId = rooms.find(isSelfRoom)?.id;
-  useEffect(() => {
-    if (selfRoomId) pinRoomOnce(me, selfRoomId);
-  }, [selfRoomId, me]);
 
   // 방에 들어가면(알림 클릭 포함) 숨김 해제
   useEffect(() => {
@@ -215,9 +231,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   }, [hiddenIds, unreadMap, me]);
 
   const visibleRooms = useMemo(() => {
-    // 나와의 채팅은 숨기지 않는다(나 혼자라 새 메시지로 다시 나타날 일이 없다)
     const list = rooms
-      .filter((r) => isSelfRoom(r) || !hiddenIds.includes(r.id) || (unreadMap[r.id] ?? 0) > 0)
+      .filter((r) => !hiddenIds.includes(r.id) || (unreadMap[r.id] ?? 0) > 0)
       .filter((r) => !hasProjectRooms || matchesRoomFilter(r, roomFilter));
     const kw = q.trim().toLowerCase();
     const filtered = kw ? list.filter((r) => getRoomDisplayName(r, me, users).toLowerCase().includes(kw)) : list;
@@ -272,6 +287,15 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             className="w-full bg-transparent text-[12px] text-ink outline-none placeholder:text-ink3"
           />
         </div>
+        <button
+          onClick={() => void openSelf()}
+          disabled={openSelfRoom.isPending}
+          title="나와의 채팅"
+          aria-label="나와의 채팅"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-black/5 text-ink2 transition-all hover:bg-black/10 active:scale-95 disabled:opacity-50"
+        >
+          <MessageSquare size={16} />
+        </button>
         <button
           onClick={() => setComposing(true)}
           title="새 대화"
@@ -410,21 +434,19 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             <span>📌</span>
             {pinnedIds.includes(roomMenu.roomId) ? '고정 해제' : '상단 고정'}
           </button>
-          {roomMenu.roomId !== selfRoomIdOf(me) && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                const id = roomMenu.roomId;
-                setRoomMenu(null);
-                handleHideRoom(id);
-              }}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
-            >
-              <X size={12} className="text-ink3" />
-              대화방 숨기기
-            </button>
-          )}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              const id = roomMenu.roomId;
+              setRoomMenu(null);
+              handleHideRoom(id);
+            }}
+            className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
+          >
+            <X size={12} className="text-ink3" />
+            대화방 숨기기
+          </button>
         </div>,
         document.body,
       )}

@@ -53,6 +53,17 @@ export function useCreateRoom() {
   });
 }
 
+/** 나와의 채팅 열기 — 없으면 만들고, 목록이 그 방을 받은 뒤 방 번호를 돌려준다(화면이 바로 연다). */
+export function useOpenSelfRoom() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => chatRoomRepo.openSelfRoom(userId),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
+    },
+  });
+}
+
 /** 과제방 지정·해제 — 목록 칩에서 바로 옮겨 보이게 방 목록을 다시 받는다. */
 export function useSetProjectRoom() {
   const qc = useQueryClient();

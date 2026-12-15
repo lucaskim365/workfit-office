@@ -247,7 +247,7 @@ export function ProfileCardContent({
           </button>
         </div>
       )}
-      {/* 내 명함 — 나와의 채팅으로 바로 간다(목록에서 고정을 풀어 아래로 내려가도 찾기 쉽게) */}
+      {/* 내 명함 — 나와의 채팅으로 바로 간다(아직 없으면 메신저가 만들어 연다) */}
       {userId === me && (
         <div className="border-t border-border p-2">
           <button
