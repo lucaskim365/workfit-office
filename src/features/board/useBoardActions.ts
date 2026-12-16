@@ -29,16 +29,8 @@ export interface BoardPostForm {
 
 export const attachmentSizeLabel = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1) + ' MB';
 
-/** 첨부 한 개 최대 크기 — 파일 저장소(Garage 앞 nginx)가 20MB 넘는 파일을 거절한다. 화면 안내 '파일당 최대 20MB'와 같다. */
-export const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
-
-/** 20MB 넘는 파일 이름들 — 올리기 전에 막아야 저장소가 '너무 큼'으로 끊어 'Failed to fetch'만 뜨는 일이 없다. */
-export const oversizedNames = (files: File[]) => files.filter((f) => f.size > MAX_ATTACHMENT_BYTES).map((f) => f.name);
-
 /** 첨부 업로드 — 저장소 경로를 함께 남겨 글 수정·삭제 때 파일도 지울 수 있게 한다. */
 async function uploadAttachments(files: File[]): Promise<BoardAttachment[]> {
-  const big = oversizedNames(files);
-  if (big.length) throw new Error(`파일당 최대 20MB까지 올릴 수 있어요. 큰 파일: ${big.join(', ')}`);
   return Promise.all(files.map(async (file) => {
     const path = `chat/board/${crypto.randomUUID()}_${file.name}`;
     const url = await fileStorage.put(path, file, { contentType: file.type, filename: file.name });

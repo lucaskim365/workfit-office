@@ -17,7 +17,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { usePermission } from '@/features/auth/usePermission';
 import { useBoardPosts } from '@/features/board/useBoardPosts';
-import { attachmentSizeLabel, oversizedNames, useBoardActions, type BoardAttachment } from '@/features/board/useBoardActions';
+import { attachmentSizeLabel, useBoardActions, type BoardAttachment } from '@/features/board/useBoardActions';
 import { canModifyPost, numberPosts, postDateLabel, sortPostsForList } from '@/domain/board/rules';
 import { BOARDS_SEED } from '@/data/seeds/board.seed';
 import type { Post } from '@/domain/board/schema';
@@ -153,10 +153,7 @@ export default function BoardScreen() {
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const list = Array.from(e.target.files);
-      const big = oversizedNames(list);
-      if (big.length) setError(`파일당 최대 20MB까지 올릴 수 있어요. 빼고 담았어요: ${big.join(', ')}`);
-      setSelectedFiles((prev) => [...prev, ...list.filter((f) => !big.includes(f.name))]);
-      e.target.value = '';
+      setSelectedFiles((prev) => [...prev, ...list]);
     }
   };
 
