@@ -8,6 +8,7 @@ import {
 import { Storage as AppwriteStorage } from 'appwrite';
 import { client as appwriteClient, isAppwriteConfigured, safeDocId } from '@/shared/lib/appwrite';
 import { storage as firebaseStorage, isFirebaseConfigured } from '@/shared/lib/firebase';
+import { UploadError, uploadFailMessage } from './uploadFailure';
 
 /**
  * 파일 스토리지 추상화 계층 (Storage Adapter).
@@ -114,6 +115,9 @@ class S3StorageAdapter implements StorageAdapter {
     const safePath = path.split('/').map(segment => encodeURIComponent(segment)).join('/');
     
     // 1) 서명 API에 presigned PUT URL 요청 (앱 세션 검증은 서명 API 측에서)
+    // 실패 사유를 사용자가 알 수 있게 — 단계·상태 코드·크기로 문장을 고른다(uploadFailure.ts)
+    const fail = (step: 'sign' | 'put', status?: number) =>
+      new UploadError(uploadFailMessage({ step, status, online: globalThis.navigator?.onLine !== false, bytes: data.size }));
     const signRes = await fetch(this.signUrl, {
       method: 'POST',
       headers: this.signHeaders(),
@@ -128,11 +132,14 @@ class S3StorageAdapter implements StorageAdapter {
         //   `%EA%B2%B0…` 리터럴로 저장·다운로드된다.
         filename: opts?.filename,
       }),
+    }).catch((err) => {
+      console.error('Sign API unreachable:', err);
+      throw fail('sign');
     });
     if (!signRes.ok) {
       const errBody = await signRes.text().catch(() => '');
-      console.error('Sign API Error Response:', errBody);
-      throw new Error(`서명 URL 발급 실패 (${signRes.status}): ${errBody}`);
+      console.error('Sign API Error Response:', signRes.status, errBody);
+      throw fail('sign', signRes.status);
     }
     // headers: 서명에 포함된 헤더(Content-Type, 필요시 Content-Disposition)를 그대로 보내야 함.
     const { putUrl, headers, getUrl } = (await signRes.json()) as {
@@ -146,8 +153,12 @@ class S3StorageAdapter implements StorageAdapter {
       method: 'PUT',
       headers: headers ?? { 'Content-Type': contentType },
       body: data,
+    }).catch((err) => {
+      // 응답을 못 읽음 — 파일 서버가 '너무 큼'으로 끊을 때도 여기로 온다(CORS 헤더 없는 413)
+      console.error('Upload failed without a readable response:', err);
+      throw fail('put');
     });
-    if (!putRes.ok) throw new Error(`업로드 실패 (${putRes.status})`);
+    if (!putRes.ok) throw fail('put', putRes.status);
     return getUrl;
   }
 
