@@ -29,15 +29,15 @@ export function CommuteLeaveView({ month, approvals, personMap, onSelectPerson }
             {scopeLabel} 승인 휴가 현황 ({month.slice(0, 4)}년 {Number(month.slice(5))}월 총 {leaveDocs.length}건)
           </h3>
         </div>
-        <div className="text-[11px] text-ink3">
+        <div className="text-[0.6875rem] text-ink3">
           전자결재를 통해 최종 승인된 공식 휴가 내역입니다.
         </div>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-[11.5px]">
+        <table className="w-full border-collapse text-left text-[0.71875rem]">
           <thead>
-            <tr className="border-b border-border bg-panel-alt/80 text-[10.5px] font-bold text-ink2">
+            <tr className="border-b border-border bg-panel-alt/80 text-[0.65625rem] font-bold text-ink2">
               <th className="p-3">휴가 기간</th>
               <th className="p-3">신청자</th>
               <th className="p-3">소속 부서</th>
@@ -98,7 +98,7 @@ export function CommuteLeaveView({ month, approvals, personMap, onSelectPerson }
                             e.stopPropagation();
                             onSelectPerson(matchedPerson!);
                           }}
-                          className="rounded-md bg-panel-alt hover:bg-teal hover:text-white px-2 py-1 text-[10px] font-bold text-ink2 border border-border transition-colors"
+                          className="rounded-md bg-panel-alt hover:bg-teal hover:text-white px-2 py-1 text-[0.625rem] font-bold text-ink2 border border-border transition-colors"
                         >
                           개인 근태
                         </button>

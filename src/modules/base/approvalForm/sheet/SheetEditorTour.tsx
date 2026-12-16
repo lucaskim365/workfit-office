@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { canEditCellLinks } from './cellLinkGate';
+import { rem } from '@/shared/lib/uiScale';
 
 export type TourSide = 'cell' | 'settings' | 'history';
 
@@ -117,7 +118,7 @@ export function SheetEditorTour({ steps = SHEET_EDITOR_TOUR, onStep, onClose }: 
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 비출 곳의 자리를 계속 맞춘다(스크롤·창 크기·탭 전환으로 움직임).
-  // 화면 글자 배율(body zoom) 때문에 화면 좌표와 바탕 안 좌표가 다를 수 있어, 바탕의 '화면 폭 ÷ 안쪽 폭'으로 나눠 맞춘다
+  // 확대(zoom)가 걸린 곳이면 화면 좌표와 바탕 안 좌표가 다를 수 있어, 바탕의 '화면 폭 ÷ 안쪽 폭'으로 나눠 맞춘다
   useEffect(() => {
     const measure = () => {
       const root = rootRef.current;
@@ -209,18 +210,18 @@ export function SheetEditorTour({ steps = SHEET_EDITOR_TOUR, onStep, onClose }: 
       <div
         ref={cardRef}
         className="absolute rounded-xl border border-border bg-panel p-4 shadow-2xl transition-[left,top] duration-200"
-        style={{ width: CARD_W, left: cardPos?.left ?? 0, top: cardPos?.top ?? 0, visibility: cardPos ? 'visible' : 'hidden' }}
+        style={{ width: rem(CARD_W), left: cardPos?.left ?? 0, top: cardPos?.top ?? 0, visibility: cardPos ? 'visible' : 'hidden' }}
       >
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="text-[11px] font-bold text-teal">
+          <span className="text-[0.6875rem] font-bold text-teal">
             {i + 1} / {steps.length}
           </span>
           <button type="button" onClick={onClose} title="도움말 닫기 (Esc)" aria-label="도움말 닫기" className="text-ink3 hover:text-ink">
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="mb-1.5 text-[14px] font-extrabold text-ink">{step.title}</div>
-        <div className="space-y-1 text-[12px] leading-relaxed text-ink2">
+        <div className="mb-1.5 text-[0.875rem] font-extrabold text-ink">{step.title}</div>
+        <div className="space-y-1 text-[0.75rem] leading-relaxed text-ink2">
           {step.body.split('\n').map((line, n) => (
             <p key={n}>{line}</p>
           ))}
@@ -233,11 +234,11 @@ export function SheetEditorTour({ steps = SHEET_EDITOR_TOUR, onStep, onClose }: 
           </div>
           <div className="flex gap-1.5">
             {i > 0 && (
-              <button type="button" onClick={() => setI(i - 1)} className="rounded-lg border border-border px-3 py-1.5 text-[12px] font-semibold text-ink2 hover:text-ink">
+              <button type="button" onClick={() => setI(i - 1)} className="rounded-lg border border-border px-3 py-1.5 text-[0.75rem] font-semibold text-ink2 hover:text-ink">
                 이전
               </button>
             )}
-            <button ref={nextRef} type="button" onClick={() => (last ? onClose() : setI(i + 1))} className="rounded-lg bg-teal px-3.5 py-1.5 text-[12px] font-bold text-white hover:opacity-90">
+            <button ref={nextRef} type="button" onClick={() => (last ? onClose() : setI(i + 1))} className="rounded-lg bg-teal px-3.5 py-1.5 text-[0.75rem] font-bold text-white hover:opacity-90">
               {last ? '마침' : '다음'}
             </button>
           </div>

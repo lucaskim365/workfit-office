@@ -61,13 +61,13 @@ export default function MailAccountManageDialog({ actor, accounts, onAdd, onEdit
     >
       <div className="space-y-3">
         {error && (
-          <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5 text-[11px] font-semibold text-red-500">
+          <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5 text-[0.6875rem] font-semibold text-red-500">
             {error}
           </div>
         )}
 
         {accounts.length === 0 ? (
-          <div className="rounded-lg border border-border px-3 py-6 text-center text-[11.5px] text-ink3">
+          <div className="rounded-lg border border-border px-3 py-6 text-center text-[0.71875rem] text-ink3">
             연결된 계정이 없습니다. 아래 <b className="text-ink2">계정 추가</b>로 시작하세요.
           </div>
         ) : (
@@ -77,14 +77,14 @@ export default function MailAccountManageDialog({ actor, accounts, onAdd, onEdit
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="truncate text-[12px] font-bold text-ink">
+                      <span className="truncate text-[0.75rem] font-bold text-ink">
                         {account.displayName || account.email}
                       </span>
-                      <span className="shrink-0 rounded-full bg-ink3/10 px-1.5 py-0.5 text-[9px] font-bold text-ink3">
+                      <span className="shrink-0 rounded-full bg-ink3/10 px-1.5 py-0.5 text-[0.5625rem] font-bold text-ink3">
                         {MAIL_PROVIDER_LABELS[account.provider]}
                       </span>
                       <span
-                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[0.5625rem] font-bold ${
                           account.status === 'active'
                             ? 'bg-teal-soft/40 text-teal'
                             : 'bg-amber-soft/40 text-amber'
@@ -93,9 +93,9 @@ export default function MailAccountManageDialog({ actor, accounts, onAdd, onEdit
                         {MAIL_ACCOUNT_STATUS_LABELS[account.status]}
                       </span>
                     </div>
-                    <div className="mt-0.5 truncate text-[10.5px] text-ink3">{account.email}</div>
+                    <div className="mt-0.5 truncate text-[0.65625rem] text-ink3">{account.email}</div>
                     {/* 언제 인증이 확인됐는지 보여야 "예전엔 됐는데 지금 안 되는" 상황을 구분한다. */}
-                    <div className="mt-0.5 text-[9.5px] text-ink3">
+                    <div className="mt-0.5 text-[0.59375rem] text-ink3">
                       {account.verifiedAt
                         ? `마지막 연결 확인 ${account.verifiedAt.slice(0, 16).replace('T', ' ')}`
                         : '연결 확인 기록 없음'}
@@ -126,7 +126,7 @@ export default function MailAccountManageDialog({ actor, accounts, onAdd, onEdit
           </ul>
         )}
 
-        <p className="text-[9.5px] leading-relaxed text-ink3">
+        <p className="text-[0.59375rem] leading-relaxed text-ink3">
           앱 비밀번호는 서버에서 암호화해 보관하며 화면으로 다시 내려오지 않습니다. 비밀번호를 바꾸려면
           해당 계정을 <b className="text-ink2">수정</b>해 새 앱 비밀번호를 입력하세요.
         </p>

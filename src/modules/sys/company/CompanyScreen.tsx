@@ -14,13 +14,13 @@ import type { CompanySite } from '@/domain/companySite/schema';
 /** 사업장 구분 선택지 — 추가/인라인 편집 공용. */
 const SITE_KINDS = ['본점', '제조장', '물류장', '영업소', '기타'] as const;
 /** 사업장 표 셀 입력/선택 공통 스타일(컴팩트). */
-const CELL = 'w-full rounded-md border border-border-hi bg-panel px-2 py-1 text-[11.5px] text-ink outline-none focus:border-teal';
+const CELL = 'w-full rounded-md border border-border-hi bg-panel px-2 py-1 text-[0.71875rem] text-ink outline-none focus:border-teal';
 
 /** 라벨(좌) + 입력(우) 행 — 회사정보 폼 공통. compact: 2단 배치용(라벨 폭 자동·간격 확보). */
 function FRow({ label, required, children, multiline, compact }: { label: string; required?: boolean; children: ReactNode; multiline?: boolean; compact?: boolean }) {
   return (
-    <div className={`grid min-w-0 ${compact ? 'grid-cols-[auto_minmax(0,1fr)] gap-2.5' : 'grid-cols-[112px_minmax(0,1fr)] gap-3.5'} ${multiline ? 'items-start' : 'items-center'}`}>
-      <span className={`whitespace-nowrap text-[12px] font-bold text-ink2 ${multiline ? 'pt-2' : ''}`}>
+    <div className={`grid min-w-0 ${compact ? 'grid-cols-[auto_minmax(0,1fr)] gap-2.5' : 'grid-cols-[7rem_minmax(0,1fr)] gap-3.5'} ${multiline ? 'items-start' : 'items-center'}`}>
+      <span className={`whitespace-nowrap text-[0.75rem] font-bold text-ink2 ${multiline ? 'pt-2' : ''}`}>
         {label}{required && <span className="ml-0.5 text-danger">*</span>}
       </span>
       {children}
@@ -35,7 +35,7 @@ function SaveStatus({ pending, dirty }: { pending: boolean; dirty: boolean }) {
     : dirty ? ['변경됨 · 곧 저장', 'text-ink3', 'bg-amber-400']
     : ['모든 변경 저장됨', 'text-ink3', 'bg-emerald-500'];
   return (
-    <div className="flex items-center gap-2 text-[11.5px] font-bold">
+    <div className="flex items-center gap-2 text-[0.71875rem] font-bold">
       <span className={`h-2 w-2 rounded-full ${dot}`} />
       <span className={tone}>{text}</span>
     </div>
@@ -43,7 +43,7 @@ function SaveStatus({ pending, dirty }: { pending: boolean; dirty: boolean }) {
 }
 
 const AL = { left: 'text-left', center: 'text-center' } as const;
-const th = (al: keyof typeof AL) => `whitespace-nowrap border-b border-border bg-panel-alt px-3 py-2.5 text-[10.5px] font-bold text-ink2 ${AL[al]}`;
+const th = (al: keyof typeof AL) => `whitespace-nowrap border-b border-border bg-panel-alt px-3 py-2.5 text-[0.65625rem] font-bold text-ink2 ${AL[al]}`;
 const td = (al: keyof typeof AL) => `border-b border-border px-3 py-2.5 ${AL[al]}`;
 
 /** 회사 정보 — 시스템 관리 / 회사 기준정보(법인·사업장·표기) 관리. */
@@ -166,7 +166,7 @@ export default function CompanyScreen() {
               <SelectField value={v('fiscalStart')} onChange={(e) => set('fiscalStart', e.target.value)} options={[{ value: '1', label: '1월' }, { value: '3', label: '3월' }, { value: '4', label: '4월' }]} />
             </FRow>
             <div className="flex items-center justify-between border-t border-border pt-3">
-              <div><div className="text-[12.5px] font-bold text-ink">사용 여부</div><div className="mt-0.5 text-[10.5px] text-ink3">미사용 시 신규 전표 발행 제한</div></div>
+              <div><div className="text-[0.78125rem] font-bold text-ink">사용 여부</div><div className="mt-0.5 text-[0.65625rem] text-ink3">미사용 시 신규 전표 발행 제한</div></div>
               <Toggle on={form?.active ?? true} onChange={(b) => set('active', b)} />
             </div>
           </div>
@@ -182,7 +182,7 @@ export default function CompanyScreen() {
             <FRow label="홈페이지"><TextField value={v('homepage')} onChange={(e) => set('homepage', e.target.value)} /></FRow>
             <FRow label="본사 주소" multiline>
               <textarea value={v('address')} onChange={(e) => set('address', e.target.value)} rows={2}
-                className="resize-none rounded-md border border-border-hi bg-panel px-3 py-2 text-[12.5px] leading-relaxed text-ink outline-none transition-colors focus:border-teal" />
+                className="resize-none rounded-md border border-border-hi bg-panel px-3 py-2 text-[0.78125rem] leading-relaxed text-ink outline-none transition-colors focus:border-teal" />
             </FRow>
           </div>
         </Card>
@@ -207,7 +207,7 @@ export default function CompanyScreen() {
               />
             </FRow>
             <div className="flex items-center justify-between border-t border-border pt-3">
-              <div><div className="text-[12.5px] font-bold text-ink">민감정보 마스킹</div><div className="mt-0.5 text-[10.5px] text-ink3">사업자번호·연락처 마스킹 표기</div></div>
+              <div><div className="text-[0.78125rem] font-bold text-ink">민감정보 마스킹</div><div className="mt-0.5 text-[0.65625rem] text-ink3">사업자번호·연락처 마스킹 표기</div></div>
               <Toggle on={form?.mask ?? true} onChange={(b) => set('mask', b)} />
             </div>
           </div>
@@ -219,17 +219,17 @@ export default function CompanyScreen() {
         bodyClassName="p-0"
         action={
           <div className="flex items-center gap-2.5">
-            <span className="text-[10.5px] text-ink3">총 {rows.length}개 사업장</span>
+            <span className="text-[0.65625rem] text-ink3">총 {rows.length}개 사업장</span>
             {!adding && (
               <button onClick={() => setAdding(true)}
-                className="rounded-md border border-teal bg-teal/10 px-2.5 py-1 text-[11px] font-bold text-teal transition-colors hover:bg-teal/20">
+                className="rounded-md border border-teal bg-teal/10 px-2.5 py-1 text-[0.6875rem] font-bold text-teal transition-colors hover:bg-teal/20">
                 + 사업장 추가
               </button>
             )}
           </div>
         }
       >
-        <table className="w-full border-collapse text-[11.5px]">
+        <table className="w-full border-collapse text-[0.71875rem]">
           <thead><tr>{['사업장명', '구분', '주소', '대표 전화', '관리자', '상태', '관리'].map((c, i) => <th key={c} className={th(i >= 5 ? 'center' : 'left')}>{c}</th>)}</tr></thead>
           <tbody>
             {isLoading && (
@@ -276,7 +276,7 @@ export default function CompanyScreen() {
                   </td>
                   <td className={td('center')}>
                     <button onClick={() => onRemove(s0.name)} title="사업장 삭제"
-                      className="rounded-md border border-border-hi px-2 py-1 text-[11px] font-bold text-danger transition-colors hover:border-danger hover:bg-danger/10">
+                      className="rounded-md border border-border-hi px-2 py-1 text-[0.6875rem] font-bold text-danger transition-colors hover:border-danger hover:bg-danger/10">
                       삭제
                     </button>
                   </td>
@@ -314,9 +314,9 @@ export default function CompanyScreen() {
                 <td className={td('center')}>
                   <div className="flex items-center justify-center gap-1.5">
                     <button onClick={onAdd}
-                      className="rounded-md border border-teal bg-teal/10 px-2 py-1 text-[11px] font-bold text-teal transition-colors hover:bg-teal/20">추가</button>
+                      className="rounded-md border border-teal bg-teal/10 px-2 py-1 text-[0.6875rem] font-bold text-teal transition-colors hover:bg-teal/20">추가</button>
                     <button onClick={() => { setAdding(false); setNeu({ kind: '제조장', active: true }); }}
-                      className="rounded-md border border-border-hi px-2 py-1 text-[11px] font-bold text-ink3 transition-colors hover:bg-panel-alt">취소</button>
+                      className="rounded-md border border-border-hi px-2 py-1 text-[0.6875rem] font-bold text-ink3 transition-colors hover:bg-panel-alt">취소</button>
                   </div>
                 </td>
               </tr>

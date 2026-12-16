@@ -26,15 +26,15 @@ export function CommuteAnomalyView({ anomalies, personMap, onSelectPerson }: Com
             이상 근태 관리 목록 (총 {anomalies.length}건 발생)
           </h3>
         </div>
-        <div className="text-[11px] text-ink3">
+        <div className="text-[0.6875rem] text-ink3">
           지각 · 결근 · 출퇴근 미기록 등 관리자의 확인 및 조치가 필요한 내역입니다.
         </div>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-[11.5px]">
+        <table className="w-full border-collapse text-left text-[0.71875rem]">
           <thead>
-            <tr className="border-b border-border bg-panel-alt/80 text-[10.5px] font-bold text-ink2">
+            <tr className="border-b border-border bg-panel-alt/80 text-[0.65625rem] font-bold text-ink2">
               <th className="p-3">일자</th>
               <th className="p-3">직원명</th>
               <th className="p-3">소속 부서</th>
@@ -54,7 +54,7 @@ export function CommuteAnomalyView({ anomalies, personMap, onSelectPerson }: Com
                   <div className="flex flex-col items-center justify-center gap-2">
                     <CheckCircle2 size={28} className="text-teal" />
                     <span className="font-bold text-ink">발생한 이상 근태 내역이 없습니다.</span>
-                    <span className="text-[11px] text-ink3">모든 임직원의 출퇴근이 정상적으로 기록되었습니다.</span>
+                    <span className="text-[0.6875rem] text-ink3">모든 임직원의 출퇴근이 정상적으로 기록되었습니다.</span>
                   </div>
                 </td>
               </tr>
@@ -83,7 +83,7 @@ export function CommuteAnomalyView({ anomalies, personMap, onSelectPerson }: Com
                     <td className="p-3 text-ink2">{item.dept}</td>
                     <td className="p-3 text-ink3">{item.position}</td>
                     <td className="p-3 text-center">
-                      <span className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-extrabold border ${badgeClass}`}>
+                      <span className={`inline-block rounded-md px-2 py-0.5 text-[0.625rem] font-extrabold border ${badgeClass}`}>
                         {item.typeLabel}
                       </span>
                     </td>
@@ -100,7 +100,7 @@ export function CommuteAnomalyView({ anomalies, personMap, onSelectPerson }: Com
                         <span className="text-ink3/50">—</span>
                       )}
                     </td>
-                    <td className="p-3 text-[11px] text-ink3">{item.note}</td>
+                    <td className="p-3 text-[0.6875rem] text-ink3">{item.note}</td>
                     <td className="p-3 text-center">
                       <button
                         type="button"
@@ -108,7 +108,7 @@ export function CommuteAnomalyView({ anomalies, personMap, onSelectPerson }: Com
                           e.stopPropagation();
                           if (person) onSelectPerson(person);
                         }}
-                        className="rounded-md bg-panel-alt hover:bg-teal hover:text-white px-2 py-1 text-[10px] font-bold text-ink2 border border-border transition-colors"
+                        className="rounded-md bg-panel-alt hover:bg-teal hover:text-white px-2 py-1 text-[0.625rem] font-bold text-ink2 border border-border transition-colors"
                       >
                         월간 기록
                       </button>

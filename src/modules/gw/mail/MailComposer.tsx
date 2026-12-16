@@ -297,7 +297,7 @@ export default function MailComposer({ actor, accounts, mode, source, draft, ini
       width={720}
       footer={
         <div className="flex w-full items-center justify-between gap-2">
-          <span className="text-[9.5px] text-ink3">
+          <span className="text-[0.59375rem] text-ink3">
             {[
               'Ctrl+Enter 보내기',
               account?.signature.trim() ? '서명이 본문 아래에 함께 나갑니다.' : '',
@@ -346,11 +346,11 @@ export default function MailComposer({ actor, accounts, mode, source, draft, ini
         {error && <ErrorNotice message={error} />}
 
           <label className="block">
-            <span className="mb-1 block text-[10px] font-bold text-ink3">보내는 계정</span>
+            <span className="mb-1 block text-[0.625rem] font-bold text-ink3">보내는 계정</span>
             <select
               value={accountId}
               onChange={(event) => setAccountId(event.target.value)}
-              className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none"
+              className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none"
             >
               {accounts.map((row) => (
                 <option key={row.id} value={row.id} disabled={row.status !== 'active'}>
@@ -361,7 +361,7 @@ export default function MailComposer({ actor, accounts, mode, source, draft, ini
           </label>
 
           <label className="block">
-            <span className="mb-1 flex items-center justify-between text-[10px] font-bold text-ink3">
+            <span className="mb-1 flex items-center justify-between text-[0.625rem] font-bold text-ink3">
               받는 사람
               <button type="button" onClick={() => setShowCc((value) => !value)} className="font-bold text-teal hover:underline">
                 {showCc ? '참조 숨기기' : '참조·숨은참조'}
@@ -378,24 +378,24 @@ export default function MailComposer({ actor, accounts, mode, source, draft, ini
           {showCc && (
             <>
               <label className="block">
-                <span className="mb-1 block text-[10px] font-bold text-ink3">참조</span>
+                <span className="mb-1 block text-[0.625rem] font-bold text-ink3">참조</span>
                 <MailAddressField value={cc} onChange={(next) => { setCc(next); setDirty(true); }} recents={suggestionSource} />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[10px] font-bold text-ink3">숨은참조</span>
+                <span className="mb-1 block text-[0.625rem] font-bold text-ink3">숨은참조</span>
                 <MailAddressField value={bcc} onChange={(next) => { setBcc(next); setDirty(true); }} recents={suggestionSource} />
-                <span className="mt-1 block text-[9.5px] text-ink3">숨은참조에 넣은 주소는 받는 사람과 참조에 표시되지 않습니다.</span>
+                <span className="mt-1 block text-[0.59375rem] text-ink3">숨은참조에 넣은 주소는 받는 사람과 참조에 표시되지 않습니다.</span>
               </label>
             </>
           )}
 
           <label className="block">
-            <span className="mb-1 block text-[10px] font-bold text-ink3">제목</span>
-            <input value={subject} onChange={(event) => { setSubject(event.target.value); setDirty(true); }} className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none" />
+            <span className="mb-1 block text-[0.625rem] font-bold text-ink3">제목</span>
+            <input value={subject} onChange={(event) => { setSubject(event.target.value); setDirty(true); }} className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none" />
           </label>
 
           <label className="block">
-            <span className="mb-1 flex items-center justify-between text-[10px] font-bold text-ink3">
+            <span className="mb-1 flex items-center justify-between text-[0.625rem] font-bold text-ink3">
               본문
               <span className="font-semibold text-ink3">{body.length.toLocaleString()} / {MAIL_BODY_MAX.toLocaleString()}</span>
             </span>
@@ -403,12 +403,12 @@ export default function MailComposer({ actor, accounts, mode, source, draft, ini
               value={body}
               onChange={(event) => { setBody(event.target.value.slice(0, MAIL_BODY_MAX)); setDirty(true); }}
               rows={12}
-              className="w-full resize-y rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] leading-relaxed text-ink outline-none"
+              className="w-full resize-y rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] leading-relaxed text-ink outline-none"
             />
           </label>
 
           <div>
-            <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold text-ink3">
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[0.625rem] font-bold text-ink3">
               <span className="flex items-center gap-2">
                 <span>첨부</span>
                 <span className="font-semibold">
@@ -418,11 +418,11 @@ export default function MailComposer({ actor, accounts, mode, source, draft, ini
 
               {/* 보존기한 설정 드롭다운 */}
               <div className="flex items-center gap-1.5 font-normal">
-                <span className="text-[10px] text-ink3">보존기한:</span>
+                <span className="text-[0.625rem] text-ink3">보존기한:</span>
                 <select
                   value={attachmentRetention}
                   onChange={(e) => setAttachmentRetention(e.target.value as any)}
-                  className="rounded border border-border bg-panel-alt/60 px-1.5 py-0.5 text-[10.5px] font-bold text-teal outline-none"
+                  className="rounded border border-border bg-panel-alt/60 px-1.5 py-0.5 text-[0.65625rem] font-bold text-teal outline-none"
                 >
                   <option value="permanent">영구 보존 (기본)</option>
                   <option value="30d">30일 (단기 보관)</option>
@@ -431,7 +431,7 @@ export default function MailComposer({ actor, accounts, mode, source, draft, ini
                   <option value="1y">1년 (365일)</option>
                 </select>
                 {attachmentRetention !== 'permanent' && (
-                  <span className="rounded bg-amber-soft/50 px-1.5 py-0.5 text-[9.5px] font-bold text-amber">
+                  <span className="rounded bg-amber-soft/50 px-1.5 py-0.5 text-[0.59375rem] font-bold text-amber">
                     기한 만료 시 자동 삭제
                   </span>
                 )}
@@ -442,13 +442,13 @@ export default function MailComposer({ actor, accounts, mode, source, draft, ini
               <ul className="mb-2 space-y-1">
                 {attachments.map((file, index) => (
                   <li key={`${file.filename}-${index}`} className="flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5">
-                    <span className="shrink-0 text-[11px]">📎</span>
-                    <span className="min-w-0 flex-1 truncate text-[11px] text-ink">{file.filename}</span>
-                    <span className="shrink-0 text-[9.5px] text-ink3">{formatBytes(file.size)}</span>
+                    <span className="shrink-0 text-[0.6875rem]">📎</span>
+                    <span className="min-w-0 flex-1 truncate text-[0.6875rem] text-ink">{file.filename}</span>
+                    <span className="shrink-0 text-[0.59375rem] text-ink3">{formatBytes(file.size)}</span>
                     <button
                       type="button"
                       onClick={() => setAttachments((rows) => rows.filter((_, at) => at !== index))}
-                      className="shrink-0 text-[10px] font-bold text-ink3 hover:text-danger"
+                      className="shrink-0 text-[0.625rem] font-bold text-ink3 hover:text-danger"
                     >
                       제거
                     </button>
@@ -456,7 +456,7 @@ export default function MailComposer({ actor, accounts, mode, source, draft, ini
                 ))}
               </ul>
             )}
-            <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-[10.5px] font-bold transition-colors ${dragging ? 'border-teal bg-teal-soft/40 text-teal' : 'border-border text-ink2 hover:bg-ink3/8'}`}>
+            <label className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-[0.65625rem] font-bold transition-colors ${dragging ? 'border-teal bg-teal-soft/40 text-teal' : 'border-border text-ink2 hover:bg-ink3/8'}`}>
               📎 {dragging ? '여기에 놓으면 첨부됩니다' : '파일 첨부 (끌어다 놓기 가능)'}
               <input
                 type="file"
@@ -465,11 +465,11 @@ export default function MailComposer({ actor, accounts, mode, source, draft, ini
                 onChange={(event) => { void addFiles(event.target.files); event.target.value = ''; }}
               />
             </label>
-            {readingFiles && <span className="ml-2 text-[9.5px] text-ink3">파일을 읽는 중…</span>}
+            {readingFiles && <span className="ml-2 text-[0.59375rem] text-ink3">파일을 읽는 중…</span>}
           </div>
 
         {account && account.signature.trim() === '' && (
-          <div className="text-[9.5px] text-ink3">이 계정에는 서명이 없습니다. 계정 목록의 &lsquo;설정&rsquo;에서 등록할 수 있습니다.</div>
+          <div className="text-[0.59375rem] text-ink3">이 계정에는 서명이 없습니다. 계정 목록의 &lsquo;설정&rsquo;에서 등록할 수 있습니다.</div>
         )}
       </div>
     </Modal>

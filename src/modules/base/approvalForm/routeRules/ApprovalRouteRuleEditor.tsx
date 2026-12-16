@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 const inp =
-  'w-full rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[12px] text-ink outline-none focus:border-teal transition-colors';
+  'w-full rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal transition-colors';
 
 /**
  * 실무 관리자 친화적 직책 라벨 및 프리셋 정의.
@@ -141,17 +141,17 @@ export function ApprovalRouteRuleEditor({
     <div className="space-y-4 text-ink">
       {/* 1. 상단 기본정보 (규칙명 + 활성 상태) */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-panel-alt/40 p-3.5">
-        <div className="flex-1 min-w-[240px]">
-          <label className="block text-[11px] font-bold text-ink3 mb-1">결재 규칙명 *</label>
+        <div className="flex-1 min-w-[15rem]">
+          <label className="block text-[0.6875rem] font-bold text-ink3 mb-1">결재 규칙명 *</label>
           <input
             value={rule.name}
             onChange={(e) => set({ name: e.target.value })}
             placeholder="예: 지출 1,000만 원 이상 본부장-대표이사 결재"
-            className="w-full rounded-lg border border-border bg-panel px-3 py-1.5 text-[13px] font-bold text-ink outline-none focus:border-teal"
+            className="w-full rounded-lg border border-border bg-panel px-3 py-1.5 text-[0.8125rem] font-bold text-ink outline-none focus:border-teal"
           />
         </div>
 
-        <label className="flex items-center gap-2 text-[12px] font-semibold text-ink cursor-pointer pt-4">
+        <label className="flex items-center gap-2 text-[0.75rem] font-semibold text-ink cursor-pointer pt-4">
           <input
             type="checkbox"
             checked={rule.active}
@@ -166,7 +166,7 @@ export function ApprovalRouteRuleEditor({
       <div className="rounded-xl border border-border bg-panel p-3.5 space-y-3">
         <div className="flex items-center gap-2 border-b border-border pb-2">
           <FileText className="h-4 w-4 text-teal" />
-          <span className="text-[12.5px] font-bold text-ink">1. 어떤 문서에 적용할까요?</span>
+          <span className="text-[0.78125rem] font-bold text-ink">1. 어떤 문서에 적용할까요?</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -181,8 +181,8 @@ export function ApprovalRouteRuleEditor({
           >
             <span className="text-xl">🌐</span>
             <div>
-              <div className="text-[12px] font-bold">전사 공통 규칙</div>
-              <div className="text-[10.5px] text-ink3 mt-0.5">모든 결재 서식에 기본 적용됩니다.</div>
+              <div className="text-[0.75rem] font-bold">전사 공통 규칙</div>
+              <div className="text-[0.65625rem] text-ink3 mt-0.5">모든 결재 서식에 기본 적용됩니다.</div>
             </div>
           </button>
 
@@ -207,8 +207,8 @@ export function ApprovalRouteRuleEditor({
           >
             <span className="text-xl">📄</span>
             <div>
-              <div className="text-[12px] font-bold">특정 서식 전용 규칙</div>
-              <div className="text-[10.5px] text-ink3 mt-0.5">선택한 특정 서식에만 동작합니다.</div>
+              <div className="text-[0.75rem] font-bold">특정 서식 전용 규칙</div>
+              <div className="text-[0.65625rem] text-ink3 mt-0.5">선택한 특정 서식에만 동작합니다.</div>
             </div>
           </button>
         </div>
@@ -217,7 +217,7 @@ export function ApprovalRouteRuleEditor({
         {!isGlobalForm && (
           <div className="pt-2 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-[11px] font-bold text-ink3 mb-1">대상 결재서식 선택</label>
+              <label className="block text-[0.6875rem] font-bold text-ink3 mb-1">대상 결재서식 선택</label>
               <select
                 value={rule.docType}
                 onChange={(e) => {
@@ -242,7 +242,7 @@ export function ApprovalRouteRuleEditor({
             {/* 서식 내부 구분키 (옵션이 있는 경우) */}
             {(dropdownFields.length > 0 || conditionKeyMissing) && (
               <div>
-                <label className="block text-[11px] font-bold text-ink3 mb-1">
+                <label className="block text-[0.6875rem] font-bold text-ink3 mb-1">
                   서식 세부 구분 조건 (선택)
                 </label>
                 <select
@@ -263,7 +263,7 @@ export function ApprovalRouteRuleEditor({
             )}
 
             {conditionKeyMissing && (
-              <div className="col-span-full rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] leading-relaxed text-amber-800">
+              <div className="col-span-full rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[0.6875rem] leading-relaxed text-amber-800">
                 이 규칙의 조건 칸이 지금 기안에 쓰는 양식에 없습니다(조건 값: {rule.conditionValues.join(', ') || '없음'}). 이대로는 이 규칙이 걸리지 않습니다.
                 시트 서식의 칸이면 그 서식의 '시트로 기안'을 켜야 하고, 아니면 조건을 (전체 구분)이나 다른 칸으로 바꿔 주세요.
               </div>
@@ -271,7 +271,7 @@ export function ApprovalRouteRuleEditor({
             {/* 세부 구분 값 체크박스 */}
             {rule.conditionKey && !conditionKeyMissing && (
               <div className="col-span-full rounded-lg bg-panel-alt p-2.5 border border-border">
-                <div className="text-[11px] font-bold text-ink2 mb-1.5">세부 조건 값 선택:</div>
+                <div className="text-[0.6875rem] font-bold text-ink2 mb-1.5">세부 조건 값 선택:</div>
                 <div className="flex flex-wrap gap-2">
                   {(dropdownFields.find((df) => df.key === rule.conditionKey)?.options ?? []).map(
                     (opt) => {
@@ -279,7 +279,7 @@ export function ApprovalRouteRuleEditor({
                       return (
                         <label
                           key={opt}
-                          className="flex items-center gap-1.5 text-[11px] font-medium text-ink2 cursor-pointer"
+                          className="flex items-center gap-1.5 text-[0.6875rem] font-medium text-ink2 cursor-pointer"
                         >
                           <input
                             type="checkbox"
@@ -309,17 +309,17 @@ export function ApprovalRouteRuleEditor({
         <div className="flex items-center justify-between border-b border-border pb-2">
           <div className="flex items-center gap-2">
             <DollarSign className="h-4 w-4 text-teal" />
-            <span className="text-[12.5px] font-bold text-ink">
+            <span className="text-[0.78125rem] font-bold text-ink">
               2. 언제 이 규칙이 동작할까요? (발동 조건)
             </span>
           </div>
-          <span className="text-[10.5px] text-ink3">조건 미설정 시 모든 임직원에게 적용됩니다</span>
+          <span className="text-[0.65625rem] text-ink3">조건 미설정 시 모든 임직원에게 적용됩니다</span>
         </div>
 
         {/* 금액 조건 */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-ink3">청구 금액 조건</span>
+            <span className="text-[0.6875rem] font-bold text-ink3">청구 금액 조건</span>
             {/* 빠른 프리셋 버튼 */}
             <div className="flex gap-1">
               {[
@@ -333,7 +333,7 @@ export function ApprovalRouteRuleEditor({
                   key={p.label}
                   type="button"
                   onClick={() => setAmountPreset(p.val)}
-                  className={`px-2 py-0.5 text-[10px] font-bold rounded cursor-pointer transition-colors ${
+                  className={`px-2 py-0.5 text-[0.625rem] font-bold rounded cursor-pointer transition-colors ${
                     rule.amountFrom === p.val
                       ? 'bg-teal text-white'
                       : 'bg-panel-alt text-ink3 hover:text-ink'
@@ -357,7 +357,7 @@ export function ApprovalRouteRuleEditor({
                 className={inp}
               />
               {rule.amountFrom !== null && (
-                <div className="text-[10px] text-teal font-semibold mt-0.5">
+                <div className="text-[0.625rem] text-teal font-semibold mt-0.5">
                   {new Intl.NumberFormat('ko-KR').format(rule.amountFrom)}원 이상
                 </div>
               )}
@@ -373,7 +373,7 @@ export function ApprovalRouteRuleEditor({
                 className={inp}
               />
               {rule.amountTo !== null && (
-                <div className="text-[10px] text-teal font-semibold mt-0.5">
+                <div className="text-[0.625rem] text-teal font-semibold mt-0.5">
                   {new Intl.NumberFormat('ko-KR').format(rule.amountTo)}원 이하
                 </div>
               )}
@@ -384,7 +384,7 @@ export function ApprovalRouteRuleEditor({
         {/* 기안자 부서 및 직급 조건 */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-border/60">
           <div>
-            <label className="block text-[11px] font-bold text-ink3 mb-1">기안자 부서</label>
+            <label className="block text-[0.6875rem] font-bold text-ink3 mb-1">기안자 부서</label>
             <select
               value={rule.deptScope.kind === '전체' ? 'ALL' : rule.deptScope.deptId ?? ''}
               onChange={(e) => {
@@ -406,7 +406,7 @@ export function ApprovalRouteRuleEditor({
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-ink3 mb-1">기안자 직급 제한</label>
+            <label className="block text-[0.6875rem] font-bold text-ink3 mb-1">기안자 직급 제한</label>
             <select
               value={rule.positionToRank ?? ''}
               onChange={(e) =>
@@ -433,11 +433,11 @@ export function ApprovalRouteRuleEditor({
         <div className="flex items-center justify-between border-b border-border pb-2">
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 text-teal" />
-            <span className="text-[12.5px] font-bold text-ink">
+            <span className="text-[0.78125rem] font-bold text-ink">
               3. 결재선 단계 구성 ({rule.steps.length}단계)
             </span>
           </div>
-          <span className="text-[10.5px] text-teal font-bold">
+          <span className="text-[0.65625rem] text-teal font-bold">
             * 기안자 셀프 결재는 엔진에서 자동 스킵됩니다
           </span>
         </div>
@@ -458,7 +458,7 @@ export function ApprovalRouteRuleEditor({
 
       {/* 메시지 알림 */}
       {msg && (
-        <div className="rounded-lg bg-teal-soft/50 border border-teal/30 p-2.5 text-[12px] font-bold text-teal">
+        <div className="rounded-lg bg-teal-soft/50 border border-teal/30 p-2.5 text-[0.75rem] font-bold text-teal">
           {msg}
         </div>
       )}
@@ -469,7 +469,7 @@ export function ApprovalRouteRuleEditor({
           <button
             type="button"
             onClick={onDelete}
-            className="rounded-lg border border-red-500/30 px-3.5 py-1.5 text-[12px] font-bold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+            className="rounded-lg border border-red-500/30 px-3.5 py-1.5 text-[0.75rem] font-bold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
           >
             규칙 삭제
           </button>
@@ -481,7 +481,7 @@ export function ApprovalRouteRuleEditor({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-border bg-panel px-4 py-1.5 text-[12px] font-bold text-ink2 hover:bg-panel-alt transition-colors cursor-pointer"
+            className="rounded-lg border border-border bg-panel px-4 py-1.5 text-[0.75rem] font-bold text-ink2 hover:bg-panel-alt transition-colors cursor-pointer"
           >
             취소
           </button>
@@ -489,7 +489,7 @@ export function ApprovalRouteRuleEditor({
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="rounded-lg bg-teal px-5 py-1.5 text-[12px] font-bold text-white shadow-xs hover:opacity-90 disabled:opacity-50 transition-all cursor-pointer"
+            className="rounded-lg bg-teal px-5 py-1.5 text-[0.75rem] font-bold text-white shadow-xs hover:opacity-90 disabled:opacity-50 transition-all cursor-pointer"
           >
             {saving ? '저장 중...' : '규칙 저장'}
           </button>

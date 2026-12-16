@@ -47,14 +47,22 @@ interface TimeGridProps {
   allDayLabel?: string;
   onChange: (range: MinuteRange) => void;
   mode: 'desktop' | 'touch';
+  /** 점심 12~13시 빗금 */
+  /** 점심시간 빗금 — 시스템 점심시간(근태 정책). 없으면 안 그린다 */
+  lunch?: MinuteRange | null;
+  /** 고른 시간이 내 일정과 겹침 — 고른 칸을 주황으로 */
+  conflict?: boolean;
+  /** 참석자 모두 가능한 시작 시각(분) — 아래 버튼 */
+  fits?: number[];
+  onPickFit?: (start: number) => void;
 }
 
-/** 한 시간 높이(rem). 좌표 계산은 비율만 쓰므로 body zoom 과 무관하다 */
+/** 한 시간 높이(rem). 좌표 계산은 비율만 쓰므로 글자 크기 배율과 무관하다 */
 const HOUR_REM = 3;
 /** 기본으로 보이는 시간 수(08:00~16:00) — 24시간 전체는 스크롤로 (밤을 넘기는 일정이 끊기지 않게) */
 const VISIBLE_HOURS = 8;
 /** PC 일정 창 — 화면이 낮으면 창(최대 88vh) 안에 들어가도록 시간표를 줄임 (제목·도구 막대·버튼 줄 높이를 뺀 값) */
-const DESKTOP_MAX_HEIGHT = 'calc(88vh / var(--font-scale, 1) - 18rem)';
+const DESKTOP_MAX_HEIGHT = 'calc(88vh - 18rem)';
 /** 마운트 시 맨 위에 올 시각(분) */
 const INITIAL_TOP = 8 * 60;
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -113,7 +121,7 @@ function dateLabel(date: string): string {
 
 type Drag = { kind: 'new' | 'move' | 'resize'; startMinute: number; base: MinuteRange | null };
 
-export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = false, allDayLabel = '종일', onChange, mode }: TimeGridProps) {
+export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = false, allDayLabel = '종일', onChange, mode, lunch = null, conflict = false, fits = [], onPickFit }: TimeGridProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Drag | null>(null);
@@ -224,13 +232,13 @@ export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = 
 
       {/* 종일·시간 미정 줄 — 그날 종일 일정은 칩으로, 고른 일정이 종일이면 파란 칩 */}
       <div className="flex items-start gap-2 border-b border-border px-2 py-1">
-        <span className="w-10 shrink-0 pt-0.5 text-right text-[11px] text-ink3">{allDayLabel}</span>
+        <span className="w-10 shrink-0 pt-0.5 text-right text-[0.6875rem] text-ink3">{allDayLabel}</span>
         <div className="flex min-h-4 min-w-0 flex-1 flex-col gap-0.5">
           {allDayBlocks.map((b) => (
             <div
               key={b.key}
               title={b.label}
-              className={`flex items-center gap-1 truncate rounded border px-1.5 py-px text-[11px] font-semibold leading-tight ${TONE_CLASS[b.tone]}`}
+              className={`flex items-center gap-1 truncate rounded border px-1.5 py-px text-[0.6875rem] font-semibold leading-tight ${TONE_CLASS[b.tone]}`}
             >
               {b.dotClass && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${b.dotClass}`} aria-hidden />}
               <span className="truncate">{b.label}</span>
@@ -243,7 +251,11 @@ export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = 
 
       <div ref={scrollRef} className="relative overflow-y-auto"
         style={{
-          height: mode === 'desktop' ? `min(${VISIBLE_HOURS * HOUR_REM}rem, ${DESKTOP_MAX_HEIGHT})` : `${VISIBLE_HOURS * HOUR_REM}rem`,
+          // 아래 '모두 가능한 시간' 줄이 있으면 그만큼 줄여 창 안에 들어가게
+          height:
+            mode === 'desktop'
+              ? `calc(min(${VISIBLE_HOURS * HOUR_REM}rem, ${DESKTOP_MAX_HEIGHT}) - ${fits.length > 0 && onPickFit ? 4.5 : 0}rem)`
+              : `${VISIBLE_HOURS * HOUR_REM}rem`,
           minHeight: '12rem',
         }}>
         <div className="relative flex" style={{ height: `${24 * HOUR_REM}rem` }}>
@@ -251,7 +263,7 @@ export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = 
             {hours.slice(1).map((h) => (
               <span
                 key={h}
-                className={`absolute right-1.5 -translate-y-1/2 text-[11px] ${nowBlock?.start === h * 60 ? 'font-bold text-teal' : 'text-ink3'}`}
+                className={`absolute right-1.5 -translate-y-1/2 text-[0.6875rem] ${nowBlock?.start === h * 60 ? 'font-bold text-teal' : 'text-ink3'}`}
                 style={{ top: pct(h * 60) }}
               >
                 {String(h).padStart(2, '0')}:00
@@ -276,6 +288,23 @@ export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = 
               />
             )}
 
+            {/* 점심 — 옅은 빗금 */}
+            {lunch && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 bg-[repeating-linear-gradient(135deg,transparent_0_0.3125rem,rgba(148,163,184,0.18)_0.3125rem_0.4375rem)]"
+                style={{ top: pct(lunch.start), height: pct(lunch.end - lunch.start) }}
+              />
+            )}
+            {/* 지금 — 빨간 선(오늘만) */}
+            {nowBlock && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 z-[5] h-px bg-rose-500"
+                style={{ top: pct(now.getHours() * 60 + now.getMinutes()) }}
+              />
+            )}
+
             {hours.map((h) => (
               <div key={h} className="pointer-events-none absolute inset-x-0">
                 <div className="absolute inset-x-0 border-t border-border" style={{ top: pct(h * 60) }} />
@@ -287,7 +316,7 @@ export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = 
               <div
                 key={b.key}
                 title={b.time ? `${b.label} (${b.time})` : b.label}
-                className={`pointer-events-none absolute overflow-hidden rounded border px-1 py-px text-[11px] leading-tight shadow-2xs ${TONE_CLASS[b.tone]} ${b.open ? OPEN_FADE_CLASS : ''}`}
+                className={`pointer-events-none absolute overflow-hidden rounded border px-1 py-px text-[0.6875rem] leading-tight shadow-2xs ${TONE_CLASS[b.tone]} ${b.open ? OPEN_FADE_CLASS : ''}`}
                 style={{
                   top: pct(b.start),
                   height: pct(b.end - b.start),
@@ -299,13 +328,13 @@ export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = 
                   {b.dotClass && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${b.dotClass}`} aria-hidden />}
                   <span className="truncate">{b.label}</span>
                 </span>
-                {b.time && <span className="block truncate text-[10px] opacity-75">{b.time}</span>}
+                {b.time && <span className="block truncate text-[0.625rem] opacity-75">{b.time}</span>}
               </div>
             ))}
 
             {value && !allDay && (
               <div
-                className={`absolute inset-x-1 z-10 flex flex-col rounded border border-blue bg-blue px-1.5 py-0.5 text-[11px] font-medium text-white shadow-sm ${openEnd ? OPEN_FADE_CLASS : ''}`}
+                className={`absolute inset-x-1 z-10 flex flex-col rounded border px-1.5 py-0.5 text-[0.6875rem] font-medium text-white shadow-sm ${conflict ? 'border-amber-500 bg-amber-500' : 'border-blue bg-blue'} ${openEnd ? OPEN_FADE_CLASS : ''}`}
                 style={{
                   top: pct(value.start),
                   height: pct(value.end - value.start),
@@ -336,6 +365,23 @@ export function TimeGrid({ date, onDateChange, blocks, value, allDay, openEnd = 
           </div>
         </div>
       </div>
+      {fits.length > 0 && onPickFit && (
+        <div className="border-t border-border px-2 py-2">
+          <div className="mb-1 text-[0.6875rem] text-ink3">참석자 모두 가능한 시간</div>
+          <div className="flex flex-wrap gap-1">
+            {fits.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => onPickFit(t)}
+                className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[0.6875rem] tabular-nums text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200"
+              >
+                {toHHmm(t)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

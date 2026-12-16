@@ -80,9 +80,9 @@ export function OverviewView() {
 
   const kpi = (label: string, v: number, unit: string, sub: ReactNode, onClick: () => void, bad = false) => (
     <button type="button" onClick={onClick} title="눌러서 목록 보기" className="rounded-xl border border-border bg-panel px-4 py-3 text-left shadow-sm hover:border-teal">
-      <span className="text-[11.5px] font-bold text-ink2">{label}</span>
-      <b className={`block text-[24px] leading-tight ${bad ? 'text-danger' : 'text-ink'}`}>{v}<small className="ml-0.5 text-[12px] font-bold text-ink3">{unit}</small></b>
-      <small className="text-[10.5px] text-ink3">{sub}</small>
+      <span className="text-[0.71875rem] font-bold text-ink2">{label}</span>
+      <b className={`block text-[1.5rem] leading-tight ${bad ? 'text-danger' : 'text-ink'}`}>{v}<small className="ml-0.5 text-[0.75rem] font-bold text-ink3">{unit}</small></b>
+      <small className="text-[0.65625rem] text-ink3">{sub}</small>
     </button>
   );
 
@@ -101,17 +101,17 @@ export function OverviewView() {
         {kpi('보완 미조치', nFix, '건', `점검 지적 사항 · 확인 대기 ${nFixW}건`, () => setPop({ kind: 'fix' }), nFix > 0)}
         <div className="grid grid-cols-2 rounded-xl border border-border bg-panel shadow-sm">
           <button type="button" onClick={() => setPop({ kind: 'agr' })} className="px-4 py-3 text-left hover:bg-panel-alt" title="업무 목록이 협약 종료일보다 늦게 끝나는 사업">
-            <span className="text-[11.5px] font-bold text-ink2">협약변경 필요</span>
-            <b className={`block text-[24px] leading-tight ${nAgr ? 'text-danger' : 'text-ink'}`}>{nAgr}<small className="ml-0.5 text-[12px] text-ink3">개</small></b>
+            <span className="text-[0.71875rem] font-bold text-ink2">협약변경 필요</span>
+            <b className={`block text-[1.5rem] leading-tight ${nAgr ? 'text-danger' : 'text-ink'}`}>{nAgr}<small className="ml-0.5 text-[0.75rem] text-ink3">개</small></b>
           </button>
           <button type="button" onClick={() => setPop({ kind: 'stale' })} className="border-l border-border px-4 py-3 text-left hover:bg-panel-alt" title="2주 넘게 진행률 갱신이 없는 사업 — 진척률을 믿기 어려움">
-            <span className="whitespace-nowrap text-[11.5px] font-bold text-ink2">2주 넘게 갱신 없음</span>
-            <b className={`block text-[24px] leading-tight ${nStale ? 'text-amber' : 'text-ink'}`}>{nStale}<small className="ml-0.5 text-[12px] text-ink3">개</small></b>
+            <span className="whitespace-nowrap text-[0.71875rem] font-bold text-ink2">2주 넘게 갱신 없음</span>
+            <b className={`block text-[1.5rem] leading-tight ${nStale ? 'text-amber' : 'text-ink'}`}>{nStale}<small className="ml-0.5 text-[0.75rem] text-ink3">개</small></b>
           </button>
         </div>
       </div>
       {nPast > 0 && (
-        <div className="flex items-center gap-2 rounded-lg border border-danger/25 bg-danger/5 px-3 py-2 text-[12px]">
+        <div className="flex items-center gap-2 rounded-lg border border-danger/25 bg-danger/5 px-3 py-2 text-[0.75rem]">
           <span className="font-bold text-danger">지난 기한 {nPast}건</span>
           <span className="flex-1 text-ink2">날짜가 지났는데 완료 체크가 안 된 관리기준 · 계획서 약속 · 마일스톤입니다. 이미 한 일이면 한 번에 완료 처리하세요.</span>
           <Button size="sm" variant="danger" onClick={() => setPop({ kind: 'past' })}>지난 기한 {nPast}건 정리 ›</Button>
@@ -124,7 +124,7 @@ export function OverviewView() {
             {urgent ? '기본 순서로' : '급한 순'}
           </Button>
           <span className="flex-1" />
-          <span className="text-[11px] text-ink3">왼쪽 점 = 상태 신호 · 막대 = 실적, 세로선 = 오늘 계획 · 줄을 누르면 그 사업 화면</span>
+          <span className="text-[0.6875rem] text-ink3">왼쪽 점 = 상태 신호 · 막대 = 실적, 세로선 = 오늘 계획 · 줄을 누르면 그 사업 화면</span>
         </CardHead>
         <div>
           {order.map((r) => (
@@ -135,7 +135,7 @@ export function OverviewView() {
               onIssue={() => go('risk/issue')} />
           ))}
         </div>
-        <div className="border-t border-border px-4 py-2.5 text-[11px] text-ink3">
+        <div className="border-t border-border px-4 py-2.5 text-[0.6875rem] text-ink3">
           ※ 진척률 · 상태는 오늘({today}) 기준 계획 대비 실적 · 집계 대상은 엑셀 통합관제와 같음 (협약 이전 · 프로젝트관리 · [FP] 묶음 줄 제외) · 업무 목록 엑셀 최종 갱신일 {d.snap.baseDate}
         </div>
       </section>
@@ -143,24 +143,24 @@ export function OverviewView() {
       <section className="rounded-xl border border-border bg-panel shadow-sm">
         <CardHead title="확인 필요">
           <span className="flex-1" />
-          <span className="text-[11px] text-ink3" title="위 표에 칸이 없는 것만: 2주 안 · 지난 지 14일 안 된 마일스톤, 기한 지난 액션 아이템">{warn.length}건 · 표에 없는 것만</span>
+          <span className="text-[0.6875rem] text-ink3" title="위 표에 칸이 없는 것만: 2주 안 · 지난 지 14일 안 된 마일스톤, 기한 지난 액션 아이템">{warn.length}건 · 표에 없는 것만</span>
         </CardHead>
         <div className="px-4 py-2">
           {warn.length ? warn.map((w, i) => (
-            <div key={i} className="flex items-center gap-2 border-b border-border py-1.5 text-[12px] last:border-b-0">
+            <div key={i} className="flex items-center gap-2 border-b border-border py-1.5 text-[0.75rem] last:border-b-0">
               <span className={`h-2 w-2 flex-none rounded-full ${w.lv === 'bad' ? 'bg-danger' : 'bg-amber'}`} />
               <Tag>{w.tag}</Tag>
               <b className="text-ink">{w.who}</b>
               <span className="min-w-0 flex-1 truncate">{w.title}</span>
-              <span className={`whitespace-nowrap text-[11px] ${w.lv === 'bad' ? 'text-danger' : 'text-ink3'}`}>{w.meta}</span>
+              <span className={`whitespace-nowrap text-[0.6875rem] ${w.lv === 'bad' ? 'text-danger' : 'text-ink3'}`}>{w.meta}</span>
               <Button size="sm" variant="secondary" onClick={w.act}>보기</Button>
             </div>
           )) : (
-            <p className="py-2 text-[11.5px] text-ink3">2주 안 · 최근에 지난 마일스톤과 기한 지난 액션 아이템이 없습니다. 업무에 마일스톤(◆)과 종료일을 넣거나, 회의록에서 액션 아이템에 기한을 넣으면 여기 나옵니다.</p>
+            <p className="py-2 text-[0.71875rem] text-ink3">2주 안 · 최근에 지난 마일스톤과 기한 지난 액션 아이템이 없습니다. 업무에 마일스톤(◆)과 종료일을 넣거나, 회의록에서 액션 아이템에 기한을 넣으면 여기 나옵니다.</p>
           )}
         </div>
         {oldMs.length > 0 && (
-          <div className="flex items-center gap-2 border-t border-border px-4 py-2.5 text-[12px]">
+          <div className="flex items-center gap-2 border-t border-border px-4 py-2.5 text-[0.75rem]">
             <span className="flex-1 text-ink2">오래 지난 마일스톤 (예정일이 14일 넘게 지났는데 완료 안 됨)</span>
             <Button size="sm" variant="secondary" onClick={() => setPop({ kind: 'oldMs' })}>{oldMs.length}건 ›</Button>
           </div>
@@ -188,7 +188,7 @@ export function OverviewView() {
       )}
       {pop?.kind === 'oldMs' && (
         <TaskListModal title="오래 지난 마일스톤" hint="예정일이 14일 넘게 지났는데 완료 안 된 마일스톤 · 오래된 순. 실제로 끝났으면 업무 목록에서 완료 처리하면 빠집니다" d={d} shortOf={shortOf}
-          tasks={oldMs.map((a) => a.t)} extra={(t) => <span className="text-[11px] text-danger">{diffDays(t.end, today)}일 경과</span>} onOpenTask={(id) => modals.openTask(id)} onClose={() => setPop(null)} />
+          tasks={oldMs.map((a) => a.t)} extra={(t) => <span className="text-[0.6875rem] text-danger">{diffDays(t.end, today)}일 경과</span>} onOpenTask={(id) => modals.openTask(id)} onClose={() => setPop(null)} />
       )}
       {modals.node}
     </div>
@@ -207,7 +207,7 @@ export function SiteChips({ rows, all, cur, shortOf, onAll, onPick }: {
   const dropped = all.filter((r) => !rows.includes(r));
   const chip = (on: boolean, children: ReactNode, onClick: () => void, title?: string, strike = false) => (
     <button type="button" onClick={onClick} title={title}
-      className={`rounded-lg border px-2.5 py-1 text-[11.5px] font-bold ${on ? 'border-teal bg-teal text-white' : 'border-border-hi bg-panel text-ink2 hover:border-teal'} ${strike && !on ? 'line-through opacity-55' : ''}`}>
+      className={`rounded-lg border px-2.5 py-1 text-[0.71875rem] font-bold ${on ? 'border-teal bg-teal text-white' : 'border-border-hi bg-panel text-ink2 hover:border-teal'} ${strike && !on ? 'line-through opacity-55' : ''}`}>
       {children}
     </button>
   );
@@ -240,7 +240,7 @@ function Lane({ r, today, short, ov, onOpen, onLate, onBuyer, onIssue }: {
   const iss = r.c.issues.filter((i) => i.status !== '해결');
   const stop = (f: () => void) => (e: MouseEvent) => { e.stopPropagation(); f(); };
   const chips: ReactNode[] = [];
-  const chipCls = (tone: 'plain' | 'bad' | 'warn') => `inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-bold ${
+  const chipCls = (tone: 'plain' | 'bad' | 'warn') => `inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.6875rem] font-bold ${
     tone === 'bad' ? 'border-danger/30 bg-danger/10 text-danger' : tone === 'warn' ? 'border-amber/30 bg-amber-soft text-amber' : 'border-border-hi bg-panel text-ink2'}`;
   if (b.buyer.length) chips.push(<button key="b" type="button" className={`${chipCls('plain')} hover:border-teal`} onClick={stop(onBuyer)} title="지났거나 2주 안인 도입기업 몫 기한">도입기업 챙길 일 <b className="text-ink">{b.buyer.length}</b></button>);
   if (b.fix.length) chips.push(<button key="f" type="button" className={chipCls('bad')} onClick={stop(onOpen)} title="점검 보완 지적 중 확인 안 된 것">보완 미조치 <b>{b.fix.length}</b></button>);
@@ -261,18 +261,18 @@ function Lane({ r, today, short, ov, onOpen, onLate, onBuyer, onIssue }: {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <ProjectTag>{short}</ProjectTag>
-            <b className="text-[13px] text-ink">{p.company}</b>
+            <b className="text-[0.8125rem] text-ink">{p.company}</b>
             <StagePill s={stage} />
           </div>
-          <div className="mt-0.5 truncate text-[11px] text-ink3">
+          <div className="mt-0.5 truncate text-[0.6875rem] text-ink3">
             {p.biz} · {p.pmName ? p.pmName.split(/[,·]/).map(stripTitle).join(', ') : 'PM 미정'}{p.end ? ` · 종료 ${dday(p.end, today)}` : ''}
           </div>
         </div>
       </div>
       <div>
         <div className="flex items-baseline gap-1.5">
-          <b className="text-[17px] text-ink">{Math.round(b.stats.act)}<small className="text-[11px]">%</small></b>
-          <span className="text-[11px] text-ink3">계획 {Math.round(b.stats.plan)}%</span>
+          <b className="text-[1.0625rem] text-ink">{Math.round(b.stats.act)}<small className="text-[0.6875rem]">%</small></b>
+          <span className="text-[0.6875rem] text-ink3">계획 {Math.round(b.stats.plan)}%</span>
           <span className="flex-1" />
           <SiteStatusTag st={b.status} />
         </div>
@@ -282,27 +282,27 @@ function Lane({ r, today, short, ov, onOpen, onLate, onBuyer, onIssue }: {
         </div>
         <div className="mt-1">
           {b.stats.late.length
-            ? <button type="button" onClick={stop(onLate)} className="text-[11px] font-bold text-danger hover:underline" title="지연 업무 목록">지연 업무 {b.stats.late.length} ›</button>
-            : <span className="text-[11px] text-ink3">지연 업무 없음</span>}
+            ? <button type="button" onClick={stop(onLate)} className="text-[0.6875rem] font-bold text-danger hover:underline" title="지연 업무 목록">지연 업무 {b.stats.late.length} ›</button>
+            : <span className="text-[0.6875rem] text-ink3">지연 업무 없음</span>}
         </div>
       </div>
       <div className="flex min-w-0 items-center gap-2.5">
         {nx ? (
           <>
             <div className={`flex-none rounded-lg border px-2.5 py-1 text-center leading-tight ${nxL != null && nxL <= 7 ? 'border-amber/40 bg-amber-soft' : 'border-border bg-panel-alt'}`}>
-              <b className="block text-[14px] text-ink">{monthDay(nx.due)}</b>
-              <span className={`text-[10.5px] ${nxL != null && nxL < 0 ? 'text-danger' : 'text-ink3'}`}>{leftText(dlEff(nx), today)}</span>
+              <b className="block text-[0.875rem] text-ink">{monthDay(nx.due)}</b>
+              <span className={`text-[0.65625rem] ${nxL != null && nxL < 0 ? 'text-danger' : 'text-ink3'}`}>{leftText(dlEff(nx), today)}</span>
             </div>
             <div className="min-w-0">
-              <small className="block text-[10.5px] text-ink3">{nx.src}{nx.inner ? ` · 내부 ${monthDay(nx.inner)}` : ''}</small>
-              <span className="line-clamp-2 text-[12px] font-bold text-ink" title={nx.t}>{nx.t}</span>
+              <small className="block text-[0.65625rem] text-ink3">{nx.src}{nx.inner ? ` · 내부 ${monthDay(nx.inner)}` : ''}</small>
+              <span className="line-clamp-2 text-[0.75rem] font-bold text-ink" title={nx.t}>{nx.t}</span>
             </div>
           </>
-        ) : <span className="text-[11.5px] text-ink3">다음 기한 없음</span>}
+        ) : <span className="text-[0.71875rem] text-ink3">다음 기한 없음</span>}
       </div>
       <div>
-        <div className="flex flex-wrap gap-1">{chips.length ? chips : <span className="inline-flex items-center rounded-full border border-ok/30 bg-ok/10 px-2 py-0.5 text-[11px] font-bold text-ok">✓ 챙길 것 없음</span>}</div>
-        <div className="mt-1 text-[11px] text-ink3" title={`최종 갱신 ${b.upd}${b.stale ? ' · 2주 넘게 갱신 없음 — 진척률을 그대로 믿기 어렵습니다' : ''}`}>
+        <div className="flex flex-wrap gap-1">{chips.length ? chips : <span className="inline-flex items-center rounded-full border border-ok/30 bg-ok/10 px-2 py-0.5 text-[0.6875rem] font-bold text-ok">✓ 챙길 것 없음</span>}</div>
+        <div className="mt-1 text-[0.6875rem] text-ink3" title={`최종 갱신 ${b.upd}${b.stale ? ' · 2주 넘게 갱신 없음 — 진척률을 그대로 믿기 어렵습니다' : ''}`}>
           갱신 <span className={b.stale ? 'font-bold text-amber' : ''}>{agoText(b.upd, today)}</span>
           {ov && ov.pct != null && <span className="ml-2" title={`견적 매출 ${man(ov.rev)}만 · 견적 이익 ${man(ov.prof)}만 (직원 인건비 빠짐)`}>견적 이익률 <b className="text-ink">{pctText(ov.pct)}</b></span>}
         </div>
@@ -323,9 +323,9 @@ function SiteSignalModal({ kind, rows, today, shortOf, onOpenSite, onClose }: {
   const T = { fix: ['보완 미조치', '점검 판정이 보완일 때 적은 지적 사항 중 확인 안 된 것. 사업 화면의 기한 목록 [결과 기록]에서 지적 사항을 적고 조치 상태를 바꿉니다.'], agr: ['협약변경 필요', '업무 목록의 마지막 종료일이 협약 종료일보다 늦은 사업. 3개월 이상이면 승인, 미만이면 등록 (세부관리기준 24조).'], stale: ['2주 넘게 갱신 없음', '업무 목록 기준일 · 변경 이력 · 티켓 처리 중 가장 최근 날이 14일 넘게 지난 사업 — 진척률을 그대로 믿기 어렵습니다.'] }[kind];
   const L = rows.filter((r) => (kind === 'fix' ? r.b.fix.length : kind === 'agr' ? r.b.agr : r.b.stale));
   return (
-    <Modal open onClose={onClose} width={760} title={`${T[0]} — ${L.length}${kind === 'fix' ? '개 사업' : '개'}`} footer={<><span className="flex-1 text-[11px] text-ink3">{T[1]}</span><Button onClick={onClose}>닫기</Button></>}>
+    <Modal open onClose={onClose} width={760} title={`${T[0]} — ${L.length}${kind === 'fix' ? '개 사업' : '개'}`} footer={<><span className="flex-1 text-[0.6875rem] text-ink3">{T[1]}</span><Button onClick={onClose}>닫기</Button></>}>
       {L.length ? L.map((r) => (
-        <div key={r.p.id} className="flex items-center gap-2 border-b border-border py-2 text-[12px]">
+        <div key={r.p.id} className="flex items-center gap-2 border-b border-border py-2 text-[0.75rem]">
           <ProjectTag>{shortOf(r.p.id)}</ProjectTag>
           <span className="flex-1">
             {kind === 'fix' && `지적 ${r.b.fix.length}건 · 확인 대기 ${r.b.fixWait}건`}

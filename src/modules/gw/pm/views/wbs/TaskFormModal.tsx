@@ -41,7 +41,7 @@ const NEW_STAGE = '__new';
 
 function F({ err, label, field, full, help, children }: { err?: string; label: string; field?: string; full?: boolean; help?: string; children: ReactNode }) {
   return (
-    <label className={`grid gap-1 text-[11.5px] font-bold text-ink2 ${full ? 'sm:col-span-2' : ''}`}>
+    <label className={`grid gap-1 text-[0.71875rem] font-bold text-ink2 ${full ? 'sm:col-span-2' : ''}`}>
       {label}
       <div className={field && err === field ? 'rounded ring-2 ring-danger' : ''}>{children}</div>
       {help && <small className="font-normal text-ink3">{help}</small>}
@@ -49,7 +49,7 @@ function F({ err, label, field, full, help, children }: { err?: string; label: s
   );
 }
 function Sec({ children }: { children: ReactNode }) {
-  return <div className="mt-2 border-b border-border pb-1 text-[12px] font-bold text-navy sm:col-span-2">{children}</div>;
+  return <div className="mt-2 border-b border-border pb-1 text-[0.75rem] font-bold text-navy sm:col-span-2">{children}</div>;
 }
 
 export function TaskFormModal({ mode, d, people, mut, shortOf, onClose, onSaved }: {
@@ -170,7 +170,7 @@ export function TaskFormModal({ mode, d, people, mut, shortOf, onClose, onSaved 
     else mut.addTask.mutate(next, { onSuccess: done, onError });
   };
 
-  const inp = 'w-full rounded border border-border-hi px-2 py-1 text-[12.5px]';
+  const inp = 'w-full rounded border border-border-hi px-2 py-1 text-[0.78125rem]';
   const stageOpts = stagesOf(v.projectId);
 
   return (
@@ -187,10 +187,10 @@ export function TaskFormModal({ mode, d, people, mut, shortOf, onClose, onSaved 
         </div>
       }
     >
-      <p className="mb-2 text-[11.5px] text-ink3">
+      <p className="mb-2 text-[0.71875rem] text-ink3">
         {mode.kind === 'edit' ? '바꾼 칸은 변경 이력에 남습니다.' : '사업과 단계를 고르면 다음 번호가 자동 추천됩니다.'}
       </p>
-      {err && <div className="mb-2 rounded-lg bg-danger/10 px-3 py-1.5 text-[12px] font-bold text-danger">{err.msg}</div>}
+      {err && <div className="mb-2 rounded-lg bg-danger/10 px-3 py-1.5 text-[0.75rem] font-bold text-danger">{err.msg}</div>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Sec>① 위치</Sec>
         <F err={err?.field} label="사업 *" field="projectId">
@@ -248,10 +248,10 @@ export function TaskFormModal({ mode, d, people, mut, shortOf, onClose, onSaved 
                   {people.people.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
                 </select>
                 {i === 0 ? (
-                  <span className="w-[58px] text-center text-[11px] text-ink3">정</span>
+                  <span className="w-[3.625rem] text-center text-[0.6875rem] text-ink3">정</span>
                 ) : (
                   <select
-                    className="w-[58px] rounded border border-border-hi px-1 py-1 text-[12px]"
+                    className="w-[3.625rem] rounded border border-border-hi px-1 py-1 text-[0.75rem]"
                     value={a.sub ? '부' : '정'}
                     onChange={(e) => setV((x) => ({ ...x, assignees: x.assignees.map((y, j) => (j === i ? { ...y, sub: e.target.value === '부' } : y)) }))}
                   >
@@ -276,7 +276,7 @@ export function TaskFormModal({ mode, d, people, mut, shortOf, onClose, onSaved 
           </select>
         </F>
         <F err={err?.field} label="공수 (MD)" field="md"><input className={inp} inputMode="decimal" value={v.md} onChange={(e) => set('md', e.target.value)} placeholder="예: 7.5" /></F>
-        <label className="flex items-center gap-2 text-[12px] font-bold text-ink2 sm:col-span-2">
+        <label className="flex items-center gap-2 text-[0.75rem] font-bold text-ink2 sm:col-span-2">
           <input type="checkbox" checked={v.milestone} onChange={(e) => set('milestone', e.target.checked)} />마일스톤(◆) — 감리·점검 등 주요 시점
         </label>
         <F err={err?.field} label="선행 업무 (번호)" field="pre" full help="이 업무보다 먼저 끝나야 하는 업무 · 쉼표로 구분 · 같은 사업 안에서만"><input className={inp} value={v.pre} onChange={(e) => set('pre', e.target.value)} placeholder="예: 01-01, 01-03" /></F>

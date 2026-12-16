@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
-import { Field } from '@/shared/ui/form/Field';
 import { TextField } from '@/shared/ui/form/TextField';
 import { SelectField } from '@/shared/ui/form/SelectField';
 import { useAuth } from '@/app/auth/AuthProvider';
@@ -21,7 +20,7 @@ import {
   visibleSchedules,
   type BuildSchedule,
 } from '@/domain/buildSchedule/schema';
-import { BizEmptyRow, BizHead, BizListCard, bizTd, bizTh } from '../_biz';
+import { BizEmptyRow, BizFilter, BizHead, BizListCard, bizTd, bizTh } from '../_biz';
 import { BuildScheduleRow, STATUS_CELL } from './BuildScheduleRow';
 
 const FROM_KEY = 'bizBuild.displayFrom';
@@ -141,46 +140,35 @@ export default function BizBuildScreen() {
   const empty = !isLoading && shown.length === 0;
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col">
       <BizHead group="사업 관리" title="구축 일정관리" desc="스마트공장 구축 일정과 진행 상태를 봅니다." />
 
-      <div className="flex flex-wrap items-end gap-3 rounded-[10px] border border-border bg-panel p-4">
-        <div className="w-40">
-          <Field label="표시 시작일">
-            <TextField type="date" className="w-full" value={from} onChange={(e) => setFrom(e.target.value)} />
-          </Field>
-        </div>
-        <div className="w-40">
-          <Field label="사업구분">
-            <SelectField value={cat} onChange={(e) => setCat(e.target.value)} options={[{ value: ALL, label: '전체' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]} />
-          </Field>
-        </div>
-        <div className="w-32">
-          <Field label="상태">
-            <SelectField value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: ALL, label: '전체' }, ...BUILD_STATUSES.map((s) => ({ value: s, label: BUILD_STATUS_LABEL[s] }))]} />
-          </Field>
-        </div>
-        <div className="min-w-[220px] flex-1">
-          <Field label="검색">
-            <TextField value={q} onChange={(e) => setQ(e.target.value)} placeholder="도입기업, 발주처, 구축 내용 또는 비고" className="w-full" />
-          </Field>
-        </div>
-      </div>
-
       {(isError || saveM.isError || removeM.isError) && (
-        <p className="rounded-[10px] border border-danger/30 bg-danger/10 px-4 py-2.5 text-[12px] font-semibold text-danger">
+        <p className="mb-3 rounded-md border border-danger/30 bg-danger/10 px-4 py-2.5 text-[0.75rem] font-semibold text-danger">
           구축 일정을 불러오거나 저장하지 못했습니다. 잠시 뒤 새로 고쳐 주세요.
         </p>
       )}
 
       <BizListCard
         title="구축 일정"
-        count={(
-          <span className="flex items-center gap-3">
-            총 {shown.length}건
-            {canEdit && <Button variant="primary" onClick={addRow}><Plus size={13} /> 줄 추가</Button>}
-          </span>
-        )}
+        count={`총 ${shown.length}건`}
+        toolbar={
+          <>
+            <BizFilter label="표시 시작일" width="w-40">
+              <TextField type="date" className="w-full" value={from} onChange={(e) => setFrom(e.target.value)} />
+            </BizFilter>
+            <BizFilter label="사업구분" width="w-36">
+              <SelectField value={cat} onChange={(e) => setCat(e.target.value)} options={[{ value: ALL, label: '전체' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]} />
+            </BizFilter>
+            <BizFilter label="상태" width="w-28">
+              <SelectField value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: ALL, label: '전체' }, ...BUILD_STATUSES.map((s) => ({ value: s, label: BUILD_STATUS_LABEL[s] }))]} />
+            </BizFilter>
+            <BizFilter label="검색" width="w-64">
+              <TextField value={q} onChange={(e) => setQ(e.target.value)} placeholder="도입기업, 발주처, 구축 내용, 비고" className="w-full" />
+            </BizFilter>
+          </>
+        }
+        actions={canEdit && <Button size="sm" variant="primary" onClick={addRow}><Plus size={13} /> 줄 추가</Button>}
       >
         {canEdit && (
           <datalist id={COMPANY_LIST_ID}>
@@ -218,13 +206,13 @@ export default function BizBuildScreen() {
                   <tr key={r.id}>
                     <td className={`${cell} text-center text-ink3`}>{i + 1}</td>
                     <td className={`${cell} text-center text-ink2`}>{nameOf(catName, r.bizCategoryId)}</td>
-                    <td className={`${cell} text-center font-semibold text-ink`}>{nameOf(coName, r.clientCompanyId)}</td>
+                    <td className={`${cell} text-center font-medium text-ink`}>{nameOf(coName, r.clientCompanyId)}</td>
                     <td className={`${cell} text-center text-ink2`}>{nameOf(coName, r.vendorCompanyId)}</td>
-                    <td className={`${cell} text-center text-ink`}><div className="min-w-[160px] whitespace-pre-wrap">{r.content}</div></td>
+                    <td className={`${cell} text-center text-ink`}><div className="min-w-[10rem] whitespace-pre-wrap">{r.content}</div></td>
                     <td className={`${cell} text-center tabular-nums !whitespace-nowrap text-ink2`}>{r.startDate}</td>
-                    <td className={`${cell} text-center tabular-nums !whitespace-nowrap ${isOverdue(r, today) ? 'font-bold text-danger' : 'text-ink2'}`}>{r.endDate}</td>
+                    <td className={`${cell} text-center tabular-nums !whitespace-nowrap ${isOverdue(r, today) ? 'font-semibold text-danger' : 'text-ink2'}`}>{r.endDate}</td>
                     <td className={`${cell} text-center !whitespace-nowrap ${STATUS_CELL[r.status]}`}>{BUILD_STATUS_LABEL[r.status]}</td>
-                    <td className={`${cell} text-ink2`}><div className="min-w-[100px] whitespace-pre-wrap">{r.note}</div></td>
+                    <td className={`${cell} text-ink2`}><div className="min-w-[6.25rem] whitespace-pre-wrap">{r.note}</div></td>
                   </tr>
                 ))}
           </tbody>

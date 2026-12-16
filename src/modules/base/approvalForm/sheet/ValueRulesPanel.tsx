@@ -22,7 +22,7 @@ import { canEditCellLinks } from './cellLinkGate';
 /** 시트에서 눌러 고르는 중인 것 — 이 값일 때 보일 행, 또는 이 기준 칸에 따라 항목이 바뀔 칸 */
 export type ValuePick = { kind: 'rows'; value: string } | { kind: 'dependent' };
 
-const inp = 'w-full rounded-md border border-border-hi bg-panel px-1.5 py-1 text-[11.5px] text-ink outline-none focus:border-teal';
+const inp = 'w-full rounded-md border border-border-hi bg-panel px-1.5 py-1 text-[0.71875rem] text-ink outline-none focus:border-teal';
 const valueText = (v: string) => (v === CHECK_MARK ? '체크했을 때' : v);
 const rowsText = (g: { r1: number; r2: number }) => (g.r1 === g.r2 ? `${g.r1 + 1}행` : `${g.r1 + 1}~${g.r2 + 1}행`);
 
@@ -85,23 +85,23 @@ export function ValueRulesPanel({
   return (
     <div className="space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/40 p-2.5">
       <div>
-        <div className="text-[12px] font-extrabold text-ink">
+        <div className="text-[0.75rem] font-extrabold text-ink">
           <span className="text-indigo-600">{src.label}</span> 값에 따라 바뀌는 것
         </div>
-        <div className="text-[10.5px] leading-snug text-ink3">값마다 보일 행과, 고를 항목이 바뀌는 칸을 정합니다. 행·칸은 시트에서 눌러 고릅니다.</div>
+        <div className="text-[0.65625rem] leading-snug text-ink3">값마다 보일 행과, 고를 항목이 바뀌는 칸을 정합니다. 행·칸은 시트에서 눌러 고릅니다.</div>
       </div>
 
       {pick && (
-        <div className="space-y-1 rounded-lg bg-amber-100 px-2 py-1.5 text-[11px] font-semibold text-amber-800">
+        <div className="space-y-1 rounded-lg bg-amber-100 px-2 py-1.5 text-[0.6875rem] font-semibold text-amber-800">
           <div>{pick.kind === 'rows' ? `'${valueText(pick.value)}'일 때 보일 행을 시트에서 고르세요(여러 행은 끌어서)` : '값에 따라 항목이 바뀔 칸을 시트에서 누르세요'}</div>
           {pickPlan?.block && <div className="text-rose-600">{pickPlan.block}</div>}
           <div className="flex items-center justify-end gap-1.5">
             {pickPlan && !pickPlan.block && (
-              <button type="button" onClick={onApplyPick} className="rounded bg-amber-500 px-2 py-0.5 text-[10.5px] text-white hover:bg-amber-600">
+              <button type="button" onClick={onApplyPick} className="rounded bg-amber-500 px-2 py-0.5 text-[0.65625rem] text-white hover:bg-amber-600">
                 {pickPlan.target} 넣기
               </button>
             )}
-            <button type="button" onClick={() => onPick(null)} className="rounded border border-amber-400 px-1.5 py-0.5 text-[10.5px] hover:bg-amber-50">
+            <button type="button" onClick={() => onPick(null)} className="rounded border border-amber-400 px-1.5 py-0.5 text-[0.65625rem] hover:bg-amber-50">
               취소
             </button>
           </div>
@@ -109,11 +109,11 @@ export function ValueRulesPanel({
       )}
 
       {src.options.length === 0 && stale.length === 0 ? (
-        <div className="text-[10.5px] text-amber-700">먼저 이 칸의 '고를 항목'을 적으세요.</div>
+        <div className="text-[0.65625rem] text-amber-700">먼저 이 칸의 '고를 항목'을 적으세요.</div>
       ) : (
         <div className="space-y-1.5">
           {deps.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1 text-[10.5px] text-ink3">
+            <div className="flex flex-wrap items-center gap-1 text-[0.65625rem] text-ink3">
               항목이 바뀌는 칸:
               {deps.map((d) => (
                 <span key={`${d.r}:${d.c}`} className="flex items-center gap-1 rounded bg-white px-1.5 py-0.5 font-semibold text-ink2 ring-1 ring-border">
@@ -130,7 +130,7 @@ export function ValueRulesPanel({
             const gone = !src.options.includes(v);
             return (
               <div key={v} className="space-y-1 rounded-lg bg-white px-2 py-1.5 ring-1 ring-border">
-                <div className="text-[11.5px] font-bold text-ink">
+                <div className="text-[0.71875rem] font-bold text-ink">
                   {valueText(v)}
                   {gone && (
                     <span className="ml-1.5 font-semibold text-rose-600" title="이 값에 걸린 행은 기안 화면에서 보이지 않고, 적어 둔 항목은 쓰이지 않습니다. ×로 빼거나 지금 값에 다시 넣어 주세요.">
@@ -138,7 +138,7 @@ export function ValueRulesPanel({
                     </span>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-1 text-[10.5px]">
+                <div className="flex flex-wrap items-center gap-1 text-[0.65625rem]">
                   <span className="text-ink3">보이는 행:</span>
                   {groups.length === 0 && <span className="text-ink3">(따로 없음)</span>}
                   {groups.map((g) => (
@@ -160,8 +160,8 @@ export function ValueRulesPanel({
                 {deps.map((d) => {
                   const key = `${d.r}:${d.c}:${v}`;
                   return (
-                    <label key={key} className="flex items-start gap-1.5 text-[10.5px]">
-                      <span className="w-[64px] shrink-0 truncate pt-1 text-ink3" title={`${d.label} 고를 항목(한 줄에 하나씩)`}>
+                    <label key={key} className="flex items-start gap-1.5 text-[0.65625rem]">
+                      <span className="w-[4rem] shrink-0 truncate pt-1 text-ink3" title={`${d.label} 고를 항목(한 줄에 하나씩)`}>
                         {d.label} 항목
                       </span>
                       <BranchInput sheet={sheet} dep={d} when={v} onChange={onChange} />
@@ -175,7 +175,7 @@ export function ValueRulesPanel({
             <button
               type="button"
               onClick={() => onPick({ kind: 'dependent' })}
-              className={`w-full rounded-lg border px-2 py-1.5 text-[11px] font-semibold ${pick?.kind === 'dependent' ? 'border-amber-400 bg-amber-100 text-amber-800' : 'border-dashed border-indigo-300 text-indigo-600 hover:bg-indigo-50'}`}
+              className={`w-full rounded-lg border px-2 py-1.5 text-[0.6875rem] font-semibold ${pick?.kind === 'dependent' ? 'border-amber-400 bg-amber-100 text-amber-800' : 'border-dashed border-indigo-300 text-indigo-600 hover:bg-indigo-50'}`}
             >
               + 값에 따라 고를 항목이 바뀌는 칸 고르기
             </button>
@@ -183,7 +183,7 @@ export function ValueRulesPanel({
         </div>
       )}
       {/* 이름이 아직 없으면 처음 고를 때 지어 붙인다 — 안내만 */}
-      {!name && canEditCellLinks() && <div className="text-[10px] text-ink3">처음 설정하면 이 칸에 칸 이름 '{ensureSourceName(sheet, source.r, source.c).name}'이(가) 붙습니다.</div>}
+      {!name && canEditCellLinks() && <div className="text-[0.625rem] text-ink3">처음 설정하면 이 칸에 칸 이름 '{ensureSourceName(sheet, source.r, source.c).name}'이(가) 붙습니다.</div>}
     </div>
   );
 }

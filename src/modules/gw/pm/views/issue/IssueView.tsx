@@ -19,7 +19,7 @@ import { ScreenHead } from '../dash/parts';
  * 칸 안 순서 = 지연 → 우선순위 → 심각도 → 오래된 순 (옛 이슈끼리는 지금 순서).
  * 주소 `?issue=I-001` = 그 이슈 창 (🔔 · 검색 · 내 업무에서), `?issue=new` = 등록 창 (검색 '이슈 등록'). `&k=` = 사업 거르기.
  */
-const inp = 'rounded border border-border bg-panel px-2 py-1 text-[12px] text-ink';
+const inp = 'rounded border border-border bg-panel px-2 py-1 text-[0.75rem] text-ink';
 const LANES: ReadonlyArray<readonly [IssueLane, string, string, string]> = [
   ['열림', '들어온 이슈', '아직 손대지 않음', 'border-t-amber'],
   ['대응중', '대응 중', '담당자가 처리하는 중', 'border-t-blue'],
@@ -73,9 +73,9 @@ export function IssueView() {
   };
   const tile = (c: string, n: number) => (
     <button key={c} type="button" onClick={() => setCat((x) => (x === c && c !== 'all' ? 'all' : c))} title={c === 'all' ? '전체 미해결' : `${c}만 보기 (다시 누르면 전체)`}
-      className={`min-w-[150px] flex-1 rounded-xl border px-4 py-2.5 text-left ${cat === c ? 'border-navy bg-blue-soft' : 'border-border bg-panel hover:border-teal'}`}>
-      <small className="block text-[11.5px] text-ink3">{c === 'all' ? '전체 미해결' : c}</small>
-      <b className="text-[22px] font-extrabold text-ink">{n}<em className="ml-0.5 text-[12px] not-italic text-ink3">건</em></b>
+      className={`min-w-[9.375rem] flex-1 rounded-xl border px-4 py-2.5 text-left ${cat === c ? 'border-navy bg-blue-soft' : 'border-border bg-panel hover:border-teal'}`}>
+      <small className="block text-[0.71875rem] text-ink3">{c === 'all' ? '전체 미해결' : c}</small>
+      <b className="text-[1.375rem] font-extrabold text-ink">{n}<em className="ml-0.5 text-[0.75rem] not-italic text-ink3">건</em></b>
     </button>
   );
   const card = (i: PmIssue) => {
@@ -84,17 +84,17 @@ export function IssueView() {
     const sv = i.sev === '긴급' ? 'bad' : i.sev === '높음' ? 'warn' : 'plain';
     return (
       <div key={i.id} role="button" tabIndex={0} onClick={() => modals.openIssue(i.id)} onKeyDown={(e) => { if (e.key === 'Enter') modals.openIssue(i.id); }}
-        className={`cursor-pointer rounded-lg border bg-panel px-3 py-2.5 text-[12px] shadow-sm hover:border-teal ${sv === 'bad' ? 'border-danger/40' : sv === 'warn' ? 'border-amber/40' : 'border-border'}`}>
+        className={`cursor-pointer rounded-lg border bg-panel px-3 py-2.5 text-[0.75rem] shadow-sm hover:border-teal ${sv === 'bad' ? 'border-danger/40' : sv === 'warn' ? 'border-amber/40' : 'border-border'}`}>
         <div className="flex items-center gap-1.5">
           <ProjectTag>{shortOf(i.projectId)}</ProjectTag><Tag tone={sv} title="심각도">{isCoop(i) ? issueSevLabel(i.sev) : i.sev || '보통'}</Tag>
           {i.prio && <Tag tone={i.prio === '즉시' ? 'bad' : i.prio === '당일' ? 'warn' : 'navy'} title="처리 우선순위">{ISSUE_PRIO_LABEL[i.prio]}</Tag>}
           {i.esc && <Tag tone="bad" title="윗선에 보고됨 (에스컬레이션)">보고됨</Tag>}
-          <span className="flex-1" /><span className="text-[11px] text-ink3">{i.id}</span>
+          <span className="flex-1" /><span className="text-[0.6875rem] text-ink3">{i.id}</span>
         </div>
         <div className="mt-1.5 font-bold text-ink">{i.title}</div>
-        {isCoop(i) ? <CoopLine i={i} today={d.today} dept={(x) => deptLabel(x, people.org)} /> : <div className="mt-1 text-[11px] text-ink3">수신 팀 · 우선순위 미입력 (옛 이슈)</div>}
-        {t && <div className="mt-0.5 truncate text-[11px] text-ink3">↳ {t.code} {trunc(t.name, 26)}</div>}
-        <div className="mt-1.5 flex items-center gap-2 text-[11px] text-ink2">
+        {isCoop(i) ? <CoopLine i={i} today={d.today} dept={(x) => deptLabel(x, people.org)} /> : <div className="mt-1 text-[0.6875rem] text-ink3">수신 팀 · 우선순위 미입력 (옛 이슈)</div>}
+        {t && <div className="mt-0.5 truncate text-[0.6875rem] text-ink3">↳ {t.code} {trunc(t.name, 26)}</div>}
+        <div className="mt-1.5 flex items-center gap-2 text-[0.6875rem] text-ink2">
           <span>{i.cat || '분류 없음'}</span>
           <span className={`rounded-full bg-panel-alt px-1.5 ${talks.get(i.id) ? 'text-ink2' : 'text-ink3'}`} title="댓글 수 (회신 · 확인 · 상태 기록 줄은 안 셈) — 0건이어도 자리를 둠 (0.1-5)">💬 {talks.get(i.id) ?? 0}</span>
           <span className="flex-1" />
@@ -113,11 +113,11 @@ export function IssueView() {
   return (
     <div className="space-y-4">
       {head}
-      {say && <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-[12px] font-bold text-danger">{say}</div>}
+      {say && <div className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-[0.75rem] font-bold text-danger">{say}</div>}
       <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="보기">
         {([['got', `받은 요청${gotOpen ? ` ${gotOpen}` : ''}`, '우리 팀(본직 · 겸직 · 산하)이 받은 협조 요청 · 내가 수신 담당자인 요청'], ['sent', '보낸 요청', '우리 팀이 요청했거나 내가 올린 이슈'], ['all', '전체', '모든 이슈 (지금 보드)']] as const).map(([k, l, tip]) => (
           <button key={k} type="button" role="tab" aria-selected={f.view === k} title={tip} onClick={() => setFv('view', k)}
-            className={`rounded-full border px-3 py-1 text-[12px] font-bold ${f.view === k ? 'border-navy bg-navy text-white' : 'border-border bg-panel text-ink2 hover:border-teal'}`}>{l}</button>
+            className={`rounded-full border px-3 py-1 text-[0.75rem] font-bold ${f.view === k ? 'border-navy bg-navy text-white' : 'border-border bg-panel text-ink2 hover:border-teal'}`}>{l}</button>
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
@@ -126,9 +126,9 @@ export function IssueView() {
       </div>
       {!d.snap.issues.length ? (
         <section className="rounded-xl border border-border bg-panel px-6 py-10 text-center shadow-sm">
-          <h3 className="text-[15px] font-bold text-ink">아직 등록된 이슈가 없어요</h3>
-          <p className="mx-auto mt-2 max-w-[560px] text-[12px] leading-relaxed text-ink2">현장이나 개발에서 막히는 일이 생기면 바로 올려 두세요. 담당자 · 연관 업무를 붙이면 해결까지 여기서 따라갑니다.</p>
-          <div className="my-4 flex items-center justify-center gap-2 text-[12px] text-ink2">
+          <h3 className="text-[0.9375rem] font-bold text-ink">아직 등록된 이슈가 없어요</h3>
+          <p className="mx-auto mt-2 max-w-[35rem] text-[0.75rem] leading-relaxed text-ink2">현장이나 개발에서 막히는 일이 생기면 바로 올려 두세요. 담당자 · 연관 업무를 붙이면 해결까지 여기서 따라갑니다.</p>
+          <div className="my-4 flex items-center justify-center gap-2 text-[0.75rem] text-ink2">
             <Step n={1}>이슈 등록</Step><span className="text-ink3">→</span><Step n={2}>담당자가 대응</Step><span className="text-ink3">→</span><Step n={3}>해결 · 기록</Step>
           </div>
           <Button onClick={() => modals.openIssue(null)}>+ 첫 이슈 등록</Button>
@@ -136,7 +136,7 @@ export function IssueView() {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-1.5 text-[12px] text-ink2">사업
+            <label className="flex items-center gap-1.5 text-[0.75rem] text-ink2">사업
               <select className={inp} value={site} onChange={(e) => pickSite(e.target.value)} aria-label="사업">
                 <option value="all">전체 사업</option>
                 <option value={ISSUE_COMMON}>공통 (사업 없음)</option>
@@ -154,14 +154,14 @@ export function IssueView() {
             <select className={inp} value={f.ack} onChange={(e) => setFv('ack', e.target.value as IssueFilter['ack'])} aria-label="송수신">
               <option value="">송수신 전체</option><option value="yes">확인됨</option><option value="no">미확인</option>
             </select>
-            <label className="flex items-center gap-1 text-[12px] text-ink2"><input type="checkbox" checked={f.late} onChange={(e) => setFv('late', e.target.checked)} />기한 지남만</label>
+            <label className="flex items-center gap-1 text-[0.75rem] text-ink2"><input type="checkbox" checked={f.late} onChange={(e) => setFv('late', e.target.checked)} />기한 지남만</label>
             {B.nHot > 0 && <Tag tone="bad">긴급 · 높음 {B.nHot}</Tag>}
             {B.nOld > 0 && <Tag tone="warn">7일 넘음 {B.nOld}</Tag>}
             <span className="flex-1" />
-            <span className="text-[11px] text-ink3">카드를 누르면 내용 · 상태를 고칩니다</span>
+            <span className="text-[0.6875rem] text-ink3">카드를 누르면 내용 · 상태를 고칩니다</span>
           </div>
           {shown === 0 && (
-            <p className="rounded-lg border border-dashed border-border bg-panel px-3 py-3 text-center text-[12px] text-ink2">
+            <p className="rounded-lg border border-dashed border-border bg-panel px-3 py-3 text-center text-[0.75rem] text-ink2">
               {f.view === 'got' ? '받은 협조 요청이 없습니다 — 다른 팀이 우리 팀에 협조를 요청하면 여기에 나옵니다. [보낸 요청] · [전체]도 볼 수 있습니다.' : f.view === 'sent' ? '보낸 요청이 없습니다 — [+ 이슈 등록]으로 다른 팀에 협조를 요청하면 여기에 나옵니다.' : '조건에 맞는 이슈가 없습니다 — 위 거르기를 바꿔 보세요.'}
             </p>
           )}
@@ -172,12 +172,12 @@ export function IssueView() {
               return (
                 <section key={k} className={`rounded-xl border border-t-4 border-border bg-panel-alt ${top}`}>
                   <div className="flex items-center gap-2 px-3 py-2.5">
-                    <b className="text-[13px] text-ink">{nm}</b><span className="rounded-full bg-panel px-2 text-[11.5px] font-bold text-ink2">{L.length}</span>
-                    <span className="flex-1" /><small className="text-[11px] text-ink3">{sub}</small>
+                    <b className="text-[0.8125rem] text-ink">{nm}</b><span className="rounded-full bg-panel px-2 text-[0.71875rem] font-bold text-ink2">{L.length}</span>
+                    <span className="flex-1" /><small className="text-[0.6875rem] text-ink3">{sub}</small>
                   </div>
                   <div className="space-y-2 px-3 pb-3">
                     {(more ? L.slice(0, 6) : L).map(card)}
-                    {!L.length && <div className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-[11.5px] text-ink3">{LANE_EMPTY[k]}</div>}
+                    {!L.length && <div className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-[0.71875rem] text-ink3">{LANE_EMPTY[k]}</div>}
                     {more && <Button size="sm" variant="secondary" onClick={() => setAllDone(true)}>나머지 {L.length - 6}건 더 보기</Button>}
                   </div>
                 </section>
@@ -192,7 +192,7 @@ export function IssueView() {
 }
 
 function Step({ n, children }: { n: number; children: ReactNode }) {
-  return <span className="flex items-center gap-1.5 rounded-full border border-border bg-panel-alt px-2.5 py-1"><b className="grid h-4 w-4 place-items-center rounded-full bg-navy text-[10px] text-white">{n}</b>{children}</span>;
+  return <span className="flex items-center gap-1.5 rounded-full border border-border bg-panel-alt px-2.5 py-1"><b className="grid h-4 w-4 place-items-center rounded-full bg-navy text-[0.625rem] text-white">{n}</b>{children}</span>;
 }
 
 /** 카드의 협조 줄 — 요청 팀 → 수신 팀 · 기한 · 회신 · 송수신 (빈 칸은 '미입력') */
@@ -201,7 +201,7 @@ function CoopLine({ i, today, dept }: { i: PmIssue; today: string; dept: (id: st
   const late = issueLate(i, today);
   const r = issueReply(i);
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-ink2">
+    <div className="mt-1 flex flex-wrap items-center gap-1 text-[0.6875rem] text-ink2">
       <span>{dept(i.fromDept) === '미입력' ? '요청 팀 미입력' : dept(i.fromDept)} → {dept(i.toDept)}</span>
       {issueSameTeam(i) && <Tag>팀 안</Tag>}
       {issueRefused(i) ? <Tag tone="bad" title={r?.why}>처리 불가 · {r && r.why.length > 24 ? `${r.why.slice(0, 24)}…` : r?.why}</Tag> : due ? <Tag tone={late ? 'bad' : 'plain'}>{late ? '기한 지남 ' : '기한 '}{monthDay(due)}</Tag> : <Tag tone="warn">{issueWaitText(i) || '기한 미입력'}</Tag>}

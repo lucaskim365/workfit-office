@@ -43,7 +43,10 @@ import {
   PhoneCall,
   Check,
   Ticket,
+  Briefcase,
+  Banknote,
 } from 'lucide-react';
+import { rem } from '@/shared/lib/uiScale';
 
 /** 유니코드 이모지/키 → Lucide SVG 아이콘 컴포넌트 매핑 */
 const LUCIDE_GLYPHS: Record<string, ComponentType<LucideProps>> = {
@@ -113,6 +116,8 @@ const LUCIDE_GLYPHS: Record<string, ComponentType<LucideProps>> = {
   '✓': Check,
 
   // 메뉴 트리 & 기준정보
+  '▣': Briefcase,
+  '₩': Banknote,
   '🔍': Search,
   'search': Search,
   '📄': FileText,
@@ -175,15 +180,19 @@ interface MenuGlyphProps {
 }
 
 export function MenuGlyph({ glyph, size = 16, color, strokeWidth = 1.7, className }: MenuGlyphProps) {
-  // 0) Widdy 공식 아이콘 (✦)
+  // 0) Widdy 공식 아이콘 (✦) — 글자 대신 같은 크기 SVG 별로 그려 다른 메뉴 아이콘과 크기를 맞춘다
   if (glyph === '✦' || glyph === 'widdy') {
     return (
-      <span
-        style={{ fontSize: `${size}px`, color, lineHeight: 1 }}
-        className={`inline-flex items-center justify-center select-none font-bold shrink-0 ${className ?? ''}`}
+      <svg
+        width={size}
+        height={size}
+        style={{ width: rem(size), height: rem(size) }}
+        viewBox="0 0 24 24"
+        fill={color || 'currentColor'}
+        className={`block shrink-0 ${className ?? ''}`}
       >
-        ✦
-      </span>
+        <path d="M12 2.5c.6 4.9 2.6 7.9 9.5 9.5-6.9 1.6-8.9 4.6-9.5 9.5-.6-4.9-2.6-7.9-9.5-9.5 6.9-1.6 8.9-4.6 9.5-9.5z" />
+      </svg>
     );
   }
 
@@ -200,6 +209,7 @@ export function MenuGlyph({ glyph, size = 16, color, strokeWidth = 1.7, classNam
       <svg
         width={size}
         height={size}
+        style={{ width: rem(size), height: rem(size) }}
         viewBox="0 0 24 24"
         fill="none"
         stroke={color || 'currentColor'}
@@ -217,7 +227,7 @@ export function MenuGlyph({ glyph, size = 16, color, strokeWidth = 1.7, classNam
 
   // 3) 폴백 (기본 텍스트/기호)
   return (
-    <span style={{ fontSize: size, color, lineHeight: 1 }} className={className}>
+    <span style={{ fontSize: rem(size), color, lineHeight: 1 }} className={className}>
       {glyph}
     </span>
   );

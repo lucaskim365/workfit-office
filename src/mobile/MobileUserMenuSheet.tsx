@@ -127,7 +127,7 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
               />
             ) : (
               <div
-                className="grid h-13 w-13 place-items-center rounded-full text-[17px] font-bold text-white shadow-sm"
+                className="grid h-13 w-13 place-items-center rounded-full text-[1.0625rem] font-bold text-white shadow-sm"
                 style={{ background: '#17a89a' }}
               >
                 {initials}
@@ -141,15 +141,15 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="truncate text-[16px] font-bold text-slate-900 dark:text-white">
+              <span className="truncate text-[1rem] font-bold text-slate-900 dark:text-white">
                 {name}
               </span>
-              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold border ${meta.bgTone}`}>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem] font-bold border ${meta.bgTone}`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${meta.dotColor}`} />
                 {meta.label}
               </span>
             </div>
-            <p className="truncate text-[12px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="truncate text-[0.75rem] text-slate-500 dark:text-slate-400 mt-0.5">
               {email}
             </p>
           </div>
@@ -159,10 +159,10 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
           {/* 근무·활동 상태 선택기 — 직접 고를 수 있는 상태만(외근·회의·휴가는 전자결재·캘린더로 자동) */}
           <div>
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="text-[12.5px] font-bold text-slate-700 dark:text-slate-200">
+              <span className="text-[0.78125rem] font-bold text-slate-700 dark:text-slate-200">
                 현재 근무·활동 상태
               </span>
-              <span className="text-[11px] text-slate-400">선택 시 즉시 적용</span>
+              <span className="text-[0.6875rem] text-slate-400">선택 시 즉시 적용</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {MANUAL_PRESENCE_STATUSES.map((st) => {
@@ -181,10 +181,10 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
                   >
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.dotColor}`} />
                     <div className="min-w-0 flex-1">
-                      <div className="text-[12.5px] leading-none truncate">
+                      <div className="text-[0.78125rem] leading-none truncate">
                         {item.label}
                       </div>
-                      <div className="text-[10px] text-slate-400 truncate mt-1">
+                      <div className="text-[0.625rem] text-slate-400 truncate mt-1">
                         {item.desc}
                       </div>
                     </div>
@@ -202,13 +202,13 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
             <div className="mb-2 flex items-center justify-between">
               <label
                 htmlFor="mobile-presence-msg"
-                className="flex items-center gap-1.5 text-[12.5px] font-bold text-slate-700 dark:text-slate-200"
+                className="flex items-center gap-1.5 text-[0.78125rem] font-bold text-slate-700 dark:text-slate-200"
               >
                 <MessageSquare size={14} className="text-teal-500" />
                 <span>상태 메시지</span>
               </label>
               {saveFeedback && (
-                <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 animate-in fade-in">
+                <span className="flex items-center gap-1 text-[0.6875rem] font-bold text-emerald-600 dark:text-emerald-400 animate-in fade-in">
                   <Check size={13} />
                   <span>저장 완료</span>
                 </span>
@@ -228,13 +228,13 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
                 }}
                 placeholder="상태 메시지 입력 (예: 3시까지 미팅)"
                 maxLength={50}
-                className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[0.8125rem] text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
               />
               {msgInput && (
                 <button
                   type="button"
                   onClick={handleMsgClear}
-                  className="rounded-xl border border-slate-200 bg-white px-2.5 text-[12px] font-medium text-slate-500 hover:bg-slate-100"
+                  className="rounded-xl border border-slate-200 bg-white px-2.5 text-[0.75rem] font-medium text-slate-500 hover:bg-slate-100"
                   title="지우기"
                 >
                   삭제
@@ -243,7 +243,7 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
               <button
                 type="button"
                 onClick={handleMsgSave}
-                className="shrink-0 rounded-xl px-3.5 py-2 text-[12.5px] font-bold text-white shadow-xs transition-all active:scale-95"
+                className="shrink-0 rounded-xl px-3.5 py-2 text-[0.78125rem] font-bold text-white shadow-xs transition-all active:scale-95"
                 style={{ background: '#17a89a' }}
               >
                 저장
@@ -252,7 +252,7 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
 
             {/* 빠른 추천 프리셋 */}
             <div className="mt-3">
-              <div className="mb-1.5 flex items-center gap-1 text-[10.5px] font-semibold text-slate-400">
+              <div className="mb-1.5 flex items-center gap-1 text-[0.65625rem] font-semibold text-slate-400">
                 <Sparkles size={11} className="text-amber-500" />
                 <span>자주 쓰는 상태 메시지</span>
               </div>
@@ -262,7 +262,7 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
                     key={preset}
                     type="button"
                     onClick={() => handlePresetClick(preset)}
-                    className="rounded-lg border border-slate-200/80 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 transition-all hover:border-teal-400 hover:text-teal-700 active:scale-95"
+                    className="rounded-lg border border-slate-200/80 bg-white px-2 py-1 text-[0.6875rem] font-medium text-slate-600 transition-all hover:border-teal-400 hover:text-teal-700 active:scale-95"
                   >
                     {preset}
                   </button>
@@ -274,11 +274,11 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
           {/* 메신저 글자 크기 — 채팅방 메뉴의 '글자 크기'와 같은 설정 */}
           <div>
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-[12.5px] font-bold text-slate-700 dark:text-slate-200">
+              <span className="flex items-center gap-1.5 text-[0.78125rem] font-bold text-slate-700 dark:text-slate-200">
                 <Type size={14} className="text-teal-500" />
                 <span>메신저 글자 크기</span>
               </span>
-              <span className="text-[11px] text-slate-400">채팅방·목록에 적용</span>
+              <span className="text-[0.6875rem] text-slate-400">채팅방·목록에 적용</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {CHAT_TEXT_SIZES.map((s) => {
@@ -295,7 +295,7 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
                     }`}
                   >
                     <span className="leading-none" style={{ fontSize: `${13 * s.scale}px` }}>가</span>
-                    <span className="text-[11px]">{s.label}</span>
+                    <span className="text-[0.6875rem]">{s.label}</span>
                   </button>
                 );
               })}
@@ -313,8 +313,8 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
                 <UserRound size={16} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-semibold">내 프로필</div>
-                <div className="text-[11px] text-slate-400">사진·연락처·비밀번호·결재 도장/서명</div>
+                <div className="text-[0.8125rem] font-semibold">내 프로필</div>
+                <div className="text-[0.6875rem] text-slate-400">사진·연락처·비밀번호·결재 도장/서명</div>
               </div>
             </button>
 
@@ -327,8 +327,8 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
                 <HelpCircle size={16} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-semibold">모바일 앱 설치 & 알림 가이드</div>
-                <div className="text-[11px] text-slate-400">홈 화면 추가 및 iOS/Android 푸시 안내</div>
+                <div className="text-[0.8125rem] font-semibold">모바일 앱 설치 & 알림 가이드</div>
+                <div className="text-[0.6875rem] text-slate-400">홈 화면 추가 및 iOS/Android 푸시 안내</div>
               </div>
             </button>
 
@@ -343,8 +343,8 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
                 <LogOut size={16} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-bold">로그아웃</div>
-                <div className="text-[11px] text-rose-500/80">현재 계정에서 로그아웃합니다</div>
+                <div className="text-[0.8125rem] font-bold">로그아웃</div>
+                <div className="text-[0.6875rem] text-rose-500/80">현재 계정에서 로그아웃합니다</div>
               </div>
             </button>
           </div>

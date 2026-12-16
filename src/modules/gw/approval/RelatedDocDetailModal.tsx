@@ -45,7 +45,7 @@ export function RelatedDocDetailModal({ docId, onClose, title = '관련 문서 �
       }}
     >
       <div
-        className="flex max-h-[calc(82vh/var(--font-scale,1))] w-full max-w-3xl flex-col rounded-2xl border border-border bg-panel shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        className="flex max-h-[82vh] w-full max-w-3xl flex-col rounded-2xl border border-border bg-panel shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 헤더 */}
@@ -59,7 +59,7 @@ export function RelatedDocDetailModal({ docId, onClose, title = '관련 문서 �
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-[#4ea8de]/10 text-[#4ea8de] hover:bg-[#4ea8de] hover:text-white px-3.5 py-1.5 text-[11.5px] font-bold active:scale-95 transition-all cursor-pointer flex items-center gap-1"
+            className="rounded-xl bg-[#4ea8de]/10 text-[#4ea8de] hover:bg-[#4ea8de] hover:text-white px-3.5 py-1.5 text-[0.71875rem] font-bold active:scale-95 transition-all cursor-pointer flex items-center gap-1"
           >
             <X size={13} /> {closeLabel}
           </button>
@@ -68,17 +68,17 @@ export function RelatedDocDetailModal({ docId, onClose, title = '관련 문서 �
         {/* 바디 상세 뷰어 */}
         <div className="menu-scroll flex-1 overflow-y-auto p-5 bg-panel-alt/10">
           {loading ? (
-            <div className="py-24 text-center text-[12px] text-ink3 flex flex-col items-center gap-2">
+            <div className="py-24 text-center text-[0.75rem] text-ink3 flex flex-col items-center gap-2">
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#4ea8de] border-t-transparent" />
               <span>문서를 조회하고 있습니다...</span>
             </div>
           ) : !doc ? (
-            <div className="py-24 text-center text-[12px] text-rose-500">
+            <div className="py-24 text-center text-[0.75rem] text-rose-500">
               해당 문서가 존재하지 않거나, 열람할 수 있는 권한이 부족합니다.
             </div>
           ) : (
             <div className="flex justify-center bg-white rounded-xl shadow-xs border border-border p-5 overflow-x-auto">
-              <div className="w-[800px] shrink-0" style={{ zoom: 0.82 }}>
+              <div className="w-[50rem] shrink-0" style={{ zoom: 0.82 }}>
                 <ApprovalDocumentView doc={doc} isPreview={true} />
               </div>
             </div>

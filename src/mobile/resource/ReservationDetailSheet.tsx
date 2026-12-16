@@ -24,8 +24,8 @@ interface ReservationDetailSheetProps {
 function Item({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex gap-3 py-2">
-      <dt className="w-16 shrink-0 text-[11.5px] font-bold text-ink3">{label}</dt>
-      <dd className="min-w-0 flex-1 break-words text-[12.5px] font-semibold text-ink">{children}</dd>
+      <dt className="w-16 shrink-0 text-[0.71875rem] font-bold text-ink3">{label}</dt>
+      <dd className="min-w-0 flex-1 break-words text-[0.78125rem] font-semibold text-ink">{children}</dd>
     </div>
   );
 }
@@ -60,7 +60,7 @@ export default function ReservationDetailSheet({
     >
       <div className="space-y-4 p-4">
         {actionError && <ErrorBox>{actionError}</ErrorBox>}
-        <p className="break-words text-[15px] font-extrabold leading-snug text-ink">{reservation.title}</p>
+        <p className="break-words text-[0.9375rem] font-extrabold leading-snug text-ink">{reservation.title}</p>
 
         <dl className="divide-y divide-border/60 rounded-xl border border-border bg-panel-alt/30 px-3">
           <Item label="자원">{reservation.resourceNameSnapshot}</Item>
@@ -77,30 +77,30 @@ export default function ReservationDetailSheet({
         </dl>
 
         <div>
-          <p className="text-[11.5px] font-bold text-ink3">사용 목적</p>
+          <p className="text-[0.71875rem] font-bold text-ink3">사용 목적</p>
           {showPrivateDetails ? (
-            <p className="mt-1.5 whitespace-pre-wrap break-words rounded-xl border border-border bg-panel-alt/25 p-3 text-[12.5px] leading-relaxed text-ink2">{reservation.purpose}</p>
+            <p className="mt-1.5 whitespace-pre-wrap break-words rounded-xl border border-border bg-panel-alt/25 p-3 text-[0.78125rem] leading-relaxed text-ink2">{reservation.purpose}</p>
           ) : (
-            <p className="mt-1.5 rounded-xl border border-border bg-panel-alt/25 p-3 text-[11.5px] text-ink3">사용 목적은 신청자와 해당 자원 담당자만 확인할 수 있습니다.</p>
+            <p className="mt-1.5 rounded-xl border border-border bg-panel-alt/25 p-3 text-[0.71875rem] text-ink3">사용 목적은 신청자와 해당 자원 담당자만 확인할 수 있습니다.</p>
           )}
         </div>
 
         {(reservation.approvedAt || reservation.rejectedAt || reservation.cancelledAt) && (
           <div className="space-y-2">
-            <p className="text-[11.5px] font-bold text-ink3">처리 이력</p>
+            <p className="text-[0.71875rem] font-bold text-ink3">처리 이력</p>
             {reservation.approvedAt && (
-              <p className="rounded-xl bg-teal-soft/25 px-3 py-2 text-[12px] text-teal">
+              <p className="rounded-xl bg-teal-soft/25 px-3 py-2 text-[0.75rem] text-teal">
                 승인 · {approver?.name ?? reservation.approverUserId ?? '처리자 없음'} · {formatResourceFullDateTime(reservation.approvedAt)}
               </p>
             )}
             {reservation.rejectedAt && (
-              <div className="rounded-xl bg-rose-500/8 px-3 py-2 text-[12px] leading-relaxed text-rose-600">
+              <div className="rounded-xl bg-rose-500/8 px-3 py-2 text-[0.75rem] leading-relaxed text-rose-600">
                 반려 · {approver?.name ?? reservation.approverUserId ?? '처리자 없음'} · {formatResourceFullDateTime(reservation.rejectedAt)}
                 {showPrivateDetails && reservation.rejectionReason && <p className="mt-1 break-words font-semibold">사유: {reservation.rejectionReason}</p>}
               </div>
             )}
             {reservation.cancelledAt && (
-              <div className="rounded-xl bg-ink3/8 px-3 py-2 text-[12px] leading-relaxed text-ink2">
+              <div className="rounded-xl bg-ink3/8 px-3 py-2 text-[0.75rem] leading-relaxed text-ink2">
                 취소 · {formatResourceFullDateTime(reservation.cancelledAt)}
                 {showPrivateDetails && reservation.cancelReason && <p className="mt-1 break-words font-semibold">사유: {reservation.cancelReason}</p>}
               </div>

@@ -54,8 +54,8 @@ function MailBackendMissing() {
       <GwHead icon="✉️" name="메일" />
       <div className="mt-6 rounded-xl border border-border bg-panel p-8 text-center shadow-sm">
         <div className="text-3xl">✉️</div>
-        <div className="mt-3 text-[14px] font-extrabold text-ink">메일 서버에 연결되어 있지 않습니다.</div>
-        <p className="mx-auto mt-2 max-w-xl text-[11px] leading-relaxed text-ink3">
+        <div className="mt-3 text-[0.875rem] font-extrabold text-ink">메일 서버에 연결되어 있지 않습니다.</div>
+        <p className="mx-auto mt-2 max-w-xl text-[0.6875rem] leading-relaxed text-ink3">
           메일을 주고받으려면 메일 서버 연결이 필요합니다. 시스템 관리자에게 문의해 주세요.
         </p>
       </div>
@@ -404,10 +404,10 @@ function LocalMailScreen() {
   };
 
   if (usersQuery.isLoading || accountsQuery.isLoading) {
-    return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center text-[12px] font-semibold text-ink3">메일함을 불러오는 중…</div>;
+    return <div className="grid min-h-[60vh] place-items-center text-[0.75rem] font-semibold text-ink3">메일함을 불러오는 중…</div>;
   }
   if (!actor) {
-    return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center text-[12px] font-semibold text-ink3">사용자 정보를 불러올 수 없습니다.</div>;
+    return <div className="grid min-h-[60vh] place-items-center text-[0.75rem] font-semibold text-ink3">사용자 정보를 불러올 수 없습니다.</div>;
   }
 
   const detailAccount = selectedRef
@@ -415,7 +415,7 @@ function LocalMailScreen() {
     : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[87.5rem] px-4 py-5 sm:px-6 sm:py-6">
       <GwHead
         icon="✉️"
         name="메일"
@@ -426,7 +426,7 @@ function LocalMailScreen() {
                 value={actor.id}
                 onChange={(event) => { setDemoUserId(event.target.value); go({}); }}
                 title="사용자 선택"
-                className="h-9 rounded-lg border border-amber/30 bg-amber-soft/30 px-3 text-[10.5px] font-bold text-ink outline-none"
+                className="h-9 rounded-lg border border-amber/30 bg-amber-soft/30 px-3 text-[0.65625rem] font-bold text-ink outline-none"
               >
                 {users.filter((user) => user.status === '사용').map((user) => (
                   <option key={user.id} value={user.id}>{user.name} · {user.position || user.dept || '사원'}</option>
@@ -451,7 +451,7 @@ function LocalMailScreen() {
         }
       />
 
-      {notice && <div className="mt-4 rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2.5 text-[11px] font-semibold text-teal">{notice}</div>}
+      {notice && <div className="mt-4 rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2.5 text-[0.6875rem] font-semibold text-teal">{notice}</div>}
       {error && <ErrorNotice message={error} className="mt-4" />}
 
       {accounts.length > 0 && (
@@ -474,7 +474,7 @@ function LocalMailScreen() {
             {isMailSampleData && (
               <span
                 title="화면 확인용 샘플 데이터입니다. 실제 메일이 아니며 발송되지 않습니다."
-                className="shrink-0 rounded-full bg-amber/15 px-2 py-1 text-[9.5px] font-bold text-amber"
+                className="shrink-0 rounded-full bg-amber/15 px-2 py-1 text-[0.59375rem] font-bold text-amber"
               >
                 샘플 데이터
               </span>
@@ -488,27 +488,27 @@ function LocalMailScreen() {
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder="제목·이름·본문 검색"
-              className="h-9 w-52 rounded-lg border border-border bg-panel px-3 text-[10.5px] text-ink outline-none"
+              className="h-9 w-52 rounded-lg border border-border bg-panel px-3 text-[0.65625rem] text-ink outline-none"
             />
-            <button type="submit" className="h-9 rounded-lg border border-border px-3 text-[10.5px] font-bold text-ink2 hover:bg-ink3/8">
+            <button type="submit" className="h-9 rounded-lg border border-border px-3 text-[0.65625rem] font-bold text-ink2 hover:bg-ink3/8">
               검색
             </button>
             {searchTerm && (
-              <button type="button" onClick={() => submitSearch('')} className="h-9 rounded-lg px-2 text-[10.5px] font-bold text-ink3 hover:text-teal">
+              <button type="button" onClick={() => submitSearch('')} className="h-9 rounded-lg px-2 text-[0.65625rem] font-bold text-ink3 hover:text-teal">
                 해제
               </button>
             )}
             <button
               type="button"
               onClick={toggleUnseen}
-              className={`h-9 rounded-lg border px-3 text-[10.5px] font-bold transition-colors ${unseenOnly ? 'border-teal bg-teal-soft/40 text-teal' : 'border-border text-ink2 hover:bg-ink3/8'}`}
+              className={`h-9 rounded-lg border px-3 text-[0.65625rem] font-bold transition-colors ${unseenOnly ? 'border-teal bg-teal-soft/40 text-teal' : 'border-border text-ink2 hover:bg-ink3/8'}`}
             >
               안 읽음만
             </button>
             <button
               type="button"
               onClick={toggleFlaggedOnly}
-              className={`h-9 rounded-lg border px-3 text-[10.5px] font-bold transition-colors ${flaggedOnly ? 'border-amber bg-amber-soft/40 text-amber' : 'border-border text-ink2 hover:bg-ink3/8'}`}
+              className={`h-9 rounded-lg border px-3 text-[0.65625rem] font-bold transition-colors ${flaggedOnly ? 'border-amber bg-amber-soft/40 text-amber' : 'border-border text-ink2 hover:bg-ink3/8'}`}
             >
               ★ 중요만
             </button>
@@ -517,7 +517,7 @@ function LocalMailScreen() {
       )}
 
       {accounts.length > 0 && (
-        <div className="mt-2 text-[10px] text-ink3">
+        <div className="mt-2 text-[0.625rem] text-ink3">
           {/* 임시보관은 로컬 저장분도 목록에 있으므로 함께 센다. */}
           {inboxQuery.isFetching
             ? '불러오는 중…'
@@ -534,7 +534,7 @@ function LocalMailScreen() {
 
       {accounts.length > 0 && folder !== 'DRAFTS' && checkedRefs.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-teal/25 bg-teal-soft/20 px-3 py-2">
-          <span className="mr-1 text-[10.5px] font-bold text-teal">{checkedRefs.length}건 선택</span>
+          <span className="mr-1 text-[0.65625rem] font-bold text-teal">{checkedRefs.length}건 선택</span>
           <Button size="sm" disabled={markRead.isPending} onClick={() => { void bulkMarkRead(true); }}>읽음</Button>
           <Button size="sm" disabled={markRead.isPending} onClick={() => { void bulkMarkRead(false); }}>안 읽음</Button>
           <Button size="sm" disabled={markFlagged.isPending} onClick={() => { void bulkFlag(); }}>★ 중요</Button>
@@ -560,8 +560,8 @@ function LocalMailScreen() {
         */
         <div className="mt-5 rounded-xl border border-dashed border-red-500/30 bg-red-500/5 px-6 py-12 text-center">
           <div className="text-2xl">⚠️</div>
-          <div className="mt-2 text-[12px] font-bold text-ink">메일 계정 목록을 불러오지 못했습니다.</div>
-          <div className="mt-1 text-[10.5px] text-ink3">{mailErrorText(accountsQuery.error)}</div>
+          <div className="mt-2 text-[0.75rem] font-bold text-ink">메일 계정 목록을 불러오지 못했습니다.</div>
+          <div className="mt-1 text-[0.65625rem] text-ink3">{mailErrorText(accountsQuery.error)}</div>
           <div className="mt-3">
             <Button variant="primary" disabled={accountsQuery.isFetching} onClick={() => { void accountsQuery.refetch(); }}>
               {accountsQuery.isFetching ? '다시 불러오는 중…' : '다시 시도'}
@@ -571,14 +571,14 @@ function LocalMailScreen() {
       ) : accounts.length === 0 ? (
         <div className="mt-5 rounded-xl border border-dashed border-border bg-panel px-6 py-12 text-center">
           <div className="text-2xl">📮</div>
-          <div className="mt-2 text-[12px] font-bold text-ink">연결된 메일 계정이 없습니다.</div>
-          <div className="mt-1 text-[10.5px] text-ink3">네이버·다음 계정을 연결하면 받은메일을 한곳에서 볼 수 있습니다.</div>
+          <div className="mt-2 text-[0.75rem] font-bold text-ink">연결된 메일 계정이 없습니다.</div>
+          <div className="mt-1 text-[0.65625rem] text-ink3">네이버·다음 계정을 연결하면 받은메일을 한곳에서 볼 수 있습니다.</div>
           <div className="mt-3">
             <Button variant="primary" onClick={() => setAccountDialog('new')}>메일 계정 연결</Button>
           </div>
         </div>
       ) : (
-        <div className="mt-4 grid items-start gap-4 lg:grid-cols-[240px_minmax(300px,380px)_1fr]">
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-[15rem_minmax(18.75rem,23.75rem)_1fr]">
           {/* 폴더 — 좁은 화면에서는 상세를 볼 때 감춘다 */}
           <div className={selectedRef ? 'hidden lg:block' : ''}>
             <MailFolderNav
@@ -591,11 +591,11 @@ function LocalMailScreen() {
           </div>
 
           {/* 목록 — 임시보관은 로컬과 서버 두 곳에 나뉘어 있어 다른 목록을 쓴다 */}
-          <section className={`flex min-h-[420px] flex-col overflow-hidden rounded-xl border border-border bg-panel shadow-sm ${selectedRef ? 'hidden lg:flex' : ''}`}>
+          <section className={`flex min-h-[26.25rem] flex-col overflow-hidden rounded-xl border border-border bg-panel shadow-sm ${selectedRef ? 'hidden lg:flex' : ''}`}>
             <div className="flex min-h-0 flex-1 flex-col">
               {folder === 'DRAFTS' ? (
                 inboxQuery.isLoading ? (
-                  <div className="grid h-full place-items-center text-[11px] text-ink3">임시보관을 불러오는 중…</div>
+                  <div className="grid h-full place-items-center text-[0.6875rem] text-ink3">임시보관을 불러오는 중…</div>
                 ) : (
                   <MailDraftList
                     drafts={drafts}
@@ -608,7 +608,7 @@ function LocalMailScreen() {
                   />
                 )
               ) : inboxQuery.isLoading ? (
-                <div className="grid h-full place-items-center text-[11px] text-ink3">메일을 불러오는 중…</div>
+                <div className="grid h-full place-items-center text-[0.6875rem] text-ink3">메일을 불러오는 중…</div>
               ) : (
                 <MailList
                   mails={mails}
@@ -643,7 +643,7 @@ function LocalMailScreen() {
           </section>
 
           {/* 상세 */}
-          <section className={`min-h-[420px] overflow-hidden rounded-xl border border-border bg-panel shadow-sm ${selectedRef ? '' : 'hidden lg:block'}`}>
+          <section className={`min-h-[26.25rem] overflow-hidden rounded-xl border border-border bg-panel shadow-sm ${selectedRef ? '' : 'hidden lg:block'}`}>
             <MailDetail
               detail={detailQuery.data}
               account={detailAccount}
@@ -690,8 +690,8 @@ function LocalMailScreen() {
       )}
 
       {imagePreview && (
-        <Modal open onClose={() => setImagePreview(null)} title={imagePreview.filename} width={Math.min(880, window.innerWidth - 32)}>
-          <img src={imagePreview.url} alt={imagePreview.filename} className="mx-auto max-h-[calc(70vh/var(--font-scale,1))] max-w-full rounded-lg" />
+        <Modal open onClose={() => setImagePreview(null)} title={imagePreview.filename} width={880}>
+          <img src={imagePreview.url} alt={imagePreview.filename} className="mx-auto max-h-[70vh] max-w-full rounded-lg" />
         </Modal>
       )}
 

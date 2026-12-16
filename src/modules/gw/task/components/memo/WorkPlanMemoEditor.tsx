@@ -8,6 +8,7 @@ import Highlight from '@tiptap/extension-highlight';
 import { Color, TextStyle } from '@tiptap/extension-text-style';
 import { contentToEditorDoc, editorDocToContent } from '@/domain/workPlan/richText';
 import { MemoFormatToolbar } from './MemoFormatToolbar';
+import { rem, uiScale } from '@/shared/lib/uiScale';
 
 /**
  * 업무계획 메모 편집기 — 편집 중에도 굵게·기울임·취소선·체크박스가 그대로 보인다(Tiptap).
@@ -168,11 +169,8 @@ export function WorkPlanMemoEditor({
   );
 }
 
-/** 화면 배율(body zoom, 설정의 글자 크기) — 실제 걸린 값을 읽는다(변수가 비어도 CSS 기본 1.48) */
-function bodyScale(): number {
-  const v = parseFloat(getComputedStyle(document.body).zoom);
-  return Number.isFinite(v) && v > 0 ? v : 1;
-}
+/** 화면 배율(설정의 글자 크기) — 디자인 단위 px ↔ 화면 px */
+const bodyScale = uiScale;
 
 /** 좁은 칸 위에 띄우는 서식 버튼 — 표 칸이 넘치는 부분을 잘라도 보이게 화면 위(portal)에 그린다 */
 function FloatingToolbar({ anchor, editor }: { anchor: React.RefObject<HTMLDivElement | null>; editor: Editor | null }) {
@@ -182,8 +180,7 @@ function FloatingToolbar({ anchor, editor }: { anchor: React.RefObject<HTMLDivEl
     const place = () => {
       const el = anchor.current;
       if (!el) return;
-      // 화면 배율(body zoom) — 잰 자리는 배율이 곱해진 화면 px, fixed 좌표는 배율 전 px 라 나눠서 넣는다
-      // (안 나누면 배율만큼 아래·오른쪽으로 밀려 화면 밖에 그려졌다)
+      // 화면 배율 — 잰 자리는 화면 px, 좌표는 디자인 단위(배율 전 px)로 바꿔 두고 rem 으로 그린다
       const scale = bodyScale();
       const r = el.getBoundingClientRect();
       const height = 34 * scale;
@@ -211,7 +208,7 @@ function FloatingToolbar({ anchor, editor }: { anchor: React.RefObject<HTMLDivEl
 
   if (!pos) return null;
   return createPortal(
-    <div className="fixed z-[120]" style={{ top: pos.top, left: pos.left }}>
+    <div className="fixed z-[120]" style={{ top: rem(pos.top), left: rem(pos.left) }}>
       <MemoFormatToolbar editor={editor} />
     </div>,
     document.body

@@ -44,8 +44,8 @@ const toDraft = (row: Survey): SurveyDraft => ({
 const message = (error: unknown) =>
   error instanceof SurveyError ? error.message : (error instanceof Error ? error.message : '저장하지 못했습니다.');
 
-const FIELD = 'w-full rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none focus:border-teal disabled:bg-ink3/8 disabled:text-ink3';
-const LABEL = 'mb-1 block text-[10px] font-bold text-ink2';
+const FIELD = 'w-full rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none focus:border-teal disabled:bg-ink3/8 disabled:text-ink3';
+const LABEL = 'mb-1 block text-[0.625rem] font-bold text-ink2';
 
 interface Props {
   actor: User;
@@ -127,25 +127,25 @@ export default function SurveyBuilder({ actor, survey, questions, categories, de
         <div className="flex items-center gap-2">
           <Button onClick={onBack} size="sm">← 목록</Button>
           <SurveyStatusBadge status={survey.status} />
-          {!scope.questions && <span className="rounded bg-amber/15 px-1.5 py-px text-[9.5px] font-bold text-amber">질문 잠김</span>}
+          {!scope.questions && <span className="rounded bg-amber/15 px-1.5 py-px text-[0.59375rem] font-bold text-amber">질문 잠김</span>}
         </div>
         <div className="flex items-center gap-2">
-          {dirty && <span className="text-[10px] font-bold text-amber">저장되지 않은 변경이 있습니다</span>}
+          {dirty && <span className="text-[0.625rem] font-bold text-amber">저장되지 않은 변경이 있습니다</span>}
           <Button disabled={!dirty || saving} onClick={save} variant="primary">
             {saving ? '저장 중…' : '저장'}
           </Button>
         </div>
       </div>
 
-      {error && <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5 text-[11px] font-semibold text-red-500">{error}</div>}
+      {error && <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5 text-[0.6875rem] font-semibold text-red-500">{error}</div>}
       {survey.firstRespondedAt !== null && (
-        <div className="rounded-lg border border-amber/25 bg-amber-soft/25 px-3 py-2.5 text-[10.5px] text-ink2">
+        <div className="rounded-lg border border-amber/25 bg-amber-soft/25 px-3 py-2.5 text-[0.65625rem] text-ink2">
           응답이 시작되어 질문 구조와 대상이 잠겼습니다. 구조를 바꾸려면 설문을 복제해 새로 배포하세요.
         </div>
       )}
 
       <section className="rounded-xl border border-border bg-panel p-5 shadow-sm">
-        <div className="mb-3 text-[12px] font-bold text-ink">설문 기본정보</div>
+        <div className="mb-3 text-[0.75rem] font-bold text-ink">설문 기본정보</div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className={LABEL} htmlFor="survey-title">제목</label>
@@ -162,11 +162,11 @@ export default function SurveyBuilder({ actor, survey, questions, categories, de
             </select>
           </div>
           <div className="flex items-end gap-4 pb-1">
-            <label className="flex items-center gap-1.5 text-[11px] font-semibold text-ink2">
+            <label className="flex items-center gap-1.5 text-[0.6875rem] font-semibold text-ink2">
               <input type="checkbox" checked={basics.anonymous} disabled={!scope.anonymous} onChange={(event) => set('anonymous', event.target.checked)} />
               익명 응답
             </label>
-            <label className="flex items-center gap-1.5 text-[11px] font-semibold text-ink2">
+            <label className="flex items-center gap-1.5 text-[0.6875rem] font-semibold text-ink2">
               <input type="checkbox" checked={basics.showResultToRespondent} disabled={!scope.showResult} onChange={(event) => set('showResultToRespondent', event.target.checked)} />
               응답자에게 결과 공개
             </label>
@@ -183,7 +183,7 @@ export default function SurveyBuilder({ actor, survey, questions, categories, de
             <span className={LABEL}>대상</span>
             <div className="flex flex-wrap gap-1.5">
               {SURVEY_AUDIENCE_TYPES.map((type) => (
-                <button key={type} type="button" disabled={!scope.audience} onClick={() => changeAudienceType(type)} className={`rounded-lg px-3 py-1.5 text-[11px] font-bold transition-colors disabled:opacity-45 ${basics.audienceType === type ? 'bg-teal text-white' : 'bg-ink3/8 text-ink2 hover:bg-ink3/15'}`}>
+                <button key={type} type="button" disabled={!scope.audience} onClick={() => changeAudienceType(type)} className={`rounded-lg px-3 py-1.5 text-[0.6875rem] font-bold transition-colors disabled:opacity-45 ${basics.audienceType === type ? 'bg-teal text-white' : 'bg-ink3/8 text-ink2 hover:bg-ink3/15'}`}>
                   {SURVEY_AUDIENCE_TYPE_LABELS[type]}
                 </button>
               ))}
@@ -191,18 +191,18 @@ export default function SurveyBuilder({ actor, survey, questions, categories, de
             {basics.audienceType === 'DEPARTMENT' && (
               <div className="mt-2 max-h-40 overflow-y-auto rounded-lg border border-border p-2">
                 {departments.map((dept) => (
-                  <label key={dept.id} className="flex items-center gap-2 px-1 py-1 text-[11px] text-ink2">
+                  <label key={dept.id} className="flex items-center gap-2 px-1 py-1 text-[0.6875rem] text-ink2">
                     <input type="checkbox" checked={basics.audienceDeptIds.includes(dept.id)} disabled={!scope.audience} onChange={() => toggle('audienceDeptIds', dept.id)} />
                     {dept.name}
                   </label>
                 ))}
-                <div className="px-1 pt-1 text-[9.5px] text-ink3">하위 부서는 자동으로 포함되지 않습니다. 필요하면 각각 선택하세요.</div>
+                <div className="px-1 pt-1 text-[0.59375rem] text-ink3">하위 부서는 자동으로 포함되지 않습니다. 필요하면 각각 선택하세요.</div>
               </div>
             )}
             {basics.audienceType === 'USERS' && (
               <div className="mt-2 max-h-40 overflow-y-auto rounded-lg border border-border p-2">
                 {activeUsers.map((user) => (
-                  <label key={user.id} className="flex items-center gap-2 px-1 py-1 text-[11px] text-ink2">
+                  <label key={user.id} className="flex items-center gap-2 px-1 py-1 text-[0.6875rem] text-ink2">
                     <input type="checkbox" checked={basics.audienceUserIds.includes(user.id)} disabled={!scope.audience} onChange={() => toggle('audienceUserIds', user.id)} />
                     {user.name} <span className="text-ink3">· {user.dept}</span>
                   </label>
@@ -226,7 +226,7 @@ export default function SurveyBuilder({ actor, survey, questions, categories, de
           />
         ))}
         {builder.cards.length === 0 && (
-          <div className="rounded-xl border border-dashed border-border bg-panel px-6 py-10 text-center text-[11px] text-ink3">
+          <div className="rounded-xl border border-dashed border-border bg-panel px-6 py-10 text-center text-[0.6875rem] text-ink3">
             질문이 없습니다. 아래에서 질문을 추가하세요.
           </div>
         )}
@@ -234,12 +234,12 @@ export default function SurveyBuilder({ actor, survey, questions, categories, de
 
       {scope.questions && (
         <div className="flex flex-wrap items-center gap-2">
-          <select className="h-9 rounded-lg border border-border bg-panel px-3 text-[11px] font-bold text-ink outline-none" value={bulkType} onChange={(event) => setBulkType(event.target.value as SurveyQuestionType)}>
+          <select className="h-9 rounded-lg border border-border bg-panel px-3 text-[0.6875rem] font-bold text-ink outline-none" value={bulkType} onChange={(event) => setBulkType(event.target.value as SurveyQuestionType)}>
             {SURVEY_QUESTION_TYPES.map((type) => <option key={type} value={type}>{SURVEY_QUESTION_TYPE_LABELS[type]}</option>)}
           </select>
           <Button variant="accent" disabled={builder.full} onClick={() => builder.add(bulkType)}>+ 질문 추가</Button>
           <Button disabled={builder.full} onClick={() => setBulkOpen(true)}>질문 일괄 추가</Button>
-          <span className="text-[10px] text-ink3">{builder.cards.length} / {SURVEY_MAX_QUESTIONS}</span>
+          <span className="text-[0.625rem] text-ink3">{builder.cards.length} / {SURVEY_MAX_QUESTIONS}</span>
         </div>
       )}
 
@@ -251,7 +251,7 @@ export default function SurveyBuilder({ actor, survey, questions, categories, de
           </div>
         }>
         <div className="space-y-2">
-          <div className="text-[10.5px] text-ink3">한 줄이 질문 하나가 됩니다. 추가한 뒤 카드별로 수정할 수 있습니다.</div>
+          <div className="text-[0.65625rem] text-ink3">한 줄이 질문 하나가 됩니다. 추가한 뒤 카드별로 수정할 수 있습니다.</div>
           <select className={FIELD} value={bulkType} onChange={(event) => setBulkType(event.target.value as SurveyQuestionType)}>
             {SURVEY_QUESTION_TYPES.map((type) => <option key={type} value={type}>{SURVEY_QUESTION_TYPE_LABELS[type]}</option>)}
           </select>
@@ -268,8 +268,8 @@ export default function SurveyBuilder({ actor, survey, questions, categories, de
         }>
         {optionSheet && (
           <div className="space-y-2">
-            <div className="text-[10.5px] text-ink3">한 줄이 선택지 하나가 됩니다. 빈 줄과 앞뒤 공백은 자동으로 제거됩니다.</div>
-            {optionSheet.warning && <div className="rounded-lg border border-amber/25 bg-amber-soft/25 px-2.5 py-2 text-[10.5px] font-semibold text-amber">{optionSheet.warning} 그대로 적용하려면 다시 누르세요.</div>}
+            <div className="text-[0.65625rem] text-ink3">한 줄이 선택지 하나가 됩니다. 빈 줄과 앞뒤 공백은 자동으로 제거됩니다.</div>
+            {optionSheet.warning && <div className="rounded-lg border border-amber/25 bg-amber-soft/25 px-2.5 py-2 text-[0.65625rem] font-semibold text-amber">{optionSheet.warning} 그대로 적용하려면 다시 누르세요.</div>}
             <textarea rows={7} className={FIELD} value={optionSheet.text} onChange={(event) => setOptionSheet({ ...optionSheet, text: event.target.value, warning: '' })} />
           </div>
         )}
@@ -293,16 +293,16 @@ function QuestionCard({ card, index, total, editable, builder, onOpenOptionSheet
     <div className="rounded-xl border border-border bg-panel p-4 shadow-sm">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold text-ink3">Q{index + 1}</span>
+          <span className="text-[0.6875rem] font-bold text-ink3">Q{index + 1}</span>
           <QuestionTypeBadge type={card.type} />
-          {card.required && <span className="rounded bg-red-500/10 px-1.5 py-px text-[9.5px] font-bold text-red-500">필수</span>}
+          {card.required && <span className="rounded bg-red-500/10 px-1.5 py-px text-[0.59375rem] font-bold text-red-500">필수</span>}
         </div>
         {editable && (
           <div className="flex items-center gap-1">
-            <button type="button" disabled={index === 0} onClick={() => builder.move(card.key, -1)} className="rounded border border-border px-1.5 py-1 text-[10px] font-bold text-ink2 hover:bg-ink3/8 disabled:opacity-35" title="위로">↑</button>
-            <button type="button" disabled={index === total - 1} onClick={() => builder.move(card.key, 1)} className="rounded border border-border px-1.5 py-1 text-[10px] font-bold text-ink2 hover:bg-ink3/8 disabled:opacity-35" title="아래로">↓</button>
-            <button type="button" disabled={builder.full} onClick={() => builder.duplicate(card.key)} className="rounded border border-border px-2 py-1 text-[10px] font-bold text-ink2 hover:bg-ink3/8 disabled:opacity-35">복제</button>
-            <button type="button" onClick={() => builder.remove(card.key)} className="rounded border border-red-500/25 px-2 py-1 text-[10px] font-bold text-red-500 hover:bg-red-500/8">삭제</button>
+            <button type="button" disabled={index === 0} onClick={() => builder.move(card.key, -1)} className="rounded border border-border px-1.5 py-1 text-[0.625rem] font-bold text-ink2 hover:bg-ink3/8 disabled:opacity-35" title="위로">↑</button>
+            <button type="button" disabled={index === total - 1} onClick={() => builder.move(card.key, 1)} className="rounded border border-border px-1.5 py-1 text-[0.625rem] font-bold text-ink2 hover:bg-ink3/8 disabled:opacity-35" title="아래로">↓</button>
+            <button type="button" disabled={builder.full} onClick={() => builder.duplicate(card.key)} className="rounded border border-border px-2 py-1 text-[0.625rem] font-bold text-ink2 hover:bg-ink3/8 disabled:opacity-35">복제</button>
+            <button type="button" onClick={() => builder.remove(card.key)} className="rounded border border-red-500/25 px-2 py-1 text-[0.625rem] font-bold text-red-500 hover:bg-red-500/8">삭제</button>
           </div>
         )}
       </div>
@@ -313,7 +313,7 @@ function QuestionCard({ card, index, total, editable, builder, onOpenOptionSheet
         <select className={FIELD} value={card.type} disabled={!editable} onChange={(event) => builder.changeType(card.key, event.target.value as SurveyQuestionType)}>
           {SURVEY_QUESTION_TYPES.map((type) => <option key={type} value={type}>{SURVEY_QUESTION_TYPE_LABELS[type]}</option>)}
         </select>
-        <label className="flex items-center gap-1.5 px-1 text-[11px] font-semibold text-ink2">
+        <label className="flex items-center gap-1.5 px-1 text-[0.6875rem] font-semibold text-ink2">
           <input type="checkbox" checked={card.required} disabled={!editable} onChange={(event) => builder.patch(card.key, { required: event.target.checked })} />
           필수 응답
         </label>
@@ -325,17 +325,17 @@ function QuestionCard({ card, index, total, editable, builder, onOpenOptionSheet
         <div className="mt-2 space-y-1.5">
           {card.options.map((option) => (
             <div key={option.id} className="flex items-center gap-1.5">
-              <span className="w-12 shrink-0 text-[9.5px] font-semibold text-ink3">{option.id}</span>
+              <span className="w-12 shrink-0 text-[0.59375rem] font-semibold text-ink3">{option.id}</span>
               <input className={FIELD} value={option.label} disabled={!editable} maxLength={200} placeholder="선택지 문구" onChange={(event) => builder.setOption(card.key, option.id, event.target.value)} />
               {editable && card.options.length > 2 && (
-                <button type="button" onClick={() => builder.removeOption(card.key, option.id)} className="shrink-0 rounded border border-border px-2 py-1.5 text-[10px] font-bold text-ink3 hover:bg-ink3/8">✕</button>
+                <button type="button" onClick={() => builder.removeOption(card.key, option.id)} className="shrink-0 rounded border border-border px-2 py-1.5 text-[0.625rem] font-bold text-ink3 hover:bg-ink3/8">✕</button>
               )}
             </div>
           ))}
           {editable && (
             <div className="flex gap-1.5">
-              <button type="button" onClick={() => builder.addOption(card.key)} className="rounded border border-border px-2.5 py-1 text-[10px] font-bold text-ink2 hover:bg-ink3/8">+ 선택지</button>
-              <button type="button" onClick={onOpenOptionSheet} className="rounded border border-border px-2.5 py-1 text-[10px] font-bold text-ink2 hover:bg-ink3/8">줄바꿈 일괄 입력</button>
+              <button type="button" onClick={() => builder.addOption(card.key)} className="rounded border border-border px-2.5 py-1 text-[0.625rem] font-bold text-ink2 hover:bg-ink3/8">+ 선택지</button>
+              <button type="button" onClick={onOpenOptionSheet} className="rounded border border-border px-2.5 py-1 text-[0.625rem] font-bold text-ink2 hover:bg-ink3/8">줄바꿈 일괄 입력</button>
             </div>
           )}
         </div>
@@ -350,8 +350,8 @@ function QuestionCard({ card, index, total, editable, builder, onOpenOptionSheet
 
       {(card.type === 'SHORT_TEXT' || card.type === 'LONG_TEXT') && (
         <div className="mt-2 flex items-center gap-2">
-          <span className="text-[10px] font-bold text-ink2">글자 수 제한</span>
-          <input type="number" min={1} max={textLimit} className="w-28 rounded-lg border border-border bg-panel px-2 py-1.5 text-[11px] text-ink outline-none focus:border-teal disabled:bg-ink3/8" value={card.maxLength ?? ''} disabled={!editable} placeholder={`기본 ${textLimit}`} onChange={(event) => builder.patch(card.key, { maxLength: event.target.value ? Number(event.target.value) : null })} />
+          <span className="text-[0.625rem] font-bold text-ink2">글자 수 제한</span>
+          <input type="number" min={1} max={textLimit} className="w-28 rounded-lg border border-border bg-panel px-2 py-1.5 text-[0.6875rem] text-ink outline-none focus:border-teal disabled:bg-ink3/8" value={card.maxLength ?? ''} disabled={!editable} placeholder={`기본 ${textLimit}`} onChange={(event) => builder.patch(card.key, { maxLength: event.target.value ? Number(event.target.value) : null })} />
         </div>
       )}
     </div>

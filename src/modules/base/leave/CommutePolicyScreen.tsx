@@ -10,10 +10,10 @@ import { CommutePolicyModal } from '@/modules/gw/commute/components/CommutePolic
 function Row({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4 px-4 py-3">
-      <span className="text-[12px] font-bold text-ink2">{label}</span>
+      <span className="text-[0.75rem] font-bold text-ink2">{label}</span>
       <span className="text-right">
-        <span className="text-[13px] font-extrabold tabular-nums text-ink">{value}</span>
-        {sub && <span className="ml-2 text-[11px] text-ink3">{sub}</span>}
+        <span className="text-[0.8125rem] font-extrabold tabular-nums text-ink">{value}</span>
+        {sub && <span className="ml-2 text-[0.6875rem] text-ink3">{sub}</span>}
       </span>
     </div>
   );
@@ -27,7 +27,7 @@ export default function CommutePolicyScreen() {
   const [editing, setEditing] = useState(false);
 
   return (
-    <div className="mx-auto w-full max-w-[760px] space-y-3 px-3 py-4 sm:px-5 sm:py-5">
+    <div className="mx-auto w-full max-w-[47.5rem] space-y-3 px-3 py-4 sm:px-5 sm:py-5">
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-ink">근무 정책</h1>

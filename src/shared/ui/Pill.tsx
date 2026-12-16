@@ -30,7 +30,7 @@ export function Pill({
 }) {
   return (
     <span
-      className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ${
+      className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[0.625rem] font-bold ${
         solid ? SOLID[tone] : SOFT[tone]
       }`}
     >

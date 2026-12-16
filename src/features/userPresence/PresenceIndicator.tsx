@@ -69,14 +69,14 @@ export function PresenceBadge({
   return (
     <span
       className={`inline-flex items-center gap-1 font-semibold rounded-full border px-1.5 py-0.5 select-none transition-all ${meta.bgTone} ${
-        isXs ? 'text-[9.5px]' : 'text-[10.5px]'
+        isXs ? 'text-[0.59375rem]' : 'text-[0.65625rem]'
       } ${className}`}
       title={presence?.message ? `${meta.label} (${presence.message})` : meta.label}
     >
       <span className={`inline-block rounded-full ${meta.dotColor} ${isXs ? 'h-1.5 w-1.5' : 'h-2 w-2'}`} />
       <span>{meta.label}</span>
       {showMessage && presence?.message && (
-        <span className="opacity-80 max-w-[120px] truncate text-[9px] font-normal">
+        <span className="opacity-80 max-w-[7.5rem] truncate text-[0.5625rem] font-normal">
           · {presence.message}
         </span>
       )}

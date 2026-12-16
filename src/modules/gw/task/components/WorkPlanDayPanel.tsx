@@ -36,12 +36,12 @@ export function AgendaRowItem({ row, onOpen, showPeople = true }: { row: AgendaR
   const openable = !(entry.source === 'APPROVAL' && !entry.outside);
   const body = (
     <>
-      <span className="w-[5.6em] shrink-0 pt-px text-[11px] tabular-nums text-ink3">{time}</span>
-      <span className={`mt-[5px] h-2 w-2 shrink-0 rounded-full ${dotClass ?? KIND_DOT_CLASS[kind]}`} aria-hidden />
+      <span className="w-[5.6em] shrink-0 pt-px text-[0.6875rem] tabular-nums text-ink3">{time}</span>
+      <span className={`mt-[0.3125rem] h-2 w-2 shrink-0 rounded-full ${dotClass ?? KIND_DOT_CLASS[kind]}`} aria-hidden />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[12px] font-semibold text-ink">{label}</span>
+        <span className="block truncate text-[0.75rem] font-semibold text-ink">{label}</span>
         {showPeople && (
-          <span className="block truncate text-[11px] text-ink3" title={people.map((p) => p.name).join(', ')}>
+          <span className="block truncate text-[0.6875rem] text-ink3" title={people.map((p) => p.name).join(', ')}>
             {peopleLabel(people)}
           </span>
         )}
@@ -79,7 +79,7 @@ export function KindFilterChips({
             aria-pressed={active}
             disabled={empty && !active}
             onClick={() => onChange(active ? null : kind)}
-            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold transition-colors disabled:opacity-40 ${
+            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6875rem] font-semibold transition-colors disabled:opacity-40 ${
               active ? 'border-teal/50 bg-teal-soft/40 text-teal' : 'border-border text-ink2 hover:bg-panel-alt'
             }`}
           >
@@ -138,15 +138,15 @@ export function WorkPlanDayPanel({ date, today, actor, members, cellOf, onDateCh
       role="dialog"
       aria-modal="true"
       aria-label={`${dateLabel(date)} 일정`}
-      className="flex max-h-[min(720px,calc(100vh/var(--font-scale,1)-2rem))] w-[min(460px,100%)] flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl"
+      className="flex max-h-[min(45rem,calc(100vh-2rem))] w-[min(28.75rem,100%)] flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl"
     >
       <div className="flex items-center gap-1 border-b border-border px-3 py-2">
         <button type="button" aria-label="전날" onClick={() => onDateChange(shiftDate(date, -1))} className="rounded p-1 text-ink2 hover:bg-panel-alt">
           <ChevronLeft size={16} />
         </button>
-        <h3 className="flex-1 text-center text-[14px] font-extrabold text-ink">
+        <h3 className="flex-1 text-center text-[0.875rem] font-extrabold text-ink">
           {dateLabel(date)}
-          {date === today && <span className="ml-1.5 rounded bg-sky-600 px-1.5 py-0.5 align-middle text-[10px] font-bold text-white">오늘</span>}
+          {date === today && <span className="ml-1.5 rounded bg-sky-600 px-1.5 py-0.5 align-middle text-[0.625rem] font-bold text-white">오늘</span>}
         </h3>
         <button type="button" aria-label="다음날" onClick={() => onDateChange(shiftDate(date, 1))} className="rounded p-1 text-ink2 hover:bg-panel-alt">
           <ChevronRight size={16} />
@@ -162,7 +162,7 @@ export function WorkPlanDayPanel({ date, today, actor, members, cellOf, onDateCh
           <button
             type="button"
             onClick={() => onCreate(date, actor)}
-            className="flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-border-hi py-1.5 text-[11.5px] font-semibold text-ink2 hover:border-teal/50 hover:text-teal"
+            className="flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-border-hi py-1.5 text-[0.71875rem] font-semibold text-ink2 hover:border-teal/50 hover:text-teal"
           >
             <Plus size={13} />
             내 일정 추가
@@ -171,26 +171,26 @@ export function WorkPlanDayPanel({ date, today, actor, members, cellOf, onDateCh
       </div>
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-2 py-2">
-        {shown.length === 0 && <p className="py-8 text-center text-[12px] text-ink3">일정이 없습니다.</p>}
+        {shown.length === 0 && <p className="py-8 text-center text-[0.75rem] text-ink3">일정이 없습니다.</p>}
         {untimed.length > 0 && (
           <section>
-            <h4 className="px-2 pb-0.5 text-[11px] font-bold text-ink3">종일 · 미정</h4>
+            <h4 className="px-2 pb-0.5 text-[0.6875rem] font-bold text-ink3">종일 · 미정</h4>
             {untimed.map((row) => <AgendaRowItem key={row.key} row={row} onOpen={onOpenEntry} />)}
           </section>
         )}
         {timed.length > 0 && (
           <section>
-            <h4 className="px-2 pb-0.5 text-[11px] font-bold text-ink3">시간 일정</h4>
+            <h4 className="px-2 pb-0.5 text-[0.6875rem] font-bold text-ink3">시간 일정</h4>
             {timed.map((row) => <AgendaRowItem key={row.key} row={row} onOpen={onOpenEntry} />)}
           </section>
         )}
         {!kind && memos.length > 0 && (
           <section>
-            <h4 className="px-2 pb-0.5 text-[11px] font-bold text-ink3">메모</h4>
+            <h4 className="px-2 pb-0.5 text-[0.6875rem] font-bold text-ink3">메모</h4>
             {memos.map(({ member, memo }) => (
               <div key={member.id} className="px-2 py-1.5">
-                <div className="text-[11px] font-semibold text-ink2">{member.name}</div>
-                <WorkPlanMemoView memo={memo} className="text-[11.5px] leading-relaxed text-ink3" />
+                <div className="text-[0.6875rem] font-semibold text-ink2">{member.name}</div>
+                <WorkPlanMemoView memo={memo} className="text-[0.71875rem] leading-relaxed text-ink3" />
               </div>
             ))}
           </section>

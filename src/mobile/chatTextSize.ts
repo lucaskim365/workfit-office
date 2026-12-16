@@ -2,7 +2,7 @@ import { useSyncExternalStore, type CSSProperties } from 'react';
 
 /**
  * PWA 메신저 글자 크기 — 사용자별로 브라우저(localStorage)에 둔다(상단 고정과 같은 방식, features/chat/pinnedRooms.ts 참고).
- * 화면은 `chatTextScaleStyle()` 로 `--chat-text-scale` 을 깔고, 글자는 `chat-text-[13px]`(index.css)로 그 배율을 따른다.
+ * 화면은 `chatTextScaleStyle()` 로 `--chat-text-scale` 을 깔고, 글자는 `chat-text-[0.8125rem]`(index.css)로 그 배율을 따른다.
  * 값을 깔지 않는 웹 메신저는 배율 1 그대로다.
  */
 export type ChatTextSize = 'normal' | 'large' | 'xlarge';

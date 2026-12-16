@@ -104,7 +104,7 @@ export default function PositionScreen() {
               setMsg('');
             }}
             disabled={!canCreate}
-            className="rounded-lg bg-teal px-3.5 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-lg bg-teal px-3.5 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             + 직급 추가
           </button>
@@ -115,7 +115,7 @@ export default function PositionScreen() {
               setMsg('');
             }}
             disabled={!canCreate}
-            className="rounded-lg bg-teal px-3.5 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-lg bg-teal px-3.5 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             + 직책 추가
           </button>
@@ -131,7 +131,7 @@ export default function PositionScreen() {
             setSelJob(null);
             setMsg('');
           }}
-          className={`px-4 py-2.5 text-[13.5px] font-bold transition-all ${
+          className={`px-4 py-2.5 text-[0.84375rem] font-bold transition-all ${
             tab === 'position' ? 'border-b-2 border-teal text-teal' : 'text-ink3 hover:text-ink'
           }`}
         >
@@ -144,7 +144,7 @@ export default function PositionScreen() {
             setSelJob(null);
             setMsg('');
           }}
-          className={`px-4 py-2.5 text-[13.5px] font-bold transition-all ${
+          className={`px-4 py-2.5 text-[0.84375rem] font-bold transition-all ${
             tab === 'jobTitle' ? 'border-b-2 border-teal text-teal' : 'text-ink3 hover:text-ink'
           }`}
         >
@@ -156,13 +156,13 @@ export default function PositionScreen() {
         {/* 목록 */}
         <div className="overflow-hidden rounded-xl border border-border bg-panel">
           {tab === 'position' ? (
-            <table className="w-full border-collapse text-[12.5px]">
+            <table className="w-full border-collapse text-[0.78125rem]">
               <thead>
                 <tr>
                   {['서열', '직급명', '부서책임자', ''].map((h) => (
                     <th
                       key={h}
-                      className="border-b border-border bg-panel-alt px-3.5 py-2.5 text-left text-[10.5px] font-bold text-ink2"
+                      className="border-b border-border bg-panel-alt px-3.5 py-2.5 text-left text-[0.65625rem] font-bold text-ink2"
                     >
                       {h}
                     </th>
@@ -192,7 +192,7 @@ export default function PositionScreen() {
                     <td className="border-b border-border px-3.5 py-2.5 font-semibold text-ink">{p.name}</td>
                     <td className="border-b border-border px-3.5 py-2.5">
                       {p.isDeptHead ? (
-                        <span className="rounded bg-teal/15 px-1.5 py-px text-[10px] font-bold text-teal">
+                        <span className="rounded bg-teal/15 px-1.5 py-px text-[0.625rem] font-bold text-teal">
                           책임자
                         </span>
                       ) : (
@@ -206,7 +206,7 @@ export default function PositionScreen() {
                             e.stopPropagation();
                             delPos(p.id);
                           }}
-                          className="text-[12px] text-ink3 hover:text-red-500"
+                          className="text-[0.75rem] text-ink3 hover:text-red-500"
                         >
                           삭제
                         </button>
@@ -217,13 +217,13 @@ export default function PositionScreen() {
               </tbody>
             </table>
           ) : (
-            <table className="w-full border-collapse text-[12.5px]">
+            <table className="w-full border-collapse text-[0.78125rem]">
               <thead>
                 <tr>
                   {['직책명', ''].map((h) => (
                     <th
                       key={h}
-                      className="border-b border-border bg-panel-alt px-3.5 py-2.5 text-left text-[10.5px] font-bold text-ink2"
+                      className="border-b border-border bg-panel-alt px-3.5 py-2.5 text-left text-[0.65625rem] font-bold text-ink2"
                     >
                       {h}
                     </th>
@@ -257,7 +257,7 @@ export default function PositionScreen() {
                             e.stopPropagation();
                             delJob(j.id);
                           }}
-                          className="text-[12px] text-ink3 hover:text-red-500"
+                          className="text-[0.75rem] text-ink3 hover:text-red-500"
                         >
                           삭제
                         </button>
@@ -275,14 +275,14 @@ export default function PositionScreen() {
           {tab === 'position' ? (
             selPos ? (
               <div className="space-y-3">
-                <div className="text-[13px] font-bold text-ink">
+                <div className="text-[0.8125rem] font-bold text-ink">
                   {selPos.id ? '직급 편집' : '새 직급'}
                 </div>
                 <Field label="직급명">
                   <input
                     value={selPos.name}
                     onChange={(e) => setSelPos({ ...selPos, name: e.target.value })}
-                    className="w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[13px] text-ink outline-none focus:border-teal"
+                    className="w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-teal"
                   />
                 </Field>
                 <Field label="서열(rank, 작을수록 상위)">
@@ -290,11 +290,11 @@ export default function PositionScreen() {
                     type="number"
                     value={selPos.rank}
                     onChange={(e) => setSelPos({ ...selPos, rank: Number(e.target.value) })}
-                    className="w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[13px] text-ink outline-none focus:border-teal"
+                    className="w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-teal"
                   />
                 </Field>
                 <div className="space-y-1.5 pt-1">
-                  <label className="flex items-center gap-2 text-[12.5px] text-ink2">
+                  <label className="flex items-center gap-2 text-[0.78125rem] text-ink2">
                     <input
                       type="checkbox"
                       checked={selPos.isDeptHead}
@@ -302,7 +302,7 @@ export default function PositionScreen() {
                     />{' '}
                     부서 책임자 직급(팀장 등)
                   </label>
-                  <label className="flex items-center gap-2 text-[12.5px] text-ink2">
+                  <label className="flex items-center gap-2 text-[0.78125rem] text-ink2">
                     <input
                       type="checkbox"
                       checked={selPos.isLeaderRole ?? false}
@@ -310,7 +310,7 @@ export default function PositionScreen() {
                     />{' '}
                     리더/책임자 권한 자동 부여 (isLeaderRole)
                   </label>
-                  <label className="flex items-center gap-2 text-[12.5px] text-ink2">
+                  <label className="flex items-center gap-2 text-[0.78125rem] text-ink2">
                     <input
                       type="checkbox"
                       checked={selPos.isExecutiveRole ?? false}
@@ -319,58 +319,58 @@ export default function PositionScreen() {
                     임원/경영진 권한 자동 부여 (isExecutiveRole)
                   </label>
                 </div>
-                {msg && <p className="text-[11.5px] font-semibold text-teal">{msg}</p>}
+                {msg && <p className="text-[0.71875rem] font-semibold text-teal">{msg}</p>}
                 <div className="flex justify-end gap-2 pt-1">
                   <button
                     onClick={() => setSelPos(null)}
-                    className="rounded-lg px-3.5 py-2 text-[12.5px] font-semibold text-ink3 hover:bg-panel-alt"
+                    className="rounded-lg px-3.5 py-2 text-[0.78125rem] font-semibold text-ink3 hover:bg-panel-alt"
                   >
                     취소
                   </button>
                   <button
                     onClick={savePos}
                     disabled={upsertPos.isPending || (selPos.id ? !canUpdate : !canCreate)}
-                    className="rounded-lg bg-teal px-4 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="rounded-lg bg-teal px-4 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     저장
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="py-16 text-center text-[12px] text-ink3">직급을 선택하거나 추가하세요.</div>
+              <div className="py-16 text-center text-[0.75rem] text-ink3">직급을 선택하거나 추가하세요.</div>
             )
           ) : selJob ? (
             <div className="space-y-3">
-              <div className="text-[13px] font-bold text-ink">
+              <div className="text-[0.8125rem] font-bold text-ink">
                 {selJob.id ? '직책 편집' : '새 직책'}
               </div>
               <Field label="직책명">
                 <input
                   value={selJob.name}
                   onChange={(e) => setSelJob({ ...selJob, name: e.target.value })}
-                  className="w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[13px] text-ink outline-none focus:border-teal"
+                  className="w-full rounded-lg border border-border-hi bg-panel-alt px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-teal"
                   placeholder="예: 팀장"
                 />
               </Field>
-              {msg && <p className="text-[11.5px] font-semibold text-teal">{msg}</p>}
+              {msg && <p className="text-[0.71875rem] font-semibold text-teal">{msg}</p>}
               <div className="flex justify-end gap-2 pt-1">
                 <button
                   onClick={() => setSelJob(null)}
-                  className="rounded-lg px-3.5 py-2 text-[12.5px] font-semibold text-ink3 hover:bg-panel-alt"
+                  className="rounded-lg px-3.5 py-2 text-[0.78125rem] font-semibold text-ink3 hover:bg-panel-alt"
                 >
                   취소
                 </button>
                 <button
                   onClick={saveJob}
                   disabled={upsertJob.isPending || (selJob.id ? !canUpdate : !canCreate)}
-                  className="rounded-lg bg-teal px-4 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="rounded-lg bg-teal px-4 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   저장
                 </button>
               </div>
             </div>
           ) : (
-            <div className="py-16 text-center text-[12px] text-ink3">직책을 선택하거나 추가하세요.</div>
+            <div className="py-16 text-center text-[0.75rem] text-ink3">직책을 선택하거나 추가하세요.</div>
           )}
         </div>
       </div>
@@ -381,7 +381,7 @@ export default function PositionScreen() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-bold text-ink2">{label}</span>
+      <span className="mb-1 block text-[0.6875rem] font-bold text-ink2">{label}</span>
       {children}
     </label>
   );

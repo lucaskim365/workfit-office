@@ -39,7 +39,7 @@ export function SelectFieldEditor({ field, sv, set, inp, onCustomChange }: Selec
 
   const defaultInputStyle =
     inp ||
-    'w-full bg-transparent px-1.5 py-1 text-[12px] text-[#222] border border-[#bbb] rounded outline-none focus:border-teal';
+    'w-full bg-transparent px-1.5 py-1 text-[0.75rem] text-[#222] border border-[#bbb] rounded outline-none focus:border-teal';
 
   // 1. 직접 입력 모드 활성화 상태
   if (hasDirectInputOption && showInput) {
@@ -59,7 +59,7 @@ export function SelectFieldEditor({ field, sv, set, inp, onCustomChange }: Selec
             setShowInput(false);
             applyChange('');
           }}
-          className="text-[11px] text-teal hover:underline shrink-0 px-1 py-0.5 font-semibold cursor-pointer"
+          className="text-[0.6875rem] text-teal hover:underline shrink-0 px-1 py-0.5 font-semibold cursor-pointer"
         >
           선택으로 돌아가기
         </button>

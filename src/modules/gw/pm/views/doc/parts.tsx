@@ -14,7 +14,7 @@ export function DocSeg({ st, onSet, disabled }: { st: DocSt; onSet: (v: DocSt) =
         const tone = v === '제출완료' ? 'bg-ok text-white' : v === '작성중' ? 'bg-blue text-white' : 'bg-ink3 text-white';
         return (
           <button key={v} type="button" disabled={disabled} onClick={() => !on && onSet(v)} aria-pressed={on}
-            className={`border-l border-border-hi px-2.5 py-1 text-[11.5px] font-bold first:border-l-0 ${on ? tone : 'bg-panel text-ink2 hover:bg-panel-alt'}`}>
+            className={`border-l border-border-hi px-2.5 py-1 text-[0.71875rem] font-bold first:border-l-0 ${on ? tone : 'bg-panel text-ink2 hover:bg-panel-alt'}`}>
             {v === '제출완료' ? '제출' : v}
           </button>
         );
@@ -27,7 +27,7 @@ export function DocSeg({ st, onSet, disabled }: { st: DocSt; onSet: (v: DocSt) =
 export function Pager({ n, cur, onGo }: { n: number; cur: number; onGo: (p: number) => void }) {
   if (n < 2) return null;
   const arr = [...new Set([1, n, cur - 2, cur - 1, cur, cur + 1, cur + 2].filter((i) => i >= 1 && i <= n))].sort((a, b) => a - b);
-  const btn = 'rounded border border-border-hi px-2 py-0.5 text-[11.5px]';
+  const btn = 'rounded border border-border-hi px-2 py-0.5 text-[0.71875rem]';
   const out: ReactNode[] = [];
   let prev = 0;
   for (const i of arr) {

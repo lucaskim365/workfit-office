@@ -45,19 +45,19 @@ export function PmSaveLayer() {
     <>
       {showProg && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-navy-deep/30" role="alertdialog" aria-live="polite" aria-label="저장 중">
-          <div className="w-[380px] rounded-xl border border-border bg-panel px-5 py-4 shadow-lg">
-            <div className="text-[14px] font-bold text-ink">저장 중 {prog.done.toLocaleString()} / {prog.total.toLocaleString()}</div>
+          <div className="w-[23.75rem] rounded-xl border border-border bg-panel px-5 py-4 shadow-lg">
+            <div className="text-[0.875rem] font-bold text-ink">저장 중 {prog.done.toLocaleString()} / {prog.total.toLocaleString()}</div>
             <div className="mt-2 h-2 overflow-hidden rounded bg-panel-alt">
               <div className="h-full bg-navy transition-[width]" style={{ width: `${prog.total ? Math.round((prog.done / prog.total) * 100) : 0}%` }} />
             </div>
             {prog.waitMs
-              ? <div className="mt-2 text-[12.5px] font-bold text-amber-700">쓰기 제한으로 기다리는 중 · 남은 {(prog.total - prog.done).toLocaleString()}건 (약 {Math.round(prog.waitMs / 1000)}초 뒤 이어 씀)</div>
-              : <div className="mt-2 text-[12px] text-ink3">끝날 때까지 창을 닫지 말고 기다려 주세요</div>}
+              ? <div className="mt-2 text-[0.78125rem] font-bold text-amber-700">쓰기 제한으로 기다리는 중 · 남은 {(prog.total - prog.done).toLocaleString()}건 (약 {Math.round(prog.waitMs / 1000)}초 뒤 이어 씀)</div>
+              : <div className="mt-2 text-[0.75rem] text-ink3">끝날 때까지 창을 닫지 말고 기다려 주세요</div>}
           </div>
         </div>
       )}
       {last && (
-        <div role="alert" className="fixed bottom-6 left-6 z-[80] flex max-w-[400px] items-start gap-3 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-[13px] text-red-800 shadow-lg">
+        <div role="alert" className="fixed bottom-6 left-6 z-[80] flex max-w-[25rem] items-start gap-3 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-[0.8125rem] text-red-800 shadow-lg">
           <span className="flex-1">{last.msg}</span>
           <button type="button" className="shrink-0 font-bold text-red-700 underline" onClick={clearPmSaveError}>닫기</button>
         </div>

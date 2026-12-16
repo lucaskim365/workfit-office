@@ -263,7 +263,7 @@ export default function BoardScreen() {
   const mayDelete = selectedPost ? canModifyPost(selectedPost, user, canDelete) : false;
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[93.75rem] px-4 py-5 sm:px-6 sm:py-6">
       <GwHead
         icon="📢"
         name="사내 게시판"
@@ -319,7 +319,7 @@ export default function BoardScreen() {
                 <span>{getBoardIcon(activeBoardMeta.id, 18, 'text-teal')}</span>
                 <span>{activeBoardMeta.name}</span>
               </h1>
-              <p className="text-[11.5px] text-ink3">{activeBoardMeta.desc}</p>
+              <p className="text-[0.71875rem] text-ink3">{activeBoardMeta.desc}</p>
             </div>
 
             <div className="flex items-center justify-end gap-2">
@@ -329,14 +329,14 @@ export default function BoardScreen() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="제목, 내용 또는 작성자 검색"
-                  className="h-9 w-full rounded-lg border border-border-hi bg-panel px-3.5 pr-8 text-[12px] outline-none focus:border-teal transition-colors"
+                  className="h-9 w-full rounded-lg border border-border-hi bg-panel px-3.5 pr-8 text-[0.75rem] outline-none focus:border-teal transition-colors"
                 />
                 <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink3 pointer-events-none" />
               </div>
             </div>
 
             <div className="flex-1 overflow-auto rounded-lg border border-border bg-panel">
-              <table className="w-full border-collapse text-left text-[12px]">
+              <table className="w-full border-collapse text-left text-[0.75rem]">
                 <thead>
                   <tr className="border-b border-border bg-panel-alt/50 font-bold text-ink2">
                     <th className="p-3 w-14 text-center">번호</th>
@@ -382,7 +382,7 @@ export default function BoardScreen() {
                         </td>
                         <td className="p-3 font-semibold text-ink flex items-center gap-1.5 min-w-0">
                           {p.isPinned && (
-                            <span className="text-teal font-extrabold text-[10px] bg-teal-soft/50 border border-teal/30 rounded px-1.5 py-0.2 shrink-0">
+                            <span className="text-teal font-extrabold text-[0.625rem] bg-teal-soft/50 border border-teal/30 rounded px-1.5 py-0.2 shrink-0">
                               중요
                             </span>
                           )}
@@ -427,7 +427,7 @@ export default function BoardScreen() {
                     <button
                       type="button"
                       onClick={() => handleStartEdit(selectedPost)}
-                      className="rounded-lg bg-panel-alt border border-border px-3 py-1.5 text-[11px] font-bold text-ink2 hover:bg-border/60 transition-colors flex items-center gap-1"
+                      className="rounded-lg bg-panel-alt border border-border px-3 py-1.5 text-[0.6875rem] font-bold text-ink2 hover:bg-border/60 transition-colors flex items-center gap-1"
                     >
                       <Pencil size={12} /> 수정
                     </button>
@@ -436,7 +436,7 @@ export default function BoardScreen() {
                     <button
                       type="button"
                       onClick={() => setPendingDelete(selectedPost)}
-                      className="rounded-lg bg-panel-alt border border-border px-3 py-1.5 text-[11px] font-bold text-ink2 hover:bg-border/60 transition-colors flex items-center gap-1"
+                      className="rounded-lg bg-panel-alt border border-border px-3 py-1.5 text-[0.6875rem] font-bold text-ink2 hover:bg-border/60 transition-colors flex items-center gap-1"
                     >
                       <Trash2 size={12} /> 삭제
                     </button>
@@ -449,11 +449,11 @@ export default function BoardScreen() {
 
             <div className="flex-1 overflow-y-auto pr-1 py-4 space-y-5">
               <div className="space-y-2 border-b border-border pb-3">
-                <h2 className="text-[15px] font-extrabold text-ink leading-snug flex items-center gap-1.5">
+                <h2 className="text-[0.9375rem] font-extrabold text-ink leading-snug flex items-center gap-1.5">
                   {selectedPost.isPinned && <Pin size={16} className="text-teal shrink-0" />}
                   <span>{selectedPost.title}</span>
                 </h2>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] text-ink3">
                   <div className="flex items-center gap-3">
                     <span>작성자: <strong className="text-ink2">{selectedPost.author}</strong></span>
                     <span className="text-border">|</span>
@@ -464,25 +464,25 @@ export default function BoardScreen() {
               </div>
 
               {/* 본문 내용 */}
-              <div className="whitespace-pre-wrap leading-relaxed text-[13px] py-2 border-b border-border/60 pb-5 text-ink">
+              <div className="whitespace-pre-wrap leading-relaxed text-[0.8125rem] py-2 border-b border-border/60 pb-5 text-ink">
                 {selectedPost.content}
               </div>
 
               {/* 첨부파일 영역 */}
               {selectedPost.hasAttachment && selectedPost.attachedFiles && (
                 <div className="rounded-lg border border-border bg-panel-alt/30 p-3.5 space-y-2">
-                  <div className="font-bold text-[11px] text-ink2 flex items-center gap-1">
+                  <div className="font-bold text-[0.6875rem] text-ink2 flex items-center gap-1">
                     <Paperclip size={13} /> 첨부파일 ({selectedPost.attachedFiles.length}개)
                   </div>
                   {selectedPost.attachedFiles.map((file, fidx) => (
                     <div
                       key={fidx}
                       onClick={() => handleFileDownload(file.name, file.url)}
-                      className="flex items-center justify-between gap-3 text-[11.5px] hover:text-teal cursor-pointer"
+                      className="flex items-center justify-between gap-3 text-[0.71875rem] hover:text-teal cursor-pointer"
                       title="클릭하여 다운로드"
                     >
                       <span className="underline">{file.name}</span>
-                      <span className="text-[10px] text-ink3 font-mono">{file.size}</span>
+                      <span className="text-[0.625rem] text-ink3 font-mono">{file.size}</span>
                     </div>
                   ))}
                 </div>
@@ -557,17 +557,17 @@ export default function BoardScreen() {
                 {/* 기존 첨부파일 표시 (수정 모드일 때만) */}
                 {viewMode === 'edit' && existingAttachments.length > 0 && (
                   <div className="mb-2">
-                    <div className="text-[11px] font-bold text-ink3 mb-1">기존 첨부파일:</div>
+                    <div className="text-[0.6875rem] font-bold text-ink3 mb-1">기존 첨부파일:</div>
                     <ul className="space-y-1">
                       {existingAttachments.map((f, idx) => (
-                        <li key={idx} className="flex items-center justify-between text-[11.5px] text-ink bg-panel-alt px-2.5 py-1 rounded-md border border-border/50 opacity-90">
+                        <li key={idx} className="flex items-center justify-between text-[0.71875rem] text-ink bg-panel-alt px-2.5 py-1 rounded-md border border-border/50 opacity-90">
                           <span className="truncate flex items-center gap-1">
                             <Paperclip size={12} className="shrink-0 text-ink3" /> {f.name} ({f.size})
                           </span>
                           <button
                             type="button"
                             onClick={() => setExistingAttachments((prev) => prev.filter((_, i) => i !== idx))}
-                            className="text-[11px] text-rose-500 hover:underline ml-2 shrink-0 font-bold"
+                            className="text-[0.6875rem] text-rose-500 hover:underline ml-2 shrink-0 font-bold"
                           >
                             제거
                           </button>
@@ -584,20 +584,20 @@ export default function BoardScreen() {
                     onChange={handleFileSelect}
                     className="absolute inset-0 opacity-0 cursor-pointer"
                   />
-                  <div className="text-[12px] text-ink2 font-semibold">+ 파일을 드래그하거나 클릭하여 추가하세요</div>
-                  <div className="text-[10px] text-ink3 mt-1">파일당 최대 20MB</div>
+                  <div className="text-[0.75rem] text-ink2 font-semibold">+ 파일을 드래그하거나 클릭하여 추가하세요</div>
+                  <div className="text-[0.625rem] text-ink3 mt-1">파일당 최대 20MB</div>
                 </div>
                 {writeAttachments.length > 0 && (
                   <ul className="mt-2 space-y-1">
                     {writeAttachments.map((f, idx) => (
-                      <li key={idx} className="flex items-center justify-between text-[11.5px] text-ink bg-panel-alt px-2.5 py-1 rounded-md border border-border/50">
+                      <li key={idx} className="flex items-center justify-between text-[0.71875rem] text-ink bg-panel-alt px-2.5 py-1 rounded-md border border-border/50">
                         <span className="truncate flex items-center gap-1">
                           <Paperclip size={12} className="shrink-0 text-ink3" /> {f.name} ({f.size})
                         </span>
                         <button
                           type="button"
                           onClick={() => setSelectedFiles((prev) => prev.filter((_, i) => i !== idx))}
-                          className="text-[11px] text-rose-500 hover:underline ml-2 shrink-0 font-bold"
+                          className="text-[0.6875rem] text-rose-500 hover:underline ml-2 shrink-0 font-bold"
                         >
                           삭제
                         </button>
@@ -657,7 +657,7 @@ export default function BoardScreen() {
           </div>
         }
       >
-        <p className="text-[12px] text-ink2">'{pendingDelete?.title}' 글을 삭제할까요? 첨부파일도 함께 지워지며 되돌릴 수 없습니다.</p>
+        <p className="text-[0.75rem] text-ink2">'{pendingDelete?.title}' 글을 삭제할까요? 첨부파일도 함께 지워지며 되돌릴 수 없습니다.</p>
       </Modal>
     </div>
   );

@@ -118,18 +118,18 @@ function LocalSurveyScreen() {
     }
   };
 
-  if (loading) return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center text-[12px] font-semibold text-ink3">전자설문을 불러오는 중…</div>;
+  if (loading) return <div className="grid min-h-[60vh] place-items-center text-[0.75rem] font-semibold text-ink3">전자설문을 불러오는 중…</div>;
   if (queryError) {
     const message = queryError instanceof Error ? queryError.message : '';
     return (
-      <div className="mx-auto grid min-h-[calc(60vh/var(--font-scale,1))] max-w-md place-items-center px-5">
+      <div className="mx-auto grid min-h-[60vh] max-w-md place-items-center px-5">
         {isReloginError(queryError)
           ? <ErrorNotice message={message} />
           : <ErrorNotice message={`전자설문 데이터를 불러오지 못했습니다. ${message}`} />}
       </div>
     );
   }
-  if (!actor) return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center text-[12px] font-semibold text-ink3">사용자 정보를 불러올 수 없습니다.</div>;
+  if (!actor) return <div className="grid min-h-[60vh] place-items-center text-[0.75rem] font-semibold text-ink3">사용자 정보를 불러올 수 없습니다.</div>;
 
   const questions = questionsQuery.data ?? [];
   // 질문을 다 받기 전에는 상세 화면을 그리지 않는다. 빈 목록으로 편집기를 열고 저장하면 질문이 모두 지워진다.
@@ -139,7 +139,7 @@ function LocalSurveyScreen() {
   const hasOpenToAnswer = inbox.some((row) => row.status === 'ACTIVE' && !(participationQuery.data ?? []).includes(row.id));
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[87.5rem] px-4 py-5 sm:px-6 sm:py-6">
       <GwHead
         icon="🗳️"
         name="전자설문"
@@ -152,12 +152,12 @@ function LocalSurveyScreen() {
         }
       />
 
-      {notice && <div className="mt-4 rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2.5 text-[11px] font-semibold text-teal">{notice}</div>}
+      {notice && <div className="mt-4 rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2.5 text-[0.6875rem] font-semibold text-teal">{notice}</div>}
       {error && <ErrorNotice message={error} className="mt-4" />}
       {detailId && !detail && (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-amber/20 bg-amber-soft/25 px-3 py-2.5 text-[11px] font-semibold text-amber">
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-amber/20 bg-amber-soft/25 px-3 py-2.5 text-[0.6875rem] font-semibold text-amber">
           <span>설문을 찾을 수 없거나 현재 계정에 접근 권한이 없습니다.</span>
-          <button type="button" onClick={() => go({ tab })} className="shrink-0 rounded-md border border-amber/25 px-2 py-1 text-[9.5px] hover:bg-amber-soft/40">목록으로</button>
+          <button type="button" onClick={() => go({ tab })} className="shrink-0 rounded-md border border-amber/25 px-2 py-1 text-[0.59375rem] hover:bg-amber-soft/40">목록으로</button>
         </div>
       )}
 
@@ -185,7 +185,7 @@ function LocalSurveyScreen() {
             </div>
           </div>
         ) : (
-          <div className="grid min-h-[calc(40vh/var(--font-scale,1))] place-items-center text-[12px] font-semibold text-ink3">설문 질문을 불러오는 중…</div>
+          <div className="grid min-h-[40vh] place-items-center text-[0.75rem] font-semibold text-ink3">설문 질문을 불러오는 중…</div>
         ))}
         {questionsReady && respondSurvey && (
           <SurveyResponseForm

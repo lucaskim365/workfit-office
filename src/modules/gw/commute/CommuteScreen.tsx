@@ -84,17 +84,17 @@ function StatCard({
       } ${active ? 'ring-2 ring-teal border-teal bg-teal/10' : tone ?? 'border-border bg-panel'}`}
     >
       <div className="flex items-center justify-between">
-        <div className="text-[10px] font-bold text-ink3">{label}</div>
+        <div className="text-[0.625rem] font-bold text-ink3">{label}</div>
         {active && <span className="h-1.5 w-1.5 rounded-full bg-teal" />}
       </div>
-      <div className="mt-1 truncate text-[19px] font-extrabold leading-tight text-ink">{value}</div>
-      {sub && <div className="mt-0.5 truncate text-[10px] text-ink3">{sub}</div>}
+      <div className="mt-1 truncate text-[1.1875rem] font-extrabold leading-tight text-ink">{value}</div>
+      {sub && <div className="mt-0.5 truncate text-[0.625rem] text-ink3">{sub}</div>}
     </div>
   );
 }
 
 const navButton = 'grid h-8 w-8 place-items-center rounded-lg border border-border text-ink2 hover:bg-panel-alt transition-colors';
-const searchInput = 'h-8 rounded-lg border border-border bg-panel px-2.5 text-[11px] text-ink outline-none placeholder:text-ink3';
+const searchInput = 'h-8 rounded-lg border border-border bg-panel px-2.5 text-[0.6875rem] text-ink outline-none placeholder:text-ink3';
 const toggleShell = 'flex items-center gap-0.5 self-center rounded-lg border border-border bg-panel p-0.5 shadow-2xs';
 
 export default function CommuteScreen() {
@@ -579,7 +579,7 @@ export default function CommuteScreen() {
       key={key}
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11.5px] font-bold transition-all ${
+      className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[0.71875rem] font-bold transition-all ${
         active ? 'bg-teal text-white shadow-2xs' : 'text-ink3 hover:text-ink2 hover:bg-panel-alt/60'
       }`}
     >
@@ -684,10 +684,10 @@ export default function CommuteScreen() {
               <button type="button" onClick={() => setMonth((v) => moveMonth(v, -1))} aria-label="이전 달" className={navButton}>‹</button>
               <Button size="sm" onClick={() => setMonth(thisMonth())}>이번 달</Button>
               <button type="button" onClick={() => setMonth((v) => moveMonth(v, 1))} aria-label="다음 달" className={navButton}>›</button>
-              <h2 className="ml-1 text-[13.5px] font-extrabold text-ink">{monthTitle(month)}</h2>
+              <h2 className="ml-1 text-[0.84375rem] font-extrabold text-ink">{monthTitle(month)}</h2>
             </div>
           ) : (
-            <div className="flex items-center gap-2 text-[11.5px] font-extrabold text-teal shrink-0">
+            <div className="flex items-center gap-2 text-[0.71875rem] font-extrabold text-teal shrink-0">
               <span>📅 {new Date().getFullYear()}년도 전사 연차 원장</span>
             </div>
           )}
@@ -702,7 +702,7 @@ export default function CommuteScreen() {
             <select
               value={selectedDept}
               onChange={(e) => setSelectedDept(e.target.value)}
-              className="h-8 rounded-lg border border-border bg-panel px-2 text-[11px] font-bold text-ink outline-none"
+              className="h-8 rounded-lg border border-border bg-panel px-2 text-[0.6875rem] font-bold text-ink outline-none"
             >
               <option value="ALL">전체 부서 ({allPersonRows.length}명)</option>
               {deptList.map((d) => (
@@ -722,7 +722,7 @@ export default function CommuteScreen() {
                 setStatusFilter(e.target.value);
                 setOnlyAnomaly(false);
               }}
-              className="h-8 rounded-lg border border-border bg-panel px-2 text-[11px] font-bold text-ink outline-none"
+              className="h-8 rounded-lg border border-border bg-panel px-2 text-[0.6875rem] font-bold text-ink outline-none"
             >
               <option value="ALL">전체 근태 상태</option>
               <option value="present">정상 출근</option>
@@ -739,7 +739,7 @@ export default function CommuteScreen() {
           <button
             type="button"
             onClick={() => setOnlyAnomaly((prev) => !prev)}
-            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-all ${
               onlyAnomaly
                 ? 'bg-rose-500 text-white border-rose-600 shadow-2xs ring-2 ring-rose-500/30'
                 : 'border-border text-ink2 hover:border-rose-500/50 hover:bg-rose-500/10'
@@ -751,7 +751,7 @@ export default function CommuteScreen() {
 
           {/* 테스트 계정으로 조회 시에만 노출되는 테스트 부서 제외 토글 */}
           {isViewerTester && (
-            <label className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-400 cursor-pointer select-none ml-1 transition-colors hover:bg-amber-500/15">
+            <label className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[0.6875rem] font-bold text-amber-700 dark:text-amber-400 cursor-pointer select-none ml-1 transition-colors hover:bg-amber-500/15">
               <input
                 type="checkbox"
                 checked={excludeTestDept}
@@ -782,7 +782,7 @@ export default function CommuteScreen() {
                   setOnlyAnomaly(false);
                   setKeyword('');
                 }}
-                className="text-[10.5px] font-bold text-ink3 hover:text-teal underline"
+                className="text-[0.65625rem] font-bold text-ink3 hover:text-teal underline"
               >
                 필터 초기화
               </button>
@@ -867,7 +867,7 @@ export default function CommuteScreen() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1560px] px-3 py-4 sm:px-5 sm:py-5 min-w-0 overflow-x-hidden">
+    <div className="mx-auto w-full max-w-[97.5rem] px-3 py-4 sm:px-5 sm:py-5 min-w-0 overflow-x-hidden">
       <GwHead
         icon="⏱️"
         name="근태·휴가"

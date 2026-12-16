@@ -21,7 +21,7 @@ export function OptionsInput({ value, onChange }: OptionsInputProps) {
         onChange(parsed);
       }}
       placeholder="옵션(콤마 구분): 영업, 교육, 회의"
-      className="mt-1.5 w-full rounded border border-border-hi bg-panel px-1.5 py-1 text-[11px] text-ink outline-none"
+      className="mt-1.5 w-full rounded border border-border-hi bg-panel px-1.5 py-1 text-[0.6875rem] text-ink outline-none"
     />
   );
 }

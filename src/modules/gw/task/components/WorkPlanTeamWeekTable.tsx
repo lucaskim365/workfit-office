@@ -1,0 +1,569 @@
+import type { MinuteRange } from '@/domain/workPlan/timeGrid';
+import { isCopyGesture, COPY_BADGE_CLASS } from './dragCopy';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { rem } from '@/shared/lib/uiScale';
+import type { User } from '@/domain/user/schema';
+import type { WorkPlan } from '@/domain/workPlan/schema';
+import type { WorkPlanItem } from '@/domain/workPlan/item';
+import { canMoveEntry, type DayCell, type MemoPlanRef } from '@/domain/workPlan/dayEntries';
+import { CellMemo } from './CellMemo';
+import { useHolidays } from '@/features/holiday/useHolidays';
+import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
+import { useWorkPlanRosterOrder } from '@/features/workPlan/useWorkPlanRosterOrder';
+import { EntryLine } from './EntryLine';
+import { ImportantScheduleText } from './ImportantScheduleText';
+import { lineToneOf } from './entryKind';
+import { weekOfMonthLabel } from '@/domain/workPlan/weekOfMonth';
+import { SPAN_FILL, SPAN_LANE, weekSpans } from './weekSpans';
+import { ENTRY_GAP, GROUP_TOP_EDGE, IMPORTANT_HEAD, NAME_COL, PERSON_EDGE, IMPORTANT_CELL_BG, dayColLook, dayHeadTone, NAME_TEXT, RANK_TEXT } from './gridLook';
+import { chairToCommittee, groupRoster, isChairAccount, isUnwrittenWeek, summarizeGroup } from './teamWeekGroups';
+
+/* 주간 보기 — 부서별로 접히는 조용한 표. 칸 안은 C 모양 줄 글, 칸을 누르면 칸 옆 상세 창(화면이 띄운다). */
+
+const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
+
+const plusDays = (date: string, days: number) => {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+};
+const mondayOfDate = (date: string) => plusDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
+const md = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;
+
+/** 업무계획 한정 — 대표이사 계정은 '위원장 / 위원회'로 */
+const isChair = isChairAccount;
+const displayName = (m: User) => (isChair(m) ? '위원장' : m.name);
+const rankOf = (m: User) => (isChair(m) ? '위원회' : m.position || m.jobTitle || '');
+
+export interface WorkPlanTeamWeekTableProps {
+  actor: User;
+  todayStr: string;
+  /** 월요일 */
+  weekStart: string;
+  onWeekChange: (monday: string) => void;
+  /** 겸직 행 포함 */
+  members: User[];
+  cellOf: (userId: string, date: string) => DayCell;
+  workPlans: WorkPlan[];
+  viewSwitch: ReactNode;
+  filters: ReactNode;
+  /** 부서 필터나 검색어가 있으면 모든 묶음을 편다 */
+  forceOpen: boolean;
+  onOpenCompanySchedule?: (date: string, text?: string, planId?: string) => void;
+  onOpenCell: (member: User, date: string, anchor: HTMLElement) => void;
+  onOpenPerson: (member: User) => void;
+  /** 내 빈 칸 누르기 — 바로 새 일정. 없으면(사용 중이 아닌 계정) 상세 창 */
+  onCreate?: (date: string, member: User) => void;
+  /** 끌어 놓기 — copy 면 같은 내용으로 새로 만들고(Ctrl), 아니면 옮긴다 */
+  onMoveItem?: (item: WorkPlanItem, date: string, range?: MinuteRange, copy?: boolean) => void;
+  /** 상세 창이 열린 칸 */
+  selected: { userId: string; date: string } | null;
+  /** 날짜 머리 누르기 — 그날 모두의 일정 */
+  onOpenDay?: (date: string) => void;
+  /** 복사한 업무가 있으면 — 내 칸을 누르면 그날에 붙여넣는다 */
+  onPaste?: (date: string) => void;
+  /** 그날 메모 저장 — 없으면(사용 중이 아닌 계정) 내 칸도 보기만 */
+  onSaveMemo?: (date: string, memoPlan: MemoPlanRef | null, text: string) => Promise<void>;
+}
+
+export function WorkPlanTeamWeekTable({
+  actor,
+  todayStr,
+  weekStart,
+  onWeekChange,
+  members,
+  cellOf,
+  workPlans,
+  viewSwitch,
+  filters,
+  forceOpen,
+  onOpenCompanySchedule,
+  onOpenCell,
+  onOpenPerson,
+  onCreate,
+  onMoveItem,
+  selected,
+  onOpenDay,
+  onPaste,
+  onSaveMemo,
+}: WorkPlanTeamWeekTableProps) {
+  const { compare, deptOrder, deptOf, placedElsewhere } = useWorkPlanRosterOrder();
+  /** 이름 아래 작은 글 — 겸직 부서 묶음에 놓인 사람은 본직 부서, 아니면 직급 */
+  const displayRank = (m: User) => (!isChair(m) && placedElsewhere(m) ? m.dept : rankOf(m));
+  const weekDates = useMemo(() => Array.from({ length: 7 }, (_, i) => plusDays(weekStart, i)), [weekStart]);
+  /** 칸마다 날짜 — 주말 근무도 있어 토·일도 평일과 같은 폭의 한 날씩 */
+  const spanCols = useMemo(() => weekDates.map((d) => [d]), [weekDates]);
+
+  const holidaysQuery = useHolidays();
+  const holidayOf = useMemo(() => {
+    const map = new Map<string, string>();
+    (holidaysQuery.data ?? []).forEach((h) => map.set(h.date, h.name));
+    return map;
+  }, [holidaysQuery.data]);
+
+  /** 날짜 열의 오늘·일요일(공휴일)·토요일 — 선·바탕은 gridLook(월간 표와 같다) */
+  const dayFlags = (date: string) => {
+    const i = weekDates.indexOf(date);
+    return { isToday: date === todayStr, isRed: holidayOf.has(date) || i === 6, isSat: i === 5 };
+  };
+  const colLook = (date: string) => dayColLook(dayFlags(date));
+
+  const companyPlanOf = useMemo(() => {
+    const map = new Map<string, WorkPlan>();
+    for (const p of workPlans) if (p.ownerUserId === '__COMPANY__') map.set(p.date, p);
+    return map;
+  }, [workPlans]);
+
+  const groups = useMemo(
+    () => groupRoster(chairToCommittee(members, isChair), { deptOrder, compare, deptOf: (m) => (isChair(m) ? m.dept : deptOf(m)) }),
+    [members, deptOrder, compare, deptOf],
+  );
+
+  // 접은 부서 — 처음엔 모두 펼친다(모든 사람이 보이게)
+  const [closed, setClosed] = useState<Set<string>>(() => new Set());
+  const isOpen = (key: string) => forceOpen || !closed.has(key);
+  /** 마우스 옆 안내 — 누구의 며칠인지만(글자 최소) */
+  const [hover, setHover] = useState<{ name: string; date: string; x: number; y: number } | null>(null);
+  const toggle = (key: string) =>
+    setClosed((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+
+
+  /** 상세 창을 연 줄 — 같은 사람이 두 줄(내 일정·부서 안)에 있어도 누른 줄만 테두리 */
+  const [selectedRow, setSelectedRow] = useState<string | null>(null);
+  const [dragged, setDragged] = useState<WorkPlanItem | null>(null);
+  const [dropDate, setDropDate] = useState<string | null>(null);
+  /** 놓으려는 칸에 Ctrl 을 누르고 있나(복사) */
+  const [dropCopy, setDropCopy] = useState(false);
+
+  // 날짜 머리를 상단 바 바로 아래에 붙인다 — 상단 바 높이를 재서 쓴다
+  const barRef = useRef<HTMLDivElement>(null);
+  const [barHeight, setBarHeight] = useState(0);
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBarHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const headRef = useRef<HTMLTableSectionElement>(null);
+  const [headHeight, setHeadHeight] = useState(0);
+  useEffect(() => {
+    const el = headRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setHeadHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const first = weekDates[0];
+  const last = weekDates[6];
+  // 주차 — 수요일이 든 달 기준(weekOfMonth, 월간·내 주간과 같다)
+
+  const cellKey = (userId: string, date: string) => `${userId}|${date}`;
+
+  /** 한 칸의 줄 글 — 일정이 몇 건이든 모두 보인다(칸이 그만큼 길어진다) */
+  const renderLines = (member: User, dates: string[], skip?: Set<string>) => {
+    const isMe = member.id === actor.id;
+    // skip — 여러 칸에 걸쳐 한 줄로 따로 그리는 일정(출장 등)은 칸 안에서 빼고
+    const rows = dates.flatMap((date) => cellOf(member.id, date).entries.filter((entry) => !skip?.has(entry.key)).map((entry) => ({ date, entry })));
+    return (
+      <>
+        <div className={ENTRY_GAP}>
+          {rows.map(({ date, entry }) => {
+            const line = (
+              <EntryLine
+                entry={entry}
+                wrap
+                className={dates.length > 1 ? 'pl-1' : ''}
+              />
+            );
+            const prefix = dates.length > 1 ? <span className="w-3 shrink-0 text-[0.6875rem] text-ink3">{WEEKDAYS[weekDates.indexOf(date)]}</span> : null;
+            const item = entry.item;
+            const draggable = isMe && !!onMoveItem && !!item && canMoveEntry(entry, actor.id);
+            return (
+              <div
+                key={`${date}-${entry.key}`}
+                className={`flex items-center ${draggable && dragged?.id === item!.id ? 'opacity-50' : ''}`}
+                draggable={draggable || undefined}
+                onDragStart={
+                  draggable
+                    ? (e) => {
+                        e.dataTransfer.effectAllowed = 'copyMove';
+                        e.dataTransfer.setData('text/plain', item!.title);
+                        setDragged(item!);
+                      }
+                    : undefined
+                }
+                onDragEnd={draggable ? () => { setDragged(null); setDropDate(null); } : undefined}
+              >
+                {prefix}
+                <div className="min-w-0 flex-1">{line}</div>
+              </div>
+            );
+          })}
+        </div>
+      </>
+    );
+  };
+
+  /** 그날 메모 — 운영과 같은 서식 메모 칸(굵게·체크 상자 등), 칸 맨 아래에 붙는다. 모든 사람 칸에 보이고, 내 칸만 눌러서 쓴다 */
+  const renderMemo = (member: User, date: string) => {
+    const cell = cellOf(member.id, date);
+    const isMe = member.id === actor.id;
+    return (
+      <CellMemo
+        key={`${cell.memoPlan?.id ?? 'new'}|${cell.memo ?? ''}`}
+        text={cell.memo}
+        label={`${displayName(member)} ${Number(date.slice(5, 7))}월 ${Number(date.slice(8))}일 메모`}
+        onSave={isMe && onSaveMemo ? (text) => onSaveMemo(date, cell.memoPlan, text) : undefined}
+        look={{ memo: 'text-[0.6875rem]', mark: 10 }}
+      />
+    );
+  };
+
+  const dayHead = (date: string, i: number) => {
+    const isToday = date === todayStr;
+    const holiday = holidayOf.get(date);
+    // 일요일·공휴일 빨강, 토요일 파랑
+    const tone = dayHeadTone(dayFlags(date));
+    const look = colLook(date);
+    return (
+      <th
+        key={date}
+        onClick={onOpenDay ? () => onOpenDay(date) : undefined}
+        title={onOpenDay ? '그날 모두의 일정 보기' : undefined}
+        className={`border-b border-b-border-hi ${look.edge} px-2 py-1.5 text-left text-[0.8125rem] font-semibold ${isToday ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300' : `${look.bg} ${tone}`} ${onOpenDay ? 'cursor-pointer' : ''}`}
+      >
+        {WEEKDAYS[i]} {Number(date.slice(8))}
+        {isToday && <span className="font-normal"> · 오늘</span>}
+        {holiday && <span className="ml-1 text-[0.6875rem] font-normal">{holiday}</span>}
+      </th>
+    );
+  };
+
+  const cols = (
+    <colgroup>
+      <col style={{ width: rem(100) }} />
+      {weekDates.map((d) => (
+        <col key={d} />
+      ))}
+    </colgroup>
+  );
+
+  /** 칸 — 가로 선(사람 구분)은 border, 세로 선은 colLook 이 준다 */
+  const tdBase = `group/cell relative h-px ${PERSON_EDGE} px-1.5 py-1 align-top`;
+
+  const renderCell = (member: User, dates: string[], tint: string, rowKey: string) => {
+    const date = dates[0];
+    const key = `${cellKey(member.id, date)}${dates.length > 1 ? '+' : ''}`;
+    const isMe = member.id === actor.id;
+    const count = dates.reduce((n, d) => n + cellOf(member.id, d).entries.length, 0);
+    const empty = count === 0 && !(dates.length === 1 && cellOf(member.id, date).memo);
+    const isSelected = selected?.userId === member.id && dates.includes(selected.date) && selectedRow === rowKey;
+    const canAdd = isMe && !!onCreate && !onPaste;
+    const droppable = isMe && dragged !== null && dates.length === 1;
+    // 여러 날 출장·휴가 — 시작 칸에서 한 줄로 길게 그리고, 걸친 칸은 그만큼 위를 비운다
+    const col = weekDates.indexOf(date);
+    const spans = weekSpans(spanCols, (d) => cellOf(member.id, d).entries);
+    const covering = spans.filter((sp) => sp.start <= col && col <= sp.end);
+    const lanes = covering.length ? Math.max(...covering.map((sp) => sp.lane)) + 1 : 0;
+    const starting = spans.filter((sp) => sp.start === col);
+    return (
+      <td
+        key={key}
+        onMouseMove={(e) => {
+          setHover({ name: displayName(member), date, x: e.clientX, y: e.clientY });
+        }}
+        onMouseLeave={() => setHover(null)}
+        onClick={(e) => {
+          // 붙여넣기 중이면 내 칸에 붙여넣기, 내 빈 칸은 바로 새 일정, 나머지는 칸 옆 상세
+          if (isMe && onPaste) onPaste(date);
+          else if (isMe && empty && onCreate && dates.length === 1) onCreate(date, member);
+          else {
+            setSelectedRow(rowKey);
+            onOpenCell(member, date, e.currentTarget);
+          }
+        }}
+        onDragOver={
+          droppable
+            ? (e) => {
+                e.preventDefault();
+                const copy = isCopyGesture(e);
+                e.dataTransfer.dropEffect = copy ? 'copy' : 'move';
+                if (dropDate !== date) setDropDate(date);
+                if (dropCopy !== copy) setDropCopy(copy);
+              }
+            : undefined
+        }
+        onDrop={
+          droppable
+            ? (e) => {
+                e.preventDefault();
+                const copy = isCopyGesture(e);
+                if (dragged && (copy || dragged.date !== date)) onMoveItem?.(dragged, date, undefined, copy);
+                setDragged(null);
+                setDropDate(null);
+              }
+            : undefined
+        }
+        title={isMe && onPaste ? '여기에 붙여넣기' : undefined}
+        className={`${tdBase} ${isMe && onPaste ? 'cursor-copy hover:!bg-teal-soft/20' : 'cursor-pointer'} ${tint} ${
+          isSelected ? 'outline outline-1 -outline-offset-1 outline-sky-400/70' : ''
+        } ${droppable && dropDate === date ? 'outline outline-2 -outline-offset-2 outline-teal' : ''}`}
+      >
+        {droppable && dropDate === date && dropCopy && <span className={COPY_BADGE_CLASS}>+ 복사</span>}
+        {/* 칸 높이를 다 채우는 세로 줄 — 위는 일정, 맨 아래는 메모 */}
+        <div className="flex h-full flex-col">
+        {lanes > 0 && <div style={{ height: rem(lanes * SPAN_LANE) }} />}
+        {starting.map((sp) => {
+          const days = sp.end - sp.start + 1;
+          return (
+            <div
+              key={sp.key}
+              className={`absolute z-[1] rounded-r ${SPAN_FILL[lineToneOf(sp.entry)]}`}
+              style={{
+                top: rem(4 + sp.lane * SPAN_LANE),
+                left: rem(6),
+                width: `calc(${days} * 100% + ${days - 1}px - ${rem(12)})`,
+              }}
+            >
+              {/* 여러 날이라 종일 표시는 빼고 제목만. 걸친 칸의 + 는 마우스를 올릴 때만 */}
+              <EntryLine entry={sp.entry} hideTime />
+            </div>
+          );
+        })}
+        <div className={`min-h-[1.375rem] ${canAdd ? 'pr-5' : ''}`}>{renderLines(member, dates, new Set(spans.map((sp) => sp.key)))}</div>
+        {dates.length === 1 && <div className="mt-auto">{renderMemo(member, date)}</div>}
+        </div>
+        {canAdd && (
+          <button
+            type="button"
+            aria-label={`${Number(date.slice(5, 7))}월 ${Number(date.slice(8))}일 일정 추가`}
+            title="일정 추가"
+            onClick={(e) => {
+              e.stopPropagation();
+              onCreate!(date, member);
+            }}
+            className={`absolute right-1 top-1 z-[2] grid h-[1.125rem] w-[1.125rem] place-items-center rounded text-ink3 transition-opacity hover:text-ink2 hover:opacity-100 group-hover/cell:opacity-80 ${lanes > 0 ? 'opacity-0' : 'opacity-50'}`}
+          >
+            <Plus size={13} strokeWidth={2.5} />
+          </button>
+        )}
+      </td>
+    );
+  };
+
+  /** 나 — 표에 있을 때만 맨 위에 고정 */
+  const pinned = members.find((m) => m.id === actor.id) ?? null;
+
+  /** 사람 한 줄 — dim 은 고정 줄과 겹치는 내 줄 */
+  const personRow = (member: User, o: { key: string; dim?: boolean }) => {
+    const isMe = member.id === actor.id;
+    const unwritten = isUnwrittenWeek(member.id, cellOf, todayStr, weekDates);
+    const cellLook = (d: string) => {
+      const look = colLook(d);
+      return `${look.edge} ${look.bg}`;
+    };
+    return (
+      <tr
+        key={o.key}
+        className={`group/row bg-panel ${o.dim ? 'text-ink3 [&_*]:!text-ink3' : ''} hover:bg-[#fafbfc] dark:hover:bg-panel-alt/20`}
+      >
+        <th
+          scope="row"
+          onClick={() => onOpenPerson(member)}
+          className={`${NAME_COL} cursor-pointer ${PERSON_EDGE} px-2 py-1 text-left align-top font-normal`}
+        >
+          <div className="flex items-center gap-1">
+            {/* 이번 주 미작성 — 이름을 진한 주황으로(글자를 덧붙이지 않는다) */}
+            <span className={`truncate ${NAME_TEXT} ${unwritten ? 'text-orange-700 dark:text-orange-300' : 'text-ink'}`} title={unwritten ? '이번 주 미작성' : undefined}>
+              {displayName(member)}
+            </span>
+            <BirthdayMark userId={member.id} />
+            {isMe && <span className="rounded bg-teal-soft/60 px-1 text-[0.6875rem] font-bold text-teal">나</span>}
+          </div>
+          <div className={`truncate ${RANK_TEXT} leading-tight text-ink3`}>{displayRank(member)}</div>
+        </th>
+        {weekDates.map((d) => renderCell(member, [d], cellLook(d), o.key))}
+      </tr>
+    );
+  };
+
+  /**
+   * 묶음 머리 줄 — 표 폭 전체를 가로지르는 한 줄(부서명·인원·오늘 휴가·외근). 아래로 내려도 날짜 머리 밑에 붙어
+   * 지금 보고 있는 부서가 보인다. onToggle 이 있으면 눌러서 접고 편다.
+   */
+  const groupHead = (o: { key: string; label: ReactNode; opened?: boolean; onToggle?: () => void; children?: ReactNode; tone?: string }) => (
+    <tr key={`head-${o.key}`}>
+      <th
+        colSpan={8}
+        onClick={o.onToggle}
+        title={o.onToggle ? (o.opened ? '부서 접기' : '부서 펼치기') : undefined}
+        className={`sticky z-20 ${GROUP_TOP_EDGE} border-b border-b-border-hi px-2 py-1 text-left font-normal ${o.tone ?? 'bg-[#e9edf2] dark:bg-panel-alt'} ${o.onToggle ? 'cursor-pointer select-none' : ''}`}
+        style={{ top: `calc(var(--shell-top) + ${barHeight + headHeight}px)` }}
+      >
+        <div className="flex flex-wrap items-baseline gap-x-2 text-[0.6875rem] leading-tight">
+          {o.onToggle && <span className="w-2.5 shrink-0 text-[0.6875rem] text-ink3">{o.opened ? '▾' : '▸'}</span>}
+          <span className="text-[0.8125rem] font-semibold text-ink2">{o.label}</span>
+          {o.children}
+        </div>
+      </th>
+    </tr>
+  );
+
+  return (
+    <div className="space-y-2">
+      {/* 상단 바 — 스크롤해도 위에 붙는다 */}
+      <div ref={barRef} className="sticky top-[var(--shell-top)] z-40">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-panel px-2 py-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            {viewSwitch}
+            <span aria-hidden className="mx-0.5 h-4 w-px bg-border" />
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => onWeekChange(plusDays(weekStart, -7))} aria-label="지난주" className="grid h-7 w-7 place-items-center rounded-md text-ink3 transition-colors hover:bg-panel-alt hover:text-ink">
+                <ChevronLeft size={16} />
+              </button>
+              <button type="button" onClick={() => onWeekChange(mondayOfDate(todayStr))} className="h-7 rounded-md px-2 text-[0.75rem] font-semibold text-ink2 transition-colors hover:bg-panel-alt hover:text-ink">
+                이번 주
+              </button>
+              <button type="button" onClick={() => onWeekChange(plusDays(weekStart, 7))} aria-label="다음 주" className="grid h-7 w-7 place-items-center rounded-md text-ink3 transition-colors hover:bg-panel-alt hover:text-ink">
+                <ChevronRight size={16} />
+              </button>
+            </div>
+            <h2 className="ml-1 text-[0.875rem] font-bold text-ink">
+              {weekOfMonthLabel(first)}
+              <span className="ml-1.5 text-[0.75rem] font-medium text-ink3">
+                {md(first)} ~ {md(last)}
+              </span>
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {/* 부서 모두 펼치기·접기 — 따로 줄을 두지 않고 필터 앞에 */}
+            {!forceOpen && (
+              <div className="flex items-center gap-1.5 px-1 text-[0.75rem] text-ink3">
+                <button type="button" onClick={() => setClosed(new Set())} className="hover:text-ink">
+                  모두 펼치기
+                </button>
+                <span aria-hidden>·</span>
+                <button type="button" onClick={() => setClosed(new Set(groups.map((g) => g.key)))} className="hover:text-ink">
+                  모두 접기
+                </button>
+                <span aria-hidden className="ml-1 h-4 w-px bg-border" />
+              </div>
+            )}
+            {filters}
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-border-hi bg-panel [overflow-x:clip]">
+        <table className="w-full table-fixed border-collapse text-left">
+          {cols}
+          <thead ref={headRef} className="sticky z-30 bg-panel" style={{ top: `calc(var(--shell-top) + ${barHeight}px)` }}>
+            <tr>
+              <th className={`${NAME_COL} border-b border-b-border-hi px-2 py-1.5 text-[0.8125rem] font-semibold text-ink3`}>이름</th>
+              {weekDates.map((d, i) => dayHead(d, i))}
+            </tr>
+          </thead>
+          <tbody>
+            {/* 중요 일정 — 전사 공통 */}
+            <tr>
+              <th className={`${IMPORTANT_HEAD} border-b border-b-border px-2 py-1 text-[0.75rem] font-bold`}>중요 일정</th>
+              {weekDates.map((date) => {
+                const plan = companyPlanOf.get(date);
+                const text = plan?.content?.trim() ?? '';
+                return (
+                  <td
+                    key={date}
+                    onClick={() => onOpenCompanySchedule?.(date, text, plan?.id)}
+                    className={`group/cell cursor-pointer border-b border-b-border ${colLook(date).edge} ${IMPORTANT_CELL_BG} px-2 py-1 align-top text-[0.75rem] text-rose-600`}
+                  >
+                    {text ? (
+                      <ImportantScheduleText text={text} />
+                    ) : (
+                      <span className="text-[0.6875rem] text-ink3 opacity-0 group-hover/cell:opacity-70">+ 등록</span>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+
+            {groups.length === 0 && (
+              <tr>
+                <td colSpan={8} className="py-8 text-center text-[0.75rem] text-ink3">
+                  조회된 직원이 없습니다.
+                </td>
+              </tr>
+            )}
+
+            {/* 내 일정 — 중요 일정 바로 아래 고정 */}
+            {pinned && (
+              <Fragment key="pinned">
+                {groupHead({ key: 'pinned', label: <span className="text-sky-700 dark:text-sky-300">내 일정</span>, tone: 'bg-sky-50 dark:bg-sky-950/40' })}
+                {personRow(pinned, { key: 'pinned' })}
+              </Fragment>
+            )}
+
+            {groups.map((group) => {
+              const opened = isOpen(group.key);
+              const sum = summarizeGroup(group.members, cellOf, todayStr, weekDates);
+              return (
+                <Fragment key={group.key}>
+                  {groupHead({
+                    key: group.key,
+                    label: group.label,
+                    opened,
+                    onToggle: () => toggle(group.key),
+                    children: (
+                      <>
+                        <span className="text-ink3">{group.members.length}명</span>
+                        {sum.leave > 0 && <span className="text-[#6f630f] dark:text-yellow-300">휴가 {sum.leave}</span>}
+                        {sum.outside > 0 && <span className="text-[#155f8d] dark:text-sky-300">외근·출장 {sum.outside}</span>}
+                        {/* 접었을 때 — 누가 있는지 이름만 */}
+                        {!opened && (
+                          <span className="min-w-0 truncate text-ink3">
+                            {group.members.slice(0, 8).map((m, i) => (
+                              <Fragment key={m.id}>
+                                {i > 0 && ', '}
+                                <span className={isUnwrittenWeek(m.id, cellOf, todayStr, weekDates) ? 'text-orange-700 dark:text-orange-300' : ''}>{displayName(m)}</span>
+                              </Fragment>
+                            ))}
+                            {group.members.length > 8 ? ` 외 ${group.members.length - 8}명` : ''}
+                          </span>
+                        )}
+                      </>
+                    ),
+                  })}
+                  {opened &&
+                    group.members.map((member) =>
+                      personRow(member, {
+                        key: `${group.key}-${member.id}`,
+                        dim: !!pinned && member.id === actor.id,
+                      }),
+                    )}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* 마우스 옆 안내 — 누구·며칠. 상세 창이 열려 있으면 숨긴다 */}
+      {hover && !selected && (
+        <div
+          role="tooltip"
+          className="pointer-events-none fixed z-50 rounded bg-ink/85 px-1.5 py-0.5 text-[0.6875rem] text-panel"
+          style={{ left: hover.x + 12, top: hover.y + 14 }}
+        >
+          {hover.name} · {Number(hover.date.slice(8))}일 {WEEKDAYS[weekDates.indexOf(hover.date)] ?? ''}
+        </div>
+      )}
+    </div>
+  );
+}

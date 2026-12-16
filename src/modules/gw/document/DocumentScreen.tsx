@@ -28,6 +28,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { useDocument } from '@/features/document/useDocument';
 import { DateInput } from '@/shared/ui/form/DateInput';
 import { useDepartments } from '@/features/department/useDepartments';
+import { rem } from '@/shared/lib/uiScale';
 
 export default function DocumentScreen() {
   const { user } = useAuth();
@@ -300,10 +301,10 @@ export default function DocumentScreen() {
   };
 
   return (
-    <div className="flex h-full w-full gap-5 bg-panel p-6 text-[12.5px] text-ink relative overflow-hidden">
+    <div className="flex h-full w-full gap-5 bg-panel p-6 text-[0.78125rem] text-ink relative overflow-hidden">
       
       {/* ── 좌측 문서함 관리 사이드바 ── */}
-      <aside className="w-[240px] shrink-0 flex flex-col gap-4 rounded-xl border border-border bg-panel p-4 shadow-sm select-none overflow-y-auto max-h-[calc(100vh/var(--font-scale,1)-140px)]">
+      <aside className="w-[15rem] shrink-0 flex flex-col gap-4 rounded-xl border border-border bg-panel p-4 shadow-sm select-none overflow-y-auto max-h-[calc(100vh-8.75rem)]">
         <div className="flex items-center justify-between border-b border-border pb-2 shrink-0">
           <h2 className="text-sm font-extrabold text-navy flex items-center gap-2">
             <FolderGit2 size={16} className="text-teal" />
@@ -319,7 +320,7 @@ export default function DocumentScreen() {
               setActiveSubCategory('all');
               setSelectedDocId(null);
             }}
-            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left font-bold text-[12px] transition-all ${
+            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left font-bold text-[0.75rem] transition-all ${
               activeCategory === 'public' && activeSubCategory === 'all'
                 ? 'bg-teal/10 text-teal'
                 : 'text-ink hover:bg-panel-alt'
@@ -343,7 +344,7 @@ export default function DocumentScreen() {
                   setActiveSubCategory(sub.id);
                   setSelectedDocId(null);
                 }}
-                className={`flex w-full items-center gap-2 py-1 px-2 rounded text-left transition-colors text-[11px] font-semibold ${
+                className={`flex w-full items-center gap-2 py-1 px-2 rounded text-left transition-colors text-[0.6875rem] font-semibold ${
                   activeCategory === 'public' && activeSubCategory === sub.id
                     ? 'text-teal font-extrabold bg-teal-soft/20'
                     : 'text-ink3 hover:text-ink hover:bg-panel-alt/50'
@@ -364,7 +365,7 @@ export default function DocumentScreen() {
               setActiveSubCategory('all');
               setSelectedDocId(null);
             }}
-            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left font-bold text-[12px] transition-all ${
+            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left font-bold text-[0.75rem] transition-all ${
               activeCategory === 'dept' && activeSubCategory === 'all'
                 ? 'bg-teal/10 text-teal'
                 : 'text-ink hover:bg-panel-alt'
@@ -379,13 +380,13 @@ export default function DocumentScreen() {
             {deptFolders.map(({ id, name: deptName, depth }) => (
               <button
                 key={id}
-                style={{ paddingLeft: 8 + depth * 10 }}
+                style={{ paddingLeft: rem(8 + depth * 10) }}
                 onClick={() => {
                   setActiveCategory('dept');
                   setActiveSubCategory(id);
                   setSelectedDocId(null);
                 }}
-                className={`flex w-full items-center gap-2 py-1 px-2 rounded text-left transition-colors text-[11px] font-semibold ${
+                className={`flex w-full items-center gap-2 py-1 px-2 rounded text-left transition-colors text-[0.6875rem] font-semibold ${
                   activeCategory === 'dept' && activeSubCategory === id
                     ? 'text-teal font-extrabold bg-teal-soft/20'
                     : 'text-ink3 hover:text-ink hover:bg-panel-alt/50'
@@ -406,7 +407,7 @@ export default function DocumentScreen() {
               setActiveSubCategory('all');
               setSelectedDocId(null);
             }}
-            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left font-bold text-[12px] transition-all ${
+            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left font-bold text-[0.75rem] transition-all ${
               activeCategory === 'personal' && activeSubCategory === 'all'
                 ? 'bg-teal/10 text-teal'
                 : 'text-ink hover:bg-panel-alt'
@@ -429,7 +430,7 @@ export default function DocumentScreen() {
                   setActiveSubCategory(sub.id);
                   setSelectedDocId(null);
                 }}
-                className={`flex w-full items-center gap-2 py-1 px-2 rounded text-left transition-colors text-[11px] font-semibold ${
+                className={`flex w-full items-center gap-2 py-1 px-2 rounded text-left transition-colors text-[0.6875rem] font-semibold ${
                   activeCategory === 'personal' && activeSubCategory === sub.id
                     ? 'text-teal font-extrabold bg-teal-soft/20'
                     : 'text-ink3 hover:text-ink hover:bg-panel-alt/50'
@@ -449,7 +450,7 @@ export default function DocumentScreen() {
             setActiveSubCategory('all');
             setSelectedDocId(null);
           }}
-          className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-bold text-[11px] transition-all mt-4 border border-dashed ${
+          className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-bold text-[0.6875rem] transition-all mt-4 border border-dashed ${
             activeCategory === 'all'
               ? 'border-teal bg-teal-soft/20 text-teal'
               : 'border-border text-ink3 hover:border-ink hover:text-ink'
@@ -477,7 +478,7 @@ export default function DocumentScreen() {
                     }`}
               </span>
             </h1>
-            <p className="text-[11px] text-ink3 mt-0.5">회사의 공식 규정서, 부서 업무 파일 및 개인 문서의 체계적 보관소입니다.</p>
+            <p className="text-[0.6875rem] text-ink3 mt-0.5">회사의 공식 규정서, 부서 업무 파일 및 개인 문서의 체계적 보관소입니다.</p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -488,7 +489,7 @@ export default function DocumentScreen() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="문서명 검색"
-                className="h-8 w-full rounded-lg border border-border-hi bg-panel px-3 pr-7 text-[11px] outline-none focus:border-teal"
+                className="h-8 w-full rounded-lg border border-border-hi bg-panel px-3 pr-7 text-[0.6875rem] outline-none focus:border-teal"
               />
               <Search size={13} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink3 pointer-events-none" />
             </div>
@@ -497,7 +498,7 @@ export default function DocumentScreen() {
             {hasWriteAccess && (
               <button
                 onClick={() => setIsDocModalOpen(true)}
-                className="rounded-lg bg-teal px-3.5 py-1.5 font-bold text-white shadow-xs hover:opacity-90 transition-opacity text-[11.5px]"
+                className="rounded-lg bg-teal px-3.5 py-1.5 font-bold text-white shadow-xs hover:opacity-90 transition-opacity text-[0.71875rem]"
               >
                 ＋ 문서 등록
               </button>
@@ -507,7 +508,7 @@ export default function DocumentScreen() {
 
         {/* 문서 목록 테이블 */}
         <div className="flex-1 overflow-auto rounded-lg border border-border bg-panel">
-          <table className="w-full border-collapse text-left text-[11.5px]">
+          <table className="w-full border-collapse text-left text-[0.71875rem]">
             <thead>
               <tr className="border-b border-border bg-panel-alt/50 font-bold text-ink2">
                 <th className="p-3">문서명</th>
@@ -535,7 +536,7 @@ export default function DocumentScreen() {
                       }`}
                     >
                       <td className="p-3 text-ink font-semibold flex items-center gap-1.5 min-w-0">
-                        {d.isRule && <span className="text-[10px] font-extrabold text-teal bg-teal-soft border border-teal/20 rounded px-1 shrink-0">규정</span>}
+                        {d.isRule && <span className="text-[0.625rem] font-extrabold text-teal bg-teal-soft border border-teal/20 rounded px-1 shrink-0">규정</span>}
                         <span className="truncate hover:text-teal transition-colors">{d.name}</span>
                       </td>
                       <td className="p-3 text-ink2">{d.category === 'public' ? (d.subCategory === 'rule' ? '규정' : d.subCategory === 'manual' ? '매뉴얼' : '서식') : (d.category === 'dept' ? '부서' : '개인')}</td>
@@ -545,7 +546,7 @@ export default function DocumentScreen() {
                         {d.isRule ? d.version : <span className="text-ink3 font-normal">-</span>}
                       </td>
                       <td className="p-3 text-center">
-                        <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${
+                        <span className={`text-[0.5625rem] font-bold px-1.5 py-0.5 rounded border ${
                           ext === 'PDF' ? 'bg-red-soft/20 border-red/20 text-red' : 'bg-blue-soft/20 border-blue/20 text-blue'
                         }`}>
                           {ext}
@@ -573,11 +574,11 @@ export default function DocumentScreen() {
             className="fixed inset-0 bg-black/25 z-40"
           />
 
-          <div className="fixed right-0 top-0 h-full w-[460px] shadow-2xl z-50 bg-panel border-l border-border flex flex-col justify-between transition-transform duration-300 transform translate-x-0">
+          <div className="fixed right-0 top-0 h-full w-[28.75rem] shadow-2xl z-50 bg-panel border-l border-border flex flex-col justify-between transition-transform duration-300 transform translate-x-0">
             {/* Drawer 헤더 */}
             <div className="p-4 border-b border-border flex items-center justify-between shrink-0 bg-panel-alt/10">
               <div>
-                <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-teal-soft border border-teal/20 text-teal uppercase">
+                <span className="text-[0.5625rem] font-extrabold px-1.5 py-0.5 rounded bg-teal-soft border border-teal/20 text-teal uppercase">
                   {selectedDoc.isRule ? '규정 문서' : '일반 문서'}
                 </span>
                 <h3 className="font-extrabold text-ink text-sm mt-1">{selectedDoc.name}</h3>
@@ -595,7 +596,7 @@ export default function DocumentScreen() {
               
               {/* 규정 문서일 경우 상단에 시행일 및 개정사유 표시 */}
               {selectedDoc.isRule && (
-                <div className="bg-teal-soft/10 border border-teal/20 rounded-xl p-3.5 space-y-2 text-[11.5px]">
+                <div className="bg-teal-soft/10 border border-teal/20 rounded-xl p-3.5 space-y-2 text-[0.71875rem]">
                   <div className="flex justify-between items-center">
                     <span className="font-bold text-teal flex items-center gap-1">
                       <Pin size={13} /> 시행 버전: {activeDocDisplay.version}
@@ -611,7 +612,7 @@ export default function DocumentScreen() {
               )}
 
               {/* 문서 정보 리스트 */}
-              <div className="grid grid-cols-2 gap-3 text-[11.5px] border-b border-border/40 pb-4">
+              <div className="grid grid-cols-2 gap-3 text-[0.71875rem] border-b border-border/40 pb-4">
                 <div>
                   <span className="text-ink3 block">관리부서</span>
                   <span className="font-semibold text-ink mt-0.5 block">{selectedDoc.dept}</span>
@@ -635,14 +636,14 @@ export default function DocumentScreen() {
               {/* 문서 설명 */}
               {activeDocDisplay.desc && (
                 <div className="space-y-1">
-                  <span className="text-ink3 text-[11px] block">문서 설명</span>
-                  <p className="text-[12px] text-ink2 leading-relaxed whitespace-pre-wrap">{activeDocDisplay.desc}</p>
+                  <span className="text-ink3 text-[0.6875rem] block">문서 설명</span>
+                  <p className="text-[0.75rem] text-ink2 leading-relaxed whitespace-pre-wrap">{activeDocDisplay.desc}</p>
                 </div>
               )}
 
               {/* PDF 미리보기 (MVP PDF 뷰어 연동) */}
               <div className="rounded-xl border border-border bg-panel-alt/30 overflow-hidden flex flex-col">
-                <div className="bg-panel-alt border-b border-border p-2.5 flex items-center justify-between text-[11px]">
+                <div className="bg-panel-alt border-b border-border p-2.5 flex items-center justify-between text-[0.6875rem]">
                   <span className="font-bold text-ink2 flex items-center gap-1.5">
                     <FileText size={13} className="text-teal" />
                     <span>브라우저 미리보기 (PDF v1.0)</span>
@@ -652,12 +653,12 @@ export default function DocumentScreen() {
                 <div className="h-56 p-4 flex flex-col items-center justify-center text-center bg-panel space-y-2">
                   <Search size={32} className="text-ink3 opacity-30" />
                   <div className="space-y-1">
-                    <p className="font-bold text-ink2 text-[12px]">{activeDocDisplay.attachments[0] || '가상문서_미리보기.pdf'}</p>
-                    <p className="text-[10px] text-ink3">본문 내부 미리보기가 MVP로 호환 모드로 렌더링되었습니다.</p>
+                    <p className="font-bold text-ink2 text-[0.75rem]">{activeDocDisplay.attachments[0] || '가상문서_미리보기.pdf'}</p>
+                    <p className="text-[0.625rem] text-ink3">본문 내부 미리보기가 MVP로 호환 모드로 렌더링되었습니다.</p>
                   </div>
                   <button
                     onClick={() => downloadVirtualFile(activeDocDisplay.attachments[0])}
-                    className="mt-2 text-[11px] font-bold text-teal bg-teal-soft/40 hover:bg-teal-soft/60 px-3 py-1 rounded-md transition-colors"
+                    className="mt-2 text-[0.6875rem] font-bold text-teal bg-teal-soft/40 hover:bg-teal-soft/60 px-3 py-1 rounded-md transition-colors"
                   >
                     다운로드하여 전체 읽기
                   </button>
@@ -681,7 +682,7 @@ export default function DocumentScreen() {
                           setRevFileInput('');
                           setIsReviseModalOpen(true);
                         }}
-                        className="text-[10.5px] text-teal hover:underline font-bold"
+                        className="text-[0.65625rem] text-teal hover:underline font-bold"
                       >
                         ＋ 개정안 등록
                       </button>
@@ -698,11 +699,11 @@ export default function DocumentScreen() {
                             isActive ? 'bg-teal-soft/25 font-semibold' : 'hover:bg-panel-alt/30'
                           }`}
                         >
-                          <div className="flex justify-between items-center text-[11px]">
+                          <div className="flex justify-between items-center text-[0.6875rem]">
                             <span className="font-bold text-ink">{v.version}</span>
                             <span className="text-ink3 font-mono">{v.effectiveDate} 시행</span>
                           </div>
-                          <p className="text-[10.5px] text-ink2 mt-1 line-clamp-1">{v.reason}</p>
+                          <p className="text-[0.65625rem] text-ink2 mt-1 line-clamp-1">{v.reason}</p>
                         </div>
                       );
                     })}
@@ -737,9 +738,9 @@ export default function DocumentScreen() {
       {/* ==================== E. 문서함 편집/생성 모달 ==================== */}
       {isBoxModalOpen && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-panel border border-border w-[400px] rounded-xl p-5 shadow-2xl flex flex-col gap-4">
+          <div className="bg-panel border border-border w-[25rem] rounded-xl p-5 shadow-2xl flex flex-col gap-4">
             <div className="flex justify-between items-center border-b border-border pb-2">
-              <span className="font-extrabold text-navy text-[13px] flex items-center gap-1.5">
+              <span className="font-extrabold text-navy text-[0.8125rem] flex items-center gap-1.5">
                 <FolderPlus size={15} className="text-teal" />
                 <span>{editingBoxId ? '문서함 정보 수정' : '신규 문서함 추가'}</span>
               </span>
@@ -793,9 +794,9 @@ export default function DocumentScreen() {
       {/* ==================== F. 신규 문서 등록 모달 ==================== */}
       {isDocModalOpen && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-panel border border-border w-[460px] rounded-xl p-5 shadow-2xl flex flex-col gap-4 max-h-[calc(90vh/var(--font-scale,1))] overflow-y-auto">
+          <div className="bg-panel border border-border w-[28.75rem] rounded-xl p-5 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-border pb-2">
-              <span className="font-extrabold text-navy text-[13px] flex items-center gap-1.5">
+              <span className="font-extrabold text-navy text-[0.8125rem] flex items-center gap-1.5">
                 <FilePlus size={15} className="text-teal" />
                 <span>신규 공식 문서 등록</span>
               </span>
@@ -845,8 +846,8 @@ export default function DocumentScreen() {
               {/* 규정 여부 토글 */}
               <div className="bg-panel-alt/25 p-3 rounded-lg flex items-center justify-between">
                 <div>
-                  <span className="font-bold text-ink block text-[12px]">사내 공식 규정 문서입니까?</span>
-                  <span className="text-[10px] text-ink3">체킹 시 개정 이력 버전관리와 시행일 관리 모델이 작동합니다.</span>
+                  <span className="font-bold text-ink block text-[0.75rem]">사내 공식 규정 문서입니까?</span>
+                  <span className="text-[0.625rem] text-ink3">체킹 시 개정 이력 버전관리와 시행일 관리 모델이 작동합니다.</span>
                 </div>
                 <input
                   type="checkbox"
@@ -916,9 +917,9 @@ export default function DocumentScreen() {
       {/* ==================== G. 규정 개정안 등록 모달 ==================== */}
       {isReviseModalOpen && selectedDoc && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-panel border border-border w-[440px] rounded-xl p-5 shadow-2xl flex flex-col gap-4">
+          <div className="bg-panel border border-border w-[27.5rem] rounded-xl p-5 shadow-2xl flex flex-col gap-4">
             <div className="flex justify-between items-center border-b border-border pb-2">
-              <span className="font-extrabold text-navy text-[13px] flex items-center gap-1.5">
+              <span className="font-extrabold text-navy text-[0.8125rem] flex items-center gap-1.5">
                 <TrendingUp size={15} className="text-teal" />
                 <span>{selectedDoc.name} 개정안 등록</span>
               </span>
@@ -997,20 +998,20 @@ export default function DocumentScreen() {
       {/* ── 기능 제한 공지 모달 ── */}
       {isNoticeOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs select-none text-ink">
-          <div className="w-[400px] rounded-2xl border border-border bg-panel p-6 shadow-2xl flex flex-col gap-4 text-center font-sans">
+          <div className="w-[25rem] rounded-2xl border border-border bg-panel p-6 shadow-2xl flex flex-col gap-4 text-center font-sans">
             <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-amber/10 text-amber">
               <AlertTriangle size={24} />
             </div>
             <div className="space-y-1.5 text-center">
               <h3 className="text-base font-extrabold text-ink">서비스 이용 안내</h3>
-              <p className="text-[12px] text-ink2 leading-relaxed">
+              <p className="text-[0.75rem] text-ink2 leading-relaxed">
                 해당 페이지는 **아직 개발 및 구현 중**이므로<br />
                 실제 기능 및 데이터를 정상적으로 이용할 수 없습니다.
               </p>
             </div>
             <button
               onClick={() => setIsNoticeOpen(false)}
-              className="mt-2 w-full rounded-xl bg-teal py-2.5 font-bold text-white shadow-sm hover:opacity-90 transition-opacity text-[12px]"
+              className="mt-2 w-full rounded-xl bg-teal py-2.5 font-bold text-white shadow-sm hover:opacity-90 transition-opacity text-[0.75rem]"
             >
               확인하였습니다
             </button>

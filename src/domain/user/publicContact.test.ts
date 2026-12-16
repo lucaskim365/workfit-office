@@ -1,21 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { displayEmpNo, hasDisplayEmpNo, publicEmailOf } from './publicContact';
+import { emptyContactText, formatPhone, isPrivateContact } from './publicContact';
 
-test('대표이사·부위원장은 로그인 ID 대신 정해진 사번을 보인다', () => {
-  assert.equal(displayEmpNo({ id: 'U001', empNo: 'login-id' }), '0001');
-  assert.equal(displayEmpNo({ id: 'U019', empNo: 'login-id' }), '0002');
-  assert.equal(hasDisplayEmpNo({ id: 'U019' }), true);
+test('연락처 비공개는 대표이사·부위원장만', () => {
+  assert.equal(isPrivateContact({ id: 'U001' }), true);
+  assert.equal(isPrivateContact({ id: 'U019' }), true);
+  assert.equal(isPrivateContact({ id: 'U003' }), false); // 위원회 소속이어도 비공개 아님
+  assert.equal(emptyContactText({ id: 'U001' }), '비공개');
+  assert.equal(emptyContactText({ id: 'U012' }), '-');
 });
 
-test('그 외 직원은 저장된 사번 그대로이고 공개 이메일 지정이 없다', () => {
-  assert.equal(displayEmpNo({ id: 'U012', empNo: '2505' }), '2505');
-  assert.equal(displayEmpNo({ id: 'U012' }), '');
-  assert.equal(hasDisplayEmpNo({ id: 'U012' }), false);
-  assert.equal(publicEmailOf({ id: 'U012' }), null);
-});
-
-test('공개 이메일은 대표이사만 있다', () => {
-  assert.equal(publicEmailOf({ id: 'U001' }), 'ceo@workfit.kr');
-  assert.equal(publicEmailOf({ id: 'U019' }), null);
+test('전화번호는 000-0000-0000 모양으로', () => {
+  assert.equal(formatPhone('01012345678'), '010-1234-5678');
+  assert.equal(formatPhone('010 1234 5678'), '010-1234-5678');
+  assert.equal(formatPhone('010-1234-5678'), '010-1234-5678');
+  assert.equal(formatPhone('0212345678'), '02-1234-5678');
+  assert.equal(formatPhone('0311234567'), '031-123-4567');
+  assert.equal(formatPhone('010.1234.5678'), '010.1234.5678'); // 다른 글자가 섞이면 그대로
+  assert.equal(formatPhone(''), '');
+  assert.equal(formatPhone(null), '');
 });

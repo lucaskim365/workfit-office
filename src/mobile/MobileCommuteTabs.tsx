@@ -16,7 +16,7 @@ export default function MobileCommuteTabs({ active }: { active: 'me' | 'admin' }
     <button
       type="button"
       onClick={() => key !== active && nav(path, { replace: true })}
-      className={`flex-1 rounded-lg py-1.5 text-[12.5px] font-bold transition-colors ${
+      className={`flex-1 rounded-lg py-1.5 text-[0.78125rem] font-bold transition-colors ${
         key === active ? 'bg-white text-teal shadow-xs' : 'text-ink3 active:bg-white/60'
       }`}
       aria-pressed={key === active}

@@ -146,11 +146,11 @@ export default function MobileResourceScreen() {
             type="button"
             onClick={() => changeTab(item)}
             aria-current={tab === item ? 'page' : undefined}
-            className={`relative flex flex-1 items-center justify-center gap-1 py-2.5 text-[12.5px] font-bold ${tab === item ? 'text-teal' : 'text-ink3'}`}
+            className={`relative flex flex-1 items-center justify-center gap-1 py-2.5 text-[0.78125rem] font-bold ${tab === item ? 'text-teal' : 'text-ink3'}`}
           >
             {TAB_LABELS[item]}
             {item === 'approvals' && pendingApprovals.length > 0 && (
-              <span className="rounded-full bg-amber-500 px-1.5 text-[10px] font-extrabold leading-4 text-white">{pendingApprovals.length}</span>
+              <span className="rounded-full bg-amber-500 px-1.5 text-[0.625rem] font-extrabold leading-4 text-white">{pendingApprovals.length}</span>
             )}
             {tab === item && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-teal" />}
           </button>
@@ -197,7 +197,7 @@ export default function MobileResourceScreen() {
 
       {notice && (
         <div className="pointer-events-none fixed inset-x-0 z-[70] flex justify-center px-4" style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 20px)' }}>
-          <p role="status" className="pointer-events-auto max-w-[420px] rounded-2xl bg-navy px-4 py-3 text-center text-[12.5px] font-semibold text-white shadow-xl" onClick={() => setNotice('')}>
+          <p role="status" className="pointer-events-auto max-w-[26.25rem] rounded-2xl bg-navy px-4 py-3 text-center text-[0.78125rem] font-semibold text-white shadow-xl" onClick={() => setNotice('')}>
             {notice}
           </p>
         </div>

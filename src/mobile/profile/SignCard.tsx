@@ -61,7 +61,7 @@ export default function SignCard({ user }: { user: User }) {
 
   return (
     <Card title="결재 인증 설정">
-      <p className="mb-3 text-[11px] leading-relaxed text-ink3">전자결재 문서 서명란에 표시될 인증 수단을 고르고 등록합니다.</p>
+      <p className="mb-3 text-[0.6875rem] leading-relaxed text-ink3">전자결재 문서 서명란에 표시될 인증 수단을 고르고 등록합니다.</p>
 
       <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-panel-alt p-1" role="radiogroup" aria-label="결재 인증 수단">
         {([['stamp', '인감(도장)'], ['signature', '수필 서명']] as const).map(([type, label]) => {
@@ -74,7 +74,7 @@ export default function SignCard({ user }: { user: User }) {
               aria-checked={selected}
               disabled={busy}
               onClick={() => changeType(type)}
-              className={`rounded-lg py-2 text-[12px] font-bold disabled:opacity-60 ${selected ? 'bg-white text-teal shadow-2xs' : 'text-ink3'}`}
+              className={`rounded-lg py-2 text-[0.75rem] font-bold disabled:opacity-60 ${selected ? 'bg-white text-teal shadow-2xs' : 'text-ink3'}`}
             >
               {label}
             </button>
@@ -84,13 +84,13 @@ export default function SignCard({ user }: { user: User }) {
 
       {usesStamp ? (
         <div className="flex items-center gap-4">
-          <div className="grid h-[96px] w-[96px] shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-dashed border-border bg-panel-alt text-center">
+          <div className="grid h-[6rem] w-[6rem] shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-dashed border-border bg-panel-alt text-center">
             {user.sealUrl ? (
               <img src={user.sealUrl} alt="인감" className="h-full w-full object-contain" />
             ) : (
               <div className="space-y-1">
-                <div className="mx-auto grid h-[52px] w-[52px] place-items-center rounded-full border-2 border-[#c0392b] text-[12px] font-bold text-[#c0392b]">{user.name.slice(-2)}</div>
-                <div className="text-[9px] text-ink3">미등록</div>
+                <div className="mx-auto grid h-[3.25rem] w-[3.25rem] place-items-center rounded-full border-2 border-[#c0392b] text-[0.75rem] font-bold text-[#c0392b]">{user.name.slice(-2)}</div>
+                <div className="text-[0.5625rem] text-ink3">미등록</div>
               </div>
             )}
           </div>
@@ -104,14 +104,14 @@ export default function SignCard({ user }: { user: User }) {
         </div>
       ) : user.signUrl ? (
         <div className="flex items-center gap-3">
-          <div className="grid h-[90px] min-w-0 flex-1 place-items-center overflow-hidden rounded-xl border border-border bg-panel-alt">
+          <div className="grid h-[5.625rem] min-w-0 flex-1 place-items-center overflow-hidden rounded-xl border border-border bg-panel-alt">
             <img src={user.signUrl} alt="등록된 서명" className="h-full w-full object-contain" />
           </div>
           <button type="button" disabled={busy} onClick={deleteSignature} className={`${dangerOutlineButton} shrink-0`}>서명 삭제</button>
         </div>
       ) : (
         <div>
-          <p className="mb-2 text-[11px] text-ink3">아래 빈 칸에 손가락으로 서명을 그려 등록하세요.</p>
+          <p className="mb-2 text-[0.6875rem] text-ink3">아래 빈 칸에 손가락으로 서명을 그려 등록하세요.</p>
           <SignaturePad onSave={saveSignature} saving={busy} />
         </div>
       )}

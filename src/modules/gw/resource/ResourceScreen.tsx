@@ -131,19 +131,19 @@ function LocalResourceScreen() {
     }
   };
 
-  if (loading) return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center text-[12px] font-semibold text-ink3">자원예약을 불러오는 중…</div>;
-  if (queryError) return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center px-5 text-center text-[12px] font-semibold text-red-500">자원예약 데이터를 불러오지 못했습니다.<br />{queryError instanceof Error ? queryError.message : ''}</div>;
-  if (!actor) return <div className="grid min-h-[calc(60vh/var(--font-scale,1))] place-items-center text-[12px] font-semibold text-ink3">사용자 정보를 불러올 수 없습니다.</div>;
+  if (loading) return <div className="grid min-h-[60vh] place-items-center text-[0.75rem] font-semibold text-ink3">자원예약을 불러오는 중…</div>;
+  if (queryError) return <div className="grid min-h-[60vh] place-items-center px-5 text-center text-[0.75rem] font-semibold text-red-500">자원예약 데이터를 불러오지 못했습니다.<br />{queryError instanceof Error ? queryError.message : ''}</div>;
+  if (!actor) return <div className="grid min-h-[60vh] place-items-center text-[0.75rem] font-semibold text-ink3">사용자 정보를 불러올 수 없습니다.</div>;
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[93.75rem] px-4 py-5 sm:px-6 sm:py-6">
       <GwHead
         icon="📦"
         name="자원예약"
         right={
           <div className="flex items-center gap-2">
             {!authenticatedUser && (
-              <select value={actor.id} onChange={(event) => setDemoUserId(event.target.value)} title="사용자 선택" className="h-9 rounded-lg border border-amber/30 bg-amber-soft/30 px-3 text-[10.5px] font-bold text-ink outline-none">
+              <select value={actor.id} onChange={(event) => setDemoUserId(event.target.value)} title="사용자 선택" className="h-9 rounded-lg border border-amber/30 bg-amber-soft/30 px-3 text-[0.65625rem] font-bold text-ink outline-none">
                 {users.filter((user) => user.status === '사용').map((user) => <option key={user.id} value={user.id}>{user.name} · {user.position || user.dept || '사원'}</option>)}
               </select>
             )}
@@ -152,11 +152,11 @@ function LocalResourceScreen() {
         }
       />
 
-      {notice && <div className="mt-4 rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2.5 text-[11px] font-semibold text-teal">{notice}</div>}
+      {notice && <div className="mt-4 rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2.5 text-[0.6875rem] font-semibold text-teal">{notice}</div>}
       {selectedReservationId && !selectedReservation && (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-amber/20 bg-amber-soft/25 px-3 py-2.5 text-[11px] font-semibold text-amber">
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-amber/20 bg-amber-soft/25 px-3 py-2.5 text-[0.6875rem] font-semibold text-amber">
           <span>예약을 조회할 수 없거나 현재 계정에 상세 조회 권한이 없습니다.</span>
-          <button type="button" onClick={closeReservation} className="shrink-0 rounded-md border border-amber/25 px-2 py-1 text-[9.5px] hover:bg-amber-soft/40">닫기</button>
+          <button type="button" onClick={closeReservation} className="shrink-0 rounded-md border border-amber/25 px-2 py-1 text-[0.59375rem] hover:bg-amber-soft/40">닫기</button>
         </div>
       )}
 
@@ -179,13 +179,13 @@ function LocalResourceScreen() {
       >
       <main>
         {activeTab === 'overview' && <ResourceCalendar resources={resources} reservations={reservations} users={users} onReserve={(resource, date) => setModalTarget({ resource, date })} onSelectReservation={(row) => openReservation(row, 'overview')} />}
-        {activeTab === 'request' && <div className="mx-auto max-w-2xl rounded-xl border border-border bg-panel p-5 shadow-sm"><div className="mb-4"><div className="text-[13px] font-bold text-ink">새 예약 신청</div><div className="mt-1 text-[10px] text-ink3">시간과 수량은 저장 시 다시 검증합니다.</div></div><ReservationForm actor={actor} resources={resources} departments={departments} onSuccess={reservationCreated} /></div>}
+        {activeTab === 'request' && <div className="mx-auto max-w-2xl rounded-xl border border-border bg-panel p-5 shadow-sm"><div className="mb-4"><div className="text-[0.8125rem] font-bold text-ink">새 예약 신청</div><div className="mt-1 text-[0.625rem] text-ink3">시간과 수량은 저장 시 다시 검증합니다.</div></div><ReservationForm actor={actor} resources={resources} departments={departments} onSuccess={reservationCreated} /></div>}
         {activeTab === 'my' && <MyReservations actor={actor} reservations={reservations} resources={resources} selectedReservationId={selectedReservationId} onSelectReservation={(row) => openReservation(row, 'my')} />}
         {activeTab === 'approvals' && <ReservationApprovals actor={actor} reservations={reservations} resources={resources} users={users} onSelectReservation={(row) => openReservation(row, 'approvals')} />}
       </main>
       </GwSplit>
 
-      <Modal open={modalTarget !== null} onClose={() => setModalTarget(null)} title="예약 신청" width={Math.min(640, window.innerWidth - 32)}>
+      <Modal open={modalTarget !== null} onClose={() => setModalTarget(null)} title="예약 신청" width={640}>
         {modalTarget && <ReservationForm key={`${modalTarget.resource.id}-${modalTarget.date ?? ''}`} actor={actor} resources={resources} departments={departments} initialResourceId={modalTarget.resource.id} initialDate={modalTarget.date} onSuccess={reservationCreated} onCancel={() => setModalTarget(null)} />}
       </Modal>
       {selectedReservation && (

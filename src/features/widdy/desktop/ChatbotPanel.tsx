@@ -109,17 +109,17 @@ export function ChatbotView({ chat }: { chat: ReturnType<typeof useWiddyChat> })
           return (
             <div key={m.id} className={`flex ${me ? 'justify-end' : 'justify-start'}`}>
               <div className={`flex max-w-[82%] gap-2 ${me ? 'flex-row-reverse' : 'flex-row'}`}>
-                {!me && <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-teal-soft text-[14px] text-teal">✦</span>}
+                {!me && <span className="grid h-[1.875rem] w-[1.875rem] shrink-0 place-items-center rounded-full bg-teal-soft text-[0.875rem] text-teal">✦</span>}
                 <div>
                   <div
                     style={bubbleStyle}
-                    className={`whitespace-pre-line rounded-xl px-3 py-2.5 text-[12px] leading-relaxed shadow-[0_1px_2px_rgba(16,24,48,0.05)] ${me ? '' : 'border border-border bg-panel text-ink'}`}
+                    className={`whitespace-pre-line rounded-xl px-3 py-2.5 text-[0.75rem] leading-relaxed shadow-[0_1px_0.125rem_rgba(16,24,48,0.05)] ${me ? '' : 'border border-border bg-panel text-ink'}`}
                   >
                     {m.status === 'pending' && !m.content ? (
                       // 첫 토큰 도착 전: 타이핑 점 + 안내. 스트리밍으로 content 가 차기 시작하면 아래로 전환.
                       <div className="flex flex-col gap-1.5">
                         <TypingDots />
-                        {m.hint && <span className="text-[11px] leading-snug text-ink3">{m.hint}</span>}
+                        {m.hint && <span className="text-[0.6875rem] leading-snug text-ink3">{m.hint}</span>}
                       </div>
                     ) : (
                       m.content
@@ -127,7 +127,7 @@ export function ChatbotView({ chat }: { chat: ReturnType<typeof useWiddyChat> })
                   </div>
                   {m.attachmentName && (
                     <div className={`mt-1 flex ${me ? 'justify-end' : 'justify-start'}`}>
-                      <span className="inline-flex max-w-[220px] items-center gap-1 truncate rounded-full bg-teal-soft px-2 py-[3px] text-[10px] font-medium text-teal">
+                      <span className="inline-flex max-w-[13.75rem] items-center gap-1 truncate rounded-full bg-teal-soft px-2 py-[0.1875rem] text-[0.625rem] font-medium text-teal">
                         <Paperclip size={10} className="shrink-0" /> {m.attachmentName}
                       </span>
                     </div>
@@ -138,11 +138,11 @@ export function ChatbotView({ chat }: { chat: ReturnType<typeof useWiddyChat> })
                         const name = c.source.split('/').pop() || c.source || c.docId;
                         const label = c.url ? `${name}#${c.chunkIdx}` : name;
                         return c.url ? (
-                          <a key={i} href={c.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2 py-[3px] text-[10px] font-medium text-teal hover:underline">
+                          <a key={i} href={c.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2 py-[0.1875rem] text-[0.625rem] font-medium text-teal hover:underline">
                             <Paperclip size={10} className="shrink-0" /> {label}
                           </a>
                         ) : (
-                          <span key={i} className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2 py-[3px] text-[10px] font-medium text-teal">
+                          <span key={i} className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2 py-[0.1875rem] text-[0.625rem] font-medium text-teal">
                             <Paperclip size={10} className="shrink-0" /> {label}
                           </span>
                         );
@@ -157,14 +157,14 @@ export function ChatbotView({ chat }: { chat: ReturnType<typeof useWiddyChat> })
         {/* 시작 화면(인사말만): 샘플 질문 칩 — 클릭 시 바로 전송 */}
         {messages.length <= 1 && !isSending && (
           <div className="mt-1 flex flex-col gap-1.5">
-            <span className="px-1 text-[10.5px] font-medium text-ink3">💡 이렇게 물어보세요</span>
+            <span className="px-1 text-[0.65625rem] font-medium text-ink3">💡 이렇게 물어보세요</span>
             <div className="flex flex-col items-start gap-1.5">
               {SAMPLE_QUESTIONS.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => send(q)}
-                  className="rounded-full border border-border bg-panel px-3 py-1.5 text-left text-[11.5px] text-ink hover:border-teal hover:bg-teal-soft hover:text-teal"
+                  className="rounded-full border border-border bg-panel px-3 py-1.5 text-left text-[0.71875rem] text-ink hover:border-teal hover:bg-teal-soft hover:text-teal"
                 >
                   {q}
                 </button>
@@ -179,14 +179,14 @@ export function ChatbotView({ chat }: { chat: ReturnType<typeof useWiddyChat> })
         {file && (
           <div className="mb-2 flex items-center gap-2 rounded-lg border border-border bg-teal-soft/40 px-2.5 py-1.5">
             <Paperclip size={13} className="text-teal shrink-0" />
-            <span className="flex-1 truncate text-[11px] text-ink">{file.name}</span>
-            <span className="shrink-0 text-[10px] text-ink3">{(file.size / 1024 / 1024).toFixed(1)}MB</span>
+            <span className="flex-1 truncate text-[0.6875rem] text-ink">{file.name}</span>
+            <span className="shrink-0 text-[0.625rem] text-ink3">{(file.size / 1024 / 1024).toFixed(1)}MB</span>
             <button type="button" onClick={() => setFile(null)} disabled={uploading} aria-label="첨부 제거" className="shrink-0 text-ink3 hover:text-ink disabled:opacity-40">
               <X size={13} />
             </button>
           </div>
         )}
-        {attachError && <div className="mb-2 px-1 text-[10.5px] text-[#b23b2e]">{attachError}</div>}
+        {attachError && <div className="mb-2 px-1 text-[0.65625rem] text-[#b23b2e]">{attachError}</div>}
         <input ref={fileRef} type="file" accept={WIDDY_ACCEPT} className="hidden" onChange={pickFile} />
         <form
           onSubmit={(e) => { e.preventDefault(); void submit(); }}
@@ -198,7 +198,7 @@ export function ChatbotView({ chat }: { chat: ReturnType<typeof useWiddyChat> })
             disabled={isSending || uploading}
             aria-label="파일 첨부"
             title="파일 첨부 (최대 100MB)"
-            className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-ink3 hover:bg-teal-soft hover:text-teal disabled:opacity-50"
+            className="grid h-[1.875rem] w-[1.875rem] shrink-0 place-items-center rounded-full text-ink3 hover:bg-teal-soft hover:text-teal disabled:opacity-50"
           >
             <Paperclip size={16} />
           </button>
@@ -206,9 +206,9 @@ export function ChatbotView({ chat }: { chat: ReturnType<typeof useWiddyChat> })
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={file ? '첨부에 대해 질문하거나 바로 전송하세요…' : '메시지를 입력하세요…'}
-            className="flex-1 bg-transparent text-[12px] text-ink outline-none placeholder:text-ink3"
+            className="flex-1 bg-transparent text-[0.75rem] text-ink outline-none placeholder:text-ink3"
           />
-          <button type="submit" disabled={isSending || uploading || (!input.trim() && !file)} aria-label="전송" className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-teal text-[14px] text-white disabled:opacity-50">
+          <button type="submit" disabled={isSending || uploading || (!input.trim() && !file)} aria-label="전송" className="grid h-[2.125rem] w-[2.125rem] shrink-0 place-items-center rounded-full bg-teal text-[0.875rem] text-white disabled:opacity-50">
             {uploading ? '…' : '↑'}
           </button>
         </form>

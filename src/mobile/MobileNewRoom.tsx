@@ -54,12 +54,12 @@ export default function MobileNewRoom() {
   return (
     <div className="flex h-full flex-col" style={{ background: '#f2f8fc' }}>
       <header className="m-header flex shrink-0 items-center gap-2 px-2 py-3 text-white">
-        <button onClick={back} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[18px] hover:bg-white/10">←</button>
-        <span className="text-[15px] font-bold">새 대화</span>
+        <button onClick={back} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[1.125rem] hover:bg-white/10">←</button>
+        <span className="text-[0.9375rem] font-bold">새 대화</span>
         <button
           onClick={() => (isGroup ? setInfoOpen(true) : void startDirect())}
           disabled={!selected.length || pending}
-          className="ml-auto rounded-lg px-3 py-1.5 text-[12.5px] font-bold text-white transition-opacity disabled:opacity-40"
+          className="ml-auto rounded-lg px-3 py-1.5 text-[0.78125rem] font-bold text-white transition-opacity disabled:opacity-40"
           style={{ background: '#4ea8de' }}
         >
           {pending ? '생성 중…' : isGroup ? `다음 (${selected.length})` : '대화 시작'}

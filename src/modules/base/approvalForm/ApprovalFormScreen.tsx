@@ -342,13 +342,13 @@ export default function ApprovalFormScreen() {
               <button
                 onClick={() => setPickStarter(true)}
                 title="빈 서식(엑셀 불러오기·직접 그리기) 또는 기본 서식(휴가원·지출결의서 등)에서 시작하는 시트 서식"
-                className="rounded-lg border border-border bg-panel px-3.5 py-2 text-[12.5px] font-bold text-ink2 shadow-xs hover:text-ink cursor-pointer"
+                className="rounded-lg border border-border bg-panel px-3.5 py-2 text-[0.78125rem] font-bold text-ink2 shadow-xs hover:text-ink cursor-pointer"
               >
                 + 시트 서식 (엑셀)
               </button>
               <button
                 onClick={handleAddNewForm}
-                className="rounded-lg bg-teal px-3.5 py-2 text-[12.5px] font-bold text-white shadow-xs hover:opacity-90 cursor-pointer"
+                className="rounded-lg bg-teal px-3.5 py-2 text-[0.78125rem] font-bold text-white shadow-xs hover:opacity-90 cursor-pointer"
               >
                 + 새 서식 추가
               </button>
@@ -364,10 +364,10 @@ export default function ApprovalFormScreen() {
             onStarter={startFromStarter}
           />
 
-          <div className="grid grid-cols-[260px_minmax(0,1fr)] items-start gap-3.5">
+          <div className="grid grid-cols-[16.25rem_minmax(0,1fr)] items-start gap-3.5">
             {/* 좌측: 폴더 탐색 트리 패널 */}
             <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-panel">
-              <div className="flex items-center justify-between border-b border-border px-3.5 py-2.5 text-[11.5px] font-bold text-ink2">
+              <div className="flex items-center justify-between border-b border-border px-3.5 py-2.5 text-[0.71875rem] font-bold text-ink2">
                 <span className="flex items-center gap-1.5">
                   <Folder className="h-3.5 w-3.5 text-teal" />
                   <span>폴더 목록</span>
@@ -375,18 +375,18 @@ export default function ApprovalFormScreen() {
                 <button
                   type="button"
                   onClick={addFolder}
-                  className="text-[10.5px] text-teal hover:underline font-bold cursor-pointer"
+                  className="text-[0.65625rem] text-teal hover:underline font-bold cursor-pointer"
                 >
                   + 폴더 추가
                 </button>
               </div>
 
-              <div className="p-2 space-y-1 overflow-y-auto max-h-[calc(75vh/var(--font-scale,1))]">
+              <div className="p-2 space-y-1 overflow-y-auto max-h-[75vh]">
                 {/* 0. 전체 서식 뷰 버튼 */}
                 <button
                   type="button"
                   onClick={() => setSelFolderId(null)}
-                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[12px] font-bold transition-colors cursor-pointer ${
+                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[0.75rem] font-bold transition-colors cursor-pointer ${
                     selFolderId === null
                       ? 'bg-teal-soft text-teal'
                       : 'text-ink2 hover:bg-panel-alt'
@@ -396,7 +396,7 @@ export default function ApprovalFormScreen() {
                     <Layers className="h-3.5 w-3.5" />
                     <span>전체 서식</span>
                   </span>
-                  <span className="rounded-full bg-panel px-1.5 py-0.2 text-[10px] font-bold border border-border/60">
+                  <span className="rounded-full bg-panel px-1.5 py-0.2 text-[0.625rem] font-bold border border-border/60">
                     {forms.length}
                   </span>
                 </button>
@@ -411,17 +411,17 @@ export default function ApprovalFormScreen() {
                       toggleFolder('root');
                       setSelFolderId('root');
                     }}
-                    className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[12px] font-bold transition-colors cursor-pointer ${
+                    className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[0.75rem] font-bold transition-colors cursor-pointer ${
                       selFolderId === 'root' ? 'bg-teal-soft text-teal' : 'text-ink2 hover:bg-panel-alt'
                     }`}
                   >
                     <span className="flex items-center gap-1.5">
-                      <span className="text-[9px] text-ink3 w-3 select-none">
+                      <span className="text-[0.5625rem] text-ink3 w-3 select-none">
                         {openFolders['root'] ? '▼' : '▶'}
                       </span>
                       <span>📁 루트 (미지정)</span>
                     </span>
-                    <span className="text-[10.5px] opacity-60 font-normal">
+                    <span className="text-[0.65625rem] opacity-60 font-normal">
                       {forms.filter((f) => !f.folderId).length}
                     </span>
                   </button>
@@ -437,29 +437,29 @@ export default function ApprovalFormScreen() {
                             onClick={() => openForm(f)}
                             className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-ink hover:bg-panel-alt transition-colors cursor-pointer"
                           >
-                            <span className="text-[13px]">{f.icon || '📄'}</span>
-                            <span className="min-w-0 flex-1 truncate text-[11.5px]">
+                            <span className="text-[0.8125rem]">{f.icon || '📄'}</span>
+                            <span className="min-w-0 flex-1 truncate text-[0.71875rem]">
                               {f.name}
                               {sheetVersions.has(f.id) && (
-                                <span className="ml-1 rounded bg-sky-500/15 px-1 py-0.2 text-[8px] font-bold text-sky-600">
+                                <span className="ml-1 rounded bg-sky-500/15 px-1 py-0.2 text-[0.5rem] font-bold text-sky-600">
                                   시트
                                 </span>
                               )}
                               {f.system && (
-                                <span className="ml-1 rounded bg-ink3/10 px-1 py-0.2 text-[8px] font-bold text-ink3">
+                                <span className="ml-1 rounded bg-ink3/10 px-1 py-0.2 text-[0.5rem] font-bold text-ink3">
                                   기본
                                 </span>
                               )}
                               {isLumefabForm(f) && (
                                 <span
-                                  className="ml-1 rounded bg-indigo-500/10 px-1 py-0.2 text-[8px] font-bold text-indigo-600"
+                                  className="ml-1 rounded bg-indigo-500/10 px-1 py-0.2 text-[0.5rem] font-bold text-indigo-600"
                                   title={`서식 선택에서 [루미팹] ${f.name}으로도 쓰입니다 — 이 서식을 고치면 루미팹 문서에도 똑같이 적용됩니다`}
                                 >
                                   루미팹 겸용
                                 </span>
                               )}
                               {!f.active && (
-                                <span className="ml-1 text-[8.5px] text-red-500 font-bold">
+                                <span className="ml-1 text-[0.53125rem] text-red-500 font-bold">
                                   중지
                                 </span>
                               )}
@@ -467,7 +467,7 @@ export default function ApprovalFormScreen() {
                           </button>
                         ))}
                       {forms.filter((f) => !f.folderId).length === 0 && (
-                        <div className="py-1.5 pl-2 text-[10.5px] text-ink3">등록된 서식 없음</div>
+                        <div className="py-1.5 pl-2 text-[0.65625rem] text-ink3">등록된 서식 없음</div>
                       )}
                     </div>
                   )}
@@ -495,15 +495,9 @@ export default function ApprovalFormScreen() {
                         }}
                         onContextMenu={(e) => {
                           e.preventDefault();
-                          const zoom =
-                            parseFloat(
-                              window
-                                .getComputedStyle(document.documentElement)
-                                .getPropertyValue('--font-scale') || '1.48'
-                            ) || 1;
-                          setFolderMenu({ x: e.clientX / zoom, y: e.clientY / zoom, folder: f });
+                          setFolderMenu({ x: e.clientX, y: e.clientY, folder: f });
                         }}
-                        className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[12px] font-bold cursor-grab active:cursor-grabbing transition-all ${
+                        className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[0.75rem] font-bold cursor-grab active:cursor-grabbing transition-all ${
                           draggedIdx === idx
                             ? 'opacity-30 border border-dashed border-teal scale-95'
                             : isSelected
@@ -512,12 +506,12 @@ export default function ApprovalFormScreen() {
                         }`}
                       >
                         <span className="flex items-center gap-1.5 truncate">
-                          <span className="text-[9px] text-ink3 w-3 select-none">
+                          <span className="text-[0.5625rem] text-ink3 w-3 select-none">
                             {isOpen ? '▼' : '▶'}
                           </span>
                           <span className="truncate">📁 {f.name}</span>
                         </span>
-                        <span className="text-[10.5px] opacity-60 font-normal">
+                        <span className="text-[0.65625rem] opacity-60 font-normal">
                           {folderForms.length}
                         </span>
                       </button>
@@ -531,29 +525,29 @@ export default function ApprovalFormScreen() {
                               onClick={() => openForm(formItem)}
                               className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-ink hover:bg-panel-alt transition-colors cursor-pointer"
                             >
-                              <span className="text-[13px]">{formItem.icon || '📄'}</span>
-                              <span className="min-w-0 flex-1 truncate text-[11.5px]">
+                              <span className="text-[0.8125rem]">{formItem.icon || '📄'}</span>
+                              <span className="min-w-0 flex-1 truncate text-[0.71875rem]">
                                 {formItem.name}
                                 {sheetVersions.has(formItem.id) && (
-                                  <span className="ml-1 rounded bg-sky-500/15 px-1 py-0.2 text-[8px] font-bold text-sky-600">
+                                  <span className="ml-1 rounded bg-sky-500/15 px-1 py-0.2 text-[0.5rem] font-bold text-sky-600">
                                     시트
                                   </span>
                                 )}
                                 {formItem.system && (
-                                  <span className="ml-1 rounded bg-ink3/10 px-1 py-0.2 text-[8px] font-bold text-ink3">
+                                  <span className="ml-1 rounded bg-ink3/10 px-1 py-0.2 text-[0.5rem] font-bold text-ink3">
                                     기본
                                   </span>
                                 )}
                                 {isLumefabForm(formItem) && (
                                   <span
-                                    className="ml-1 rounded bg-indigo-500/10 px-1 py-0.2 text-[8px] font-bold text-indigo-600"
+                                    className="ml-1 rounded bg-indigo-500/10 px-1 py-0.2 text-[0.5rem] font-bold text-indigo-600"
                                     title={`서식 선택에서 [루미팹] ${formItem.name}으로도 쓰입니다 — 이 서식을 고치면 루미팹 문서에도 똑같이 적용됩니다`}
                                   >
                                     루미팹 겸용
                                   </span>
                                 )}
                                 {!formItem.active && (
-                                  <span className="ml-1 text-[8.5px] text-red-500 font-bold">
+                                  <span className="ml-1 text-[0.53125rem] text-red-500 font-bold">
                                     중지
                                   </span>
                                 )}
@@ -561,7 +555,7 @@ export default function ApprovalFormScreen() {
                             </button>
                           ))}
                           {folderForms.length === 0 && (
-                            <div className="py-1.5 pl-2 text-[10.5px] text-ink3">등록된 서식 없음</div>
+                            <div className="py-1.5 pl-2 text-[0.65625rem] text-ink3">등록된 서식 없음</div>
                           )}
                         </div>
                       )}
@@ -598,14 +592,14 @@ export default function ApprovalFormScreen() {
         >
           <button
             onClick={() => renameFolder(folderMenu.folder)}
-            className="flex items-center gap-1.5 w-full px-3 py-2 text-left text-[12px] text-ink hover:bg-panel-alt transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 w-full px-3 py-2 text-left text-[0.75rem] text-ink hover:bg-panel-alt transition-colors cursor-pointer"
           >
             <Pencil className="h-3.5 w-3.5" />
             <span>이름 변경</span>
           </button>
           <button
             onClick={() => delFolder(folderMenu.folder)}
-            className="flex items-center gap-1.5 w-full px-3 py-2 text-left text-[12px] text-danger hover:bg-panel-alt transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 w-full px-3 py-2 text-left text-[0.75rem] text-danger hover:bg-panel-alt transition-colors cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>폴더 삭제</span>

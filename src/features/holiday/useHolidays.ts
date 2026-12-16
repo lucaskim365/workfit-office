@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { holidayRepo } from '@/data/holiday/holiday.repo';
 import { syncPublicHolidays } from '@/data/holiday/holidaySync.gateway';
@@ -11,6 +12,12 @@ export function useHolidays(year?: string) {
     queryKey: [...HOLIDAYS_QUERY_KEY, year ?? 'all'],
     queryFn: () => holidayRepo.list(year),
   });
+}
+
+/** 휴일 날짜 모음('YYYY-MM-DD') — 법정·대체·회사 지정·임시 공휴일 모두(업무계획에서 빨간 날로 보이는 날) */
+export function useHolidayDates(): ReadonlySet<string> {
+  const { data } = useHolidays();
+  return useMemo(() => new Set((data ?? []).map((h) => h.date)), [data]);
 }
 
 /** 연도별 동기화 상태 — 아직 공개되지 않은 연도 안내에 쓴다 */

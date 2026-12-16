@@ -17,7 +17,7 @@ const STATUS_TONE: Record<SurveyStatus, string> = {
 
 export function SurveyStatusBadge({ status }: { status: SurveyStatus }) {
   return (
-    <span className={`inline-block shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${STATUS_TONE[status]}`}>
+    <span className={`inline-block shrink-0 rounded-full px-2 py-0.5 text-[0.65625rem] font-bold ${STATUS_TONE[status]}`}>
       {SURVEY_STATUS_LABELS[status]}
     </span>
   );
@@ -25,7 +25,7 @@ export function SurveyStatusBadge({ status }: { status: SurveyStatus }) {
 
 export function AnonymousBadge({ anonymous }: { anonymous: boolean }) {
   return (
-    <span className={`inline-block shrink-0 rounded px-1.5 py-px text-[9.5px] font-bold ${anonymous ? 'bg-teal/12 text-teal' : 'bg-ink3/12 text-ink2'}`}>
+    <span className={`inline-block shrink-0 rounded px-1.5 py-px text-[0.59375rem] font-bold ${anonymous ? 'bg-teal/12 text-teal' : 'bg-ink3/12 text-ink2'}`}>
       {anonymous ? '익명' : '기명'}
     </span>
   );
@@ -33,7 +33,7 @@ export function AnonymousBadge({ anonymous }: { anonymous: boolean }) {
 
 export function QuestionTypeBadge({ type }: { type: SurveyQuestionType }) {
   return (
-    <span className="inline-block shrink-0 rounded bg-ink3/10 px-1.5 py-px text-[9.5px] font-bold text-ink2">
+    <span className="inline-block shrink-0 rounded bg-ink3/10 px-1.5 py-px text-[0.59375rem] font-bold text-ink2">
       {SURVEY_QUESTION_TYPE_LABELS[type]}
     </span>
   );
@@ -45,7 +45,7 @@ export function DeadlineBadge({ survey, now }: { survey: Survey; now?: Date }) {
   const left = daysUntil(survey.endsAt, now);
   if (left === null || left > 3) return null;
   return (
-    <span className="inline-block shrink-0 rounded bg-amber/15 px-1.5 py-px text-[9.5px] font-bold text-amber">
+    <span className="inline-block shrink-0 rounded bg-amber/15 px-1.5 py-px text-[0.59375rem] font-bold text-amber">
       {left <= 0 ? '오늘 마감' : `마감 ${left}일 전`}
     </span>
   );

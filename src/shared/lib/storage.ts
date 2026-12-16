@@ -274,6 +274,15 @@ const APPWRITE_BUCKET = env.VITE_APPWRITE_BUCKET_ID ?? 'workfiles';
  * 넣으면 문서 크기 제한(예: `workTaskFiles.url` 512자)을 그냥 넘겨 저장이 거부된다.
  * Appwrite가 붙어 있으면 반드시 그쪽을 쓴다.
  */
+/**
+ * 개발 서버(3050)에서는 서명 API 를 개발 서버 우회로로 부른다 — 파일 서버가 3050 주소를 받아 주지 않아서.
+ * vite.config.ts 의 DEV_SIGN_PROXY 와 같은 값. 운영 빌드(import.meta.env.DEV=false)는 그대로 파일 서버를 부른다.
+ */
+const DEV_SIGN_PROXY = '/__file-sign';
+function devSignUrl(signUrl: string | undefined): string | undefined {
+  return import.meta.env?.DEV && signUrl && /^https?:\/\//.test(signUrl) ? DEV_SIGN_PROXY : signUrl;
+}
+
 function selectAdapter(): StorageAdapter {
   const driver = (env.VITE_STORAGE_DRIVER as Driver | undefined)
     ?? (isFirebaseConfigured ? 'firebase' : isAppwriteConfigured ? 'appwrite' : 'dataurl');
@@ -284,7 +293,7 @@ function selectAdapter(): StorageAdapter {
       console.warn('[storage] VITE_STORAGE_DRIVER=appwrite 이지만 Appwrite 미설정 → data URL 폴백');
       return new DataUrlAdapter();
     case 's3': {
-      const signUrl = env.VITE_STORAGE_SIGN_URL;
+      const signUrl = devSignUrl(env.VITE_STORAGE_SIGN_URL);
       const signToken = env.VITE_STORAGE_SIGN_TOKEN;
       if (signUrl) return new S3StorageAdapter(signUrl, signToken);
       console.warn('[storage] VITE_STORAGE_DRIVER=s3 이지만 VITE_STORAGE_SIGN_URL 미설정 → data URL 폴백');

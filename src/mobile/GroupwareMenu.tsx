@@ -99,13 +99,13 @@ export default function GroupwareMenu({
 
   return (
     <div ref={scrollRef} className="h-full overflow-y-auto overscroll-contain px-3 pb-6 pt-4 select-none">
-      <div className="mb-3 flex min-h-[38px] items-center justify-between px-0.5">
-        <h1 className="text-[22px] font-extrabold tracking-tight text-ink">그룹웨어</h1>
+      <div className="mb-3 flex min-h-[2.375rem] items-center justify-between px-0.5">
+        <h1 className="text-[1.375rem] font-extrabold tracking-tight text-ink">그룹웨어</h1>
         <button
           type="button"
           onClick={() => (editing ? finishEditing() : setEditing(true))}
           aria-pressed={editing}
-          className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2 text-[12px] font-bold ${editing ? 'bg-[#e7f0ff] text-[#2757aa]' : 'text-[#576b8d] active:bg-[#e3edf9]'}`}
+          className={`inline-flex min-h-[2.125rem] items-center gap-1.5 rounded-lg px-2 text-[0.75rem] font-bold ${editing ? 'bg-[#e7f0ff] text-[#2757aa]' : 'text-[#576b8d] active:bg-[#e3edf9]'}`}
         >
           <SlidersHorizontal size={15} strokeWidth={1.9} />
           배치 편집
@@ -114,11 +114,11 @@ export default function GroupwareMenu({
 
       {editing && (
         <div className="mb-3.5 flex items-center gap-1.5 rounded-xl border border-[#e4edeb] bg-[#f3fbf6] px-2.5 py-2">
-          <span className="mr-auto text-[10.5px] text-[#71839e]">손잡이를 끌어 순서 변경</span>
+          <span className="mr-auto text-[0.65625rem] text-[#71839e]">손잡이를 끌어 순서 변경</span>
           <button
             type="button"
             onClick={() => setSavedOrder(null)}
-            className="inline-flex min-h-[34px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#dae4f3] bg-white px-2.5 text-[12px] font-bold text-[#52637f]"
+            className="inline-flex min-h-[2.125rem] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#dae4f3] bg-white px-2.5 text-[0.75rem] font-bold text-[#52637f]"
           >
             <RotateCcw size={14} strokeWidth={1.9} />
             초기화
@@ -126,7 +126,7 @@ export default function GroupwareMenu({
           <button
             type="button"
             onClick={finishEditing}
-            className="inline-flex min-h-[34px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#93b9ff] bg-[#93b9ff] px-2.5 text-[12px] font-bold text-[#0c367d]"
+            className="inline-flex min-h-[2.125rem] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#93b9ff] bg-[#93b9ff] px-2.5 text-[0.75rem] font-bold text-[#0c367d]"
           >
             <Check size={14} strokeWidth={2.2} />
             완료
@@ -149,16 +149,16 @@ export default function GroupwareMenu({
                   type="button"
                   disabled={blocked}
                   onClick={() => onOpen(item)}
-                  className={`flex h-[120px] w-full flex-col overflow-hidden rounded-[20px] border text-left shadow-[0_3px_14px_#2439550c] active:scale-[0.97] disabled:active:scale-100 ${dimmed} ${
+                  className={`flex h-[7.5rem] w-full flex-col overflow-hidden rounded-[1.25rem] border text-left shadow-[0_0.1875rem_0.875rem_#2439550c] active:scale-[0.97] disabled:active:scale-100 ${dimmed} ${
                     item.accent ? 'border-[#c7eadb] bg-gradient-to-br from-[#d7f7e8] to-[#f3fff9]' : 'border-[#edf0f2] bg-white'
                   } ${editing ? 'border-dashed border-[#acc5e6]' : ''}`}
                 >
-                  <span className={`flex min-h-[33px] items-start justify-between gap-1 px-2.5 pb-1 pt-2.5 text-[12px] font-extrabold tracking-tight text-ink ${item.accent ? 'bg-[#b8f0d7]' : ''}`}>
+                  <span className={`flex min-h-[2.0625rem] items-start justify-between gap-1 px-2.5 pb-1 pt-2.5 text-[0.75rem] font-extrabold tracking-tight text-ink ${item.accent ? 'bg-[#b8f0d7]' : ''}`}>
                     <span className="truncate">{item.name}</span>
-                    {item.disabled && <span className="shrink-0 rounded-full bg-[#e7eaf0] px-1.5 py-0.5 text-[9px] font-semibold text-[#798390]">준비중</span>}
+                    {item.disabled && <span className="shrink-0 rounded-full bg-[#e7eaf0] px-1.5 py-0.5 text-[0.5625rem] font-semibold text-[#798390]">준비중</span>}
                   </span>
                   <span className="relative grid flex-1 place-items-center text-[#1b2840]">
-                    {item.badge && <span className="absolute right-2 top-1 rounded-full bg-[#fb7488] px-1.5 py-0.5 text-[9px] font-bold text-white">{item.badge}</span>}
+                    {item.badge && <span className="absolute right-2 top-1 rounded-full bg-[#fb7488] px-1.5 py-0.5 text-[0.5625rem] font-bold text-white">{item.badge}</span>}
                     <Icon size={29} strokeWidth={1.9} />
                   </span>
                 </button>
@@ -173,19 +173,19 @@ export default function GroupwareMenu({
                 type="button"
                 disabled={blocked}
                 onClick={() => onOpen(item)}
-                className={`flex min-h-[73px] w-full items-center gap-3.5 rounded-[18px] border bg-white px-3 py-2.5 text-left shadow-[0_4px_15px_#283c4c0b] active:scale-[0.98] disabled:active:scale-100 ${dimmed} ${
+                className={`flex min-h-[4.5625rem] w-full items-center gap-3.5 rounded-[1.125rem] border bg-white px-3 py-2.5 text-left shadow-[0_0.25rem_0.9375rem_#283c4c0b] active:scale-[0.98] disabled:active:scale-100 ${dimmed} ${
                   editing ? 'border-dashed border-[#acc5e6]' : 'border-transparent'
                 }`}
               >
-                <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-[17px] bg-[#e9f9f2] text-[#18b678]">
+                <span className="grid h-[3.25rem] w-[3.25rem] shrink-0 place-items-center rounded-[1.0625rem] bg-[#e9f9f2] text-[#18b678]">
                   <Icon size={27} strokeWidth={2} />
                 </span>
                 <span className={`min-w-0 flex-1 ${editing ? 'pr-7' : ''}`}>
                   <span className="flex items-center gap-1.5">
-                    <b className="truncate text-[15px] text-[#10192e]">{item.name}{item.disabled ? ' · 준비중' : ''}</b>
-                    {item.badge && <span className="shrink-0 rounded-full bg-[#fb7488] px-1.5 py-0.5 text-[10px] font-bold text-white">{item.badge}</span>}
+                    <b className="truncate text-[0.9375rem] text-[#10192e]">{item.name}{item.disabled ? ' · 준비중' : ''}</b>
+                    {item.badge && <span className="shrink-0 rounded-full bg-[#fb7488] px-1.5 py-0.5 text-[0.625rem] font-bold text-white">{item.badge}</span>}
                   </span>
-                  <span className="mt-1 block truncate text-[11px] text-[#79879c]">{item.desc}</span>
+                  <span className="mt-1 block truncate text-[0.6875rem] text-[#79879c]">{item.desc}</span>
                 </span>
                 {!editing && !item.disabled && <ChevronRight size={20} className="shrink-0 text-[#8190a6]" />}
               </button>

@@ -16,6 +16,7 @@ import {
 import { addDataRow, propagateStructureChange, removeLastDataRow, rowDefaults } from './sheetOps';
 import type { ShiftAction } from './formulaEngine';
 import { cellCss, defaultAlign, displayCellValue } from './sheetStyle';
+import { len } from '@/shared/lib/uiScale';
 
 interface TableFieldEditorProps {
   field: FormField;
@@ -168,14 +169,14 @@ export function TableFieldEditor({
     <div className="w-full relative group">
       {/* 상단 툴바: 표 편집기 열기 버튼 */}
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-[11px] font-semibold text-ink3"></span>
+        <span className="text-[0.6875rem] font-semibold text-ink3"></span>
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             setIsDesignerOpen(true);
           }}
-          className="flex items-center gap-1.5 rounded-md bg-teal/10 hover:bg-teal text-teal hover:text-white px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer shadow-2xs border border-teal/25"
+          className="flex items-center gap-1.5 rounded-md bg-teal/10 hover:bg-teal text-teal hover:text-white px-2.5 py-1 text-[0.6875rem] font-bold transition-all cursor-pointer shadow-2xs border border-teal/25"
           title="서식·수식·병합·행열 추가 등 표를 엑셀처럼 편집합니다"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -186,10 +187,10 @@ export function TableFieldEditor({
       {/* 실물 문서와 같은 표 (인라인 내용 입력 가능) */}
       {/* 가로 스크롤 상자는 위아래로 넘친 직인도 잘라 내므로, 직인 칸이 있으면 상자 안 위아래에 직인이 넘칠 자리를 둔다 */}
       <div className={`w-full overflow-x-auto bg-white rounded border border-[#ddd] ${hasSealCell(effective) ? 'py-3' : ''}`}>
-        <table className="w-full table-fixed border-collapse text-left text-[11.5px] border-none">
+        <table className="w-full table-fixed border-collapse text-left text-[0.71875rem] border-none">
           <colgroup>
             {cols.map((col, cIdx) => (
-              <col key={col} style={{ width: getColWidth(col, cIdx) }} />
+              <col key={col} style={{ width: len(getColWidth(col, cIdx)) }} />
             ))}
           </colgroup>
           <tbody>
@@ -226,7 +227,7 @@ export function TableFieldEditor({
                             {displayCellValue(effective, rIdx, col)}
                           </span>
                           {isDesignMode && formulaInfo && (
-                            <span className="ml-1 shrink-0 px-1 rounded bg-teal text-white font-mono text-[8.5px] font-extrabold shadow-2xs select-none">
+                            <span className="ml-1 shrink-0 px-1 rounded bg-teal text-white font-mono text-[0.53125rem] font-extrabold shadow-2xs select-none">
                               fx
                             </span>
                           )}
@@ -253,7 +254,7 @@ export function TableFieldEditor({
 
             {rows.length === 0 && (
               <tr>
-                <td colSpan={cols.length} className="py-4 text-center text-[#999] text-[11px]">
+                <td colSpan={cols.length} className="py-4 text-center text-[#999] text-[0.6875rem]">
                   등록된 데이터가 없습니다. 아래 [행 추가] 버튼을 눌러 행을 추가하세요.
                 </td>
               </tr>
@@ -263,8 +264,8 @@ export function TableFieldEditor({
       </div>
 
       {/* 동적 행 추가 / 행 삭제 버튼 */}
-      <div className="mt-1.5 flex items-center justify-between text-[11px]">
-        <span className="text-ink3 font-medium text-[10.5px]">
+      <div className="mt-1.5 flex items-center justify-between text-[0.6875rem]">
+        <span className="text-ink3 font-medium text-[0.65625rem]">
           {effective.legacyHeaderRow ? rows.length - 1 : rows.length}개 행
         </span>
         <div className="flex items-center gap-1.5">
@@ -272,7 +273,7 @@ export function TableFieldEditor({
             <button
               type="button"
               onClick={handleDeleteRow}
-              className="flex items-center gap-1 text-[10.5px] font-semibold text-rose-500 hover:text-rose-700 transition-colors cursor-pointer px-2 py-0.5 rounded hover:bg-rose-50"
+              className="flex items-center gap-1 text-[0.65625rem] font-semibold text-rose-500 hover:text-rose-700 transition-colors cursor-pointer px-2 py-0.5 rounded hover:bg-rose-50"
               title="마지막 내용 행 삭제 (합계 행은 남김)"
             >
               <Trash2 className="h-3 w-3" />
@@ -282,7 +283,7 @@ export function TableFieldEditor({
           <button
             type="button"
             onClick={handleAddRow}
-            className="flex items-center gap-1 text-[10.5px] font-bold text-teal hover:text-teal-700 transition-colors cursor-pointer px-2.5 py-0.5 rounded bg-teal-soft/40 hover:bg-teal-soft/70"
+            className="flex items-center gap-1 text-[0.65625rem] font-bold text-teal hover:text-teal-700 transition-colors cursor-pointer px-2.5 py-0.5 rounded bg-teal-soft/40 hover:bg-teal-soft/70"
           >
             <Plus className="h-3 w-3" />
             <span>행 추가</span>

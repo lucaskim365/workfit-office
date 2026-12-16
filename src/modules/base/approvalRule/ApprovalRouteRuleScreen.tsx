@@ -250,7 +250,7 @@ export default function ApprovalRouteRuleScreen() {
         <button
           type="button"
           onClick={handleAddNewRule}
-          className="flex items-center gap-1.5 self-start md:self-auto rounded-xl bg-teal px-4 py-2 text-[13px] font-bold text-white shadow-sm hover:opacity-90 transition-all cursor-pointer"
+          className="flex items-center gap-1.5 self-start md:self-auto rounded-xl bg-teal px-4 py-2 text-[0.8125rem] font-bold text-white shadow-sm hover:opacity-90 transition-all cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>새 결재규칙 등록</span>
@@ -260,44 +260,44 @@ export default function ApprovalRouteRuleScreen() {
       {/* 2. 대시보드 통계 카드 그리드 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="rounded-xl border border-border bg-panel p-3.5 shadow-xs">
-          <div className="text-[11px] font-semibold text-ink3">전체 결재규칙</div>
+          <div className="text-[0.6875rem] font-semibold text-ink3">전체 결재규칙</div>
           <div className="mt-1 text-2xl font-extrabold text-ink">{stats.total}개</div>
         </div>
         <div className="rounded-xl border border-border bg-panel p-3.5 shadow-xs">
-          <div className="text-[11px] font-semibold text-teal">정상 운영 (활성)</div>
+          <div className="text-[0.6875rem] font-semibold text-teal">정상 운영 (활성)</div>
           <div className="mt-1 text-2xl font-extrabold text-teal">{stats.activeCount}개</div>
         </div>
         <div className="rounded-xl border border-border bg-panel p-3.5 shadow-xs">
-          <div className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">전사 공통 규칙</div>
+          <div className="text-[0.6875rem] font-semibold text-blue-600 dark:text-blue-400">전사 공통 규칙</div>
           <div className="mt-1 text-2xl font-extrabold text-blue-600 dark:text-blue-400">{stats.globalCount}개</div>
         </div>
         <div className="rounded-xl border border-border bg-panel p-3.5 shadow-xs">
-          <div className="text-[11px] font-semibold text-purple-600 dark:text-purple-400">서식 전용 규칙</div>
+          <div className="text-[0.6875rem] font-semibold text-purple-600 dark:text-purple-400">서식 전용 규칙</div>
           <div className="mt-1 text-2xl font-extrabold text-purple-600 dark:text-purple-400">{stats.formSpecificCount}개</div>
         </div>
       </div>
 
       {/* 3. 검색 및 필터 툴바 */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-panel p-3 shadow-xs">
-        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[300px]">
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[18.75rem]">
           {/* 검색창 */}
-          <div className="relative flex-1 min-w-[200px] max-w-[320px]">
+          <div className="relative flex-1 min-w-[12.5rem] max-w-[20rem]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink3" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="규칙명, 서식명, 조건 검색..."
-              className="w-full rounded-lg border border-border bg-panel-alt pl-9 pr-3 py-1.5 text-[12px] text-ink outline-none focus:border-teal transition-colors"
+              className="w-full rounded-lg border border-border bg-panel-alt pl-9 pr-3 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal transition-colors"
             />
           </div>
 
           {/* 적용 서식 필터 드롭다운 */}
-          <div className="flex items-center gap-1 text-[11.5px] text-ink2">
+          <div className="flex items-center gap-1 text-[0.71875rem] text-ink2">
             <Filter className="h-3.5 w-3.5 text-ink3" />
             <select
               value={selectedFormFilter}
               onChange={(e) => setSelectedFormFilter(e.target.value)}
-              className="rounded-lg border border-border bg-panel-alt px-2.5 py-1.5 text-[12px] text-ink outline-none focus:border-teal cursor-pointer"
+              className="rounded-lg border border-border bg-panel-alt px-2.5 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal cursor-pointer"
             >
               <option value="ALL">전체 서식/공통 ({rules.length})</option>
               <option value="GLOBAL">🌐 전사 공통 규칙 ({stats.globalCount})</option>
@@ -315,7 +315,7 @@ export default function ApprovalRouteRuleScreen() {
           </div>
 
           {/* 활성/중지 상태 필터 */}
-          <div className="flex rounded-lg border border-border bg-panel-alt p-0.5 text-[11.5px]">
+          <div className="flex rounded-lg border border-border bg-panel-alt p-0.5 text-[0.71875rem]">
             <button
               type="button"
               onClick={() => setStatusFilter('ALL')}
@@ -352,9 +352,9 @@ export default function ApprovalRouteRuleScreen() {
           </div>
         </div>
 
-        <div className="text-[11.5px] text-ink3 font-medium">
+        <div className="text-[0.71875rem] text-ink3 font-medium">
           조회 결과: <span className="font-bold text-teal">{filteredRules.length}</span>개 규칙
-          <span className="ml-2 text-ink3/80 text-[10.5px]">
+          <span className="ml-2 text-ink3/80 text-[0.65625rem]">
             (☰ 핸들을 드래그하여 우선순위를 변경할 수 있습니다)
           </span>
         </div>
@@ -362,20 +362,20 @@ export default function ApprovalRouteRuleScreen() {
 
       {/* 4. 결재 규칙 마스터 카드 리스트 */}
       {rulesLoading || formsLoading ? (
-        <div className="py-20 text-center text-[12.5px] text-ink3 rounded-xl border border-border bg-panel">
+        <div className="py-20 text-center text-[0.78125rem] text-ink3 rounded-xl border border-border bg-panel">
           결재 규칙 데이터를 불러오는 중입니다...
         </div>
       ) : filteredRules.length === 0 ? (
         <div className="py-20 text-center rounded-xl border border-dashed border-border bg-panel p-8 space-y-3">
           <GitMerge className="h-10 w-10 text-ink3/50 mx-auto" />
-          <div className="text-[13.5px] font-bold text-ink">일치하는 결재 규칙이 없습니다.</div>
-          <p className="text-[11.5px] text-ink3 max-w-md mx-auto">
+          <div className="text-[0.84375rem] font-bold text-ink">일치하는 결재 규칙이 없습니다.</div>
+          <p className="text-[0.71875rem] text-ink3 max-w-md mx-auto">
             조건에 맞는 규칙이 없습니다. 검색어나 필터를 초기화하거나 새로운 결재선 규칙을 등록하세요.
           </p>
           <button
             type="button"
             onClick={handleAddNewRule}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal px-3.5 py-1.5 text-[12px] font-bold text-white hover:opacity-90 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-teal px-3.5 py-1.5 text-[0.75rem] font-bold text-white hover:opacity-90 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>결재규칙 추가</span>
@@ -409,29 +409,29 @@ export default function ApprovalRouteRuleScreen() {
                       onMouseDown={() => setDraggableRuleId(rule.id)}
                       onMouseUp={() => setDraggableRuleId(null)}
                       onMouseLeave={() => setDraggableRuleId(null)}
-                      className="cursor-grab active:cursor-grabbing text-ink3 hover:text-teal transition-colors p-1 text-[16px] select-none shrink-0"
+                      className="cursor-grab active:cursor-grabbing text-ink3 hover:text-teal transition-colors p-1 text-[1rem] select-none shrink-0"
                       title="드래그하여 우선순위 변경"
                     >
                       <GripVertical className="h-4 w-4" />
                     </span>
 
                     {/* 우선순위 배지 */}
-                    <span className="grid h-6 min-w-6 place-items-center rounded-md bg-ink3/10 px-1 text-[11px] font-mono font-bold text-ink2 shrink-0">
+                    <span className="grid h-6 min-w-6 place-items-center rounded-md bg-ink3/10 px-1 text-[0.6875rem] font-mono font-bold text-ink2 shrink-0">
                       #{rule.priority}
                     </span>
 
                     {/* 규칙명 & 적용 서식 */}
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-[13.5px] text-ink truncate">{rule.name}</span>
+                        <span className="font-bold text-[0.84375rem] text-ink truncate">{rule.name}</span>
 
                         {/* 전사 공통 or 개별 서식 배지 */}
                         {isGlobal ? (
-                          <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-[10.5px] font-bold text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                          <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-[0.65625rem] font-bold text-blue-600 dark:text-blue-400 border border-blue-500/20">
                             🌐 전사 공통
                           </span>
                         ) : (
-                          <span className="flex items-center gap-1 rounded-md bg-purple-500/10 px-2 py-0.5 text-[10.5px] font-bold text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                          <span className="flex items-center gap-1 rounded-md bg-purple-500/10 px-2 py-0.5 text-[0.65625rem] font-bold text-purple-600 dark:text-purple-400 border border-purple-500/20">
                             <span>{targetForm?.icon || '📄'}</span>
                             <span>{targetForm?.name || rule.docType}</span>
                           </span>
@@ -441,7 +441,7 @@ export default function ApprovalRouteRuleScreen() {
                         <button
                           type="button"
                           onClick={() => handleToggleActive(rule)}
-                          className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold transition-all cursor-pointer ${
+                          className={`rounded-md px-2 py-0.5 text-[0.625rem] font-extrabold transition-all cursor-pointer ${
                             rule.active
                               ? 'bg-teal-soft text-teal hover:opacity-80'
                               : 'bg-red-500/10 text-red-500 border border-red-500/20'
@@ -452,7 +452,7 @@ export default function ApprovalRouteRuleScreen() {
                       </div>
 
                       {/* 적용 세부 조건 배지들 */}
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink3">
+                      <div className="flex flex-wrap items-center gap-2 text-[0.6875rem] text-ink3">
                         <span className="flex items-center gap-1">
                           <Building2 className="h-3 w-3 text-ink3" />
                           <span className="text-ink2">{getScopeLabel(rule)}</span>
@@ -500,7 +500,7 @@ export default function ApprovalRouteRuleScreen() {
                         setSelRule(rule);
                         setEditorMsg('');
                       }}
-                      className="flex items-center gap-1 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[11.5px] font-bold text-ink2 hover:border-teal hover:text-teal transition-colors cursor-pointer"
+                      className="flex items-center gap-1 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[0.71875rem] font-bold text-ink2 hover:border-teal hover:text-teal transition-colors cursor-pointer"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                       <span>편집</span>
@@ -508,7 +508,7 @@ export default function ApprovalRouteRuleScreen() {
                     <button
                       type="button"
                       onClick={() => handleDuplicateRule(rule)}
-                      className="flex items-center gap-1 rounded-lg border border-border bg-panel-alt px-2.5 py-1.5 text-[11.5px] font-semibold text-ink2 hover:bg-border/30 transition-colors cursor-pointer"
+                      className="flex items-center gap-1 rounded-lg border border-border bg-panel-alt px-2.5 py-1.5 text-[0.71875rem] font-semibold text-ink2 hover:bg-border/30 transition-colors cursor-pointer"
                       title="규칙 복제"
                     >
                       <Copy className="h-3.5 w-3.5" />
@@ -516,7 +516,7 @@ export default function ApprovalRouteRuleScreen() {
                     <button
                       type="button"
                       onClick={() => handleDeleteRule(rule.id)}
-                      className="flex items-center gap-1 rounded-lg border border-border bg-panel-alt px-2.5 py-1.5 text-[11.5px] font-semibold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                      className="flex items-center gap-1 rounded-lg border border-border bg-panel-alt px-2.5 py-1.5 text-[0.71875rem] font-semibold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                       title="규칙 삭제"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -526,8 +526,8 @@ export default function ApprovalRouteRuleScreen() {
 
                 {/* 하단: 생성되는 결재선 타임라인 흐름도 배지 */}
                 <div className="mt-3 pt-2.5 border-t border-border/60 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10.5px] font-bold text-ink3 mr-1 shrink-0">자동 결재선:</span>
-                  <span className="inline-flex items-center gap-1 rounded bg-panel-alt px-2 py-0.5 text-[10.5px] font-semibold text-ink2 border border-border/80">
+                  <span className="text-[0.65625rem] font-bold text-ink3 mr-1 shrink-0">자동 결재선:</span>
+                  <span className="inline-flex items-center gap-1 rounded bg-panel-alt px-2 py-0.5 text-[0.65625rem] font-semibold text-ink2 border border-border/80">
                     기안자
                   </span>
                   {rule.steps.map((step, sIdx) => {
@@ -547,12 +547,12 @@ export default function ApprovalRouteRuleScreen() {
                       <div key={sIdx} className="inline-flex items-center gap-1.5">
                         <ArrowRight className="h-3 w-3 text-ink3" />
                         <span
-                          className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10.5px] font-bold border ${kindColor}`}
+                          className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[0.65625rem] font-bold border ${kindColor}`}
                         >
                           <span>{label}</span>
-                          <span className="text-[9px] opacity-80 font-normal">[{kind}{step.parallelGroup ? ` · 병렬${step.parallelGroup}` : ''}]</span>
+                          <span className="text-[0.5625rem] opacity-80 font-normal">[{kind}{step.parallelGroup ? ` · 병렬${step.parallelGroup}` : ''}]</span>
                           {step.arg && (
-                            <span className="text-[9px] opacity-70">({step.arg})</span>
+                            <span className="text-[0.5625rem] opacity-70">({step.arg})</span>
                           )}
                         </span>
                       </div>
@@ -572,7 +572,7 @@ export default function ApprovalRouteRuleScreen() {
           onClick={() => setSelRule(null)}
         >
           <div
-            className="relative w-full max-w-3xl max-h-[calc(88vh/var(--font-scale,1))] overflow-y-auto rounded-2xl bg-panel border border-border p-6 shadow-2xl space-y-4"
+            className="relative w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl bg-panel border border-border p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-border pb-3">
@@ -581,10 +581,10 @@ export default function ApprovalRouteRuleScreen() {
                   <GitMerge className="h-4 w-4" />
                 </span>
                 <div>
-                  <h2 className="text-[15px] font-bold text-ink">
+                  <h2 className="text-[0.9375rem] font-bold text-ink">
                     {selRule.id ? `결재 규칙 편집 · ${selRule.name || selRule.id}` : '새 결재 규칙 등록'}
                   </h2>
-                  <p className="text-[11px] text-ink3">
+                  <p className="text-[0.6875rem] text-ink3">
                     조직도 기반 동적 결재선 단계 및 적용 조건을 설정합니다.
                   </p>
                 </div>

@@ -18,7 +18,7 @@ import { pmBase } from '@/data/pm/pm.store';
  * 주소 `?mt=M…` = 그 회의 (🔔 새 회의록 · 검색), `?act=A…` = 그 액션 아이템 창 (🔔 · 검색), `&k=` = 사업.
  */
 type Pop = { kind: 'mt'; m: PmMeeting | null } | { kind: 'act'; a: PmAction | null; mt: PmMeeting | null };
-const inp = 'rounded border border-border bg-panel px-2 py-1 text-[12px] text-ink';
+const inp = 'rounded border border-border bg-panel px-2 py-1 text-[0.75rem] text-ink';
 const WD = '일월화수목금토';
 const trunc = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
 const esc = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -89,16 +89,16 @@ export function MeetView() {
   const actItem = (x: PmAction) => {
     const mt = d.snap.meetings.find((y) => y.id === x.meetingId);
     return (
-      <div key={x.id} className={`flex items-center gap-2 border-b border-border px-3 py-2 text-[12px] last:border-b-0 ${actOpen(x) ? '' : 'opacity-60'}`}>
+      <div key={x.id} className={`flex items-center gap-2 border-b border-border px-3 py-2 text-[0.75rem] last:border-b-0 ${actOpen(x) ? '' : 'opacity-60'}`}>
         <input type="checkbox" className="h-4 w-4 cursor-pointer" checked={x.done} title="끝냈으면 체크" onChange={(e) => void mut.setActionDone.mutateAsync({ id: x.id, done: e.target.checked })} />
         <div className="min-w-0 flex-1">
           <b className="block truncate text-ink">{x.text}</b>
-          <span className="text-[11px] text-ink3">{x.projectId ? shortOf(x.projectId) : '공통'}
+          <span className="text-[0.6875rem] text-ink3">{x.projectId ? shortOf(x.projectId) : '공통'}
             {mt && <> · <button type="button" className="text-blue hover:underline" onClick={() => setSel(mt.id)}>{trunc(mt.title, 22)}</button></>}
             {x.done && x.doneDate ? ` · 완료 ${x.doneDate}` : ''}</span>
         </div>
         {x.whoId ? <span title={people.labelOf(x.whoId)}><Avatar name={people.nameOf(x.whoId) || '?'} /></span> : <Tag tone="warn">담당 없음</Tag>}
-        <span className={`w-[52px] text-right leading-tight ${actOpen(x) && x.due && x.due < today ? 'text-danger' : 'text-ink2'}`}><b>{x.due ? monthDay(x.due) : '-'}</b>{actOpen(x) && x.due && <small className="block text-[10.5px]">{dday(x.due, today)}</small>}</span>
+        <span className={`w-[3.25rem] text-right leading-tight ${actOpen(x) && x.due && x.due < today ? 'text-danger' : 'text-ink2'}`}><b>{x.due ? monthDay(x.due) : '-'}</b>{actOpen(x) && x.due && <small className="block text-[0.65625rem]">{dday(x.due, today)}</small>}</span>
         <Button size="sm" variant="secondary" onClick={() => setPop({ kind: 'act', a: x, mt: null })}>수정</Button>
       </div>
     );
@@ -107,36 +107,36 @@ export function MeetView() {
   return (
     <div className="space-y-4">
       {head}
-      {msg && <div className="rounded-lg border border-ok/30 bg-ok/10 px-3 py-2 text-[12px] font-bold text-ok">{msg}</div>}
-      <label className="flex items-center gap-1.5 text-[12px] text-ink2">사업
+      {msg && <div className="rounded-lg border border-ok/30 bg-ok/10 px-3 py-2 text-[0.75rem] font-bold text-ok">{msg}</div>}
+      <label className="flex items-center gap-1.5 text-[0.75rem] text-ink2">사업
         <select className={inp} value={site} onChange={(e) => pickSite(e.target.value)} aria-label="사업">
           <option value="all">전체 사업</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{shortOf(p.id)}</option>)}
         </select>
       </label>
-      <div className="grid gap-4 lg:grid-cols-[minmax(260px,380px)_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(16.25rem,23.75rem)_1fr]">
         {/* 회의 기록 */}
         <section className="rounded-xl border border-border bg-panel shadow-sm">
-          <div className="flex items-center gap-2 border-b border-border px-4 py-2.5"><h3 className="text-[13px] font-bold text-ink">회의 기록</h3><span className="flex-1" /><span className="text-[11.5px] text-ink3">{ms.length}건</span></div>
-          <div className="max-h-[520px] overflow-y-auto">
+          <div className="flex items-center gap-2 border-b border-border px-4 py-2.5"><h3 className="text-[0.8125rem] font-bold text-ink">회의 기록</h3><span className="flex-1" /><span className="text-[0.71875rem] text-ink3">{ms.length}건</span></div>
+          <div className="max-h-[32.5rem] overflow-y-auto">
             {ms.length ? ms.map(({ m: x, month }) => {
               const open = d.snap.actions.filter((a) => a.meetingId === x.id && actOpen(a)).length;
               return (
                 <div key={x.id}>
-                  {month && <div className="bg-panel-alt px-4 py-1 text-[11px] font-bold text-ink3">{month}</div>}
-                  <button type="button" onClick={() => setSel(x.id)} className={`flex w-full items-center gap-3 border-b border-border px-4 py-2 text-left text-[12px] ${x.id === m?.id ? 'bg-blue-soft' : 'hover:bg-panel-alt'}`}>
-                    <span className="w-[30px] flex-none text-center leading-tight"><b className="block text-[16px] text-ink">{x.date ? +x.date.slice(8) : '-'}</b><span className="text-[10.5px] text-ink3">{x.date ? WD[new Date(`${x.date}T00:00:00`).getDay()] : ''}</span></span>
+                  {month && <div className="bg-panel-alt px-4 py-1 text-[0.6875rem] font-bold text-ink3">{month}</div>}
+                  <button type="button" onClick={() => setSel(x.id)} className={`flex w-full items-center gap-3 border-b border-border px-4 py-2 text-left text-[0.75rem] ${x.id === m?.id ? 'bg-blue-soft' : 'hover:bg-panel-alt'}`}>
+                    <span className="w-[1.875rem] flex-none text-center leading-tight"><b className="block text-[1rem] text-ink">{x.date ? +x.date.slice(8) : '-'}</b><span className="text-[0.65625rem] text-ink3">{x.date ? WD[new Date(`${x.date}T00:00:00`).getDay()] : ''}</span></span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5"><Tag>{x.type}</Tag><b className="truncate text-ink">{x.title}</b></span>
-                      <span className="text-[11px] text-ink3">{x.projectId ? shortOf(x.projectId) : '공통'} · 참석 {x.attIds.length}명{open ? <> · <span className="font-bold text-danger">할 일 {open}</span></> : ''}</span>
+                      <span className="text-[0.6875rem] text-ink3">{x.projectId ? shortOf(x.projectId) : '공통'} · 참석 {x.attIds.length}명{open ? <> · <span className="font-bold text-danger">할 일 {open}</span></> : ''}</span>
                     </span>
                   </button>
                 </div>
               );
             }) : (
               <div className="px-5 py-8 text-center">
-                <b className="block text-[13px] text-ink">아직 회의 기록이 없어요</b>
-                <span className="mt-1 block text-[11.5px] leading-relaxed text-ink3">착수 회의 · 주간 회의 · 현장 협의를 남겨 두면 결정 사항과 할 일을 여기서 따라갑니다</span>
+                <b className="block text-[0.8125rem] text-ink">아직 회의 기록이 없어요</b>
+                <span className="mt-1 block text-[0.71875rem] leading-relaxed text-ink3">착수 회의 · 주간 회의 · 현장 협의를 남겨 두면 결정 사항과 할 일을 여기서 따라갑니다</span>
                 <div className="mt-3"><Button size="sm" onClick={() => setPop({ kind: 'mt', m: null })}>+ 첫 회의록 작성</Button></div>
               </div>
             )}
@@ -151,26 +151,26 @@ export function MeetView() {
               <Button size="sm" variant="secondary" onClick={() => setPop({ kind: 'act', a: null, mt: m })}>+ 액션</Button>
               <Button size="sm" variant="secondary" onClick={print}>인쇄</Button>
             </div>
-            <h2 className="text-center text-[20px] font-extrabold tracking-[.4em] text-ink">회의록</h2>
-            <div className="mb-3 text-center text-[12px] text-ink3">{m.type} · {m.date}{m.place ? ` · ${m.place}` : ''}</div>
-            <table className="w-full border-collapse text-[12px] [&_td]:border [&_td]:border-border-hi [&_td]:px-2.5 [&_td]:py-1.5 [&_th]:w-[110px] [&_th]:border [&_th]:border-border-hi [&_th]:bg-panel-alt [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:text-ink2">
+            <h2 className="text-center text-[1.25rem] font-extrabold tracking-[.4em] text-ink">회의록</h2>
+            <div className="mb-3 text-center text-[0.75rem] text-ink3">{m.type} · {m.date}{m.place ? ` · ${m.place}` : ''}</div>
+            <table className="w-full border-collapse text-[0.75rem] [&_td]:border [&_td]:border-border-hi [&_td]:px-2.5 [&_td]:py-1.5 [&_th]:w-[6.875rem] [&_th]:border [&_th]:border-border-hi [&_th]:bg-panel-alt [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:text-ink2">
               <tbody>
                 <tr><th>회의명</th><td colSpan={3}><b>{m.title}</b></td></tr>
                 <tr><th>사업</th><td>{m.projectId ? shortOf(m.projectId) : '공통'}</td><th>작성</th><td>{people.labelOf(m.by)}</td></tr>
-                <tr><th>참석자</th><td colSpan={3}>{m.attIds.map((x) => people.labelOf(x)).join(', ')}{m.ext && <><br /><span className="text-[11px] text-ink3">외부: {m.ext}</span></>}</td></tr>
+                <tr><th>참석자</th><td colSpan={3}>{m.attIds.map((x) => people.labelOf(x)).join(', ')}{m.ext && <><br /><span className="text-[0.6875rem] text-ink3">외부: {m.ext}</span></>}</td></tr>
                 <tr><th>회의 내용</th><td colSpan={3} className="whitespace-pre-wrap">{m.content || '-'}</td></tr>
                 <tr><th>결정 사항</th><td colSpan={3} className="whitespace-pre-wrap">{m.decision || '-'}</td></tr>
               </tbody>
             </table>
-            <h4 className="mb-1.5 mt-4 text-[12.5px] font-bold text-ink">액션 아이템 ({mActs.length})</h4>
-            <table className="w-full border-collapse text-[12px] [&_td]:border [&_td]:border-border-hi [&_td]:px-2.5 [&_td]:py-1.5 [&_th]:border [&_th]:border-border-hi [&_th]:bg-panel-alt [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:text-ink2">
-              <thead><tr><th>내용</th><th className="w-[110px]">담당</th><th className="w-[90px]">기한</th><th className="w-[70px]">상태</th></tr></thead>
+            <h4 className="mb-1.5 mt-4 text-[0.78125rem] font-bold text-ink">액션 아이템 ({mActs.length})</h4>
+            <table className="w-full border-collapse text-[0.75rem] [&_td]:border [&_td]:border-border-hi [&_td]:px-2.5 [&_td]:py-1.5 [&_th]:border [&_th]:border-border-hi [&_th]:bg-panel-alt [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:text-ink2">
+              <thead><tr><th>내용</th><th className="w-[6.875rem]">담당</th><th className="w-[5.625rem]">기한</th><th className="w-[4.375rem]">상태</th></tr></thead>
               <tbody>{mActs.length ? mActs.map((a) => <tr key={a.id}><td>{a.text}</td><td>{people.labelOf(a.whoId)}</td><td>{a.due || '-'}</td><td>{a.done ? '완료' : '진행'}</td></tr>) : <tr><td colSpan={4}>없음</td></tr>}</tbody>
             </table>
           </section>
         ) : (
-          <section className="rounded-xl border border-border bg-panel p-5 shadow-sm text-[12px] text-ink2">
-            <b className="text-[13px] text-ink">회의록에 담기는 것</b>
+          <section className="rounded-xl border border-border bg-panel p-5 shadow-sm text-[0.75rem] text-ink2">
+            <b className="text-[0.8125rem] text-ink">회의록에 담기는 것</b>
             <ol className="mt-2 list-decimal space-y-1 pl-5">
               <li>회의명 · 날짜 · 참석자</li>
               <li>회의 내용과 <b>결정 사항</b></li>
@@ -184,7 +184,7 @@ export function MeetView() {
       {/* 할 일 (액션 아이템) */}
       <section className="rounded-xl border border-border bg-panel shadow-sm">
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5">
-          <h3 className="text-[13px] font-bold text-ink">할 일 (액션 아이템)</h3><span className="text-[11.5px] text-ink3">회의에서 정한 후속 조치</span>
+          <h3 className="text-[0.8125rem] font-bold text-ink">할 일 (액션 아이템)</h3><span className="text-[0.71875rem] text-ink3">회의에서 정한 후속 조치</span>
           <span className="flex-1" />
           <select className={inp} value={who} onChange={(e) => setWho(e.target.value)} aria-label="담당자">
             <option value="all">전체 담당자</option>
@@ -195,8 +195,8 @@ export function MeetView() {
           <div className="grid gap-3 p-3 md:grid-cols-2">
             {ACT_BUCKETS.map(([k, l]) => (
               <div key={k} className={`rounded-lg border ${k === 'od' ? 'border-danger/40' : 'border-border'} bg-panel-alt`}>
-                <div className="flex items-center gap-2 px-3 py-2"><b className={`text-[12.5px] ${k === 'od' ? 'text-danger' : 'text-ink'}`}>{l}</b><span className="rounded-full bg-panel px-2 text-[11px] font-bold text-ink2">{B[k].length}</span></div>
-                <div className="bg-panel">{B[k].length ? B[k].map(actItem) : <div className="px-3 py-4 text-center text-[11.5px] text-ink3">없음</div>}</div>
+                <div className="flex items-center gap-2 px-3 py-2"><b className={`text-[0.78125rem] ${k === 'od' ? 'text-danger' : 'text-ink'}`}>{l}</b><span className="rounded-full bg-panel px-2 text-[0.6875rem] font-bold text-ink2">{B[k].length}</span></div>
+                <div className="bg-panel">{B[k].length ? B[k].map(actItem) : <div className="px-3 py-4 text-center text-[0.71875rem] text-ink3">없음</div>}</div>
               </div>
             ))}
           </div>

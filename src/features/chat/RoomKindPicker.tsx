@@ -15,7 +15,7 @@ export function RoomKindPicker({ value, onChange }: { value: 'group' | 'project'
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.key)}
-            className={`flex-1 rounded-lg border py-1.5 text-[12px] font-semibold transition-colors ${
+            className={`flex-1 rounded-lg border py-1.5 text-[0.75rem] font-semibold transition-colors ${
               on ? 'border-[#4ea8de] bg-[#4ea8de] text-white' : 'border-border bg-white text-ink2 hover:bg-panel-alt'
             }`}
           >

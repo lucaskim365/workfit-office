@@ -11,7 +11,7 @@ export default function ResourceManageScreen() {
   const { data: users = [] } = useUsers();
   const { data: departments = [] } = useDepartments();
   return (
-    <div className="mx-auto w-full max-w-[1400px] space-y-4 px-3 py-4 sm:px-5 sm:py-5">
+    <div className="mx-auto w-full max-w-[87.5rem] space-y-4 px-3 py-4 sm:px-5 sm:py-5">
       <div>
         <h1 className="text-xl font-extrabold tracking-tight text-ink">자원 관리</h1>
         <p className="mt-0.5 text-xs text-ink3">회사·운영 / 자원 관리</p>

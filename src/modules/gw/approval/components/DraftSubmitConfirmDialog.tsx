@@ -89,10 +89,10 @@ export function DraftSubmitConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-label={`${actionLabel} 확인`}
-        className="flex max-h-full w-[480px] max-w-full flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl"
+        className="flex max-h-full w-[30rem] max-w-full flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl"
       >
         <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-3.5">
-          <h3 className="flex items-center gap-1.5 text-[14px] font-extrabold text-ink">
+          <h3 className="flex items-center gap-1.5 text-[0.875rem] font-extrabold text-ink">
             <Send size={15} className="shrink-0 text-teal" />
             <span>{actionLabel} 전 확인</span>
           </h3>
@@ -107,12 +107,12 @@ export function DraftSubmitConfirmDialog({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto px-5 py-4 text-[12px]">
+        <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto px-5 py-4 text-[0.75rem]">
           {/* 문서 */}
           <div className="rounded-lg border border-border bg-panel-alt/40 px-3.5 py-2.5">
-            <div className="text-[10.5px] font-bold text-ink3">{formName}</div>
-            <div className="mt-0.5 break-all text-[13.5px] font-extrabold text-ink">{docTitle}</div>
-            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[10.5px] text-ink3">
+            <div className="text-[0.65625rem] font-bold text-ink3">{formName}</div>
+            <div className="mt-0.5 break-all text-[0.84375rem] font-extrabold text-ink">{docTitle}</div>
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[0.65625rem] text-ink3">
               <span>공개범위 · <b className="text-ink2">{visibility}</b></span>
               {securityLevel !== '일반' && <span>보안등급 · <b className="text-danger">{securityLevel}</b></span>}
               <span className="inline-flex items-center gap-0.5"><Paperclip size={10} />첨부 <b className="text-ink2">{attachmentCount}</b>개</span>
@@ -123,10 +123,10 @@ export function DraftSubmitConfirmDialog({
           {/* 결재선 */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <span className="flex items-center gap-1 text-[11.5px] font-extrabold text-ink">
+              <span className="flex items-center gap-1 text-[0.71875rem] font-extrabold text-ink">
                 <GitFork size={12} className="text-teal" />결재선
               </span>
-              <button type="button" onClick={onEditLine} disabled={busy} className="text-[11px] font-bold text-teal hover:underline">
+              <button type="button" onClick={onEditLine} disabled={busy} className="text-[0.6875rem] font-bold text-teal hover:underline">
                 결재선 수정
               </button>
             </div>
@@ -135,12 +135,12 @@ export function DraftSubmitConfirmDialog({
                 const isDrafter = i === 0 && s.approverId === drafterId;
                 return (
                   <li key={`${s.seq}-${s.approverId}`} className="flex items-center gap-2 px-3 py-1.5">
-                    <span className="w-4 shrink-0 text-right text-[10.5px] font-bold text-ink3">{i + 1}</span>
-                    <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${isDrafter ? 'bg-panel-alt text-ink2' : KIND_BADGE[s.kind] ?? 'bg-panel-alt text-ink2'}`}>
+                    <span className="w-4 shrink-0 text-right text-[0.65625rem] font-bold text-ink3">{i + 1}</span>
+                    <span className={`shrink-0 rounded px-1.5 py-0.5 text-[0.625rem] font-bold ${isDrafter ? 'bg-panel-alt text-ink2' : KIND_BADGE[s.kind] ?? 'bg-panel-alt text-ink2'}`}>
                       {isDrafter ? '기안' : s.kind}
                     </span>
                     <span className="min-w-0 flex-1 truncate font-semibold text-ink">{label(s.approverId)}</span>
-                    {s.parallelGroup && <span className="shrink-0 text-[10px] text-ink3">동시 진행</span>}
+                    {s.parallelGroup && <span className="shrink-0 text-[0.625rem] text-ink3">동시 진행</span>}
                   </li>
                 );
               })}
@@ -148,7 +148,7 @@ export function DraftSubmitConfirmDialog({
           </div>
 
           {/* 참조·수신 */}
-          <div className="grid gap-1 text-[11px]">
+          <div className="grid gap-1 text-[0.6875rem]">
             <div className="flex gap-2">
               <span className="w-10 shrink-0 font-bold text-ink3">참조</span>
               <span className="min-w-0 flex-1 text-ink2">{refSteps.length ? refSteps.map((s) => label(s.approverId)).join(', ') : '없음'}</span>
@@ -160,7 +160,7 @@ export function DraftSubmitConfirmDialog({
           </div>
 
           {warnings.length > 0 && (
-            <ul className="space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300">
+            <ul className="space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[0.6875rem] text-amber-800 dark:text-amber-300">
               {warnings.map((w) => (
                 <li key={w} className="flex items-start gap-1.5">
                   <AlertTriangle size={12} className="mt-0.5 shrink-0 text-amber-500" />
@@ -176,7 +176,7 @@ export function DraftSubmitConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="h-8 rounded-lg bg-panel-alt px-3 text-[11.5px] font-semibold text-ink2 transition-colors hover:bg-border-hi/30"
+            className="h-8 rounded-lg bg-panel-alt px-3 text-[0.71875rem] font-semibold text-ink2 transition-colors hover:bg-border-hi/30"
           >
             취소
           </button>
@@ -184,7 +184,7 @@ export function DraftSubmitConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="h-8 rounded-lg bg-teal px-4 text-[12px] font-bold text-white transition-colors hover:bg-teal-dark disabled:opacity-50"
+            className="h-8 rounded-lg bg-teal px-4 text-[0.75rem] font-bold text-white transition-colors hover:bg-teal-dark disabled:opacity-50"
           >
             {busy ? `${actionLabel} 중...` : `${actionLabel}하기`}
           </button>

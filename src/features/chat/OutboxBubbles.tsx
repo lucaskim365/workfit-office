@@ -37,7 +37,7 @@ export function OutboxBubbles({ roomId, me }: { roomId: string; me: string }) {
         return (
           <div key={item.id} className="flex flex-col items-end gap-1">
             <div
-              className={`max-w-[82%] min-w-0 rounded-2xl px-3 py-2 chat-text-[13px] ${failed ? '' : 'opacity-60'}`}
+              className={`max-w-[82%] min-w-0 rounded-2xl px-3 py-2 chat-text-[0.8125rem] ${failed ? '' : 'opacity-60'}`}
               style={{ background: '#bae0ff', color: '#1c2536' }}
             >
               {item.images.length > 0 && (
@@ -49,14 +49,14 @@ export function OutboxBubbles({ roomId, me }: { roomId: string; me: string }) {
               )}
               {item.text && <div className="whitespace-pre-wrap break-words [word-break:break-word]">{item.text}</div>}
               {item.fileNames.map((name, i) => (
-                <div key={i} className="flex items-center gap-1 chat-text-[11.5px]">
+                <div key={i} className="flex items-center gap-1 chat-text-[0.71875rem]">
                   <Paperclip size={11} className="shrink-0" />
                   <span className="truncate">{name}</span>
                 </div>
               ))}
             </div>
             {failed ? (
-              <div className="flex items-center gap-1.5 chat-text-[11px]">
+              <div className="flex items-center gap-1.5 chat-text-[0.6875rem]">
                 <span className="flex items-center gap-1 font-bold text-[#e5484d]">
                   <AlertCircle size={12} /> 전송 실패
                 </span>
@@ -73,7 +73,7 @@ export function OutboxBubbles({ roomId, me }: { roomId: string; me: string }) {
                 </button>
               </div>
             ) : (
-              <div className="chat-text-[10.5px] text-ink3">보내는 중…</div>
+              <div className="chat-text-[0.65625rem] text-ink3">보내는 중…</div>
             )}
           </div>
         );

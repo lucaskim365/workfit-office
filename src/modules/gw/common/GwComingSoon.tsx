@@ -17,9 +17,9 @@ export default function GwComingSoon() {
       </div>
       <div className="mt-5 grid place-items-center rounded-xl border border-dashed border-border bg-panel px-8 py-16 text-center">
         <div className="text-4xl">{meta.icon}</div>
-        <div className="mt-3 text-[15px] font-bold text-ink">준비 중인 기능입니다</div>
-        {meta.desc && <p className="mt-2 max-w-md text-[12.5px] leading-relaxed text-ink3">{meta.desc}</p>}
-        <div className="mt-4 rounded-full bg-amber/10 px-3 py-1 text-[11px] font-bold text-amber">개발 로드맵에 따라 순차 오픈 예정</div>
+        <div className="mt-3 text-[0.9375rem] font-bold text-ink">준비 중인 기능입니다</div>
+        {meta.desc && <p className="mt-2 max-w-md text-[0.78125rem] leading-relaxed text-ink3">{meta.desc}</p>}
+        <div className="mt-4 rounded-full bg-amber/10 px-3 py-1 text-[0.6875rem] font-bold text-amber">개발 로드맵에 따라 순차 오픈 예정</div>
       </div>
     </div>
   );

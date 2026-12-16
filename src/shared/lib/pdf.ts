@@ -1,3 +1,4 @@
+import { uiScale } from '@/shared/lib/uiScale';
 /**
  * 화면 요소 → A4 PDF 다운로드.
  *
@@ -6,7 +7,7 @@
  *
  * - html2canvas-pro: Tailwind v4 의 oklch 색을 읽는다(원본 html2canvas 는 oklch 에서 멈춘다).
  * - 인쇄 전용 숨김(`print:hidden`)은 화면 캡처에도 빼서 인쇄본과 같게 만든다.
- * - 앱 화면 배율(body zoom)은 캡처 도구가 처리하지 못해 글자 위치가 어긋나므로, 캡처 사본에서는 1로 되돌린다.
+ * - 캡처 사본에서는 앱 글자 크기 배율(--font-scale)을 1로 되돌려 디자인 크기(px) 그대로 뜬다.
  * - 페이지는 표 행·이미지 중간에서 자르지 않는다(그 위에서 다음 장으로 넘김).
  */
 const A4_W = 210;
@@ -102,8 +103,8 @@ export async function exportElementToPdf(el: HTMLElement, fileName: string): Pro
     backgroundColor: '#ffffff',
     ignoreElements: (node) => node instanceof HTMLElement && node.classList.contains('print:hidden'),
     onclone: async (cloned, clonedEl) => {
-      cloned.documentElement.style.zoom = '1';
-      cloned.body.style.zoom = '1';
+      // 화면 글자 크기 배율을 1배로 — 캡처는 디자인 크기(px) 그대로 뜬다
+      cloned.documentElement.style.setProperty('--font-scale', '1');
       // 캡처 도구는 글자 간격이 0이면 낱말 단위로 그려, 줄바꿈된 낱말을 앞 줄 맨 앞에 겹쳐 그린다.
       // 눈에 안 보이는 간격을 주면 글자 하나씩 자리를 재서 그린다(표 칸 여러 줄 글자 깨짐 방지).
       const view = cloned.defaultView;
@@ -155,8 +156,8 @@ export async function exportElementToPdf(el: HTMLElement, fileName: string): Pro
 /**
  * 화면 요소 하나 → PNG 바이트(엑셀에 넣을 직인·결재란·로고 그림). 바탕은 투명, 2배 선명도. 못 뜨면 null.
  *
- * 문서 안 작은 요소를 그 자리에서 바로 뜨면, 캡처 도구가 화면 배율(body zoom)이 걸린 자리로 잘라 내면서
- * 배율을 되돌린 사본과 어긋나 빈 그림이 된다. 그래서 요소를 화면 왼쪽 위 보이지 않는 자리에 배율 1배로 복사해 두고
+ * 문서 안 작은 요소를 그 자리에서 바로 뜨면 캡처 도구가 자리를 잘못 잘라 빈 그림이 될 수 있다.
+ * 그래서 요소를 화면 왼쪽 위 보이지 않는 자리에 배율 1배(글자 크기 배율을 zoom 으로 되돌림)로 복사해 두고
  * 그 복사본을 뜬다(글자 모양은 원래 요소의 계산된 값을 옮긴다). 다른 서버 그림은 PDF 와 같이 미리 받아 넣는다
  */
 export async function captureElementPng(el: HTMLElement): Promise<Uint8Array | null> {
@@ -164,7 +165,7 @@ export async function captureElementPng(el: HTMLElement): Promise<Uint8Array | n
   try {
     await waitForImages(el);
     const inlined = await inlineImageSources(el);
-    const zoom = parseFloat(getComputedStyle(document.body).zoom || '1') || 1;
+    const zoom = uiScale();
     const cs = getComputedStyle(el);
     holder.style.cssText = `position:fixed;left:0;top:0;zoom:${1 / zoom};z-index:-1;pointer-events:none;background:transparent;`;
     const copy = el.cloneNode(true) as HTMLElement;

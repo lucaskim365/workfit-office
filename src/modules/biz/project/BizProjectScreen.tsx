@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { RotateCcw, Search } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
 import { Pill } from '@/shared/ui/Pill';
-import { Field } from '@/shared/ui/form/Field';
 import { TextField } from '@/shared/ui/form/TextField';
 import { SelectField } from '@/shared/ui/form/SelectField';
 import { WORK_PROJECT_STATUS_LABELS, projectTypeLabel, type WorkProject } from '@/domain/workProject/schema';
@@ -12,7 +11,7 @@ import { useVendors } from '@/features/vendor/useVendors';
 import { useProjects } from '@/features/project/useProjects';
 import { useUsers } from '@/features/user/useUsers';
 import { useProjectAccess, useVendorProjectLinks } from '@/features/bizVendor/useBizVendor';
-import { BizEmptyRow, BizHead, BizListCard, BizPager, bizTd, bizTh } from '../_biz';
+import { BizEmptyRow, BizFilter, BizHead, BizListCard, BizPager, bizTd, bizTh } from '../_biz';
 
 type StatusFilter = 'ongoing' | 'done' | 'all';
 const EMPTY = { status: 'ongoing' as StatusFilter, q: '' };
@@ -76,39 +75,34 @@ export default function BizProjectScreen() {
   const reset = () => { setDraft(EMPTY); setApplied(EMPTY); setPage(1); };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col">
       <BizHead group="사업 관리" title="사업 현황" desc="그룹웨어 › 프로젝트에 등록된 사업을 프로젝트 번호·사업명·도입기업 기준으로 봅니다. 도입기업 연결은 도입기업 정보에서 합니다." />
-
-      <div className="flex flex-wrap items-end gap-3 rounded-[10px] border border-border bg-panel p-4">
-        <div className="w-32">
-          <Field label="상태">
-            <SelectField
-              value={draft.status}
-              onChange={(e) => setDraft({ ...draft, status: e.target.value as StatusFilter })}
-              options={[{ value: 'ongoing', label: '진행 중' }, { value: 'done', label: '완료·보관' }, { value: 'all', label: '전체' }]}
-            />
-          </Field>
-        </div>
-        <div className="min-w-[240px] flex-1">
-          <Field label="프로젝트 번호·사업명·도입기업·담당자 검색">
-            <TextField
-              value={draft.q}
-              onChange={(e) => setDraft({ ...draft, q: e.target.value })}
-              onKeyDown={(e) => e.key === 'Enter' && search()}
-              placeholder="프로젝트 번호, 사업명, 계약번호, 도입기업명 또는 담당자를 입력하세요."
-              className="w-full"
-            />
-          </Field>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="primary" onClick={search}><Search size={13} /> 검색</Button>
-          <Button onClick={reset}><RotateCcw size={13} /> 초기화</Button>
-        </div>
-      </div>
 
       <BizListCard
         title="사업 목록"
         count={`총 ${rows.length}개 사업`}
+        toolbar={
+          <>
+            <BizFilter label="상태" width="w-28">
+              <SelectField
+                value={draft.status}
+                onChange={(e) => setDraft({ ...draft, status: e.target.value as StatusFilter })}
+                options={[{ value: 'ongoing', label: '진행 중' }, { value: 'done', label: '완료·보관' }, { value: 'all', label: '전체' }]}
+              />
+            </BizFilter>
+            <BizFilter label="검색" width="w-72">
+              <TextField
+                value={draft.q}
+                onChange={(e) => setDraft({ ...draft, q: e.target.value })}
+                onKeyDown={(e) => e.key === 'Enter' && search()}
+                placeholder="프로젝트 번호, 사업명, 계약번호, 도입기업, 담당자"
+                className="w-full"
+              />
+            </BizFilter>
+            <Button size="sm" variant="primary" onClick={search}><Search size={13} /> 검색</Button>
+            <Button size="sm" onClick={reset}><RotateCcw size={13} /> 초기화</Button>
+          </>
+        }
         footer={<BizPager total={rows.length} page={page} pageSize={pageSize} onPage={setPage} onPageSize={(n) => { setPageSize(n); setPage(1); }} />}
       >
         <table className="w-full border-collapse text-left">
@@ -133,10 +127,10 @@ export default function BizProjectScreen() {
                   className="cursor-pointer transition-colors hover:bg-panel-alt/60"
                 >
                   <td className={`${bizTd} text-center text-ink3`}>{(page - 1) * pageSize + i + 1}</td>
-                  <td className={`${bizTd} font-mono font-bold text-ink`}>{p.code}</td>
+                  <td className={`${bizTd} font-mono text-ink`}>{p.code}</td>
                   <td className={bizTd}>
-                    <div className="font-semibold text-ink">{p.name}</div>
-                    {p.contractNo && <div className="font-mono text-[10.5px] text-ink3">계약 {p.contractNo}</div>}
+                    <div className="font-medium text-ink">{p.name}</div>
+                    {p.contractNo && <div className="font-mono text-[0.65625rem] text-ink3">계약 {p.contractNo}</div>}
                   </td>
                   <td className={`${bizTd} text-ink2`}>{projectTypeLabel(p)}</td>
                   <td className={bizTd}>
@@ -145,8 +139,8 @@ export default function BizProjectScreen() {
                     ) : (
                       <div className="flex flex-wrap gap-1">
                         {tags.map((t) => (
-                          <span key={`${t.role}-${t.name}`} className="rounded-md bg-panel-alt px-1.5 py-0.5 text-[11px] text-ink2">
-                            <b className="mr-1 text-[10px] text-teal">{t.role}</b>{t.name}
+                          <span key={`${t.role}-${t.name}`} className="rounded-md bg-panel-alt px-1.5 py-0.5 text-[0.6875rem] text-ink2">
+                            <b className="mr-1 text-[0.625rem] text-teal">{t.role}</b>{t.name}
                           </span>
                         ))}
                       </div>

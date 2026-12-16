@@ -42,7 +42,7 @@ export function RoomCardContent({
   const [photoOpen, setPhotoOpen] = useState(false);
   const direct = useStartDirect(me, meName, onOpenRoom);
   const room = rooms.find((r) => r.id === roomId);
-  if (!room) return <div className="px-4 py-6 text-center text-[12px] text-ink3">방 정보를 찾을 수 없습니다.</div>;
+  if (!room) return <div className="px-4 py-6 text-center text-[0.75rem] text-ink3">방 정보를 찾을 수 없습니다.</div>;
 
   const avatar = roomAvatar(room);
   const userOf = (id: string) => users.find((u) => u.id === id);
@@ -65,22 +65,22 @@ export function RoomCardContent({
           onClick={() => setPhotoOpen(true)}
           title={room.photoUrl ? '사진 크게 보기' : undefined}
           style={{ background: avatar.color + '22', color: avatar.color }}
-          className="relative grid h-11 w-11 shrink-0 cursor-zoom-in place-items-center overflow-hidden rounded-[12px] text-[17px] font-bold disabled:cursor-default"
+          className="relative grid h-11 w-11 shrink-0 cursor-zoom-in place-items-center overflow-hidden rounded-[0.75rem] text-[1.0625rem] font-bold disabled:cursor-default"
         >
           {avatar.label}
           <RoomAvatarPhoto url={room.photoUrl} />
         </button>
         {photoOpen && room.photoUrl && <ProfilePhotoViewer url={room.photoUrl} name={room.name} onClose={() => setPhotoOpen(false)} />}
         <div className="min-w-0">
-          <div className="truncate text-[14px] font-extrabold" title={room.name}>{room.name}</div>
-          <div className="mt-0.5 text-[11px] text-ink2">
+          <div className="truncate text-[0.875rem] font-extrabold" title={room.name}>{room.name}</div>
+          <div className="mt-0.5 text-[0.6875rem] text-ink2">
             {KIND_LABEL[room.type] ?? '대화방'} · 참여자 {room.members.length}명
           </div>
         </div>
       </div>
 
       {/* 참여자 — 한 줄에 한 사람. 줄을 누르면 그 사람 명함, 💬는 바로 1:1 대화 */}
-      <ul className="menu-scroll max-h-[240px] overflow-y-auto py-1">
+      <ul className="menu-scroll max-h-[15rem] overflow-y-auto py-1">
         {members.map(({ id, name }) => {
           const u = userOf(id);
           const st = getAvatarStyle(id);
@@ -96,15 +96,15 @@ export function RoomCardContent({
               >
                 <span
                   style={{ backgroundColor: st.bg, color: st.text }}
-                  className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full text-[11px] font-bold"
+                  className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full text-[0.6875rem] font-bold"
                 >
                   {name[0] ?? '?'}
                   <ChatAvatarPhoto userId={id} />
                 </span>
-                <span className="min-w-0 truncate text-[12px] font-semibold text-ink">{name}</span>
-                {sub && <span className="shrink-0 text-[10.5px] text-ink3">{sub}</span>}
-                {id === me && <span className="shrink-0 rounded bg-[#4ea8de]/15 px-1 text-[10px] font-bold text-[#2b7fb5]">나</span>}
-                {id === owner && <span className="shrink-0 rounded bg-amber-100 px-1 text-[10px] font-bold text-amber-700">방장</span>}
+                <span className="min-w-0 truncate text-[0.75rem] font-semibold text-ink">{name}</span>
+                {sub && <span className="shrink-0 text-[0.65625rem] text-ink3">{sub}</span>}
+                {id === me && <span className="shrink-0 rounded bg-[#4ea8de]/15 px-1 text-[0.625rem] font-bold text-[#2b7fb5]">나</span>}
+                {id === owner && <span className="shrink-0 rounded bg-amber-100 px-1 text-[0.625rem] font-bold text-amber-700">방장</span>}
               </button>
               {id !== me && u && active && (
                 <button
@@ -125,7 +125,7 @@ export function RoomCardContent({
 
       {/* 방을 만든 사람이 나갔으면 줄에 없으니 따로 적는다 */}
       {owner && !room.members.includes(owner) && (
-        <div className="border-t border-border px-4 py-2 text-[11px] text-ink3">
+        <div className="border-t border-border px-4 py-2 text-[0.6875rem] text-ink3">
           만든 사람 <span className="font-semibold text-ink2">{userOf(owner)?.name ?? '알 수 없음'}</span> (나감)
         </div>
       )}
@@ -136,7 +136,7 @@ export function RoomCardContent({
             <button
               type="button"
               onClick={() => onOpenRoom(room.id)}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-bold text-white transition-all hover:brightness-95 active:scale-[0.98]"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[0.75rem] font-bold text-white transition-all hover:brightness-95 active:scale-[0.98]"
               style={{ background: '#4ea8de' }}
             >
               <MessageCircle size={14} /> 대화하기
@@ -146,7 +146,7 @@ export function RoomCardContent({
             <button
               type="button"
               onClick={onEdit}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border py-2 text-[12px] font-bold text-ink transition-all hover:bg-panel-alt active:scale-[0.98]"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border py-2 text-[0.75rem] font-bold text-ink transition-all hover:bg-panel-alt active:scale-[0.98]"
             >
               <Settings size={14} /> 방 정보 수정
             </button>

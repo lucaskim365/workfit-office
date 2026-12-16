@@ -33,19 +33,19 @@ export function PersonModal({ who, k, tab, d, label, shortOf, nameOf, onChange, 
   const r = personTasks(who, X, k, tab);
   const tabBtn = (id: PersonTab, nm: string) => (
     <button key={id} type="button" onClick={() => onChange(k, id)}
-      className={`border-b-2 px-3 py-2 text-[12px] font-bold ${tab === id ? 'border-teal text-ink' : 'border-transparent text-ink3 hover:text-ink2'} ${id === 'late' && r.counts.late ? 'text-danger' : ''}`}>
+      className={`border-b-2 px-3 py-2 text-[0.75rem] font-bold ${tab === id ? 'border-teal text-ink' : 'border-transparent text-ink3 hover:text-ink2'} ${id === 'late' && r.counts.late ? 'text-danger' : ''}`}>
       {nm} <b>{r.counts[id]}</b>
     </button>
   );
   const chip = (id: string, text: string, n: number) => (
     <button key={id} type="button" onClick={() => onChange(id, tab)}
-      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${k === id ? 'border-teal bg-teal/10 text-ink' : 'border-border-hi bg-panel text-ink2 hover:border-teal'}`}>
+      className={`rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-bold ${k === id ? 'border-teal bg-teal/10 text-ink' : 'border-border-hi bg-panel text-ink2 hover:border-teal'}`}>
       {text} <b>{n}</b>
     </button>
   );
   return (
     <Modal open onClose={onClose} width={900} title={`${label}${k === 'all' ? '' : ` · ${shortOf(k)}`}`}
-      footer={<><span className="flex-1 text-[11px] text-ink3">{NOTE[tab]}</span><Button variant="secondary" onClick={onClose}>닫기</Button><Button onClick={onGoWbs}>업무 목록에서 보기 →</Button></>}>
+      footer={<><span className="flex-1 text-[0.6875rem] text-ink3">{NOTE[tab]}</span><Button variant="secondary" onClick={onClose}>닫기</Button><Button onClick={onGoWbs}>업무 목록에서 보기 →</Button></>}>
       <div className="-mt-2 mb-2 flex flex-wrap border-b border-border">{PERSON_TABS.map(([id, nm]) => tabBtn(id, nm))}</div>
       {(r.ks.length > 1 || k !== 'all') && (
         <div className="mb-2 flex flex-wrap gap-1.5">
@@ -55,8 +55,8 @@ export function PersonModal({ who, k, tab, d, label, shortOf, nameOf, onChange, 
       )}
       {r.list.length ? (
         <div className="max-h-[50vh] overflow-auto">
-          <table className="w-full text-[12px]">
-            <thead><tr className="border-b border-border text-left text-[11px] text-ink3"><th className="py-1.5 pr-2">사업</th><th className="pr-2">번호</th><th className="pr-2">업무</th><th className="pr-2">담당</th><th className="pr-2">상태</th><th>종료일</th></tr></thead>
+          <table className="w-full text-[0.75rem]">
+            <thead><tr className="border-b border-border text-left text-[0.6875rem] text-ink3"><th className="py-1.5 pr-2">사업</th><th className="pr-2">번호</th><th className="pr-2">업무</th><th className="pr-2">담당</th><th className="pr-2">상태</th><th>종료일</th></tr></thead>
             <tbody>
               {r.list.map((t) => {
                 const l = d.liveMap.get(t.id)!;

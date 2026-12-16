@@ -70,7 +70,7 @@ export default function SurveyList({ actor, surveys, categories, onEdit, onPrevi
               key={item.id}
               type="button"
               onClick={() => setFilter(item.id)}
-              className={`rounded-lg px-3 py-1.5 text-[11px] font-bold transition-colors ${filter === item.id ? 'bg-teal text-white' : 'bg-ink3/8 text-ink2 hover:bg-ink3/15'}`}
+              className={`rounded-lg px-3 py-1.5 text-[0.6875rem] font-bold transition-colors ${filter === item.id ? 'bg-teal text-white' : 'bg-ink3/8 text-ink2 hover:bg-ink3/15'}`}
             >
               {item.label} <span className="opacity-70">{count}</span>
             </button>
@@ -78,13 +78,13 @@ export default function SurveyList({ actor, surveys, categories, onEdit, onPrevi
         })}
       </div>
 
-      {error && <div className="mt-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5 text-[11px] font-semibold text-red-500">{error}</div>}
+      {error && <div className="mt-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5 text-[0.6875rem] font-semibold text-red-500">{error}</div>}
 
       {rows.length === 0 ? (
         <div className="mt-4 rounded-xl border border-dashed border-border bg-panel px-6 py-12 text-center">
           <div className="text-2xl">📋</div>
-          <div className="mt-2 text-[12px] font-bold text-ink">{filter === 'ALL' ? '아직 만든 설문이 없습니다.' : `${FILTERS.find((item) => item.id === filter)?.label} 설문이 없습니다.`}</div>
-          <div className="mt-1 text-[10.5px] text-ink3">새 설문을 만들어 질문을 추가해 보세요.</div>
+          <div className="mt-2 text-[0.75rem] font-bold text-ink">{filter === 'ALL' ? '아직 만든 설문이 없습니다.' : `${FILTERS.find((item) => item.id === filter)?.label} 설문이 없습니다.`}</div>
+          <div className="mt-1 text-[0.65625rem] text-ink3">새 설문을 만들어 질문을 추가해 보세요.</div>
         </div>
       ) : (
         <ul className="mt-4 space-y-2.5">
@@ -98,10 +98,10 @@ export default function SurveyList({ actor, surveys, categories, onEdit, onPrevi
                       <SurveyStatusBadge status={row.status} />
                       <AnonymousBadge anonymous={row.anonymous} />
                       <DeadlineBadge survey={row} />
-                      <span className="text-[9.5px] font-semibold text-ink3">{surveyCategoryLabel(categories, row.categoryCode)}</span>
+                      <span className="text-[0.59375rem] font-semibold text-ink3">{surveyCategoryLabel(categories, row.categoryCode)}</span>
                     </div>
-                    <div className="mt-1.5 truncate text-[13px] font-bold text-ink">{row.title}</div>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] text-ink3">
+                    <div className="mt-1.5 truncate text-[0.8125rem] font-bold text-ink">{row.title}</div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[0.625rem] text-ink3">
                       <span>{audienceLabel(row)}</span>
                       <span>{formatSurveyPeriod(row.startsAt, row.endsAt)}</span>
                       <span>질문 {row.questionCount}개</span>

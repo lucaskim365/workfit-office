@@ -516,15 +516,15 @@ export function ApprovalDocumentView({
 
   if (!canAccessDocument && postReadQuery.isLoading) {
     // 후열 전달 여부를 확인하기 전에 "열람 불가"를 잠깐 띄우지 않는다.
-    return <div className="py-12 text-center text-[12px] text-ink3">열람 권한 확인 중…</div>;
+    return <div className="py-12 text-center text-[0.75rem] text-ink3">열람 권한 확인 중…</div>;
   }
 
   if (!canAccessDocument) {
     return (
       <div className="py-12 px-6 text-center space-y-3 bg-panel-alt/30 rounded-xl border border-dashed border-border-hi">
         <ShieldAlert size={36} className="mx-auto text-danger/80" />
-        <div className="text-[14px] font-bold text-ink">열람할 수 없는 보안 문서입니다.</div>
-        <div className="text-[12px] text-ink3 max-w-sm mx-auto leading-relaxed">
+        <div className="text-[0.875rem] font-bold text-ink">열람할 수 없는 보안 문서입니다.</div>
+        <div className="text-[0.75rem] text-ink3 max-w-sm mx-auto leading-relaxed">
           본 문서는 <span className="font-semibold text-danger">[{doc.securityLevel ?? '대외비'}]</span> 보안 등급 문서로 지정되어 접근 권한이 제한되어 있습니다.
         </div>
       </div>
@@ -544,7 +544,7 @@ export function ApprovalDocumentView({
       <ApprovalStampTable steps={steps} nameOf={nameOf} posOf={posOf} titleOf={(s) => stepTitleOf(doc, s, org.userById(s.approverId) || users.find((x) => x.id === s.approverId))} isPostApproval={doc.isPostApproval} />
       {doc.status === '취소완료' && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="border-4 border-dashed border-red-600/80 text-red-600/90 font-black text-[20px] tracking-[0.2em] px-4 py-1 rounded-xl rotate-[-12deg] bg-white/80 backdrop-blur-2xs shadow-sm">
+          <div className="border-4 border-dashed border-red-600/80 text-red-600/90 font-black text-[1.25rem] tracking-[0.2em] px-4 py-1 rounded-xl rotate-[-12deg] bg-white/80 backdrop-blur-2xs shadow-sm">
             취소완료
           </div>
         </div>
@@ -553,22 +553,22 @@ export function ApprovalDocumentView({
   );
   const drafterSignNode = (
     <div className="mt-1 flex items-center justify-center gap-1">
-      기안자 <span className="mx-1 text-[14px] font-bold tracking-[0.2em]">{drafterName}</span>
+      기안자 <span className="mx-1 text-[0.875rem] font-bold tracking-[0.2em]">{drafterName}</span>
       {isDrafterSignature() ? (
         // 서명 모드
         drafterSeal() ? (
           // (1) 서명 이미지가 있는 경우: 붉은 원형 테두리 없이 글씨 "(인)"만 배치하여 그 위에 서명 이미지를 정중앙 오버레이
           <span className="relative inline-flex h-9 w-9 items-center justify-center select-none bg-white">
-            <span className="text-[12.5px] font-bold text-[#c0392b] z-30 select-none">(인)</span>
+            <span className="text-[0.78125rem] font-bold text-[#c0392b] z-30 select-none">(인)</span>
             <img
               src={drafterSeal()}
               alt="서명"
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-full w-[80px] max-w-none object-contain opacity-90 z-20 pointer-events-none mix-blend-multiply scale-125"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-full w-[5rem] max-w-none object-contain opacity-90 z-20 pointer-events-none mix-blend-multiply scale-125"
             />
           </span>
         ) : (
           // (2) 서명 이미지가 없는 경우 (폴백): 붉은 원 없이 '서명미등록' 가이드 표시
-          <span className="relative inline-flex h-9 w-[60px] items-center justify-center rounded border border-dashed border-danger/40 text-[10px] font-bold text-danger/80 select-none">
+          <span className="relative inline-flex h-9 w-[3.75rem] items-center justify-center rounded border border-dashed border-danger/40 text-[0.625rem] font-bold text-danger/80 select-none">
             서명미등록
           </span>
         )
@@ -576,8 +576,8 @@ export function ApprovalDocumentView({
         // 도장 모드
         drafterSeal() ? (
           // (3) 도장 이미지가 있는 경우: (인) 표기 위에 등록 도장만 표시
-          <span className="relative inline-flex h-[44px] w-[44px] items-center justify-center select-none bg-white">
-            <span className="text-[12.5px] font-bold text-[#c0392b]/35 z-10 select-none">(인)</span>
+          <span className="relative inline-flex h-[2.75rem] w-[2.75rem] items-center justify-center select-none bg-white">
+            <span className="text-[0.78125rem] font-bold text-[#c0392b]/35 z-10 select-none">(인)</span>
             <img
               src={drafterSeal()}
               alt="인감"
@@ -587,8 +587,8 @@ export function ApprovalDocumentView({
         ) : (
           // (4) 도장 이미지가 없는 경우 (폴백): 붉은 원형 링 + 희미한 (인) 글씨 위에 이름을 비스듬히 겹쳐 출력
           <span className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#c0392b] select-none bg-white">
-            <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[11px] font-bold text-[#c0392b]/35 z-10 select-none">(인)</span>
-            <span className="absolute inset-0 flex items-center justify-center text-[8px] font-bold text-danger/80 z-20 pointer-events-none rotate-[-15deg] select-none scale-105 bg-transparent">
+            <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[0.6875rem] font-bold text-[#c0392b]/35 z-10 select-none">(인)</span>
+            <span className="absolute inset-0 flex items-center justify-center text-[0.5rem] font-bold text-danger/80 z-20 pointer-events-none rotate-[-15deg] select-none scale-105 bg-transparent">
               {drafterName}
             </span>
           </span>
@@ -608,7 +608,7 @@ export function ApprovalDocumentView({
     const [name, ...dept] = r.name.split(' · ');
     return dept.length ? `${name} ${pos} · ${dept.join(' · ')}` : `${r.name} ${pos}`;
   };
-  const extrasTh = 'w-[80px] border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[11px] font-bold text-[#444]';
+  const extrasTh = 'w-[5rem] border border-[#bbb] bg-[#f2f2f2] px-2 py-1.5 text-left align-middle text-[0.6875rem] font-bold text-[#444]';
   const extrasTd = 'border border-[#bbb] px-2.5 py-1.5 text-left align-middle text-[#222]';
   // 공문(직인 서식)은 첨부·수신처를 인쇄·PDF 에서 뺀다(첨부는 본문 '붙임', 수신은 문서 머리의 '수신' 줄)
   const sealPrintHidden = sealForm ? ' print:hidden' : '';
@@ -617,7 +617,7 @@ export function ApprovalDocumentView({
   const extrasBlock = (
     <>
       {attachmentsShown.length > 0 && (
-        <table className={`mt-4 w-full border-collapse text-[12px]${sealPrintHidden}`}>
+        <table className={`mt-4 w-full border-collapse text-[0.75rem]${sealPrintHidden}`}>
           <tbody>
             <tr>
               <th className={extrasTh}>첨부파일</th>
@@ -630,7 +630,7 @@ export function ApprovalDocumentView({
                       </a>
                       <button
                         onClick={(e) => handleDownload(e, file.url, file.name)}
-                        className="text-[10px] text-[#666] hover:text-teal underline cursor-pointer print:hidden bg-transparent border-none p-0 inline"
+                        className="text-[0.625rem] text-[#666] hover:text-teal underline cursor-pointer print:hidden bg-transparent border-none p-0 inline"
                       >
                         (다운로드)
                       </button>
@@ -643,7 +643,7 @@ export function ApprovalDocumentView({
         </table>
       )}
       {recipientsShown.length > 0 && (
-        <table className={`mt-2 w-full border-collapse text-[12px]${sealPrintHidden}`}>
+        <table className={`mt-2 w-full border-collapse text-[0.75rem]${sealPrintHidden}`}>
           <tbody>
             <tr>
               <th className={extrasTh}>수 신 처</th>
@@ -662,7 +662,7 @@ export function ApprovalDocumentView({
         </table>
       )}
       {relatedShown.length > 0 && (
-        <table className="mt-2 w-full border-collapse text-[12px]">
+        <table className="mt-2 w-full border-collapse text-[0.75rem]">
           <tbody>
             <tr>
               <th className={extrasTh}>관련 문서</th>
@@ -670,7 +670,7 @@ export function ApprovalDocumentView({
                 <div className="space-y-1">
                   {relatedShown.map((rd) => (
                     <div key={rd.docId} className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] font-semibold text-[#008080]">[{rd.docNo}]</span>
+                      <span className="font-mono text-[0.6875rem] font-semibold text-[#008080]">[{rd.docNo}]</span>
                       <button
                         type="button"
                         onClick={() => !isPreview && setActiveRelatedDocId(rd.docId)}
@@ -678,7 +678,7 @@ export function ApprovalDocumentView({
                       >
                         {rd.title}
                       </button>
-                      <span className="text-[11px] text-[#666]">({rd.docType} | {rd.drafterName})</span>
+                      <span className="text-[0.6875rem] text-[#666]">({rd.docType} | {rd.drafterName})</span>
                     </div>
                   ))}
                 </div>
@@ -727,17 +727,17 @@ export function ApprovalDocumentView({
     <SealMarkProvider markId={sealMarkIdOf(form?.fields)}>
       {/* 내부용 | 거래처용 — 거래처용은 거래처에 보내는 모양(인쇄·엑셀도 이 모양으로). 화면 전용 */}
       {viewToggle && (
-        <div className="mx-auto mb-2 flex max-w-[800px] flex-wrap items-center justify-end gap-2 print:hidden" onClick={(e) => e.stopPropagation()}>
-          {externalView && <span className="text-[10.5px] text-ink3">거래처에 보내는 모양 — 결재란·문서 정보·첨부·맺음말과 '대외 문서에서 숨김' 항목이 빠집니다</span>}
+        <div className="mx-auto mb-2 flex max-w-[50rem] flex-wrap items-center justify-end gap-2 print:hidden" onClick={(e) => e.stopPropagation()}>
+          {externalView && <span className="rounded-md bg-panel/90 px-2 py-0.5 text-[0.65625rem] text-ink3">외부에 보내는 모양 — 결재란·문서 정보·첨부·맺음말과 '대외 문서에서 숨김' 항목이 빠집니다</span>}
           <div className="flex rounded-lg border border-border bg-panel-alt p-0.5">
             {([false, true] as const).map((on) => (
               <button
                 key={String(on)}
                 type="button"
                 onClick={() => setExternalView(on)}
-                className={`rounded-md px-2.5 py-0.5 text-[11px] font-bold ${externalView === on ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'}`}
+                className={`rounded-md px-2.5 py-0.5 text-[0.6875rem] font-bold ${externalView === on ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'}`}
               >
-                {on ? '거래처용' : '내부용'}
+                {on ? '외부용' : '내부용'}
               </button>
             ))}
           </div>
@@ -745,7 +745,7 @@ export function ApprovalDocumentView({
       )}
       {/* 보안 필드 안내 및 마스킹 토글 배너 (화면 전용, 인쇄 시 숨김) */}
       {hasSecretFields && (
-        <div className="mx-auto mb-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl max-w-[800px] flex items-center justify-between text-[11.5px] font-bold text-amber-800 print:hidden shadow-2xs">
+        <div className="mx-auto mb-4 p-3 bg-amber-50 border border-amber-500/20 rounded-xl max-w-[50rem] flex items-center justify-between text-[0.71875rem] font-bold text-amber-800 print:hidden shadow-2xs">
           <div className="flex items-center gap-2">
             <Lock size={13} className="shrink-0 text-amber-700" />
             <span>
@@ -756,7 +756,7 @@ export function ApprovalDocumentView({
           </div>
           {canViewSecret ? (
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-amber-700">타인에게 보이는 화면 비교:</span>
+              <span className="text-[0.625rem] text-amber-700">타인에게 보이는 화면 비교:</span>
               <button
                 type="button"
                 onClick={() => setForceMaskMode(!forceMaskMode)}
@@ -768,16 +768,16 @@ export function ApprovalDocumentView({
                     }`}
                 />
               </button>
-              <span className="text-[10px] text-amber-800">{forceMaskMode ? '마스킹 켜짐' : '마스킹 꺼짐'}</span>
+              <span className="text-[0.625rem] text-amber-800">{forceMaskMode ? '마스킹 켜짐' : '마스킹 꺼짐'}</span>
             </div>
           ) : (
-            <span className="text-[10px] text-amber-600 bg-white px-2 py-0.5 rounded border border-amber-500/20">열람 권한 없음</span>
+            <span className="text-[0.625rem] text-amber-600 bg-white px-2 py-0.5 rounded border border-amber-500/20">열람 권한 없음</span>
           )}
         </div>
       )}
 
       {/* 문서 폭은 원본(800px) 고정 — 화면이 좁으면 줄이지 않고 바깥 칸에서 가로 스크롤 */}
-      <div className="approval-print mx-auto bg-white px-8 py-7 text-[#1a1a1a] w-[800px] shrink-0 shadow-xs box-border">
+      <div className="approval-print mx-auto bg-white px-8 py-7 text-[#1a1a1a] w-[50rem] shrink-0 shadow-xs box-border">
 
         {!externalDoc && (headerShown(form, 'topBar') || (isLumefabDoc(doc) && !sheetHasLogo(sheetTpl?.sheet))) && (
         <div className="mb-2 flex h-10 items-center justify-between border-b border-[#eee] pb-2">
@@ -786,10 +786,10 @@ export function ApprovalDocumentView({
           ) : (
           <div className="flex items-center gap-2 h-full">
             <img src={processedLogo} alt="WorkFit Logo" className="h-6 w-auto object-contain" />
-            <span className="text-[11px] font-semibold tracking-wide text-[#888] self-center">workfit 그룹웨어 · 전자결재</span>
+            <span className="text-[0.6875rem] font-semibold tracking-wide text-[#888] self-center">workfit 그룹웨어 · 전자결재</span>
           </div>
           )}
-          <div className="text-[11px] text-[#888] self-center">{doc.docNo ? docNoOf(doc) : ''}</div>
+          <div className="text-[0.6875rem] text-[#888] self-center">{doc.docNo ? docNoOf(doc) : ''}</div>
         </div>
         )}
 
@@ -798,12 +798,12 @@ export function ApprovalDocumentView({
 
         {/* 취소 기안 문서 안내 배너 */}
         {doc.cancelTargetDocId && (
-          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/5 p-3.5 text-[12px] text-rose-900 print:border-rose-300 print:text-black">
+          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/5 p-3.5 text-[0.75rem] text-rose-900 print:border-rose-300 print:text-black">
             <div className="flex items-center gap-2 font-bold text-rose-700 mb-1">
               <AlertTriangle size={15} className="shrink-0" />
               <span>[결재 취소 신청 문서]</span>
             </div>
-            <div className="text-[11.5px] leading-relaxed text-[#444]">
+            <div className="text-[0.71875rem] leading-relaxed text-[#444]">
               ※ 본 문서는 기결재 완료된 원문서(문서번호: <strong className="font-semibold text-rose-700">{doc.cancelTargetDocId}</strong>)의 결재 취소를 요청하는 취소 기안입니다.
               최종 결재 승인 시 원문서의 효력 및 연동(휴가 차감 일수 환원, 캘린더 일정 삭제, 메신저 상태 등)이 자동으로 취소 처리됩니다.
             </div>
@@ -812,17 +812,17 @@ export function ApprovalDocumentView({
 
         {/* 취소 완료된 원문서 안내 배너 */}
         {doc.status === '취소완료' && (
-          <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-[12px] text-rose-900 print:border-rose-300 print:text-black">
+          <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-[0.75rem] text-rose-900 print:border-rose-300 print:text-black">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-bold text-rose-700">
                 <AlertTriangle size={15} className="shrink-0" />
                 <span>[취소 완료된 결재 문서]</span>
               </div>
-              <span className="text-[11px] font-semibold text-rose-600">
+              <span className="text-[0.6875rem] font-semibold text-rose-600">
                 취소 승인 일시: {korDate(doc.cancelledAt)}
               </span>
             </div>
-            <div className="text-[11.5px] leading-relaxed text-[#444] mt-1">
+            <div className="text-[0.71875rem] leading-relaxed text-[#444] mt-1">
               본 문서는 취소 결재({doc.cancelledByDocId ? `문서번호: ${doc.cancelledByDocId}` : '취소 승인'})를 통해 공식적으로 취소 처리 완료되었습니다.
               연동된 일정 및 휴가 차감 내역은 자동으로 환원/삭제되었습니다.
             </div>
@@ -831,19 +831,19 @@ export function ApprovalDocumentView({
 
         {/* 회수된 문서 안내 배너 */}
         {doc.status === '회수' && (
-          <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-[12px] text-amber-900 print:border-amber-300 print:text-black">
+          <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-[0.75rem] text-amber-900 print:border-amber-300 print:text-black">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-bold text-amber-700">
                 <RotateCcw size={15} className="shrink-0" />
                 <span>[회수된 결재 문서]</span>
               </div>
               {doc.recalledAt && (
-                <span className="text-[11px] font-semibold text-amber-600">
+                <span className="text-[0.6875rem] font-semibold text-amber-600">
                   회수 일시: {korDate(doc.recalledAt)}
                 </span>
               )}
             </div>
-            <div className="text-[11.5px] leading-relaxed text-[#444] mt-1">
+            <div className="text-[0.71875rem] leading-relaxed text-[#444] mt-1">
               본 문서는 기안자에 의해 회수되었습니다. 내용 수정 후 [편집] 및 [재상신]이 가능합니다.
               {doc.recallReason && (
                 <div className="mt-1 font-semibold text-amber-800">
@@ -856,7 +856,7 @@ export function ApprovalDocumentView({
 
         <div className={`relative mb-5 items-start gap-4 ${showDocTitle ? 'justify-between' : 'justify-end'} ${showDocTitle || (showStamp && stampTableInHeader(form)) ? 'flex' : 'hidden'}`}>
           {showDocTitle && (
-            <h1 className="mt-6 flex-1 text-center text-[26px] font-extrabold text-[#111]">
+            <h1 className="mt-6 flex-1 text-center text-[1.625rem] font-extrabold text-[#111]">
               <DocTitleText title={docTitle} />
             </h1>
           )}
@@ -866,13 +866,13 @@ export function ApprovalDocumentView({
 
         {/* 긴급 선조치 사후 승인 (후결) 정보 카드 */}
         {doc.isPostApproval && (
-          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-[12px] print-avoid-break">
+          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-[0.75rem] print-avoid-break">
             <div className="flex items-center justify-between border-b border-rose-500/20 pb-2 mb-2.5">
-              <span className="font-extrabold text-rose-700 dark:text-rose-400 flex items-center gap-1.5 text-[12.5px]">
+              <span className="font-extrabold text-rose-700 dark:text-rose-400 flex items-center gap-1.5 text-[0.78125rem]">
                 <AlertTriangle size={14} className="shrink-0 text-rose-700" />
                 <span>긴급 선조치 내용 (후결 사후 승인 문서)</span>
               </span>
-              <span className={`px-2 py-0.5 rounded text-[10.5px] font-extrabold ${doc.status === '긴급 조치 사후 검토 반려'
+              <span className={`px-2 py-0.5 rounded text-[0.65625rem] font-extrabold ${doc.status === '긴급 조치 사후 검토 반려'
                   ? 'bg-rose-600 text-white'
                   : 'bg-rose-500/15 text-rose-700'
                 }`}>
@@ -880,7 +880,7 @@ export function ApprovalDocumentView({
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 text-[11.5px] mb-2.5">
+            <div className="grid grid-cols-2 gap-2.5 text-[0.71875rem] mb-2.5">
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-[#555] shrink-0">선조치 일시:</span>
                 <span className="font-semibold text-rose-700">{doc.postApprovedAt ? korDate(doc.postApprovedAt) + ' ' + new Date(doc.postApprovedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}</span>
@@ -894,16 +894,16 @@ export function ApprovalDocumentView({
             <div className="flex flex-col gap-2 border-t border-rose-500/15 pt-2 text.11.5px]">
               {doc.postApprovalActionTaken && (
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-bold text-rose-800 text-[11px]">1. 선조치(긴급 조치) 내용 및 결과:</span>
-                  <div className="whitespace-pre-wrap wrap-anywhere rounded bg-white p-2 border border-rose-500/20 text-[11.5px] leading-relaxed text-[#222]">
+                  <span className="font-bold text-rose-800 text-[0.6875rem]">1. 선조치(긴급 조치) 내용 및 결과:</span>
+                  <div className="whitespace-pre-wrap wrap-anywhere rounded bg-white p-2 border border-rose-500/20 text-[0.71875rem] leading-relaxed text-[#222]">
                     {doc.postApprovalActionTaken}
                   </div>
                 </div>
               )}
               {doc.postApprovalNecessity && (
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-bold text-rose-800 text-[11px]">2. 긴급성 및 불가피성 소명 (Why?):</span>
-                  <div className="whitespace-pre-wrap wrap-anywhere rounded bg-white p-2 border border-rose-500/20 text-[11.5px] leading-relaxed text-[#222]">
+                  <span className="font-bold text-rose-800 text-[0.6875rem]">2. 긴급성 및 불가피성 소명 (Why?):</span>
+                  <div className="whitespace-pre-wrap wrap-anywhere rounded bg-white p-2 border border-rose-500/20 text-[0.71875rem] leading-relaxed text-[#222]">
                     {doc.postApprovalNecessity}
                   </div>
                 </div>
@@ -912,16 +912,16 @@ export function ApprovalDocumentView({
                 <div className="grid grid-cols-2 gap-2">
                   {doc.postApprovalCostDetails && (
                     <div className="flex flex-col gap-0.5">
-                      <span className="font-bold text-[#555] text-[11px]">3. 소요 비용 및 집행 내역:</span>
-                      <div className="whitespace-pre-wrap wrap-anywhere rounded bg-white p-2 border border-rose-500/20 text-[11.5px] leading-relaxed text-[#222]">
+                      <span className="font-bold text-[#555] text-[0.6875rem]">3. 소요 비용 및 집행 내역:</span>
+                      <div className="whitespace-pre-wrap wrap-anywhere rounded bg-white p-2 border border-rose-500/20 text-[0.71875rem] leading-relaxed text-[#222]">
                         {doc.postApprovalCostDetails}
                       </div>
                     </div>
                   )}
                   {doc.postApprovalFollowup && (
                     <div className="flex flex-col gap-0.5">
-                      <span className="font-bold text-[#555] text-[11px]">4. 후속 조치 및 재발 방지 대책:</span>
-                      <div className="whitespace-pre-wrap wrap-anywhere rounded bg-white p-2 border border-rose-500/20 text-[11.5px] leading-relaxed text-[#222]">
+                      <span className="font-bold text-[#555] text-[0.6875rem]">4. 후속 조치 및 재발 방지 대책:</span>
+                      <div className="whitespace-pre-wrap wrap-anywhere rounded bg-white p-2 border border-rose-500/20 text-[0.71875rem] leading-relaxed text-[#222]">
                         {doc.postApprovalFollowup}
                       </div>
                     </div>
@@ -930,8 +930,8 @@ export function ApprovalDocumentView({
               )}
               {!doc.postApprovalActionTaken && !doc.postApprovalNecessity && doc.postApprovalReason && (
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-bold text-[#555] text-[11px]">긴급 사유 및 소명 내역:</span>
-                  <div className="whitespace-pre-wrap wrap-anywhere rounded bg-white p-2.5 border border-rose-500/20 text-[11.5px] leading-relaxed text-[#222]">
+                  <span className="font-bold text-[#555] text-[0.6875rem]">긴급 사유 및 소명 내역:</span>
+                  <div className="whitespace-pre-wrap wrap-anywhere rounded bg-white p-2.5 border border-rose-500/20 text-[0.71875rem] leading-relaxed text-[#222]">
                     {doc.postApprovalReason}
                   </div>
                 </div>
@@ -1005,14 +1005,14 @@ export function ApprovalDocumentView({
                 return (
                   <div key={blockIdx} className="space-y-1">
                     {showSectionHeader && (
-                      <div className="text-[11px] font-bold text-teal mt-2.5">
+                      <div className="text-[0.6875rem] font-bold text-teal mt-2.5">
                         {block.section}
                       </div>
                     )}
-                    <div className="text-[11px] font-semibold text-ink2 mb-0.5 flex items-center gap-1">
+                    <div className="text-[0.6875rem] font-semibold text-ink2 mb-0.5 flex items-center gap-1">
                       {f.label}
                       {isBlurred && (
-                        <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-amber-600 bg-amber-500/10 px-1 py-0.5 rounded">
+                        <span className="inline-flex items-center gap-0.5 text-[0.5625rem] font-bold text-amber-600 bg-amber-500/10 px-1 py-0.5 rounded">
                           <Lock size={9} />
                           <span>보안</span>
                         </span>
@@ -1020,7 +1020,7 @@ export function ApprovalDocumentView({
                     </div>
                     <div
                       title={isBlurred ? "보안 필드입니다. 열람 권한이 없습니다." : undefined}
-                      className={`min-h-[120px] whitespace-pre-wrap wrap-anywhere border border-[#bbb] px-4 py-3 text-[12.5px] leading-[1.9] text-[#222] ${isBlurred ? 'blur-sm select-none opacity-70 cursor-help' : ''}`.trim()}
+                      className={`min-h-[7.5rem] whitespace-pre-wrap wrap-anywhere border border-[#bbb] px-4 py-3 text-[0.78125rem] leading-[1.9] text-[#222] ${isBlurred ? 'blur-sm select-none opacity-70 cursor-help' : ''}`.trim()}
                     >
                       {val || ' '}
                     </div>
@@ -1051,7 +1051,7 @@ export function ApprovalDocumentView({
                 return (
                   <div key={blockIdx} className={`space-y-1 ${isHalf ? 'print-avoid-break' : ''}`}>
                     {showSectionHeader && (
-                      <div className="text-[11px] font-bold text-teal mt-2.5">
+                      <div className="text-[0.6875rem] font-bold text-teal mt-2.5">
                         {block.section}
                       </div>
                     )}
@@ -1062,7 +1062,7 @@ export function ApprovalDocumentView({
                           return (
                             <div key={f.key} className="flex flex-col">
                               {hasLabel && (
-                                <div className={`text-[11px] font-bold text-black bg-[#f5f5f5] py-1.5 px-3 border-b border-[#bbb] text-center ${i === 0 ? 'rounded-tl-lg' : 'rounded-tr-lg'}`}>
+                                <div className={`text-[0.6875rem] font-bold text-black bg-[#f5f5f5] py-1.5 px-3 border-b border-[#bbb] text-center ${i === 0 ? 'rounded-tl-lg' : 'rounded-tr-lg'}`}>
                                   {f.label}
                                 </div>
                               )}
@@ -1081,7 +1081,7 @@ export function ApprovalDocumentView({
                           return (
                             <>
                               {hasLabel && (
-                                <div className="text-[11px] font-bold text-black bg-[#f5f5f5] py-1.5 px-3 border-b border-[#bbb] rounded-t-lg">
+                                <div className="text-[0.6875rem] font-bold text-black bg-[#f5f5f5] py-1.5 px-3 border-b border-[#bbb] rounded-t-lg">
                                   {block.fields[0].label}
                                 </div>
                               )}
@@ -1146,11 +1146,11 @@ export function ApprovalDocumentView({
               return (
                 <div key={blockIdx} className="space-y-1">
                   {showSectionHeader && (
-                    <div className="text-[11px] font-bold text-teal mt-2.5">
+                    <div className="text-[0.6875rem] font-bold text-teal mt-2.5">
                       {block.section}
                     </div>
                   )}
-                  <table className="w-full border-collapse text-[12px]">
+                  <table className="w-full border-collapse text-[0.75rem]">
                     <tbody>{tableRows}</tbody>
                   </table>
                 </div>
@@ -1161,7 +1161,7 @@ export function ApprovalDocumentView({
 
         {/* 본문 (양식에 정의된 장문 필드가 하나도 없고, 본문 내용이 채워져 있는 경우에만 노출) */}
         {!externalDoc && !sheetDoc && longTextFields.length === 0 && bodyText && bodyText.trim() !== '' && bodyText !== '(본문 미리보기)' && (
-          <div className="mt-3 min-h-[120px] whitespace-pre-wrap wrap-anywhere border border-[#bbb] px-4 py-3 text-[12.5px] leading-[1.9] text-[#222]">
+          <div className="mt-3 min-h-[7.5rem] whitespace-pre-wrap wrap-anywhere border border-[#bbb] px-4 py-3 text-[0.78125rem] leading-[1.9] text-[#222]">
             {bodyText}
           </div>
         )}
@@ -1170,7 +1170,7 @@ export function ApprovalDocumentView({
         {!sheetDoc && extrasBlock}
 
         {!externalDoc && headerShown(form, 'closing') && (
-        <div className="mt-8 text-center text-[12.5px] leading-loose text-[#222]">
+        <div className="mt-8 text-center text-[0.78125rem] leading-loose text-[#222]">
           {closing.trim() && <div>{closing}</div>}
           <div className="mt-4 font-semibold tracking-wide">{korDate(doc.submittedAt ?? doc.createdAt)}</div>
           {drafterSignNode}

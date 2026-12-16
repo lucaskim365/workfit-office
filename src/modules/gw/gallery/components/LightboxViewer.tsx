@@ -99,18 +99,18 @@ export const LightboxViewer: React.FC<LightboxViewerProps> = ({
 
       <div
         onClick={(e) => e.stopPropagation()}
-        className="content-scroll relative flex max-h-[calc(92vh/var(--font-scale,1))] max-w-5xl w-full flex-col overflow-y-auto overscroll-contain rounded-3xl bg-panel shadow-2xl animate-in zoom-in-95 duration-200"
+        className="content-scroll relative flex max-h-[92vh] max-w-5xl w-full flex-col overflow-y-auto overscroll-contain rounded-3xl bg-panel shadow-2xl animate-in zoom-in-95 duration-200"
       >
         {/* 작은 화면에서 창이 화면보다 길면 아래 정보·버튼이 잘리지 않게 창 안에서 스크롤한다 — 사진 크기는 그대로, 각 영역은 줄어들지 않음 */}
-        <div className="relative flex max-h-[calc(65vh/var(--font-scale,1))] min-h-[350px] w-full shrink-0 items-center justify-center bg-black/95 overflow-hidden">
+        <div className="relative flex max-h-[65vh] min-h-[21.875rem] w-full shrink-0 items-center justify-center bg-black/95 overflow-hidden">
           <img
             src={activeItem.images[activeImageIndex] || activeItem.images[0]}
             alt={activeItem.caption || activeItem.description || '갤러리 사진'}
-            className="max-h-[calc(65vh/var(--font-scale,1))] w-auto max-w-full object-contain select-none"
+            className="max-h-[65vh] w-auto max-w-full object-contain select-none"
           />
 
           {/* 전체 목록 기준 사진 순번 배지 (예: 3 / 15) */}
-          <div className="absolute top-3 left-3 rounded-md bg-black/60 px-2.5 py-1 text-[11px] font-mono font-bold text-white backdrop-blur-xs">
+          <div className="absolute top-3 left-3 rounded-md bg-black/60 px-2.5 py-1 text-[0.6875rem] font-mono font-bold text-white backdrop-blur-xs">
             {currentActiveIndex !== -1 && totalItemsCount > 1
               ? `${currentActiveIndex + 1} / ${totalItemsCount}`
               : activeItem.images.length > 1
@@ -210,7 +210,7 @@ export const LightboxViewer: React.FC<LightboxViewerProps> = ({
                 download={`${activeItem.caption || activeItem.description || 'photo'}_${activeImageIndex + 1}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 rounded-xl border border-border bg-panel-alt px-3 py-1.5 text-[11px] font-bold text-ink hover:bg-teal-soft hover:text-teal transition-all"
+                className="flex items-center gap-1.5 rounded-xl border border-border bg-panel-alt px-3 py-1.5 text-[0.6875rem] font-bold text-ink hover:bg-teal-soft hover:text-teal transition-all"
               >
                 <Download className="h-3.5 w-3.5 mr-1" />
                 <span>다운로드</span>
@@ -218,7 +218,7 @@ export const LightboxViewer: React.FC<LightboxViewerProps> = ({
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-2.5 text-[11px] text-ink3 font-medium">
+          <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-2.5 text-[0.6875rem] text-ink3 font-medium">
             <div>
               <span>등록자: </span>
               <span className="font-bold text-ink2">{activeItem.authorName}</span>

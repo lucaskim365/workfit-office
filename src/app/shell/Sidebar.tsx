@@ -3,6 +3,7 @@ import type { FlatScreen, MenuNode } from '@/shared/types/menu';
 import { MenuGlyph } from '@/shared/ui/MenuGlyph';
 import { SCREENS, SCREEN_BY_NAME } from './screens';
 import { usePermission } from '@/features/auth/usePermission';
+import { rem } from '@/shared/lib/uiScale';
 
 interface SidebarProps {
   module: MenuNode;
@@ -48,7 +49,7 @@ export function Sidebar(props: SidebarProps) {
         role="button"
         onClick={(e) => { e.stopPropagation(); toggleFav(name); }}
         title={on ? '즐겨찾기 해제' : '즐겨찾기 추가'}
-        className={`grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded text-[12px] leading-none ${
+        className={`grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded text-[0.75rem] leading-none ${
           on ? 'text-[#f5b301]' : white ? 'text-white/70' : 'text-ink3 opacity-50'
         }`}
       >
@@ -63,20 +64,20 @@ export function Sidebar(props: SidebarProps) {
 
   return (
     <aside
-      style={{ width: railW }}
+      style={{ width: rem(railW) }}
       className="flex shrink-0 flex-col overflow-hidden border-r border-border bg-panel transition-[width] duration-200"
     >
       {/* 헤더 */}
-      <div className={`flex h-[46px] shrink-0 items-center border-b border-border ${collapsed ? 'justify-center' : 'justify-between pl-3.5 pr-2.5'}`}>
+      <div className={`flex h-[2.875rem] shrink-0 items-center border-b border-border ${collapsed ? 'justify-center' : 'justify-between pl-3.5 pr-2.5'}`}>
         {!collapsed && (
-          <span className="flex items-center gap-1.5 whitespace-nowrap text-[12px] font-extrabold text-navy">
+          <span className="flex items-center gap-1.5 whitespace-nowrap text-[0.75rem] font-extrabold text-navy">
             <MenuGlyph glyph={module.icon} size={15} color="var(--color-teal)" /> {module.name}
           </span>
         )}
         <button
           onClick={() => setCollapsed(!collapsed)}
           title={collapsed ? '펼치기' : '접기'}
-          className="grid h-7 w-7 place-items-center rounded-[7px] border border-border bg-panel-alt text-[12px] text-ink2 hover:bg-bg-deep"
+          className="grid h-7 w-7 place-items-center rounded-[0.4375rem] border border-border bg-panel-alt text-[0.75rem] text-ink2 hover:bg-bg-deep"
         >
           {collapsed ? '»' : '«'}
         </button>
@@ -90,11 +91,11 @@ export function Sidebar(props: SidebarProps) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="메뉴 검색"
-              className="h-[34px] w-full rounded-lg border border-border-hi bg-panel-alt pl-[30px] pr-7 text-[11.5px] text-ink outline-none focus:border-teal"
+              className="h-[2.125rem] w-full rounded-lg border border-border-hi bg-panel-alt pl-[1.875rem] pr-7 text-[0.71875rem] text-ink outline-none focus:border-teal"
             />
-            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink3">⌕</span>
+            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[0.6875rem] text-ink3">⌕</span>
             {query && (
-              <button onClick={() => setQuery('')} className="absolute right-1.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-md text-[12px] text-ink3">×</button>
+              <button onClick={() => setQuery('')} className="absolute right-1.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-md text-[0.75rem] text-ink3">×</button>
             )}
           </div>
         )}
@@ -105,9 +106,9 @@ export function Sidebar(props: SidebarProps) {
         {favScreens.length > 0 && !collapsed && !q && (
           <div className="mb-1.5">
             <div className="flex items-center gap-1.5 px-2.5 py-1.5">
-              <span className="text-[12px] text-[#f5b301]">★</span>
-              <span className="flex-1 text-[10.5px] font-extrabold tracking-wide text-ink2">즐겨찾기</span>
-              <span className="text-[9.5px] text-ink3">{favScreens.length}</span>
+              <span className="text-[0.75rem] text-[#f5b301]">★</span>
+              <span className="flex-1 text-[0.65625rem] font-extrabold tracking-wide text-ink2">즐겨찾기</span>
+              <span className="text-[0.59375rem] text-ink3">{favScreens.length}</span>
             </div>
             {favScreens.map((s) => {
               const a = s.url === activeUrl;
@@ -115,14 +116,14 @@ export function Sidebar(props: SidebarProps) {
                 <button
                   key={'fav' + s.id}
                   onClick={() => openTab(s)}
-                  className={`flex w-full items-center gap-2.5 rounded-lg py-[7px] pl-3 pr-1.5 text-left transition-colors ${a ? 'bg-teal' : 'hover:bg-panel-alt'}`}
+                  className={`flex w-full items-center gap-2.5 rounded-lg py-[0.4375rem] pl-3 pr-1.5 text-left transition-colors ${a ? 'bg-teal' : 'hover:bg-panel-alt'}`}
                 >
                   <span className="flex w-4 shrink-0 justify-center">
                     <MenuGlyph glyph={s.icon} size={15} color={a ? '#fff' : 'var(--color-ink2)'} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-[11.5px] ${a ? 'font-bold text-white' : 'font-semibold text-ink'}`}>{s.name}</span>
-                    <span className={`block truncate text-[9px] ${a ? 'text-white/80' : 'text-ink3'}`}>{s.moduleName} › {s.groupName}</span>
+                    <span className={`block truncate text-[0.71875rem] ${a ? 'font-bold text-white' : 'font-semibold text-ink'}`}>{s.name}</span>
+                    <span className={`block truncate text-[0.5625rem] ${a ? 'text-white/80' : 'text-ink3'}`}>{s.moduleName} › {s.groupName}</span>
                   </span>
                   <FavStar name={s.name} white={a} />
                 </button>
@@ -147,10 +148,10 @@ export function Sidebar(props: SidebarProps) {
                   key={s.id}
                   onClick={() => openTab(screenOf(s, module, g))}
                   title={s.name}
-                  className={`flex flex-col items-center gap-[3px] rounded-[9px] py-2.5 transition-colors ${a ? 'bg-teal-soft' : 'hover:bg-panel-alt'}`}
+                  className={`flex flex-col items-center gap-[0.1875rem] rounded-[0.5625rem] py-2.5 transition-colors ${a ? 'bg-teal-soft' : 'hover:bg-panel-alt'}`}
                 >
                   <MenuGlyph glyph={s.icon} size={18} color={a ? 'var(--color-teal)' : 'var(--color-ink3)'} />
-                  <span className={`text-[8px] font-bold ${a ? 'text-teal' : 'text-ink3'}`}>{s.name.slice(0, 4)}</span>
+                  <span className={`text-[0.5rem] font-bold ${a ? 'text-teal' : 'text-ink3'}`}>{s.name.replace(/\s+/g, '').slice(0, 4)}</span>
                 </button>
               );
             })
@@ -168,15 +169,15 @@ export function Sidebar(props: SidebarProps) {
                     <MenuGlyph glyph={s.icon} size={15} color={a ? '#fff' : 'var(--color-ink3)'} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-[11.5px] ${a ? 'font-bold text-white' : 'font-semibold text-ink'}`}>{s.name}</span>
-                    <span className={`block truncate text-[9.5px] ${a ? 'text-white/80' : 'text-ink3'}`}>{s.moduleName} › {s.groupName}</span>
+                    <span className={`block truncate text-[0.71875rem] ${a ? 'font-bold text-white' : 'font-semibold text-ink'}`}>{s.name}</span>
+                    <span className={`block truncate text-[0.59375rem] ${a ? 'text-white/80' : 'text-ink3'}`}>{s.moduleName} › {s.groupName}</span>
                   </span>
                   <FavStar name={s.name} white={a} />
                 </button>
               );
             })
           ) : (
-            <div className="px-2.5 py-5 text-center text-[11px] text-ink3">검색 결과 없음</div>
+            <div className="px-2.5 py-5 text-center text-[0.6875rem] text-ink3">검색 결과 없음</div>
           )
         ) : (
           (module.children ?? []).map((g) => {
@@ -193,8 +194,8 @@ export function Sidebar(props: SidebarProps) {
                   <span className="flex w-4 shrink-0 justify-center">
                     <MenuGlyph glyph={g.icon} size={15} color="var(--color-teal)" />
                   </span>
-                  <span className="flex-1 truncate text-[11.5px] font-extrabold text-navy">{g.name}</span>
-                  <span className="text-[8px] text-ink3">{open ? '▾' : '▸'}</span>
+                  <span className="flex-1 truncate text-[0.71875rem] font-extrabold text-navy">{g.name}</span>
+                  <span className="text-[0.5rem] text-ink3">{open ? '▾' : '▸'}</span>
                 </button>
                 {open &&
                   accessibleChildren.map((s) => {
@@ -203,12 +204,12 @@ export function Sidebar(props: SidebarProps) {
                       <button
                         key={s.id}
                         onClick={() => openTab(screenOf(s, module, g))}
-                        className={`flex w-full items-center gap-2.5 rounded-lg py-2 pl-[30px] pr-1.5 text-left transition-colors ${a ? 'bg-teal' : 'hover:bg-panel-alt'}`}
+                        className={`flex w-full items-center gap-2.5 rounded-lg py-2 pl-[1.875rem] pr-1.5 text-left transition-colors ${a ? 'bg-teal' : 'hover:bg-panel-alt'}`}
                       >
                         <span className={`flex w-4 shrink-0 justify-center ${a ? '' : 'opacity-60'}`}>
                           <MenuGlyph glyph={s.icon} size={15} color={a ? '#fff' : 'var(--color-ink2)'} />
                         </span>
-                        <span className={`flex-1 truncate text-[11.5px] ${a ? 'font-bold text-white' : 'font-medium text-ink2'}`}>{s.name}</span>
+                        <span className={`flex-1 truncate text-[0.71875rem] ${a ? 'font-bold text-white' : 'font-medium text-ink2'}`}>{s.name}</span>
                         <FavStar name={s.name} white={a} />
                       </button>
                     );

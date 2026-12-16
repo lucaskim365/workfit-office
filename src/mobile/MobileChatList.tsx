@@ -139,7 +139,7 @@ export default function MobileChatList() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="이름, 채팅방 검색"
-            className="w-full bg-transparent text-[12.5px] text-ink outline-none placeholder:text-ink3"
+            className="w-full bg-transparent text-[0.78125rem] text-ink outline-none placeholder:text-ink3"
           />
         </div>
         <button
@@ -151,7 +151,7 @@ export default function MobileChatList() {
         >
           <MessageSquare size={16} />
         </button>
-        <button onClick={() => nav('/m/new')} title="새 대화" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[20px] leading-none text-white" style={{ background: '#4ea8de' }}>＋</button>
+        <button onClick={() => nav('/m/new')} title="새 대화" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[1.25rem] leading-none text-white" style={{ background: '#4ea8de' }}>＋</button>
       </div>
 
       {hasProjectRooms && (
@@ -166,11 +166,11 @@ export default function MobileChatList() {
                 role="tab"
                 aria-selected={on}
                 onClick={() => setRoomFilter(f.key)}
-                className={`flex items-center gap-1 rounded-full border px-3.5 py-1.5 chat-text-[12px] font-semibold ${on ? 'border-[#4ea8de] bg-[#4ea8de] text-white' : 'border-black/10 bg-white text-ink2 active:bg-black/5'}`}
+                className={`flex items-center gap-1 rounded-full border px-3.5 py-1.5 chat-text-[0.75rem] font-semibold ${on ? 'border-[#4ea8de] bg-[#4ea8de] text-white' : 'border-black/10 bg-white text-ink2 active:bg-black/5'}`}
               >
                 {f.label}
                 {n > 0 && (
-                  <span className="rounded-full px-1.5 chat-text-[10px] font-bold" style={on ? { background: '#fff', color: '#4ea8de' } : { background: '#e0483b', color: '#fff' }}>
+                  <span className="rounded-full px-1.5 chat-text-[0.625rem] font-bold" style={on ? { background: '#fff', color: '#4ea8de' } : { background: '#e0483b', color: '#fff' }}>
                     {n > 99 ? '99+' : n}
                   </span>
                 )}
@@ -182,7 +182,7 @@ export default function MobileChatList() {
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {sortedRooms.length === 0 && (
-          <div className="py-16 text-center chat-text-[12px] text-ink3">{kw ? '검색 결과가 없습니다.' : roomFilter === 'project' && hasProjectRooms ? '과제방이 없습니다.' : '대화방이 없습니다.'}</div>
+          <div className="py-16 text-center chat-text-[0.75rem] text-ink3">{kw ? '검색 결과가 없습니다.' : roomFilter === 'project' && hasProjectRooms ? '과제방이 없습니다.' : '대화방이 없습니다.'}</div>
         )}
         {sortedRooms.map((r) => {
           const n = unread[r.id] ?? 0;
@@ -208,7 +208,7 @@ export default function MobileChatList() {
                 <div className="relative shrink-0">
                   <span
                     style={{ background: thumb.bg, color: thumb.text }}
-                    className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[10px] text-[15px] font-bold"
+                    className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[0.625rem] text-[0.9375rem] font-bold"
                   >
                     {isSelf ? '나' : isDirect ? r.displayName[0] : r.type === 'dept' ? '🏢' : r.type === 'group' ? '👥' : project ? project.label : (r.displayName[0] ?? '#')}
                     <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
@@ -218,7 +218,7 @@ export default function MobileChatList() {
                 </div>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5 truncate chat-text-[14px] font-bold text-ink">
+                    <span className="flex items-center gap-1.5 truncate chat-text-[0.875rem] font-bold text-ink">
                       <span className="truncate">{r.displayName}</span>
                       {isDirect && <BirthdayMark userId={otherId} />}
                       {isPinned && <Pin size={11} className="inline shrink-0" />}
@@ -226,10 +226,10 @@ export default function MobileChatList() {
                         <PresenceBadge presence={otherPresence} showMessage={false} size="xs" />
                       )}
                     </span>
-                    <span className="shrink-0 chat-text-[10px] tabular-nums text-ink3">{fmtTime(r.lastMessage?.at)}</span>
+                    <span className="shrink-0 chat-text-[0.625rem] tabular-nums text-ink3">{fmtTime(r.lastMessage?.at)}</span>
                   </span>
                   <span className="mt-0.5 flex items-center justify-between gap-2">
-                    <span className="truncate chat-text-[12px] text-ink3">
+                    <span className="truncate chat-text-[0.75rem] text-ink3">
                       {isDirect && otherPresence?.message ? (
                         <span className="text-teal font-semibold mr-1">[{otherPresence.message}]</span>
                       ) : null}
@@ -244,7 +244,7 @@ export default function MobileChatList() {
                       )}
                     </span>
                     {n > 0 && (
-                      <span className="shrink-0 rounded-full px-2 py-0.5 chat-text-[11px] font-bold text-white" style={{ background: '#e0483b' }}>{n}</span>
+                      <span className="shrink-0 rounded-full px-2 py-0.5 chat-text-[0.6875rem] font-bold text-white" style={{ background: '#e0483b' }}>{n}</span>
                     )}
                   </span>
                 </span>
@@ -252,7 +252,7 @@ export default function MobileChatList() {
               <button
                 onClick={() => setSheetRoom({ id: r.id, type: r.type })}
                 title="더보기"
-                className="grid h-full shrink-0 place-items-center px-3 text-[16px] text-ink3 active:bg-black/5"
+                className="grid h-full shrink-0 place-items-center px-3 text-[1rem] text-ink3 active:bg-black/5"
               >
                 ⋮
               </button>

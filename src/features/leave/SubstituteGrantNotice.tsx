@@ -61,12 +61,12 @@ export function SubstituteGrantNotice({ userId, ledgerPath }: { userId: string |
     >
       <ul className="space-y-2">
         {shown.map((n) => (
-          <li key={n.id} className="rounded-lg border border-border bg-panel-alt px-3 py-2 text-[12.5px] leading-relaxed text-ink">
+          <li key={n.id} className="rounded-lg border border-border bg-panel-alt px-3 py-2 text-[0.78125rem] leading-relaxed text-ink">
             {n.text}
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[12px] text-ink2">
+      <p className="mt-3 text-[0.75rem] text-ink2">
         남은 대체휴무 <strong className="tabular-nums text-teal">{formatMinutes(bal.substituteHoliday.remainingMin)}</strong>
       </p>
     </Modal>

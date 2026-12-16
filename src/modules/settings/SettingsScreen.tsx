@@ -197,19 +197,19 @@ export default function SettingsScreen() {
       {/* 타이틀 헤더 */}
       <div className="flex items-center gap-2 pb-4 border-b border-border">
         <Settings size={20} className="text-teal" />
-        <h1 className="text-[17px] font-bold text-ink">환경설정</h1>
+        <h1 className="text-[1.0625rem] font-bold text-ink">환경설정</h1>
       </div>
 
       {/* 메인 2열 레이아웃 - 좌측 정렬 및 전폭 확장 */}
       <div className="mt-5 flex gap-6 items-start w-full">
         {/* 좌측: 탭 리스트 (내용 높이에 딱 맞춰 상단 고정) */}
-        <div className="w-48 shrink-0 rounded-xl border border-border bg-panel p-2 flex flex-col gap-1 sticky top-[calc(var(--shell-top)+16px)] shadow-xs">
-          <div className="px-2.5 py-1 rounded bg-panel-alt text-[10px] font-extrabold tracking-wider uppercase text-ink3 mb-1">
+        <div className="w-48 shrink-0 rounded-xl border border-border bg-panel p-2 flex flex-col gap-1 sticky top-[calc(var(--shell-top)+1rem)] shadow-xs">
+          <div className="px-2.5 py-1 rounded bg-panel-alt text-[0.625rem] font-extrabold tracking-wider uppercase text-ink3 mb-1">
             일반 설정
           </div>
           <button
             onClick={() => setActiveTab('theme')}
-            className={`w-full text-left px-3 py-2 rounded-lg text-[12px] font-bold transition-all flex items-center gap-2 ${activeTab === 'theme'
+            className={`w-full text-left px-3 py-2 rounded-lg text-[0.75rem] font-bold transition-all flex items-center gap-2 ${activeTab === 'theme'
               ? 'bg-teal text-white shadow-sm'
               : 'text-ink2 hover:bg-panel-alt'
               }`}
@@ -219,7 +219,7 @@ export default function SettingsScreen() {
           </button>
           <button
             onClick={() => setActiveTab('notification')}
-            className={`w-full text-left px-3 py-2 rounded-lg text-[12px] font-bold transition-all flex items-center gap-2 ${activeTab === 'notification'
+            className={`w-full text-left px-3 py-2 rounded-lg text-[0.75rem] font-bold transition-all flex items-center gap-2 ${activeTab === 'notification'
               ? 'bg-teal text-white shadow-sm'
               : 'text-ink2 hover:bg-panel-alt'
               }`}
@@ -228,12 +228,12 @@ export default function SettingsScreen() {
             <span>알림 설정</span>
           </button>
 
-          <div className="px-2.5 py-1 rounded bg-panel-alt text-[10px] font-extrabold tracking-wider uppercase text-ink3 mt-3 mb-1">
+          <div className="px-2.5 py-1 rounded bg-panel-alt text-[0.625rem] font-extrabold tracking-wider uppercase text-ink3 mt-3 mb-1">
             전자결재
           </div>
           <button
             onClick={() => setActiveTab('proxy')}
-            className={`w-full text-left px-3 py-2 rounded-lg text-[12px] font-bold transition-all flex items-center gap-2 ${activeTab === 'proxy'
+            className={`w-full text-left px-3 py-2 rounded-lg text-[0.75rem] font-bold transition-all flex items-center gap-2 ${activeTab === 'proxy'
               ? 'bg-teal text-white shadow-sm'
               : 'text-ink2 hover:bg-panel-alt'
               }`}
@@ -248,16 +248,16 @@ export default function SettingsScreen() {
           {activeTab === 'theme' && (
             <div className="flex flex-col items-center">
               <div className="w-full">
-                <h2 className="text-[14px] font-bold text-ink mb-1">테마 컬러 커스터마이저</h2>
-                <p className="text-[11.5px] text-ink3 mb-6">메인 헤더 및 포인트 강조 색상을 사용자의 취향에 맞게 사용자 정의합니다.</p>
+                <h2 className="text-[0.875rem] font-bold text-ink mb-1">테마 컬러 커스터마이저</h2>
+                <p className="text-[0.71875rem] text-ink3 mb-6">메인 헤더 및 포인트 강조 색상을 사용자의 취향에 맞게 사용자 정의합니다.</p>
               </div>
 
               <div className="w-full flex flex-col gap-6">
                 {/* 헤더 배경색 */}
                 <div className="flex items-center justify-between p-4 border border-border rounded-xl bg-panel-alt/50">
                   <div>
-                    <div className="text-[13px] font-bold text-ink mb-0.5">상단 헤더 배경색</div>
-                    <div className="text-[11px] text-ink3">앱 최상단 내비게이션 바의 스킨 색상</div>
+                    <div className="text-[0.8125rem] font-bold text-ink mb-0.5">상단 헤더 배경색</div>
+                    <div className="text-[0.6875rem] text-ink3">앱 최상단 내비게이션 바의 스킨 색상</div>
                   </div>
                   <div className="flex items-center gap-3">
                     <input
@@ -266,15 +266,15 @@ export default function SettingsScreen() {
                       onChange={(e) => setHeaderBg(e.target.value)}
                       className="w-9 h-9 rounded cursor-pointer border border-border bg-transparent p-0.5"
                     />
-                    <span className="text-[12px] font-mono font-semibold text-ink2 uppercase w-16">{headerBg}</span>
+                    <span className="text-[0.75rem] font-mono font-semibold text-ink2 uppercase w-16">{headerBg}</span>
                   </div>
                 </div>
 
                 {/* 포인트 컬러 */}
                 <div className="flex items-center justify-between p-4 border border-border rounded-xl bg-panel-alt/50">
                   <div>
-                    <div className="text-[13px] font-bold text-ink mb-0.5">포인트 서브 색상</div>
-                    <div className="text-[11px] text-ink3">대시보드 카드 강조 및 활성 탭 하이라이트</div>
+                    <div className="text-[0.8125rem] font-bold text-ink mb-0.5">포인트 서브 색상</div>
+                    <div className="text-[0.6875rem] text-ink3">대시보드 카드 강조 및 활성 탭 하이라이트</div>
                   </div>
                   <div className="flex items-center gap-3">
                     <input
@@ -283,15 +283,15 @@ export default function SettingsScreen() {
                       onChange={(e) => setPointColor(e.target.value)}
                       className="w-9 h-9 rounded cursor-pointer border border-border bg-transparent p-0.5"
                     />
-                    <span className="text-[12px] font-mono font-semibold text-ink2 uppercase w-16">{pointColor}</span>
+                    <span className="text-[0.75rem] font-mono font-semibold text-ink2 uppercase w-16">{pointColor}</span>
                   </div>
                 </div>
 
                 {/* 메인 버튼 색상 */}
                 <div className="flex items-center justify-between p-4 border border-border rounded-xl bg-panel-alt/50">
                   <div>
-                    <div className="text-[13px] font-bold text-ink mb-0.5">주요 버튼 색상</div>
-                    <div className="text-[11px] text-ink3">전사 통합 브랜드 컬러 (기본: MES Blue)</div>
+                    <div className="text-[0.8125rem] font-bold text-ink mb-0.5">주요 버튼 색상</div>
+                    <div className="text-[0.6875rem] text-ink3">전사 통합 브랜드 컬러 (기본: MES Blue)</div>
                   </div>
                   <div className="flex items-center gap-3">
                     <input
@@ -300,15 +300,15 @@ export default function SettingsScreen() {
                       onChange={(e) => setBtnColor(e.target.value)}
                       className="w-9 h-9 rounded cursor-pointer border border-border bg-transparent p-0.5"
                     />
-                    <span className="text-[12px] font-mono font-semibold text-ink2 uppercase w-16">{btnColor}</span>
+                    <span className="text-[0.75rem] font-mono font-semibold text-ink2 uppercase w-16">{btnColor}</span>
                   </div>
                 </div>
 
                 {/* 글자 크기(배율) 커스터마이저 */}
                 <div className="flex items-center justify-between p-4 border border-border rounded-xl bg-panel-alt/50">
                   <div>
-                    <div className="text-[13px] font-bold text-ink mb-0.5">글자 크기 (화면 비율)</div>
-                    <div className="text-[11px] text-ink3">시스템 전체 글꼴 크기를 4단계로 조절합니다.</div>
+                    <div className="text-[0.8125rem] font-bold text-ink mb-0.5">글자 크기 (화면 비율)</div>
+                    <div className="text-[0.6875rem] text-ink3">시스템 전체 글꼴 크기를 4단계로 조절합니다.</div>
                   </div>
                   <div className="flex items-center gap-1 bg-panel border border-border p-1 rounded-lg">
                     {[
@@ -320,7 +320,7 @@ export default function SettingsScreen() {
                       <button
                         key={item.value}
                         onClick={() => handleFontScaleChange(item.value)}
-                        className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${fontScale === item.value
+                        className={`px-2.5 py-1 rounded text-[0.6875rem] font-bold transition-all ${fontScale === item.value
                           ? 'bg-teal text-white shadow-sm'
                           : 'text-ink2 hover:bg-panel-alt'
                           }`}
@@ -333,15 +333,15 @@ export default function SettingsScreen() {
 
                 {/* 실시간 미리보기 상자 */}
                 <div className="p-5 border border-border rounded-xl bg-panel-alt/30 flex flex-col gap-3">
-                  <div className="text-[12px] font-bold text-ink3">미리보기 (Preview)</div>
+                  <div className="text-[0.75rem] font-bold text-ink3">미리보기 (Preview)</div>
                   <div className="rounded-lg p-3 flex items-center justify-between shadow-sm" style={{ backgroundColor: headerBg, color: headerTextColor }}>
-                    <span className="text-[12px] font-bold">헤더 영역 미리보기</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded font-mono" style={{ backgroundColor: pointColor, color: pointTextColor }}>
+                    <span className="text-[0.75rem] font-bold">헤더 영역 미리보기</span>
+                    <span className="text-[0.625rem] px-2 py-0.5 rounded font-mono" style={{ backgroundColor: pointColor, color: pointTextColor }}>
                       포인트 태그
                     </span>
                   </div>
                   <div className="flex justify-end">
-                    <button className="px-4 py-2 rounded-lg text-[12px] font-bold shadow-sm" style={{ backgroundColor: btnColor, color: btnTextColor }}>
+                    <button className="px-4 py-2 rounded-lg text-[0.75rem] font-bold shadow-sm" style={{ backgroundColor: btnColor, color: btnTextColor }}>
                       주요 버튼 미리보기
                     </button>
                   </div>
@@ -351,13 +351,13 @@ export default function SettingsScreen() {
                 <div className="flex items-center justify-end gap-2 pt-4 border-t border-border">
                   <button
                     onClick={handleResetTheme}
-                    className="px-4 py-2 rounded-lg border border-border text-[12px] font-bold text-ink2 hover:bg-panel-alt transition-all"
+                    className="px-4 py-2 rounded-lg border border-border text-[0.75rem] font-bold text-ink2 hover:bg-panel-alt transition-all"
                   >
                     초기화
                   </button>
                   <button
                     onClick={handleSaveTheme}
-                    className="px-5 py-2 rounded-lg bg-teal text-white text-[12px] font-bold shadow-sm hover:opacity-90 transition-all"
+                    className="px-5 py-2 rounded-lg bg-teal text-white text-[0.75rem] font-bold shadow-sm hover:opacity-90 transition-all"
                   >
                     테마 저장
                   </button>
@@ -369,16 +369,16 @@ export default function SettingsScreen() {
           {activeTab === 'notification' && (
             <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center">
               <div className="w-full max-w-xl">
-                <h2 className="text-[14px] font-bold text-ink mb-1">알림 환경설정</h2>
-                <p className="text-[11.5px] text-ink3 mb-6">시스템 및 커뮤니케이션 알림 수신 상태를 맞춤 설정합니다.</p>
+                <h2 className="text-[0.875rem] font-bold text-ink mb-1">알림 환경설정</h2>
+                <p className="text-[0.71875rem] text-ink3 mb-6">시스템 및 커뮤니케이션 알림 수신 상태를 맞춤 설정합니다.</p>
               </div>
 
               <div className="w-full max-w-xl flex flex-col gap-4">
                 {NOTIFICATION_PREF_ROWS.map((row) => (
                   <div key={row.key} className="flex items-center justify-between p-4 border border-border rounded-xl bg-panel-alt/50">
                     <div className="flex flex-col">
-                      <span className="text-[12.5px] font-bold text-ink">{row.label}</span>
-                      <span className="text-[10px] text-ink3 mt-0.5">{row.desc}</span>
+                      <span className="text-[0.78125rem] font-bold text-ink">{row.label}</span>
+                      <span className="text-[0.625rem] text-ink3 mt-0.5">{row.desc}</span>
                     </div>
                     <input
                       type="checkbox"
@@ -399,7 +399,7 @@ export default function SettingsScreen() {
                         onError: () => alert('저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'),
                       })
                     }
-                    className="px-5 py-2 rounded-lg bg-teal text-white text-[12px] font-bold shadow-sm hover:opacity-90 transition-all disabled:opacity-50"
+                    className="px-5 py-2 rounded-lg bg-teal text-white text-[0.75rem] font-bold shadow-sm hover:opacity-90 transition-all disabled:opacity-50"
                   >
                     {saveNotiPrefs.isPending ? '저장 중…' : '알림 설정 저장'}
                   </button>
@@ -412,9 +412,9 @@ export default function SettingsScreen() {
             <div className="w-full flex flex-col items-center">
               <div className="w-full">
                 <div className="flex items-center justify-between mb-1">
-                  <h2 className="text-[14px] font-bold text-ink">부재 설정 및 대결자 지정</h2>
+                  <h2 className="text-[0.875rem] font-bold text-ink">부재 설정 및 대결자 지정</h2>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold ${absenceConfig.isAbsent
+                    className={`rounded-full px-2.5 py-0.5 text-[0.65625rem] font-extrabold ${absenceConfig.isAbsent
                       ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
                       : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
                       }`}
@@ -422,7 +422,7 @@ export default function SettingsScreen() {
                     {absenceConfig.isAbsent ? '● 부재중 (대결 가동중)' : '○ 정상 재직중'}
                   </span>
                 </div>
-                <p className="text-[11.5px] text-ink3 mb-6">
+                <p className="text-[0.71875rem] text-ink3 mb-6">
                   휴가, 출장 등 부재 시 본인을 대신해 전자결재를 대리 승인할 대결자와 부재 기간을 설정합니다.
                 </p>
               </div>
@@ -433,10 +433,10 @@ export default function SettingsScreen() {
                   <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-300 animate-in fade-in">
                     <AlertCircle size={20} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                     <div className="flex flex-col gap-1">
-                      <span className="font-extrabold text-[12.5px] text-rose-800 dark:text-rose-200">
+                      <span className="font-extrabold text-[0.78125rem] text-rose-800 dark:text-rose-200">
                         '대결자 지정' 기능 비활성화 안내
                       </span>
-                      <span className="text-[11.5px] leading-relaxed">
+                      <span className="text-[0.71875rem] leading-relaxed">
                         현재 시스템 상 <strong>'대결자 지정'</strong> 기능을 제공하지 않도록 설정되어 있어, 부재를 등록하더라도 실제 결재 시 대결 기능이 작동하지 않습니다.
                       </span>
                     </div>
@@ -448,7 +448,7 @@ export default function SettingsScreen() {
                   <Lightbulb size={18} className="text-teal shrink-0 mt-0.5" />
                   <div className="flex flex-col gap-0.5">
                     <span className="font-bold text-teal">자동 부재 연동 안내 (추후 개발 예정)</span>
-                    <span className="text-[11.5px] leading-relaxed text-ink2">
+                    <span className="text-[0.71875rem] leading-relaxed text-ink2">
                       휴가신청서, 출장신청서, 외근신청서 등의 결재 문서가 최종 승인 완료되면, 기재된 부재 기간 및 대결자가 본 관리 설정에 자동으로 등록·연동되는 기능이 추후 구현될 예정입니다.
                     </span>
                   </div>
@@ -460,8 +460,8 @@ export default function SettingsScreen() {
                   {/* 부재 상태 활성화 스위치 */}
                   <div className="flex items-center justify-between p-4 border border-border rounded-xl bg-panel-alt/50">
                     <div className="flex flex-col">
-                      <span className="text-[13px] font-bold text-ink">부재 상태 활성화 (대결 가동)</span>
-                      <span className="text-[11px] text-ink3 mt-0.5">
+                      <span className="text-[0.8125rem] font-bold text-ink">부재 상태 활성화 (대결 가동)</span>
+                      <span className="text-[0.6875rem] text-ink3 mt-0.5">
                         스위치를 켜면 지정된 부재 기간 동안 기안되는 결재 문서가 대결자의 받은 결재함에 동시 전달됩니다.
                       </span>
                     </div>
@@ -484,11 +484,11 @@ export default function SettingsScreen() {
 
                   {/* 대결자 지정 선택 */}
                   <div className="flex flex-col gap-2 p-4 border border-border rounded-xl bg-panel-alt/50">
-                    <label className="text-[13px] font-bold text-ink flex items-center gap-1.5">
+                    <label className="text-[0.8125rem] font-bold text-ink flex items-center gap-1.5">
                       <span>지정 대결자 (대리 결재자)</span>
                       <span className="text-rose-500 text-xs">*</span>
                     </label>
-                    <p className="text-[11px] text-ink3">
+                    <p className="text-[0.6875rem] text-ink3">
                       부재 기간 동안 본인 대신 결재 승인 권한을 위임받을 사용자를 선택하세요.
                     </p>
                     <select
@@ -496,7 +496,7 @@ export default function SettingsScreen() {
                       onChange={(e) =>
                         setAbsenceConfig((prev) => ({ ...prev, delegateUserId: e.target.value || null }))
                       }
-                      className="mt-1 w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[12.5px] font-medium text-ink outline-none focus:border-teal"
+                      className="mt-1 w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.78125rem] font-medium text-ink outline-none focus:border-teal"
                     >
                       <option value="">-- 대결자를 선택하세요 --</option>
                       {candidateUsers.map((u) => (
@@ -513,9 +513,9 @@ export default function SettingsScreen() {
                         </div>
                         <div className="flex flex-col">
                           <span className="font-bold text-ink">
-                            {selectedDelegateUser.name} <span className="text-ink3 text-[11px]">({selectedDelegateUser.dept})</span>
+                            {selectedDelegateUser.name} <span className="text-ink3 text-[0.6875rem]">({selectedDelegateUser.dept})</span>
                           </span>
-                          <span className="text-[11px] text-ink2">
+                          <span className="text-[0.6875rem] text-ink2">
                             직급: {selectedDelegateUser.position} {selectedDelegateUser.jobTitle ? `| 직책: ${selectedDelegateUser.jobTitle}` : ''} | 이메일: {selectedDelegateUser.email}
                           </span>
                         </div>
@@ -525,43 +525,43 @@ export default function SettingsScreen() {
 
                   {/* 부재 기간 설정 */}
                   <div className="flex flex-col gap-3 p-4 border border-border rounded-xl bg-panel-alt/50">
-                    <div className="text-[13px] font-bold text-ink flex items-center gap-1.5">
+                    <div className="text-[0.8125rem] font-bold text-ink flex items-center gap-1.5">
                       <Calendar size={15} className="text-teal" />
                       <span>부재 기간 및 사유</span>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="flex flex-col gap-1">
-                        <label className="text-[11px] font-semibold text-ink3">부재 시작일시</label>
+                        <label className="text-[0.6875rem] font-semibold text-ink3">부재 시작일시</label>
                         <input
                           type="datetime-local"
                           value={absenceConfig.startDate ?? ''}
                           onChange={(e) =>
                             setAbsenceConfig((prev) => ({ ...prev, startDate: e.target.value }))
                           }
-                          className="rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[12px] text-ink outline-none focus:border-teal"
+                          className="rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal"
                         />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-[11px] font-semibold text-ink3">부재 종료일시</label>
+                        <label className="text-[0.6875rem] font-semibold text-ink3">부재 종료일시</label>
                         <input
                           type="datetime-local"
                           value={absenceConfig.endDate ?? ''}
                           onChange={(e) =>
                             setAbsenceConfig((prev) => ({ ...prev, endDate: e.target.value }))
                           }
-                          className="rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[12px] text-ink outline-none focus:border-teal"
+                          className="rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal"
                         />
                       </div>
                     </div>
 
                     <div className="flex flex-col gap-1 mt-1">
-                      <label className="text-[11px] font-semibold text-ink3">부재 사유</label>
+                      <label className="text-[0.6875rem] font-semibold text-ink3">부재 사유</label>
                       <select
                         value={absenceConfig.reason}
                         onChange={(e) =>
                           setAbsenceConfig((prev) => ({ ...prev, reason: e.target.value }))
                         }
-                        className="rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[12px] font-medium text-ink outline-none focus:border-teal"
+                        className="rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[0.75rem] font-medium text-ink outline-none focus:border-teal"
                       >
                         <option value="휴가">휴가 (연차/반차/경조 등)</option>
                         <option value="출장">출장 (국내/해외/외근)</option>
@@ -574,19 +574,19 @@ export default function SettingsScreen() {
                   {/* 대결 위임 범위 설정 (1단계 범위 지정 대결) */}
                   <div className="flex flex-col gap-3 p-4 border border-border rounded-xl bg-panel-alt/50">
                     <div className="flex items-center justify-between">
-                      <div className="text-[13px] font-bold text-ink flex items-center gap-1.5">
+                      <div className="text-[0.8125rem] font-bold text-ink flex items-center gap-1.5">
                         <span>대결 위임 범위 (Policy Guard)</span>
                       </div>
-                      <span className="rounded bg-teal/15 px-2 py-0.5 text-[10px] font-bold text-teal">
+                      <span className="rounded bg-teal/15 px-2 py-0.5 text-[0.625rem] font-bold text-teal">
                         1단계 범위 지정 대결
                       </span>
                     </div>
-                    <p className="text-[11px] text-ink3 leading-relaxed">
+                    <p className="text-[0.6875rem] text-ink3 leading-relaxed">
                       대결자에게 위임할 결재 문서의 범위를 선택합니다. 사원·대리급 대결자 지정 시 민감한 재무/보안 문서를 안전하게 보호할 수 있습니다.
                     </p>
 
                     <div className="flex items-center gap-5 pt-1">
-                      <label className="flex items-center gap-2 text-[12px] font-semibold text-ink cursor-pointer">
+                      <label className="flex items-center gap-2 text-[0.75rem] font-semibold text-ink cursor-pointer">
                         <input
                           type="radio"
                           name="absenceScope"
@@ -597,7 +597,7 @@ export default function SettingsScreen() {
                         <span>전체 문서 대결 (기본)</span>
                       </label>
 
-                      <label className="flex items-center gap-2 text-[12px] font-semibold text-ink cursor-pointer">
+                      <label className="flex items-center gap-2 text-[0.75rem] font-semibold text-ink cursor-pointer">
                         <input
                           type="radio"
                           name="absenceScope"
@@ -614,8 +614,8 @@ export default function SettingsScreen() {
                         <div className="flex items-center justify-between border-b border-border/60 pb-2">
                           <div className="flex items-center gap-1.5">
                             <FileText size={14} className="text-teal" />
-                            <span className="text-[11.5px] font-bold text-ink">대결 위임 허용 서식 선택</span>
-                            <span className="rounded-full bg-teal/10 px-2 py-0.5 text-[10.5px] font-bold text-teal ml-1">
+                            <span className="text-[0.71875rem] font-bold text-ink">대결 위임 허용 서식 선택</span>
+                            <span className="rounded-full bg-teal/10 px-2 py-0.5 text-[0.65625rem] font-bold text-teal ml-1">
                               {absenceConfig.allowedDocTypes?.length ?? 0} / {allAvailableDocTypes.length}개 서식 선택됨
                             </span>
                           </div>
@@ -625,16 +625,16 @@ export default function SettingsScreen() {
                             <button
                               type="button"
                               onClick={() => setAbsenceConfig((prev) => ({ ...prev, allowedDocTypes: [...allAvailableDocTypes] }))}
-                              className="inline-flex items-center gap-1 rounded px-2 py-1 text-[10.5px] font-bold text-teal hover:bg-teal/10 transition-colors"
+                              className="inline-flex items-center gap-1 rounded px-2 py-1 text-[0.65625rem] font-bold text-teal hover:bg-teal/10 transition-colors"
                             >
                               <CheckSquare size={13} />
                               <span>전체 선택</span>
                             </button>
-                            <span className="text-ink3 text-[10px]">|</span>
+                            <span className="text-ink3 text-[0.625rem]">|</span>
                             <button
                               type="button"
                               onClick={() => setAbsenceConfig((prev) => ({ ...prev, allowedDocTypes: [] }))}
-                              className="inline-flex items-center gap-1 rounded px-2 py-1 text-[10.5px] font-bold text-ink3 hover:bg-panel-alt transition-colors"
+                              className="inline-flex items-center gap-1 rounded px-2 py-1 text-[0.65625rem] font-bold text-ink3 hover:bg-panel-alt transition-colors"
                             >
                               <Square size={13} />
                               <span>전체 해제</span>
@@ -649,7 +649,7 @@ export default function SettingsScreen() {
                             return (
                               <label
                                 key={docType}
-                                className={`flex items-center gap-2 text-[11.5px] p-1.5 rounded-lg border transition-all cursor-pointer ${isChecked
+                                className={`flex items-center gap-2 text-[0.71875rem] p-1.5 rounded-lg border transition-all cursor-pointer ${isChecked
                                   ? 'border-teal/50 bg-teal/5 text-ink font-semibold'
                                   : 'border-border/50 text-ink2 hover:border-border hover:bg-panel-alt/50'
                                   }`}
@@ -678,20 +678,20 @@ export default function SettingsScreen() {
                   {/* 대결 승인 최고 금액 제한 (Amount Cap) */}
                   <div className="flex flex-col gap-3 p-4 border border-border rounded-xl bg-panel-alt/50">
                     <div className="flex items-center justify-between">
-                      <div className="text-[13px] font-bold text-ink flex items-center gap-1.5">
+                      <div className="text-[0.8125rem] font-bold text-ink flex items-center gap-1.5">
                         <span>대결 승인 최고 금액 제한 (Amount Limit)</span>
                       </div>
                       {absenceConfig.maxDelegateAmount && absenceConfig.maxDelegateAmount > 0 ? (
-                        <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                        <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[0.625rem] font-bold text-amber-600 dark:text-amber-400">
                           {absenceConfig.maxDelegateAmount.toLocaleString()}원 이하만 대결 가능
                         </span>
                       ) : (
-                        <span className="rounded bg-teal/15 px-2 py-0.5 text-[10px] font-bold text-teal">
+                        <span className="rounded bg-teal/15 px-2 py-0.5 text-[0.625rem] font-bold text-teal">
                           금액 제한 없음 (전액 대결 가능)
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-ink3 leading-relaxed">
+                    <p className="text-[0.6875rem] text-ink3 leading-relaxed">
                       지출결의서, 품의서 등 금액이 기재되는 문서에 대해 대결자가 승인할 수 있는 최고 금액 한도를 설정합니다. 초과 금액 문서는 대결 승인이 차단됩니다.
                     </p>
 
@@ -705,14 +705,14 @@ export default function SettingsScreen() {
                             const val = e.target.value ? Number(e.target.value) : null;
                             setAbsenceConfig((prev) => ({ ...prev, maxDelegateAmount: val }));
                           }}
-                          className="flex-1 rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[12.5px] font-medium text-ink outline-none focus:border-teal"
+                          className="flex-1 rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[0.78125rem] font-medium text-ink outline-none focus:border-teal"
                         />
-                        <span className="text-[12px] font-bold text-ink2">원 이하</span>
+                        <span className="text-[0.75rem] font-bold text-ink2">원 이하</span>
                       </div>
 
                       {/* 빠른 금액 프리셋 버튼 */}
                       <div className="flex items-center gap-1.5 pt-1">
-                        <span className="text-[10.5px] font-semibold text-ink3">빠른 설정:</span>
+                        <span className="text-[0.65625rem] font-semibold text-ink3">빠른 설정:</span>
                         {[
                           { label: '제한 없음', amount: null },
                           { label: '100만원', amount: 1000000 },
@@ -724,7 +724,7 @@ export default function SettingsScreen() {
                             key={preset.label}
                             type="button"
                             onClick={() => setAbsenceConfig((prev) => ({ ...prev, maxDelegateAmount: preset.amount }))}
-                            className={`rounded px-2.5 py-1 text-[11px] font-bold transition-all border ${absenceConfig.maxDelegateAmount === preset.amount
+                            className={`rounded px-2.5 py-1 text-[0.6875rem] font-bold transition-all border ${absenceConfig.maxDelegateAmount === preset.amount
                               ? 'bg-teal text-white border-teal shadow-xs'
                               : 'bg-panel border-border text-ink2 hover:border-teal/50 hover:text-teal'
                               }`}
@@ -740,13 +740,13 @@ export default function SettingsScreen() {
                   <div className="flex items-center justify-end gap-2 pt-4 border-t border-border">
                     <button
                       onClick={handleResetAbsence}
-                      className="px-4 py-2 rounded-lg border border-border text-[12px] font-bold text-ink2 hover:bg-panel-alt transition-all"
+                      className="px-4 py-2 rounded-lg border border-border text-[0.75rem] font-bold text-ink2 hover:bg-panel-alt transition-all"
                     >
                       부재 설정 초기화
                     </button>
                     <button
                       onClick={handleSaveAbsence}
-                      className="px-5 py-2 rounded-lg bg-teal text-white text-[12px] font-bold shadow-sm hover:opacity-90 transition-all"
+                      className="px-5 py-2 rounded-lg bg-teal text-white text-[0.75rem] font-bold shadow-sm hover:opacity-90 transition-all"
                     >
                       부재 설정 저장
                     </button>

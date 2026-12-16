@@ -154,11 +154,11 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
         </span>
         <StatusRing pct={l.pct} tone={toneOf(t, l, today)} />
         <div className="min-w-0 flex-1">
-          <div className="line-clamp-2 text-[12.5px] font-bold text-ink">
+          <div className="line-clamp-2 text-[0.78125rem] font-bold text-ink">
             {t.milestone && <span className="mr-1 text-amber" title="마일스톤">◆</span>}
             {t.name}
           </div>
-          <div className="mt-0.5 flex flex-wrap gap-x-2 text-[10.5px] text-ink3">
+          <div className="mt-0.5 flex flex-wrap gap-x-2 text-[0.65625rem] text-ink3">
             <span>{t.code}</span>
             {sub === 'stage' && <span>{t.stage}</span>}
             {sub === 'k' && <span>{shortOf(t.projectId)} · {t.stage}</span>}
@@ -176,15 +176,15 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
             </span>
           ) : null;
         })()}
-        <div className="flex w-[110px] flex-none items-center gap-1.5 text-[11.5px]">
+        <div className="flex w-[6.875rem] flex-none items-center gap-1.5 text-[0.71875rem]">
           {as ? (
             <>
               <Avatar name={people.nameOf(as)} />
               <span className="truncate text-ink2">{people.nameOf(as)}</span>
-              {n > 1 && <em className="text-[10.5px] not-italic text-ink3">+{n - 1}</em>}
+              {n > 1 && <em className="text-[0.65625rem] not-italic text-ink3">+{n - 1}</em>}
             </>
           ) : (
-            <span className="text-[11px] font-bold text-amber">담당 없음</span>
+            <span className="text-[0.6875rem] font-bold text-amber">담당 없음</span>
           )}
         </div>
         <DueCell t={t} l={l} today={today} />
@@ -206,7 +206,7 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
           type="button"
           onClick={() => setFolds((x) => ({ ...x, [id]: !open }))}
           title={open ? '접기' : '펼치기'}
-          className="flex w-full items-center gap-2 bg-panel-alt px-3 py-2 text-left text-[12px] hover:bg-border/40"
+          className="flex w-full items-center gap-2 bg-panel-alt px-3 py-2 text-left text-[0.75rem] hover:bg-border/40"
         >
           <span className="w-3 text-ink3">{open ? '▾' : '▸'}</span>
           {head}
@@ -215,7 +215,7 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
           <div>
             {vis.map((t) => row(t, sub))}
             {rows.length > vis.length && (
-              <button type="button" onClick={() => setMore((s) => new Set(s).add(id))} className="w-full border-t border-border py-2 text-[11.5px] font-bold text-teal hover:bg-panel-alt">
+              <button type="button" onClick={() => setMore((s) => new Set(s).add(id))} className="w-full border-t border-border py-2 text-[0.71875rem] font-bold text-teal hover:bg-panel-alt">
                 나머지 {rows.length - vis.length}건 더 보기
               </button>
             )}
@@ -232,7 +232,7 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
   const toolbar = (homeBar: boolean) => (
     <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5">
       {homeBar ? (
-        <span className="text-[13px] font-bold text-ink">사업 <span className="ml-1 text-[11.5px] font-normal text-ink3">{projects.length}개</span></span>
+        <span className="text-[0.8125rem] font-bold text-ink">사업 <span className="ml-1 text-[0.71875rem] font-normal text-ink3">{projects.length}개</span></span>
       ) : (
         <div className="inline-flex flex-wrap overflow-hidden rounded-lg border border-border-hi">
           {PM_PERIOD_TABS.map(([v, label], i) => (
@@ -241,16 +241,16 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
               type="button"
               onClick={() => setF((x) => ({ ...x, period: v }))}
               title={v === 'rec' ? '7일 안에 시작하는 미완료 · 티켓 미발행 업무' : undefined}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11.5px] font-bold ${i ? 'border-l border-border-hi' : ''} ${filter.period === v ? 'bg-teal text-white' : 'text-ink2 hover:bg-panel-alt'}`}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[0.71875rem] font-bold ${i ? 'border-l border-border-hi' : ''} ${filter.period === v ? 'bg-teal text-white' : 'text-ink2 hover:bg-panel-alt'}`}
             >
               {label}
-              <b className={`text-[10.5px] ${filter.period === v ? 'text-white' : 'text-ink3'}`}>{cnt[v].toLocaleString()}</b>
+              <b className={`text-[0.65625rem] ${filter.period === v ? 'text-white' : 'text-ink3'}`}>{cnt[v].toLocaleString()}</b>
             </button>
           ))}
         </div>
       )}
       <span className="flex-1" />
-      <label className="flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2 py-1 text-[12px]">
+      <label className="flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2 py-1 text-[0.75rem]">
         <span aria-hidden>🔍</span>
         <input
           className="w-44 bg-transparent outline-none"
@@ -264,7 +264,7 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
           <div className="relative">
             <Button size="sm" onClick={() => setFltOpen((o) => !o)}>필터{nAct ? ` ${nAct}` : ''} ▾</Button>
             {fltOpen && (
-              <div className="absolute right-0 z-20 mt-1 grid w-64 gap-2 rounded-lg border border-border-hi bg-panel p-3 text-[12px] shadow-lg">
+              <div className="absolute right-0 z-20 mt-1 grid w-64 gap-2 rounded-lg border border-border-hi bg-panel p-3 text-[0.75rem] shadow-lg">
                 <label className="grid gap-1">사업
                   <select className="rounded border border-border-hi px-2 py-1" value={k} onChange={(e) => pick(e.target.value)}>
                     <option value="all">전체 사업</option>
@@ -296,7 +296,7 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
           </div>
           <div className="inline-flex overflow-hidden rounded-lg border border-border-hi">
             {([[false, '목록'], [true, '보드']] as const).map(([v, l], i) => (
-              <button key={l} type="button" onClick={() => setBoard(v)} className={`px-2.5 py-1.5 text-[11.5px] font-bold ${i ? 'border-l border-border-hi' : ''} ${board === v ? 'bg-teal text-white' : 'text-ink2 hover:bg-panel-alt'}`}>
+              <button key={l} type="button" onClick={() => setBoard(v)} className={`px-2.5 py-1.5 text-[0.71875rem] font-bold ${i ? 'border-l border-border-hi' : ''} ${board === v ? 'bg-teal text-white' : 'text-ink2 hover:bg-panel-alt'}`}>
                 {l}
               </button>
             ))}
@@ -308,7 +308,7 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
   const chipRow = chips.length > 0 && (
     <div className="flex flex-wrap gap-1.5 border-b border-border px-3 py-2">
       {chips.map(([key, txt]) => (
-        <span key={key} className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2 py-0.5 text-[11px] font-bold text-teal">
+        <span key={key} className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2 py-0.5 text-[0.6875rem] font-bold text-teal">
           {txt}
           <button type="button" onClick={() => clearChip(key)} title="이 조건 빼기" className="text-teal hover:text-ink">×</button>
         </span>
@@ -317,7 +317,7 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
   );
   const sectionIds: string[] = [];
   const listHead = (n: number) => (
-    <div className="flex items-center gap-2 border-b border-border px-3 py-1.5 text-[11.5px] text-ink3">
+    <div className="flex items-center gap-2 border-b border-border px-3 py-1.5 text-[0.71875rem] text-ink3">
       <span>{n.toLocaleString()}건{filter.period === 'done' ? ' · 2주 안에 완료 · 최근 순' : ''}</span>
       {filter.period === 'rec' && list.length > 0 && (
         <button type="button" className="font-bold text-teal" onClick={() => setSel(new Set(list.map((t) => t.id)))}>발행 추천 모두 선택</button>
@@ -332,7 +332,7 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
     </div>
   );
   const foot = (
-    <div className="border-t border-border px-3 py-2 text-[10.5px] text-ink3">
+    <div className="border-t border-border px-3 py-2 text-[0.65625rem] text-ink3">
       {snap.sourceVersion} · 사업 {projects.length}개 · 업무 {tasks.length.toLocaleString()}건 · 티켓 {snap.tickets.filter((x) => x.status !== '취소').length}건 · 저장: 메모리(새로 고침하면 처음 데이터로)
     </div>
   );
@@ -356,9 +356,9 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
               title="눌러서 이 업무 목록 보기"
               className="rounded-xl border border-border bg-panel px-3 py-2.5 text-left shadow-sm hover:border-teal"
             >
-              <span className="text-[11.5px] font-bold text-ink2">{label}</span>
-              <b className={`block text-[22px] leading-tight ${v === 'late' && cnt.late ? 'text-danger' : 'text-ink'}`}>{(cnt[v] ?? 0).toLocaleString()}</b>
-              <small className="text-[10.5px] text-ink3">{desc}</small>
+              <span className="text-[0.71875rem] font-bold text-ink2">{label}</span>
+              <b className={`block text-[1.375rem] leading-tight ${v === 'late' && cnt.late ? 'text-danger' : 'text-ink'}`}>{(cnt[v] ?? 0).toLocaleString()}</b>
+              <small className="text-[0.65625rem] text-ink3">{desc}</small>
             </button>
           ))}
         </div>
@@ -394,12 +394,12 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
           `g:${k}:${g.group}`,
           <>
             <b className="text-ink">{g.group}</b>
-            <span className="text-[11px] text-ink3">{g.rows.length}{g.rows.length !== g.n ? ` / ${g.n}` : ''}</span>
+            <span className="text-[0.6875rem] text-ink3">{g.rows.length}{g.rows.length !== g.n ? ` / ${g.n}` : ''}</span>
             {lateP(g.rows.filter(isLt).length)}
             <span className="flex-1" />
-            <span className="text-[11px] text-ink3">완료 {g.done}/{g.n} · {g.md} MD</span>
+            <span className="text-[0.6875rem] text-ink3">완료 {g.done}/{g.n} · {g.md} MD</span>
             <MiniBar pct={g.pct} />
-            <span className="w-9 text-right text-[11.5px] font-bold text-ink">{g.pct}%</span>
+            <span className="w-9 text-right text-[0.71875rem] font-bold text-ink">{g.pct}%</span>
           </>,
           g.rows,
           !!filter.q.trim() || filter.stage !== 'all' || i === 0,
@@ -418,7 +418,7 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
           <div className="mb-2 flex items-center gap-2">
             <Button size="sm" variant="ghost" onClick={() => pick('all')}>← 전체 사업</Button>
             <span className="flex-1" />
-            <select className="rounded border border-border-hi px-2 py-1 text-[12px]" value={k} onChange={(e) => pick(e.target.value)} title="다른 사업으로 바꾸기">
+            <select className="rounded border border-border-hi px-2 py-1 text-[0.75rem]" value={k} onChange={(e) => pick(e.target.value)} title="다른 사업으로 바꾸기">
               {projects.map((p) => <option key={p.id} value={p.id}>{nameP(p)} · {p.company}</option>)}
             </select>
           </div>
@@ -426,11 +426,11 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <ProjectTag>{P ? nameP(P) : k}</ProjectTag>
-                <h3 className="text-[16px] font-bold text-ink">{P?.company || k}</h3>
+                <h3 className="text-[1rem] font-bold text-ink">{P?.company || k}</h3>
                 {lateP(lateN)}
               </div>
-              <div className="mt-0.5 text-[11.5px] text-ink3">{P?.biz}</div>
-              <div className="mt-1.5 flex flex-wrap gap-x-3 text-[11.5px] text-ink2">
+              <div className="mt-0.5 text-[0.71875rem] text-ink3">{P?.biz}</div>
+              <div className="mt-1.5 flex flex-wrap gap-x-3 text-[0.71875rem] text-ink2">
                 <span>{pst || '-'} ~ {pen || '-'}</span>
                 {P?.pmName && <span>PM {P.pmName}</span>}
                 <span>업무 {TP.length}건{TP.some((t) => t.md) ? ` · 공수 ${mdSum(TP)} MD` : ''}</span>
@@ -438,10 +438,10 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
               </div>
             </div>
             <div className="flex w-64 items-center gap-3">
-              <div className="text-[28px] font-bold leading-none text-ink">{TP.length ? aP : '-'}<small className="text-[13px]">{TP.length ? '%' : ''}</small></div>
+              <div className="text-[1.75rem] font-bold leading-none text-ink">{TP.length ? aP : '-'}<small className="text-[0.8125rem]">{TP.length ? '%' : ''}</small></div>
               <div className="flex-1">
                 <ProgressBar pct={aP} todayPct={ptp} big />
-                <div className="mt-1 flex justify-between text-[10.5px] text-ink3"><span>진행률</span><span>{ptp != null ? `기간 ${ptp}% 지남` : ''}</span></div>
+                <div className="mt-1 flex justify-between text-[0.65625rem] text-ink3"><span>진행률</span><span>{ptp != null ? `기간 ${ptp}% 지남` : ''}</span></div>
               </div>
             </div>
           </div>
@@ -453,16 +453,16 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
                   type="button"
                   onClick={() => setF((y) => ({ ...y, stage: y.stage === x.stage ? 'all' : x.stage }))}
                   title={`${x.stage} · ${x.n}건 · ${x.pct}%${x.late ? ` · 지연 ${x.late}` : ''} — 눌러서 이 단계만 보기`}
-                  className={`flex min-w-[132px] flex-none flex-col gap-1 rounded-lg border px-2.5 py-2 text-left ${filter.stage === x.stage ? 'border-teal bg-teal-soft' : x === cur ? 'border-navy' : 'border-border'} ${x.allDone ? 'opacity-70' : ''}`}
+                  className={`flex min-w-[8.25rem] flex-none flex-col gap-1 rounded-lg border px-2.5 py-2 text-left ${filter.stage === x.stage ? 'border-teal bg-teal-soft' : x === cur ? 'border-navy' : 'border-border'} ${x.allDone ? 'opacity-70' : ''}`}
                 >
                   <span className="flex items-center gap-1.5">
-                    <span className={`grid h-4 w-4 place-items-center rounded-full text-[9.5px] font-bold ${x.allDone ? 'bg-ok text-white' : x === cur ? 'bg-navy text-white' : 'bg-border text-ink2'}`}>{x.allDone ? '✓' : i + 1}</span>
-                    <b className="truncate text-[11.5px] text-ink">{x.stage}</b>
+                    <span className={`grid h-4 w-4 place-items-center rounded-full text-[0.59375rem] font-bold ${x.allDone ? 'bg-ok text-white' : x === cur ? 'bg-navy text-white' : 'bg-border text-ink2'}`}>{x.allDone ? '✓' : i + 1}</span>
+                    <b className="truncate text-[0.71875rem] text-ink">{x.stage}</b>
                   </span>
-                  <small className="text-[10.5px] text-ink3">
+                  <small className="text-[0.65625rem] text-ink3">
                     {x.start ? `${monthDay(x.start)} – ${monthDay(x.end)}` : `업무 ${x.n}건${x.tasks.some((t) => t.md) ? ` · ${mdSum(x.tasks)} MD` : ''}`}
                   </small>
-                  <span className="flex items-center gap-1.5"><MiniBar pct={x.pct} w={70} /><span className="text-[10.5px] font-bold text-ink2">{x.pct}%</span>{x.late ? <em className="text-[10.5px] font-bold not-italic text-danger">지연 {x.late}</em> : null}</span>
+                  <span className="flex items-center gap-1.5"><MiniBar pct={x.pct} w={70} /><span className="text-[0.65625rem] font-bold text-ink2">{x.pct}%</span>{x.late ? <em className="text-[0.65625rem] font-bold not-italic text-danger">지연 {x.late}</em> : null}</span>
                 </button>
               ))}
             </div>
@@ -489,10 +489,10 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
           <>
             <ProjectTag>{nameP(p)}</ProjectTag>
             <b className="text-ink">{p.company}</b>
-            <span className="text-[11px] text-ink3">{rows.length}</span>
+            <span className="text-[0.6875rem] text-ink3">{rows.length}</span>
             {lateP(rows.filter(isLt).length)}
             <span className="flex-1" />
-            <span role="link" tabIndex={0} className="text-[11px] font-bold text-teal" onClick={(e) => { e.stopPropagation(); pick(p.id); }} onKeyDown={(e) => { if (e.key === 'Enter') pick(p.id); }}>이 사업 열기 →</span>
+            <span role="link" tabIndex={0} className="text-[0.6875rem] font-bold text-teal" onClick={(e) => { e.stopPropagation(); pick(p.id); }} onKeyDown={(e) => { if (e.key === 'Enter') pick(p.id); }}>이 사업 열기 →</span>
           </>,
           rows,
           true,
@@ -505,7 +505,7 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
     );
     main = (
       <>
-        <div className="mb-2 flex items-center gap-2 text-[11.5px] text-ink3">
+        <div className="mb-2 flex items-center gap-2 text-[0.71875rem] text-ink3">
           <Button size="sm" variant="ghost" onClick={() => pick('all')}>← 사업 카드로</Button>
           <span>전체 사업의 업무를 사업별로 묶어 보여 줍니다</span>
         </div>
@@ -527,16 +527,16 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="text-[15px] font-bold text-ink">업무 목록</h2>
+        <h2 className="text-[0.9375rem] font-bold text-ink">업무 목록</h2>
         <FavStar />
-        <button type="button" onClick={() => setHelp((o) => !o)} title={help ? '설명 닫기' : '이 화면 설명 보기'} className={`grid h-5 w-5 place-items-center rounded-full border text-[11px] font-bold ${help ? 'border-teal bg-teal text-white' : 'border-border-hi text-ink3'}`}>?</button>
+        <button type="button" onClick={() => setHelp((o) => !o)} title={help ? '설명 닫기' : '이 화면 설명 보기'} className={`grid h-5 w-5 place-items-center rounded-full border text-[0.6875rem] font-bold ${help ? 'border-teal bg-teal text-white' : 'border-border-hi text-ink3'}`}>?</button>
         <span className="flex-1" />
         <Button size="sm" onClick={() => setLogOpen(true)}>🕘 변경 이력</Button>
         <Button size="sm" onClick={() => exportTasksCsv(tasks, d, people.nameOf, shortOf)} title="전체 업무를 엑셀(CSV)로 받습니다">⬇ 엑셀 내보내기</Button>
         <Button size="sm" variant="primary" onClick={() => setForm({ kind: 'new', projectId: k === 'all' ? projects[0]?.id ?? '' : k, stage: filter.stage !== 'all' ? filter.stage : '' })}>+ 업무 추가</Button>
       </div>
       {help && (
-        <p className="mb-3 rounded-lg bg-panel-alt px-3 py-2 text-[11.5px] leading-relaxed text-ink2">
+        <p className="mb-3 rounded-lg bg-panel-alt px-3 py-2 text-[0.71875rem] leading-relaxed text-ink2">
           첫 화면은 사업 카드입니다. 카드를 누르면 그 사업의 단계 흐름과 묶음별 업무가 열리고, 첫 묶음만 펼쳐집니다. 업무 앞 동그라미는 진행률(초록 = 완료, 빨강 = 지연)이고, 줄을 누르면 상세가 열립니다. 체크해서 일괄 수정하거나 티켓을 발행합니다.
           위 숫자 칸을 누르면 그 업무 목록이 열립니다.
         </p>
@@ -545,13 +545,13 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
 
       {sel.size > 0 && (
         <div className="sticky bottom-3 z-10 mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-teal bg-panel px-4 py-2.5 shadow-lg">
-          <b className="text-[12.5px]">선택 {sel.size}건</b>
+          <b className="text-[0.78125rem]">선택 {sel.size}건</b>
           {needA > 0 && <Tag tone="bad">담당자 지정 필요 {needA}건</Tag>}
-          <span className="text-[11px] text-ink3">{[...new Set(selTasks.map((t) => shortOf(t.projectId)))].join(', ')}</span>
+          <span className="text-[0.6875rem] text-ink3">{[...new Set(selTasks.map((t) => shortOf(t.projectId)))].join(', ')}</span>
           <span className="flex-1" />
           <Button size="sm" onClick={() => setSel(new Set())}>선택 해제</Button>
           <Button size="sm" onClick={() => setBulk(true)}>✏ 일괄 수정</Button>
-          {issuedSel > 0 && <span className="text-[11px] text-ink3">이미 티켓 있음 {issuedSel}건은 빼고 발행</span>}
+          {issuedSel > 0 && <span className="text-[0.6875rem] text-ink3">이미 티켓 있음 {issuedSel}건은 빼고 발행</span>}
           <Button size="sm" variant="primary" disabled={issuedSel === sel.size} onClick={() => M.issue([...sel])}>🎫 티켓 발행 ({sel.size - issuedSel}건)</Button>
         </div>
       )}
@@ -574,16 +574,16 @@ function ProjectCardView({ p, d, name, onOpen }: { p: PmProject; d: PmDerived; n
     <button type="button" onClick={onOpen} title={`${p.company} 업무 보기`} className="flex flex-col gap-2 rounded-xl border border-border bg-panel p-3 text-left shadow-sm hover:border-teal">
       <div className="flex items-center gap-2">
         <ProjectTag>{name}</ProjectTag>
-        <b className="truncate text-[13px] text-ink">{p.company || name}</b>
+        <b className="truncate text-[0.8125rem] text-ink">{p.company || name}</b>
         <span className="flex-1" />
         {c.late > 0 && <Tag tone="bad">지연 {c.late}</Tag>}
       </div>
-      <div className="truncate text-[11px] text-ink3">{p.biz || ' '}</div>
+      <div className="truncate text-[0.6875rem] text-ink3">{p.biz || ' '}</div>
       <div className="flex items-center gap-3">
-        <div className={`text-[26px] font-bold leading-none ${has ? 'text-ink' : 'text-ink3'}`}>{has ? c.pct : '-'}{has && <small className="text-[12px]">%</small>}</div>
+        <div className={`text-[1.625rem] font-bold leading-none ${has ? 'text-ink' : 'text-ink3'}`}>{has ? c.pct : '-'}{has && <small className="text-[0.75rem]">%</small>}</div>
         <div className="flex-1">
           <ProgressBar pct={has ? c.pct : 0} todayPct={c.timePct} />
-          <div className="mt-1 flex justify-between text-[10px] text-ink3">
+          <div className="mt-1 flex justify-between text-[0.625rem] text-ink3">
             <span>{yearMonth(c.start)}</span>
             <span>{c.timePct != null ? `기간 ${c.timePct}% 지남` : ''}</span>
             <span>{yearMonth(c.end)}</span>
@@ -600,10 +600,10 @@ function ProjectCardView({ p, d, name, onOpen }: { p: PmProject; d: PmDerived; n
           />
         )) : <i className="block flex-1" />}
       </div>
-      <div className="text-[11.5px] text-ink2">
+      <div className="text-[0.71875rem] text-ink2">
         {has ? (c.current ? <><span className="text-ink3">지금 업무 </span><b>{c.current.stage}</b></> : '모든 단계 완료') : <span className="text-ink3">업무 목록 작성 전</span>}
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 border-t border-border pt-2 text-[11px] text-ink3">
+      <div className="flex flex-wrap items-center gap-x-3 border-t border-border pt-2 text-[0.6875rem] text-ink3">
         <span>업무 <b className={has ? 'text-ink' : 'text-amber'}>{has ? c.n : '없음'}</b></span>
         {has && <span>진행 중 <b className="text-ink">{c.now}</b></span>}
         {has && <span>7일 내 마감 <b className={c.due7 ? 'text-amber' : 'text-ink'}>{c.due7}</b></span>}

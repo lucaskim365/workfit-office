@@ -57,8 +57,8 @@ export function VarianceView() {
     }
   }
 
-  const th = 'whitespace-nowrap px-3 py-1.5 text-left text-[11px] font-bold text-ink3';
-  const td = 'px-3 py-1.5 text-[12px]';
+  const th = 'whitespace-nowrap px-3 py-1.5 text-left text-[0.6875rem] font-bold text-ink3';
+  const td = 'px-3 py-1.5 text-[0.75rem]';
   return (
     <div>
       <div className="mb-3 flex flex-wrap gap-1.5">
@@ -67,7 +67,7 @@ export function VarianceView() {
       </div>
 
       <div className="mb-3 overflow-x-auto rounded-xl border border-border bg-panel">
-        <div className="border-b border-border px-3 py-2 text-[13px] font-bold">사업별 일정 변동</div>
+        <div className="border-b border-border px-3 py-2 text-[0.8125rem] font-bold">사업별 일정 변동</div>
         <table className="w-full">
           <thead><tr className="bg-panel-alt"><th className={th}>사업</th><th className={th}>기준선</th><th className={`${th} text-right`}>늦춰짐</th><th className={`${th} text-right`}>당겨짐</th><th className={`${th} text-right`}>추가</th><th className={`${th} text-right`}>삭제</th><th className={th}>마지막 업무 종료 (기준선 → 현재)</th><th className={th} /></tr></thead>
           <tbody>
@@ -92,8 +92,8 @@ export function VarianceView() {
       <div className="mb-3 rounded-xl border border-border bg-panel">
         <div className="flex flex-wrap gap-1 border-b border-border px-2">
           {TABS.map(([v, l]) => (
-            <button key={v} type="button" onClick={() => { setTab(v); setPg(1); }} className={`-mb-px border-b-2 px-3 py-2 text-[12px] font-bold ${tab === v ? 'border-teal text-navy' : 'border-transparent text-ink3'}`}>
-              {l} <b className="ml-0.5 text-[11px]">{(v === 'all' ? rows : rows.filter((r) => r.kind === v)).length}</b>
+            <button key={v} type="button" onClick={() => { setTab(v); setPg(1); }} className={`-mb-px border-b-2 px-3 py-2 text-[0.75rem] font-bold ${tab === v ? 'border-teal text-navy' : 'border-transparent text-ink3'}`}>
+              {l} <b className="ml-0.5 text-[0.6875rem]">{(v === 'all' ? rows : rows.filter((r) => r.kind === v)).length}</b>
             </button>
           ))}
         </div>
@@ -104,7 +104,7 @@ export function VarianceView() {
               {shown.map((r, i) => (
                 <tr key={`${r.kind}${r.taskId ?? r.code}${i}`} className={`border-t border-border ${r.taskId ? 'cursor-pointer hover:bg-panel-alt' : ''}`} onClick={() => r.taskId && M.openTask(r.taskId)}>
                   <td className={td}><Tag tone={KIND[r.kind][0]}>{KIND[r.kind][1]}</Tag></td>
-                  <td className={`${td} whitespace-nowrap`}><ProjectTag>{nameOf(r.projectId)}</ProjectTag> <span className="text-[11px]">{r.code}</span></td>
+                  <td className={`${td} whitespace-nowrap`}><ProjectTag>{nameOf(r.projectId)}</ProjectTag> <span className="text-[0.6875rem]">{r.code}</span></td>
                   <td className={td} title={r.name}>{r.name.length > 48 ? `${r.name.slice(0, 48)}…` : r.name}</td>
                   <td className={td}>{r.from || <span className="text-ink3">-</span>}</td>
                   <td className={td}>{r.kind === 'del' ? <span className="text-ink3">삭제됨</span> : r.to || '-'}</td>
@@ -120,11 +120,11 @@ export function VarianceView() {
             {Array.from({ length: n }, (_, i) => <Button key={i} size="sm" variant={page === i + 1 ? 'primary' : 'secondary'} onClick={() => setPg(i + 1)}>{i + 1}</Button>)}
           </div>
         )}
-        <div className="border-t border-border px-3 py-2 text-[11px] text-ink3">※ 기준선 = 승인된 최초 계획 · 종료일 기준으로 비교합니다 · 기준선 재설정은 변경 협약 등 승인된 계획 변경 때만 합니다</div>
+        <div className="border-t border-border px-3 py-2 text-[0.6875rem] text-ink3">※ 기준선 = 승인된 최초 계획 · 종료일 기준으로 비교합니다 · 기준선 재설정은 변경 협약 등 승인된 계획 변경 때만 합니다</div>
       </div>
 
       <div className="rounded-xl border border-border bg-panel">
-        <div className="flex items-center border-b border-border px-3 py-2 text-[13px] font-bold">선후행 관계 점검<span className="flex-1" /><span className="text-[11px] font-normal text-ink3">{dep.length}건</span></div>
+        <div className="flex items-center border-b border-border px-3 py-2 text-[0.8125rem] font-bold">선후행 관계 점검<span className="flex-1" /><span className="text-[0.6875rem] font-normal text-ink3">{dep.length}건</span></div>
         <table className="w-full">
           <thead><tr className="bg-panel-alt"><th className={th}>구분</th><th className={th}>후행 업무</th><th className={th}>선행 업무</th><th className={th}>내용</th></tr></thead>
           <tbody>
@@ -153,9 +153,9 @@ export function VarianceView() {
             </div>
           }
         >
-          <p className="mb-2 text-[12px] text-ink2">지금 업무 일정으로 기준선을 새로 잡습니다. 변경 협약 등 승인된 계획 변경 때만 하세요. 재설정하면 일정 변동이 0건이 됩니다.</p>
-          <label className="grid gap-1 text-[11.5px] font-bold text-ink2">기준선 이름
-            <input className="rounded border border-border-hi px-2 py-1 text-[12.5px]" value={baseLabel} onChange={(e) => setBaseLabel(e.target.value)} />
+          <p className="mb-2 text-[0.75rem] text-ink2">지금 업무 일정으로 기준선을 새로 잡습니다. 변경 협약 등 승인된 계획 변경 때만 하세요. 재설정하면 일정 변동이 0건이 됩니다.</p>
+          <label className="grid gap-1 text-[0.71875rem] font-bold text-ink2">기준선 이름
+            <input className="rounded border border-border-hi px-2 py-1 text-[0.78125rem]" value={baseLabel} onChange={(e) => setBaseLabel(e.target.value)} />
           </label>
         </Modal>
       )}

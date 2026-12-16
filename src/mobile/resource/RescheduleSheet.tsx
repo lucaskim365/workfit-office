@@ -77,7 +77,7 @@ export default function RescheduleSheet({ reservation, resource, onClose, onSubm
       )}
     >
       <form id={formId} onSubmit={submit} className="space-y-3 p-4">
-        <div className="rounded-xl bg-panel-alt p-3 text-[12px] text-ink2">
+        <div className="rounded-xl bg-panel-alt p-3 text-[0.75rem] text-ink2">
           <p className="break-words font-bold">{reservation.title} · {reservation.resourceNameSnapshot}</p>
           <p className="mt-1">현재 {formatResourceDateTime(reservation.startAt)} ~ {formatResourceDateTime(reservation.endAt)}</p>
         </div>
@@ -97,7 +97,7 @@ export default function RescheduleSheet({ reservation, resource, onClose, onSubm
           </label>
         </div>
         {plan && resource.approvalMode === 'APPROVAL' && (
-          <p className={`rounded-xl p-3 text-[12px] ${plan.keepsApproval ? 'bg-teal-soft/20 text-teal' : 'bg-amber-500/10 text-amber-700'}`}>
+          <p className={`rounded-xl p-3 text-[0.75rem] ${plan.keepsApproval ? 'bg-teal-soft/20 text-teal' : 'bg-amber-500/10 text-amber-700'}`}>
             {plan.keepsApproval ? '기존 시간 범위 안의 변경이라 승인이 유지됩니다.' : '승인형 자원이라 변경 후 담당자 재승인이 필요합니다. 승인 전까지 승인 대기 상태가 됩니다.'}
           </p>
         )}

@@ -43,22 +43,22 @@ export default function PlaceholderScreen({ screen }: PlaceholderScreenProps) {
           Phase 0 스캐폴딩 — 라우팅 동작 확인용 화면
         </div>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink2">
-          이 화면은 와이어프레임(<code className="rounded bg-panel-alt px-1.5 py-0.5 text-[12px] text-navy">mes layout</code>)
+          이 화면은 와이어프레임(<code className="rounded bg-panel-alt px-1.5 py-0.5 text-[0.75rem] text-navy">mes layout</code>)
           기준의 실제 UI로 Phase 1에서 대체됩니다. 현재는 상단 모듈 내비 → 좌측
           사이드바 → 콘텐츠 라우팅이 정상 연결되는지 검증하는 용도입니다.
         </p>
         <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-3 text-sm sm:grid-cols-3">
           <div>
             <dt className="text-ink3">경로(URL)</dt>
-            <dd className="mt-0.5 font-mono text-[13px] text-ink">{screen.url}</dd>
+            <dd className="mt-0.5 font-mono text-[0.8125rem] text-ink">{screen.url}</dd>
           </div>
           <div>
             <dt className="text-ink3">화면 ID</dt>
-            <dd className="mt-0.5 font-mono text-[13px] text-ink">{screen.id}</dd>
+            <dd className="mt-0.5 font-mono text-[0.8125rem] text-ink">{screen.id}</dd>
           </div>
           <div>
             <dt className="text-ink3">모듈 / 그룹</dt>
-            <dd className="mt-0.5 text-[13px] text-ink">
+            <dd className="mt-0.5 text-[0.8125rem] text-ink">
               {screen.moduleName} / {screen.groupName}
             </dd>
           </div>

@@ -129,7 +129,7 @@ export default function HolidayScreen() {
         {/* 상단 버튼 모음 */}
         <div className="flex flex-col items-end gap-1">
           <div className="flex items-center gap-2">
-            {syncedAt && <span className="text-[11.5px] text-ink3">마지막 동기화: {kstStamp(syncedAt)}</span>}
+            {syncedAt && <span className="text-[0.71875rem] text-ink3">마지막 동기화: {kstStamp(syncedAt)}</span>}
             <Button size="sm" variant="secondary" onClick={handleExportCsv}>
               <span className="flex items-center gap-1.5"><Download size={14} /> CSV 다운로드</span>
             </Button>
@@ -142,7 +142,7 @@ export default function HolidayScreen() {
               </Button>
             )}
           </div>
-          {syncError && <span className="text-[11.5px] text-danger">{syncError}</span>}
+          {syncError && <span className="text-[0.71875rem] text-danger">{syncError}</span>}
         </div>
       </div>
 
@@ -183,14 +183,14 @@ export default function HolidayScreen() {
         bodyClassName="p-0"
       >
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[12px]">
+          <table className="w-full border-collapse text-left text-[0.75rem]">
             <thead>
-              <tr className="border-b border-border bg-panel-alt/50 text-[11px] font-extrabold text-ink3 uppercase">
+              <tr className="border-b border-border bg-panel-alt/50 text-[0.6875rem] font-extrabold text-ink3 uppercase">
                 <th className="py-3 px-4 w-36">날짜 (요일)</th>
-                <th className="py-3 px-4 min-w-[150px]">휴일 명칭</th>
+                <th className="py-3 px-4 min-w-[9.375rem]">휴일 명칭</th>
                 <th className="py-3 px-3 w-32 text-center">구분</th>
                 <th className="py-3 px-3 w-24 text-center">유급 여부</th>
-                <th className="py-3 px-4 min-w-[200px]">비고 / 설명</th>
+                <th className="py-3 px-4 min-w-[12.5rem]">비고 / 설명</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -207,7 +207,7 @@ export default function HolidayScreen() {
                     <td className="py-3 px-4 font-mono">
                       <span className="font-bold text-ink">{h.date}</span>
                       <span
-                        className={`ml-1.5 font-bold text-[11px] ${
+                        className={`ml-1.5 font-bold text-[0.6875rem] ${
                           isSunday
                             ? 'text-rose-500'
                             : isSaturday
@@ -221,13 +221,13 @@ export default function HolidayScreen() {
 
                     {/* 휴일 명칭 */}
                     <td className="py-3 px-4">
-                      <span className="font-bold text-ink text-[12.5px]">{h.name}</span>
+                      <span className="font-bold text-ink text-[0.78125rem]">{h.name}</span>
                     </td>
 
                     {/* 구분 배지 */}
                     <td className="py-3 px-3 text-center">
                       <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-[0.65625rem] font-bold ${
                           h.type === 'legal'
                             ? 'bg-rose-500/10 text-rose-600 border border-rose-500/20'
                             : h.type === 'substitute'
@@ -251,7 +251,7 @@ export default function HolidayScreen() {
                     </td>
 
                     {/* 비고 */}
-                    <td className="py-3 px-4 text-ink3 text-[11.5px]">
+                    <td className="py-3 px-4 text-ink3 text-[0.71875rem]">
                       {h.memo || '—'}
                     </td>
                   </tr>

@@ -4,7 +4,7 @@ import type { StepView } from './companyFormSteps';
 
 /** 단계 동그라미 — 상태별 모양. */
 function StepDot({ index, state }: { index: number; state: StepView['state'] }) {
-  const base = 'relative z-[1] grid h-7 w-7 shrink-0 place-items-center rounded-full text-[12px] font-extrabold transition-colors';
+  const base = 'relative z-[1] grid h-7 w-7 shrink-0 place-items-center rounded-full text-[0.75rem] font-extrabold transition-colors';
   if (state === 'done') return <span className={`${base} bg-teal`}><Check size={14} strokeWidth={3} /></span>;
   if (state === 'error') return <span className={`${base} bg-danger text-white`}>!</span>;
   if (state === 'progress') return <span className={`${base} border-2 border-teal bg-panel text-ink`}>{index}</span>;
@@ -30,11 +30,11 @@ export function StepSection({
 }) {
   const status =
     step.state === 'done' ? (
-      <span className="min-w-0 truncate text-[12px] font-semibold text-ink2">{step.summary}</span>
+      <span className="min-w-0 truncate text-[0.75rem] font-semibold text-ink2">{step.summary}</span>
     ) : step.state === 'error' ? (
-      <span className="text-[12px] font-bold text-danger">확인 필요</span>
+      <span className="text-[0.75rem] font-bold text-danger">확인 필요</span>
     ) : step.state === 'optional' ? (
-      <span className="text-[11.5px] font-semibold text-ink3">선택</span>
+      <span className="text-[0.71875rem] font-semibold text-ink3">선택</span>
     ) : null;
 
   return (
@@ -45,7 +45,7 @@ export function StepSection({
       </div>
       <div className={`flex min-w-0 flex-1 flex-col gap-3 ${last ? '' : 'pb-6'}`}>
         <div className="flex min-h-7 items-center gap-3">
-          <h3 className="shrink-0 text-[14px] font-extrabold text-ink">{step.title}</h3>
+          <h3 className="shrink-0 text-[0.875rem] font-extrabold text-ink">{step.title}</h3>
           <div className="flex min-w-0 flex-1 items-center">{status}</div>
           {aside}
         </div>

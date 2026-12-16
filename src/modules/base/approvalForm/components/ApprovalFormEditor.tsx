@@ -56,17 +56,17 @@ import {
   UsersRound,
 } from 'lucide-react';
 
-const inp = 'w-full rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[12px] text-ink outline-none focus:border-teal';
+const inp = 'w-full rounded-lg border border-border-hi bg-panel px-2.5 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal';
 
 /** 자동번호 칸 설정 — 모양을 바꾸면 새 순번(1번)부터 시작한다 */
 export function AutoNumberSettings({ value, onChange }: { value: AutoNumberConfig; onChange: (v: AutoNumberConfig) => void }) {
-  const sel = 'w-full rounded-lg border border-border-hi bg-panel px-2 py-1.5 text-[11.5px] text-ink outline-none focus:border-teal';
+  const sel = 'w-full rounded-lg border border-border-hi bg-panel px-2 py-1.5 text-[0.71875rem] text-ink outline-none focus:border-teal';
   return (
     <div className="space-y-2 border-t border-border/60 pt-1.5">
-      <span className="block text-[10.5px] font-semibold text-ink3">번호 모양</span>
+      <span className="block text-[0.65625rem] font-semibold text-ink3">번호 모양</span>
       <div className="grid grid-cols-2 gap-2">
         <label className="space-y-0.5">
-          <span className="block text-[10.5px] text-ink3">접두어</span>
+          <span className="block text-[0.65625rem] text-ink3">접두어</span>
           <input
             value={value.prefix}
             maxLength={20}
@@ -76,31 +76,31 @@ export function AutoNumberSettings({ value, onChange }: { value: AutoNumberConfi
           />
         </label>
         <label className="space-y-0.5">
-          <span className="block text-[10.5px] text-ink3">날짜</span>
+          <span className="block text-[0.65625rem] text-ink3">날짜</span>
           <select value={value.datePart} onChange={(e) => onChange({ ...value, datePart: e.target.value as AutoNumberConfig['datePart'] })} className={sel}>
             {AUTO_NUMBER_DATE_PARTS.map((p) => <option key={p} value={p}>{AUTO_NUMBER_DATE_PART_LABEL[p]}</option>)}
           </select>
         </label>
         <label className="space-y-0.5">
-          <span className="block text-[10.5px] text-ink3">순번 자릿수</span>
+          <span className="block text-[0.65625rem] text-ink3">순번 자릿수</span>
           <select value={value.digits} onChange={(e) => onChange({ ...value, digits: Number(e.target.value) })} className={sel}>
             {[2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}자리</option>)}
           </select>
         </label>
         <label className="space-y-0.5">
-          <span className="block text-[10.5px] text-ink3">순번 초기화</span>
+          <span className="block text-[0.65625rem] text-ink3">순번 초기화</span>
           <select value={value.reset} onChange={(e) => onChange({ ...value, reset: e.target.value as AutoNumberConfig['reset'] })} className={sel}>
             {AUTO_NUMBER_RESETS.map((r) => <option key={r} value={r}>{AUTO_NUMBER_RESET_LABEL[r]}</option>)}
           </select>
         </label>
         <label className="space-y-0.5">
-          <span className="block text-[10.5px] text-ink3">잇는 기호</span>
+          <span className="block text-[0.65625rem] text-ink3">잇는 기호</span>
           <select value={value.separator ?? '-'} onChange={(e) => onChange({ ...value, separator: e.target.value as AutoNumberConfig['separator'] })} className={sel}>
             {AUTO_NUMBER_SEPARATORS.map((sep) => <option key={sep} value={sep}>{AUTO_NUMBER_SEPARATOR_LABEL[sep]}</option>)}
           </select>
         </label>
         <label className="space-y-0.5">
-          <span className="block text-[10.5px] text-ink3">순번 뒤 글자</span>
+          <span className="block text-[0.65625rem] text-ink3">순번 뒤 글자</span>
           <input
             value={value.suffix ?? ''}
             maxLength={5}
@@ -110,7 +110,7 @@ export function AutoNumberSettings({ value, onChange }: { value: AutoNumberConfi
           />
         </label>
       </div>
-      <label className="flex cursor-pointer items-center gap-1.5 text-[11.5px] font-semibold text-ink">
+      <label className="flex cursor-pointer items-center gap-1.5 text-[0.71875rem] font-semibold text-ink">
         <input
           type="checkbox"
           checked={value.asDocNo ?? false}
@@ -119,7 +119,7 @@ export function AutoNumberSettings({ value, onChange }: { value: AutoNumberConfi
         />
         이 번호를 문서번호로 표시
       </label>
-      <div className="rounded-lg bg-panel-alt px-2.5 py-1.5 text-[11.5px] text-ink2">
+      <div className="rounded-lg bg-panel-alt px-2.5 py-1.5 text-[0.71875rem] text-ink2">
         첫 번호 <b className="font-mono text-ink">{autoNumberPreview(value)}</b>
       </div>
     </div>
@@ -133,11 +133,11 @@ function SealMarkSelect({ value, onChange }: { value: string | undefined; onChan
   const current = value && seals.some((m) => m.id === value) ? value : '';
   return (
     <label className="block space-y-0.5 border-t border-border/60 pt-1.5">
-      <span className="block text-[10.5px] font-semibold text-ink3">쓸 직인</span>
+      <span className="block text-[0.65625rem] font-semibold text-ink3">쓸 직인</span>
       <select
         value={current}
         onChange={(e) => onChange(e.target.value || undefined)}
-        className="w-full rounded-lg border border-border-hi bg-panel px-2 py-1.5 text-[11.5px] text-ink outline-none focus:border-teal"
+        className="w-full rounded-lg border border-border-hi bg-panel px-2 py-1.5 text-[0.71875rem] text-ink outline-none focus:border-teal"
       >
         <option value="">대표 직인</option>
         {seals.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
@@ -191,14 +191,14 @@ function LetterheadSettings({ value, onChange }: { value: LetterheadConfig; onCh
     else if (choice === 'rep') onChange({ ...value, showLogo: true, logoId: undefined });
     else onChange({ ...value, showLogo: true, logoId: choice });
   };
-  const selectCls = 'w-full rounded-lg border border-border-hi bg-panel px-2 py-1.5 text-[11.5px] text-ink outline-none focus:border-teal';
+  const selectCls = 'w-full rounded-lg border border-border-hi bg-panel px-2 py-1.5 text-[0.71875rem] text-ink outline-none focus:border-teal';
   const iconBtn = 'grid h-6 w-6 shrink-0 place-items-center rounded border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30';
 
   return (
     <div className="space-y-2.5 border-t border-border/60 pt-1.5">
       <div className="grid grid-cols-2 gap-2">
         <label className="block space-y-0.5">
-          <span className="block text-[10.5px] font-semibold text-ink3">로고 (맨 위 가운데)</span>
+          <span className="block text-[0.65625rem] font-semibold text-ink3">로고 (맨 위 가운데)</span>
           <select value={logoChoice} onChange={(e) => setLogo(e.target.value)} className={selectCls}>
             <option value="none">표시 안 함</option>
             <option value="rep">대표 로고</option>
@@ -206,7 +206,7 @@ function LetterheadSettings({ value, onChange }: { value: LetterheadConfig; onCh
           </select>
         </label>
         <label className="block space-y-0.5">
-          <span className="block text-[10.5px] font-semibold text-ink3">한 줄에 놓을 개수</span>
+          <span className="block text-[0.65625rem] font-semibold text-ink3">한 줄에 놓을 개수</span>
           <select
             value={value.columns ?? 1}
             onChange={(e) => onChange({ ...value, columns: Number(e.target.value) })}
@@ -218,7 +218,7 @@ function LetterheadSettings({ value, onChange }: { value: LetterheadConfig; onCh
       </div>
 
       <div className="space-y-1.5">
-        <span className="block text-[10.5px] font-semibold text-ink3">항목 (켜기 · 이름 · 한 줄 전체 · 순서)</span>
+        <span className="block text-[0.65625rem] font-semibold text-ink3">항목 (켜기 · 이름 · 한 줄 전체 · 순서)</span>
         {entries.map((entry, index) => (
           <div key={entry.key} className="rounded-lg border border-border/70 px-2 py-1.5">
             <div className="flex items-center gap-1.5">
@@ -235,9 +235,9 @@ function LetterheadSettings({ value, onChange }: { value: LetterheadConfig; onCh
                 placeholder={entry.defaultLabel}
                 maxLength={40}
                 onChange={(e) => setLabel(entry.key, e.target.value)}
-                className="min-w-0 flex-1 rounded border border-border-hi bg-panel px-1.5 py-0.5 text-[11.5px] text-ink outline-none focus:border-teal"
+                className="min-w-0 flex-1 rounded border border-border-hi bg-panel px-1.5 py-0.5 text-[0.71875rem] text-ink outline-none focus:border-teal"
               />
-              <label className="flex shrink-0 cursor-pointer items-center gap-1 text-[10.5px] text-ink2">
+              <label className="flex shrink-0 cursor-pointer items-center gap-1 text-[0.65625rem] text-ink2">
                 <input
                   type="checkbox"
                   checked={entry.full}
@@ -253,7 +253,7 @@ function LetterheadSettings({ value, onChange }: { value: LetterheadConfig; onCh
                 <ChevronDown size={13} />
               </button>
             </div>
-            <div className="mt-0.5 truncate pl-5 text-[10.5px] text-ink3">
+            <div className="mt-0.5 truncate pl-5 text-[0.65625rem] text-ink3">
               {entry.duplicate ? '회사 주소와 같은 주소' : entry.value || '값 없음'}
             </div>
           </div>
@@ -266,7 +266,7 @@ function LetterheadSettings({ value, onChange }: { value: LetterheadConfig; onCh
 function F({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-0.5 block text-[10.5px] font-semibold text-ink3">{label}</span>
+      <span className="mb-0.5 block text-[0.65625rem] font-semibold text-ink3">{label}</span>
       {children}
     </label>
   );
@@ -671,31 +671,31 @@ export function ApprovalFormEditor({
           <button
             type="button"
             onClick={onCancel}
-            className="flex items-center gap-1.5 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[12px] font-bold text-ink2 hover:bg-border/30 hover:text-ink transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[0.75rem] font-bold text-ink2 hover:bg-border/30 hover:text-ink transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>서식 목록</span>
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-panel-alt text-[18px] border border-border/50 shadow-xs">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-panel-alt text-[1.125rem] border border-border/50 shadow-xs">
               {form.icon || '📄'}
             </span>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[14px] font-bold text-ink">
+                <span className="text-[0.875rem] font-bold text-ink">
                   {form.id ? `${form.name}` : '새 결재서식 디자인'}
                 </span>
-                <span className="rounded bg-teal-soft px-1.5 py-0.2 font-mono text-[10px] font-bold text-teal">
+                <span className="rounded bg-teal-soft px-1.5 py-0.2 font-mono text-[0.625rem] font-bold text-teal">
                   {form.code || '신규'}
                 </span>
                 {form.system && (
-                  <span className="rounded bg-ink3/10 px-1.5 py-0.2 text-[9px] font-extrabold text-ink3">
+                  <span className="rounded bg-ink3/10 px-1.5 py-0.2 text-[0.5625rem] font-extrabold text-ink3">
                     시스템 기본
                   </span>
                 )}
               </div>
-              <span className="text-[10.5px] text-ink3">
+              <span className="text-[0.65625rem] text-ink3">
                 서식 편집 · 실시간 WYSIWYG A4 공문서 캔버스
               </span>
             </div>
@@ -708,13 +708,13 @@ export function ApprovalFormEditor({
             <button
               type="button"
               onClick={onDuplicate}
-              className="rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[11.5px] font-semibold text-ink2 hover:bg-border/30 transition-colors cursor-pointer"
+              className="rounded-lg border border-border bg-panel-alt px-3 py-1.5 text-[0.71875rem] font-semibold text-ink2 hover:bg-border/30 transition-colors cursor-pointer"
             >
               서식 복사
             </button>
           )}
 
-          <label className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink2 cursor-pointer mr-1">
+          <label className="flex items-center gap-1.5 text-[0.71875rem] font-semibold text-ink2 cursor-pointer mr-1">
             <input
               type="checkbox"
               checked={form.active}
@@ -728,7 +728,7 @@ export function ApprovalFormEditor({
             <button
               type="button"
               onClick={onDelete}
-              className="rounded-lg border border-red-500/20 px-3 py-1.5 text-[11.5px] font-semibold text-red-500 hover:bg-red-500/5 transition-colors cursor-pointer"
+              className="rounded-lg border border-red-500/20 px-3 py-1.5 text-[0.71875rem] font-semibold text-red-500 hover:bg-red-500/5 transition-colors cursor-pointer"
             >
               삭제
             </button>
@@ -737,7 +737,7 @@ export function ApprovalFormEditor({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-border bg-panel px-3.5 py-1.5 text-[12px] font-semibold text-ink2 hover:bg-panel-alt cursor-pointer"
+            className="rounded-lg border border-border bg-panel px-3.5 py-1.5 text-[0.75rem] font-semibold text-ink2 hover:bg-panel-alt cursor-pointer"
           >
             취소
           </button>
@@ -746,7 +746,7 @@ export function ApprovalFormEditor({
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="flex items-center gap-1.5 rounded-lg bg-teal px-4 py-1.5 text-[12px] font-bold text-white shadow-xs hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg bg-teal px-4 py-1.5 text-[0.75rem] font-bold text-white shadow-xs hover:opacity-90 disabled:opacity-50 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? '저장 중...' : '서식 저장'}</span>
@@ -756,7 +756,7 @@ export function ApprovalFormEditor({
 
       {msg && (
         <div
-          className={`rounded-lg px-4 py-2.5 text-[12px] font-bold border transition-all ${
+          className={`rounded-lg px-4 py-2.5 text-[0.75rem] font-bold border transition-all ${
             msg.includes('오류') || msg.includes('실패')
               ? 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400'
               : 'bg-teal-soft/70 border-teal/30 text-teal'
@@ -767,11 +767,11 @@ export function ApprovalFormEditor({
       )}
 
       {/* 2. 본문 2-패널 스플릿 뷰 (좌측 도구함/속성 370px + 우측 A4 캔버스) */}
-      <div className="grid grid-cols-1 xl:grid-cols-[370px_1fr] gap-3.5 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[23.125rem_1fr] gap-3.5 items-start">
         {/* 좌측 패널: [도구함 & 필드 속성] */}
         <div className="flex flex-col rounded-xl border border-border bg-panel p-3.5 space-y-3.5">
           {/* 패널 상단 모드 전환 탭 (디자인 모드 vs 서식 환경설정) */}
-          <div className="flex rounded-lg border border-border bg-panel-alt p-0.5 text-[11.5px]">
+          <div className="flex rounded-lg border border-border bg-panel-alt p-0.5 text-[0.71875rem]">
             <button
               type="button"
               onClick={() => setActiveMainTab('design')}
@@ -804,10 +804,10 @@ export function ApprovalFormEditor({
               {/* 1-1. ┌ 필드 컴포넌트 라이브러리 ┐ */}
               <div className="rounded-xl border border-border bg-panel-alt/40 p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11.5px] font-bold text-ink flex items-center gap-1.5">
+                  <span className="text-[0.71875rem] font-bold text-ink flex items-center gap-1.5">
                     <span>┌ 필드 컴포넌트 라이브러리 ┐</span>
                   </span>
-                  <span className="text-[10px] text-teal font-semibold">클릭 시 즉시 추가</span>
+                  <span className="text-[0.625rem] text-teal font-semibold">클릭 시 즉시 추가</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-1.5">
@@ -818,12 +818,12 @@ export function ApprovalFormEditor({
                       onClick={() => handleAddPaletteField(comp)}
                       className="flex items-center gap-2 rounded-lg border border-border/80 bg-panel px-2.5 py-1.5 text-left hover:border-teal hover:bg-teal-soft/30 hover:text-teal transition-all group cursor-pointer shadow-2xs"
                     >
-                      <span className="text-[15px] shrink-0">{comp.icon || <UsersRound size={15} className="text-ink2" />}</span>
+                      <span className="text-[0.9375rem] shrink-0">{comp.icon || <UsersRound size={15} className="text-ink2" />}</span>
                       <div className="min-w-0">
-                        <div className="text-[11px] font-bold text-ink group-hover:text-teal truncate">
+                        <div className="text-[0.6875rem] font-bold text-ink group-hover:text-teal truncate">
                           {comp.label}
                         </div>
-                        <div className="text-[9.5px] text-ink3 truncate">{comp.desc}</div>
+                        <div className="text-[0.59375rem] text-ink3 truncate">{comp.desc}</div>
                       </div>
                     </button>
                   ))}
@@ -832,19 +832,19 @@ export function ApprovalFormEditor({
 
               {/* 1-2. 현재 서식 필드 선택 칩 네비게이션 */}
               <div className="rounded-xl border border-border bg-panel p-2.5 space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center justify-between text-[0.6875rem]">
                   <span className="font-bold text-ink">
                     서식 필드 목록 ({form.fields.length}개)
                   </span>
-                  <span className="text-[9.5px] text-ink3">A4 캔버스에서 클릭해도 선택됨</span>
+                  <span className="text-[0.59375rem] text-ink3">A4 캔버스에서 클릭해도 선택됨</span>
                 </div>
 
                 {form.fields.length === 0 ? (
-                  <div className="py-2 text-center text-[10.5px] text-ink3">
+                  <div className="py-2 text-center text-[0.65625rem] text-ink3">
                     위 도구함에서 컴포넌트를 클릭하여 필드를 추가하세요.
                   </div>
                 ) : (
-                  <div className="flex flex-wrap gap-1 max-h-[80px] overflow-y-auto p-0.5">
+                  <div className="flex flex-wrap gap-1 max-h-[5rem] overflow-y-auto p-0.5">
                     {form.fields.map((f, i) => {
                       const isSel = selectedFieldKey === f.key;
                       return (
@@ -852,14 +852,14 @@ export function ApprovalFormEditor({
                           key={f.key || i}
                           type="button"
                           onClick={() => setSelectedFieldKey(f.key)}
-                          className={`flex items-center gap-1 rounded-md px-2 py-1 text-[10.5px] font-semibold transition-all border cursor-pointer ${
+                          className={`flex items-center gap-1 rounded-md px-2 py-1 text-[0.65625rem] font-semibold transition-all border cursor-pointer ${
                             isSel
                               ? 'bg-teal-soft border-teal text-teal font-extrabold shadow-2xs'
                               : 'bg-panel-alt border-border/70 text-ink2 hover:bg-border/30'
                           }`}
                         >
-                          <span className="font-mono text-[9px] text-ink3">#{i + 1}</span>
-                          <span className="truncate max-w-[80px]">{f.label || f.key}</span>
+                          <span className="font-mono text-[0.5625rem] text-ink3">#{i + 1}</span>
+                          <span className="truncate max-w-[5rem]">{f.label || f.key}</span>
                           {f.required && <span className="text-red-500 font-bold">*</span>}
                         </button>
                       );
@@ -873,10 +873,10 @@ export function ApprovalFormEditor({
                 <div className="rounded-xl border-2 border-teal/40 bg-panel p-3 space-y-2.5 shadow-xs">
                   <div className="flex items-center justify-between border-b border-border/80 pb-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="flex h-5 w-5 items-center justify-center rounded bg-teal text-white text-[10px] font-bold">
+                      <span className="flex h-5 w-5 items-center justify-center rounded bg-teal text-white text-[0.625rem] font-bold">
                         #{selectedFieldIdx + 1}
                       </span>
-                      <span className="text-[12px] font-bold text-ink">
+                      <span className="text-[0.75rem] font-bold text-ink">
                         ┌ 선택된 필드 속성 ┐
                       </span>
                     </div>
@@ -910,7 +910,7 @@ export function ApprovalFormEditor({
                     </div>
                   </div>
 
-                  <div className="space-y-2 text-[11.5px]">
+                  <div className="space-y-2 text-[0.71875rem]">
                     <div className="grid grid-cols-2 gap-2">
                       <F label="라벨명 (한글 표기)">
                         <input
@@ -951,7 +951,7 @@ export function ApprovalFormEditor({
                             onClick={() =>
                               setField(selectedFieldIdx, { width: 'full' })
                             }
-                            className={`flex-1 py-1 text-[10.5px] font-semibold rounded ${
+                            className={`flex-1 py-1 text-[0.65625rem] font-semibold rounded ${
                               selectedField.width === 'full'
                                 ? 'bg-panel font-bold text-teal shadow-2xs'
                                 : 'text-ink3'
@@ -964,7 +964,7 @@ export function ApprovalFormEditor({
                             onClick={() =>
                               setField(selectedFieldIdx, { width: 'half' })
                             }
-                            className={`flex-1 py-1 text-[10.5px] font-semibold rounded ${
+                            className={`flex-1 py-1 text-[0.65625rem] font-semibold rounded ${
                               selectedField.width === 'half'
                                 ? 'bg-panel font-bold text-teal shadow-2xs'
                                 : 'text-ink3'
@@ -1109,7 +1109,7 @@ export function ApprovalFormEditor({
                     {/* '선택' 타입일 때 세부 옵션 */}
                     {selectedField.type === '선택' && (
                       <div className="pt-1.5 border-t border-border/60">
-                        <span className="block text-[10.5px] font-semibold text-ink3 mb-1">
+                        <span className="block text-[0.65625rem] font-semibold text-ink3 mb-1">
                           선택지 목록 (콤마로 구분)
                         </span>
                         <OptionsInput
@@ -1123,7 +1123,7 @@ export function ApprovalFormEditor({
                   </div>
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed border-border bg-panel-alt/30 p-6 text-center text-[11.5px] text-ink3 space-y-1">
+                <div className="rounded-xl border border-dashed border-border bg-panel-alt/30 p-6 text-center text-[0.71875rem] text-ink3 space-y-1">
                   <MousePointerClick className="mx-auto h-6 w-6 text-teal opacity-60 mb-1" />
                   <p className="font-bold text-ink2">선택된 필드가 없습니다.</p>
                   <p>
@@ -1138,9 +1138,9 @@ export function ApprovalFormEditor({
 
           {/* 2. 서식 환경설정 탭 (기본 메타, 보안, 결재규칙) */}
           {activeMainTab === 'config' && (
-            <div className="space-y-3.5 overflow-y-auto max-h-[calc(100vh/var(--font-scale,1)-210px)] pr-1 text-[11.5px]">
+            <div className="space-y-3.5 overflow-y-auto max-h-[calc(100vh-13.125rem)] pr-1 text-[0.71875rem]">
               <div className="rounded-lg border border-border bg-panel-alt/40 p-3 space-y-2.5">
-                <div className="font-bold text-ink text-[12px]">서식 기본 정보</div>
+                <div className="font-bold text-ink text-[0.75rem]">서식 기본 정보</div>
                 <div className="grid grid-cols-2 gap-2">
                   <F label="서식 아이콘">
                     <input
@@ -1208,7 +1208,7 @@ export function ApprovalFormEditor({
 
               {/* 격식명 및 맺음말 설정 */}
               <div className="rounded-lg border border-border bg-panel-alt/40 p-3 space-y-2">
-                <div className="font-bold text-ink text-[12px]">인쇄 및 격식 문구</div>
+                <div className="font-bold text-ink text-[0.75rem]">인쇄 및 격식 문구</div>
                 <F label="격식 문서명 (A4 상단 대형 타이틀)">
                   <input
                     value={form.docTitle}
@@ -1227,12 +1227,12 @@ export function ApprovalFormEditor({
                 </F>
                 <div className="space-y-1.5 border-t border-border/60 pt-2">
                   <span className="block font-semibold text-ink">문서 머리 항목</span>
-                  <span className="block text-[10.5px] text-ink3">끈 항목은 작성·결재 중·완료·인쇄 모두에서 문서에 나오지 않습니다</span>
+                  <span className="block text-[0.65625rem] text-ink3">끈 항목은 작성·결재 중·완료·인쇄 모두에서 문서에 나오지 않습니다</span>
                   <div className="grid grid-cols-2 gap-1.5 pt-0.5">
                     {HEADER_ITEMS.map((item) => {
                       const hidden = (form.hiddenHeaderItems ?? []).includes(item);
                       return (
-                        <label key={item} className="flex cursor-pointer items-center gap-1.5 text-[11.5px] text-ink2">
+                        <label key={item} className="flex cursor-pointer items-center gap-1.5 text-[0.71875rem] text-ink2">
                           <input
                             type="checkbox"
                             checked={!hidden}
@@ -1290,21 +1290,21 @@ export function ApprovalFormEditor({
                 <div className="rounded-xl border border-border bg-panel p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <div className="text-[12.5px] font-bold text-ink">결재선 규칙 설정</div>
-                      <div className="text-[10.5px] text-ink3 mt-0.5">
+                      <div className="text-[0.78125rem] font-bold text-ink">결재선 규칙 설정</div>
+                      <div className="text-[0.65625rem] text-ink3 mt-0.5">
                         등록된 서식 전용 규칙: <span className="text-teal font-bold">{formRulesCount}개</span>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowRouteRuleModal(true)}
-                      className="flex items-center gap-1.5 rounded-lg bg-teal-soft px-3 py-1.5 text-[11.5px] font-bold text-teal hover:bg-teal hover:text-white transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 rounded-lg bg-teal-soft px-3 py-1.5 text-[0.71875rem] font-bold text-teal hover:bg-teal hover:text-white transition-colors cursor-pointer"
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5" />
                       <span>규칙 설정 모달 열기</span>
                     </button>
                   </div>
-                  <p className="text-[11px] text-ink3 leading-relaxed">
+                  <p className="text-[0.6875rem] text-ink3 leading-relaxed">
                     A4 캔버스 상단의 결재 직인란을 클릭하거나 위 버튼을 눌러 결재선 규칙을 편집할 수 있습니다.
                   </p>
                 </div>
@@ -1318,18 +1318,18 @@ export function ApprovalFormEditor({
           {/* 캔버스 상단 툴바 */}
           <div className="mb-2.5 flex items-center justify-between border-b border-white/10 pb-2 px-2">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-teal text-white text-[11px] font-bold">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-teal text-white text-[0.6875rem] font-bold">
                 A4
               </span>
-              <span className="text-[12px] font-bold text-white">
+              <span className="text-[0.75rem] font-bold text-white">
                 A4 공문서 캔버스
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[11px] text-slate-300">
+            <div className="flex items-center gap-2 text-[0.6875rem] text-slate-300">
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="flex items-center gap-1 rounded border border-white/20 bg-panel/80 px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-panel transition-colors cursor-pointer"
+                className="flex items-center gap-1 rounded border border-white/20 bg-panel/80 px-2.5 py-1 text-[0.6875rem] font-semibold text-ink hover:bg-panel transition-colors cursor-pointer"
               >
                 <Printer className="h-3 w-3" />
                 인쇄 규격
@@ -1338,8 +1338,8 @@ export function ApprovalFormEditor({
           </div>
 
           {/* A4 용지 작업대 (회색 배경 위 백색 시트) */}
-          <div className="overflow-y-auto max-h-[calc(100vh/var(--font-scale,1)-200px)] flex justify-center py-4 px-2">
-            <div className="w-full max-w-[820px] shrink-0 bg-white dark:bg-panel shadow-xl rounded-sm border border-border/80 p-8 min-h-[1100px]">
+          <div className="overflow-y-auto max-h-[calc(100vh-12.5rem)] flex justify-center py-4 px-2">
+            <div className="w-full max-w-[51.25rem] shrink-0 bg-white dark:bg-panel shadow-xl rounded-sm border border-border/80 p-8 min-h-[68.75rem]">
               <ApprovalDraftDocumentSheet
                 form={form}
                 docCode={form.code || '기안'}

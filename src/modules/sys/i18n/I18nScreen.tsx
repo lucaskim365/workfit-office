@@ -26,8 +26,8 @@ export default function I18nScreen() {
         <ActionBar screenId="S_SYS_I18N" actions={[{ preset: 'add', label: '키 추가' }, 'save', 'refresh']} />
       </div>
 
-      <div className="flex items-center gap-3 rounded-[10px] border border-border bg-panel px-3.5 py-2.5">
-        <span className="text-[11px] font-semibold text-ink3">대상 언어</span>
+      <div className="flex items-center gap-3 rounded-[0.625rem] border border-border bg-panel px-3.5 py-2.5">
+        <span className="text-[0.6875rem] font-semibold text-ink3">대상 언어</span>
         <div className="flex gap-1.5">
           {LANGS.map((l) => {
             const on = l === lang;
@@ -35,31 +35,31 @@ export default function I18nScreen() {
               <button
                 key={l}
                 onClick={() => setLang(l)}
-                className={`rounded-[7px] border px-3.5 py-1.5 text-[11.5px] font-bold ${on ? 'border-navy bg-navy text-white' : 'border-border bg-panel-alt text-ink2'}`}
+                className={`rounded-[0.4375rem] border px-3.5 py-1.5 text-[0.71875rem] font-bold ${on ? 'border-navy bg-navy text-white' : 'border-border bg-panel-alt text-ink2'}`}
               >
                 {l}
               </button>
             );
           })}
-          <button className="rounded-[7px] px-3 py-1.5 text-[11.5px] font-bold text-blue">＋ 언어</button>
+          <button className="rounded-[0.4375rem] px-3 py-1.5 text-[0.71875rem] font-bold text-blue">＋ 언어</button>
         </div>
-        <span className="ml-auto text-[11px] text-ink3">번역 완료율 <b className="text-teal">92%</b></span>
+        <span className="ml-auto text-[0.6875rem] text-ink3">번역 완료율 <b className="text-teal">92%</b></span>
       </div>
 
-      <Card title="메시지 번역" action={<span className="text-[10.5px] text-ink3">총 1,420건 중 6건</span>} bodyClassName="p-0">
+      <Card title="메시지 번역" action={<span className="text-[0.65625rem] text-ink3">총 1,420건 중 6건</span>} bodyClassName="p-0">
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[11.5px]">
+          <table className="w-full border-collapse text-[0.71875rem]">
             <thead>
               <tr>
                 {['메시지 키', ...LANGS].map((h) => (
-                  <th key={h} className="border-b border-border bg-panel-alt px-3 py-2.5 text-left text-[10.5px] font-bold whitespace-nowrap text-ink2">{h}</th>
+                  <th key={h} className="border-b border-border bg-panel-alt px-3 py-2.5 text-left text-[0.65625rem] font-bold whitespace-nowrap text-ink2">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {ROWS.map((r, i) => (
                 <tr key={r[0]} className={i % 2 ? 'bg-panel-alt' : 'bg-panel'}>
-                  <td className="border-b border-border px-3 py-2.5 font-mono text-[11px] font-bold whitespace-nowrap text-navy">{r[0]}</td>
+                  <td className="border-b border-border px-3 py-2.5 font-mono text-[0.6875rem] font-bold whitespace-nowrap text-navy">{r[0]}</td>
                   <td className="border-b border-border px-3 py-2.5 font-semibold text-ink">{r[1]}</td>
                   <td className="border-b border-border px-3 py-2.5 text-ink2">{r[2]}</td>
                   <td className="border-b border-border px-3 py-2.5 text-ink2">{r[3]}</td>

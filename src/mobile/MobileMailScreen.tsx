@@ -54,16 +54,16 @@ export default function MobileMailScreen() {
           <div className="grid h-16 w-16 place-items-center rounded-2xl bg-white shadow-sm border border-border text-3xl mb-4">
             ✉️
           </div>
-          <h2 className="text-[15px] font-extrabold text-ink">메일 서버에 연결되어 있지 않습니다</h2>
-          <p className="mt-2 max-w-[280px] text-[11.5px] leading-relaxed text-ink3">
+          <h2 className="text-[0.9375rem] font-extrabold text-ink">메일 서버에 연결되어 있지 않습니다</h2>
+          <p className="mt-2 max-w-[17.5rem] text-[0.71875rem] leading-relaxed text-ink3">
             메일을 조회하고 발송하려면 메일 서버(IMAP/SMTP) 연결이 필요합니다. 웹 버전 설정 또는 시스템 관리자에게 문의해 주세요.
           </p>
-          <div className="mt-6 rounded-xl border border-teal/20 bg-teal-soft/20 px-4 py-3 text-left max-w-[320px]">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-teal">
+          <div className="mt-6 rounded-xl border border-teal/20 bg-teal-soft/20 px-4 py-3 text-left max-w-[20rem]">
+            <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-teal">
               <AlertCircle size={13} />
               <span>안내</span>
             </div>
-            <p className="mt-1 text-[10.5px] text-ink2 leading-relaxed">
+            <p className="mt-1 text-[0.65625rem] text-ink2 leading-relaxed">
               사용자 혼선을 방지하기 위해 가짜 샘플 메일은 표출되지 않습니다.
             </p>
           </div>
@@ -132,8 +132,8 @@ function ConnectedMobileMailScreen({ user }: { user: any }) {
           <div className="grid h-16 w-16 place-items-center rounded-2xl bg-white shadow-sm border border-border text-3xl mb-4">
             📬
           </div>
-          <h2 className="text-[15px] font-extrabold text-ink">등록된 메일 계정이 없습니다</h2>
-          <p className="mt-2 max-w-[280px] text-[11.5px] leading-relaxed text-ink3">
+          <h2 className="text-[0.9375rem] font-extrabold text-ink">등록된 메일 계정이 없습니다</h2>
+          <p className="mt-2 max-w-[17.5rem] text-[0.71875rem] leading-relaxed text-ink3">
             그룹웨어 웹 버전의 [메일 &gt; 계정 설정] 메뉴에서 메일 계정(사내 메일, 네이버, 지메일 등)을 먼저 등록해 주세요.
           </p>
         </div>
@@ -153,7 +153,7 @@ function ConnectedMobileMailScreen({ user }: { user: any }) {
         <button
           type="button"
           onClick={() => setFolderTab('INBOX')}
-          className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
+          className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[0.6875rem] font-bold transition-all ${
             folderTab === 'INBOX'
               ? 'bg-teal text-white shadow-xs'
               : 'bg-slate-100 text-ink3 hover:bg-slate-200'
@@ -166,7 +166,7 @@ function ConnectedMobileMailScreen({ user }: { user: any }) {
         <button
           type="button"
           onClick={() => setFolderTab('UNSEEN')}
-          className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
+          className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[0.6875rem] font-bold transition-all ${
             folderTab === 'UNSEEN'
               ? 'bg-blue-600 text-white shadow-xs'
               : 'bg-slate-100 text-blue-600 hover:bg-slate-200'
@@ -174,7 +174,7 @@ function ConnectedMobileMailScreen({ user }: { user: any }) {
         >
           <span>안 읽음</span>
           {unseenTotal > 0 && (
-            <span className="rounded-full bg-white/20 px-1.5 py-0.2 text-[9.5px] font-mono">
+            <span className="rounded-full bg-white/20 px-1.5 py-0.2 text-[0.59375rem] font-mono">
               {unseenTotal}
             </span>
           )}
@@ -183,7 +183,7 @@ function ConnectedMobileMailScreen({ user }: { user: any }) {
         <button
           type="button"
           onClick={() => setFolderTab('FLAGGED')}
-          className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
+          className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[0.6875rem] font-bold transition-all ${
             folderTab === 'FLAGGED'
               ? 'bg-amber-500 text-white shadow-xs'
               : 'bg-slate-100 text-amber-700 hover:bg-slate-200'
@@ -196,7 +196,7 @@ function ConnectedMobileMailScreen({ user }: { user: any }) {
         <button
           type="button"
           onClick={() => setFolderTab('SENT')}
-          className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
+          className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[0.6875rem] font-bold transition-all ${
             folderTab === 'SENT'
               ? 'bg-teal text-white shadow-xs'
               : 'bg-slate-100 text-ink3 hover:bg-slate-200'
@@ -209,7 +209,7 @@ function ConnectedMobileMailScreen({ user }: { user: any }) {
         <button
           type="button"
           onClick={() => setFolderTab('TRASH')}
-          className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
+          className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[0.6875rem] font-bold transition-all ${
             folderTab === 'TRASH'
               ? 'bg-slate-700 text-white shadow-xs'
               : 'bg-slate-100 text-ink3 hover:bg-slate-200'
@@ -228,7 +228,7 @@ function ConnectedMobileMailScreen({ user }: { user: any }) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="보낸사람, 제목 실시간 검색…"
-            className="h-8.5 w-full rounded-xl border border-border bg-white px-3 pl-8 text-[11.5px] text-ink outline-none focus:border-teal placeholder:text-ink3 shadow-2xs"
+            className="h-8.5 w-full rounded-xl border border-border bg-white px-3 pl-8 text-[0.71875rem] text-ink outline-none focus:border-teal placeholder:text-ink3 shadow-2xs"
           />
           <Search size={13} className="absolute left-2.5 top-2.5 text-ink3 pointer-events-none" />
         </div>
@@ -245,12 +245,12 @@ function ConnectedMobileMailScreen({ user }: { user: any }) {
       {/* 3. 실제 메일 목록 */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {isLoading && mails.length === 0 ? (
-          <div className="py-20 text-center text-[12px] text-ink3">메일을 불러오는 중입니다…</div>
+          <div className="py-20 text-center text-[0.75rem] text-ink3">메일을 불러오는 중입니다…</div>
         ) : mails.length === 0 ? (
           <div className="py-20 text-center text-ink3 border border-dashed border-border/80 rounded-2xl bg-white/70">
             <Inbox size={28} className="mx-auto mb-1.5 text-ink3/40" />
-            <p className="text-[12.5px] font-bold text-ink">메일이 없습니다.</p>
-            <p className="text-[10.5px] text-ink3 mt-0.5">새로운 메일이 도착하면 여기에 표시됩니다.</p>
+            <p className="text-[0.78125rem] font-bold text-ink">메일이 없습니다.</p>
+            <p className="text-[0.65625rem] text-ink3 mt-0.5">새로운 메일이 도착하면 여기에 표시됩니다.</p>
           </div>
         ) : (
           mails.map((mail) => {
@@ -281,18 +281,18 @@ function ConnectedMobileMailScreen({ user }: { user: any }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
                     <span
-                      className={`truncate text-[12px] ${
+                      className={`truncate text-[0.75rem] ${
                         mail.seen ? 'text-ink2 font-medium' : 'text-blue-900 font-extrabold'
                       }`}
                     >
                       {mail.from.name || mail.from.email}
                     </span>
-                    <span className="text-[10px] text-ink3 font-mono shrink-0">{dateStr}</span>
+                    <span className="text-[0.625rem] text-ink3 font-mono shrink-0">{dateStr}</span>
                   </div>
 
                   <div className="mt-0.5 flex items-center gap-1.5">
                     <span
-                      className={`truncate text-[12.5px] ${
+                      className={`truncate text-[0.78125rem] ${
                         mail.seen ? 'text-ink font-semibold' : 'text-slate-900 font-black'
                       }`}
                     >
@@ -304,7 +304,7 @@ function ConnectedMobileMailScreen({ user }: { user: any }) {
                   </div>
 
                   {mail.preview && (
-                    <p className="mt-0.5 line-clamp-1 text-[11px] text-ink3">
+                    <p className="mt-0.5 line-clamp-1 text-[0.6875rem] text-ink3">
                       {mail.preview}
                     </p>
                   )}
@@ -412,7 +412,7 @@ function MobileMailDetailModal({
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-teal-soft/40 text-teal">
               <Mail size={14} />
             </span>
-            <span className="text-[12.5px] font-extrabold text-ink">메일 상세</span>
+            <span className="text-[0.78125rem] font-extrabold text-ink">메일 상세</span>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -420,7 +420,7 @@ function MobileMailDetailModal({
               <button
                 type="button"
                 onClick={() => onReply(detail.from.email, `Re: ${detail.subject}`)}
-                className="flex items-center gap-1 rounded-lg bg-teal-soft/40 px-2.5 py-1 text-[11px] font-bold text-teal"
+                className="flex items-center gap-1 rounded-lg bg-teal-soft/40 px-2.5 py-1 text-[0.6875rem] font-bold text-teal"
               >
                 <Reply size={12} />
                 <span>답장</span>
@@ -448,18 +448,18 @@ function MobileMailDetailModal({
         {/* 본문 콘텐츠 */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
           {detailQuery.isLoading ? (
-            <div className="py-24 text-center text-[12px] text-ink3">본문을 불러오는 중입니다…</div>
+            <div className="py-24 text-center text-[0.75rem] text-ink3">본문을 불러오는 중입니다…</div>
           ) : !detail ? (
-            <div className="py-24 text-center text-[12px] text-ink3">메일 정보를 불러올 수 없습니다.</div>
+            <div className="py-24 text-center text-[0.75rem] text-ink3">메일 정보를 불러올 수 없습니다.</div>
           ) : (
             <>
               {/* 제목 */}
-              <h2 className="text-[16px] font-black text-ink leading-snug">
+              <h2 className="text-[1rem] font-black text-ink leading-snug">
                 {detail.subject || '(제목 없음)'}
               </h2>
 
               {/* 보낸사람 / 받는사람 메타 */}
-              <div className="rounded-xl bg-slate-50 p-3 text-[11.5px] space-y-1 border border-border/60">
+              <div className="rounded-xl bg-slate-50 p-3 text-[0.71875rem] space-y-1 border border-border/60">
                 <div className="flex items-center justify-between">
                   <span className="text-ink3 font-medium">보낸사람:</span>
                   <span className="font-bold text-ink truncate">
@@ -473,7 +473,7 @@ function MobileMailDetailModal({
                   </span>
                 </div>
                 {detail.receivedAt && (
-                  <div className="flex items-center justify-between text-[10.5px] text-ink3 font-mono">
+                  <div className="flex items-center justify-between text-[0.65625rem] text-ink3 font-mono">
                     <span>수신일시:</span>
                     <span>{detail.receivedAt.replace('T', ' ').slice(0, 19)}</span>
                   </div>
@@ -483,7 +483,7 @@ function MobileMailDetailModal({
               {/* 첨부파일 목록 */}
               {detail.attachments && detail.attachments.length > 0 && (
                 <div className="space-y-1.5 rounded-xl border border-teal/20 bg-teal-soft/10 p-3">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-teal">
+                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-bold text-teal">
                     <Paperclip size={12} />
                     <span>첨부파일 ({detail.attachments.length}개)</span>
                   </div>
@@ -491,19 +491,19 @@ function MobileMailDetailModal({
                     {detail.attachments.map((att, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-between rounded-lg bg-white p-2 text-[11px] border border-border/50"
+                        className="flex items-center justify-between rounded-lg bg-white p-2 text-[0.6875rem] border border-border/50"
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
                           <FileText size={13} className="text-ink3 shrink-0" />
                           <span className="font-medium text-ink truncate">{att.filename}</span>
-                          <span className="text-[9.5px] text-ink3 font-mono">
+                          <span className="text-[0.59375rem] text-ink3 font-mono">
                             ({(att.size / 1024).toFixed(1)} KB)
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleDownload(idx)}
-                          className="flex items-center gap-1 rounded bg-teal px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs"
+                          className="flex items-center gap-1 rounded bg-teal px-2 py-0.5 text-[0.625rem] font-bold text-white shadow-2xs"
                         >
                           <Download size={10} />
                           <span>다운로드</span>
@@ -515,11 +515,11 @@ function MobileMailDetailModal({
               )}
 
               {/* 본문 (HTML 또는 텍스트) */}
-              <div className="pt-2 text-[12.5px] leading-relaxed text-slate-800 break-words">
+              <div className="pt-2 text-[0.78125rem] leading-relaxed text-slate-800 break-words">
                 {detail.htmlBody ? (
                   <div
                     dangerouslySetInnerHTML={{ __html: detail.htmlBody }}
-                    className="prose prose-sm max-w-none text-[12.5px]"
+                    className="prose prose-sm max-w-none text-[0.78125rem]"
                   />
                 ) : (
                   <pre className="whitespace-pre-wrap font-sans">
@@ -606,7 +606,7 @@ function MobileMailComposerModal({
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-teal-soft/40 text-teal">
               <Send size={14} />
             </span>
-            <span className="text-[13px] font-extrabold text-ink">메일 쓰기</span>
+            <span className="text-[0.8125rem] font-extrabold text-ink">메일 쓰기</span>
           </div>
           <button
             type="button"
@@ -617,15 +617,15 @@ function MobileMailComposerModal({
           </button>
         </div>
 
-        <form onSubmit={handleSend} className="flex-1 overflow-y-auto p-4 space-y-3 text-[12px]">
+        <form onSubmit={handleSend} className="flex-1 overflow-y-auto p-4 space-y-3 text-[0.75rem]">
           {/* 계정 선택 */}
           {accounts.length > 1 && (
             <div>
-              <label className="text-[11px] font-bold text-ink3 block mb-1">보내는 계정</label>
+              <label className="text-[0.6875rem] font-bold text-ink3 block mb-1">보내는 계정</label>
               <select
                 value={selectedAccountId}
                 onChange={(e) => setSelectedAccountId(e.target.value)}
-                className="w-full rounded-xl border border-border bg-white p-2 text-[12px] text-ink outline-none focus:border-teal"
+                className="w-full rounded-xl border border-border bg-white p-2 text-[0.75rem] text-ink outline-none focus:border-teal"
               >
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -638,37 +638,37 @@ function MobileMailComposerModal({
 
           {/* 받는 사람 */}
           <div>
-            <label className="text-[11px] font-bold text-ink3 block mb-1">받는 사람</label>
+            <label className="text-[0.6875rem] font-bold text-ink3 block mb-1">받는 사람</label>
             <input
               type="text"
               value={toInput}
               onChange={(e) => setToInput(e.target.value)}
               placeholder="예: user@company.com (쉼표로 구분)"
-              className="w-full rounded-xl border border-border bg-white p-2.5 text-[12px] text-ink outline-none focus:border-teal"
+              className="w-full rounded-xl border border-border bg-white p-2.5 text-[0.75rem] text-ink outline-none focus:border-teal"
             />
           </div>
 
           {/* 제목 */}
           <div>
-            <label className="text-[11px] font-bold text-ink3 block mb-1">제목</label>
+            <label className="text-[0.6875rem] font-bold text-ink3 block mb-1">제목</label>
             <input
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="메일 제목을 입력하세요"
-              className="w-full rounded-xl border border-border bg-white p-2.5 text-[12px] text-ink font-bold outline-none focus:border-teal"
+              className="w-full rounded-xl border border-border bg-white p-2.5 text-[0.75rem] text-ink font-bold outline-none focus:border-teal"
             />
           </div>
 
           {/* 내용 */}
           <div>
-            <label className="text-[11px] font-bold text-ink3 block mb-1">내용</label>
+            <label className="text-[0.6875rem] font-bold text-ink3 block mb-1">내용</label>
             <textarea
               rows={8}
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="메일 내용을 작성하세요…"
-              className="w-full rounded-xl border border-border bg-white p-3 text-[12px] text-ink leading-relaxed outline-none focus:border-teal resize-none"
+              className="w-full rounded-xl border border-border bg-white p-3 text-[0.75rem] text-ink leading-relaxed outline-none focus:border-teal resize-none"
             />
           </div>
 
@@ -676,7 +676,7 @@ function MobileMailComposerModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-teal py-3 text-[13px] font-bold text-white shadow-md hover:bg-teal/90 active:scale-98 transition-all disabled:opacity-50"
+              className="w-full rounded-xl bg-teal py-3 text-[0.8125rem] font-bold text-white shadow-md hover:bg-teal/90 active:scale-98 transition-all disabled:opacity-50"
             >
               {isSubmitting ? '발송 중…' : '메일 보내기'}
             </button>

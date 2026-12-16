@@ -4,7 +4,7 @@ import { Paperclip, Type, X } from 'lucide-react';
 import { useOutboxSender } from '@/features/chat/useOutboxSender';
 import { ChatRichEditor, type ChatRichEditorHandle, type MentionCandidate } from '@/features/chat/rich/ChatRichEditor';
 import { isEmptyRich, isPlainOnlyRich, isRichBodyTooLong, plainTextOfRich, type RichNode } from '@/domain/chatMessage/richBody';
-import { clearChatDraft, readChatDraft, saveChatDraft } from '@/features/chat/chatDrafts';
+import { CHAT_DRAFT_FILL_EVENT, clearChatDraft, readChatDraft, saveChatDraft } from '@/features/chat/chatDrafts';
 import { MAX_ATTACHMENT_BYTES, type ReplyPreview } from '@/domain/chatMessage/schema';
 
 export interface ChatComposerHandle {
@@ -71,6 +71,21 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       flushRef.current(); // 다른 방으로 옮기거나 메신저를 닫을 때
     };
   }, []);
+  // 이 방 입력창이 열려 있는데 다른 화면(업무계획 '이 일정 묻기')이 임시 글을 채우면 바로 입력창에 넣는다
+  useEffect(() => {
+    const onFill = (e: Event) => {
+      const d = (e as CustomEvent<{ me: string; roomId: string }>).detail;
+      if (d?.me !== senderId || d.roomId !== roomId) return;
+      const doc = readChatDraft(senderId, roomId)?.doc;
+      if (!doc) return;
+      window.clearTimeout(saveTimerRef.current);
+      latestDocRef.current = doc;
+      composerRef.current?.setDoc(doc);
+      composerRef.current?.focus();
+    };
+    window.addEventListener(CHAT_DRAFT_FILL_EVENT, onFill);
+    return () => window.removeEventListener(CHAT_DRAFT_FILL_EVENT, onFill);
+  }, [senderId, roomId]);
   /** 확장 모드의 서식 도구 막대 자리 — 입력창 위 한 줄 전체 */
   const [toolbarEl, setToolbarEl] = useState<HTMLDivElement | null>(null);
   const [attachedFiles, setAttachedFiles] = useState<StagedFile[]>([]);
@@ -148,7 +163,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
     onCancelReply();
   };
 
-  const btnSize = mobile ? 'h-9 w-9' : 'h-[30px] w-[30px]';
+  const btnSize = mobile ? 'h-9 w-9' : 'h-[1.875rem] w-[1.875rem]';
   const iconSize = mobile ? 18 : 16;
   const sendLabel = mobile ? '보내기' : '보내기 (Ctrl+Enter)';
   const placeholder = mobile ? '메시지 입력 (↑ 버튼으로 전송)' : '메시지 입력 (Ctrl+Enter 전송, @멘션, 사진 붙여넣기)';
@@ -159,10 +174,10 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       style={mobile ? { paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' } : undefined}
     >
       {replyTo && (
-        <div className="mb-1.5 flex items-center gap-2 rounded-lg border-l-[3px] border-amber bg-panel-alt px-2.5 py-1.5">
+        <div className="mb-1.5 flex items-center gap-2 rounded-lg border-l-[0.1875rem] border-amber bg-panel-alt px-2.5 py-1.5">
           <div className="min-w-0 flex-1">
-            <div className="chat-text-[10.5px] font-bold text-amber">{replyTo.senderName || '메시지'}에게 답장</div>
-            <div className="truncate chat-text-[11px] text-ink3">{replyTo.text}</div>
+            <div className="chat-text-[0.65625rem] font-bold text-amber">{replyTo.senderName || '메시지'}에게 답장</div>
+            <div className="truncate chat-text-[0.6875rem] text-ink3">{replyTo.text}</div>
           </div>
           <button onClick={onCancelReply} title="답장 취소" className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-ink3 hover:bg-black/5">
             <X size={13} />
@@ -171,7 +186,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       )}
       {attachedFiles.length > 0 && (
         <div className="mb-2 space-y-1.5 border-b border-border pb-2 px-1">
-          <div className="flex items-center gap-1 text-[10px] font-bold text-ink2">
+          <div className="flex items-center gap-1 text-[0.625rem] font-bold text-ink2">
             <Paperclip size={11} className="shrink-0 text-ink3" /> 첨부 {attachedFiles.length}개
           </div>
           <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto py-0.5">
@@ -181,8 +196,8 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
                   <img src={item.previewUrl} alt="preview" className="w-full h-full object-cover" />
                 ) : (
                   <div className="flex flex-col items-center justify-center p-1 text-center w-full h-full">
-                    <span className="text-[16px] leading-none">📄</span>
-                    <span className="text-[8px] font-semibold truncate w-full mt-0.5 px-0.5 text-ink leading-tight" title={item.file.name}>
+                    <span className="text-[1rem] leading-none">📄</span>
+                    <span className="text-[0.5rem] font-semibold truncate w-full mt-0.5 px-0.5 text-ink leading-tight" title={item.file.name}>
                       {item.file.name}
                     </span>
                   </div>
@@ -204,7 +219,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
         입력창 — 글은 맨 왼쪽부터, 첨부·서식·보내기 버튼은 오른쪽에 모은다.
         [서식]을 누르면 입력창이 위로 넓어지고 맨 위에 서식 도구 막대가 생긴다(Teams 방식).
       */}
-      <div className={`rounded-2xl border bg-panel py-1 pl-3 pr-1.5 transition-shadow duration-200 ${formatMode ? 'border-teal/50 shadow-[0_4px_16px_rgba(16,24,48,0.10)]' : 'border-border-hi'}`}>
+      <div className={`rounded-2xl border bg-panel py-1 pl-3 pr-1.5 transition-shadow duration-200 ${formatMode ? 'border-teal/50 shadow-[0_0.25rem_1rem_rgba(16,24,48,0.10)]' : 'border-border-hi'}`}>
         {formatMode && <div ref={setToolbarEl} className="pt-0.5" />}
         <div className={`flex gap-1.5 ${formatMode ? 'flex-col' : 'items-end'}`}>
           <ChatRichEditor
@@ -251,7 +266,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
               onClick={submit}
               title={sendLabel}
               aria-label="보내기"
-              className={`grid ${btnSize} shrink-0 place-items-center rounded-full bg-amber disabled:opacity-50 ${mobile ? 'text-[15px]' : 'text-[14px]'} text-white select-none hover:bg-amber-dark transition-colors`}
+              className={`grid ${btnSize} shrink-0 place-items-center rounded-full bg-amber disabled:opacity-50 ${mobile ? 'text-[0.9375rem]' : 'text-[0.875rem]'} text-white select-none hover:bg-amber-dark transition-colors`}
             >
               ↑
             </button>

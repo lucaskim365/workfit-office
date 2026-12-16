@@ -38,7 +38,7 @@ export default function BackupScreen() {
   const toggle = (i: number) => setPolicies((p) => p.map((x, j) => (j === i ? { ...x, on: !x.on } : x)));
 
   if (!policies.length) {
-    return <div className="grid place-items-center py-20 text-[13px] text-ink3">{isLoading ? '불러오는 중…' : '백업 정책이 없습니다.'}</div>;
+    return <div className="grid place-items-center py-20 text-[0.8125rem] text-ink3">{isLoading ? '불러오는 중…' : '백업 정책이 없습니다.'}</div>;
   }
 
   return (
@@ -56,11 +56,11 @@ export default function BackupScreen() {
         <Card><Kpi label="DB 사용량" value="68.4" unit="%" /></Card>
         <Card>
           <div>
-            <div className="mb-1 text-[11px] font-semibold text-ink2">최근 백업</div>
+            <div className="mb-1 text-[0.6875rem] font-semibold text-ink2">최근 백업</div>
             <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-ok" />
-              <span className="text-[21px] font-extrabold text-teal">성공</span>
-              <span className="text-[10.5px] font-semibold text-ink3">02:00</span>
+              <span className="text-[1.3125rem] font-extrabold text-teal">성공</span>
+              <span className="text-[0.65625rem] font-semibold text-ink3">02:00</span>
             </div>
           </div>
         </Card>
@@ -79,28 +79,28 @@ export default function BackupScreen() {
             </div>
             <div className="mt-2.5 flex flex-wrap gap-4">
               {STORAGE.map(([label, cls, val]) => (
-                <span key={label} className="flex items-center gap-1.5 text-[11px] font-semibold text-ink2">
-                  <span className={`h-2.5 w-2.5 rounded-[3px] ${cls}`} />
+                <span key={label} className="flex items-center gap-1.5 text-[0.6875rem] font-semibold text-ink2">
+                  <span className={`h-2.5 w-2.5 rounded-[0.1875rem] ${cls}`} />
                   {label} <b className="text-ink">{val}</b>
                 </span>
               ))}
             </div>
           </div>
           <div className="border-l border-border pl-4 text-center">
-            <div className="text-[27px] font-extrabold tabular-nums text-ink">68.4%</div>
-            <div className="text-[10.5px] font-semibold text-ink3">전체 8.25 TB 중</div>
+            <div className="text-[1.6875rem] font-extrabold tabular-nums text-ink">68.4%</div>
+            <div className="text-[0.65625rem] font-semibold text-ink3">전체 8.25 TB 중</div>
           </div>
         </div>
       </Card>
 
       {/* 정책 */}
-      <Card title="백업 · 삭제 정책" action={<span className="text-[10.5px] text-ink3">속도 유지를 위한 주기적 로그 백업·삭제</span>} bodyClassName="p-0">
+      <Card title="백업 · 삭제 정책" action={<span className="text-[0.65625rem] text-ink3">속도 유지를 위한 주기적 로그 백업·삭제</span>} bodyClassName="p-0">
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[11.5px]">
+          <table className="w-full border-collapse text-[0.71875rem]">
             <thead>
               <tr>
                 {['대상 데이터', '백업 주기', '보관 기간', '처리 방식', '예상 용량', '활성'].map((h, i) => (
-                  <th key={h} className={`border-b border-border bg-panel-alt px-3 py-2.5 text-[10.5px] font-bold whitespace-nowrap text-ink2 ${i === 5 ? 'text-center' : 'text-left'}`}>{h}</th>
+                  <th key={h} className={`border-b border-border bg-panel-alt px-3 py-2.5 text-[0.65625rem] font-bold whitespace-nowrap text-ink2 ${i === 5 ? 'text-center' : 'text-left'}`}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -121,13 +121,13 @@ export default function BackupScreen() {
       </Card>
 
       {/* 이력 */}
-      <Card title="백업 · 삭제 이력" action={<span className="text-[10.5px] text-ink3">최근 실행 결과</span>} bodyClassName="p-0">
+      <Card title="백업 · 삭제 이력" action={<span className="text-[0.65625rem] text-ink3">최근 실행 결과</span>} bodyClassName="p-0">
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[11.5px]">
+          <table className="w-full border-collapse text-[0.71875rem]">
             <thead>
               <tr>
                 {['실행 일시', '대상', '작업', '용량', '소요시간', '결과'].map((h, i) => (
-                  <th key={h} className={`border-b border-border bg-panel-alt px-3 py-2.5 text-[10.5px] font-bold whitespace-nowrap text-ink2 ${i >= 2 ? 'text-center' : 'text-left'}`}>{h}</th>
+                  <th key={h} className={`border-b border-border bg-panel-alt px-3 py-2.5 text-[0.65625rem] font-bold whitespace-nowrap text-ink2 ${i >= 2 ? 'text-center' : 'text-left'}`}>{h}</th>
                 ))}
               </tr>
             </thead>

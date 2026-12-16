@@ -50,7 +50,7 @@ export default function ResourceDayTab({ date, onDateChange, resources, users, c
         <button type="button" aria-label="이전 날" onClick={() => onDateChange(addDays(date, -1))} className="grid h-9 w-9 place-items-center rounded-xl text-ink2 hover:bg-panel-alt">
           <ChevronLeft size={18} />
         </button>
-        <label className="relative flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 text-[13.5px] font-bold text-ink">
+        <label className="relative flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 text-[0.84375rem] font-bold text-ink">
           <Calendar size={14} className="shrink-0 text-teal" />
           <span className="truncate">{formatDateTitle(date)}</span>
           <DateInput
@@ -62,7 +62,7 @@ export default function ResourceDayTab({ date, onDateChange, resources, users, c
           />
         </label>
         {!isToday && (
-          <button type="button" onClick={() => onDateChange(today)} className="shrink-0 rounded-lg border border-teal/30 px-2 py-1 text-[11px] font-bold text-teal">오늘</button>
+          <button type="button" onClick={() => onDateChange(today)} className="shrink-0 rounded-lg border border-teal/30 px-2 py-1 text-[0.6875rem] font-bold text-teal">오늘</button>
         )}
         <button type="button" aria-label="다음 날" onClick={() => onDateChange(addDays(date, 1))} className="grid h-9 w-9 place-items-center rounded-xl text-ink2 hover:bg-panel-alt">
           <ChevronRight size={18} />
@@ -76,7 +76,7 @@ export default function ResourceDayTab({ date, onDateChange, resources, users, c
               key={code || 'all'}
               type="button"
               onClick={() => setType(code)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] font-bold ${type === code ? 'border-teal bg-teal text-white' : 'border-border bg-white text-ink2'}`}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[0.71875rem] font-bold ${type === code ? 'border-teal bg-teal text-white' : 'border-border bg-white text-ink2'}`}
             >
               {code ? RESOURCE_TYPE_LABELS[code] : '전체'}
             </button>
@@ -84,7 +84,7 @@ export default function ResourceDayTab({ date, onDateChange, resources, users, c
         </div>
       )}
 
-      {reservationsQuery.isError && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-[12px] text-rose-600">예약 현황을 불러오지 못했습니다.</p>}
+      {reservationsQuery.isError && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-[0.75rem] text-rose-600">예약 현황을 불러오지 못했습니다.</p>}
 
       {shownResources.length === 0 ? (
         <EmptyBox>등록된 자원이 없습니다.</EmptyBox>
@@ -97,24 +97,24 @@ export default function ResourceDayTab({ date, onDateChange, resources, users, c
                 <div className="flex min-w-0 items-center gap-2">
                   <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-panel-alt"><ResourceTypeIcon typeCode={res.typeCode} /></div>
                   <div className="min-w-0">
-                    <h3 className="truncate text-[13.5px] font-bold text-ink">{res.name}</h3>
-                    <p className="truncate text-[10.5px] text-ink3">
+                    <h3 className="truncate text-[0.84375rem] font-bold text-ink">{res.name}</h3>
+                    <p className="truncate text-[0.65625rem] text-ink3">
                       {RESOURCE_TYPE_LABELS[res.typeCode]}{res.location ? ` · ${res.location}` : ''}{res.capacity ? ` · ${res.capacity}명` : ''}{res.bookingMode === 'QUANTITY' ? ` · 전체 ${res.totalQuantity}${res.unitCode}` : ''}                    </p>
-                    <p className={`truncate text-[10.5px] font-semibold ${res.approvalMode === 'APPROVAL' ? 'text-amber-700' : 'text-ink3'}`}>
+                    <p className={`truncate text-[0.65625rem] font-semibold ${res.approvalMode === 'APPROVAL' ? 'text-amber-700' : 'text-ink3'}`}>
                       {res.approvalMode === 'APPROVAL' ? '승인 필요' : '즉시 확정'} · 담당 {managerName(res.managerUserId)}
                     </p>
                   </div>
                 </div>
                 {res.status === 'ACTIVE' ? (
-                  <button type="button" onClick={() => onReserve(res)} className="shrink-0 rounded-xl bg-teal-soft/20 px-2.5 py-1.5 text-[11px] font-bold text-teal hover:bg-teal-soft/40">예약하기</button>
+                  <button type="button" onClick={() => onReserve(res)} className="shrink-0 rounded-xl bg-teal-soft/20 px-2.5 py-1.5 text-[0.6875rem] font-bold text-teal hover:bg-teal-soft/40">예약하기</button>
                 ) : (
-                  <span className="shrink-0 rounded-xl bg-panel-alt px-2.5 py-1.5 text-[11px] font-bold text-ink3">예약 불가</span>
+                  <span className="shrink-0 rounded-xl bg-panel-alt px-2.5 py-1.5 text-[0.6875rem] font-bold text-ink3">예약 불가</span>
                 )}
               </div>
 
               <div className="space-y-1.5 border-t border-border/50 pt-2">
                 {rows.length === 0 ? (
-                  <p className="flex items-center gap-1 py-1 text-[11px] font-semibold text-emerald-600">
+                  <p className="flex items-center gap-1 py-1 text-[0.6875rem] font-semibold text-emerald-600">
                     <CheckCircle2 size={13} />
                     {isToday ? '오늘' : '이 날'} 예약 없음
                   </p>
@@ -127,17 +127,17 @@ export default function ResourceDayTab({ date, onDateChange, resources, users, c
                         type="button"
                         aria-label={`${r.title} 예약 상세 보기`}
                         onClick={() => onOpenReservation(r)}
-                        className={`block w-full rounded-xl px-2.5 py-2 text-left text-[11.5px] ${mine ? 'bg-teal-soft/20 ring-1 ring-inset ring-teal/20' : 'bg-panel-alt/60'}`}
+                        className={`block w-full rounded-xl px-2.5 py-2 text-left text-[0.71875rem] ${mine ? 'bg-teal-soft/20 ring-1 ring-inset ring-teal/20' : 'bg-panel-alt/60'}`}
                       >
                         <div className="flex items-center gap-1.5">
                           <Clock size={12} className="shrink-0 text-teal" />
                           <span className="shrink-0 whitespace-nowrap font-mono font-bold text-ink">{formatResourceTime(r.startAt)} ~ {formatResourceTime(r.endAt)}</span>
                           {r.status !== 'CONFIRMED' && <StatusBadge status={r.status} />}
-                          {mine && <span className="shrink-0 rounded-md bg-teal px-1.5 py-0.5 text-[10px] font-bold text-white">내 예약</span>}
+                          {mine && <span className="shrink-0 rounded-md bg-teal px-1.5 py-0.5 text-[0.625rem] font-bold text-white">내 예약</span>}
                           <ChevronRight size={14} className="ml-auto shrink-0 text-ink3" />
                         </div>
                         <p className="mt-1 break-words font-medium text-ink2">{r.title}</p>
-                        <p className="mt-0.5 truncate text-[10.5px] text-ink3">{userLabel(r.requesterUserId)}{r.quantity > 1 ? ` · ${r.quantity}${res.unitCode}` : ''}</p>
+                        <p className="mt-0.5 truncate text-[0.65625rem] text-ink3">{userLabel(r.requesterUserId)}{r.quantity > 1 ? ` · ${r.quantity}${res.unitCode}` : ''}</p>
                       </button>
                     );
                   })

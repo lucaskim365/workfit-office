@@ -309,13 +309,13 @@ function LegacyAuthScreen() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {msg && <span className="text-[12px] font-bold text-teal">{msg}</span>}
+          {msg && <span className="text-[0.75rem] font-bold text-teal">{msg}</span>}
           {!isCreatingNew && selectedGroup && !selectedGroup.isSystem && selectedGroup.code !== 'ADMIN' && selectedGroup.code !== 'USER' && (
             <button
               type="button"
               onClick={handleDeleteGroup}
               disabled={deleteGroup.isPending}
-              className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/40 px-3 py-1.5 text-[12px] font-bold text-red-600 dark:text-red-400 hover:bg-red-100 transition-colors cursor-pointer"
+              className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/40 px-3 py-1.5 text-[0.75rem] font-bold text-red-600 dark:text-red-400 hover:bg-red-100 transition-colors cursor-pointer"
             >
               {deleteGroup.isPending ? '삭제 중…' : '그룹 삭제'}
             </button>
@@ -323,7 +323,7 @@ function LegacyAuthScreen() {
           <button
             type="button"
             onClick={handleCreateNewGroup}
-            className="rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[12px] font-semibold text-ink hover:bg-panel-alt transition-colors cursor-pointer"
+            className="rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[0.75rem] font-semibold text-ink hover:bg-panel-alt transition-colors cursor-pointer"
           >
             + 새 권한 그룹
           </button>
@@ -331,7 +331,7 @@ function LegacyAuthScreen() {
             type="button"
             onClick={handleSave}
             disabled={saveGroup.isPending}
-            className="rounded-lg bg-teal px-4 py-1.5 text-[12px] font-bold text-white hover:bg-teal-dark transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+            className="rounded-lg bg-teal px-4 py-1.5 text-[0.75rem] font-bold text-white hover:bg-teal-dark transition-colors cursor-pointer shadow-xs disabled:opacity-50"
           >
             {saveGroup.isPending ? '저장 중…' : '변경사항 저장'}
           </button>
@@ -339,7 +339,7 @@ function LegacyAuthScreen() {
       </div>
 
       {/* 2-Panel 레이아웃 */}
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[320px_1fr]">
+      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[20rem_1fr]">
         {/* [좌측 패널] 권한 그룹 목록 */}
         <Card title="역할 그룹 목록" bodyClassName="p-0">
           <div className="border-b border-border p-2.5">
@@ -347,10 +347,10 @@ function LegacyAuthScreen() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="그룹명 또는 코드 검색"
-              className="h-8 w-full rounded-md border border-border-hi bg-panel px-3 text-[12px] text-ink outline-none placeholder:text-ink3 focus:border-teal"
+              className="h-8 w-full rounded-md border border-border-hi bg-panel px-3 text-[0.75rem] text-ink outline-none placeholder:text-ink3 focus:border-teal"
             />
           </div>
-          <div className="max-h-[650px] overflow-y-auto divide-y divide-border">
+          <div className="max-h-[40.625rem] overflow-y-auto divide-y divide-border">
             {filteredGroups.map((g) => {
               const isTempItem = isCreatingNew && (g.code === 'NEW' || g.name === '(새 그룹 작성 중)' || g === currentDraft);
               const active = isTempItem || (!isCreatingNew && g.code === selectedCode);
@@ -372,22 +372,22 @@ function LegacyAuthScreen() {
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className={`text-[12.5px] font-bold truncate ${active ? 'text-teal' : 'text-ink'}`}>
+                      <span className={`text-[0.78125rem] font-bold truncate ${active ? 'text-teal' : 'text-ink'}`}>
                         {g.name}
                       </span>
                       {g.isSystem ? (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9.5px] font-bold text-ink3 border border-border">
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[0.59375rem] font-bold text-ink3 border border-border">
                           시스템
                         </span>
                       ) : (
-                        <span className="rounded bg-blue-50 dark:bg-blue-900/30 px-1.5 py-0.5 text-[9.5px] font-bold text-blue-600 border border-blue-200 dark:border-blue-800">
+                        <span className="rounded bg-blue-50 dark:bg-blue-900/30 px-1.5 py-0.5 text-[0.59375rem] font-bold text-blue-600 border border-blue-200 dark:border-blue-800">
                           커스텀
                         </span>
                       )}
                     </div>
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-bold ${
                       g.use ? 'bg-teal-soft text-teal' : 'bg-slate-100 text-ink3'
                     }`}
                   >
@@ -408,7 +408,7 @@ function LegacyAuthScreen() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('matrix')}
-                  className={`pb-2.5 px-3 text-[13px] font-bold border-b-2 transition-all cursor-pointer ${
+                  className={`pb-2.5 px-3 text-[0.8125rem] font-bold border-b-2 transition-all cursor-pointer ${
                     activeTab === 'matrix'
                       ? 'border-teal text-teal font-extrabold'
                       : 'border-transparent text-ink3 hover:text-ink'
@@ -419,7 +419,7 @@ function LegacyAuthScreen() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('members')}
-                  className={`pb-2.5 px-3 text-[13px] font-bold border-b-2 transition-all cursor-pointer ${
+                  className={`pb-2.5 px-3 text-[0.8125rem] font-bold border-b-2 transition-all cursor-pointer ${
                     activeTab === 'members'
                       ? 'border-teal text-teal font-extrabold'
                       : 'border-transparent text-ink3 hover:text-ink'
@@ -429,7 +429,7 @@ function LegacyAuthScreen() {
                 </button>
               </div>
 
-              <label className="flex items-center gap-1.5 text-[11.5px] font-bold text-ink2 pb-2 cursor-pointer">
+              <label className="flex items-center gap-1.5 text-[0.71875rem] font-bold text-ink2 pb-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={selectedGroup.use}
@@ -444,7 +444,7 @@ function LegacyAuthScreen() {
             {activeTab === 'members' && (
               <div className="space-y-4">
                 {selectedGroup.code === 'ADMIN' && (
-                  <div className="rounded-lg bg-teal-soft/50 border border-teal/20 p-3 text-[12px] text-teal-dark font-medium flex items-center justify-between">
+                  <div className="rounded-lg bg-teal-soft/50 border border-teal/20 p-3 text-[0.75rem] text-teal-dark font-medium flex items-center justify-between">
                     <div>
                       <span className="font-bold mr-1.5">[시스템 고정]</span>
                       <strong>데이터플랫폼 개발팀(D240)</strong> 부서는 최고 관리자로 고정 배정되며, 아래 지정 사원·직급도 최고 관리자 권한을 받습니다.
@@ -452,7 +452,7 @@ function LegacyAuthScreen() {
                   </div>
                 )}
                 {selectedGroup.code === 'USER' && (
-                  <div className="rounded-lg bg-panel-alt border border-border p-3 text-[12px] text-ink2 font-medium flex items-center justify-between">
+                  <div className="rounded-lg bg-panel-alt border border-border p-3 text-[0.75rem] text-ink2 font-medium flex items-center justify-between">
                     <div>
                       <span className="font-bold mr-1.5">[시스템 기본]</span>
                       전사 모든 임직원이 기본 포함되는 그룹입니다. 대상자는 고정되어 있으며, 권한 매트릭스를 통해 기본 권한 범위를 조정할 수 있습니다.
@@ -463,21 +463,21 @@ function LegacyAuthScreen() {
                 <Card title="1. 그룹 기본 정보">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-bold text-ink3 mb-1">역할 그룹명</label>
+                      <label className="block text-[0.6875rem] font-bold text-ink3 mb-1">역할 그룹명</label>
                       <input
                         disabled={!isCreatingNew && (selectedGroup.code === 'ADMIN' || selectedGroup.code === 'USER')}
                         value={selectedGroup.name}
                         onChange={(e) => updateSelectedGroup({ name: e.target.value })}
                         placeholder="예: 재무담당자"
-                        className="w-full rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[12px] text-ink outline-none focus:border-teal disabled:opacity-60"
+                        className="w-full rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal disabled:opacity-60"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-ink3 mb-1">
+                      <label className="block text-[0.6875rem] font-bold text-ink3 mb-1">
                         역할 그룹 코드 {isCreatingNew ? (
-                          <span className="text-[10px] font-normal text-teal">(영문 대문자/숫자/_ 만 가능)</span>
+                          <span className="text-[0.625rem] font-normal text-teal">(영문 대문자/숫자/_ 만 가능)</span>
                         ) : (
-                          <span className="text-[10px] font-normal text-ink3">(고유 식별자 · 변경 불가)</span>
+                          <span className="text-[0.625rem] font-normal text-ink3">(고유 식별자 · 변경 불가)</span>
                         )}
                       </label>
                       <input
@@ -490,7 +490,7 @@ function LegacyAuthScreen() {
                           }
                         }}
                         placeholder="예: FINANCE, HR_LEAD"
-                        className={`w-full rounded-lg border border-border-hi px-3 py-1.5 text-[12px] font-mono font-semibold outline-none ${
+                        className={`w-full rounded-lg border border-border-hi px-3 py-1.5 text-[0.75rem] font-mono font-semibold outline-none ${
                           isCreatingNew
                             ? 'bg-panel text-ink focus:border-teal'
                             : 'bg-panel-alt/60 text-ink2 cursor-not-allowed opacity-80'
@@ -498,14 +498,14 @@ function LegacyAuthScreen() {
                       />
                     </div>
                     <div className="col-span-2">
-                      <label className="block text-[11px] font-bold text-ink3 mb-1">설명</label>
+                      <label className="block text-[0.6875rem] font-bold text-ink3 mb-1">설명</label>
                       <textarea
                         rows={2}
                         disabled={selectedGroup.code === 'ADMIN'}
                         value={selectedGroup.desc}
                         onChange={(e) => updateSelectedGroup({ desc: e.target.value })}
                         placeholder="해당 권한 그룹의 용도 및 담당 역할을 입력하세요."
-                        className="w-full rounded-lg border border-border-hi bg-panel p-2.5 text-[12px] text-ink outline-none focus:border-teal disabled:opacity-60"
+                        className="w-full rounded-lg border border-border-hi bg-panel p-2.5 text-[0.75rem] text-ink outline-none focus:border-teal disabled:opacity-60"
                       />
                     </div>
                   </div>
@@ -518,7 +518,7 @@ function LegacyAuthScreen() {
                       <button
                         type="button"
                         onClick={() => setPickerOpen(true)}
-                        className="rounded bg-teal px-2.5 py-1 text-[11px] font-bold text-white hover:bg-teal-dark transition-colors cursor-pointer"
+                        className="rounded bg-teal px-2.5 py-1 text-[0.6875rem] font-bold text-white hover:bg-teal-dark transition-colors cursor-pointer"
                       >
                         + 사원/부서 추가
                       </button>
@@ -528,14 +528,14 @@ function LegacyAuthScreen() {
                   <div className="space-y-4">
                     {/* 지정 사원 */}
                     <div>
-                      <div className="text-[11.5px] font-bold text-ink mb-1.5">
+                      <div className="text-[0.71875rem] font-bold text-ink mb-1.5">
                         지정 사원 ({selectedGroup.userIds?.length ?? 0}명)
                       </div>
-                      <div className="flex flex-wrap gap-1.5 min-h-[36px] p-2 rounded-lg border border-dashed border-border bg-panel-alt/30">
+                      <div className="flex flex-wrap gap-1.5 min-h-[2.25rem] p-2 rounded-lg border border-dashed border-border bg-panel-alt/30">
                         {selectedGroup.code === 'USER' ? (
-                          <span className="text-[11px] text-ink3 my-auto">전사 모든 임직원이 기본 포함됩니다.</span>
+                          <span className="text-[0.6875rem] text-ink3 my-auto">전사 모든 임직원이 기본 포함됩니다.</span>
                         ) : (selectedGroup.userIds ?? []).length === 0 ? (
-                          <span className="text-[11px] text-ink3 my-auto">지정된 개별 사원이 없습니다.</span>
+                          <span className="text-[0.6875rem] text-ink3 my-auto">지정된 개별 사원이 없습니다.</span>
                         ) : (
                           selectedGroup.userIds?.map((uid) => {
                             // 대상자는 사원 ID 또는 사번으로 저장된다(권한 판정도 둘 다 본다)
@@ -543,7 +543,7 @@ function LegacyAuthScreen() {
                             return (
                               <span
                                 key={uid}
-                                className="inline-flex items-center gap-1 rounded-md bg-teal-soft px-2 py-1 text-[11px] font-bold text-teal border border-teal/20"
+                                className="inline-flex items-center gap-1 rounded-md bg-teal-soft px-2 py-1 text-[0.6875rem] font-bold text-teal border border-teal/20"
                               >
                                 <span>[사원]</span>
                                 <span>{u ? `${u.name} (${u.dept}, ${u.position})` : uid}</span>
@@ -554,7 +554,7 @@ function LegacyAuthScreen() {
                                       userIds: selectedGroup.userIds?.filter((id) => id !== uid),
                                     })
                                   }
-                                  className="ml-1 hover:text-red-500 font-bold cursor-pointer text-[11px]"
+                                  className="ml-1 hover:text-red-500 font-bold cursor-pointer text-[0.6875rem]"
                                 >
                                   ✕
                                 </button>
@@ -567,12 +567,12 @@ function LegacyAuthScreen() {
 
                     {/* 지정 부서 */}
                     <div>
-                      <div className="text-[11.5px] font-bold text-ink mb-1.5">
+                      <div className="text-[0.71875rem] font-bold text-ink mb-1.5">
                         지정 부서 ({selectedGroup.deptIds?.length ?? 0}개 부서)
                       </div>
-                      <div className="flex flex-wrap gap-1.5 min-h-[36px] p-2 rounded-lg border border-dashed border-border bg-panel-alt/30">
+                      <div className="flex flex-wrap gap-1.5 min-h-[2.25rem] p-2 rounded-lg border border-dashed border-border bg-panel-alt/30">
                         {(selectedGroup.deptIds ?? []).length === 0 ? (
-                          <span className="text-[11px] text-ink3 my-auto">지정된 부서가 없습니다.</span>
+                          <span className="text-[0.6875rem] text-ink3 my-auto">지정된 부서가 없습니다.</span>
                         ) : (
                           selectedGroup.deptIds?.map((did) => {
                             // 부서 ID(did)를 기준으로 org.depts에서 이름 동적 조회
@@ -583,7 +583,7 @@ function LegacyAuthScreen() {
                             return (
                               <span
                                 key={did}
-                                className="inline-flex items-center gap-1 rounded-md bg-blue-soft px-2 py-1 text-[11px] font-bold text-navy border border-blue-200"
+                                className="inline-flex items-center gap-1 rounded-md bg-blue-soft px-2 py-1 text-[0.6875rem] font-bold text-navy border border-blue-200"
                               >
                                 <span>[부서]</span>
                                 <span>{deptName}</span>
@@ -595,7 +595,7 @@ function LegacyAuthScreen() {
                                         deptIds: selectedGroup.deptIds?.filter((id) => id !== did),
                                       })
                                     }
-                                    className="ml-1 hover:text-red-500 font-bold cursor-pointer text-[11px]"
+                                    className="ml-1 hover:text-red-500 font-bold cursor-pointer text-[0.6875rem]"
                                   >
                                     ✕
                                   </button>
@@ -609,7 +609,7 @@ function LegacyAuthScreen() {
 
                     {/* 직급 서열 바인딩 */}
                     <div>
-                      <div className="text-[11.5px] font-bold text-ink mb-1.5">직급 서열 범위 자동 포함</div>
+                      <div className="text-[0.71875rem] font-bold text-ink mb-1.5">직급 서열 범위 자동 포함</div>
                       <div className="flex flex-wrap gap-2 p-2.5 rounded-lg border border-border bg-panel">
                         {org.positions
                           .slice()
@@ -619,7 +619,7 @@ function LegacyAuthScreen() {
                             return (
                               <label
                                 key={p.id}
-                                className={`flex items-center gap-1.5 text-[11.5px] font-medium text-ink2 mr-2 ${
+                                className={`flex items-center gap-1.5 text-[0.71875rem] font-medium text-ink2 mr-2 ${
                                   selectedGroup.code === 'USER'
                                     ? 'opacity-50 cursor-not-allowed'
                                     : 'cursor-pointer'
@@ -657,14 +657,14 @@ function LegacyAuthScreen() {
                           <button
                             type="button"
                             onClick={() => setCategoryAll(selectedCat, true)}
-                            className="rounded border border-border px-2 py-1 text-[11px] font-bold text-teal hover:bg-teal-soft transition-colors cursor-pointer"
+                            className="rounded border border-border px-2 py-1 text-[0.6875rem] font-bold text-teal hover:bg-teal-soft transition-colors cursor-pointer"
                           >
                             카테고리 허용
                           </button>
                           <button
                             type="button"
                             onClick={() => setCategoryAll(selectedCat, false)}
-                            className="rounded border border-border px-2 py-1 text-[11px] font-bold text-ink3 hover:bg-panel-alt transition-colors cursor-pointer"
+                            className="rounded border border-border px-2 py-1 text-[0.6875rem] font-bold text-ink3 hover:bg-panel-alt transition-colors cursor-pointer"
                           >
                             카테고리 해제
                           </button>
@@ -684,20 +684,20 @@ function LegacyAuthScreen() {
                           });
                           updateSelectedGroup({ menuPermissions: nextMap });
                         }}
-                        className="rounded border border-border px-2 py-1 text-[11px] font-bold text-teal hover:bg-teal-soft transition-colors cursor-pointer"
+                        className="rounded border border-border px-2 py-1 text-[0.6875rem] font-bold text-teal hover:bg-teal-soft transition-colors cursor-pointer"
                       >
                         전체 허용
                       </button>
                       <button
                         type="button"
                         onClick={() => updateSelectedGroup({ menuPermissions: {} })}
-                        className="rounded border border-border px-2 py-1 text-[11px] font-bold text-ink3 hover:bg-panel-alt transition-colors cursor-pointer"
+                        className="rounded border border-border px-2 py-1 text-[0.6875rem] font-bold text-ink3 hover:bg-panel-alt transition-colors cursor-pointer"
                       >
                         전체 초기화
                       </button>
                     </div>
                   ) : (
-                    <span className="text-[11px] font-bold text-teal bg-teal-soft px-2 py-0.5 rounded">
+                    <span className="text-[0.6875rem] font-bold text-teal bg-teal-soft px-2 py-0.5 rounded">
                       상시 전체 허용 (고정)
                     </span>
                   )
@@ -705,7 +705,7 @@ function LegacyAuthScreen() {
                 bodyClassName="p-0"
               >
                 {selectedGroup.code === 'ADMIN' && (
-                  <div className="bg-teal-soft/40 border-b border-teal/20 px-3 py-2 text-[11.5px] text-teal-dark font-medium">
+                  <div className="bg-teal-soft/40 border-b border-teal/20 px-3 py-2 text-[0.71875rem] text-teal-dark font-medium">
                     최고 관리자 그룹은 시스템 전역의 모든 메뉴 및 기능에 대한 전체 접근 권한이 상시 보장됩니다.
                   </div>
                 )}
@@ -715,7 +715,7 @@ function LegacyAuthScreen() {
                   <button
                     type="button"
                     onClick={() => setSelectedCat('ALL')}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                    className={`rounded-lg px-2.5 py-1 text-[0.6875rem] font-bold transition-colors cursor-pointer ${
                       selectedCat === 'ALL' ? 'bg-teal text-white' : 'text-ink3 hover:bg-panel'
                     }`}
                   >
@@ -728,7 +728,7 @@ function LegacyAuthScreen() {
                         key={cat.id}
                         type="button"
                         onClick={() => setSelectedCat(cat.id)}
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                        className={`rounded-lg px-2.5 py-1 text-[0.6875rem] font-bold transition-colors cursor-pointer ${
                           selectedCat === cat.id ? 'bg-teal text-white' : 'text-ink3 hover:bg-panel'
                         }`}
                       >
@@ -740,9 +740,9 @@ function LegacyAuthScreen() {
 
                 {/* 매트릭스 테이블 */}
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-[11.5px]">
+                  <table className="w-full border-collapse text-left text-[0.71875rem]">
                     <thead>
-                      <tr className="border-b border-border bg-panel-alt/70 text-ink2 font-bold text-[11px]">
+                      <tr className="border-b border-border bg-panel-alt/70 text-ink2 font-bold text-[0.6875rem]">
                         <th className="px-3.5 py-2.5">화면명 (URL)</th>
                         <th className="px-2 py-2.5 text-center w-16">접근</th>
                         <th className="px-2 py-2.5 text-center w-20">작성/수정</th>
@@ -763,14 +763,14 @@ function LegacyAuthScreen() {
                                 <div className="flex items-center justify-between">
                                   <div className="flex items-center gap-2">
                                     <span className="h-2 w-2 rounded-full bg-teal" />
-                                    <span className="text-[12px] font-extrabold text-ink">{category.name}</span>
-                                    <span className="text-[11px] text-ink3 font-medium">({screens.length}개 메뉴)</span>
+                                    <span className="text-[0.75rem] font-extrabold text-ink">{category.name}</span>
+                                    <span className="text-[0.6875rem] text-ink3 font-medium">({screens.length}개 메뉴)</span>
                                   </div>
                                   <button
                                     type="button"
                                     disabled={isAdmin}
                                     onClick={() => setCategoryAll(category.id, !isCatAll)}
-                                    className="text-[11px] font-bold text-teal hover:underline cursor-pointer disabled:opacity-40"
+                                    className="text-[0.6875rem] font-bold text-teal hover:underline cursor-pointer disabled:opacity-40"
                                   >
                                     모듈 일괄 {isCatAll ? '해제' : '선택'}
                                   </button>
@@ -794,17 +794,17 @@ function LegacyAuthScreen() {
                                   {/* 들여쓰기된 화면 정보 */}
                                   <td className="px-3.5 py-2.5 pl-6">
                                     <div className="flex items-start gap-2">
-                                      <span className="text-ink3/50 text-[11px] font-mono mt-0.5 select-none">↳</span>
+                                      <span className="text-ink3/50 text-[0.6875rem] font-mono mt-0.5 select-none">↳</span>
                                       <div>
                                         <div className="flex items-center gap-2">
-                                          <span className="font-bold text-ink text-[12px]">{s.name}</span>
+                                          <span className="font-bold text-ink text-[0.75rem]">{s.name}</span>
                                           {s.desc && (
-                                            <span className="text-[10.5px] text-ink3 hidden sm:inline">
+                                            <span className="text-[0.65625rem] text-ink3 hidden sm:inline">
                                               — {s.desc}
                                             </span>
                                           )}
                                         </div>
-                                        <div className="text-[10px] font-mono text-ink3">{s.url}</div>
+                                        <div className="text-[0.625rem] font-mono text-ink3">{s.url}</div>
                                       </div>
                                     </div>
                                   </td>
@@ -818,7 +818,7 @@ function LegacyAuthScreen() {
                                         onChange={(c) => updatePermission(s.id, { access: c })}
                                       />
                                     ) : (
-                                      <span className="text-ink4 font-mono text-[11px] select-none">-</span>
+                                      <span className="text-ink4 font-mono text-[0.6875rem] select-none">-</span>
                                     )}
                                   </td>
 
@@ -831,7 +831,7 @@ function LegacyAuthScreen() {
                                         onChange={(c) => updatePermission(s.id, { create: c, update: c })}
                                       />
                                     ) : (
-                                      <span className="text-ink4 font-mono text-[11px] select-none">-</span>
+                                      <span className="text-ink4 font-mono text-[0.6875rem] select-none">-</span>
                                     )}
                                   </td>
 
@@ -844,7 +844,7 @@ function LegacyAuthScreen() {
                                         onChange={(c) => updatePermission(s.id, { delete: c })}
                                       />
                                     ) : (
-                                      <span className="text-ink4 font-mono text-[11px] select-none">-</span>
+                                      <span className="text-ink4 font-mono text-[0.6875rem] select-none">-</span>
                                     )}
                                   </td>
 
@@ -854,7 +854,7 @@ function LegacyAuthScreen() {
                                       type="button"
                                       disabled={isAdmin}
                                       onClick={() => setRowAll(s.id, !isAllChecked)}
-                                      className={`rounded px-2 py-0.5 text-[10.5px] font-bold transition-colors ${
+                                      className={`rounded px-2 py-0.5 text-[0.65625rem] font-bold transition-colors ${
                                         isAdmin
                                           ? 'opacity-40 cursor-not-allowed text-ink3'
                                           : isAllChecked
@@ -877,10 +877,10 @@ function LegacyAuthScreen() {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <ShieldCheck className="text-amber-600 shrink-0" size={15} />
-                              <span className="text-[12px] font-extrabold text-ink">전사 관제 및 특수 직무 권한 위임 (예외 권한)</span>
-                              <span className="text-[11px] text-ink3 font-medium">(2개 메뉴)</span>
+                              <span className="text-[0.75rem] font-extrabold text-ink">전사 관제 및 특수 직무 권한 위임 (예외 권한)</span>
+                              <span className="text-[0.6875rem] text-ink3 font-medium">(2개 메뉴)</span>
                             </div>
-                            <span className="text-[10.5px] text-amber-700 dark:text-amber-400 font-medium">
+                            <span className="text-[0.65625rem] text-amber-700 dark:text-amber-400 font-medium">
                               💡 팀장·임원은 직책에 의해 자동 부여됨 (비직책자 인사/감사팀 위임 전용)
                             </span>
                           </div>
@@ -891,15 +891,15 @@ function LegacyAuthScreen() {
                       <tr className="hover:bg-panel-alt/50 transition-colors">
                         <td className="px-3.5 py-2.5 pl-6">
                           <div className="flex items-start gap-2">
-                            <span className="text-ink3/50 text-[11px] font-mono mt-0.5 select-none">↳</span>
+                            <span className="text-ink3/50 text-[0.6875rem] font-mono mt-0.5 select-none">↳</span>
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-ink text-[12px]">근태·휴가 전사 관제 센터</span>
-                                <span className="text-[10.5px] text-ink3 hidden sm:inline">
+                                <span className="font-bold text-ink text-[0.75rem]">근태·휴가 전사 관제 센터</span>
+                                <span className="text-[0.65625rem] text-ink3 hidden sm:inline">
                                   — 전 임직원의 실시간 출퇴근, 지각/이상근태 현황 및 연차·휴가 대장 열람/관리
                                 </span>
                               </div>
-                              <div className="text-[10px] font-mono text-ink3">/gw/commute/admin</div>
+                              <div className="text-[0.625rem] font-mono text-ink3">/gw/commute/admin</div>
                             </div>
                           </div>
                         </td>
@@ -910,7 +910,7 @@ function LegacyAuthScreen() {
                             onChange={(c) => updatePermission('S_GW_COMMUTE_ADMIN', { access: c, update: c })}
                           />
                         </td>
-                        <td colSpan={3} className="px-3 py-2 text-center text-[11px] text-ink3">
+                        <td colSpan={3} className="px-3 py-2 text-center text-[0.6875rem] text-ink3">
                           <span className="rounded bg-panel-alt px-2 py-0.5 font-medium text-ink2">단일 권한 (체크 시 전사 관제 활성화)</span>
                         </td>
                       </tr>
@@ -919,15 +919,15 @@ function LegacyAuthScreen() {
                       <tr className="hover:bg-panel-alt/50 transition-colors">
                         <td className="px-3.5 py-2.5 pl-6">
                           <div className="flex items-start gap-2">
-                            <span className="text-ink3/50 text-[11px] font-mono mt-0.5 select-none">↳</span>
+                            <span className="text-ink3/50 text-[0.6875rem] font-mono mt-0.5 select-none">↳</span>
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-ink text-[12px]">팀·전사 업무 종합 현황</span>
-                                <span className="text-[10.5px] text-ink3 hidden sm:inline">
+                                <span className="font-bold text-ink text-[0.75rem]">팀·전사 업무 종합 현황</span>
+                                <span className="text-[0.65625rem] text-ink3 hidden sm:inline">
                                   — 전 임직원의 주간 To-Do 매트릭스 및 진척률 실시간 모니터링
                                 </span>
                               </div>
-                              <div className="text-[10px] font-mono text-ink3">/gw/work-plan/admin</div>
+                              <div className="text-[0.625rem] font-mono text-ink3">/gw/work-plan/admin</div>
                             </div>
                           </div>
                         </td>
@@ -938,7 +938,7 @@ function LegacyAuthScreen() {
                             onChange={(c) => updatePermission('S_GW_WORK_PLAN_ADMIN', { access: c, update: c })}
                           />
                         </td>
-                        <td colSpan={3} className="px-3 py-2 text-center text-[11px] text-ink3">
+                        <td colSpan={3} className="px-3 py-2 text-center text-[0.6875rem] text-ink3">
                           <span className="rounded bg-panel-alt px-2 py-0.5 font-medium text-ink2">단일 권한 (체크 시 전사 모니터링 활성화)</span>
                         </td>
                       </tr>

@@ -44,7 +44,7 @@ export function TimeCombo({
   disabled,
   touch = false,
   className = '',
-  inputClassName = 'h-9 w-full rounded-md border border-border-hi bg-panel px-3 text-[13px] tabular-nums text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal disabled:bg-panel-alt',
+  inputClassName = 'h-9 w-full rounded-md border border-border-hi bg-panel px-3 text-[0.8125rem] tabular-nums text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal disabled:bg-panel-alt',
   onClear,
 }: TimeComboProps) {
   const [open, setOpen] = useState(false);
@@ -145,7 +145,7 @@ export function TimeCombo({
                   e.preventDefault();
                   pick(o.minute);
                 }}
-                className={`block w-full whitespace-nowrap px-3 text-left tabular-nums ${touch ? 'py-2.5 text-[14px]' : 'py-1.5 text-[12px]'} ${
+                className={`block w-full whitespace-nowrap px-3 text-left tabular-nums ${touch ? 'py-2.5 text-[0.875rem]' : 'py-1.5 text-[0.75rem]'} ${
                   selected
                     ? 'bg-blue-soft font-bold text-blue'
                     : `${inWork(o.minute) ? 'font-semibold text-ink' : 'text-ink3'} hover:bg-panel-alt`

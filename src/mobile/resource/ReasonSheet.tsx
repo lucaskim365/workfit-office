@@ -58,7 +58,7 @@ export default function ReasonSheet({ kind, reservation, onClose, onSubmit }: Re
       )}
     >
       <form id={formId} onSubmit={submit} className="space-y-3 p-4">
-        <div className="rounded-xl bg-panel-alt p-3 text-[12px] text-ink2">
+        <div className="rounded-xl bg-panel-alt p-3 text-[0.75rem] text-ink2">
           <p className="break-words font-bold">{reservation.title} · {reservation.resourceNameSnapshot}</p>
           <p className="mt-1">{formatResourceDateTime(reservation.startAt)} ~ {formatResourceDateTime(reservation.endAt)}</p>
         </div>
@@ -72,7 +72,7 @@ export default function ReasonSheet({ kind, reservation, onClose, onSubmit }: Re
           disabled={busy}
           onChange={(e) => setReason(e.target.value)}
           placeholder={text.placeholder}
-          className="w-full rounded-xl border border-border bg-panel p-3 text-[13px] text-ink outline-none focus:border-teal disabled:opacity-50"
+          className="w-full rounded-xl border border-border bg-panel p-3 text-[0.8125rem] text-ink outline-none focus:border-teal disabled:opacity-50"
         />
       </form>
     </Sheet>

@@ -191,18 +191,18 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
   return (
     <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className="relative flex h-[92vh] sm:h-[85vh] w-full max-w-[500px] flex-col overflow-hidden rounded-t-[24px] sm:rounded-2xl bg-white shadow-2xl"
+        className="relative flex h-[92vh] sm:h-[85vh] w-full max-w-[31.25rem] flex-col overflow-hidden rounded-t-[1.5rem] sm:rounded-2xl bg-white shadow-2xl"
         style={{ color: '#1e293b' }}
       >
         {/* 상단 헤더 */}
         <div className="m-header flex items-center justify-between border-b border-slate-100 px-5 py-4 text-white">
           <div className="flex items-center gap-2.5">
-            <span className="text-[22px]">{selectedOs === 'ios' ? '🍎' : '🤖'}</span>
+            <span className="text-[1.375rem]">{selectedOs === 'ios' ? '🍎' : '🤖'}</span>
             <div>
-              <h2 className="text-[16px] font-extrabold leading-tight tracking-tight">
+              <h2 className="text-[1rem] font-extrabold leading-tight tracking-tight">
                 {selectedOs === 'ios' ? '아이폰 설치 & 알림 설정 가이드' : '안드로이드(갤럭시) 설치 & 알림 가이드'}
               </h2>
-              <p className="text-[11px] text-white/70">
+              <p className="text-[0.6875rem] text-white/70">
                 {selectedOs === 'ios'
                   ? '앱스토어 심사 없이 홈 화면 추가로 앱처럼 사용하기'
                   : '별도 파일(APK) 다운로드 없이 홈 화면 앱으로 즉시 설치하기'}
@@ -220,11 +220,11 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
 
         {/* OS 선택 토글 바 (아이폰 vs 안드로이드) */}
         <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-100/90 px-4 py-2">
-          <span className="text-[11.5px] font-bold text-slate-500 shrink-0">기기 선택:</span>
+          <span className="text-[0.71875rem] font-bold text-slate-500 shrink-0">기기 선택:</span>
           <div className="grid grid-cols-2 gap-1.5 flex-1">
             <button
               onClick={() => setSelectedOs('ios')}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12px] font-bold transition-all ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[0.75rem] font-bold transition-all ${
                 selectedOs === 'ios'
                   ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-900/10'
                   : 'text-slate-600 hover:bg-white/60'
@@ -232,7 +232,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
             >
               <span>🍎 iPhone (Safari)</span>
               {env.isIos && (
-                <span className="rounded bg-blue-100 px-1 py-0.2 text-[9.5px] font-semibold text-blue-700">
+                <span className="rounded bg-blue-100 px-1 py-0.2 text-[0.59375rem] font-semibold text-blue-700">
                   내 기기
                 </span>
               )}
@@ -240,7 +240,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
 
             <button
               onClick={() => setSelectedOs('android')}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12px] font-bold transition-all ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[0.75rem] font-bold transition-all ${
                 selectedOs === 'android'
                   ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-900/10'
                   : 'text-slate-600 hover:bg-white/60'
@@ -248,7 +248,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
             >
               <span>🤖 갤럭시 / Android</span>
               {env.isAndroid && (
-                <span className="rounded bg-emerald-100 px-1 py-0.2 text-[9.5px] font-semibold text-emerald-700">
+                <span className="rounded bg-emerald-100 px-1 py-0.2 text-[0.59375rem] font-semibold text-emerald-700">
                   내 기기
                 </span>
               )}
@@ -257,7 +257,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
         </div>
 
         {/* 탭 네비게이션 */}
-        <div className="flex border-b border-slate-200 bg-slate-50 text-[13px] font-bold">
+        <div className="flex border-b border-slate-200 bg-slate-50 text-[0.8125rem] font-bold">
           <button
             onClick={() => setActiveTab('install')}
             className={`flex flex-1 items-center justify-center gap-1.5 py-3 transition-colors ${
@@ -294,10 +294,10 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
         </div>
 
         {/* 본문 스크롤 영역 */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 text-[13.5px] leading-relaxed select-text">
+        <div className="flex-1 overflow-y-auto px-5 py-4 text-[0.84375rem] leading-relaxed select-text">
           {/* 인앱 브라우저 경고 (카카오톡, 네이버 앱 등) */}
           {env.isInApp && (
-            <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-[12.5px] text-amber-900 shadow-sm">
+            <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-[0.78125rem] text-amber-900 shadow-sm">
               <div className="flex items-start gap-2">
                 <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600" />
                 <div>
@@ -322,12 +322,12 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                 <>
                   {/* 준비 사항 */}
                   <section className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 shadow-sm">
-                    <h3 className="flex items-center gap-1.5 text-[14px] font-bold text-slate-900">
+                    <h3 className="flex items-center gap-1.5 text-[0.875rem] font-bold text-slate-900">
                       <CheckCircle2 size={17} className="text-emerald-600" />
                       <span>준비 사항 (안드로이드)</span>
                     </h3>
                     <div className="mt-3 overflow-hidden rounded-lg border border-slate-200 bg-white">
-                      <table className="w-full text-left text-[12px]">
+                      <table className="w-full text-left text-[0.75rem]">
                         <tbody className="divide-y divide-slate-100">
                           <tr className="bg-slate-50/60 font-semibold text-slate-700">
                             <td className="w-24 px-3 py-2">항목</td>
@@ -347,7 +347,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                           </tr>
                           <tr>
                             <td className="px-3 py-2 font-medium text-slate-600">접속 주소</td>
-                            <td className="px-3 py-2 font-mono text-[11.5px] font-semibold text-slate-800">
+                            <td className="px-3 py-2 font-mono text-[0.71875rem] font-semibold text-slate-800">
                               https://intra.widdyax.com/m
                             </td>
                           </tr>
@@ -359,21 +359,21 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                   {/* 1단계. 홈 화면에 앱 설치하기 */}
                   <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div className="flex items-center gap-2">
-                      <span className="grid h-6 w-6 place-items-center rounded-full bg-navy text-[12px] font-bold text-white">
+                      <span className="grid h-6 w-6 place-items-center rounded-full bg-navy text-[0.75rem] font-bold text-white">
                         1
                       </span>
-                      <h3 className="text-[15px] font-bold text-slate-900">1단계. 워크핏 앱 홈 화면에 설치</h3>
+                      <h3 className="text-[0.9375rem] font-bold text-slate-900">1단계. 워크핏 앱 홈 화면에 설치</h3>
                     </div>
 
                     {/* 원클릭 설치 버튼 지원 시 강조 배너 */}
                     {canInstallDirectly && !installSuccess && (
                       <div className="mt-3 rounded-xl border border-emerald-300 bg-emerald-50/70 p-3.5 text-center">
-                        <p className="text-[12.5px] font-bold text-emerald-950">
+                        <p className="text-[0.78125rem] font-bold text-emerald-950">
                           🚀 브라우저에서 바로 설치가 가능합니다!
                         </p>
                         <button
                           onClick={handleTriggerInstall}
-                          className="mt-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-[14px] font-extrabold text-white shadow-md transition hover:bg-emerald-700 active:scale-95"
+                          className="mt-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-[0.875rem] font-extrabold text-white shadow-md transition hover:bg-emerald-700 active:scale-95"
                         >
                           <Download size={18} />
                           <span>워크핏 앱 지금 바로 설치하기</span>
@@ -382,13 +382,13 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                     )}
 
                     {installSuccess && (
-                      <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-100 p-3 text-[13px] font-bold text-emerald-900">
+                      <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-100 p-3 text-[0.8125rem] font-bold text-emerald-900">
                         <Check size={18} />
                         <span>앱 설치가 요청되었습니다. 잠시 후 홈 화면에서 확인하세요!</span>
                       </div>
                     )}
 
-                    <div className="mt-3 space-y-2 text-[13px] text-slate-700">
+                    <div className="mt-3 space-y-2 text-[0.8125rem] text-slate-700">
                       <p className="font-semibold text-slate-900">
                         {canInstallDirectly ? '또는 브라우저 메뉴를 통해 수동으로 설치하기:' : '브라우저 메뉴를 통한 설치 순서:'}
                       </p>
@@ -435,12 +435,12 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                   {/* 2단계. 로그인 */}
                   <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div className="flex items-center gap-2">
-                      <span className="grid h-6 w-6 place-items-center rounded-full bg-navy text-[12px] font-bold text-white">
+                      <span className="grid h-6 w-6 place-items-center rounded-full bg-navy text-[0.75rem] font-bold text-white">
                         2
                       </span>
-                      <h3 className="text-[15px] font-bold text-slate-900">2단계. 로그인</h3>
+                      <h3 className="text-[0.9375rem] font-bold text-slate-900">2단계. 로그인</h3>
                     </div>
-                    <ol className="mt-3 space-y-2 pl-2 text-[13px] text-slate-700">
+                    <ol className="mt-3 space-y-2 pl-2 text-[0.8125rem] text-slate-700">
                       <li className="flex items-start gap-2">
                         <span className="font-bold text-slate-400">5.</span>
                         <span>
@@ -462,20 +462,20 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                   <section className="rounded-xl border-2 border-amber-400 bg-amber-50/40 p-4 shadow-md">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-[12px] font-bold text-white">
+                        <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-[0.75rem] font-bold text-white">
                           3
                         </span>
-                        <h3 className="text-[15px] font-extrabold text-amber-950">
+                        <h3 className="text-[0.9375rem] font-extrabold text-amber-950">
                           3단계. 알림(푸시) 켜기 <span className="text-red-500 font-bold">— 가장 중요!</span>
                         </h3>
                       </div>
-                      <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10.5px] font-bold text-amber-900">
+                      <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[0.65625rem] font-bold text-amber-900">
                         필수
                       </span>
                     </div>
 
                     <div className="mt-3 rounded-lg bg-white p-3.5 border border-amber-200/80">
-                      <ol className="space-y-2 text-[13px] text-slate-800">
+                      <ol className="space-y-2 text-[0.8125rem] text-slate-800">
                         <li className="flex items-start gap-2">
                           <span className="font-bold text-amber-600">7.</span>
                           <div>
@@ -507,11 +507,11 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                       </ol>
 
                       {/* 갤럭시 배터리 절전 예외 팁 */}
-                      <div className="mt-3.5 rounded-md bg-amber-100/60 p-2.5 text-[12px] text-amber-950">
+                      <div className="mt-3.5 rounded-md bg-amber-100/60 p-2.5 text-[0.75rem] text-amber-950">
                         <p className="font-bold flex items-center gap-1">
                           <span>💡 [갤럭시 팁] 알림 지연 방지 설정:</span>
                         </p>
-                        <p className="mt-0.5 text-[11.5px] leading-relaxed">
+                        <p className="mt-0.5 text-[0.71875rem] leading-relaxed">
                           휴대폰 <strong>설정 ➔ 애플리케이션 ➔ 워크핏 ➔ 배터리</strong>에서 <strong className="text-blue-700">"제한 없음"</strong>으로 선택하시면 스마트폰이 잠겨 있을 때도 알림이 지연 없이 즉시 수신됩니다.
                         </p>
                       </div>
@@ -525,12 +525,12 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                 <>
                   {/* 준비 사항 */}
                   <section className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 shadow-sm">
-                    <h3 className="flex items-center gap-1.5 text-[14px] font-bold text-slate-900">
+                    <h3 className="flex items-center gap-1.5 text-[0.875rem] font-bold text-slate-900">
                       <CheckCircle2 size={17} className="text-emerald-600" />
                       <span>준비 사항 (아이폰 꼭 확인)</span>
                     </h3>
                     <div className="mt-3 overflow-hidden rounded-lg border border-slate-200 bg-white">
-                      <table className="w-full text-left text-[12px]">
+                      <table className="w-full text-left text-[0.75rem]">
                         <tbody className="divide-y divide-slate-100">
                           <tr className="bg-slate-50/60 font-semibold text-slate-700">
                             <td className="w-28 px-3 py-2">항목</td>
@@ -550,14 +550,14 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                           </tr>
                           <tr>
                             <td className="px-3 py-2 font-medium text-slate-600">접속 주소</td>
-                            <td className="px-3 py-2 font-mono text-[11.5px] font-semibold text-slate-800">
+                            <td className="px-3 py-2 font-mono text-[0.71875rem] font-semibold text-slate-800">
                               https://intra.widdyax.com/m
                             </td>
                           </tr>
                         </tbody>
                       </table>
                     </div>
-                    <div className="mt-2.5 flex items-start gap-1.5 text-[11.5px] font-medium text-rose-600">
+                    <div className="mt-2.5 flex items-start gap-1.5 text-[0.71875rem] font-medium text-rose-600">
                       <AlertTriangle size={15} className="mt-0.5 shrink-0" />
                       <span>
                         <strong>중요:</strong> iPhone 웹 푸시는 <strong>"홈 화면에 추가"</strong>로 설치한 앱에서만 작동합니다. Safari 탭 상태에서는 알림이 오지 않습니다.
@@ -568,20 +568,20 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                   {/* 1단계. 홈 화면에 앱 설치하기 */}
                   <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div className="flex items-center gap-2">
-                      <span className="grid h-6 w-6 place-items-center rounded-full bg-navy text-[12px] font-bold text-white">
+                      <span className="grid h-6 w-6 place-items-center rounded-full bg-navy text-[0.75rem] font-bold text-white">
                         1
                       </span>
-                      <h3 className="text-[15px] font-bold text-slate-900">1단계. 홈 화면에 앱 설치하기</h3>
+                      <h3 className="text-[0.9375rem] font-bold text-slate-900">1단계. 홈 화면에 앱 설치하기</h3>
                     </div>
 
-                    <ol className="mt-3 space-y-2 pl-2 text-[13px] text-slate-700">
+                    <ol className="mt-3 space-y-2 pl-2 text-[0.8125rem] text-slate-700">
                       <li className="flex items-start gap-2">
                         <span className="font-bold text-slate-400">1.</span>
                         <span>아이폰에서 <strong className="text-blue-600">Safari</strong>를 엽니다.</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="font-bold text-slate-400">2.</span>
-                        <span>주소창에 <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-slate-800">intra.widdyax.com/m</code> 를 입력해 접속합니다.</span>
+                        <span>주소창에 <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.75rem] font-semibold text-slate-800">intra.widdyax.com/m</code> 를 입력해 접속합니다.</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="font-bold text-slate-400">3.</span>
@@ -591,7 +591,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                             <Share size={13} className="text-blue-600" /> (네모 상자에 위쪽 화살표)
                           </span>
                           <span>을 누릅니다.</span>
-                          <p className="text-[11.5px] text-slate-500 mt-0.5">※ 툴바가 안 보이면 화면을 위로 살짝 스와이프하세요.</p>
+                          <p className="text-[0.71875rem] text-slate-500 mt-0.5">※ 툴바가 안 보이면 화면을 위로 살짝 스와이프하세요.</p>
                         </div>
                       </li>
                       <li className="flex items-start gap-2">
@@ -621,12 +621,12 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                   {/* 2단계. 로그인 */}
                   <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div className="flex items-center gap-2">
-                      <span className="grid h-6 w-6 place-items-center rounded-full bg-navy text-[12px] font-bold text-white">
+                      <span className="grid h-6 w-6 place-items-center rounded-full bg-navy text-[0.75rem] font-bold text-white">
                         2
                       </span>
-                      <h3 className="text-[15px] font-bold text-slate-900">2단계. 로그인</h3>
+                      <h3 className="text-[0.9375rem] font-bold text-slate-900">2단계. 로그인</h3>
                     </div>
-                    <ol className="mt-3 space-y-2 pl-2 text-[13px] text-slate-700">
+                    <ol className="mt-3 space-y-2 pl-2 text-[0.8125rem] text-slate-700">
                       <li className="flex items-start gap-2">
                         <span className="font-bold text-slate-400">7.</span>
                         <span>홈 화면의 워크핏 아이콘을 눌러 앱을 실행합니다. <span className="text-slate-500 font-medium">(주소창 없이 전체화면으로 뜨면 정상)</span></span>
@@ -642,20 +642,20 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                   <section className="rounded-xl border-2 border-amber-400 bg-amber-50/40 p-4 shadow-md">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-[12px] font-bold text-white">
+                        <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-[0.75rem] font-bold text-white">
                           3
                         </span>
-                        <h3 className="text-[15px] font-extrabold text-amber-950">
+                        <h3 className="text-[0.9375rem] font-extrabold text-amber-950">
                           3단계. 알림(푸시) 켜기 <span className="text-red-500 font-bold">— 가장 중요!</span>
                         </h3>
                       </div>
-                      <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10.5px] font-bold text-amber-900">
+                      <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[0.65625rem] font-bold text-amber-900">
                         필수
                       </span>
                     </div>
 
                     <div className="mt-3 rounded-lg bg-white p-3.5 border border-amber-200/80">
-                      <ol className="space-y-2 text-[13px] text-slate-800">
+                      <ol className="space-y-2 text-[0.8125rem] text-slate-800">
                         <li className="flex items-start gap-2">
                           <span className="font-bold text-amber-600">9.</span>
                           <div>
@@ -686,7 +686,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                         </li>
                       </ol>
 
-                      <div className="mt-3.5 rounded-md bg-amber-100/60 p-2.5 text-[12px] text-amber-950 font-medium">
+                      <div className="mt-3.5 rounded-md bg-amber-100/60 p-2.5 text-[0.75rem] text-amber-950 font-medium">
                         🔔 이제 다른 사람이 메시지를 보내거나 결재 요청이 오면, 잠금화면 및 알림센터에 푸시 알림이 실시간으로 도착합니다!
                       </div>
                     </div>
@@ -695,7 +695,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
               )}
 
               {/* 공통 참고 사항 */}
-              <section className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-[12px] text-slate-600">
+              <section className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-[0.75rem] text-slate-600">
                 <h4 className="flex items-center gap-1 font-bold text-slate-800">
                   <Info size={14} className="text-blue-600" />
                   <span>웹 앱(PWA) 방식의 장점</span>
@@ -713,54 +713,54 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
           {activeTab === 'usage' && (
             <div className="space-y-4">
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <h3 className="flex items-center gap-2 text-[15px] font-bold text-slate-900">
+                <h3 className="flex items-center gap-2 text-[0.9375rem] font-bold text-slate-900">
                   <MessageSquare size={17} className="text-blue-600" />
                   <span>워크핏 모바일 주요 기능 요약</span>
                 </h3>
-                <div className="mt-4 space-y-3 text-[13px]">
+                <div className="mt-4 space-y-3 text-[0.8125rem]">
                   <div className="flex items-start gap-3 rounded-lg bg-slate-50 p-3">
-                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-rose-500 text-white font-bold text-[11px]">
+                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-rose-500 text-white font-bold text-[0.6875rem]">
                       1
                     </div>
                     <div>
                       <strong className="text-slate-900">채팅방 목록 &amp; 안 읽은 배지</strong>
-                      <p className="mt-0.5 text-[12px] text-slate-600">
+                      <p className="mt-0.5 text-[0.75rem] text-slate-600">
                         대화방을 눌러 입장하며, 읽지 않은 새 메시지는 빨간 숫자 배지로 즉시 표시됩니다.
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3 rounded-lg bg-slate-50 p-3">
-                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-blue-500 text-white font-bold text-[11px]">
+                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-blue-500 text-white font-bold text-[0.6875rem]">
                       2
                     </div>
                     <div>
                       <strong className="text-slate-900">메시지 보내기</strong>
-                      <p className="mt-0.5 text-[12px] text-slate-600">
+                      <p className="mt-0.5 text-[0.75rem] text-slate-600">
                         하단 입력창에 내용을 입력한 후 전송(<span className="font-bold">↑</span>) 버튼을 누릅니다.
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3 rounded-lg bg-slate-50 p-3">
-                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-purple-500 text-white font-bold text-[11px]">
+                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-purple-500 text-white font-bold text-[0.6875rem]">
                       3
                     </div>
                     <div>
                       <strong className="text-slate-900">답글(인용) 기능</strong>
-                      <p className="mt-0.5 text-[12px] text-slate-600">
+                      <p className="mt-0.5 text-[0.75rem] text-slate-600">
                         상대방의 특정 메시지에 답장하면 해당 원문 내용이 인용되어 깔끔하게 표시됩니다.
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3 rounded-lg bg-slate-50 p-3">
-                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-emerald-500 text-white font-bold text-[11px]">
+                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-emerald-500 text-white font-bold text-[0.6875rem]">
                       4
                     </div>
                     <div>
                       <strong className="text-slate-900">사진 &amp; 파일 첨부</strong>
-                      <p className="mt-0.5 text-[12px] text-slate-600">
+                      <p className="mt-0.5 text-[0.75rem] text-slate-600">
                         대화방 내에서 사진이나 문서 파일을 손쉽게 업로드하고 바로 확인 및 다운로드할 수 있습니다.
                       </p>
                     </div>
@@ -769,7 +769,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
               </div>
 
               {/* 전자결재 연동 안내 */}
-              <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-[12.5px] text-blue-950">
+              <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-[0.78125rem] text-blue-950">
                 <h4 className="font-bold flex items-center gap-1.5 text-blue-900">
                   <span>📋 모바일 전자결재함 지원</span>
                 </h4>
@@ -783,7 +783,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
           {/* TAB 3: FAQ */}
           {activeTab === 'faq' && (
             <div className="space-y-3">
-              <div className="mb-2 text-[12.5px] text-slate-600">
+              <div className="mb-2 text-[0.78125rem] text-slate-600">
                 자주 묻는 질문과 해결 방법입니다.
               </div>
 
@@ -796,7 +796,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                   >
                     <button
                       onClick={() => toggleFaq(idx)}
-                      className="flex w-full items-center justify-between p-3.5 text-left text-[13.5px] font-bold text-slate-900"
+                      className="flex w-full items-center justify-between p-3.5 text-left text-[0.84375rem] font-bold text-slate-900"
                     >
                       <span className="flex items-start gap-2 pr-2">
                         <span className="font-bold text-blue-600">Q.</span>
@@ -809,7 +809,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
                       )}
                     </button>
                     {isOpen && (
-                      <div className="border-t border-slate-100 bg-slate-50/60 p-3.5 text-[12.5px] leading-relaxed text-slate-700">
+                      <div className="border-t border-slate-100 bg-slate-50/60 p-3.5 text-[0.78125rem] leading-relaxed text-slate-700">
                         <div className="flex items-start gap-2">
                           <span className="font-bold text-emerald-600">A.</span>
                           <div>{item.a}</div>
@@ -826,7 +826,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
         {/* 하단 버튼 및 오늘 하루 보지 않기 */}
         <div className="border-t border-slate-200 bg-white px-5 py-3.5">
           <div className="flex items-center justify-between">
-            <label className="flex items-center gap-2 text-[12px] font-medium text-slate-600 cursor-pointer select-none">
+            <label className="flex items-center gap-2 text-[0.75rem] font-medium text-slate-600 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={dontShowToday}
@@ -838,7 +838,7 @@ export default function MobilePwaGuideModal({ isOpen, onClose, onDismissToday }:
 
             <button
               onClick={handleClose}
-              className="rounded-lg bg-navy px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm transition hover:opacity-90 active:scale-[0.98]"
+              className="rounded-lg bg-navy px-5 py-2.5 text-[0.84375rem] font-bold text-white shadow-sm transition hover:opacity-90 active:scale-[0.98]"
             >
               닫기
             </button>

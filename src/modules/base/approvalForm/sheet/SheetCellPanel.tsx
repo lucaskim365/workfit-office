@@ -56,7 +56,7 @@ const NO_LOCKED: LockedNames = new Set();
  */
 /** 칸 이름 고르기에서 '직접 쓰기' 항목 값 */
 const CUSTOM = '__custom__';
-const inp = 'w-full rounded-lg border border-border-hi bg-panel px-2 py-1.5 text-[12px] text-ink outline-none focus:border-teal disabled:opacity-50';
+const inp = 'w-full rounded-lg border border-border-hi bg-panel px-2 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal disabled:opacity-50';
 
 /** (?) — 마우스를 올리면 설명(늘 펼쳐 두면 화면이 글로 가득하다) */
 function HelpMark({ text, size = 'h-3 w-3' }: { text: string; size?: string }) {
@@ -88,7 +88,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   return (
     <div className="space-y-1">
       <Help text={hint}>
-        <span className="text-[11px] font-bold text-ink2">{label}</span>
+        <span className="text-[0.6875rem] font-bold text-ink2">{label}</span>
       </Help>
       {children}
     </div>
@@ -99,7 +99,7 @@ function Check({ checked, onChange, label, hint, disabled = false }: { checked: 
   return (
     <label className={`flex items-center gap-2 rounded-md px-1 py-0.5 ${disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:bg-panel-alt'}`}>
       <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="h-3.5 w-3.5 accent-teal" />
-      <span className="text-[11.5px] font-semibold text-ink">{label}</span>
+      <span className="text-[0.71875rem] font-semibold text-ink">{label}</span>
       <HelpMark text={hint} />
     </label>
   );
@@ -124,7 +124,7 @@ function Fold({
 }) {
   return (
     <div className={flat ? undefined : 'border-t border-border pt-2'}>
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full min-w-0 items-center gap-1 text-left text-[11px] font-bold text-ink2 hover:text-teal">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full min-w-0 items-center gap-1 text-left text-[0.6875rem] font-bold text-ink2 hover:text-teal">
         <ChevronRight className={`h-3 w-3 shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} />
         <span className="shrink-0">{title}</span>
         {!open && summary && <span className="truncate font-normal text-ink3">· {summary}</span>}
@@ -384,7 +384,7 @@ export function SheetCellPanel({
   };
 
   return (
-    <div className="space-y-3.5 text-[12px]">
+    <div className="space-y-3.5 text-[0.75rem]">
       {ruleSource && (
         <ValueRulesPanel
           sheet={sheet}
@@ -405,14 +405,14 @@ export function SheetCellPanel({
           type="button"
           onClick={() => openSource(focusSource)}
           title="이 칸에서 고른 값에 따라 보일 행이나, 다른 칸에서 고를 항목을 바꿉니다"
-          className="w-full rounded-lg border border-dashed border-indigo-300 px-2 py-1.5 text-left text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50"
+          className="w-full rounded-lg border border-dashed border-indigo-300 px-2 py-1.5 text-left text-[0.6875rem] font-semibold text-indigo-600 hover:bg-indigo-50"
         >
           + 이 칸 값에 따라 행·항목 바꾸기
         </button>
       )}
       {dependsOn && !dependsSource && (
         // 기준 칸이 지워졌거나 입력 종류가 바뀐 종속 칸 — 풀 수만 있게
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-rose-300 px-2 py-1.5 text-[11px] text-rose-600">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-rose-300 px-2 py-1.5 text-[0.6875rem] text-rose-600">
           <span>항목의 기준 칸 '{nameLabel(dependsOn)}'이(가) 없거나 선택 칸이 아닙니다.</span>
           <button type="button" onClick={() => onChange(clearDependent(sheet, focus.r, focus.c))} className="shrink-0 rounded border border-rose-300 px-1.5 py-0.5 font-semibold hover:bg-rose-50">
             종속 풀기
@@ -421,8 +421,8 @@ export function SheetCellPanel({
       )}
       <div className="space-y-1.5">
         <div className="flex items-baseline justify-between">
-          <span className="text-[12.5px] font-extrabold text-ink">칸 속성</span>
-          <span className="font-mono text-[11px] font-bold text-teal">{where}</span>
+          <span className="text-[0.78125rem] font-extrabold text-ink">칸 속성</span>
+          <span className="font-mono text-[0.6875rem] font-bold text-teal">{where}</span>
         </div>
         <select
           className={`${inp} font-semibold`}
@@ -443,7 +443,7 @@ export function SheetCellPanel({
           ))}
           {kindValue === UNKNOWN_KIND && <option value={UNKNOWN_KIND}>{props.bind} (지금은 없는 항목)</option>}
         </select>
-        <div className="text-[10.5px] leading-snug text-ink3">{kindNote}</div>
+        <div className="text-[0.65625rem] leading-snug text-ink3">{kindNote}</div>
       </div>
 
       {canPlaceholder && (
@@ -462,7 +462,7 @@ export function SheetCellPanel({
       )}
       {hasOptions && !props.input?.depends && (
         <Row label="고를 항목" hint="한 줄에 하나씩 적습니다">
-          <textarea className={`${inp} min-h-[84px] resize-y`} value={options.value} onChange={(e) => options.set(e.target.value)} onFocus={options.begin} onBlur={options.end} />
+          <textarea className={`${inp} min-h-[5.25rem] resize-y`} value={options.value} onChange={(e) => options.set(e.target.value)} onFocus={options.begin} onBlur={options.end} />
         </Row>
       )}
       {/* 종속 칸 — 다른 화면으로 가지 않고 제자리에서 기준 칸 값마다 항목을 고친다(기준 칸 설정의 같은 입력과 같은 값) */}
@@ -473,8 +473,8 @@ export function SheetCellPanel({
         >
           <div className="space-y-1 rounded-lg bg-panel-alt px-2 py-1.5">
             {dependsSource.options.map((when) => (
-              <label key={when} className="flex items-start gap-1.5 text-[11px]">
-                <span className="w-[72px] shrink-0 truncate pt-1 font-semibold text-ink2" title={when}>
+              <label key={when} className="flex items-start gap-1.5 text-[0.6875rem]">
+                <span className="w-[4.5rem] shrink-0 truncate pt-1 font-semibold text-ink2" title={when}>
                   {when}
                 </span>
                 <BranchInput sheet={sheet} dep={{ r: focus.r, c: focus.c, input: props.input! }} when={when} onChange={onChange} />
@@ -485,7 +485,7 @@ export function SheetCellPanel({
                 type="button"
                 title="값마다 다른 항목을 그만두고, 모든 항목을 한 목록으로 합칩니다"
                 onClick={() => onChange(clearDependent(sheet, focus.r, focus.c))}
-                className="text-[10.5px] font-semibold text-ink3 hover:text-rose-600"
+                className="text-[0.65625rem] font-semibold text-ink3 hover:text-rose-600"
               >
                 종속 풀기
               </button>
@@ -590,7 +590,7 @@ export function SheetCellPanel({
         {!devLinks && lockedName && (
           // 다른 기능이 이 칸 값을 찾는 이름 — 보기만(바꾸려면 개발 담당자)
           <div
-            className="rounded-md bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"
+            className="rounded-md bg-amber-50 px-2 py-1 text-[0.6875rem] font-semibold text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"
             title="이 칸은 다른 기능과 이어져 있어 지우거나 종류를 바꿀 수 없어요. 모양·글자는 바꿔도 돼요."
           >
             🔒 {lockTitle(lockedName, link)}
@@ -687,13 +687,13 @@ export function SheetCellPanel({
       </Fold>
 
       <div className="space-y-2 rounded-lg border border-border bg-panel-alt/40 px-2 py-2">
-        <div className="text-[11.5px] font-extrabold text-ink">이 줄 ({rowLabel})</div>
+        <div className="text-[0.71875rem] font-extrabold text-ink">이 줄 ({rowLabel})</div>
         <RowConditionPanel sheet={sheet} selection={selection} onChange={onChange} onOpenSource={openSource} />
         <Check
           checked={rowsExternalHidden}
           onChange={(v) => onChange(setExternalHiddenRows(sheet, range.r1, range.r2, v))}
-          label="거래처용에서 숨김"
-          hint="문서를 거래처용으로 볼 때(문서 화면의 [거래처용]·발주서 PDF) 이 줄을 통째로 뺍니다."
+          label="외부용에서 숨김"
+          hint="문서를 외부용으로 볼 때(문서 화면의 [외부용]·발주서 PDF) 이 줄을 통째로 뺍니다."
         />
         <RepeatPanel sheet={sheet} selection={selection} onChange={onChange} />
       </div>
@@ -730,28 +730,28 @@ function RowConditionPanel({
   return (
     <div className="space-y-1">
       <Help text="다른 칸 값에 따라 이 줄을 보이거나 숨깁니다(예: 지출 항목이 '식대'일 때만 식대 분류 줄). 정하려면 기준이 되는 선택·체크 칸을 누르고, 위에 뜨는 '값에 따라 바뀌는 것'에서 값마다 [+ 행 고르기]를 누르세요.">
-        <span className="text-[11px] font-bold text-ink2">보이기 조건</span>
+        <span className="text-[0.6875rem] font-bold text-ink2">보이기 조건</span>
       </Help>
       {!current ? (
-        <div className="text-[10.5px] text-ink3">항상 보임</div>
+        <div className="text-[0.65625rem] text-ink3">항상 보임</div>
       ) : (
         <>
-          <div className="text-[11px] font-semibold text-indigo-600">
+          <div className="text-[0.6875rem] font-semibold text-indigo-600">
             {src?.label ?? nameLabel(current.name)} = {current.values.map((v) => (v === CHECK_MARK ? '체크' : v)).join(' · ')}일 때만 보임
           </div>
-          {kind === 'missing' && <div className="text-[10.5px] text-rose-600">기준 칸이 시트에 없어 지금은 항상 보입니다.</div>}
-          {kind === 'plain' && <div className="text-[10.5px] text-rose-600">기준 칸이 선택·체크 칸이 아니어서 기안 화면에서 이 줄이 보이지 않을 수 있습니다. 기준 칸에 부품을 다시 넣거나 조건을 푸세요.</div>}
-          {dead && <div className="text-[10.5px] text-rose-600">기준 칸의 고를 항목에 없는 값이라 기안 화면에서 이 줄이 보이지 않습니다. [설정 열기]에서 지금 값에 다시 넣어 주세요.</div>}
+          {kind === 'missing' && <div className="text-[0.65625rem] text-rose-600">기준 칸이 시트에 없어 지금은 항상 보입니다.</div>}
+          {kind === 'plain' && <div className="text-[0.65625rem] text-rose-600">기준 칸이 선택·체크 칸이 아니어서 기안 화면에서 이 줄이 보이지 않을 수 있습니다. 기준 칸에 부품을 다시 넣거나 조건을 푸세요.</div>}
+          {dead && <div className="text-[0.65625rem] text-rose-600">기준 칸의 고를 항목에 없는 값이라 기안 화면에서 이 줄이 보이지 않습니다. [설정 열기]에서 지금 값에 다시 넣어 주세요.</div>}
           <div className="flex gap-1.5">
             {src && (
-              <button type="button" onClick={() => onOpenSource(src)} className="rounded-lg border border-indigo-300 px-2 py-0.5 text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50">
+              <button type="button" onClick={() => onOpenSource(src)} className="rounded-lg border border-indigo-300 px-2 py-0.5 text-[0.6875rem] font-semibold text-indigo-600 hover:bg-indigo-50">
                 설정 열기
               </button>
             )}
             <button
               type="button"
               onClick={() => onChange(setRowCondition(sheet, r1, r2, undefined))}
-              className="rounded-lg border border-border px-2 py-0.5 text-[11px] font-semibold text-ink2 hover:text-rose-600"
+              className="rounded-lg border border-border px-2 py-0.5 text-[0.6875rem] font-semibold text-ink2 hover:text-rose-600"
             >
               {rowsText}조건 풀기
             </button>
@@ -778,13 +778,13 @@ function RepeatPanel({ sheet, selection, onChange }: { sheet: Sheet; selection: 
   if (!current)
     return (
       <Fold title="반복 구간으로 지정" open={open} onToggle={() => setOpen((v) => !v)} flat>
-        <div className="text-[10.5px] leading-snug text-ink3">{help}</div>
+        <div className="text-[0.65625rem] leading-snug text-ink3">{help}</div>
         <div className="flex gap-1.5">
           <input className={inp} value={label} maxLength={30} onChange={(e) => setLabel(e.target.value)} placeholder="구간 이름(예: 품목)" />
           <button
             type="button"
             onClick={() => onChange(setRepeatSection(sheet, r1, r2, label || '반복 구간'))}
-            className="shrink-0 rounded-lg bg-violet-500 px-2.5 text-[11px] font-bold text-white hover:opacity-90"
+            className="shrink-0 rounded-lg bg-violet-500 px-2.5 text-[0.6875rem] font-bold text-white hover:opacity-90"
           >
             {r1 === r2 ? `${r1 + 1}행` : `${r1 + 1}~${r2 + 1}행`} 지정
           </button>
@@ -794,9 +794,9 @@ function RepeatPanel({ sheet, selection, onChange }: { sheet: Sheet; selection: 
   return (
     <div className="space-y-1">
       <Help text={help}>
-        <span className="text-[11px] font-bold text-ink2">반복 구간</span>
+        <span className="text-[0.6875rem] font-bold text-ink2">반복 구간</span>
       </Help>
-      <div className="text-[11px] text-ink3">
+      <div className="text-[0.6875rem] text-ink3">
         <span className="font-semibold text-violet-600">{current.label}</span> · {current.first + 1}~{current.last + 1}행
       </div>
       <div className="flex gap-1.5">
@@ -811,7 +811,7 @@ function RepeatPanel({ sheet, selection, onChange }: { sheet: Sheet; selection: 
         <button
           type="button"
           onClick={() => onChange(clearRepeatSection(sheet, current.id))}
-          className="shrink-0 rounded-lg border border-border px-2.5 text-[11px] font-semibold text-ink2 hover:text-rose-600"
+          className="shrink-0 rounded-lg border border-border px-2.5 text-[0.6875rem] font-semibold text-ink2 hover:text-rose-600"
         >
           해제
         </button>

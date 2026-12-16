@@ -33,8 +33,8 @@ export function MealTicketPrintSheet({ month, dates, people, byDate, summary, op
   return createPortal(
     <div className="approval-print hidden bg-white text-[#111] [print-color-adjust:exact] print:block">
       <style>{'@page { size: A4 landscape; margin: 10mm; }'}</style>
-      {/* 화면 글씨 배율(body zoom)을 되돌려 mm·pt 그대로 찍히게 */}
-      <div style={{ zoom: 'calc(1 / var(--font-scale, 1.48))' }} className="text-[7pt] leading-tight">
+      {/* mm·pt 그대로 찍히게 — 글자 크기 배율(rem)을 쓰지 않는다 */}
+      <div className="text-[7pt] leading-tight">
         <div className="mb-[3mm] flex items-end justify-between">
           <h1 className="text-[13pt] font-bold">
             식권 대장 — {month.slice(0, 4)}년 {Number(month.slice(5))}월

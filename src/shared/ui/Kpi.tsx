@@ -11,15 +11,15 @@ export function Kpi({ label, value, unit, delta, tone = 'ink' }: KpiProps) {
   const valColor = tone === 'teal' ? 'text-teal' : tone === 'blue' ? 'text-blue' : 'text-ink';
   return (
     <div className="min-w-0">
-      <div className="mb-1 text-[11px] font-semibold text-ink2">{label}</div>
+      <div className="mb-1 text-[0.6875rem] font-semibold text-ink2">{label}</div>
       <div className="flex items-baseline gap-1">
-        <span className={`text-[23px] font-extrabold tracking-tight tabular-nums ${valColor}`}>
+        <span className={`text-[1.4375rem] font-extrabold tracking-tight tabular-nums ${valColor}`}>
           {value}
         </span>
-        {unit && <span className="text-[11px] font-semibold text-ink3">{unit}</span>}
+        {unit && <span className="text-[0.6875rem] font-semibold text-ink3">{unit}</span>}
         {delta != null && (
           <span
-            className={`ml-0.5 text-[11px] font-bold ${delta >= 0 ? 'text-ok' : 'text-danger'}`}
+            className={`ml-0.5 text-[0.6875rem] font-bold ${delta >= 0 ? 'text-ok' : 'text-danger'}`}
           >
             {delta >= 0 ? '▲' : '▼'}
             {Math.abs(delta)}%

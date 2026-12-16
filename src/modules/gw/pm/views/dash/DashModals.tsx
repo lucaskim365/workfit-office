@@ -24,14 +24,14 @@ export function DeadlineListModal({ title, hint, groups, today, shortOf, onOpenS
 }) {
   const total = groups.reduce((a, g) => a + g.L.length, 0);
   return (
-    <Modal open onClose={onClose} width={900} title={`${title} — ${total}건`} footer={<><span className="flex-1 text-[11px] text-ink3">{hint}</span><Button onClick={onClose}>닫기</Button></>}>
+    <Modal open onClose={onClose} width={900} title={`${title} — ${total}건`} footer={<><span className="flex-1 text-[0.6875rem] text-ink3">{hint}</span><Button onClick={onClose}>닫기</Button></>}>
       {total ? (
         <div className="max-h-[60vh] overflow-auto">
           {groups.filter((g) => g.L.length).map((g) => (
             <div key={g.projectId} className="mb-3">
               <div className="mb-1 flex items-center gap-2">
                 <ProjectTag>{shortOf(g.projectId)}</ProjectTag>
-                <span className="text-[11px] text-ink3">{g.L.length}건</span>
+                <span className="text-[0.6875rem] text-ink3">{g.L.length}건</span>
                 <span className="flex-1" />
                 <Button size="sm" variant="secondary" onClick={() => onOpenSite(g.projectId)}>이 사업 화면에서 처리 ›</Button>
               </div>
@@ -82,19 +82,19 @@ export function PastModal({ rows, only, today, shortOf, onDone, onOpenTask, onOp
       title={`지난 기한 정리 — ${only ? shortOf(only) : '전체 사업'} ${total}건`}
       footer={(
         <>
-          <label className="flex items-center gap-1.5 text-[11.5px] text-ink2">완료한 날
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded border border-border px-1.5 py-0.5 text-[12px]" />
+          <label className="flex items-center gap-1.5 text-[0.71875rem] text-ink2">완료한 날
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded border border-border px-1.5 py-0.5 text-[0.75rem]" />
           </label>
-          {msg && <span className={`text-[11.5px] font-bold ${msg.bad ? 'text-danger' : 'text-ok'}`}>{msg.t}</span>}
+          {msg && <span className={`text-[0.71875rem] font-bold ${msg.bad ? 'text-danger' : 'text-ok'}`}>{msg.t}</span>}
           <span className="flex-1" />
           <Button variant="secondary" onClick={onClose}>닫기</Button>
           <Button onClick={() => void done()}>선택한 것 완료 처리</Button>
         </>
       )}
     >
-      <div className="mb-3 rounded-lg border border-blue/20 bg-blue-soft px-3 py-2 text-[12px] text-ink2">
+      <div className="mb-3 rounded-lg border border-blue/20 bg-blue-soft px-3 py-2 text-[0.75rem] text-ink2">
         이미 끝낸 일은 체크하고 <b>[선택한 것 완료 처리]</b>를 누르세요. 완료한 날을 알면 넣고, 모르면 오늘 날짜로 남습니다.
-        <div className="text-[11px] text-ink3">마일스톤은 업무 목록에서 업무를 완료하면 목록에서 빠집니다. (점검 판정 [결과 기록]은 사업별 화면에서)</div>
+        <div className="text-[0.6875rem] text-ink3">마일스톤은 업무 목록에서 업무를 완료하면 목록에서 빠집니다. (점검 판정 [결과 기록]은 사업별 화면에서)</div>
       </div>
       {groups.length ? (
         <div className="max-h-[55vh] overflow-auto">
@@ -102,11 +102,11 @@ export function PastModal({ rows, only, today, shortOf, onDone, onOpenTask, onOp
             <div key={g.k} className="mb-3">
               <div className="mb-1 flex items-center gap-2">
                 <ProjectTag>{shortOf(g.k)}</ProjectTag>
-                <span className="text-[11px] text-ink3">{g.L.length}건</span>
+                <span className="text-[0.6875rem] text-ink3">{g.L.length}건</span>
                 <span className="flex-1" />
                 <Button size="sm" variant="secondary" onClick={() => all(g.k, g.L)}>이 사업 체크할 수 있는 것 모두 선택</Button>
               </div>
-              <table className="w-full text-[12px]">
+              <table className="w-full text-[0.75rem]">
                 <tbody>
                   {g.L.map((x) => {
                     const key = keyOf(g.k, x);
@@ -150,18 +150,18 @@ export function TaskListModal({ title, hint, tasks, d, shortOf, extra, onOpenTas
 }) {
   const L = useMemo(() => [...tasks].sort((a, b) => (a.end < b.end ? -1 : 1)), [tasks]);
   return (
-    <Modal open onClose={onClose} width={860} title={`${title} ${L.length}건`} footer={<><span className="flex-1 text-[11px] text-ink3">{hint}</span><Button variant="secondary" onClick={onClose}>닫기</Button>{footer}</>}>
+    <Modal open onClose={onClose} width={860} title={`${title} ${L.length}건`} footer={<><span className="flex-1 text-[0.6875rem] text-ink3">{hint}</span><Button variant="secondary" onClick={onClose}>닫기</Button>{footer}</>}>
       {L.length ? (
         <div className="max-h-[60vh] overflow-auto">
           {L.map((t) => {
             const l = d.liveMap.get(t.id)!;
             return (
-              <button key={t.id} type="button" onClick={() => onOpenTask(t.id)} className="flex w-full items-center gap-2 border-b border-border py-2 text-left text-[12px] hover:bg-panel-alt">
+              <button key={t.id} type="button" onClick={() => onOpenTask(t.id)} className="flex w-full items-center gap-2 border-b border-border py-2 text-left text-[0.75rem] hover:bg-panel-alt">
                 <ProjectTag>{shortOf(t.projectId)}</ProjectTag>
-                <span className="w-[44px] flex-none text-ink3">{t.code}</span>
+                <span className="w-[2.75rem] flex-none text-ink3">{t.code}</span>
                 <span className="min-w-0 flex-1 truncate text-ink">{t.milestone ? '◆ ' : ''}{t.name}</span>
                 {extra?.(t)}
-                <span className="text-[11px] text-ink3">{l.status} · {l.pct}%</span>
+                <span className="text-[0.6875rem] text-ink3">{l.status} · {l.pct}%</span>
                 <DueCell t={t} l={l} today={d.today} />
               </button>
             );

@@ -14,7 +14,7 @@ export function UnpublishedYearNotice({ years, className = '' }: { years: string
   return (
     <div className={`flex flex-col gap-0.5 ${className}`}>
       {missing.map((y) => (
-        <p key={y} className="flex items-center gap-1.5 text-[11.5px] text-ink3">
+        <p key={y} className="flex items-center gap-1.5 text-[0.71875rem] text-ink3">
           <Info size={12} className="shrink-0" />
           {unpublishedNotice(y)}
         </p>

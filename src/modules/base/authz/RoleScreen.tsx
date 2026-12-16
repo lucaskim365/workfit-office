@@ -122,7 +122,7 @@ export default function RoleScreen() {
         }
       />
 
-      <div className="grid grid-cols-[280px_minmax(0,1fr)] items-start gap-3.5">
+      <div className="grid grid-cols-[17.5rem_minmax(0,1fr)] items-start gap-3.5">
         <RoleList roles={roles} selectedId={draft.id} onSelect={select} countOf={countOf} />
 
         <div className="flex min-w-0 flex-col gap-3.5">
@@ -153,17 +153,17 @@ export default function RoleScreen() {
           >
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] items-end gap-3.5">
               <label className="flex flex-col gap-1.5">
-                <span className="text-[11.5px] font-bold text-ink2">역할 이름</span>
+                <span className="text-[0.71875rem] font-bold text-ink2">역할 이름</span>
                 <TextField value={draft.name} disabled={draft.kind !== 'custom'} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               </label>
               <label className="flex flex-col gap-1.5">
-                <span className="text-[11.5px] font-bold text-ink2">설명</span>
+                <span className="text-[0.71875rem] font-bold text-ink2">설명</span>
                 <TextField value={draft.desc} onChange={(e) => setDraft({ ...draft, desc: e.target.value })} />
               </label>
               <div className="flex flex-col gap-1.5">
-                <span className="text-[11.5px] font-bold text-ink2">사용</span>
-                <div className="flex h-[38px] items-center">
-                  {draft.kind === 'custom' ? <Toggle on={draft.use} onChange={(v) => setDraft({ ...draft, use: v })} /> : <span className="text-[12px] text-ink3">항상 사용</span>}
+                <span className="text-[0.71875rem] font-bold text-ink2">사용</span>
+                <div className="flex h-[2.375rem] items-center">
+                  {draft.kind === 'custom' ? <Toggle on={draft.use} onChange={(v) => setDraft({ ...draft, use: v })} /> : <span className="text-[0.75rem] text-ink3">항상 사용</span>}
                 </div>
               </div>
             </div>
@@ -174,7 +174,7 @@ export default function RoleScreen() {
             title="권한"
             bodyClassName="p-0"
             action={
-              <div className="flex rounded-lg border border-border p-0.5 text-[11.5px] font-bold">
+              <div className="flex rounded-lg border border-border p-0.5 text-[0.71875rem] font-bold">
                 {(
                   [
                     ['work', '업무 권한', countIn(false)],
@@ -194,7 +194,7 @@ export default function RoleScreen() {
             }
           >
             {isSuper && tab === 'work' ? (
-              <div className="px-5 py-10 text-center text-[12.5px] text-ink3">
+              <div className="px-5 py-10 text-center text-[0.78125rem] text-ink3">
                 최고 관리자는 모든 업무 권한을 전사 범위로 갖습니다. 따로 지정할 필요가 없습니다.
               </div>
             ) : (
@@ -206,16 +206,16 @@ export default function RoleScreen() {
                 return (
                   <section key={area.id} className="border-t border-border first:border-t-0">
                     <div className="flex items-center justify-between gap-3 bg-panel-alt/60 px-5 py-2">
-                      <span className="text-[12px] font-extrabold text-navy">{area.name}</span>
+                      <span className="text-[0.75rem] font-extrabold text-navy">{area.name}</span>
                       <span className="flex items-center gap-3">
-                        <span className="text-[11px] tabular-nums text-ink3">
+                        <span className="text-[0.6875rem] tabular-nums text-ink3">
                           {on} / {perms.length}
                         </span>
                         {editable.length > 0 && (
                           <button
                             type="button"
                             onClick={() => toggleAll(editable, !allOn)}
-                            className="rounded-md border border-border bg-panel px-2.5 py-0.5 text-[11px] font-bold text-ink2 transition-colors hover:border-teal hover:text-teal"
+                            className="rounded-md border border-border bg-panel px-2.5 py-0.5 text-[0.6875rem] font-bold text-ink2 transition-colors hover:border-teal hover:text-teal"
                           >
                             {allOn ? '모두 해제' : '모두 선택'}
                           </button>
@@ -232,7 +232,7 @@ export default function RoleScreen() {
                           <li key={p.key} className="border-t border-border/60 first:border-t-0">
                             <label className={`flex items-center gap-3 px-5 py-2.5 ${disabled ? 'cursor-default' : 'cursor-pointer hover:bg-panel-alt/50'}`}>
                               <span
-                                className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] border transition-colors ${
+                                className={`grid h-[1.125rem] w-[1.125rem] shrink-0 place-items-center rounded-[0.3125rem] border transition-colors ${
                                   isOn ? (disabled ? 'border-teal/40 bg-teal/40 text-white' : 'border-teal bg-teal text-white') : 'border-border-hi bg-panel'
                                 } ${lock && !isOn ? 'opacity-40' : ''}`}
                               >
@@ -240,10 +240,10 @@ export default function RoleScreen() {
                               </span>
                               <input type="checkbox" className="sr-only" checked={isOn} disabled={disabled} onChange={(e) => toggle(p.key, e.target.checked)} />
                               <span className="min-w-0 flex-1">
-                                <span className={`block text-[12.5px] font-bold ${lock && !isOn ? 'text-ink3' : 'text-ink'}`}>{p.name}</span>
-                                <span className="block truncate text-[11px] text-ink3">{p.desc}</span>
+                                <span className={`block text-[0.78125rem] font-bold ${lock && !isOn ? 'text-ink3' : 'text-ink'}`}>{p.name}</span>
+                                <span className="block truncate text-[0.6875rem] text-ink3">{p.desc}</span>
                               </span>
-                              {viaImplied && <span className="shrink-0 text-[10.5px] text-ink3">{viaImplied}에 포함</span>}
+                              {viaImplied && <span className="shrink-0 text-[0.65625rem] text-ink3">{viaImplied}에 포함</span>}
                               {p.scoped && !isSuper && <Pill tone="info">범위 지정</Pill>}
                               {lock && lock !== '최고 관리자 고정' && <Pill tone="mute">{lock}</Pill>}
                             </label>
@@ -261,7 +261,7 @@ export default function RoleScreen() {
           <Card
             title={
               <span>
-                받는 대상 <span className="ml-1 text-[12px] font-semibold tabular-nums text-ink3">{countOf(draft)}명</span>
+                받는 대상 <span className="ml-1 text-[0.75rem] font-semibold tabular-nums text-ink3">{countOf(draft)}명</span>
               </span>
             }
             action={
@@ -276,9 +276,9 @@ export default function RoleScreen() {
             bodyClassName="p-0"
           >
             {isBase ? (
-              <div className="px-5 py-4 text-[12.5px] text-ink2">사용 중인 모든 직원이 자동으로 받습니다.</div>
+              <div className="px-5 py-4 text-[0.78125rem] text-ink2">사용 중인 모든 직원이 자동으로 받습니다.</div>
             ) : myAssignments.length === 0 ? (
-              <div className="px-5 py-8 text-center text-[12.5px] text-ink3">아직 이 역할을 받은 대상이 없습니다.</div>
+              <div className="px-5 py-8 text-center text-[0.78125rem] text-ink3">아직 이 역할을 받은 대상이 없습니다.</div>
             ) : (
               <ul className="m-0 list-none p-0">
                 {myAssignments.map((a) => {
@@ -290,11 +290,11 @@ export default function RoleScreen() {
                         <Icon size={14} />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[12.5px] font-bold text-ink">{t.main}</span>
-                        <span className="block truncate text-[11px] text-ink3">{t.sub}</span>
+                        <span className="block truncate text-[0.78125rem] font-bold text-ink">{t.main}</span>
+                        <span className="block truncate text-[0.6875rem] text-ink3">{t.sub}</span>
                       </span>
                       {!isSuper && draft.permissions.some((k) => PERMISSION_BY_KEY.get(k)?.scoped) && (
-                        <span className="shrink-0 text-[11.5px] text-ink2">범위 · {scopeText(a, authzOrg)}</span>
+                        <span className="shrink-0 text-[0.71875rem] text-ink2">범위 · {scopeText(a, authzOrg)}</span>
                       )}
                     </li>
                   );
@@ -341,7 +341,7 @@ export default function RoleScreen() {
           </>
         }
       >
-        <p className="text-[13px] leading-relaxed text-ink2">
+        <p className="text-[0.8125rem] leading-relaxed text-ink2">
           <b className="text-ink">{draft.name}</b> 역할을 삭제하면 이 역할을 받은 {countOf(draft)}명이 이 역할의 권한을 잃습니다.
         </p>
       </Modal>
@@ -400,7 +400,7 @@ function NewRoleDialog({
     >
       <div className="flex flex-col gap-4">
         <div>
-          <div className="mb-2 text-[11.5px] font-bold text-ink2">시작할 모양</div>
+          <div className="mb-2 text-[0.71875rem] font-bold text-ink2">시작할 모양</div>
           <div className="grid grid-cols-2 gap-2">
             {ROLE_TEMPLATES.map((t) => (
               <button
@@ -409,19 +409,19 @@ function NewRoleDialog({
                 onClick={() => pick(t.id)}
                 className={`rounded-lg border px-3 py-2.5 text-left transition-colors ${tpl === t.id ? 'border-teal bg-teal-soft/40' : 'border-border hover:border-border-hi'}`}
               >
-                <span className={`block text-[12.5px] font-bold ${tpl === t.id ? 'text-teal' : 'text-ink'}`}>{t.name}</span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-ink3">{t.desc}</span>
+                <span className={`block text-[0.78125rem] font-bold ${tpl === t.id ? 'text-teal' : 'text-ink'}`}>{t.name}</span>
+                <span className="mt-0.5 block text-[0.6875rem] leading-snug text-ink3">{t.desc}</span>
               </button>
             ))}
           </div>
         </div>
         <label className="flex flex-col gap-1.5">
-          <span className="text-[11.5px] font-bold text-ink2">역할 이름</span>
+          <span className="text-[0.71875rem] font-bold text-ink2">역할 이름</span>
           <TextField value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 결재 관리자" />
-          {dup && <span className="text-[11px] text-danger">같은 이름의 역할이 이미 있습니다.</span>}
+          {dup && <span className="text-[0.6875rem] text-danger">같은 이름의 역할이 이미 있습니다.</span>}
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-[11.5px] font-bold text-ink2">설명</span>
+          <span className="text-[0.71875rem] font-bold text-ink2">설명</span>
           <TextField value={desc} onChange={(e) => setDesc(e.target.value)} />
         </label>
       </div>

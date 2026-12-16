@@ -132,7 +132,7 @@ export default function SignaturePad({ onSave, onCancel, saving = false }: Signa
   return (
     <div className="flex flex-col gap-3">
       {/* 좁은 휴대폰 화면에서도 넘치지 않게 최대 300px 안에서 줄어든다(좌표는 실제 크기 비율로 환산). */}
-      <div className="relative w-full max-w-[300px]">
+      <div className="relative w-full max-w-[18.75rem]">
         <canvas
           ref={canvasRef}
           width={300}
@@ -155,7 +155,7 @@ export default function SignaturePad({ onSave, onCancel, saving = false }: Signa
           <div className="absolute top-0 bottom-0 left-1/2 w-0 border-l border-dashed border-border-hi/75 -translate-x-1/2" />
         </div>
         {!hasDrawn && (
-          <div className="absolute inset-0 pointer-events-none flex items-center justify-center text-[11px] text-ink3 z-10">
+          <div className="absolute inset-0 pointer-events-none flex items-center justify-center text-[0.6875rem] text-ink3 z-10">
             여기에 마우스나 손가락으로 서명해 주세요.
           </div>
         )}
@@ -165,14 +165,14 @@ export default function SignaturePad({ onSave, onCancel, saving = false }: Signa
         <button
           onClick={handleSave}
           disabled={!hasDrawn || saving}
-          className="rounded-lg bg-teal px-3 py-1.5 text-[11.5px] font-bold text-white hover:opacity-90 disabled:opacity-50"
+          className="rounded-lg bg-teal px-3 py-1.5 text-[0.71875rem] font-bold text-white hover:opacity-90 disabled:opacity-50"
         >
           {saving ? '저장 중…' : '서명 저장'}
         </button>
         <button
           onClick={clearCanvas}
           disabled={!hasDrawn || saving}
-          className="rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[11.5px] font-semibold text-ink hover:bg-border-hi/20 disabled:opacity-50"
+          className="rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[0.71875rem] font-semibold text-ink hover:bg-border-hi/20 disabled:opacity-50"
         >
           지우기
         </button>
@@ -180,7 +180,7 @@ export default function SignaturePad({ onSave, onCancel, saving = false }: Signa
           <button
             onClick={onCancel}
             disabled={saving}
-            className="rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[11.5px] font-semibold text-ink hover:bg-border-hi/20 disabled:opacity-50"
+            className="rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[0.71875rem] font-semibold text-ink hover:bg-border-hi/20 disabled:opacity-50"
           >
             취소
           </button>

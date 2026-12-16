@@ -49,8 +49,8 @@ function ResourceEditor({ actor, canManage, resource, users, departments, onClos
   const cancelUpcoming = useCancelUpcomingByResource();
   const suspending = Boolean(resource && resource.status === 'ACTIVE' && draft.status !== 'ACTIVE');
   const set = <K extends keyof ResourceDraft>(key: K, value: ResourceDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
-  const inputClass = 'h-9 w-full rounded-lg border border-border bg-panel px-3 text-[11px] text-ink outline-none focus:border-teal';
-  const labelClass = 'mb-1.5 block text-[10px] font-bold text-ink2';
+  const inputClass = 'h-9 w-full rounded-lg border border-border bg-panel px-3 text-[0.6875rem] text-ink outline-none focus:border-teal';
+  const labelClass = 'mb-1.5 block text-[0.625rem] font-bold text-ink2';
 
   const save = async (cancelReservations: boolean) => {
     setError('');
@@ -109,7 +109,7 @@ function ResourceEditor({ actor, canManage, resource, users, departments, onClos
         <label><span className={labelClass}>분류</span><select value={draft.typeCode} onChange={(event) => { const typeCode = event.target.value as ResourceType; setDraft((current) => ({ ...current, typeCode, capacity: typeCode === 'ROOM' ? (current.capacity ?? 1) : null })); }} className={inputClass}>{Object.entries(RESOURCE_TYPE_LABELS).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</select></label>
         <label><span className={labelClass}>예약 방식</span><select value={draft.bookingMode} onChange={(event) => { const mode = event.target.value as ResourceBookingMode; setDraft((current) => ({ ...current, bookingMode: mode, totalQuantity: mode === 'TIME_SLOT' ? 1 : Math.max(1, current.totalQuantity) })); }} className={inputClass}><option value="TIME_SLOT">시간형</option><option value="QUANTITY">수량형</option></select></label>
         <label className="sm:col-span-2"><span className={labelClass}>위치</span><input required value={draft.location} onChange={(event) => set('location', event.target.value)} className={inputClass} /></label>
-        <label className="sm:col-span-2"><span className={labelClass}>설명</span><textarea rows={2} value={draft.description} onChange={(event) => set('description', event.target.value)} className="w-full resize-none rounded-lg border border-border bg-panel px-3 py-2 text-[11px] outline-none focus:border-teal" /></label>
+        <label className="sm:col-span-2"><span className={labelClass}>설명</span><textarea rows={2} value={draft.description} onChange={(event) => set('description', event.target.value)} className="w-full resize-none rounded-lg border border-border bg-panel px-3 py-2 text-[0.6875rem] outline-none focus:border-teal" /></label>
         {draft.typeCode === 'ROOM' && <label><span className={labelClass}>수용 인원</span><input type="number" min={1} required value={draft.capacity ?? 1} onChange={(event) => set('capacity', Number(event.target.value))} className={inputClass} /></label>}
         {draft.bookingMode === 'QUANTITY' && <label><span className={labelClass}>전체 수량</span><input type="number" min={1} required value={draft.totalQuantity} onChange={(event) => set('totalQuantity', Number(event.target.value))} className={inputClass} /></label>}
         <label><span className={labelClass}>단위</span><input required value={draft.unitCode} onChange={(event) => set('unitCode', event.target.value)} className={inputClass} /></label>
@@ -120,19 +120,19 @@ function ResourceEditor({ actor, canManage, resource, users, departments, onClos
       </div>
 
       <div>
-        <div className="mb-3 text-[11px] font-extrabold text-ink">예약 정책</div>
+        <div className="mb-3 text-[0.6875rem] font-extrabold text-ink">예약 정책</div>
         <div className="grid gap-3 sm:grid-cols-3">
           {/* 시간 단위·이용시간·운영시간은 예약 판정에 쓰지 않는다(2026-10-15) — 입력을 두지 않는다. */}
           <label><span className={labelClass}>예약 가능(일)</span><input type="number" min={0} required value={draft.maxAdvanceDays} onChange={(event) => set('maxAdvanceDays', Number(event.target.value))} className={inputClass} /></label>
-          <div><span className={labelClass}>변경·취소 가능 시간</span><p className="text-[11px] text-ink2">예약 시작 전까지 가능</p></div>
+          <div><span className={labelClass}>변경·취소 가능 시간</span><p className="text-[0.6875rem] text-ink2">예약 시작 전까지 가능</p></div>
           <label><span className={labelClass}>앞 버퍼(분)</span><input type="number" min={0} required value={draft.bufferBeforeMinutes} onChange={(event) => set('bufferBeforeMinutes', Number(event.target.value))} className={inputClass} /></label>
           <label><span className={labelClass}>뒤 버퍼(분)</span><input type="number" min={0} required value={draft.bufferAfterMinutes} onChange={(event) => set('bufferAfterMinutes', Number(event.target.value))} className={inputClass} /></label>
         </div>
       </div>
 
-      {error && <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-[11px] font-semibold text-red-500">{error}</div>}
+      {error && <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-[0.6875rem] font-semibold text-red-500">{error}</div>}
       {affectedCount > 0 && suspending && (
-        <div className="space-y-2.5 rounded-lg border border-amber/30 bg-amber-soft/25 px-3 py-3 text-[11px] text-ink2">
+        <div className="space-y-2.5 rounded-lg border border-amber/30 bg-amber-soft/25 px-3 py-3 text-[0.6875rem] text-ink2">
           <div className="font-bold text-amber">예정된 예약 {affectedCount}건이 있습니다.</div>
           <div>자원을 &lsquo;{RESOURCE_STATUS_LABELS[draft.status]}&rsquo;(으)로 바꾸면 새 예약은 막히지만, 이미 잡힌 예약은 그대로 남습니다. 함께 취소할까요?</div>
           <div className="flex flex-wrap justify-end gap-2">
@@ -180,16 +180,16 @@ export default function ResourceAdmin({ actor, resources, users, departments }: 
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-[13px] font-bold text-ink">자원 기준정보</div>
-          <div className="mt-1 text-[10px] text-ink3">회의실, 차량, 공용장비 마스터 정보를 등록, 수정 또는 삭제합니다.</div>
+          <div className="text-[0.8125rem] font-bold text-ink">자원 기준정보</div>
+          <div className="mt-1 text-[0.625rem] text-ink3">회의실, 차량, 공용장비 마스터 정보를 등록, 수정 또는 삭제합니다.</div>
         </div>
         {canManage && <Button onClick={() => setEditing('new')} variant="primary">+ 자원 추가</Button>}
       </div>
-      {listError && <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-[11px] font-semibold text-red-500">{listError}</div>}
+      {listError && <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-[0.6875rem] font-semibold text-red-500">{listError}</div>}
       <div className="overflow-x-auto rounded-xl border border-border bg-panel shadow-sm">
-        <table className="min-w-[900px] w-full border-collapse text-left text-[11px]">
+        <table className="min-w-[56.25rem] w-full border-collapse text-left text-[0.6875rem]">
           <thead>
-            <tr className="border-b border-border bg-panel-alt/60 text-[10px] font-bold text-ink3">
+            <tr className="border-b border-border bg-panel-alt/60 text-[0.625rem] font-bold text-ink3">
               <th className="px-4 py-3">코드·자원명</th>
               <th className="px-4 py-3">분류</th>
               <th className="px-4 py-3">위치</th>
@@ -204,7 +204,7 @@ export default function ResourceAdmin({ actor, resources, users, departments }: 
               <tr key={resource.id} className="hover:bg-panel-alt/30">
                 <td className="px-4 py-3">
                   <div className="font-bold text-ink">{resource.name}</div>
-                  <div className="mt-0.5 font-mono text-[9px] text-ink3">{resource.code}</div>
+                  <div className="mt-0.5 font-mono text-[0.5625rem] text-ink3">{resource.code}</div>
                 </td>
                 <td className="px-4 py-3 text-ink2">{RESOURCE_TYPE_LABELS[resource.typeCode]}</td>
                 <td className="px-4 py-3 text-ink2">{resource.location}</td>
@@ -212,7 +212,7 @@ export default function ResourceAdmin({ actor, resources, users, departments }: 
                   <div className="font-semibold text-ink2">
                     {resource.bookingMode === 'TIME_SLOT' ? '시간형' : `수량형 · ${resource.totalQuantity}${resource.unitCode}`}
                   </div>
-                  <div className="mt-0.5 text-[9px] text-ink3">
+                  <div className="mt-0.5 text-[0.5625rem] text-ink3">
                     {resource.approvalMode === 'INSTANT' ? '즉시 확정' : '승인 필요'}
                   </div>
                 </td>
@@ -241,7 +241,7 @@ export default function ResourceAdmin({ actor, resources, users, departments }: 
           </tbody>
         </table>
       </div>
-      <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? '자원 추가' : '자원 수정'} width={Math.min(720, window.innerWidth - 32)}>
+      <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? '자원 추가' : '자원 수정'} width={720}>
         {editing && <ResourceEditor key={editing === 'new' ? 'new' : editing.id} actor={actor} canManage={canManage} resource={editing === 'new' ? undefined : editing} users={users} departments={departments} onClose={() => setEditing(null)} />}
       </Modal>
     </div>

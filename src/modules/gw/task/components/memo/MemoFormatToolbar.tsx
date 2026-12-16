@@ -114,7 +114,7 @@ export function MemoFormatToolbar({ editor, size = 'sm' }: { editor: Editor | nu
                 editor?.chain().focus().unsetColor().run();
                 setShowColors(false);
               }}
-              className="ml-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-ink2 hover:bg-panel-alt"
+              className="ml-1 rounded-md px-1.5 py-0.5 text-[0.625rem] font-bold text-ink2 hover:bg-panel-alt"
             >
               기본
             </button>

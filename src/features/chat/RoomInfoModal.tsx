@@ -107,12 +107,12 @@ export function RoomInfoModal({
         className={`w-full bg-panel shadow-xl ${sheet ? 'rounded-t-2xl px-5 pt-4' : 'max-w-sm rounded-xl px-5 pt-4'}`}
         style={sheet ? { paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' } : { paddingBottom: '1rem' }}
       >
-        <div className="mb-3 text-[14px] font-bold text-ink">{title}</div>
+        <div className="mb-3 text-[0.875rem] font-bold text-ink">{title}</div>
 
         {/* 사진 — 없으면 목록에 보일 기본 표시 */}
         <div className="mb-4 flex items-center gap-3">
           <div
-            className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[14px] text-[22px] font-bold"
+            className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[0.875rem] text-[1.375rem] font-bold"
             style={{ background: avatar.color + '22', color: avatar.color }}
           >
             {avatar.label}
@@ -124,7 +124,7 @@ export function RoomInfoModal({
                 type="button"
                 disabled={pending}
                 onClick={() => fileRef.current?.click()}
-                className="rounded-lg border border-border px-2.5 py-1.5 text-[12px] font-semibold text-ink hover:bg-panel-alt disabled:opacity-50"
+                className="rounded-lg border border-border px-2.5 py-1.5 text-[0.75rem] font-semibold text-ink hover:bg-panel-alt disabled:opacity-50"
               >
                 사진 {previewPhoto ? '바꾸기' : '넣기'}
               </button>
@@ -134,7 +134,7 @@ export function RoomInfoModal({
                   disabled={pending}
                   // 방금 고른 사진이면 고르기만 취소(원래 사진으로), 원래 사진이면 지운다
                   onClick={() => setPhoto(photo ? undefined : null)}
-                  className="rounded-lg border border-border px-2.5 py-1.5 text-[12px] text-ink2 hover:bg-panel-alt disabled:opacity-50"
+                  className="rounded-lg border border-border px-2.5 py-1.5 text-[0.75rem] text-ink2 hover:bg-panel-alt disabled:opacity-50"
                 >
                   {photo && room?.photoUrl ? '원래 사진으로' : '지우기'}
                 </button>
@@ -152,14 +152,14 @@ export function RoomInfoModal({
               />
             </div>
           ) : (
-            <div className="text-[11.5px] text-ink3">{isDept ? '부서방 사진은 관리자가 바꿀 수 있어요.' : ''}</div>
+            <div className="text-[0.71875rem] text-ink3">{isDept ? '부서방 사진은 관리자가 바꿀 수 있어요.' : ''}</div>
           )}
         </div>
 
         {/* 종류 — 부서방은 부서 정보를 따라가서 없다 */}
         {!isDept && (
           <div className="mb-3">
-            <div className="mb-1 text-[11.5px] font-semibold text-ink2">종류</div>
+            <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">종류</div>
             <div className={access.kind ? '' : 'pointer-events-none opacity-60'}>
               <RoomKindPicker value={kind} onChange={setKind} />
             </div>
@@ -167,26 +167,26 @@ export function RoomInfoModal({
         )}
 
         <div className="mb-4">
-          <div className="mb-1 text-[11.5px] font-semibold text-ink2">이름</div>
+          <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">이름</div>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit(); }}
             readOnly={!access.name}
             placeholder={kind === 'project' ? '기업명_사업구분 (예: 다우텔레콤_K방산)' : namePlaceholder || '방 이름'}
-            className="w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[13px] text-ink outline-none placeholder:text-ink3 read-only:bg-panel-alt read-only:text-ink2 focus:border-[#4ea8de]"
+            className="w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none placeholder:text-ink3 read-only:bg-panel-alt read-only:text-ink2 focus:border-[#4ea8de]"
           />
-          {isDept && <div className="mt-1 text-[11px] text-ink3">부서방 이름은 부서 이름을 따라갑니다.</div>}
+          {isDept && <div className="mt-1 text-[0.6875rem] text-ink3">부서방 이름은 부서 이름을 따라갑니다.</div>}
         </div>
 
-        {!editable && <div className="mb-3 text-[11.5px] text-ink3">방장(만든 사람)과 관리자만 바꿀 수 있어요.</div>}
+        {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">방장(만든 사람)과 관리자만 바꿀 수 있어요.</div>}
 
         <div className="flex justify-end gap-2">
           <button
             type="button"
             disabled={pending}
             onClick={onClose}
-            className="rounded-lg px-3.5 py-2 text-[12.5px] font-semibold text-ink2 hover:bg-panel-alt disabled:opacity-50"
+            className="rounded-lg px-3.5 py-2 text-[0.78125rem] font-semibold text-ink2 hover:bg-panel-alt disabled:opacity-50"
           >
             {editable ? '취소' : '닫기'}
           </button>
@@ -195,7 +195,7 @@ export function RoomInfoModal({
               type="button"
               disabled={pending}
               onClick={submit}
-              className="rounded-lg px-3.5 py-2 text-[12.5px] font-bold text-white disabled:opacity-50"
+              className="rounded-lg px-3.5 py-2 text-[0.78125rem] font-bold text-white disabled:opacity-50"
               style={{ background: '#4ea8de' }}
             >
               {pending ? (mode === 'create' ? '만드는 중…' : '저장 중…') : mode === 'create' ? '만들기' : '저장'}

@@ -115,7 +115,7 @@ export default function XlsxScreen({ file, onClose }: { file: ViewerFile; onClos
                 key={i}
                 type="button"
                 onClick={() => setSheetIdx(i)}
-                className={`shrink-0 rounded-md px-3 py-1 text-[12px] font-semibold ${i === sheetIdx ? 'bg-white text-[#222]' : 'bg-white/10 text-white/80'}`}
+                className={`shrink-0 rounded-md px-3 py-1 text-[0.75rem] font-semibold ${i === sheetIdx ? 'bg-white text-[#222]' : 'bg-white/10 text-white/80'}`}
               >
                 {n || `시트${i + 1}`}
               </button>
@@ -136,12 +136,12 @@ export default function XlsxScreen({ file, onClose }: { file: ViewerFile; onClos
             <ViewerError file={file} message={error} />
           </div>
         ) : !loaded ? (
-          <div className="py-16 text-center text-[13px] text-[#666]">엑셀을 여는 중…</div>
+          <div className="py-16 text-center text-[0.8125rem] text-[#666]">엑셀을 여는 중…</div>
         ) : empty ? (
-          <div className="py-16 text-center text-[13px] text-[#666]">이 시트에는 보일 내용이 없습니다(도형·차트는 앱에서 보이지 않습니다).</div>
+          <div className="py-16 text-center text-[0.8125rem] text-[#666]">이 시트에는 보일 내용이 없습니다(도형·차트는 앱에서 보이지 않습니다).</div>
         ) : (
           <>
-            {loaded.cut && <div className="mb-2 rounded bg-amber-100 px-2 py-1 text-[11px] text-amber-800">{loaded.cut} 전체는 [저장]해서 엑셀에서 보세요.</div>}
+            {loaded.cut && <div className="mb-2 rounded bg-amber-100 px-2 py-1 text-[0.6875rem] text-amber-800">{loaded.cut} 전체는 [저장]해서 엑셀에서 보세요.</div>}
             <div ref={contentRef} className="relative bg-white" style={{ zoom, width: layout.width, height: layout.height }}>
               {loaded.sheet && <SheetView sheet={loaded.sheet} />}
               {layout.pics.map((p, i) => (

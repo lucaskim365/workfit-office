@@ -95,13 +95,13 @@ function RoomFilterChips({ value, onChange, unread }: { value: RoomFilter; onCha
             role="tab"
             aria-selected={on}
             onClick={() => onChange(f.key)}
-            className={`flex items-center gap-1 rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-colors ${
+            className={`flex items-center gap-1 rounded-full border px-3 py-1 text-[0.71875rem] font-semibold transition-colors ${
               on ? 'border-[#4ea8de] bg-[#4ea8de] text-white' : 'border-border bg-white text-ink2 hover:bg-panel-alt'
             }`}
           >
             {f.label}
             {n > 0 && (
-              <span className={`grid h-[15px] min-w-[15px] place-items-center rounded-full px-1 text-[9px] font-extrabold ${on ? 'bg-white text-[#4ea8de]' : 'bg-[#ff4d4f] text-white'}`}>
+              <span className={`grid h-[0.9375rem] min-w-[0.9375rem] place-items-center rounded-full px-1 text-[0.5625rem] font-extrabold ${on ? 'bg-white text-[#4ea8de]' : 'bg-[#ff4d4f] text-white'}`}>
                 {n > 99 ? '99+' : n}
               </span>
             )}
@@ -297,7 +297,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="이름, 채팅방 검색"
-            className="w-full bg-transparent text-[12px] text-ink outline-none placeholder:text-ink3"
+            className="w-full bg-transparent text-[0.75rem] text-ink outline-none placeholder:text-ink3"
           />
         </div>
         <button
@@ -312,7 +312,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
         <button
           onClick={() => setComposing(true)}
           title="새 대화"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[20px] leading-none text-white transition-all active:scale-95"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[1.25rem] leading-none text-white transition-all active:scale-95"
           style={{ background: '#4ea8de' }}
         >
           ＋
@@ -325,7 +325,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
 
       <div className="menu-scroll flex-1 overflow-y-auto">
         {visibleRooms.length === 0 ? (
-          <div className="py-12 text-center text-[12.5px] text-ink3">{roomFilter === 'project' ? '과제방이 없습니다.' : '개설된 대화방이 없습니다.'}</div>
+          <div className="py-12 text-center text-[0.78125rem] text-ink3">{roomFilter === 'project' ? '과제방이 없습니다.' : '개설된 대화방이 없습니다.'}</div>
         ) : (
           visibleRooms.map((r) => {
             const display = getRoomDisplayName(r, me, users);
@@ -370,9 +370,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                 onClick={() => setOpenRoomId(r.id)}
                 onContextMenu={(e) => {
                   e.preventDefault();
-                  // 화면 배율(body zoom) 안의 고정 위치라 좌표를 배율로 나눈다
-                  const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--font-scale')) || 1;
-                  setRoomMenu({ roomId: r.id, x: e.clientX / zoom, y: e.clientY / zoom });
+                  setRoomMenu({ roomId: r.id, x: e.clientX, y: e.clientY });
                 }}
                 className={`group relative flex items-center gap-3 border-b border-border px-4 py-3 hover:bg-panel-alt cursor-pointer ${pinned ? 'bg-amber-50/60 dark:bg-amber-500/5' : ''} ${dragPinId === r.id ? 'opacity-40' : ''}`}
               >
@@ -389,7 +387,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                   title={pinned ? '고정 해제' : '상단 고정'}
                   aria-label={pinned ? '고정 해제' : '상단 고정'}
                   aria-pressed={pinned}
-                  className={`absolute left-1 top-1 z-10 grid h-5 w-5 place-items-center rounded text-[11px] leading-none transition-opacity hover:bg-black/5 ${
+                  className={`absolute left-1 top-1 z-10 grid h-5 w-5 place-items-center rounded text-[0.6875rem] leading-none transition-opacity hover:bg-black/5 ${
                     pinned ? 'opacity-100' : 'opacity-0 grayscale group-hover:opacity-60 hover:!opacity-100'
                   }`}
                 >
@@ -398,7 +396,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                 <ListThumb room={r} me={me} meName={meName} otherId={otherId ?? null} display={display}>
                   <span
                     style={{ background: thumb.bg, color: thumb.text }}
-                    className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[10px] text-[15px] font-bold"
+                    className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[0.625rem] text-[0.9375rem] font-bold"
                   >
                     {isSelf ? '나' : isDirect ? display[0] : project ? project.label : '👥'}
                     <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
@@ -409,16 +407,16 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="truncate text-[12.5px] font-bold text-ink">{display}</span>
+                      <span className="truncate text-[0.78125rem] font-bold text-ink">{display}</span>
                       {isDirect && <BirthdayMark userId={otherId} />}
                       {isDirect && otherPresence && otherPresence.status !== 'OFFLINE' && (
                         <PresenceBadge presence={otherPresence} showMessage={false} size="xs" />
                       )}
                     </div>
-                    <span className="shrink-0 text-[10px] text-ink3">{fmtTime(r.lastMessage?.at)}</span>
+                    <span className="shrink-0 text-[0.625rem] text-ink3">{fmtTime(r.lastMessage?.at)}</span>
                   </div>
                   <div className="mt-0.5 flex items-center justify-between gap-2">
-                    <span className="truncate text-[11.5px] text-ink3">
+                    <span className="truncate text-[0.71875rem] text-ink3">
                       {isDirect && otherPresence?.message ? (
                         <span className="text-teal font-semibold mr-1">[{otherPresence.message}]</span>
                       ) : null}
@@ -435,7 +433,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                       )}
                     </span>
                     {n > 0 && (
-                      <span className="grid h-[16px] min-w-[16px] shrink-0 place-items-center rounded-full bg-[#ff4d4f] px-1.5 text-[8.5px] font-extrabold text-white shadow-[0_2px_6px_rgba(255,77,79,0.3)] select-none">
+                      <span className="grid h-[1rem] min-w-[1rem] shrink-0 place-items-center rounded-full bg-[#ff4d4f] px-1.5 text-[0.53125rem] font-extrabold text-white shadow-[0_0.125rem_0.375rem_rgba(255,77,79,0.3)] select-none">
                         {n}
                       </span>
                     )}
@@ -464,7 +462,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
           role="menu"
           onMouseDown={(e) => e.stopPropagation()}
           style={{ left: roomMenu.x, top: roomMenu.y }}
-          className="fixed z-[200] w-40 overflow-hidden rounded-lg border border-border bg-panel py-1 text-[12px] shadow-xl"
+          className="fixed z-[200] w-40 overflow-hidden rounded-lg border border-border bg-panel py-1 text-[0.75rem] shadow-xl"
         >
           <button
             type="button"
@@ -538,7 +536,7 @@ function ListThumb({ room, me, meName, otherId, display, children }: { room: Cha
         else openRoomCard?.(room.id, e.currentTarget);
       }}
       title={isSelf ? '내 프로필' : isDirect ? `${display} 프로필` : '방 정보'}
-      className="relative shrink-0 cursor-pointer rounded-[10px] hover:ring-2 hover:ring-[#4ea8de]/50"
+      className="relative shrink-0 cursor-pointer rounded-[0.625rem] hover:ring-2 hover:ring-[#4ea8de]/50"
     >
       {children}
     </button>
@@ -897,8 +895,8 @@ function MessengerThread({
           className="absolute inset-0 z-[60] flex flex-col items-center justify-center bg-[#f2f8fc]/95 backdrop-blur-xs border-2 border-dashed border-amber m-2 rounded-2xl"
         >
           <Download size={32} className="text-amber mb-2" />
-          <div className="text-[13px] font-extrabold text-[#1c2536]">여기에 파일을 놓아 전송</div>
-          <div className="text-[10.5px] text-ink3 mt-1">최대 {Math.floor(MAX_ATTACHMENT_BYTES / 1024 / 1024)}MB</div>
+          <div className="text-[0.8125rem] font-extrabold text-[#1c2536]">여기에 파일을 놓아 전송</div>
+          <div className="text-[0.65625rem] text-ink3 mt-1">최대 {Math.floor(MAX_ATTACHMENT_BYTES / 1024 / 1024)}MB</div>
         </div>
       )}
 
@@ -918,12 +916,12 @@ function MessengerThread({
               <>
                 <div className="fixed inset-0 z-20" onClick={closeMemberList} />
                 <div className="absolute left-2 right-2 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-border bg-panel p-2 shadow-lg">
-                  <div className="px-1.5 pb-1.5 text-[11px] font-bold text-ink2">참여자 {memberDetails.length}</div>
+                  <div className="px-1.5 pb-1.5 text-[0.6875rem] font-bold text-ink2">참여자 {memberDetails.length}</div>
                   {memberDetails.map((m) => {
                     const p = presenceMap[m.id];
                     const menuOpenHere = memberMenu === m.id;
                     return (
-                      <div key={m.id} className="relative flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-[11.5px] hover:bg-panel-alt/60">
+                      <div key={m.id} className="relative flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-[0.71875rem] hover:bg-panel-alt/60">
                         <button
                           type="button"
                           disabled={!openProfile}
@@ -932,7 +930,7 @@ function MessengerThread({
                           className="flex min-w-0 cursor-pointer items-center gap-2 text-left disabled:cursor-default"
                         >
                           <div className="relative shrink-0">
-                            <span style={{ backgroundColor: getAvatarStyle(m.id).bg, color: getAvatarStyle(m.id).text }} className="relative overflow-hidden grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold">
+                            <span style={{ backgroundColor: getAvatarStyle(m.id).bg, color: getAvatarStyle(m.id).text }} className="relative overflow-hidden grid h-6 w-6 place-items-center rounded-full text-[0.625rem] font-bold">
                               {m.name?.[0] ?? '?'}
                               <ChatAvatarPhoto userId={m.id} />
                             </span>
@@ -940,7 +938,7 @@ function MessengerThread({
                           </div>
                           <span className="font-semibold text-ink truncate">{m.name}</span>
                           <BirthdayMark userId={m.id} />
-                          <span className="truncate text-[10px] text-ink3">{m.position ?? ''}{m.dept ? ` · ${m.dept}` : ''}</span>
+                          <span className="truncate text-[0.625rem] text-ink3">{m.position ?? ''}{m.dept ? ` · ${m.dept}` : ''}</span>
                         </button>
                         <div className="flex shrink-0 items-center gap-1">
                           {p && <PresenceBadge presence={p} showMessage={false} size="xs" />}
@@ -965,22 +963,22 @@ function MessengerThread({
                               <button
                                 type="button"
                                 onClick={() => setConfirmKick(true)}
-                                className="block w-full rounded-md px-2.5 py-1.5 text-left text-[12px] text-danger hover:bg-panel-alt"
+                                className="block w-full rounded-md px-2.5 py-1.5 text-left text-[0.75rem] text-danger hover:bg-panel-alt"
                               >
                                 내보내기
                               </button>
                             ) : (
                               <div className="px-2 py-1.5">
-                                <div className="text-[11.5px] text-ink">{m.name}님을 내보낼까요?</div>
+                                <div className="text-[0.71875rem] text-ink">{m.name}님을 내보낼까요?</div>
                                 <div className="mt-1.5 flex justify-end gap-1">
-                                  <button type="button" onClick={() => setMemberMenu(null)} className="rounded-md px-2 py-1 text-[11px] text-ink2 hover:bg-panel-alt">
+                                  <button type="button" onClick={() => setMemberMenu(null)} className="rounded-md px-2 py-1 text-[0.6875rem] text-ink2 hover:bg-panel-alt">
                                     취소
                                   </button>
                                   <button
                                     type="button"
                                     disabled={kick.isPending}
                                     onClick={() => void onKick(m.id, m.name)}
-                                    className="rounded-md bg-danger px-2 py-1 text-[11px] font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                    className="rounded-md bg-danger px-2 py-1 text-[0.6875rem] font-semibold text-white hover:opacity-90 disabled:opacity-50"
                                   >
                                     내보내기
                                   </button>
@@ -995,7 +993,7 @@ function MessengerThread({
                 </div>
               </>
             )}
-            <button onClick={onBack} title="목록" className="grid h-7 w-7 place-items-center rounded-lg text-[16px] text-ink2 hover:bg-panel-alt">←</button>
+            <button onClick={onBack} title="목록" className="grid h-7 w-7 place-items-center rounded-lg text-[1rem] text-ink2 hover:bg-panel-alt">←</button>
             <div className="relative shrink-0">
               {/* 방 사진 — 단체방은 방 명함, 1:1은 상대 명함, 나와의 채팅은 내 명함(참여자 목록은 'N명 ▼') */}
               <button
@@ -1007,7 +1005,7 @@ function MessengerThread({
                   else if (otherId) openProfile?.(otherId, e.currentTarget, displayName);
                 }}
                 title={isSelf ? '내 프로필' : isDirect ? `${displayName} 프로필` : hasRoomInfo(room) ? '방 정보' : '참여자 목록 보기'}
-                className="relative overflow-hidden grid h-8 w-8 cursor-pointer place-items-center rounded-[10px] text-[14px] font-bold hover:ring-2 hover:ring-[#4ea8de]/50"
+                className="relative overflow-hidden grid h-8 w-8 cursor-pointer place-items-center rounded-[0.625rem] text-[0.875rem] font-bold hover:ring-2 hover:ring-[#4ea8de]/50"
                 style={{ background: headerThumb.bg, color: headerThumb.text }}
               >
                 {isSelf ? '나' : isDirect ? displayName[0] : headerAvatar.label}
@@ -1018,7 +1016,7 @@ function MessengerThread({
             </div>
             <div className="min-w-0 flex-1 ml-0.5">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="truncate text-[12.5px] font-bold text-ink">{displayName}</span>
+                <span className="truncate text-[0.78125rem] font-bold text-ink">{displayName}</span>
                 {isDirect && <BirthdayMark userId={otherId} />}
                 {isDirect && otherPresence && (
                   <PresenceBadge presence={otherPresence} showMessage={false} size="xs" />
@@ -1034,16 +1032,16 @@ function MessengerThread({
                 )}
               </div>
               {isSelf ? (
-                <div className="text-[10px] text-ink3">나만 보는 대화방</div>
+                <div className="text-[0.625rem] text-ink3">나만 보는 대화방</div>
               ) : room.type !== 'direct' ? (
                 <button
                   onClick={() => setShowMemberList((prev) => !prev)}
-                  className="text-[10px] text-ink3 hover:text-teal font-semibold hover:underline transition-colors flex items-center gap-0.5"
+                  className="text-[0.625rem] text-ink3 hover:text-teal font-semibold hover:underline transition-colors flex items-center gap-0.5"
                 >
                   {room.members.length}명 {showMemberList ? '▲' : '▼'}
                 </button>
               ) : otherPresence?.message ? (
-                <div className="text-[10px] text-teal truncate font-medium">
+                <div className="text-[0.625rem] text-teal truncate font-medium">
                   {otherPresence.message}
                 </div>
               ) : null}
@@ -1054,7 +1052,7 @@ function MessengerThread({
                 if (showSearch) setSearchQuery('');
               }}
               title="대화 검색"
-              className={`grid h-7 w-7 place-items-center rounded-lg text-[15px] hover:bg-panel-alt ${showSearch ? 'text-amber bg-panel-alt' : 'text-ink2'}`}
+              className={`grid h-7 w-7 place-items-center rounded-lg text-[0.9375rem] hover:bg-panel-alt ${showSearch ? 'text-amber bg-panel-alt' : 'text-ink2'}`}
             >
               🔍
             </button>
@@ -1063,33 +1061,33 @@ function MessengerThread({
                 setShowFileBox((prev) => !prev);
               }}
               title="파일함 모아보기"
-              className={`grid h-7 w-7 place-items-center rounded-lg text-[14px] hover:bg-panel-alt ${showFileBox ? 'text-amber bg-panel-alt' : 'text-ink2'}`}
+              className={`grid h-7 w-7 place-items-center rounded-lg text-[0.875rem] hover:bg-panel-alt ${showFileBox ? 'text-amber bg-panel-alt' : 'text-ink2'}`}
             >
               📁
             </button>
             {(isGroupLike(room.type) || room.type === 'dept') && (
-              <button onClick={() => setInviting(true)} title="멤버 초대" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[17px] leading-none text-ink2 hover:bg-panel-alt">＋</button>
+              <button onClick={() => setInviting(true)} title="멤버 초대" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[1.0625rem] leading-none text-ink2 hover:bg-panel-alt">＋</button>
             )}
             {(canLeave || canDelete || showRoomInfo || room.type === 'direct') && (
               <div className="relative shrink-0">
-                <button onClick={() => setMenuOpen((v) => !v)} title="더보기" className="grid h-7 w-7 place-items-center rounded-lg text-[16px] leading-none text-ink2 hover:bg-panel-alt">⋮</button>
+                <button onClick={() => setMenuOpen((v) => !v)} title="더보기" className="grid h-7 w-7 place-items-center rounded-lg text-[1rem] leading-none text-ink2 hover:bg-panel-alt">⋮</button>
                 {menuOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
                     <div className="absolute right-0 top-8 z-20 w-32 overflow-hidden rounded-lg border border-border bg-panel py-1 shadow-lg">
                       {showRoomInfo && (
-                        <button onClick={() => { setMenuOpen(false); setInfoOpen(true); }} className="block w-full px-3 py-2 text-left text-[12px] text-ink hover:bg-panel-alt">
+                        <button onClick={() => { setMenuOpen(false); setInfoOpen(true); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-ink hover:bg-panel-alt">
                           {canEditRoomInfo(infoAccess) ? '방 정보 수정' : '방 정보'}
                         </button>
                       )}
                       {canLeave && (
-                        <button onClick={() => { setMenuOpen(false); onLeave(); }} className="block w-full px-3 py-2 text-left text-[12px] text-ink hover:bg-panel-alt">방 나가기</button>
+                        <button onClick={() => { setMenuOpen(false); onLeave(); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-ink hover:bg-panel-alt">방 나가기</button>
                       )}
                       {canDelete && (
-                        <button onClick={() => { setMenuOpen(false); onDelete(); }} className="block w-full px-3 py-2 text-left text-[12px] text-danger hover:bg-panel-alt">방 삭제</button>
+                        <button onClick={() => { setMenuOpen(false); onDelete(); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-danger hover:bg-panel-alt">방 삭제</button>
                       )}
                       {room.type === 'direct' && (
-                        <button onClick={() => { setMenuOpen(false); onDeleteDirect(); }} className="block w-full px-3 py-2 text-left text-[12px] text-danger hover:bg-panel-alt">채팅방 삭제</button>
+                        <button onClick={() => { setMenuOpen(false); onDeleteDirect(); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-danger hover:bg-panel-alt">채팅방 삭제</button>
                       )}
                     </div>
                   </>
@@ -1109,7 +1107,7 @@ function MessengerThread({
               onChange={(e) => setSearchQuery(e.target.value)}
               autoFocus
               placeholder="메시지 또는 첨부파일명 검색..."
-              className="w-full bg-transparent text-[11px] text-ink outline-none placeholder:text-ink3"
+              className="w-full bg-transparent text-[0.6875rem] text-ink outline-none placeholder:text-ink3"
             />
             {searchQuery && (
               <button
@@ -1121,11 +1119,11 @@ function MessengerThread({
             )}
           </div>
           {nav.search.count > 0 && (
-            <div className="flex items-center gap-1.5 shrink-0 text-[11px] font-bold text-ink2 bg-panel-alt rounded-full px-2.5 py-1 select-none">
+            <div className="flex items-center gap-1.5 shrink-0 text-[0.6875rem] font-bold text-ink2 bg-panel-alt rounded-full px-2.5 py-1 select-none">
               <button
                 type="button"
                 onClick={nav.search.prev}
-                className="text-[13px] leading-none px-1 hover:text-ink active:scale-90 transition-transform cursor-pointer"
+                className="text-[0.8125rem] leading-none px-1 hover:text-ink active:scale-90 transition-transform cursor-pointer"
               >
                 ◀
               </button>
@@ -1135,7 +1133,7 @@ function MessengerThread({
               <button
                 type="button"
                 onClick={nav.search.next}
-                className="text-[13px] leading-none px-1 hover:text-ink active:scale-90 transition-transform cursor-pointer"
+                className="text-[0.8125rem] leading-none px-1 hover:text-ink active:scale-90 transition-transform cursor-pointer"
               >
                 ▶
               </button>
@@ -1145,9 +1143,9 @@ function MessengerThread({
       )}
 
       <div ref={scrollRef} onScroll={handleScroll} className="menu-scroll flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
-        {nav.loadingOlder && <div className="py-2 text-center text-[10.5px] text-ink3">이전 대화를 불러오는 중…</div>}
+        {nav.loadingOlder && <div className="py-2 text-center text-[0.65625rem] text-ink3">이전 대화를 불러오는 중…</div>}
         {processedItems.length === 0 && (
-          <div className="py-12 text-center text-[11.5px] text-ink3">{searchQuery ? '검색된 메시지가 없습니다' : '대화 내용이 없습니다'}</div>
+          <div className="py-12 text-center text-[0.71875rem] text-ink3">{searchQuery ? '검색된 메시지가 없습니다' : '대화 내용이 없습니다'}</div>
         )}
         {processedItems.map((item, idx) => {
           const m = item.message;
@@ -1184,7 +1182,7 @@ function MessengerThread({
             <div key={m.id} id={`msg-${m.id}`} data-msg-ids={(item.bundleMessages ?? [m]).map((x) => x.id).join(' ')} className={`space-y-2.5 ${idx === 0 ? '' : groupedWithPrev ? 'mt-1' : 'mt-2.5'}`}>
               {showDateDivider && (
                 <div className="my-3 flex justify-center">
-                  <span className="rounded-full bg-panel-alt px-3.5 py-1 text-[10px] font-extrabold text-ink3 tracking-wider shadow-3xs border border-border/40 select-none">
+                  <span className="rounded-full bg-panel-alt px-3.5 py-1 text-[0.625rem] font-extrabold text-ink3 tracking-wider shadow-3xs border border-border/40 select-none">
                     📅 {formatDateDivider(m.at)}
                   </span>
                 </div>
@@ -1227,9 +1225,7 @@ function MessengerThread({
                       onContextMenu={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        const fontScaleStr = window.getComputedStyle(document.documentElement).getPropertyValue('--font-scale') || '1.1875';
-                        const zoom = parseFloat(fontScaleStr) || 1.1875;
-                        setActiveMenu({ m, x: e.clientX / zoom, y: e.clientY / zoom, mine: m.senderId === me });
+                        setActiveMenu({ m, x: e.clientX, y: e.clientY, mine: m.senderId === me });
                       }}
                     />
                   );
@@ -1259,9 +1255,7 @@ function MessengerThread({
                       if (m.type === 'system') return;
                       e.preventDefault();
                       e.stopPropagation();
-                      const fontScaleStr = window.getComputedStyle(document.documentElement).getPropertyValue('--font-scale') || '1.1875';
-                      const zoom = parseFloat(fontScaleStr) || 1.1875;
-                      setActiveMenu({ m, x: e.clientX / zoom, y: e.clientY / zoom, mine: m.senderId === me });
+                      setActiveMenu({ m, x: e.clientX, y: e.clientY, mine: m.senderId === me });
                     }}
                   />
                 );
@@ -1271,7 +1265,7 @@ function MessengerThread({
         })}
         {!searchQuery && <OutboxBubbles roomId={room.id} me={me} />}
         {filteredMessages.length === 0 && searchQuery && (
-          <div className="py-12 text-center text-[11.5px] text-ink3">검색된 메시지가 없습니다</div>
+          <div className="py-12 text-center text-[0.71875rem] text-ink3">검색된 메시지가 없습니다</div>
         )}
       </div>
       {/* 높이 0 기준점 — 입력창이 길어져도 버튼이 항상 입력창 바로 위에 뜬다 */}
@@ -1279,12 +1273,12 @@ function MessengerThread({
         {showScrollBtn && (
           <button
             onClick={scrollToBottom}
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 text-[11px] font-extrabold text-[#101830] shadow-lg border border-[#e2e8f0] active:scale-95 transition-all select-none animate-bounce whitespace-nowrap"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 text-[0.6875rem] font-extrabold text-[#101830] shadow-lg border border-[#e2e8f0] active:scale-95 transition-all select-none animate-bounce whitespace-nowrap"
             style={{ boxShadow: '0 4px 12px rgba(16, 24, 48, 0.15)' }}
           >
             ⬇ 최근 메시지
             {hasNewMsg && (
-              <span className="w-2.5 h-2.5 rounded-full bg-[#ff4d4f] shadow-[0_0_6px_#ff4d4f]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ff4d4f] shadow-[0_0_0.375rem_#ff4d4f]" />
             )}
           </button>
         )}
@@ -1292,7 +1286,7 @@ function MessengerThread({
 
 
       {readonly ? (
-        <div className="shrink-0 border-t border-border bg-panel-alt px-4 py-3 text-center text-[11px] text-ink3">공지 전용 방입니다</div>
+        <div className="shrink-0 border-t border-border bg-panel-alt px-4 py-3 text-center text-[0.6875rem] text-ink3">공지 전용 방입니다</div>
       ) : (
         <ChatComposer
           key={room.id}
@@ -1388,17 +1382,17 @@ function ReadStatusDialog({
       <div
         role="dialog"
         aria-label="읽음 확인"
-        className="flex w-[340px] max-h-[calc(80vh/var(--font-scale,1))] flex-col overflow-hidden rounded-xl bg-white shadow-2xl select-none"
+        className="flex w-[21.25rem] max-h-[80vh] flex-col overflow-hidden rounded-xl bg-white shadow-2xl select-none"
         style={{ color: '#1c2536' }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between px-4 pb-2 pt-3">
-          <span className="text-[12.5px] font-extrabold text-ink">읽음 확인</span>
+          <span className="text-[0.78125rem] font-extrabold text-ink">읽음 확인</span>
           <button type="button" onClick={onClose} aria-label="닫기" className="grid h-6 w-6 place-items-center rounded text-ink3 hover:bg-black/5">
             <X size={14} />
           </button>
         </div>
-        <div className="mx-4 mb-2 truncate rounded-md bg-panel-alt px-2.5 py-1.5 text-[10.5px] text-ink2">{msgPreview(message)}</div>
+        <div className="mx-4 mb-2 truncate rounded-md bg-panel-alt px-2.5 py-1.5 text-[0.65625rem] text-ink2">{msgPreview(message)}</div>
         <ReadStatusList message={message} roomMembers={roomMembers} variant="desktop" me={me} meName={meName} onOpenRoom={onOpenRoom} />
       </div>
     </div>,
@@ -1454,17 +1448,14 @@ function MessageContextMenuPortal({
   useLayoutEffect(() => {
     if (!menuRef.current) return;
     const rect = menuRef.current.getBoundingClientRect();
-    const fontScaleStr = window.getComputedStyle(document.documentElement).getPropertyValue('--font-scale') || '1.1875';
-    const zoom = parseFloat(fontScaleStr) || 1.1875;
-
-    const vWidth = window.innerWidth / zoom;
-    const vHeight = window.innerHeight / zoom;
+    const vWidth = window.innerWidth;
+    const vHeight = window.innerHeight;
 
     let targetX = activeMenu.x;
     let targetY = activeMenu.y;
 
-    const menuW = rect.width / zoom;
-    const menuH = rect.height / zoom;
+    const menuW = rect.width;
+    const menuH = rect.height;
 
     // 하단 경계 넘침 시 위쪽 방향으로 반전
     if (targetY + menuH > vHeight - 12) {
@@ -1492,7 +1483,7 @@ function MessageContextMenuPortal({
         bottom: 'auto',
         margin: 0,
       }}
-      className="fixed z-[99999] min-w-[150px] rounded-lg py-1 text-[11.5px] font-medium outline-none select-none"
+      className="fixed z-[99999] min-w-[9.375rem] rounded-lg py-1 text-[0.71875rem] font-medium outline-none select-none"
       onClick={onClose}
     >
       {/* 이모지 리액션 단축 5종 */}
@@ -1507,7 +1498,7 @@ function MessageContextMenuPortal({
                 onToggleEmoji(activeMenu.m.id, emoji);
                 onClose();
               }}
-              className="grid h-6 w-6 place-items-center text-[13px] rounded-md hover:bg-black/5 active:bg-black/10 transition-colors"
+              className="grid h-6 w-6 place-items-center text-[0.8125rem] rounded-md hover:bg-black/5 active:bg-black/10 transition-colors"
               style={active ? { background: '#e6960c20' } : undefined}
             >
               {emoji}
@@ -1630,20 +1621,20 @@ function CompositeMessageBubble({
           type="button"
           onClick={onShowReadStatus}
           title="읽음 확인"
-          className="-m-1 cursor-pointer rounded p-1 text-[9.5px] font-extrabold leading-none hover:bg-black/5"
+          className="-m-1 cursor-pointer rounded p-1 text-[0.59375rem] font-extrabold leading-none hover:bg-black/5"
           style={{ color: '#1890ff' }}
         >
           {unreadCount}
         </button>
       )}
-      {showTime && <span className="text-[9.5px] tabular-nums text-ink3">{fmtBubbleTime(m.at)}</span>}
+      {showTime && <span className="text-[0.59375rem] tabular-nums text-ink3">{fmtBubbleTime(m.at)}</span>}
     </div>
   ) : null;
 
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
       <div className={`flex max-w-[82%] gap-2 ${mine ? 'flex-row-reverse' : 'flex-row'}`}>
-        {!mine && !showProfile && <div className="w-[26px] shrink-0" />}
+        {!mine && !showProfile && <div className="w-[1.625rem] shrink-0" />}
         {!mine && showProfile && (
           <div className="relative shrink-0 self-end">
             <button
@@ -1652,7 +1643,7 @@ function CompositeMessageBubble({
               onClick={(e) => openProfile?.(m.senderId || '', e.currentTarget, m.senderName)}
               title={`${m.senderName ?? ''} 프로필`}
               style={{ backgroundColor: getAvatarStyle(m.senderId || '').bg, color: getAvatarStyle(m.senderId || '').text }}
-              className="relative overflow-hidden grid h-[26px] w-[26px] cursor-pointer place-items-center rounded-full text-[11px] font-bold hover:ring-2 hover:ring-[#4ea8de]/50 disabled:cursor-default disabled:hover:ring-0"
+              className="relative overflow-hidden grid h-[1.625rem] w-[1.625rem] cursor-pointer place-items-center rounded-full text-[0.6875rem] font-bold hover:ring-2 hover:ring-[#4ea8de]/50 disabled:cursor-default disabled:hover:ring-0"
             >
               {m.senderName?.[0] ?? '?'}
               <ChatAvatarPhoto userId={m.senderId} />
@@ -1666,7 +1657,7 @@ function CompositeMessageBubble({
               type="button"
               disabled={!openProfile || !m.senderId}
               onClick={(e) => openProfile?.(m.senderId || '', e.currentTarget, m.senderName)}
-              className="mb-0.5 block cursor-pointer text-[10px] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
+              className="mb-0.5 block cursor-pointer text-[0.625rem] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
             >
               {m.senderName}
             </button>
@@ -1681,8 +1672,8 @@ function CompositeMessageBubble({
               title="원본 메시지로 이동"
               className={`mb-1 block w-full cursor-pointer rounded-md border-l-2 px-2 py-1 text-left transition-[filter] hover:brightness-95 ${mine ? 'border-amber/70 bg-black/[0.06]' : 'border-border-hi bg-panel-alt'}`}
             >
-              <div className="text-[9.5px] font-bold text-ink2">{m.replyTo.senderName || '메시지'}</div>
-              <div className="truncate text-[10.5px] text-ink3">{m.replyTo.text}</div>
+              <div className="text-[0.59375rem] font-bold text-ink2">{m.replyTo.senderName || '메시지'}</div>
+              <div className="truncate text-[0.65625rem] text-ink3">{m.replyTo.text}</div>
             </button>
           )}
           <div
@@ -1703,7 +1694,7 @@ function CompositeMessageBubble({
               <button
                 onClick={() => onReply(m)}
                 title="답글"
-                className="grid h-6 w-6 place-items-center rounded-full text-[12px] text-ink3 hover:bg-panel-alt"
+                className="grid h-6 w-6 place-items-center rounded-full text-[0.75rem] text-ink3 hover:bg-panel-alt"
               >
                 ↩
               </button>
@@ -1718,7 +1709,7 @@ function CompositeMessageBubble({
                   <button
                     key={emoji}
                     onClick={() => onToggleEmoji?.(m.id, emoji)}
-                    className="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9.5px] font-bold shadow-3xs transition-all hover:scale-105"
+                    className="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[0.59375rem] font-bold shadow-3xs transition-all hover:scale-105"
                     style={active
                       ? { background: '#e6960c20', borderColor: '#e6960c', color: '#e6960c' }
                       : { background: '#fff', borderColor: 'rgba(0,0,0,0.08)', color: '#666' }
@@ -1800,7 +1791,7 @@ function MessageBubble({
   if (m.type === 'system') {
     return (
       <div className="my-1 flex justify-center">
-        <span className="rounded-full bg-panel-alt px-3 py-1 text-[10.5px] text-ink3">{m.text}</span>
+        <span className="rounded-full bg-panel-alt px-3 py-1 text-[0.65625rem] text-ink3">{m.text}</span>
       </div>
     );
   }
@@ -1830,7 +1821,7 @@ function MessageBubble({
         {m.text && (
           <div
             style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
-            className={`whitespace-pre-wrap break-words [word-break:break-word] max-w-full min-w-0 rounded-xl px-3 py-2.5 text-[12px] leading-relaxed shadow-[0_1px_2px_rgba(16,24,48,0.05)] select-text cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'}`}
+            className={`whitespace-pre-wrap break-words [word-break:break-word] max-w-full min-w-0 rounded-xl px-3 py-2.5 text-[0.75rem] leading-relaxed shadow-[0_1px_0.125rem_rgba(16,24,48,0.05)] select-text cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'}`}
           >
             {renderHighlightedText(m.text, searchQuery, isSearchActive)}
           </div>
@@ -1845,18 +1836,18 @@ function MessageBubble({
           onClick={() => downloadAttachment(att)}
           title={`${att.name} 다운로드`}
           style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
-          className={`flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left shadow-[0_1px_2px_rgba(16,24,48,0.05)] transition-[filter] hover:brightness-95 select-text min-w-0 max-w-full ${mine ? '' : 'border border-border bg-panel text-ink'}`}
+          className={`flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left shadow-[0_1px_0.125rem_rgba(16,24,48,0.05)] transition-[filter] hover:brightness-95 select-text min-w-0 max-w-full ${mine ? '' : 'border border-border bg-panel text-ink'}`}
         >
           <FileKindIcon name={att.name} size={28} />
           <span className="min-w-0 flex-1">
-            <span className="block max-w-[220px] truncate text-[12px] font-semibold">{att.name}</span>
-            <span className={`block text-[10px] ${mine ? 'opacity-85' : 'text-ink3'}`}>{fmtSize(att.size)} · 다운로드</span>
+            <span className="block max-w-[13.75rem] truncate text-[0.75rem] font-semibold">{att.name}</span>
+            <span className={`block text-[0.625rem] ${mine ? 'opacity-85' : 'text-ink3'}`}>{fmtSize(att.size)} · 다운로드</span>
           </span>
         </button>
         {m.text && (
           <div
             style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
-            className={`whitespace-pre-wrap break-words [word-break:break-word] max-w-full min-w-0 rounded-xl px-3 py-2.5 text-[12px] leading-relaxed shadow-[0_1px_2px_rgba(16,24,48,0.05)] select-text cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'}`}
+            className={`whitespace-pre-wrap break-words [word-break:break-word] max-w-full min-w-0 rounded-xl px-3 py-2.5 text-[0.75rem] leading-relaxed shadow-[0_1px_0.125rem_rgba(16,24,48,0.05)] select-text cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'}`}
           >
             {renderHighlightedText(m.text, searchQuery, isSearchActive)}
           </div>
@@ -1866,7 +1857,7 @@ function MessageBubble({
   } else if (isDeletedMessage(m)) {
     // 삭제된 메시지 — 내용 없이 안내만, 메뉴(복사·답장·전달·수정·삭제)는 열지 않는다
     body = (
-      <div className="rounded-xl border border-dashed border-border px-3 py-2 text-[11.5px] italic text-ink3 select-none min-w-0 max-w-full">
+      <div className="rounded-xl border border-dashed border-border px-3 py-2 text-[0.71875rem] italic text-ink3 select-none min-w-0 max-w-full">
         {DELETED_MESSAGE_TEXT}
       </div>
     );
@@ -1880,7 +1871,7 @@ function MessageBubble({
     body = (
       <div
         style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
-        className={`max-w-full min-w-0 rounded-xl px-3 py-2.5 shadow-[0_1px_2px_rgba(16,24,48,0.05)] cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'} ${isSearchActive ? 'ring-2 ring-amber' : ''}`}
+        className={`max-w-full min-w-0 rounded-xl px-3 py-2.5 shadow-[0_1px_0.125rem_rgba(16,24,48,0.05)] cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'} ${isSearchActive ? 'ring-2 ring-amber' : ''}`}
         onContextMenu={handleContextMenu}
       >
         <RichMessageBody body={m.body} attachments={m.attachments} mine={mine} onOpenImage={onOpenImage} />
@@ -1896,7 +1887,7 @@ function MessageBubble({
     body = (
       <div
         style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
-        className={`whitespace-pre-wrap break-words [word-break:break-word] max-w-full min-w-0 rounded-xl px-3 py-2.5 text-[12px] leading-relaxed shadow-[0_1px_2px_rgba(16,24,48,0.05)] select-text cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'}`}
+        className={`whitespace-pre-wrap break-words [word-break:break-word] max-w-full min-w-0 rounded-xl px-3 py-2.5 text-[0.75rem] leading-relaxed shadow-[0_1px_0.125rem_rgba(16,24,48,0.05)] select-text cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'}`}
         onContextMenu={handleContextMenu}
       >
         {renderHighlightedText(m.text, searchQuery, isSearchActive)}
@@ -1913,21 +1904,21 @@ function MessageBubble({
           type="button"
           onClick={onShowReadStatus}
           title="읽음 확인"
-          className="-m-1 cursor-pointer rounded p-1 text-[9.5px] font-extrabold leading-none hover:bg-black/5"
+          className="-m-1 cursor-pointer rounded p-1 text-[0.59375rem] font-extrabold leading-none hover:bg-black/5"
           style={{ color: '#1890ff' }}
         >
           {unreadCount}
         </button>
       )}
-      {m.isEdited && <span className="text-[8.5px] font-medium text-ink3/80 select-none">(수정됨)</span>}
-      {showTime && <span className="text-[9.5px] tabular-nums text-ink3">{fmtBubbleTime(m.at)}</span>}
+      {m.isEdited && <span className="text-[0.53125rem] font-medium text-ink3/80 select-none">(수정됨)</span>}
+      {showTime && <span className="text-[0.59375rem] tabular-nums text-ink3">{fmtBubbleTime(m.at)}</span>}
     </div>
   ) : null;
 
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
       <div className={`flex max-w-[82%] gap-2 ${mine ? 'flex-row-reverse' : 'flex-row'}`}>
-        {!mine && !showProfile && <div className="w-[26px] shrink-0" />}
+        {!mine && !showProfile && <div className="w-[1.625rem] shrink-0" />}
         {!mine && showProfile && (
           <div className="relative shrink-0 self-end">
             <button
@@ -1936,7 +1927,7 @@ function MessageBubble({
               onClick={(e) => openProfile?.(m.senderId || '', e.currentTarget, m.senderName)}
               title={`${m.senderName ?? ''} 프로필`}
               style={{ backgroundColor: getAvatarStyle(m.senderId || '').bg, color: getAvatarStyle(m.senderId || '').text }}
-              className="relative overflow-hidden grid h-[26px] w-[26px] cursor-pointer place-items-center rounded-full text-[11px] font-bold hover:ring-2 hover:ring-[#4ea8de]/50 disabled:cursor-default disabled:hover:ring-0"
+              className="relative overflow-hidden grid h-[1.625rem] w-[1.625rem] cursor-pointer place-items-center rounded-full text-[0.6875rem] font-bold hover:ring-2 hover:ring-[#4ea8de]/50 disabled:cursor-default disabled:hover:ring-0"
             >
               {m.senderName?.[0] ?? '?'}
               <ChatAvatarPhoto userId={m.senderId} />
@@ -1950,7 +1941,7 @@ function MessageBubble({
               type="button"
               disabled={!openProfile || !m.senderId}
               onClick={(e) => openProfile?.(m.senderId || '', e.currentTarget, m.senderName)}
-              className="mb-0.5 block cursor-pointer text-[10px] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
+              className="mb-0.5 block cursor-pointer text-[0.625rem] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
             >
               {m.senderName}
             </button>
@@ -1965,8 +1956,8 @@ function MessageBubble({
               title="원본 메시지로 이동"
               className={`mb-1 block w-full cursor-pointer rounded-md border-l-2 px-2 py-1 text-left transition-[filter] hover:brightness-95 ${mine ? 'border-amber/70 bg-black/[0.06]' : 'border-border-hi bg-panel-alt'}`}
             >
-              <div className="text-[9.5px] font-bold text-ink2">{m.replyTo.senderName || '메시지'}</div>
-              <div className="truncate text-[10.5px] text-ink3">{m.replyTo.text}</div>
+              <div className="text-[0.59375rem] font-bold text-ink2">{m.replyTo.senderName || '메시지'}</div>
+              <div className="truncate text-[0.65625rem] text-ink3">{m.replyTo.text}</div>
             </button>
           )}
           <div
@@ -1979,7 +1970,7 @@ function MessageBubble({
               <button
                 onClick={() => onReply(m)}
                 title="답글"
-                className="grid h-6 w-6 place-items-center rounded-full text-[12px] text-ink3 hover:bg-panel-alt"
+                className="grid h-6 w-6 place-items-center rounded-full text-[0.75rem] text-ink3 hover:bg-panel-alt"
               >
                 ↩
               </button>
@@ -1994,7 +1985,7 @@ function MessageBubble({
                   <button
                     key={emoji}
                     onClick={() => onToggleEmoji?.(m.id, emoji)}
-                    className="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9.5px] font-bold shadow-3xs transition-all hover:scale-105"
+                    className="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[0.59375rem] font-bold shadow-3xs transition-all hover:scale-105"
                     style={active
                       ? { background: '#e6960c20', borderColor: '#e6960c', color: '#e6960c' }
                       : { background: '#fff', borderColor: 'rgba(0,0,0,0.08)', color: '#666' }
@@ -2126,7 +2117,7 @@ function ImageViewer({
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-black/85 p-6"
     >
       <div className="absolute left-0 right-0 top-0 flex items-center gap-3 px-4 py-3 text-white" onClick={(e) => e.stopPropagation()}>
-        <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold">
+        <span className="min-w-0 flex-1 truncate text-[0.78125rem] font-semibold">
           {att.name} {attachments.length > 1 ? `(${currentIdx + 1}/${attachments.length})` : ''}
         </span>
         {saveAll && attachments.length > 1 && <BundleSaveButton attachments={attachments} target="zip" variant="viewer" />}
@@ -2134,7 +2125,7 @@ function ImageViewer({
           type="button"
           onClick={() => downloadAttachment(att)}
           title="이 사진 다운로드"
-          className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg bg-white/15 text-[15px] hover:bg-white/25"
+          className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg bg-white/15 text-[0.9375rem] hover:bg-white/25"
         >
           ⤓
         </button>
@@ -2144,15 +2135,14 @@ function ImageViewer({
       </div>
 
       {/*
-        사진 자리 = 위 제목줄과 아래 확대 막대 사이. vh 는 화면 배율(body zoom)이 한 번 더 곱해져
-        화면보다 커지므로(75vh → 실제 111%) 쓰지 않고 오버레이 기준으로 위아래를 비운다.
+        사진 자리 = 위 제목줄과 아래 확대 막대 사이. 오버레이 기준으로 위아래를 비운다.
       */}
       <div className="absolute inset-x-6 bottom-16 top-14 flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
         {hasPrev && (
           <button
             onClick={handlePrev}
             title="이전 사진 (←)"
-            className="absolute left-4 z-20 grid h-12 w-12 place-items-center rounded-full bg-black/40 text-[22px] text-white hover:bg-black/60 active:scale-95 transition-all select-none"
+            className="absolute left-4 z-20 grid h-12 w-12 place-items-center rounded-full bg-black/40 text-[1.375rem] text-white hover:bg-black/60 active:scale-95 transition-all select-none"
           >
             ◀
           </button>
@@ -2179,7 +2169,7 @@ function ImageViewer({
           <button
             onClick={handleNext}
             title="다음 사진 (→)"
-            className="absolute right-4 z-20 grid h-12 w-12 place-items-center rounded-full bg-black/40 text-[22px] text-white hover:bg-black/60 active:scale-95 transition-all select-none"
+            className="absolute right-4 z-20 grid h-12 w-12 place-items-center rounded-full bg-black/40 text-[1.375rem] text-white hover:bg-black/60 active:scale-95 transition-all select-none"
           >
             ▶
           </button>
@@ -2190,9 +2180,9 @@ function ImageViewer({
         className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl bg-white/12 px-1.5 py-1 text-white backdrop-blur"
         onClick={(e) => e.stopPropagation()}
       >
-        <button onClick={() => applyZoom((s) => s / 1.4)} title="축소(−)" className="grid h-8 w-8 place-items-center rounded-lg text-[17px] hover:bg-white/20">－</button>
-        <button onClick={reset} title="원본(0)" className="min-w-[52px] rounded-lg px-2 py-1 text-[12px] font-semibold tabular-nums hover:bg-white/20">{pct}%</button>
-        <button onClick={() => applyZoom((s) => s * 1.4)} title="확대(+)" className="grid h-8 w-8 place-items-center rounded-lg text-[17px] hover:bg-white/20">＋</button>
+        <button onClick={() => applyZoom((s) => s / 1.4)} title="축소(−)" className="grid h-8 w-8 place-items-center rounded-lg text-[1.0625rem] hover:bg-white/20">－</button>
+        <button onClick={reset} title="원본(0)" className="min-w-[3.25rem] rounded-lg px-2 py-1 text-[0.75rem] font-semibold tabular-nums hover:bg-white/20">{pct}%</button>
+        <button onClick={() => applyZoom((s) => s * 1.4)} title="확대(+)" className="grid h-8 w-8 place-items-center rounded-lg text-[1.0625rem] hover:bg-white/20">＋</button>
       </div>
     </div>,
     document.body,
@@ -2234,11 +2224,11 @@ function OrgTreeNode({
         onClick={() => toggleExpand(node.dept.id)}
         className="flex items-center gap-1.5 py-1.5 px-2 rounded-lg cursor-pointer hover:bg-black/5"
       >
-        <span className="text-[10px] text-ink3 w-3 h-3 grid place-items-center">
+        <span className="text-[0.625rem] text-ink3 w-3 h-3 grid place-items-center">
           {show ? '▼' : '▶'}
         </span>
-        <span className="text-[12px] font-bold text-ink2">{node.dept.name}</span>
-        <span className="text-[10px] text-ink3">({node.members.filter((u) => u.status === '사용').length})</span>
+        <span className="text-[0.75rem] font-bold text-ink2">{node.dept.name}</span>
+        <span className="text-[0.625rem] text-ink3">({node.members.filter((u) => u.status === '사용').length})</span>
       </div>
 
       {show && (
@@ -2255,7 +2245,7 @@ function OrgTreeNode({
                 <div className="relative shrink-0">
                   <span
                     style={{ backgroundColor: getAvatarStyle(u.id).bg, color: getAvatarStyle(u.id).text }}
-                    className="relative overflow-hidden grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold"
+                    className="relative overflow-hidden grid h-7 w-7 place-items-center rounded-full text-[0.6875rem] font-bold"
                   >
                     {u.name[0]}
                     <ChatAvatarPhoto userId={u.id} />
@@ -2264,20 +2254,20 @@ function OrgTreeNode({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[12px] font-medium text-ink">{u.name}</span>
+                    <span className="text-[0.75rem] font-medium text-ink">{u.name}</span>
                     <BirthdayMark userId={u.id} />
-                    <span className="text-[10px] text-ink3">{u.position}</span>
+                    <span className="text-[0.625rem] text-ink3">{u.position}</span>
                     {p && p.status !== 'OFFLINE' && (
                       <PresenceBadge presence={p} showMessage={false} size="xs" />
                     )}
                   </div>
                   {p?.message && (
-                    <div className="text-[9.5px] text-ink3 truncate font-normal mt-0.5">
+                    <div className="text-[0.59375rem] text-ink3 truncate font-normal mt-0.5">
                       {p.message}
                     </div>
                   )}
                 </div>
-                <span className={`grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full border text-[9px] font-bold ${on ? 'border-amber bg-amber text-white' : 'border-border-hi text-transparent'}`}>✓</span>
+                <span className={`grid h-[1.0625rem] w-[1.0625rem] shrink-0 place-items-center rounded-full border text-[0.5625rem] font-bold ${on ? 'border-amber bg-amber text-white' : 'border-border-hi text-transparent'}`}>✓</span>
               </button>
             );
           })}
@@ -2307,7 +2297,7 @@ function MemberPicker({ exclude, selected, onToggle }: { exclude: string[]; sele
   const isExpanded = (id: string) => expanded[id] !== false;
 
   if (isLoading) {
-    return <div className="p-10 text-center text-[12px] text-ink3">조직도를 불러오는 중...</div>;
+    return <div className="p-10 text-center text-[0.75rem] text-ink3">조직도를 불러오는 중...</div>;
   }
 
   return (
@@ -2366,12 +2356,12 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center gap-2.5 border-b border-border bg-panel px-3 py-2.5">
-        <button onClick={onCancel} title="취소" className="grid h-7 w-7 place-items-center rounded-lg text-[16px] text-ink2 hover:bg-panel-alt">←</button>
-        <div className="flex-1 text-[12.5px] font-bold text-ink">새 대화</div>
+        <button onClick={onCancel} title="취소" className="grid h-7 w-7 place-items-center rounded-lg text-[1rem] text-ink2 hover:bg-panel-alt">←</button>
+        <div className="flex-1 text-[0.78125rem] font-bold text-ink">새 대화</div>
         <button
           onClick={() => (isGroup ? setInfoOpen(true) : void startDirect())}
           disabled={!selected.length || pending}
-          className="rounded-lg bg-amber px-3 py-1.5 text-[11.5px] font-bold text-white transition-opacity disabled:opacity-40"
+          className="rounded-lg bg-amber px-3 py-1.5 text-[0.71875rem] font-bold text-white transition-opacity disabled:opacity-40"
         >
           {isGroup ? `다음 (${selected.length})` : '대화 시작'}
         </button>
@@ -2410,15 +2400,15 @@ function InviteView({ room, meName, onCancel, onDone }: { room: ChatRoom; meName
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center gap-2.5 border-b border-border bg-panel px-3 py-2.5">
-        <button onClick={onCancel} title="취소" className="grid h-7 w-7 place-items-center rounded-lg text-[16px] text-ink2 hover:bg-panel-alt">←</button>
+        <button onClick={onCancel} title="취소" className="grid h-7 w-7 place-items-center rounded-lg text-[1rem] text-ink2 hover:bg-panel-alt">←</button>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[12.5px] font-bold text-ink">멤버 초대</div>
-          <div className="text-[10px] text-ink3">{room.name}</div>
+          <div className="truncate text-[0.78125rem] font-bold text-ink">멤버 초대</div>
+          <div className="text-[0.625rem] text-ink3">{room.name}</div>
         </div>
         <button
           onClick={submit}
           disabled={!selected.length || invite.isPending}
-          className="rounded-lg bg-amber px-3 py-1.5 text-[11.5px] font-bold text-white transition-opacity disabled:opacity-40"
+          className="rounded-lg bg-amber px-3 py-1.5 text-[0.71875rem] font-bold text-white transition-opacity disabled:opacity-40"
         >
           초대 ({selected.length})
         </button>
@@ -2634,12 +2624,12 @@ function DesktopForwardModal({
   return (
     <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/45 p-4" onClick={onClose}>
       <div 
-        className="flex w-[450px] max-h-[calc(90vh/var(--font-scale,1))] flex-col rounded-xl bg-white p-5 shadow-2xl select-none" 
+        className="flex w-[28.125rem] max-h-[90vh] flex-col rounded-xl bg-white p-5 shadow-2xl select-none" 
         onClick={(e) => e.stopPropagation()}
         style={{ color: '#1c2536' }}
       >
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
-          <span className="text-[15px] font-bold text-ink">이 메시지 전달</span>
+          <span className="text-[0.9375rem] font-bold text-ink">이 메시지 전달</span>
           <button onClick={onClose} className="text-ink3 hover:text-ink transition-colors cursor-pointer p-1">
             <X size={16} />
           </button>
@@ -2648,10 +2638,10 @@ function DesktopForwardModal({
         <div className="min-h-0 flex-1 overflow-y-auto py-4 space-y-4">
           {/* 받는 사람 추가 */}
           <div>
-            <label className="block text-[11px] font-bold text-ink2 mb-1.5">받는 사람 추가 *</label>
+            <label className="block text-[0.6875rem] font-bold text-ink2 mb-1.5">받는 사람 추가 *</label>
             <div className="flex flex-wrap gap-1.5 rounded-lg border border-border-hi bg-panel-alt/10 p-2 focus-within:border-amber focus-within:bg-white transition-all relative">
               {selectedTargets.map((t) => (
-                <div key={t.id} className="flex items-center gap-1 rounded-md bg-[#e6960c]/10 border border-[#e6960c]/25 px-2 py-0.5 text-[11px] font-semibold text-[#b8780a]">
+                <div key={t.id} className="flex items-center gap-1 rounded-md bg-[#e6960c]/10 border border-[#e6960c]/25 px-2 py-0.5 text-[0.6875rem] font-semibold text-[#b8780a]">
                   <span>{t.name}</span>
                   <button onClick={() => handleRemoveTarget(t.id)} className="hover:text-red transition-colors ml-0.5 cursor-pointer">
                     <X size={10} />
@@ -2662,26 +2652,26 @@ function DesktopForwardModal({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={selectedTargets.length === 0 ? "이름, 부서 또는 대화방 입력..." : ""}
-                className="flex-1 min-w-[150px] bg-transparent text-[11.5px] outline-none"
+                className="flex-1 min-w-[9.375rem] bg-transparent text-[0.71875rem] outline-none"
               />
 
               {/* 검색 드롭다운 */}
               {search.trim() && (
                 <div className="absolute left-0 right-0 top-full mt-1.5 z-[1000000] max-h-48 overflow-y-auto rounded-lg border border-border bg-panel shadow-2xl py-1">
                   {suggestions.length === 0 ? (
-                    <div className="px-3 py-2 text-center text-[11px] text-ink3">검색 결과가 없습니다.</div>
+                    <div className="px-3 py-2 text-center text-[0.6875rem] text-ink3">검색 결과가 없습니다.</div>
                   ) : (
                     suggestions.map((t) => (
                       <button
                         key={t.id}
                         onClick={() => handleAddTarget(t)}
-                        className="w-full px-3 py-2 text-left text-[11.5px] hover:bg-panel-alt transition-colors flex items-center justify-between cursor-pointer"
+                        className="w-full px-3 py-2 text-left text-[0.71875rem] hover:bg-panel-alt transition-colors flex items-center justify-between cursor-pointer"
                       >
                         <span className="font-semibold text-ink">
                           {t.type === 'room' ? `👥 ${t.name}` : `👤 ${t.name}`}
                         </span>
                         {t.type === 'user' && (
-                          <span className="text-[10px] text-ink3">
+                          <span className="text-[0.625rem] text-ink3">
                             {t.dept ? `${t.dept} / ` : ''}{t.position || ''} {t.email ? `(${t.email})` : ''}
                           </span>
                         )}
@@ -2695,25 +2685,25 @@ function DesktopForwardModal({
 
           {/* 메시지 추가 */}
           <div>
-            <label className="block text-[11px] font-bold text-ink2 mb-1.5">메시지 추가(선택 사항)</label>
+            <label className="block text-[0.6875rem] font-bold text-ink2 mb-1.5">메시지 추가(선택 사항)</label>
             <textarea
               rows={3}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="전달 메시지를 추가하세요..."
-              className="w-full rounded-lg border border-border-hi bg-panel-alt/10 p-2.5 text-[11.5px] outline-none focus:border-amber focus:bg-white resize-none transition-all"
+              className="w-full rounded-lg border border-border-hi bg-panel-alt/10 p-2.5 text-[0.71875rem] outline-none focus:border-amber focus:bg-white resize-none transition-all"
             />
           </div>
 
           {/* 메시지 미리보기 */}
           <div>
-            <label className="block text-[11px] font-bold text-ink2 mb-1.5">메시지 미리보기</label>
-            <div className="rounded-xl border border-border bg-panel-alt/20 p-3 flex flex-col gap-1 border-l-[3px] border-l-amber">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-ink2">
+            <label className="block text-[0.6875rem] font-bold text-ink2 mb-1.5">메시지 미리보기</label>
+            <div className="rounded-xl border border-border bg-panel-alt/20 p-3 flex flex-col gap-1 border-l-[0.1875rem] border-l-amber">
+              <div className="flex items-center gap-1.5 text-[0.65625rem] font-bold text-ink2">
                 <span>{msg.senderName || '알 수 없음'}</span>
-                <span className="text-[9px] text-ink3 font-normal">{fmtBubbleTime(msg.at)}</span>
+                <span className="text-[0.5625rem] text-ink3 font-normal">{fmtBubbleTime(msg.at)}</span>
               </div>
-              <div className="text-[11.5px] text-ink whitespace-pre-wrap line-clamp-4 leading-relaxed">
+              <div className="text-[0.71875rem] text-ink whitespace-pre-wrap line-clamp-4 leading-relaxed">
                 {previewText}
               </div>
             </div>
@@ -2724,14 +2714,14 @@ function DesktopForwardModal({
           <button 
             onClick={onClose} 
             disabled={sending}
-            className="px-4 py-2 rounded-lg bg-panel-alt text-[12px] font-bold text-ink2 hover:bg-panel-alt-hi active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-panel-alt text-[0.75rem] font-bold text-ink2 hover:bg-panel-alt-hi active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
           >
             취소
           </button>
           <button 
             onClick={handleForward} 
             disabled={sending || selectedTargets.length === 0}
-            className="px-4 py-2 rounded-lg text-[12px] font-bold text-white bg-amber hover:bg-amber-dark active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
+            className="px-4 py-2 rounded-lg text-[0.75rem] font-bold text-white bg-amber hover:bg-amber-dark active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
           >
             {sending ? '전달 중...' : '전달'}
           </button>
@@ -2815,7 +2805,7 @@ function DesktopFileBoxPanel({
         if (key !== tab) sel.stop();
         setTab(key);
       }}
-      className={`flex-1 py-2 text-[12px] font-bold border-b-2 cursor-pointer transition-colors ${tab === key ? 'border-amber text-ink' : 'border-transparent text-ink3 hover:text-ink2'}`}
+      className={`flex-1 py-2 text-[0.75rem] font-bold border-b-2 cursor-pointer transition-colors ${tab === key ? 'border-amber text-ink' : 'border-transparent text-ink3 hover:text-ink2'}`}
     >
       {label} <span className="tabular-nums font-semibold">{count}</span>
     </button>
@@ -2827,11 +2817,11 @@ function DesktopFileBoxPanel({
         <button
           onClick={onClose}
           title="대화방으로 돌아가기"
-          className="grid h-7 w-7 place-items-center rounded-lg text-[16px] text-ink2 hover:bg-panel-alt transition-colors cursor-pointer"
+          className="grid h-7 w-7 place-items-center rounded-lg text-[1rem] text-ink2 hover:bg-panel-alt transition-colors cursor-pointer"
         >
           ←
         </button>
-        <span className="text-[13px] font-bold text-ink flex-1">📁 파일함 모아보기</span>
+        <span className="text-[0.8125rem] font-bold text-ink flex-1">📁 파일함 모아보기</span>
         <FileBoxSelectToggle sel={sel} disabled={(tab === 'photo' ? photos : docs).length === 0} className="text-ink2 hover:bg-panel-alt" />
       </header>
       <div className="flex shrink-0 border-b border-border bg-white">
@@ -2842,12 +2832,12 @@ function DesktopFileBoxPanel({
         {tab === 'photo' ? (
           <RoomPhotoGrid photos={photos} onOpen={onOpenImage} cols={4} sel={sel} />
         ) : docs.length === 0 ? (
-          <div className="py-24 text-center text-[11px] text-ink3">공유된 파일이 없습니다.</div>
+          <div className="py-24 text-center text-[0.6875rem] text-ink3">공유된 파일이 없습니다.</div>
         ) : (
           <div className="pb-3">
             {docDays.map((d) => (
               <section key={d.day}>
-                <h3 className="sticky top-0 z-[1] bg-white/95 px-3.5 pb-1.5 pt-3 text-[11px] font-bold text-ink2">{d.label}</h3>
+                <h3 className="sticky top-0 z-[1] bg-white/95 px-3.5 pb-1.5 pt-3 text-[0.6875rem] font-bold text-ink2">{d.label}</h3>
                 <div className="space-y-2 px-3.5">
                 {d.files.map((f) =>
                   sel.selecting ? (
@@ -2864,9 +2854,9 @@ function DesktopFileBoxPanel({
                       <SelectMark on={sel.isChosen(f.key)} />
                       <FileKindIcon name={f.attachment.name} size={40} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[11.5px] font-bold text-ink">{f.attachment.name}</span>
-                        <span className="mt-0.5 flex items-center gap-1 text-[9.5px] text-ink3">
-                          <span className="truncate max-w-[60px]">{f.senderName}</span>
+                        <span className="block truncate text-[0.71875rem] font-bold text-ink">{f.attachment.name}</span>
+                        <span className="mt-0.5 flex items-center gap-1 text-[0.59375rem] text-ink3">
+                          <span className="truncate max-w-[3.75rem]">{f.senderName}</span>
                           <span>·</span>
                           <span>{fmtSize(f.attachment.size)}</span>
                           <span>·</span>
@@ -2880,13 +2870,13 @@ function DesktopFileBoxPanel({
                     <div className="min-w-0 flex-1">
                       <button
                         onClick={() => downloadAttachment(f.attachment)}
-                        className="block text-left text-[11.5px] font-bold text-ink hover:underline truncate w-full cursor-pointer"
+                        className="block text-left text-[0.71875rem] font-bold text-ink hover:underline truncate w-full cursor-pointer"
                         title={`${f.attachment.name} 내려받기`}
                       >
                         {f.attachment.name}
                       </button>
-                      <div className="flex items-center gap-1 text-[9.5px] text-ink3 mt-0.5">
-                        <span className="truncate max-w-[60px]">{f.senderName}</span>
+                      <div className="flex items-center gap-1 text-[0.59375rem] text-ink3 mt-0.5">
+                        <span className="truncate max-w-[3.75rem]">{f.senderName}</span>
                         <span>·</span>
                         <span>{fmtSize(f.attachment.size)}</span>
                         <span>·</span>
@@ -2896,7 +2886,7 @@ function DesktopFileBoxPanel({
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => handleGoToMessage(f.messageId)}
-                        className="shrink-0 text-[13px] p-1.5 hover:bg-panel-alt rounded-md active:scale-95 transition-all cursor-pointer text-ink3 hover:text-ink"
+                        className="shrink-0 text-[0.8125rem] p-1.5 hover:bg-panel-alt rounded-md active:scale-95 transition-all cursor-pointer text-ink3 hover:text-ink"
                         title="대화 위치로 이동"
                       >
                         💬

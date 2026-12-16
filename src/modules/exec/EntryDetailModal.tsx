@@ -136,11 +136,11 @@ function Person({ name, position, photo, note }: { name: string; position?: stri
       {photo ? (
         <img src={photo} alt="" className="h-5 w-5 rounded-full object-cover" />
       ) : (
-        <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0876c8]/12 text-[10px] font-bold text-[#0876c8]">{name.slice(0, 1)}</span>
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0876c8]/12 text-[0.625rem] font-bold text-[#0876c8]">{name.slice(0, 1)}</span>
       )}
-      <span className="text-[12px] font-semibold text-ink">{name}</span>
-      {position && <span className="text-[11px] text-ink3">{position}</span>}
-      {note && <span className="rounded bg-panel-alt px-1 text-[10.5px] font-bold text-ink3">{note}</span>}
+      <span className="text-[0.75rem] font-semibold text-ink">{name}</span>
+      {position && <span className="text-[0.6875rem] text-ink3">{position}</span>}
+      {note && <span className="rounded bg-panel-alt px-1 text-[0.65625rem] font-bold text-ink3">{note}</span>}
     </span>
   );
 }
@@ -150,8 +150,8 @@ function Row({ icon, label, children }: { icon: ReactNode; label: string; childr
     <div className="flex gap-2.5 py-2">
       <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md bg-panel-alt text-ink3">{icon}</span>
       <div className="min-w-0 flex-1">
-        <div className="text-[10.5px] font-bold text-ink3">{label}</div>
-        <div className="min-w-0 break-words text-[12.5px] leading-relaxed text-ink">{children}</div>
+        <div className="text-[0.65625rem] font-bold text-ink3">{label}</div>
+        <div className="min-w-0 break-words text-[0.78125rem] leading-relaxed text-ink">{children}</div>
       </div>
     </div>
   );
@@ -215,7 +215,7 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
         <span className={`absolute inset-x-0 top-0 h-1 ${color}`} aria-hidden="true" />
         <div className="relative">
           <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-panel/80 px-2 py-0.5 text-[10.5px] font-bold text-ink2 shadow-[0_1px_0_rgba(0,0,0,.04)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-panel/80 px-2 py-0.5 text-[0.65625rem] font-bold text-ink2 shadow-[0_1px_0_rgba(0,0,0,.04)]">
               <i className={`h-2 w-2 rounded-full ${color}`} />
               {kindName(entry)}
               {tagName && <span className="font-semibold text-ink3">· {tagName}</span>}
@@ -224,8 +224,8 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
               <X size={13} />
             </button>
           </div>
-          <h2 className="mt-2 text-[17px] leading-snug font-extrabold tracking-[-.03em] break-words text-ink">{title}</h2>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-ink2">
+          <h2 className="mt-2 text-[1.0625rem] leading-snug font-extrabold tracking-[-.03em] break-words text-ink">{title}</h2>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.75rem] text-ink2">
             <span className="font-semibold">
               {mdOf(date)} {weekdayOf(date)}요일
             </span>
@@ -239,7 +239,7 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
             ) : (
               <span className="font-bold text-ink">{kind === 'allDay' ? '종일' : '시간 미정'}</span>
             )}
-            {status && <span className={`rounded-full px-1.5 py-px text-[10.5px] font-bold ${status.tone}`}>{status.text}</span>}
+            {status && <span className={`rounded-full px-1.5 py-px text-[0.65625rem] font-bold ${status.tone}`}>{status.text}</span>}
           </div>
         </div>
       </div>
@@ -248,7 +248,7 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
       {kind !== 'allDay' && (
       <div className="border-y border-border bg-panel px-5 py-3">
         {kind === 'undecided' ? (
-          <div className="grid h-7 place-items-center rounded-lg border border-dashed border-border-hi text-[12px] font-bold text-ink3">시간을 정하지 않은 업무입니다</div>
+          <div className="grid h-7 place-items-center rounded-lg border border-dashed border-border-hi text-[0.75rem] font-bold text-ink3">시간을 정하지 않은 업무입니다</div>
         ) : (
           <>
             <div className="relative h-7 rounded-lg bg-panel-alt">
@@ -262,7 +262,7 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
               {startMin !== null && (
                 <span
                   className={`absolute top-1 bottom-1 rounded-md opacity-55 ${color}`}
-                  style={{ left: `${pct(startMin)}%`, width: `max(6px, ${pct(endMin ?? startMin + 30) - pct(startMin)}%)` }}
+                  style={{ left: `${pct(startMin)}%`, width: `max(0.375rem, ${pct(endMin ?? startMin + 30) - pct(startMin)}%)` }}
                 />
               )}
               {nowPct !== null && (
@@ -271,7 +271,7 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
                 </span>
               )}
             </div>
-            <div className="mt-1 flex justify-between text-[9.5px] text-ink3 tabular-nums">
+            <div className="mt-1 flex justify-between text-[0.59375rem] text-ink3 tabular-nums">
               {[8, 10, 12, 14, 16, 18, 20].map((h) => (
                 <span key={h}>{h}시</span>
               ))}
@@ -284,7 +284,7 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
       {/* 앞뒤·겹치는 일정 — 누르면 그 일정으로 */}
       {near.length > 0 && (
         <div className="border-b border-border px-5 py-3">
-          <div className="mb-1.5 text-[11px] font-bold text-ink3">{kind === 'timed' ? '앞뒤·겹치는 일정' : '이날 다른 일정'}</div>
+          <div className="mb-1.5 text-[0.6875rem] font-bold text-ink3">{kind === 'timed' ? '앞뒤·겹치는 일정' : '이날 다른 일정'}</div>
           <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
             {near.map((n) => (
               <li key={n.entry.key}>
@@ -297,11 +297,11 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
                   onBlur={() => setHoverKey((k) => (k === n.entry.key ? null : k))}
                   className="group flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-panel-alt"
                 >
-                  {n.role !== 'day' && <span className={`w-9 shrink-0 rounded px-1 py-px text-center text-[10.5px] font-bold ${ROLE_TONE[n.role]}`}>{ROLE_LABEL[n.role]}</span>}
-                  <span className="w-[76px] shrink-0 text-[11.5px] text-ink3 tabular-nums">{timeText(n.entry)}</span>
+                  {n.role !== 'day' && <span className={`w-9 shrink-0 rounded px-1 py-px text-center text-[0.65625rem] font-bold ${ROLE_TONE[n.role]}`}>{ROLE_LABEL[n.role]}</span>}
+                  <span className="w-[4.75rem] shrink-0 text-[0.71875rem] text-ink3 tabular-nums">{timeText(n.entry)}</span>
                   <i className={`h-1.5 w-1.5 shrink-0 rounded-full ${entryDotClass(n.entry)}`} />
-                  <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink group-hover:text-[#0876c8]">{chipLook(n.entry).label}</span>
-                  {n.note && <span className="shrink-0 text-[11px] text-ink3">{n.note}</span>}
+                  <span className="min-w-0 flex-1 truncate text-[0.78125rem] font-semibold text-ink group-hover:text-[#0876c8]">{chipLook(n.entry).label}</span>
+                  {n.note && <span className="shrink-0 text-[0.6875rem] text-ink3">{n.note}</span>}
                 </button>
               </li>
             ))}
@@ -314,7 +314,7 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
         {multi && (
           <Row icon={<Clock size={13} />} label="기간">
             {mdOf(multi.from)}({weekdayOf(multi.from)}) ~ {mdOf(multi.to)}({weekdayOf(multi.to)})
-            <span className="ml-1.5 text-[12px] font-semibold text-ink3">
+            <span className="ml-1.5 text-[0.75rem] font-semibold text-ink3">
               {daysBetween(multi.from, multi.to) + 1}일 중 {daysBetween(multi.from, date) + 1}일째
             </span>
           </Row>
@@ -326,7 +326,7 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
         )}
         {entry.roomStatus && (
           <Row icon={<DoorOpen size={13} />} label="회의실 예약">
-            <span className={`rounded px-1.5 py-0.5 text-[12px] font-bold ${entry.roomStatus === 'PENDING' ? 'bg-amber-500/12 text-amber-700' : 'bg-rose-500/12 text-rose-600'}`}>
+            <span className={`rounded px-1.5 py-0.5 text-[0.75rem] font-bold ${entry.roomStatus === 'PENDING' ? 'bg-amber-500/12 text-amber-700' : 'bg-rose-500/12 text-rose-600'}`}>
               {entry.roomStatus === 'PENDING' ? '승인 대기' : '반려됨'}
             </span>
           </Row>
@@ -370,8 +370,8 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
         {doc && (
           <Row icon={<FileText size={13} />} label="결재 문서">
             <span className="font-semibold">{doc.docTitle}</span>
-            {doc.docNo && <span className="ml-1.5 text-[12px] text-ink3 tabular-nums">{doc.docNo}</span>}
-            {sch?.drafterName && <div className="text-[12px] text-ink3">기안 {sch.drafterName}{sch.drafterDept ? ` · ${sch.drafterDept}` : ''}</div>}
+            {doc.docNo && <span className="ml-1.5 text-[0.75rem] text-ink3 tabular-nums">{doc.docNo}</span>}
+            {sch?.drafterName && <div className="text-[0.75rem] text-ink3">기안 {sch.drafterName}{sch.drafterDept ? ` · ${sch.drafterDept}` : ''}</div>}
           </Row>
         )}
         {routine && entry.item && (
@@ -386,20 +386,20 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
         )}
         {memo && (
           <div className="py-3">
-            <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-ink3">
+            <div className="mb-1.5 flex items-center gap-1.5 text-[0.6875rem] font-bold text-ink3">
               <StickyNote size={13} />
               메모
             </div>
-            <div className="rounded-lg border-l-[3px] border-border-hi bg-panel-alt px-3.5 py-2.5 text-[12.5px] leading-relaxed whitespace-pre-wrap break-words text-ink">{memo}</div>
+            <div className="rounded-lg border-l-[0.1875rem] border-border-hi bg-panel-alt px-3.5 py-2.5 text-[0.78125rem] leading-relaxed whitespace-pre-wrap break-words text-ink">{memo}</div>
           </div>
         )}
         {!multi && !ev?.location && !attendees.length && !o && !doc && !routine && !memo && !owner && (
-          <div className="py-4 text-center text-[12px] text-ink3">적어 둔 내용이 없습니다.</div>
+          <div className="py-4 text-center text-[0.75rem] text-ink3">적어 둔 내용이 없습니다.</div>
         )}
       </div>
 
       <div className="flex justify-end px-5 pt-1 pb-4">
-        <button type="button" onClick={onClose} className="cursor-pointer rounded-lg bg-panel-alt px-4 py-1.5 text-[12px] font-bold text-ink2 hover:bg-border/60">
+        <button type="button" onClick={onClose} className="cursor-pointer rounded-lg bg-panel-alt px-4 py-1.5 text-[0.75rem] font-bold text-ink2 hover:bg-border/60">
           닫기
         </button>
       </div>

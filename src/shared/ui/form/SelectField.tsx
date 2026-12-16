@@ -17,7 +17,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
       <select
         ref={ref}
         {...rest}
-        className={`h-9 w-full appearance-none rounded-md border bg-panel pl-3 pr-8 text-[13px] text-ink outline-none transition-colors ${
+        className={`h-9 w-full appearance-none rounded-md border bg-panel pl-3 pr-8 text-[0.8125rem] text-ink outline-none transition-colors ${
           invalid ? 'border-danger focus:border-danger' : 'border-border-hi focus:border-teal'
         } ${className}`}
       >
@@ -27,7 +27,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
           </option>
         ))}
       </select>
-      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[8px] text-ink3">
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[0.5rem] text-ink3">
         ▾
       </span>
     </div>

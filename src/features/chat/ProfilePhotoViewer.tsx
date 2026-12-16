@@ -27,7 +27,7 @@ export function ProfilePhotoViewer({ url, name, onClose }: { url: string; name: 
       <img
         src={url}
         alt={`${name} 프로필 사진`}
-        className="max-h-[calc(90vh/var(--font-scale,1))] max-w-[calc(90vw/var(--font-scale,1))] rounded-xl object-contain shadow-2xl"
+        className="max-h-[90vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
       />
       <button type="button" aria-label="닫기" className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white">
         <X size={20} />

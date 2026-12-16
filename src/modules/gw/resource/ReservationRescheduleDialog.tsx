@@ -47,8 +47,8 @@ export default function ReservationRescheduleDialog({ reservation, resource, onC
     }
   };
 
-  const inputClass = 'h-9 w-full rounded-lg border border-border bg-panel px-3 text-[11px] text-ink outline-none focus:border-teal';
-  const labelClass = 'mb-1 block text-[10px] font-bold text-ink3';
+  const inputClass = 'h-9 w-full rounded-lg border border-border bg-panel px-3 text-[0.6875rem] text-ink outline-none focus:border-teal';
+  const labelClass = 'mb-1 block text-[0.625rem] font-bold text-ink3';
 
   return (
     <Modal
@@ -66,9 +66,9 @@ export default function ReservationRescheduleDialog({ reservation, resource, onC
       }
     >
       <div className="space-y-3">
-        {error && <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-[11px] font-semibold text-red-500">{error}</div>}
+        {error && <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-[0.6875rem] font-semibold text-red-500">{error}</div>}
 
-        <div className="rounded-lg border border-border bg-panel-alt/30 px-3 py-2.5 text-[10.5px] font-semibold text-ink2">
+        <div className="rounded-lg border border-border bg-panel-alt/30 px-3 py-2.5 text-[0.65625rem] font-semibold text-ink2">
           {reservation.title} · {reservation.resourceNameSnapshot}
           <div className="mt-0.5 font-normal text-ink3">현재 {formatResourceDateTime(reservation.startAt)} ~ {formatResourceTime(reservation.endAt)}</div>
         </div>
@@ -88,10 +88,10 @@ export default function ReservationRescheduleDialog({ reservation, resource, onC
           </label>
         </div>
 
-        <div className="text-[10px] text-ink3">다른 예약과 겹치지 않으면 원하는 시간으로 바꿀 수 있습니다</div>
+        <div className="text-[0.625rem] text-ink3">다른 예약과 겹치지 않으면 원하는 시간으로 바꿀 수 있습니다</div>
 
         {plan && resource.approvalMode === 'APPROVAL' && (
-          <div className={`rounded-lg px-3 py-2.5 text-[10.5px] font-semibold ${plan.keepsApproval ? 'bg-teal-soft/25 text-teal' : 'bg-amber-soft/30 text-amber'}`}>
+          <div className={`rounded-lg px-3 py-2.5 text-[0.65625rem] font-semibold ${plan.keepsApproval ? 'bg-teal-soft/25 text-teal' : 'bg-amber-soft/30 text-amber'}`}>
             {plan.keepsApproval
               ? '기존 시간 범위 안의 변경이라 승인이 유지됩니다.'
               : '승인형 자원이라 변경 후 담당자 재승인이 필요합니다. 승인 전까지 승인 대기 상태가 됩니다.'}

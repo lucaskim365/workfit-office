@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Bell, Check, ChevronDown, ChevronUp, MoreHorizontal, Repeat, X } from 'lucide-react';
 import { canJoinMeeting } from '@/domain/calendarEvent/meeting';
-import { OUTSIDE_WORK_SUBTYPES } from '@/domain/outsideWork/schema';
 import type { User } from '@/domain/user/schema';
 import type { DayCell } from '@/domain/workPlan/dayEntries';
 import { selectableGeneralTags, ETC_TAG_ID } from '@/domain/workPlan/tag';
@@ -73,7 +72,7 @@ export function MobileWorkPlanEventSheet({ target, actor, deptId, users, cellOf,
         role="dialog"
         aria-modal="true"
         aria-label={heading}
-        className="flex h-full w-full max-w-[480px] flex-col bg-panel"
+        className="flex h-full w-full max-w-[30rem] flex-col bg-panel"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
         {/* 머리줄 — 닫기 · 제목 · ⋯(리마인드·루틴 자리) */}
@@ -89,15 +88,15 @@ export function MobileWorkPlanEventSheet({ target, actor, deptId, users, cellOf,
           </button>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <h2 className="truncate text-[15px] font-bold text-ink">{heading}</h2>
+              <h2 className="truncate text-[0.9375rem] font-bold text-ink">{heading}</h2>
               {entry?.roomStatus === 'PENDING' && (
-                <span className="shrink-0 rounded bg-amber-soft px-1.5 py-0.5 text-[10px] font-bold text-amber">회의실 승인 대기</span>
+                <span className="shrink-0 rounded bg-amber-soft px-1.5 py-0.5 text-[0.625rem] font-bold text-amber">회의실 승인 대기</span>
               )}
               {entry?.roomStatus === 'REJECTED' && (
-                <span className="shrink-0 rounded bg-danger/10 px-1.5 py-0.5 text-[10px] font-bold text-danger">회의실 반려</span>
+                <span className="shrink-0 rounded bg-danger/10 px-1.5 py-0.5 text-[0.625rem] font-bold text-danger">회의실 반려</span>
               )}
             </div>
-            {subtitle && <p className="truncate text-[12px] font-semibold text-ink2">{subtitle}</p>}
+            {subtitle && <p className="truncate text-[0.75rem] font-semibold text-ink2">{subtitle}</p>}
           </div>
           <MoreMenu
             open={menuOpen}
@@ -116,7 +115,7 @@ export function MobileWorkPlanEventSheet({ target, actor, deptId, users, cellOf,
 
           {/* 루틴(반복) — 새 일반 업무는 규칙, 루틴으로 만든 업무를 고칠 때는 범위 */}
           {form.routineRule && (
-            <RoutineFields start={state.date} rule={form.routineRule} onChange={form.setRoutineRule} />
+            <RoutineFields start={state.date} rule={form.routineRule} holidays={form.routineHolidays} onChange={form.setRoutineRule} />
           )}
           {state.kind === 'ITEM' && form.editingRoutine && (
             <RoutineScopeFields
@@ -128,29 +127,6 @@ export function MobileWorkPlanEventSheet({ target, actor, deptId, users, cellOf,
             />
           )}
 
-          {/* 세부 구분은 출장(국내·해외)만 — 외근은 고르지 않는다 */}
-          {state.kind === 'TRIP' && (
-            <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-4 py-2" role="radiogroup" aria-label="세부 구분">
-              {OUTSIDE_WORK_SUBTYPES.TRIP.map((subType) => {
-                const active = state.subType === subType;
-                return (
-                  <button
-                    key={subType}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    disabled={readOnly}
-                    onClick={() => form.setSubType(subType)}
-                    className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed ${
-                      active ? 'border-blue/40 bg-blue-soft text-blue' : 'border-border text-ink2 active:bg-panel-alt'
-                    }`}
-                  >
-                    {subType}
-                  </button>
-                );
-              })}
-            </div>
-          )}
 
           <fieldset disabled={readOnly} className="min-w-0 px-4 py-3">
             <EventFields {...fieldProps} part="main" />
@@ -179,7 +155,7 @@ export function MobileWorkPlanEventSheet({ target, actor, deptId, users, cellOf,
 
         {/* 저장 실패 이유 — 바닥 버튼 바로 위에 늘 보이게 */}
         {form.error && (
-          <p role="alert" className="shrink-0 border-t border-danger/20 bg-danger/5 px-4 py-2 text-[12px] font-semibold text-danger">
+          <p role="alert" className="shrink-0 border-t border-danger/20 bg-danger/5 px-4 py-2 text-[0.75rem] font-semibold text-danger">
             {form.error}
           </p>
         )}
@@ -237,7 +213,7 @@ function Fold({ label, open, onToggle, children }: { label: string; open: boolea
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="flex w-full items-center justify-between px-4 py-3 text-[13px] font-bold text-ink2 active:bg-panel-alt"
+        className="flex w-full items-center justify-between px-4 py-3 text-[0.8125rem] font-bold text-ink2 active:bg-panel-alt"
       >
         {label}
         {open ? <ChevronUp size={16} className="text-ink3" /> : <ChevronDown size={16} className="text-ink3" />}
@@ -285,7 +261,7 @@ function MoreMenu({
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-36 rounded-lg border border-border bg-panel p-1 shadow-lg">
-          <button type="button" role="menuitem" disabled className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-[12.5px] font-semibold text-ink3 opacity-60">
+          <button type="button" role="menuitem" disabled className="flex w-full items-center gap-2 rounded px-2.5 py-2 text-[0.78125rem] font-semibold text-ink3 opacity-60">
             <Bell size={14} />
             리마인드
           </button>
@@ -295,7 +271,7 @@ function MoreMenu({
             aria-checked={routineOn}
             disabled={!routineAllowed}
             onClick={onToggleRoutine}
-            className={`flex w-full items-center gap-2 rounded px-2.5 py-2 text-[12.5px] font-semibold disabled:opacity-50 ${routineOn ? 'bg-blue-soft text-blue' : 'text-ink2 active:bg-panel-alt'}`}
+            className={`flex w-full items-center gap-2 rounded px-2.5 py-2 text-[0.78125rem] font-semibold disabled:opacity-50 ${routineOn ? 'bg-blue-soft text-blue' : 'text-ink2 active:bg-panel-alt'}`}
           >
             <Repeat size={14} />
             {routineOn ? '루틴 끄기' : '루틴'}
@@ -318,7 +294,7 @@ function KindRow({ form, target }: { form: EventForm; target: EventTarget }) {
   const byApproval = useOutsideByApproval(target);
 
   const cellClass = (active: boolean) =>
-    `flex min-w-0 items-center justify-center gap-1 rounded-lg border px-1 py-2 text-[12.5px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+    `flex min-w-0 items-center justify-center gap-1 rounded-lg border px-1 py-2 text-[0.78125rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
       active ? 'border-blue/40 bg-blue-soft text-blue' : 'border-border text-ink2 active:bg-panel-alt'
     }`;
 
@@ -388,7 +364,7 @@ function KindRow({ form, target }: { form: EventForm; target: EventTarget }) {
       {tagsOpen && (
         <div role="listbox" aria-label="일반 태그" className="mt-2 flex flex-wrap gap-1.5">
           {generalTags.length === 0 ? (
-            <span className="px-1 py-1 text-[12px] text-ink3">고를 수 있는 태그가 없습니다.</span>
+            <span className="px-1 py-1 text-[0.75rem] text-ink3">고를 수 있는 태그가 없습니다.</span>
           ) : (
             generalTags.map((tag) => {
               const active = state.kind === 'ITEM' && state.tagId === tag.id;
@@ -399,7 +375,7 @@ function KindRow({ form, target }: { form: EventForm; target: EventTarget }) {
                   role="option"
                   aria-selected={active}
                   onClick={() => pickTag(tag.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.75rem] font-semibold ${
                     active ? 'border-blue/40 bg-blue-soft text-blue' : 'border-border bg-panel text-ink2 active:bg-panel-alt'
                   }`}
                 >

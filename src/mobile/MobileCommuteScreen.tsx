@@ -232,7 +232,7 @@ export default function MobileCommuteScreen() {
         <CommuteLoadNotice />
         {/* 1. 디지털 시계 및 상태 카드 */}
         <div className="rounded-2xl border border-border/80 bg-white p-4 shadow-xs text-center">
-          <span className="text-[11px] font-bold text-ink3">
+          <span className="text-[0.6875rem] font-bold text-ink3">
             {currentTime.toLocaleDateString('ko-KR', {
               year: 'numeric',
               month: 'long',
@@ -241,15 +241,15 @@ export default function MobileCommuteScreen() {
             })}
           </span>
 
-          <div className="text-[32px] font-black text-ink tracking-tight font-mono my-0.5">
+          <div className="text-[2rem] font-black text-ink tracking-tight font-mono my-0.5">
             {pad(currentTime.getHours())}:{pad(currentTime.getMinutes())}:
-            <span className="text-teal text-[24px]">{pad(currentTime.getSeconds())}</span>
+            <span className="text-teal text-[1.5rem]">{pad(currentTime.getSeconds())}</span>
           </div>
 
           <div className="flex items-center justify-center gap-1.5 my-2">
             <PresenceBadge status={presence.status} />
             {presence.message && (
-              <span className="text-[11px] font-medium text-ink2 truncate max-w-[200px]">
+              <span className="text-[0.6875rem] font-medium text-ink2 truncate max-w-[12.5rem]">
                 {presence.message}
               </span>
             )}
@@ -260,7 +260,7 @@ export default function MobileCommuteScreen() {
             <button
               type="button"
               onClick={() => handleQuickStatus('ONLINE', '')}
-              className={`rounded-xl py-2 text-[11px] font-bold transition-all ${
+              className={`rounded-xl py-2 text-[0.6875rem] font-bold transition-all ${
                 presence.status === 'ONLINE'
                   ? `${PERSON_TONES.work.dot} text-white shadow-xs`
                   : 'bg-panel-alt text-ink2 hover:bg-bg-deep hover:text-ink'
@@ -271,7 +271,7 @@ export default function MobileCommuteScreen() {
             <button
               type="button"
               onClick={() => handleQuickStatus('FOCUS', '')}
-              className={`rounded-xl py-2 text-[11px] font-bold transition-all ${
+              className={`rounded-xl py-2 text-[0.6875rem] font-bold transition-all ${
                 presence.status === 'FOCUS'
                   ? `${PERSON_TONES.focus.dot} text-white shadow-xs`
                   : 'bg-panel-alt text-ink2 hover:bg-bg-deep hover:text-ink'
@@ -283,7 +283,7 @@ export default function MobileCommuteScreen() {
             <button
               type="button"
               onClick={() => handleQuickStatus('AWAY', '')}
-              className={`rounded-xl py-2 text-[11px] font-bold transition-all ${
+              className={`rounded-xl py-2 text-[0.6875rem] font-bold transition-all ${
                 presence.status === 'AWAY'
                   ? `${PERSON_TONES.away.dot} text-white shadow-xs`
                   : 'bg-panel-alt text-ink2 hover:bg-bg-deep hover:text-ink'
@@ -294,7 +294,7 @@ export default function MobileCommuteScreen() {
             <button
               type="button"
               onClick={() => handleQuickStatus('OFFLINE', '퇴근')}
-              className={`rounded-xl py-2 text-[11px] font-bold transition-all ${
+              className={`rounded-xl py-2 text-[0.6875rem] font-bold transition-all ${
                 presence.status === 'OFFLINE'
                   ? 'bg-slate-700 text-white shadow-xs'
                   : 'bg-panel-alt text-ink2 hover:bg-slate-700/10 hover:text-slate-700'
@@ -313,16 +313,16 @@ export default function MobileCommuteScreen() {
                 <Clock size={16} />
               </div>
               <div>
-                <span className="text-[12px] font-bold text-ink">오늘의 근태 기록</span>
-                <p className="text-[10.5px] text-ink3">
+                <span className="text-[0.75rem] font-bold text-ink">오늘의 근태 기록</span>
+                <p className="text-[0.65625rem] text-ink3">
                   {todayRecord ? (isActualOff ? '퇴근 완료' : '정상 근무 중') : '출근 기록 대기'}
                 </p>
               </div>
             </div>
 
             <div className="text-right">
-              <span className="text-[10px] text-ink3 block">인정 근무시간</span>
-              <span className="text-[13px] font-black text-teal">
+              <span className="text-[0.625rem] text-ink3 block">인정 근무시간</span>
+              <span className="text-[0.8125rem] font-black text-teal">
                 {todayRecord?.totalMin ? `${Math.floor(todayRecord.totalMin / 60)}시간 ${todayRecord.totalMin % 60}분` : '—'}
               </span>
             </div>
@@ -330,12 +330,12 @@ export default function MobileCommuteScreen() {
 
           <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-teal/20 text-center">
             <div className="rounded-xl bg-white/80 p-2 border border-teal/10">
-              <span className="text-[10px] text-ink3 block">출근 시각</span>
-              <span className="text-[14px] font-black text-ink">{checkInTime || '—'}</span>
+              <span className="text-[0.625rem] text-ink3 block">출근 시각</span>
+              <span className="text-[0.875rem] font-black text-ink">{checkInTime || '—'}</span>
             </div>
             <div className="rounded-xl bg-white/80 p-2 border border-teal/10">
-              <span className="text-[10px] text-ink3 block">퇴근 시각</span>
-              <span className="text-[14px] font-black text-ink">
+              <span className="text-[0.625rem] text-ink3 block">퇴근 시각</span>
+              <span className="text-[0.875rem] font-black text-ink">
                 {isActualOff ? checkOutTime : checkInTime ? '근무 중' : '—'}
               </span>
             </div>
@@ -347,12 +347,12 @@ export default function MobileCommuteScreen() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <CalendarCheck2 size={16} className="text-teal" />
-              <h3 className="text-[13px] font-bold text-ink">연차 및 휴가 현황</h3>
+              <h3 className="text-[0.8125rem] font-bold text-ink">연차 및 휴가 현황</h3>
             </div>
             <button
               type="button"
               onClick={() => nav('/m/approval')}
-              className="flex items-center gap-1 text-[11px] font-bold text-teal hover:underline"
+              className="flex items-center gap-1 text-[0.6875rem] font-bold text-teal hover:underline"
             >
               <span>휴가 신청하기</span>
               <ExternalLink size={12} />
@@ -361,20 +361,20 @@ export default function MobileCommuteScreen() {
 
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-xl bg-panel-alt/50 p-2.5 border border-border/50">
-              <span className="text-[10.5px] text-ink3 block">총 부여 연차</span>
-              <span className="text-[14px] font-black text-ink">
+              <span className="text-[0.65625rem] text-ink3 block">총 부여 연차</span>
+              <span className="text-[0.875rem] font-black text-ink">
                 {leaveBalance?.grant ?? 15}일
               </span>
             </div>
             <div className="rounded-xl bg-panel-alt/50 p-2.5 border border-border/50">
-              <span className="text-[10.5px] text-ink3 block">사용 연차</span>
-              <span className="text-[14px] font-black text-rose-500">
+              <span className="text-[0.65625rem] text-ink3 block">사용 연차</span>
+              <span className="text-[0.875rem] font-black text-rose-500">
                 {leaveBalance?.used ?? 0}일
               </span>
             </div>
             <div className="rounded-xl bg-teal-soft/20 p-2.5 border border-teal/30">
-              <span className="text-[10.5px] text-teal block font-bold">잔여 연차</span>
-              <span className="text-[14px] font-black text-teal">
+              <span className="text-[0.65625rem] text-teal block font-bold">잔여 연차</span>
+              <span className="text-[0.875rem] font-black text-teal">
                 {leaveBalance?.remaining ?? 15}일
               </span>
             </div>
@@ -394,7 +394,7 @@ export default function MobileCommuteScreen() {
               >
                 <ChevronLeft size={15} />
               </button>
-              <span className="text-[13px] font-extrabold text-ink px-1 font-mono">
+              <span className="text-[0.8125rem] font-extrabold text-ink px-1 font-mono">
                 {selectedMonth.slice(0, 4)}년 {Number(selectedMonth.slice(5))}월
               </span>
               <button
@@ -412,7 +412,7 @@ export default function MobileCommuteScreen() {
                     setSelectedMonth(currentMonthStr);
                     setSelectedDate(todayStr);
                   }}
-                  className="ml-1 rounded-md bg-teal/10 px-1.5 py-0.5 text-[10px] font-bold text-teal"
+                  className="ml-1 rounded-md bg-teal/10 px-1.5 py-0.5 text-[0.625rem] font-bold text-teal"
                 >
                   이번달
                 </button>
@@ -420,7 +420,7 @@ export default function MobileCommuteScreen() {
             </div>
 
             {/* 이번 달 요약 통계 */}
-            <div className="text-[10.5px] font-bold text-ink3 flex items-center gap-1.5">
+            <div className="text-[0.65625rem] font-bold text-ink3 flex items-center gap-1.5">
               <span>출근 <strong className="text-emerald-600">{monthStats.workDays}</strong></span>
               <span>·</span>
               <span>휴가 <strong className="text-teal">{monthStats.leaveDays}</strong></span>
@@ -434,7 +434,7 @@ export default function MobileCommuteScreen() {
           </div>
 
           {/* 요일 헤더 */}
-          <div className="grid grid-cols-7 gap-1 text-center text-[10.5px] font-bold text-ink3 border-b border-border/60 pb-1.5">
+          <div className="grid grid-cols-7 gap-1 text-center text-[0.65625rem] font-bold text-ink3 border-b border-border/60 pb-1.5">
             <div className="text-rose-500">일</div>
             <div>월</div>
             <div>화</div>
@@ -481,9 +481,9 @@ export default function MobileCommuteScreen() {
                   {/* 상단: 일자 번호 & 공휴일 점 */}
                   <div className="flex items-center justify-between w-full">
                     <span
-                      className={`text-[11px] font-bold leading-none ${
+                      className={`text-[0.6875rem] font-bold leading-none ${
                         item.isToday
-                          ? 'flex h-4 w-4 items-center justify-center rounded-full bg-teal text-white text-[9.5px]'
+                          ? 'flex h-4 w-4 items-center justify-center rounded-full bg-teal text-white text-[0.59375rem]'
                           : item.holiday || item.isSun
                           ? 'text-rose-500'
                           : item.isSat
@@ -502,12 +502,12 @@ export default function MobileCommuteScreen() {
                   <div className="w-full flex items-center justify-center pt-0.5">
                     {badge ? (
                       <span
-                        className={`text-[8.5px] px-1 py-0.2 rounded border leading-none truncate max-w-full text-center ${badge.style}`}
+                        className={`text-[0.53125rem] px-1 py-0.2 rounded border leading-none truncate max-w-full text-center ${badge.style}`}
                       >
                         {badge.label}
                       </span>
                     ) : item.holiday ? (
-                      <span className="text-[7.5px] font-medium text-rose-500 truncate max-w-full leading-none text-center">
+                      <span className="text-[0.46875rem] font-medium text-rose-500 truncate max-w-full leading-none text-center">
                         {item.holiday}
                       </span>
                     ) : null}
@@ -519,28 +519,28 @@ export default function MobileCommuteScreen() {
 
           {/* 선택한 날짜의 미니 상세 카드 (탭 시 출퇴근 시간 확인 가능) */}
           {selectedDayDetail && (
-            <div className="mt-2.5 rounded-xl border border-teal/25 bg-teal-soft/15 p-2.5 text-[11.5px] space-y-1">
+            <div className="mt-2.5 rounded-xl border border-teal/25 bg-teal-soft/15 p-2.5 text-[0.71875rem] space-y-1">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 font-bold text-ink">
                   <span>{selectedDayDetail.date}</span>
-                  <span className="text-[10px] text-ink3 font-normal">
+                  <span className="text-[0.625rem] text-ink3 font-normal">
                     ({['일', '월', '화', '수', '목', '금', '토'][new Date(selectedDayDetail.date).getDay()]})
                   </span>
                   {selectedDayDetail.holiday && (
-                    <span className="rounded bg-rose-50 px-1 py-0.2 text-[9.5px] font-bold text-rose-500 border border-rose-200">
+                    <span className="rounded bg-rose-50 px-1 py-0.2 text-[0.59375rem] font-bold text-rose-500 border border-rose-200">
                       {selectedDayDetail.holiday}
                     </span>
                   )}
                 </div>
                 <div>
                   {selectedDayBadge ? (
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${selectedDayBadge.style}`}>
+                    <span className={`text-[0.625rem] font-bold px-1.5 py-0.5 rounded border ${selectedDayBadge.style}`}>
                       {selectedDayBadge.fullLabel}
                     </span>
                   ) : selectedDayDetail.holiday || selectedDayDetail.isSun || selectedDayDetail.isSat ? (
-                    <span className="text-[10px] font-medium text-ink3">휴무</span>
+                    <span className="text-[0.625rem] font-medium text-ink3">휴무</span>
                   ) : (
-                    <span className="text-[10px] font-medium text-ink3">기록 없음</span>
+                    <span className="text-[0.625rem] font-medium text-ink3">기록 없음</span>
                   )}
                 </div>
               </div>
@@ -567,7 +567,7 @@ export default function MobileCommuteScreen() {
                   </span>
                 </div>
               ) : selectedDayDetail.record?.leaveName ? (
-                <div className="pt-1 border-t border-teal/15 text-[11px] text-teal font-medium">
+                <div className="pt-1 border-t border-teal/15 text-[0.6875rem] text-teal font-medium">
                   승인된 휴가 일정이 적용되었습니다. ({selectedDayDetail.record.leaveName})
                 </div>
               ) : null}

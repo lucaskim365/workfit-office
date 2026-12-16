@@ -19,12 +19,12 @@ export function MobileActionSheet({ title, actions, onClose }: { title?: string;
         style={{ marginBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}
         onClick={(e) => e.stopPropagation()}
       >
-        {title && <div className="border-b border-border px-4 py-2.5 text-center text-[11.5px] text-ink3">{title}</div>}
+        {title && <div className="border-b border-border px-4 py-2.5 text-center text-[0.71875rem] text-ink3">{title}</div>}
         {actions.map((a, i) => (
           <button
             key={i}
             onClick={() => { a.onClick(); onClose(); }}
-            className={`block w-full border-b border-border px-4 py-3.5 text-center text-[14px] font-semibold active:bg-panel-alt ${a.danger ? 'text-danger' : 'text-ink'}`}
+            className={`block w-full border-b border-border px-4 py-3.5 text-center text-[0.875rem] font-semibold active:bg-panel-alt ${a.danger ? 'text-danger' : 'text-ink'}`}
           >
             {a.label}
           </button>
@@ -32,7 +32,7 @@ export function MobileActionSheet({ title, actions, onClose }: { title?: string;
       </div>
       <button
         onClick={onClose}
-        className="mx-2 mb-2 rounded-2xl bg-panel py-3.5 text-center text-[14px] font-bold text-ink2 shadow-xl active:bg-panel-alt"
+        className="mx-2 mb-2 rounded-2xl bg-panel py-3.5 text-center text-[0.875rem] font-bold text-ink2 shadow-xl active:bg-panel-alt"
         style={{ marginBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}
       >
         취소

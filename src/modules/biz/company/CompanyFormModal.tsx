@@ -10,6 +10,7 @@ import {
   EMAIL_FORMAT_ERROR,
   formatBizNo,
   HOMEPAGE_FORMAT_ERROR,
+  MANAGER_EMAIL_FORMAT_ERROR,
   newCompanyId,
   normalizeDefaultAccount,
   validateAccountDrafts,
@@ -30,7 +31,7 @@ let seq = 0;
 const key = () => `r${++seq}`;
 
 const blankCompany = (): Company => ({
-  id: newCompanyId(), name: '', bizNo: '', ceoName: '', phone: '', fax: '', email: '', homepage: '', address: '', addressDetail: '', use: true, note: '',
+  id: newCompanyId(), name: '', bizNo: '', ceoName: '', phone: '', fax: '', email: '', homepage: '', managerName: '', managerPhone: '', managerEmail: '', address: '', addressDetail: '', use: true, note: '',
   createdBy: '', createdAt: '', updatedBy: '', updatedAt: '',
 });
 
@@ -106,6 +107,7 @@ export function CompanyFormModal({
         : undefined;
   const emailError = shows('email') && !isValidEmail(form.email) ? EMAIL_FORMAT_ERROR : undefined;
   const homepageError = shows('homepage') && !isValidHomepage(form.homepage) ? HOMEPAGE_FORMAT_ERROR : undefined;
+  const managerEmailError = shows('managerEmail') && !isValidEmail(form.managerEmail) ? MANAGER_EMAIL_FORMAT_ERROR : undefined;
 
   const addRow = () => setRows((rs) => [...rs, { k: key(), bankCode: '', accountNo: '', holder: form.name.trim(), isDefault: rs.every((r) => !r.use), use: true, note: '' }]);
   /** 저장 안 된 줄은 빼고, 저장된 줄은 사용 안 함으로(지우지 않음). */
@@ -127,7 +129,7 @@ export function CompanyFormModal({
     }
     try {
       const saved = await save.mutateAsync({
-        company: { ...form, ceoName: form.ceoName.trim(), phone: form.phone.trim(), fax: form.fax.trim(), email: form.email.trim(), homepage: form.homepage.trim(), address: form.address.trim(), addressDetail: form.addressDetail.trim(), note: form.note.trim() },
+        company: { ...form, ceoName: form.ceoName.trim(), phone: form.phone.trim(), fax: form.fax.trim(), email: form.email.trim(), homepage: form.homepage.trim(), managerName: form.managerName.trim(), managerPhone: form.managerPhone.trim(), managerEmail: form.managerEmail.trim(), address: form.address.trim(), addressDetail: form.addressDetail.trim(), note: form.note.trim() },
         isNew,
         accounts: rows.map(({ k: _k, ...d }) => d),
         existing: accounts,
@@ -161,7 +163,7 @@ export function CompanyFormModal({
               <SelectField aria-label="사용 여부" value={form.use ? 'Y' : 'N'} onChange={(e) => set('use', e.target.value === 'Y')} options={[{ value: 'Y', label: '사용' }, { value: 'N', label: '사용 안 함' }]} />
             </div>
           )}
-          <span className={`self-center pr-1 text-[12px] font-bold ${allDone ? 'text-ink' : 'text-ink3'}`}>
+          <span className={`self-center pr-1 text-[0.75rem] font-bold ${allDone ? 'text-ink' : 'text-ink3'}`}>
             필수 <span className={allDone ? 'rounded bg-teal px-1.5 py-0.5' : ''}>{progress.done}/{progress.total}</span>
           </span>
           <Button onClick={onClose}>취소</Button>
@@ -216,7 +218,7 @@ export function CompanyFormModal({
             <Field label="팩스">
               <FormattedTextField value={form.fax} format={formatPhoneTyping} onValue={(v) => set('fax', v)} maxLength={32} inputMode="tel" placeholder="예: 02-1234-5679" />
             </Field>
-            <Field label="이메일" error={emailError}>
+            <Field label="세금계산서 이메일" error={emailError}>
               <TextField
                 type="email"
                 value={form.email}
@@ -240,6 +242,26 @@ export function CompanyFormModal({
                 placeholder="예: www.company.co.kr"
               />
             </Field>
+            <div className="col-span-2 grid grid-cols-3 gap-x-4">
+              <Field label="담당자 성명">
+                <TextField value={form.managerName} onChange={(e) => set('managerName', e.target.value)} maxLength={64} placeholder="예: 홍길동" />
+              </Field>
+              <Field label="담당자 연락처">
+                <FormattedTextField value={form.managerPhone} format={formatPhoneTyping} onValue={(v) => set('managerPhone', v)} maxLength={32} inputMode="tel" placeholder="예: 010-1234-5678" />
+              </Field>
+              <Field label="담당자 이메일" error={managerEmailError}>
+                <TextField
+                  type="email"
+                  value={form.managerEmail}
+                  onChange={(e) => set('managerEmail', e.target.value)}
+                  onBlur={() => touch('managerEmail')}
+                  invalid={Boolean(managerEmailError)}
+                  aria-invalid={Boolean(managerEmailError)}
+                  maxLength={128}
+                  placeholder="예: name@company.co.kr"
+                />
+              </Field>
+            </div>
           </div>
         </StepSection>
 
@@ -263,7 +285,7 @@ export function CompanyFormModal({
             <button
               type="button"
               onClick={addRow}
-              className="flex h-12 items-center justify-center gap-1.5 rounded-lg border border-dashed border-border-hi text-[12.5px] font-bold text-ink3 transition-colors hover:border-teal hover:text-ink"
+              className="flex h-12 items-center justify-center gap-1.5 rounded-lg border border-dashed border-border-hi text-[0.78125rem] font-bold text-ink3 transition-colors hover:border-teal hover:text-ink"
             >
               <Plus size={14} /> 계좌 추가
             </button>
@@ -294,12 +316,12 @@ export function CompanyFormModal({
             maxLength={1000}
             rows={3}
             placeholder="참고할 내용"
-            className="w-full resize-y rounded-md border border-border-hi bg-panel px-3 py-2 text-[13px] text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal"
+            className="w-full resize-y rounded-md border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none transition-colors placeholder:text-ink3 focus:border-teal"
           />
         </StepSection>
 
         {serverError && (
-          <p className="mt-4 rounded-lg bg-danger/10 px-3 py-2 text-[11.5px] font-semibold text-danger">{serverError}</p>
+          <p className="mt-4 rounded-lg bg-danger/10 px-3 py-2 text-[0.71875rem] font-semibold text-danger">{serverError}</p>
         )}
       </div>
     </Modal>
@@ -330,7 +352,7 @@ function AccountCard({
 }) {
   if (!row.use) {
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-border bg-panel-alt/50 px-3 py-2.5 text-[12.5px] text-ink3">
+      <div className="flex items-center gap-3 rounded-lg border border-border bg-panel-alt/50 px-3 py-2.5 text-[0.78125rem] text-ink3">
         <span className="font-mono line-through">{row.accountNo || '-'}</span>
         <span>{row.holder}</span>
         <span className="ml-auto font-semibold">사용 안 함</span>
@@ -392,7 +414,7 @@ function AccountCard({
           onClick={onPickDefault}
           aria-pressed={isDefault}
           title={isDefault ? '기본 계좌' : '기본 계좌로'}
-          className={`flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[11.5px] font-bold transition-colors ${
+          className={`flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[0.71875rem] font-bold transition-colors ${
             isDefault ? 'bg-teal' : 'border border-border-hi text-ink3 hover:border-teal hover:text-ink'
           }`}
         >
@@ -413,7 +435,7 @@ function AccountCard({
         value={row.note}
         onChange={(e) => onChange({ note: e.target.value })}
         maxLength={200}
-        className="h-8 w-full text-[12px]"
+        className="h-8 w-full text-[0.75rem]"
         placeholder="용도 등 메모"
       />
     </div>

@@ -4,7 +4,7 @@ import { SeatLayoutView } from './SeatLayoutView';
 import { useOrgTree } from '@/features/gw/useOrgTree';
 import { useEmployeeProfiles } from '@/features/employeeProfile/useEmployeeProfiles';
 import type { User } from '@/domain/user/schema';
-import { displayEmpNo, hasDisplayEmpNo, publicEmailOf } from '@/domain/user/publicContact';
+import { displayEmpNo, emptyContactText, formatPhone, hasDisplayEmpNo, isPrivateContact, publicEmailOf } from '@/domain/user/publicContact';
 import { Button } from '@/shared/ui/Button';
 
 // 테스트 계정 숨김은 사람 목록 repo 가 접속자 기준으로 처리한다([[testAccountVisibility]]).
@@ -36,7 +36,7 @@ export default function OrgChartScreen() {
   );
 
   return (
-    <div className={`mx-auto pb-12 ${viewMode === 'seat' ? 'max-w-[1500px] px-4 sm:px-6' : 'max-w-6xl'}`}>
+    <div className={`mx-auto pb-12 ${viewMode === 'seat' ? 'max-w-[93.75rem] px-4 sm:px-6' : 'max-w-6xl'}`}>
       {/* 브레드크럼 + 타이틀 & 뷰 모드 탭 */}
       <div className="mb-1 text-xs font-medium text-ink3">
         그룹웨어 <span className="px-1">/</span> 조직도
@@ -47,7 +47,7 @@ export default function OrgChartScreen() {
             <Building2 size={18} />
           </span>
           <h1 className="text-xl font-bold text-ink">조직도</h1>
-          <span className="ml-2 text-[12px] text-ink3">
+          <span className="ml-2 text-[0.75rem] text-ink3">
             {validDepts.length}개 부서 · {validUsers.length}명
           </span>
         </div>
@@ -57,7 +57,7 @@ export default function OrgChartScreen() {
           <button
             type="button"
             onClick={() => setViewMode('visual')}
-            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[11.5px] font-bold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[0.71875rem] font-bold transition-all ${
               viewMode === 'visual'
                 ? 'bg-panel text-teal shadow-xs'
                 : 'text-ink3 hover:text-ink'
@@ -69,7 +69,7 @@ export default function OrgChartScreen() {
           <button
             type="button"
             onClick={() => setViewMode('emergency')}
-            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[11.5px] font-bold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[0.71875rem] font-bold transition-all ${
               viewMode === 'emergency'
                 ? 'bg-panel text-teal shadow-xs'
                 : 'text-ink3 hover:text-ink'
@@ -81,7 +81,7 @@ export default function OrgChartScreen() {
           <button
             type="button"
             onClick={() => setViewMode('seat')}
-            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[11.5px] font-bold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[0.71875rem] font-bold transition-all ${
               viewMode === 'seat'
                 ? 'bg-panel text-teal shadow-xs'
                 : 'text-ink3 hover:text-ink'
@@ -127,9 +127,9 @@ export default function OrgChartScreen() {
             className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity"
           />
 
-          <div className="fixed inset-0 z-50 m-auto flex h-[460px] w-[700px] max-h-[calc(90vh/var(--font-scale,1))] max-w-[95vw] overflow-hidden rounded-3xl border border-border bg-panel text-left shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+          <div className="fixed inset-0 z-50 m-auto flex h-[28.75rem] w-[43.75rem] max-h-[90vh] max-w-[95vw] overflow-hidden rounded-3xl border border-border bg-panel text-left shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             {/* 좌측 프로필 카드 영역 */}
-            <div className="flex w-[230px] shrink-0 select-none flex-col items-center justify-between border-r border-border bg-gradient-to-b from-teal-soft/10 to-panel-alt/5 p-6">
+            <div className="flex w-[14.375rem] shrink-0 select-none flex-col items-center justify-between border-r border-border bg-gradient-to-b from-teal-soft/10 to-panel-alt/5 p-6">
               <div className="mt-4 flex w-full flex-col items-center">
                 <div className="grid h-20 w-20 place-items-center rounded-full border-2 border-panel bg-teal text-3xl font-black text-white shadow-md">
                   {selectedUser.name[0]}
@@ -143,19 +143,19 @@ export default function OrgChartScreen() {
                     </span>
                   )}
                 </div>
-                <div className="mt-1 rounded border border-border bg-panel-alt px-2 py-0.5 font-mono text-[10px] font-bold text-ink2">
+                <div className="mt-1 rounded border border-border bg-panel-alt px-2 py-0.5 font-mono text-[0.625rem] font-bold text-ink2">
                   사번: {(selectedUser.position.includes('대표') || selectedUser.dept === '대표이사' || selectedUser.dept.includes('위원회')) && !hasDisplayEmpNo(selectedUser) ? '비공개' : (displayEmpNo(selectedUser) ? `#${displayEmpNo(selectedUser)}` : '-')}
                 </div>
 
                 <div className="mt-4 space-y-1 text-center">
                   <div className="text-xs font-bold text-teal">{selectedUser.dept}</div>
-                  <div className="text-[11px] font-semibold text-ink3">
+                  <div className="text-[0.6875rem] font-semibold text-ink3">
                     {selectedUser.position} {selectedUser.jobTitle && `· ${selectedUser.jobTitle}`}
                   </div>
                 </div>
               </div>
 
-              <div className="w-full rounded-xl border border-border/40 bg-panel-alt/20 py-2 text-center text-[10.5px] text-ink3 flex items-center justify-center gap-1">
+              <div className="w-full rounded-xl border border-border/40 bg-panel-alt/20 py-2 text-center text-[0.65625rem] text-ink3 flex items-center justify-center gap-1">
                 <Building2 size={12} className="text-ink3 shrink-0" />
                 <span>{selectedUser.dept} · {selectedUser.position}</span>
               </div>
@@ -164,7 +164,7 @@ export default function OrgChartScreen() {
             {/* 우측 상세정보 영역 */}
             <div className="flex flex-1 flex-col justify-between overflow-hidden bg-panel">
               <div className="flex shrink-0 items-center justify-between border-b border-border bg-panel-alt/5 p-3.5">
-                <span className="text-[12px] font-extrabold text-ink">임직원 상세 정보</span>
+                <span className="text-[0.75rem] font-extrabold text-ink">임직원 상세 정보</span>
                 <button
                   type="button"
                   onClick={() => setSelectedUserId(null)}
@@ -174,7 +174,7 @@ export default function OrgChartScreen() {
                 </button>
               </div>
 
-              <div className="flex-1 space-y-4 overflow-y-auto p-6 text-[12px]">
+              <div className="flex-1 space-y-4 overflow-y-auto p-6 text-[0.75rem]">
                 <h2 className="flex items-center gap-1.5 border-b border-border pb-2 text-sm font-extrabold text-ink">
                   <Briefcase size={15} className="text-teal" />
                   <span>인사 및 소속 정보</span>
@@ -182,47 +182,47 @@ export default function OrgChartScreen() {
 
                 <div className="grid grid-cols-2 gap-x-3.5 gap-y-4">
                   <div>
-                    <span className="block text-[11px] text-ink3">성명</span>
+                    <span className="block text-[0.6875rem] text-ink3">성명</span>
                     <span className="mt-1 block font-semibold text-ink">{selectedUser.name}</span>
                   </div>
 
                   <div>
-                    <span className="block text-[11px] text-ink3">소속 부서</span>
+                    <span className="block text-[0.6875rem] text-ink3">소속 부서</span>
                     <span className="mt-1 block font-semibold text-ink">{selectedUser.dept}</span>
                   </div>
 
                   <div>
-                    <span className="block text-[11px] text-ink3">직급 / 직책</span>
+                    <span className="block text-[0.6875rem] text-ink3">직급 / 직책</span>
                     <span className="mt-1 block font-semibold text-ink">
                       {selectedUser.position} {selectedUser.jobTitle && `(${selectedUser.jobTitle})`}
                     </span>
                   </div>
 
                   <div>
-                    <span className="block text-[11px] text-ink3">업무 이메일</span>
-                    {(selectedUser.position.includes('대표') || selectedUser.dept === '대표이사' || selectedUser.dept.includes('위원회')) && !publicEmailOf(selectedUser) ? (
-                      <span className="mt-1 block font-mono text-[11px] text-ink3 italic">비공개</span>
+                    <span className="block text-[0.6875rem] text-ink3">업무 이메일</span>
+                    {!(publicEmailOf(selectedUser) ?? (isPrivateContact(selectedUser) ? '' : selectedUser.email)) ? (
+                      <span className="mt-1 block font-mono text-[0.6875rem] text-ink3 italic">{emptyContactText(selectedUser)}</span>
                     ) : (
                       <a
                         href={`mailto:${publicEmailOf(selectedUser) ?? selectedUser.email}`}
                         className="mt-1 flex items-center gap-1 font-mono font-semibold text-teal hover:underline break-all"
                       >
                         <Mail size={12} className="shrink-0" />
-                        <span>{publicEmailOf(selectedUser) ?? (selectedUser.email || '-')}</span>
+                        <span>{publicEmailOf(selectedUser) ?? selectedUser.email}</span>
                       </a>
                     )}
                   </div>
 
                   <div>
-                    <span className="block text-[11px] text-ink3">업무 연락처</span>
-                    {selectedUser.position.includes('대표') || selectedUser.dept === '대표이사' || selectedUser.dept.includes('위원회') ? (
-                      <span className="mt-1 block font-mono text-[11px] text-ink3 italic">비공개</span>
+                    <span className="block text-[0.6875rem] text-ink3">업무 연락처</span>
+                    {isPrivateContact(selectedUser) || !selectedProfile?.phone ? (
+                      <span className="mt-1 block font-mono text-[0.6875rem] text-ink3 italic">{emptyContactText(selectedUser)}</span>
                     ) : (
                       <span className="mt-1 flex items-center gap-1 font-mono font-semibold text-ink">
                         {selectedProfile?.phone ? (
                           <>
                             <Phone size={12} className="shrink-0 text-ink3" />
-                            <span>{selectedProfile.phone}</span>
+                            <span>{formatPhone(selectedProfile.phone)}</span>
                           </>
                         ) : '—'}
                       </span>
@@ -230,9 +230,9 @@ export default function OrgChartScreen() {
                   </div>
 
                   <div>
-                    <span className="block text-[11px] text-ink3">계정 상태</span>
+                    <span className="block text-[0.6875rem] text-ink3">계정 상태</span>
                     <span
-                      className={`mt-1 inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold ${
+                      className={`mt-1 inline-block rounded border px-1.5 py-0.5 text-[0.625rem] font-bold ${
                         selectedUser.status === '사용'
                           ? 'border-teal/20 bg-teal-soft/20 text-teal'
                           : 'border-border bg-panel-alt text-ink3'
@@ -243,7 +243,7 @@ export default function OrgChartScreen() {
                   </div>
 
                   <div>
-                    <span className="block text-[11px] text-ink3">직속 상급자</span>
+                    <span className="block text-[0.6875rem] text-ink3">직속 상급자</span>
                     <span className="mt-1 block font-semibold text-ink">
                       {org.directManagerLabelOf(selectedUser.id)}
                     </span>
@@ -293,7 +293,7 @@ function chunk<T>(items: T[], size: number): T[][] {
 
 /*
  * 연결선은 배경색 박스(w-px/h-px)가 아니라 테두리로 그린다.
- * 화면 확대(body zoom 1.48)에서 1px 박스는 1.48 장치픽셀이 되고, 놓인 위치의 소수점에 따라
+ * 화면 배율(1.48)에서 1px 박스는 1.48 장치픽셀이 되고, 놓인 위치의 소수점에 따라
  * 1px 또는 2px 로 반올림돼 선마다 굵기가 달라 보였다. 테두리 두께는 위치와 무관하게
  * 같은 장치픽셀 수로 맞춰지므로 모든 선이 같은 굵기로 그려진다.
  */
@@ -448,9 +448,9 @@ function VisualDiagramOrgChart({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div className="flex items-center gap-2">
           <span className="text-base font-black text-ink tracking-tight">워크핏 조직도</span>
-          <span className="rounded bg-teal-soft px-2 py-0.5 text-[10.5px] font-bold text-teal">공식 조직 체계</span>
+          <span className="rounded bg-teal-soft px-2 py-0.5 text-[0.65625rem] font-bold text-teal">공식 조직 체계</span>
         </div>
-        <div className="flex items-center gap-3 text-[11px] text-ink2">
+        <div className="flex items-center gap-3 text-[0.6875rem] text-ink2">
           <div className="rounded border border-border bg-panel-alt px-2.5 py-1">
             <span className="text-ink3 mr-1.5 font-semibold">총원</span>
             <span className="font-extrabold text-teal">{validUsers.length}명</span>
@@ -463,12 +463,12 @@ function VisualDiagramOrgChart({
       </div>
 
       {/* 엑셀 스타일 다이어그램 바디 (실제 DB 데이터 렌더링) */}
-      <div className="min-w-[920px] flex flex-col items-center select-none">
+      <div className="min-w-[57.5rem] flex flex-col items-center select-none">
         {/* 1. 최상위 대표이사 박스 (피치 핑크 #FCE4D6) */}
         {ceoUser && (
           <div className="flex flex-col items-center">
             <div className="overflow-hidden rounded-md border border-[#DFA89B] shadow-xs">
-              <table className="border-collapse text-center text-[11px] font-bold">
+              <table className="border-collapse text-center text-[0.6875rem] font-bold">
                 <tbody>
                   <tr className="bg-[#FCE4D6] text-slate-800">
                     {/* 실명이 별도로 등록된 경우: [대표이사] [성명] 2열 / 이름이 '대표이사'인 경우: [대표이사] 단독 표출 */}
@@ -503,13 +503,13 @@ function VisualDiagramOrgChart({
         )}
 
         {/* 2. 중앙 척추 섹션: 기술경영전략위원회 + 우측 분기(연구소, 기획팀) */}
-        <div className="relative w-full max-w-[860px] flex flex-col items-center">
+        <div className="relative w-full max-w-[53.75rem] flex flex-col items-center">
           {/* 기술경영전략위원회 박스 (그린 #E2EFDA, 직책칸 없이 '위원회 / 사용자명' 2열 표시) */}
           <div className="overflow-hidden rounded-md border border-[#A9D18E] shadow-xs">
-            <div className="bg-[#E2EFDA] border-b border-[#A9D18E] py-1 px-6 text-center text-[11px] font-extrabold text-slate-800">
+            <div className="bg-[#E2EFDA] border-b border-[#A9D18E] py-1 px-6 text-center text-[0.6875rem] font-extrabold text-slate-800">
               {committeeDept?.name ?? '기술경영전략위원회'}
             </div>
-            <table className="border-collapse text-center text-[10.5px]">
+            <table className="border-collapse text-center text-[0.65625rem]">
               <tbody className="divide-y divide-[#A9D18E]/60 bg-white/60 dark:bg-panel">
                 {committeeMembers.length > 0 ? (
                   committeeMembers.map((m: any) => {
@@ -524,7 +524,7 @@ function VisualDiagramOrgChart({
                         <td className="px-5 py-1 font-bold text-slate-900">
                           <span>{m.name}</span>
                           {m.isConcurrent && !isVirtual && (
-                            <span className="ml-1.5 rounded bg-slate-200 px-1 py-0.2 text-[8.5px] font-bold text-slate-600 border border-slate-300">
+                            <span className="ml-1.5 rounded bg-slate-200 px-1 py-0.2 text-[0.53125rem] font-bold text-slate-600 border border-slate-300">
                               겸직
                             </span>
                           )}
@@ -534,7 +534,7 @@ function VisualDiagramOrgChart({
                   })
                 ) : (
                   <tr>
-                    <td colSpan={2} className="px-6 py-2 text-ink3 text-[10px] italic">
+                    <td colSpan={2} className="px-6 py-2 text-ink3 text-[0.625rem] italic">
                       소속 인원 없음
                     </td>
                   </tr>
@@ -550,12 +550,12 @@ function VisualDiagramOrgChart({
 
             {/* 우측 1차 분기선 ➔ 부설기술연구소 */}
             <div className={`absolute top-6 left-1/2 w-28 ${H_LINE}`} />
-            <div className="absolute top-1 left-[calc(50%+112px)]">
+            <div className="absolute top-1 left-[calc(50%+7rem)]">
               <div className="overflow-hidden rounded-md border border-[#A9D18E] shadow-xs">
-                <div className="bg-[#E2EFDA] border-b border-[#A9D18E] py-0.5 px-3 text-center text-[10.5px] font-extrabold text-slate-800">
+                <div className="bg-[#E2EFDA] border-b border-[#A9D18E] py-0.5 px-3 text-center text-[0.65625rem] font-extrabold text-slate-800">
                   {labDept?.name ?? '부설기술연구소'} ({labMembers.length}명)
                 </div>
-                <table className="border-collapse text-center text-[10px]">
+                <table className="border-collapse text-center text-[0.625rem]">
                   <tbody className="divide-y divide-[#A9D18E]/60 bg-white/60 dark:bg-panel">
                     {labMembers.length > 0 ? (
                       labMembers.map((m) => (
@@ -569,7 +569,7 @@ function VisualDiagramOrgChart({
                           <td className="px-3.5 py-0.5 font-bold text-slate-900">
                             <span>{m.name}</span>
                             {m.isConcurrent && (
-                              <span className="ml-1 rounded bg-slate-200 px-1 py-0.2 text-[8.5px] font-bold text-slate-600 border border-slate-300">
+                              <span className="ml-1 rounded bg-slate-200 px-1 py-0.2 text-[0.53125rem] font-bold text-slate-600 border border-slate-300">
                                 겸직
                               </span>
                             )}
@@ -578,7 +578,7 @@ function VisualDiagramOrgChart({
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={3} className="px-4 py-1.5 text-ink3 text-[10px] italic">
+                        <td colSpan={3} className="px-4 py-1.5 text-ink3 text-[0.625rem] italic">
                           소속 인원 없음
                         </td>
                       </tr>
@@ -590,12 +590,12 @@ function VisualDiagramOrgChart({
 
             {/* 우측 2차 분기선 ➔ 경영기획팀 */}
             <div className={`absolute top-28 left-1/2 w-28 ${H_LINE}`} />
-            <div className="absolute top-23 left-[calc(50%+112px)]">
+            <div className="absolute top-23 left-[calc(50%+7rem)]">
               <div className="overflow-hidden rounded-md border border-[#A9D18E] shadow-xs">
-                <div className="bg-[#E2EFDA] border-b border-[#A9D18E] py-0.5 px-3 text-center text-[10.5px] font-extrabold text-slate-800">
+                <div className="bg-[#E2EFDA] border-b border-[#A9D18E] py-0.5 px-3 text-center text-[0.65625rem] font-extrabold text-slate-800">
                   {planningDept?.name ?? '경영기획팀'} ({planningMembers.length}명)
                 </div>
-                <table className="border-collapse text-center text-[10px]">
+                <table className="border-collapse text-center text-[0.625rem]">
                   <tbody className="divide-y divide-[#A9D18E]/60 bg-white/60 dark:bg-panel">
                     {planningMembers.length > 0 ? (
                       planningMembers.map((m) => (
@@ -609,7 +609,7 @@ function VisualDiagramOrgChart({
                           <td className="px-3.5 py-0.5 font-bold text-slate-900">
                             <span>{m.name}</span>
                             {m.isConcurrent && (
-                              <span className="ml-1 rounded bg-slate-200 px-1 py-0.2 text-[8.5px] font-bold text-slate-600 border border-slate-300">
+                              <span className="ml-1 rounded bg-slate-200 px-1 py-0.2 text-[0.53125rem] font-bold text-slate-600 border border-slate-300">
                                 겸직
                               </span>
                             )}
@@ -618,7 +618,7 @@ function VisualDiagramOrgChart({
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={3} className="px-4 py-1.5 text-ink3 text-[10px] italic">
+                        <td colSpan={3} className="px-4 py-1.5 text-ink3 text-[0.625rem] italic">
                           소속 인원 없음
                         </td>
                       </tr>
@@ -634,11 +634,11 @@ function VisualDiagramOrgChart({
         {hqDept && (
           <div className="flex flex-col items-center">
             <div className="overflow-hidden rounded-md border border-[#8EA9DB] shadow-xs">
-              <div className="bg-[#DDEBF7] border-b border-[#8EA9DB] py-1 px-8 text-center text-[11px] font-extrabold text-slate-800">
+              <div className="bg-[#DDEBF7] border-b border-[#8EA9DB] py-1 px-8 text-center text-[0.6875rem] font-extrabold text-slate-800">
                 {hqDept.name}
               </div>
               {hqHead && (
-                <table className="border-collapse text-center text-[10.5px]">
+                <table className="border-collapse text-center text-[0.65625rem]">
                   <tbody className="bg-white/60 dark:bg-panel">
                     <tr
                       onClick={() => onSelectUserId(hqHead.id)}
@@ -660,7 +660,7 @@ function VisualDiagramOrgChart({
 
         {/* 4. 산하 팀들 수평 분기선 & 하위 팀 박스들 (실제 DB에 등록된 팀 목록) */}
         {/* 줄마다 가운데 정렬해 수평 분기선이 항상 중앙을 지나고, 중앙 줄기선이 본부에서 마지막 줄까지 이어진다 */}
-        <div className="flex w-full max-w-[960px] flex-col gap-y-6">
+        <div className="flex w-full max-w-[60rem] flex-col gap-y-6">
           {chunk(teamDepts, TEAMS_PER_ROW).map((row, rowIndex, rows) => (
             <div key={row[0].id} className="relative flex items-start justify-center gap-x-3.5">
               {/* 다음 줄로 내려가는 중앙 줄기선 (줄 사이 간격 gap-y-6 만큼 더 내려가 다음 줄 분기선에 닿는다) */}
@@ -675,10 +675,10 @@ function VisualDiagramOrgChart({
                   <div className={`absolute top-0 ${H_LINE} ${TEAM_BRANCH_SEGMENT[teamBranchSlot(col, row.length)]}`} />
                   <div className={`h-4 ${V_LINE}`} />
                   <div className="w-full overflow-hidden rounded-md border border-[#8EA9DB] shadow-xs">
-                    <div className="bg-[#DDEBF7] border-b border-[#8EA9DB] py-1 px-1.5 text-center text-[10.5px] font-extrabold text-slate-800">
+                    <div className="bg-[#DDEBF7] border-b border-[#8EA9DB] py-1 px-1.5 text-center text-[0.65625rem] font-extrabold text-slate-800">
                       {d.name} ({teamMembers.length}명)
                     </div>
-                    <table className="w-full border-collapse text-center text-[10px]">
+                    <table className="w-full border-collapse text-center text-[0.625rem]">
                       <tbody className="divide-y divide-[#8EA9DB]/60 bg-white/60 dark:bg-panel">
                         {teamMembers.length > 0 ? (
                           teamMembers.map((m) => (
@@ -692,7 +692,7 @@ function VisualDiagramOrgChart({
                               <td className="py-1 font-bold text-slate-900">
                                 <span>{m.name}</span>
                                 {m.isConcurrent && (
-                                  <span className="ml-1 rounded bg-slate-200 px-1 py-0.2 text-[8.5px] font-bold text-slate-600 border border-slate-300">
+                                  <span className="ml-1 rounded bg-slate-200 px-1 py-0.2 text-[0.53125rem] font-bold text-slate-600 border border-slate-300">
                                     겸직
                                   </span>
                                 )}
@@ -797,13 +797,10 @@ function EmergencyContactView({
 
     return sorted.map((u, idx) => {
       const profile = profileMap.get(u.id);
-      const isPrivate =
-        u.position.includes('대표') ||
-        u.dept === '대표이사' ||
-        u.dept.includes('위원회') ||
-        u.name === '대표이사';
+      // 연락처 비공개는 대표이사·부위원장만 — 나머지는 비어 있으면 '-'
+      const isPrivate = isPrivateContact(u);
 
-      const phone = profile?.phone || (u as any).phone || '';
+      const phone = formatPhone(profile?.phone || (u as any).phone || '');
       const email = u.email || '';
       const engName = (profile as any)?.engName || (u as any).engName || '';
 
@@ -818,6 +815,7 @@ function EmergencyContactView({
         duty: u.jobTitle || '',
         phone: isPrivate ? '' : phone,
         email: publicEmailOf(u) ?? (isPrivate ? '' : email),
+        emptyText: emptyContactText(u),
         isTopLeader: idx === 0 || u.position.includes('대표') || u.dept === '대표이사',
       };
     });
@@ -834,7 +832,7 @@ function EmergencyContactView({
         c.department.toLowerCase().includes(q) ||
         c.position.toLowerCase().includes(q) ||
         c.duty.toLowerCase().includes(q) ||
-        (c.phone && c.phone.includes(q)) ||
+        (c.phone && (c.phone.includes(q) || (/\d/.test(q) && c.phone.replace(/\D/g, '').includes(q.replace(/\D/g, ''))))) ||
         (c.email && c.email.toLowerCase().includes(q)),
     );
   }, [contactList, keyword]);
@@ -881,11 +879,11 @@ function EmergencyContactView({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-ink">전사 공식 비상연락망</h2>
-              <span className="rounded-full bg-teal/10 px-2 py-0.5 text-[11px] font-bold text-teal font-mono">
+              <span className="rounded-full bg-teal/10 px-2 py-0.5 text-[0.6875rem] font-bold text-teal font-mono">
                 실제 등록 임직원 {contactList.length}명
               </span>
             </div>
-            <p className="text-[11.5px] text-ink3 mt-0.5">
+            <p className="text-[0.71875rem] text-ink3 mt-0.5">
               임직원을 클릭하면 상세 프로필 카드가 표시됩니다.
             </p>
           </div>
@@ -894,7 +892,7 @@ function EmergencyContactView({
         <div className="flex flex-wrap items-center gap-2">
           {/* 복사 안내 알림 토스트 */}
           {copiedText && (
-            <span className="rounded-lg bg-teal px-2.5 py-1 text-[11px] font-bold text-white shadow-xs animate-in fade-in flex items-center gap-1">
+            <span className="rounded-lg bg-teal px-2.5 py-1 text-[0.6875rem] font-bold text-white shadow-xs animate-in fade-in flex items-center gap-1">
               <Check size={12} /> {copiedText}
             </span>
           )}
@@ -905,7 +903,7 @@ function EmergencyContactView({
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="이름, 부서, 직급, 연락처 검색..."
-              className="h-9 w-60 rounded-xl border border-border bg-panel-alt/50 pl-3 pr-8 text-[12px] text-ink placeholder:text-ink3 outline-none focus:border-teal transition-colors"
+              className="h-9 w-60 rounded-xl border border-border bg-panel-alt/50 pl-3 pr-8 text-[0.75rem] text-ink placeholder:text-ink3 outline-none focus:border-teal transition-colors"
             />
             {keyword && (
               <button
@@ -931,14 +929,14 @@ function EmergencyContactView({
       {/* ── 비상연락망 정통 표 (실제 Appwrite 데이터베이스 100% 반영) ── */}
       <div className="overflow-hidden rounded-2xl border border-border bg-panel shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[12px]">
+          <table className="w-full border-collapse text-left text-[0.75rem]">
             <thead>
-              <tr className="border-b-2 border-slate-300 bg-panel-alt/80 text-[11.5px] font-extrabold text-ink">
+              <tr className="border-b-2 border-slate-300 bg-panel-alt/80 text-[0.71875rem] font-extrabold text-ink">
                 <th className="py-3 px-3 text-center w-14">번호</th>
                 <th className="py-3 px-3 text-center w-24">사번</th>
                 <th className="py-3 px-3 w-36">이름</th>
                 <th className="py-3 px-3 w-32">영문이름</th>
-                <th className="py-3 px-4 min-w-[220px]">소속</th>
+                <th className="py-3 px-4 min-w-[13.75rem]">소속</th>
                 <th className="py-3 px-3 w-28">직급</th>
                 <th className="py-3 px-4 w-40">연락처</th>
                 <th className="py-3 px-4 w-52">전자메일</th>
@@ -958,12 +956,12 @@ function EmergencyContactView({
                     }`}
                   >
                     {/* 번호 (1번부터 순차 부여) */}
-                    <td className="py-3 px-3 text-center font-mono text-[11.5px] text-ink3">
+                    <td className="py-3 px-3 text-center font-mono text-[0.71875rem] text-ink3">
                       {item.no}
                     </td>
 
                     {/* 사번 */}
-                    <td className="py-3 px-3 text-center font-mono text-[11.5px] font-semibold text-ink2">
+                    <td className="py-3 px-3 text-center font-mono text-[0.71875rem] font-semibold text-ink2">
                       {item.empNo}
                     </td>
 
@@ -975,7 +973,7 @@ function EmergencyContactView({
                     </td>
 
                     {/* 영문이름 */}
-                    <td className="py-3 px-3 font-sans text-ink3 text-[11px]">
+                    <td className="py-3 px-3 font-sans text-ink3 text-[0.6875rem]">
                       {item.engName}
                     </td>
 
@@ -985,7 +983,7 @@ function EmergencyContactView({
                         <div className="space-y-0.5 leading-snug">
                           {item.department.split(' / ').map((dept: string, idx: number) => (
                             <div key={idx} className="flex items-center gap-1">
-                              <span className="text-[10px] text-teal">▪</span>
+                              <span className="text-[0.625rem] text-teal">▪</span>
                               <span className="font-semibold text-ink2">{dept}</span>
                             </div>
                           ))}
@@ -1000,7 +998,7 @@ function EmergencyContactView({
                       <div className="font-semibold text-ink">
                         <span>{item.position}</span>
                         {item.duty && item.duty !== item.position && (
-                          <span className="ml-1 text-[11px] text-ink3 font-normal">
+                          <span className="ml-1 text-[0.6875rem] text-ink3 font-normal">
                             ({item.duty})
                           </span>
                         )}
@@ -1008,7 +1006,7 @@ function EmergencyContactView({
                     </td>
 
                     {/* 연락처 */}
-                    <td className="py-3 px-4 font-mono text-[11.5px]">
+                    <td className="py-3 px-4 font-mono text-[0.71875rem]">
                       {item.phone ? (
                         <div className="flex items-center gap-1.5 group">
                           <a
@@ -1029,12 +1027,12 @@ function EmergencyContactView({
                           </button>
                         </div>
                       ) : (
-                        <span className="text-ink3 text-[11px] italic">비공개</span>
+                        <span className="text-ink3 text-[0.6875rem] italic">{item.emptyText}</span>
                       )}
                     </td>
 
                     {/* 전자메일 */}
-                    <td className="py-3 px-4 font-mono text-[11.5px]">
+                    <td className="py-3 px-4 font-mono text-[0.71875rem]">
                       {item.email ? (
                         <div className="flex items-center gap-1.5 group">
                           <a
@@ -1055,7 +1053,7 @@ function EmergencyContactView({
                           </button>
                         </div>
                       ) : (
-                        <span className="text-ink3 text-[11px] italic">비공개</span>
+                        <span className="text-ink3 text-[0.6875rem] italic">{item.emptyText}</span>
                       )}
                     </td>
 
@@ -1067,7 +1065,7 @@ function EmergencyContactView({
                           e.stopPropagation();
                           onSelectUserId(item.userId);
                         }}
-                        className="rounded-lg border border-border bg-panel-alt/60 px-2 py-1 text-[11px] font-bold text-ink2 hover:bg-teal hover:text-white hover:border-teal transition-all shadow-2xs"
+                        className="rounded-lg border border-border bg-panel-alt/60 px-2 py-1 text-[0.6875rem] font-bold text-ink2 hover:bg-teal hover:text-white hover:border-teal transition-all shadow-2xs"
                       >
                         상세 정보
                       </button>

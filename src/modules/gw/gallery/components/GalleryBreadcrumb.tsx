@@ -36,7 +36,7 @@ export function GalleryBreadcrumb({
       </button>
 
       {/* 브레드크럼 체인 */}
-      <nav className="flex items-center gap-1 overflow-x-auto py-0.5 text-[12px] font-medium text-ink2 no-scrollbar">
+      <nav className="flex items-center gap-1 overflow-x-auto py-0.5 text-[0.75rem] font-medium text-ink2 no-scrollbar">
         {breadcrumbs.map((bc, idx) => {
           const isLast = idx === breadcrumbs.length - 1;
           return (

@@ -200,7 +200,7 @@ export function PartRemoveButton({ sheet, selection, onChange }: { sheet: Sheet;
         e.preventDefault();
         onChange(clearParts(sheet, selection.range));
       }}
-      className="flex items-center gap-0.5 rounded-md border border-border px-1.5 py-[2px] text-[10.5px] font-semibold text-ink2 hover:border-rose-300 hover:text-rose-600 disabled:cursor-default disabled:opacity-40 disabled:hover:border-border disabled:hover:text-ink2"
+      className="flex items-center gap-0.5 rounded-md border border-border px-1.5 py-[0.125rem] text-[0.65625rem] font-semibold text-ink2 hover:border-rose-300 hover:text-rose-600 disabled:cursor-default disabled:opacity-40 disabled:hover:border-border disabled:hover:text-ink2"
     >
       <Eraser className="h-3 w-3" />
       빼기
@@ -225,10 +225,10 @@ export function SheetPalette({
   return (
     <div className="space-y-2.5">
       {/* 옆 패널 안(full)은 제목·도움말이 없어 안내를 한 줄로 */}
-      {variant === 'full' && <div className="text-[10.5px] leading-snug text-ink3">{PALETTE_HELP}</div>}
+      {variant === 'full' && <div className="text-[0.65625rem] leading-snug text-ink3">{PALETTE_HELP}</div>}
       {PART_SECTIONS.map((sec) => (
         <section key={sec.title}>
-          <div title={sec.desc} className="mb-1 text-[11px] font-extrabold text-ink">
+          <div title={sec.desc} className="mb-1 text-[0.6875rem] font-extrabold text-ink">
             {sec.title}
           </div>
           <div className="space-y-1">
@@ -248,7 +248,7 @@ export function SheetPalette({
                       }}
                       onClick={() => onApply(p.id, selection.range, true)}
                       title={`${p.label} — ${on && p.remove ? `${p.hint} — 다시 누르면 뺍니다` : p.hint}`}
-                      className={`flex min-w-0 cursor-grab items-center gap-1 rounded-md border px-1.5 py-[3px] text-[10.5px] font-semibold leading-tight active:cursor-grabbing ${
+                      className={`flex min-w-0 cursor-grab items-center gap-1 rounded-md border px-1.5 py-[0.1875rem] text-[0.65625rem] font-semibold leading-tight active:cursor-grabbing ${
                         on ? 'border-teal bg-teal-soft text-teal' : 'border-border bg-panel-alt/60 text-ink2 hover:border-teal/60 hover:text-ink'
                       }`}
                     >

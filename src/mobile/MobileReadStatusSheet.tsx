@@ -30,10 +30,10 @@ export function MobileReadStatusSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between px-4 pb-2 pt-3">
-          <span className="text-[13px] font-bold text-ink">읽음 확인</span>
-          <button type="button" onClick={onClose} className="text-[12px] font-semibold text-ink3">닫기</button>
+          <span className="text-[0.8125rem] font-bold text-ink">읽음 확인</span>
+          <button type="button" onClick={onClose} className="text-[0.75rem] font-semibold text-ink3">닫기</button>
         </div>
-        <div className="mx-4 mb-2 truncate rounded-lg bg-panel-alt px-3 py-2 text-[12px] text-ink2">{msgPreview(message)}</div>
+        <div className="mx-4 mb-2 truncate rounded-lg bg-panel-alt px-3 py-2 text-[0.75rem] text-ink2">{msgPreview(message)}</div>
         <ReadStatusList message={message} roomMembers={roomMembers} variant="mobile" me={me} meName={meName} onOpenRoom={onOpenRoom} />
       </div>
     </div>,

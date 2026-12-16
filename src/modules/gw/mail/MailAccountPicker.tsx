@@ -59,12 +59,12 @@ export default function MailAccountPicker({ accounts, selected, onChange, failed
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-panel px-3 text-[10.5px] font-bold text-ink outline-none hover:bg-ink3/8"
+        className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-panel px-3 text-[0.65625rem] font-bold text-ink outline-none hover:bg-ink3/8"
       >
         <span>📬</span>
         {label}
         {failedIds.length > 0 && (
-          <span className="rounded bg-amber/15 px-1.5 py-px text-[8.5px] font-bold text-amber">
+          <span className="rounded bg-amber/15 px-1.5 py-px text-[0.53125rem] font-bold text-amber">
             오류 {failedIds.length}
           </span>
         )}
@@ -77,10 +77,10 @@ export default function MailAccountPicker({ accounts, selected, onChange, failed
           <button
             type="button"
             onClick={() => { onChange([]); setOpen(false); }}
-            className={`flex w-full items-center justify-between px-3 py-2.5 text-left text-[11px] font-bold transition-colors ${all ? 'bg-teal-soft/40 text-teal' : 'text-ink2 hover:bg-ink3/8'}`}
+            className={`flex w-full items-center justify-between px-3 py-2.5 text-left text-[0.6875rem] font-bold transition-colors ${all ? 'bg-teal-soft/40 text-teal' : 'text-ink2 hover:bg-ink3/8'}`}
           >
             전체 계정
-            <span className="text-[9.5px] font-semibold text-ink3">{accounts.length}개</span>
+            <span className="text-[0.59375rem] font-semibold text-ink3">{accounts.length}개</span>
           </button>
 
           <div className="max-h-72 overflow-y-auto border-t border-border">
@@ -99,26 +99,26 @@ export default function MailAccountPicker({ accounts, selected, onChange, failed
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-ink">{account.displayName}</span>
+                      <span className="min-w-0 flex-1 truncate text-[0.6875rem] font-bold text-ink">{account.displayName}</span>
                       {account.status !== 'active' && (
-                        <span className="shrink-0 rounded bg-amber/15 px-1.5 py-px text-[8.5px] font-bold text-amber">
+                        <span className="shrink-0 rounded bg-amber/15 px-1.5 py-px text-[0.53125rem] font-bold text-amber">
                           {MAIL_ACCOUNT_STATUS_LABELS[account.status]}
                         </span>
                       )}
                       {failed.has(account.id) && (
-                        <span className="shrink-0 rounded bg-amber/15 px-1.5 py-px text-[8.5px] font-bold text-amber">
+                        <span className="shrink-0 rounded bg-amber/15 px-1.5 py-px text-[0.53125rem] font-bold text-amber">
                           조회 실패
                         </span>
                       )}
                     </span>
-                    <span className="mt-0.5 block truncate text-[9.5px] text-ink3">{account.email}</span>
+                    <span className="mt-0.5 block truncate text-[0.59375rem] text-ink3">{account.email}</span>
                     <span className="mt-0.5 flex items-center justify-between">
-                      <span className="text-[9px] text-ink3">{MAIL_PROVIDER_LABELS[account.provider]}</span>
+                      <span className="text-[0.5625rem] text-ink3">{MAIL_PROVIDER_LABELS[account.provider]}</span>
                       {onEdit && (
                         <button
                           type="button"
                           onClick={(event) => { event.preventDefault(); setOpen(false); onEdit(account); }}
-                          className="text-[9px] font-bold text-ink3 hover:text-teal hover:underline"
+                          className="text-[0.5625rem] font-bold text-ink3 hover:text-teal hover:underline"
                         >
                           설정
                         </button>

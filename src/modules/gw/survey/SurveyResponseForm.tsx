@@ -112,19 +112,19 @@ export default function SurveyResponseForm({ actor, actorDeptId, survey, questio
           <AnonymousBadge anonymous={survey.anonymous} />
           <DeadlineBadge survey={survey} />
         </div>
-        <h2 className="mt-2 text-[15px] font-bold text-ink">{survey.title}</h2>
-        {survey.description && <p className="mt-1.5 whitespace-pre-wrap text-[11.5px] leading-relaxed text-ink2">{survey.description}</p>}
-        <div className="mt-3 text-[10px] text-ink3">마감 {formatSurveyDateTime(survey.endsAt)} · 질문 {questions.length}개</div>
-        <div className={`mt-3 rounded-lg border px-3 py-2 text-[10.5px] ${survey.anonymous ? 'border-teal/20 bg-teal-soft/25 text-teal' : 'border-border bg-ink3/5 text-ink2'}`}>
+        <h2 className="mt-2 text-[0.9375rem] font-bold text-ink">{survey.title}</h2>
+        {survey.description && <p className="mt-1.5 whitespace-pre-wrap text-[0.71875rem] leading-relaxed text-ink2">{survey.description}</p>}
+        <div className="mt-3 text-[0.625rem] text-ink3">마감 {formatSurveyDateTime(survey.endsAt)} · 질문 {questions.length}개</div>
+        <div className={`mt-3 rounded-lg border px-3 py-2 text-[0.65625rem] ${survey.anonymous ? 'border-teal/20 bg-teal-soft/25 text-teal' : 'border-border bg-ink3/5 text-ink2'}`}>
           {survey.anonymous
             ? '익명 설문입니다. 응답에 이름·부서가 저장되지 않습니다. 다만 주관식에 특정 개인을 알아볼 수 있는 내용을 적으면 익명성이 깨질 수 있으니 주의해 주세요.'
             : `기명 설문입니다. ${actor.name} 계정으로 응답이 기록됩니다.`}
         </div>
       </section>
 
-      {error && <div role="alert" className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5 text-[11px] font-semibold text-red-500">{error}</div>}
+      {error && <div role="alert" className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5 text-[0.6875rem] font-semibold text-red-500">{error}</div>}
       {missing.length > 0 && (
-        <div className="rounded-lg border border-amber/25 bg-amber-soft/25 px-3 py-2.5 text-[11px] font-semibold text-amber">
+        <div className="rounded-lg border border-amber/25 bg-amber-soft/25 px-3 py-2.5 text-[0.6875rem] font-semibold text-amber">
           답변하지 않은 필수 질문이 {missing.length}개 있습니다.
         </div>
       )}
@@ -135,16 +135,16 @@ export default function SurveyResponseForm({ actor, actorDeptId, survey, questio
         const limit = questionTextLimit(question);
         return (
           <section key={question.id} id={`q-${question.id}`} className={`rounded-xl border bg-panel p-4 shadow-sm ${flagged ? 'border-amber' : 'border-border'}`}>
-            <div className="text-[12px] font-bold text-ink">
+            <div className="text-[0.75rem] font-bold text-ink">
               <span className="mr-1.5 text-ink3">Q{index + 1}.</span>
               {question.title}
               {question.required && <span className="ml-1 text-red-500">*</span>}
             </div>
-            {question.description && <p className="mt-1 text-[10.5px] text-ink3">{question.description}</p>}
+            {question.description && <p className="mt-1 text-[0.65625rem] text-ink3">{question.description}</p>}
 
             <div className="mt-3 space-y-1.5">
               {isChoiceQuestion(question.type) && question.options.map((option) => (
-                <label key={option.id} className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-[11.5px] text-ink2 hover:bg-ink3/5">
+                <label key={option.id} className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-[0.71875rem] text-ink2 hover:bg-ink3/5">
                   <input
                     type={question.type === 'SINGLE_CHOICE' ? 'radio' : 'checkbox'}
                     name={`q-${question.id}`}
@@ -158,7 +158,7 @@ export default function SurveyResponseForm({ actor, actorDeptId, survey, questio
 
               {question.type === 'SHORT_TEXT' && (
                 <input
-                  className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none focus:border-teal"
+                  className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none focus:border-teal"
                   maxLength={limit}
                   disabled={mobile && submit.isPending}
                   value={value.textValue ?? ''}
@@ -169,21 +169,21 @@ export default function SurveyResponseForm({ actor, actorDeptId, survey, questio
                 <>
                   <textarea
                     rows={4}
-                    className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none focus:border-teal"
+                    className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none focus:border-teal"
                     maxLength={limit}
                     disabled={mobile && submit.isPending}
                     value={value.textValue ?? ''}
                     onChange={(event) => patch(question.id, { textValue: event.target.value })}
                   />
-                  <div className="text-right text-[9.5px] text-ink3">{(value.textValue ?? '').length} / {limit}</div>
+                  <div className="text-right text-[0.59375rem] text-ink3">{(value.textValue ?? '').length} / {limit}</div>
                 </>
               )}
 
               {question.type === 'RATING' && (
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-[10px] text-ink3">{question.ratingMinLabel}</span>
+                  <span className="text-[0.625rem] text-ink3">{question.ratingMinLabel}</span>
                   {scores.map((score) => (
-                    <label key={score} className="flex cursor-pointer flex-col items-center gap-0.5 text-[10px] font-semibold text-ink2">
+                    <label key={score} className="flex cursor-pointer flex-col items-center gap-0.5 text-[0.625rem] font-semibold text-ink2">
                       <input
                         type="radio"
                         name={`q-${question.id}`}
@@ -194,7 +194,7 @@ export default function SurveyResponseForm({ actor, actorDeptId, survey, questio
                       {score}
                     </label>
                   ))}
-                  <span className="text-[10px] text-ink3">{question.ratingMaxLabel}</span>
+                  <span className="text-[0.625rem] text-ink3">{question.ratingMaxLabel}</span>
                 </div>
               )}
             </div>
@@ -203,7 +203,7 @@ export default function SurveyResponseForm({ actor, actorDeptId, survey, questio
       })}
 
       <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-panel px-4 py-3 shadow-sm">
-        <span className="text-[10.5px] text-ink3">
+        <span className="text-[0.65625rem] text-ink3">
           {remaining.length > 0 ? `필수 질문 ${remaining.length}개가 남았습니다.` : '모든 필수 질문에 답했습니다.'}
         </span>
         <Button disabled={submit.isPending} onClick={review} variant="primary">
@@ -213,9 +213,9 @@ export default function SurveyResponseForm({ actor, actorDeptId, survey, questio
 
       {mobile ? confirming && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-3">
-          <section role="dialog" aria-modal="true" aria-labelledby="mobile-survey-confirm-title" className="w-full max-w-[420px] max-h-[85dvh] overflow-y-auto rounded-2xl border border-border bg-panel p-4 shadow-xl">
-            <h2 id="mobile-survey-confirm-title" className="text-[15px] font-bold text-ink">설문을 제출할까요?</h2>
-            <p className="mt-3 text-[13px] leading-relaxed text-ink2">
+          <section role="dialog" aria-modal="true" aria-labelledby="mobile-survey-confirm-title" className="w-full max-w-[26.25rem] max-h-[85dvh] overflow-y-auto rounded-2xl border border-border bg-panel p-4 shadow-xl">
+            <h2 id="mobile-survey-confirm-title" className="text-[0.9375rem] font-bold text-ink">설문을 제출할까요?</h2>
+            <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink2">
               제출하면 응답을 수정하거나 취소할 수 없고, 한 번만 참여할 수 있습니다.
               {survey.anonymous && ' 익명 설문이므로 제출 후에는 본인의 응답을 다시 찾을 수 없습니다.'}
             </p>
@@ -232,7 +232,7 @@ export default function SurveyResponseForm({ actor, actorDeptId, survey, questio
             <Button onClick={send} variant="primary">제출</Button>
           </div>
         }>
-        <p className="text-[11.5px] leading-relaxed text-ink2">
+        <p className="text-[0.71875rem] leading-relaxed text-ink2">
           제출하면 응답을 수정하거나 취소할 수 없고, 한 번만 참여할 수 있습니다.
           {survey.anonymous && ' 익명 설문이므로 제출 후에는 본인의 응답을 다시 찾을 수 없습니다.'}
         </p>

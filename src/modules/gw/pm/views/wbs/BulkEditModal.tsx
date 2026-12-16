@@ -69,7 +69,7 @@ export function BulkEditModal({ ids, d, people, mut, onClose, onDone }: {
     mut.bulkUpdate.mutate({ items, base }, { onSuccess: onDone });
   };
 
-  const inp = 'w-full rounded border border-border-hi px-2 py-1 text-[12.5px]';
+  const inp = 'w-full rounded border border-border-hi px-2 py-1 text-[0.78125rem]';
   return (
     <Modal
       open
@@ -84,9 +84,9 @@ export function BulkEditModal({ ids, d, people, mut, onClose, onDone }: {
         </div>
       }
     >
-      <p className="mb-3 text-[11.5px] text-ink3">입력한 항목만 바뀌고 비워 둔 항목은 그대로 유지됩니다. 바뀐 내용은 변경 이력에 남습니다.</p>
-      {msg && <div className="mb-2 rounded-lg bg-amber-soft px-3 py-1.5 text-[12px] text-ink2">{msg}</div>}
-      <div className="grid gap-3 text-[11.5px] font-bold text-ink2">
+      <p className="mb-3 text-[0.71875rem] text-ink3">입력한 항목만 바뀌고 비워 둔 항목은 그대로 유지됩니다. 바뀐 내용은 변경 이력에 남습니다.</p>
+      {msg && <div className="mb-2 rounded-lg bg-amber-soft px-3 py-1.5 text-[0.75rem] text-ink2">{msg}</div>}
+      <div className="grid gap-3 text-[0.71875rem] font-bold text-ink2">
         <label className="grid gap-1">일정 이동 (일)
           <input type="number" min={-365} max={365} className={inp} value={shift} onChange={(e) => setShift(Math.round(+e.target.value || 0))} />
           <small className="font-normal text-ink3">예: 7 → 시작·종료일을 7일 뒤로, -3 → 3일 앞으로 (날짜가 없는 업무는 그대로)</small>

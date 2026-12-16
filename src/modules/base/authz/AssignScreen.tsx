@@ -11,6 +11,7 @@ import { SCOPE_TYPE_LABEL, TARGET_TYPE_LABEL } from '@/domain/authz/types';
 import { matchAssignment, type AuthzOrg } from '@/domain/authz/engine';
 import { useAuthzActions, useAuthzDraft } from '@/features/authz/useAuthzDraft';
 import { NotMigrated, useAuthzNotice, Loading, PageHead, RoleList, TARGET_ICON, matchedUsers, roleHasScoped, roleUserCount, scopeText, targetText } from './parts';
+import { rem } from '@/shared/lib/uiScale';
 
 /** 부서를 트리 순서로 펼친 목록(깊이 포함) */
 function deptTree(org: AuthzOrg) {
@@ -29,7 +30,7 @@ function deptTree(org: AuthzOrg) {
 
 function Box({ on, dim }: { on: boolean; dim?: boolean }) {
   return (
-    <span className={`grid h-[16px] w-[16px] shrink-0 place-items-center rounded-[4px] border ${on ? 'border-teal bg-teal text-white' : 'border-border-hi bg-panel'} ${dim ? 'opacity-50' : ''}`}>
+    <span className={`grid h-[1rem] w-[1rem] shrink-0 place-items-center rounded-[0.25rem] border ${on ? 'border-teal bg-teal text-white' : 'border-border-hi bg-panel'} ${dim ? 'opacity-50' : ''}`}>
       {on && <Check size={11} strokeWidth={3} />}
     </span>
   );
@@ -37,7 +38,7 @@ function Box({ on, dim }: { on: boolean; dim?: boolean }) {
 
 function Seg<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
-    <div className="inline-flex rounded-lg border border-border p-0.5 text-[11.5px] font-bold">
+    <div className="inline-flex rounded-lg border border-border p-0.5 text-[0.71875rem] font-bold">
       {options.map(([id, label]) => (
         <button key={id} type="button" onClick={() => onChange(id)} className={`rounded-md px-3 py-1 transition-colors ${value === id ? 'bg-teal text-white' : 'text-ink3 hover:text-ink'}`}>
           {label}
@@ -99,31 +100,31 @@ export default function AssignScreen() {
           </Button>
         }
       />
-      <div className="grid grid-cols-[280px_minmax(0,1fr)] items-start gap-3.5">
+      <div className="grid grid-cols-[17.5rem_minmax(0,1fr)] items-start gap-3.5">
         <RoleList roles={assignable} selectedId={role.id} onSelect={(id) => setParams({ role: id })} countOf={countOf} />
 
         <div className="flex min-w-0 flex-col gap-3.5">
           <Card
             title={
               <span>
-                {role.name} <span className="ml-1 text-[12px] font-semibold text-ink3">지정 {mine.length}건</span>
+                {role.name} <span className="ml-1 text-[0.75rem] font-semibold text-ink3">지정 {mine.length}건</span>
               </span>
             }
             bodyClassName="p-0"
           >
             {mine.length === 0 ? (
-              <div className="px-5 py-10 text-center text-[12.5px] text-ink3">
+              <div className="px-5 py-10 text-center text-[0.78125rem] text-ink3">
                 아직 대상이 없습니다. 오른쪽 위 <b className="text-ink2">대상 추가</b>로 사람·부서·직급을 지정하세요.
               </div>
             ) : (
-              <table className="w-full border-collapse text-[12px]">
+              <table className="w-full border-collapse text-[0.75rem]">
                 <thead>
-                  <tr className="text-left text-[10.5px] text-ink2">
+                  <tr className="text-left text-[0.65625rem] text-ink2">
                     <th className="border-b border-border bg-panel-alt px-5 py-2.5 font-bold">대상</th>
                     <th className="border-b border-border bg-panel-alt px-3 py-2.5 font-bold whitespace-nowrap">종류</th>
                     <th className="border-b border-border bg-panel-alt px-3 py-2.5 text-right font-bold whitespace-nowrap">해당 직원</th>
                     <th className="border-b border-border bg-panel-alt px-3 py-2.5 font-bold">범위</th>
-                    <th className="w-[84px] border-b border-border bg-panel-alt px-3 py-2.5" />
+                    <th className="w-[5.25rem] border-b border-border bg-panel-alt px-3 py-2.5" />
                   </tr>
                 </thead>
                 <tbody>
@@ -139,7 +140,7 @@ export default function AssignScreen() {
                             </span>
                             <span className="min-w-0">
                               <span className="block truncate font-bold text-ink">{t.main}</span>
-                              <span className="block truncate text-[11px] text-ink3">{t.sub}</span>
+                              <span className="block truncate text-[0.6875rem] text-ink3">{t.sub}</span>
                             </span>
                           </div>
                         </td>
@@ -167,22 +168,22 @@ export default function AssignScreen() {
           <Card
             title={
               <span>
-                해당 직원 <span className="ml-1 text-[12px] font-semibold tabular-nums text-ink3">{people.length}명</span>
+                해당 직원 <span className="ml-1 text-[0.75rem] font-semibold tabular-nums text-ink3">{people.length}명</span>
               </span>
             }
             bodyClassName="p-0"
           >
             {people.length === 0 ? (
-              <div className="px-5 py-8 text-center text-[12.5px] text-ink3">지금 이 역할을 받는 직원이 없습니다.</div>
+              <div className="px-5 py-8 text-center text-[0.78125rem] text-ink3">지금 이 역할을 받는 직원이 없습니다.</div>
             ) : (
-              <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(240px,1fr))] p-0">
+              <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] p-0">
                 {people.map(({ u, reasons }) => (
                   <li key={u.id} className="flex items-center gap-2.5 border-b border-border/60 px-5 py-2.5">
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[12.5px] font-bold text-ink">
+                      <span className="block truncate text-[0.78125rem] font-bold text-ink">
                         {u.name} <span className="font-medium text-ink3">{u.position}</span>
                       </span>
-                      <span className="block truncate text-[11px] text-ink3">
+                      <span className="block truncate text-[0.6875rem] text-ink3">
                         {u.dept} · {reasons.join(', ')}
                       </span>
                     </span>
@@ -317,7 +318,7 @@ function TargetDialog({
       width={600}
       footer={
         <div className="flex w-full items-center justify-between">
-          <span className="text-[12px] text-ink2">
+          <span className="text-[0.75rem] text-ink2">
             해당 직원 <b className="tabular-nums text-ink">{reach.size}</b>명
           </span>
           <div className="flex gap-2">
@@ -333,7 +334,7 @@ function TargetDialog({
         {/* 대상 */}
         <section className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-extrabold text-navy">누구에게</span>
+            <span className="text-[0.75rem] font-extrabold text-navy">누구에게</span>
             {!editing && (
               <Seg
                 value={type}
@@ -350,20 +351,20 @@ function TargetDialog({
             <div className="rounded-lg border border-border">
               <div className="flex items-center gap-2 border-b border-border px-3 py-2">
                 <Search size={13} className="text-ink3" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름·부서·직급 검색" className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-ink3" disabled={Boolean(editing)} />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름·부서·직급 검색" className="w-full bg-transparent text-[0.78125rem] outline-none placeholder:text-ink3" disabled={Boolean(editing)} />
               </div>
-              <ul className="m-0 max-h-[220px] list-none overflow-y-auto p-1">
+              <ul className="m-0 max-h-[13.75rem] list-none overflow-y-auto p-1">
                 {users.map((u) => {
                   const dis = already(u.id) || (Boolean(editing) && !ids.has(u.id));
                   return (
                     <li key={u.id}>
                       <button type="button" disabled={dis} onClick={() => setIds(toggleIn(ids, u.id))} className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left hover:bg-panel-alt disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent">
                         <Box on={ids.has(u.id) || already(u.id)} />
-                        <span className="text-[12.5px] font-bold text-ink">{u.name}</span>
-                        <span className="truncate text-[11px] text-ink3">
+                        <span className="text-[0.78125rem] font-bold text-ink">{u.name}</span>
+                        <span className="truncate text-[0.6875rem] text-ink3">
                           {u.dept} · {u.position}
                         </span>
-                        {already(u.id) && <span className="ml-auto shrink-0 text-[10.5px] text-ink3">이미 지정됨</span>}
+                        {already(u.id) && <span className="ml-auto shrink-0 text-[0.65625rem] text-ink3">이미 지정됨</span>}
                       </button>
                     </li>
                   );
@@ -375,21 +376,21 @@ function TargetDialog({
           {type === 'DEPT' && (
             <>
               <div className="rounded-lg border border-border">
-                <ul className="m-0 max-h-[220px] list-none overflow-y-auto p-1">
+                <ul className="m-0 max-h-[13.75rem] list-none overflow-y-auto p-1">
                   {tree.map((d) => {
                     const dis = already(d.id) || (Boolean(editing) && !ids.has(d.id));
                     return (
                       <li key={d.id}>
-                        <button type="button" disabled={dis} onClick={() => setIds(toggleIn(ids, d.id))} className="flex w-full items-center gap-2.5 rounded-md py-1.5 pr-2.5 text-left hover:bg-panel-alt disabled:cursor-default disabled:opacity-40" style={{ paddingLeft: 10 + d.depth * 16 }}>
+                        <button type="button" disabled={dis} onClick={() => setIds(toggleIn(ids, d.id))} className="flex w-full items-center gap-2.5 rounded-md py-1.5 pr-2.5 text-left hover:bg-panel-alt disabled:cursor-default disabled:opacity-40" style={{ paddingLeft: rem(10 + d.depth * 16) }}>
                           <Box on={ids.has(d.id) || already(d.id)} />
-                          <span className="text-[12.5px] font-semibold text-ink">{d.name}</span>
+                          <span className="text-[0.78125rem] font-semibold text-ink">{d.name}</span>
                         </button>
                       </li>
                     );
                   })}
                 </ul>
               </div>
-              <label className="flex cursor-pointer items-center gap-2 text-[12px] text-ink2">
+              <label className="flex cursor-pointer items-center gap-2 text-[0.75rem] text-ink2">
                 <input type="checkbox" className="sr-only" checked={targetSub} onChange={(e) => setTargetSub(e.target.checked)} />
                 <Box on={targetSub} />
                 하위 부서 사람도 포함
@@ -404,7 +405,7 @@ function TargetDialog({
                   const on = ids.has(p.id);
                   const dis = already(p.id) || (Boolean(editing) && !on);
                   return (
-                    <button key={p.id} type="button" disabled={dis} onClick={() => setIds(toggleIn(ids, p.id, positionMode === 'GTE'))} className={`rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors disabled:opacity-40 ${on ? 'border-teal bg-teal text-white' : 'border-border text-ink2 hover:border-border-hi'}`}>
+                    <button key={p.id} type="button" disabled={dis} onClick={() => setIds(toggleIn(ids, p.id, positionMode === 'GTE'))} className={`rounded-full border px-3 py-1 text-[0.75rem] font-semibold transition-colors disabled:opacity-40 ${on ? 'border-teal bg-teal text-white' : 'border-border text-ink2 hover:border-border-hi'}`}>
                       {p.name}
                     </button>
                   );
@@ -424,29 +425,29 @@ function TargetDialog({
             </>
           )}
 
-          {type === 'DEPT_HEAD' && <div className="rounded-lg bg-panel-alt px-3.5 py-3 text-[12.5px] text-ink2">조직도에서 부서장으로 지정된 모든 사람이 받습니다. 부서장이 바뀌면 자동으로 따라갑니다.</div>}
+          {type === 'DEPT_HEAD' && <div className="rounded-lg bg-panel-alt px-3.5 py-3 text-[0.78125rem] text-ink2">조직도에서 부서장으로 지정된 모든 사람이 받습니다. 부서장이 바뀌면 자동으로 따라갑니다.</div>}
         </section>
 
         {/* 범위 */}
         {scoped && (
           <section className="flex flex-col gap-2.5 border-t border-border pt-4">
             <div className="flex items-center justify-between">
-              <span className="text-[12px] font-extrabold text-navy">어느 범위로</span>
+              <span className="text-[0.75rem] font-extrabold text-navy">어느 범위로</span>
               <Seg value={scopeType} onChange={setScopeType} options={(['ALL', 'OWN_DEPT', 'DEPTS'] as AuthScopeType[]).map((s) => [s, SCOPE_TYPE_LABEL[s]])} />
             </div>
-            <p className="m-0 text-[11.5px] text-ink3">
+            <p className="m-0 text-[0.71875rem] text-ink3">
               {scopeType === 'ALL' && '전사 직원에 대해 권한을 씁니다.'}
               {scopeType === 'OWN_DEPT' && '받는 사람마다 자기 소속 부서(겸직·부서장 부서 포함) 직원에 대해서만 씁니다.'}
               {scopeType === 'DEPTS' && '고른 조직의 직원에 대해서만 씁니다.'}
             </p>
             {scopeType === 'DEPTS' && (
               <div className="rounded-lg border border-border">
-                <ul className="m-0 max-h-[180px] list-none overflow-y-auto p-1">
+                <ul className="m-0 max-h-[11.25rem] list-none overflow-y-auto p-1">
                   {tree.map((d) => (
                     <li key={d.id}>
-                      <button type="button" onClick={() => setScopeIds(toggleIn(scopeIds, d.id))} className="flex w-full items-center gap-2.5 rounded-md py-1.5 pr-2.5 text-left hover:bg-panel-alt" style={{ paddingLeft: 10 + d.depth * 16 }}>
+                      <button type="button" onClick={() => setScopeIds(toggleIn(scopeIds, d.id))} className="flex w-full items-center gap-2.5 rounded-md py-1.5 pr-2.5 text-left hover:bg-panel-alt" style={{ paddingLeft: rem(10 + d.depth * 16) }}>
                         <Box on={scopeIds.has(d.id)} />
-                        <span className="text-[12.5px] font-semibold text-ink">{d.name}</span>
+                        <span className="text-[0.78125rem] font-semibold text-ink">{d.name}</span>
                       </button>
                     </li>
                   ))}
@@ -454,7 +455,7 @@ function TargetDialog({
               </div>
             )}
             {scopeType !== 'ALL' && (
-              <label className="flex cursor-pointer items-center gap-2 text-[12px] text-ink2">
+              <label className="flex cursor-pointer items-center gap-2 text-[0.75rem] text-ink2">
                 <input type="checkbox" className="sr-only" checked={scopeSub} onChange={(e) => setScopeSub(e.target.checked)} />
                 <Box on={scopeSub} />
                 하위 부서도 범위에 포함

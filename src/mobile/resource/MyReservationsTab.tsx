@@ -44,14 +44,14 @@ export default function MyReservationsTab({ currentUserId, resources, onOpenRese
             key={value}
             type="button"
             onClick={() => setFilter(value)}
-            className={`rounded-xl border py-2 text-[12px] font-bold ${filter === value ? 'border-teal bg-teal text-white' : 'border-border bg-white text-ink2'}`}
+            className={`rounded-xl border py-2 text-[0.75rem] font-bold ${filter === value ? 'border-teal bg-teal text-white' : 'border-border bg-white text-ink2'}`}
           >
             {label} <span className="opacity-75">{groups[value].length}</span>
           </button>
         ))}
       </div>
 
-      {query.isError && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-[12px] text-rose-600">내 예약을 불러오지 못했습니다.</p>}
+      {query.isError && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-[0.75rem] text-rose-600">내 예약을 불러오지 못했습니다.</p>}
 
       {query.isLoading ? (
         <EmptyBox>불러오는 중…</EmptyBox>
@@ -71,16 +71,16 @@ export default function MyReservationsTab({ currentUserId, resources, onOpenRese
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <StatusBadge status={r.status} />
-                    <span className="truncate text-[11px] font-semibold text-ink3">{r.resourceNameSnapshot}</span>
+                    <span className="truncate text-[0.6875rem] font-semibold text-ink3">{r.resourceNameSnapshot}</span>
                   </div>
-                  <p className="mt-1 break-words text-[13px] font-bold text-ink">{r.title}</p>
-                  <p className="mt-0.5 font-mono text-[11.5px] text-ink2">
+                  <p className="mt-1 break-words text-[0.8125rem] font-bold text-ink">{r.title}</p>
+                  <p className="mt-0.5 font-mono text-[0.71875rem] text-ink2">
                     {formatResourceDateTime(r.startAt)} ~ {formatResourceDateTime(r.endAt)}
                     {r.quantity > 1 ? ` · ${r.quantity}${resource?.unitCode ?? '개'}` : ''}
                   </p>
-                  <p className="mt-0.5 text-[10.5px] text-ink3">신청 {formatResourceDateTime(r.createdAt)}</p>
+                  <p className="mt-0.5 text-[0.65625rem] text-ink3">신청 {formatResourceDateTime(r.createdAt)}</p>
                   {reason && (
-                    <p className="mt-1.5 break-words rounded-lg bg-rose-500/8 px-2 py-1 text-[11px] text-rose-600">
+                    <p className="mt-1.5 break-words rounded-lg bg-rose-500/8 px-2 py-1 text-[0.6875rem] text-rose-600">
                       {r.status === 'REJECTED' ? '반려' : '취소'} 사유: {reason}
                     </p>
                   )}
@@ -90,9 +90,9 @@ export default function MyReservationsTab({ currentUserId, resources, onOpenRese
               {active && (
                 <div className="flex gap-2 border-t border-border/60 px-3.5 py-2.5">
                   {resource && (
-                    <button type="button" aria-label={`${r.title} 예약 시간 변경`} disabled={busy} onClick={() => onReschedule(r)} className="flex-1 rounded-lg border border-teal/25 py-1.5 text-[11.5px] font-bold text-teal disabled:opacity-50">시간 변경</button>
+                    <button type="button" aria-label={`${r.title} 예약 시간 변경`} disabled={busy} onClick={() => onReschedule(r)} className="flex-1 rounded-lg border border-teal/25 py-1.5 text-[0.71875rem] font-bold text-teal disabled:opacity-50">시간 변경</button>
                   )}
-                  <button type="button" aria-label={`${r.title} 예약 취소`} disabled={busy} onClick={() => onCancel(r)} className="flex-1 rounded-lg border border-rose-500/25 py-1.5 text-[11.5px] font-bold text-rose-600 disabled:opacity-50">예약 취소</button>
+                  <button type="button" aria-label={`${r.title} 예약 취소`} disabled={busy} onClick={() => onCancel(r)} className="flex-1 rounded-lg border border-rose-500/25 py-1.5 text-[0.71875rem] font-bold text-rose-600 disabled:opacity-50">예약 취소</button>
                 </div>
               )}
             </article>

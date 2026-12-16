@@ -71,7 +71,7 @@ export default function UserScreen() {
             {roleNames.map((rn) => (
               <span
                 key={rn}
-                className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                className={`rounded-md px-1.5 py-0.5 text-[0.625rem] font-bold ${
                   rn.includes('관리자')
                     ? 'bg-amber-100 text-amber-800'
                     : rn.includes('일반')
@@ -207,7 +207,7 @@ export default function UserScreen() {
         bodyClassName="p-3"
       >
         {selected.length > 0 && (
-          <div className="mb-2 flex items-center gap-3 rounded-md bg-teal-soft px-3 py-2 text-[11.5px] text-navy">
+          <div className="mb-2 flex items-center gap-3 rounded-md bg-teal-soft px-3 py-2 text-[0.71875rem] text-navy">
             <b>{selected.length}</b>명 선택됨
             <button className="font-semibold underline-offset-2 hover:underline" onClick={() => setSelected([])}>
               선택 해제

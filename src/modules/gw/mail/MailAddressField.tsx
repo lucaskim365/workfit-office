@@ -57,7 +57,7 @@ export default function MailAddressField({ value, onChange, recents, placeholder
           }
         }}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[11.5px] text-ink outline-none"
+        className="w-full rounded-lg border border-border bg-panel px-3 py-2 text-[0.71875rem] text-ink outline-none"
       />
       {suggestions.length > 0 && (
         <ul className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-lg border border-border bg-panel shadow-md">
@@ -67,7 +67,7 @@ export default function MailAddressField({ value, onChange, recents, placeholder
               <button
                 type="button"
                 onMouseDown={(event) => { event.preventDefault(); pick(row); }}
-                className={`block w-full px-3 py-2 text-left text-[11px] ${index === highlight ? 'bg-teal-soft/40 text-teal' : 'text-ink hover:bg-ink3/8'}`}
+                className={`block w-full px-3 py-2 text-left text-[0.6875rem] ${index === highlight ? 'bg-teal-soft/40 text-teal' : 'text-ink hover:bg-ink3/8'}`}
               >
                 {row.name ? `${row.name} · ${row.email}` : row.email}
               </button>

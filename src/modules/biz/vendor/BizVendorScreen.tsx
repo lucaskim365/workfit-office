@@ -68,7 +68,7 @@ export default function BizVendorScreen() {
       <BizHead group="도입기업" title="도입기업 정보" desc="도입기업의 사업자 정보와 그 도입기업과 진행 중인 사업(프로젝트)을 관리합니다." />
 
       {/* 검색 */}
-      <div className="flex flex-wrap items-end gap-3 rounded-[10px] border border-border bg-panel p-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-[0.625rem] border border-border bg-panel p-4">
         <div className="w-32">
           <Field label="거래 구분">
             <SelectField value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value })} options={[{ value: '', label: '전체' }, ...VENDOR_TYPES.map((t) => ({ value: t, label: t }))]} />
@@ -79,7 +79,7 @@ export default function BizVendorScreen() {
             <SelectField value={draft.use} onChange={(e) => setDraft({ ...draft, use: e.target.value })} options={[{ value: '', label: '전체' }, { value: '사용', label: '사용' }, { value: '미사용', label: '미사용' }]} />
           </Field>
         </div>
-        <div className="min-w-[240px] flex-1">
+        <div className="min-w-[15rem] flex-1">
           <Field label="도입기업명·사업자번호 검색">
             <TextField
               value={draft.q}
@@ -120,13 +120,13 @@ export default function BizVendorScreen() {
                 <tr key={v.code} onClick={() => setDetailCode(v.code)} className="cursor-pointer transition-colors hover:bg-panel-alt/60">
                   <td className={`${bizTd} text-center text-ink3`}>{(page - 1) * pageSize + i + 1}</td>
                   <td className={bizTd}>
-                    <div className="font-bold text-ink">{v.name}</div>
-                    <div className="font-mono text-[10.5px] text-ink3">{v.code}</div>
+                    <div className="font-medium text-ink">{v.name}</div>
+                    <div className="font-mono text-[0.65625rem] text-ink3">{v.code}</div>
                   </td>
                   <td className={`${bizTd} font-mono text-ink2`}>{v.bizNo || '-'}</td>
                   <td className={`${bizTd} text-ink2`}>{v.ceo || '-'}</td>
                   <td className={bizTd}><Pill tone={TYPE_TONE[v.type]}>{v.type}</Pill></td>
-                  <td className={`${bizTd} text-center font-bold ${n ? 'text-teal' : 'text-ink3'}`}>{n}건</td>
+                  <td className={`${bizTd} text-center font-medium ${n ? 'text-teal' : 'text-ink3'}`}>{n}건</td>
                   <td className={`${bizTd} text-center`}><Pill tone={v.use === '사용' ? 'ok' : 'mute'}>{v.use}</Pill></td>
                   <td className={`${bizTd} text-center`} onClick={(e) => e.stopPropagation()}>
                     {canUpdate ? (

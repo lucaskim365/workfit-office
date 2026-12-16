@@ -25,19 +25,19 @@ export default function SalesOrderScreen() {
           <div className="flex flex-col gap-3">
             {header.map(([k, v], i) => (
               <div key={k} className="flex flex-col gap-1">
-                <span className="text-[10.5px] font-bold text-ink3">{k}</span>
-                <div className="flex h-[34px] items-center rounded-lg border border-border-hi px-3 text-[12px] text-ink" style={{ background: i === 0 ? C.panelAlt : '#fff', fontWeight: i === 0 ? 700 : 500, fontFamily: i === 0 ? 'ui-monospace, monospace' : 'inherit' }}>{v}</div>
+                <span className="text-[0.65625rem] font-bold text-ink3">{k}</span>
+                <div className="flex h-[2.125rem] items-center rounded-lg border border-border-hi px-3 text-[0.75rem] text-ink" style={{ background: i === 0 ? C.panelAlt : '#fff', fontWeight: i === 0 ? 700 : 500, fontFamily: i === 0 ? 'ui-monospace, monospace' : 'inherit' }}>{v}</div>
               </div>
             ))}
           </div>
         </Card>
         <Card title="주문 품목 (Line Items)" bodyClassName="p-0" action={<ActionButton icon="plus" label="품목 추가" />}>
-          <table className="w-full border-collapse text-[11.5px]">
+          <table className="w-full border-collapse text-[0.71875rem]">
             <thead><tr>{['품목', '품명', '수량', '단가', '납기일', '금액'].map((c, i) => <th key={c} className={th(i >= 2 && i !== 4 ? 'right' : 'left')}>{c}</th>)}</tr></thead>
             <tbody>
               {lines.map((l, i) => (
                 <tr key={l.code + i} style={{ background: i % 2 ? C.panelAlt : '#fff' }}>
-                  <td className={`${td('left')} font-mono text-[11px] font-bold text-ink`}>{l.code}</td>
+                  <td className={`${td('left')} font-mono text-[0.6875rem] font-bold text-ink`}>{l.code}</td>
                   <td className={td('left')}>{l.name}</td>
                   <td className={`${td('right')} tabular-nums`}>{l.qty}</td>
                   <td className={`${td('right')} tabular-nums`}>{won(l.price)}</td>
@@ -48,8 +48,8 @@ export default function SalesOrderScreen() {
             </tbody>
             <tfoot>
               <tr style={{ background: C.navy }}>
-                <td colSpan={5} className="px-3 py-2.5 text-[11.5px] font-bold" style={{ color: '#dfe6f2' }}>공급가액 합계 (VAT 별도)</td>
-                <td className="px-3 py-2.5 text-right text-[13px] font-extrabold tabular-nums text-white">{won(total)}</td>
+                <td colSpan={5} className="px-3 py-2.5 text-[0.71875rem] font-bold" style={{ color: '#dfe6f2' }}>공급가액 합계 (VAT 별도)</td>
+                <td className="px-3 py-2.5 text-right text-[0.8125rem] font-extrabold tabular-nums text-white">{won(total)}</td>
               </tr>
             </tfoot>
           </table>

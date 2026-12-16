@@ -676,7 +676,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6 sm:py-6 text-[12px] text-ink">
+    <div className="mx-auto w-full max-w-[93.75rem] px-4 py-5 sm:px-6 sm:py-6 text-[0.75rem] text-ink">
       {/* ── 상단 헤더 영역 ── */}
       <GwHead
         icon="👥"
@@ -707,8 +707,8 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
             {/* 상단 타이틀 및 검색바 */}
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
               <div>
-                <h1 className="text-[13.5px] font-extrabold text-ink">임직원 목록</h1>
-                <p className="mt-0.5 text-[11px] text-ink3">사내 직원의 직급, 직책, 재직 현황 기준정보를 파악하고 검색합니다.</p>
+                <h1 className="text-[0.84375rem] font-extrabold text-ink">임직원 목록</h1>
+                <p className="mt-0.5 text-[0.6875rem] text-ink3">사내 직원의 직급, 직책, 재직 현황 기준정보를 파악하고 검색합니다.</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -718,7 +718,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="이름, 사번, 업무·개인 이메일 검색"
-                    className="h-8 w-56 rounded-lg border border-border bg-panel pl-3 pr-8 text-[11px] outline-none focus:border-teal placeholder:text-ink3"
+                    className="h-8 w-56 rounded-lg border border-border bg-panel pl-3 pr-8 text-[0.6875rem] outline-none focus:border-teal placeholder:text-ink3"
                   />
                   <Search size={13} className="absolute right-2.5 top-2.5 text-ink3 pointer-events-none" />
                 </div>
@@ -740,7 +740,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     <button
                       key={st.key}
                       onClick={() => setStatusFilter(st.key)}
-                      className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-all ${
+                      className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[0.6875rem] font-bold transition-all ${
                         statusFilter === st.key
                           ? 'bg-teal text-white shadow-2xs'
                           : 'border border-border/60 bg-panel text-ink2 hover:border-teal/50 hover:text-ink'
@@ -748,7 +748,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     >
                       <span>{st.label}</span>
                       <span
-                        className={`rounded-full px-1.5 py-0.2 text-[9.5px] ${
+                        className={`rounded-full px-1.5 py-0.2 text-[0.59375rem] ${
                           statusFilter === st.key ? 'bg-white/25 text-white' : 'bg-panel-alt text-ink3'
                         }`}
                       >
@@ -763,11 +763,11 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
 
                 {/* 근태관리 대상 필터 버튼 그룹 */}
                 <div className="flex items-center gap-1">
-                  <span className="text-[11px] font-bold text-ink2 mr-0.5">근태관리:</span>
+                  <span className="text-[0.6875rem] font-bold text-ink2 mr-0.5">근태관리:</span>
                   <button
                     type="button"
                     onClick={() => setAttendanceTargetFilter('all')}
-                    className={`rounded-md px-2 py-1 text-[11px] font-bold transition-all ${
+                    className={`rounded-md px-2 py-1 text-[0.6875rem] font-bold transition-all ${
                       attendanceTargetFilter === 'all'
                         ? 'bg-slate-700 dark:bg-slate-300 text-white dark:text-slate-900 shadow-2xs'
                         : 'border border-border/60 bg-panel text-ink2 hover:border-border hover:text-ink'
@@ -778,7 +778,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                   <button
                     type="button"
                     onClick={() => setAttendanceTargetFilter('target')}
-                    className={`flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition-all ${
+                    className={`flex items-center gap-1 rounded-md px-2 py-1 text-[0.6875rem] font-bold transition-all ${
                       attendanceTargetFilter === 'target'
                         ? 'bg-emerald-600 text-white shadow-2xs'
                         : 'border border-border/60 bg-panel text-emerald-700 dark:text-emerald-400 hover:border-emerald-500/50'
@@ -786,7 +786,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                   >
                     <span>✓ 대상</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.2 text-[9.5px] ${
+                      className={`rounded-full px-1.5 py-0.2 text-[0.59375rem] ${
                         attendanceTargetFilter === 'target' ? 'bg-white/25 text-white' : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
                       }`}
                     >
@@ -796,7 +796,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                   <button
                     type="button"
                     onClick={() => setAttendanceTargetFilter('excluded')}
-                    className={`flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition-all ${
+                    className={`flex items-center gap-1 rounded-md px-2 py-1 text-[0.6875rem] font-bold transition-all ${
                       attendanceTargetFilter === 'excluded'
                         ? 'bg-rose-600 text-white shadow-2xs'
                         : 'border border-border/60 bg-panel text-rose-700 dark:text-rose-400 hover:border-rose-500/50'
@@ -804,7 +804,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                   >
                     <span>✕ 제외</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.2 text-[9.5px] ${
+                      className={`rounded-full px-1.5 py-0.2 text-[0.59375rem] ${
                         attendanceTargetFilter === 'excluded' ? 'bg-white/25 text-white' : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
                       }`}
                     >
@@ -820,17 +820,17 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     type="button"
                     onClick={() => void handleCleanupRetireeChat()}
                     disabled={cleaningChat}
-                    className="h-7.5 rounded-lg border border-border bg-panel px-2.5 text-[11px] font-bold text-ink2 hover:border-teal/50 hover:text-ink disabled:opacity-50"
+                    className="h-7.5 rounded-lg border border-border bg-panel px-2.5 text-[0.6875rem] font-bold text-ink2 hover:border-teal/50 hover:text-ink disabled:opacity-50"
                   >
                     {cleaningChat ? '확인 중…' : '메신저 대화방 정리'}
                   </button>
                 )}
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-ink3">소속 부서:</span>
+                  <span className="text-[0.6875rem] font-semibold text-ink3">소속 부서:</span>
                   <select
                     value={deptFilter}
                     onChange={(e) => setDeptFilter(e.target.value)}
-                    className="h-7.5 rounded-lg border border-border bg-panel px-2 text-[11px] outline-none text-ink"
+                    className="h-7.5 rounded-lg border border-border bg-panel px-2 text-[0.6875rem] outline-none text-ink"
                   >
                     <option value="all">전체</option>
                     {allDepts.map((d) => (
@@ -842,11 +842,11 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-ink3">직급:</span>
+                  <span className="text-[0.6875rem] font-semibold text-ink3">직급:</span>
                   <select
                     value={posFilter}
                     onChange={(e) => setPosFilter(e.target.value)}
-                    className="h-7.5 rounded-lg border border-border bg-panel px-2 text-[11px] outline-none text-ink"
+                    className="h-7.5 rounded-lg border border-border bg-panel px-2 text-[0.6875rem] outline-none text-ink"
                   >
                     <option value="all">전체</option>
                     {allPositions.map((p) => (
@@ -862,23 +862,23 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
             {/* 임직원 목록 테이블 — 표 영역이 좁으면 덜 중요한 열부터 숨긴다(상세 창에서 볼 수 있음).
                 @container(inline-size 격리)라 표가 넓어도 페이지 너비를 밀어내지 않고 이 안에서만 가로 스크롤된다. */}
             <div className="@container flex-1 overflow-auto rounded-lg border border-border bg-panel">
-              <table className="w-full whitespace-nowrap text-left border-collapse text-[11.5px]">
-                <thead className="sticky top-0 z-10 border-b border-border bg-panel-alt/60 text-[11px] font-bold text-ink2 whitespace-nowrap">
+              <table className="w-full whitespace-nowrap text-left border-collapse text-[0.71875rem]">
+                <thead className="sticky top-0 z-10 border-b border-border bg-panel-alt/60 text-[0.6875rem] font-bold text-ink2 whitespace-nowrap">
                   <tr>
-                    <th className="hidden @min-[1030px]:table-cell py-2.5 px-3 text-center w-12">사진</th>
+                    <th className="hidden @min-[64.375rem]:table-cell py-2.5 px-3 text-center w-12">사진</th>
                     <th className="py-2.5 px-3 w-28">사번</th>
                     <th className="py-2.5 px-3 w-28">이름</th>
-                    <th className="py-2.5 px-3 min-w-[140px]">부서</th>
+                    <th className="py-2.5 px-3 min-w-[8.75rem]">부서</th>
                     <th className="py-2.5 px-3 w-24">직급</th>
                     <th className="py-2.5 px-3 w-24">직책</th>
                     {/* 퇴사자는 업무 이메일 대신 개인 이메일, 근태관리 대신 퇴직일자를 보여 준다 */}
-                    <th className="hidden @min-[680px]:table-cell py-2.5 px-3 min-w-[180px]">{statusFilter === 'RETIRED' ? '개인 이메일' : '업무 이메일'}</th>
+                    <th className="hidden @min-[42.5rem]:table-cell py-2.5 px-3 min-w-[11.25rem]">{statusFilter === 'RETIRED' ? '개인 이메일' : '업무 이메일'}</th>
                     {statusFilter !== 'RETIRED' && (
-                      <th className="hidden @min-[1030px]:table-cell py-2.5 px-3 min-w-[180px]">개인 이메일</th>
+                      <th className="hidden @min-[64.375rem]:table-cell py-2.5 px-3 min-w-[11.25rem]">개인 이메일</th>
                     )}
-                    <th className="hidden @min-[820px]:table-cell py-2.5 px-3 w-36">연락처</th>
+                    <th className="hidden @min-[51.25rem]:table-cell py-2.5 px-3 w-36">연락처</th>
                     <th className="py-2.5 px-3 text-center w-20">재직상태</th>
-                    <th className="hidden @min-[820px]:table-cell py-2.5 px-3 text-center w-24">{statusFilter === 'RETIRED' ? '퇴직일자' : '근태관리'}</th>
+                    <th className="hidden @min-[51.25rem]:table-cell py-2.5 px-3 text-center w-24">{statusFilter === 'RETIRED' ? '퇴직일자' : '근태관리'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -893,17 +893,17 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                       return (
                         <Fragment key={e.id}>
                         {startsRetired && (
-                          <tr className="border-y border-border bg-panel-alt/60 text-[11px] font-bold text-ink3">
+                          <tr className="border-y border-border bg-panel-alt/60 text-[0.6875rem] font-bold text-ink3">
                             {/* 열 숨김 규칙을 머리글과 똑같이 맞춰 퇴직일자가 근태관리 열 위에 오게 한다 */}
-                            <td className="hidden @min-[1030px]:table-cell" />
+                            <td className="hidden @min-[64.375rem]:table-cell" />
                             <td colSpan={5} className="py-1.5 px-3">
                               퇴사자 {filteredEmployees.filter((x) => x.employmentStatus === 'RETIRED').length}명
                             </td>
-                            <td className="hidden @min-[680px]:table-cell" />
-                            <td className="hidden @min-[1030px]:table-cell" />
-                            <td className="hidden @min-[820px]:table-cell" />
+                            <td className="hidden @min-[42.5rem]:table-cell" />
+                            <td className="hidden @min-[64.375rem]:table-cell" />
+                            <td className="hidden @min-[51.25rem]:table-cell" />
                             <td />
-                            <td className="hidden @min-[820px]:table-cell py-1.5 px-3 text-center">퇴직일자</td>
+                            <td className="hidden @min-[51.25rem]:table-cell py-1.5 px-3 text-center">퇴직일자</td>
                           </tr>
                         )}
                         <tr
@@ -916,16 +916,16 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                             isSelected ? 'bg-teal-soft/10 font-semibold' : ''
                           }`}
                         >
-                          <td className="hidden @min-[1030px]:table-cell py-2 px-3 text-center">
-                            <span className="mx-auto grid h-6.5 w-6.5 place-items-center rounded-full bg-teal-soft text-[10.5px] font-bold text-teal">
+                          <td className="hidden @min-[64.375rem]:table-cell py-2 px-3 text-center">
+                            <span className="mx-auto grid h-6.5 w-6.5 place-items-center rounded-full bg-teal-soft text-[0.65625rem] font-bold text-teal">
                               {e.name[0]}
                             </span>
                           </td>
-                          <td className="py-2 px-3 font-mono text-[11px] text-ink2">{e.employeeNo}</td>
-                          <td className="py-2 px-3 font-bold text-[11.5px] text-ink">{e.name}</td>
-                          <td className="py-2 px-3 text-[11.5px] text-ink2">
+                          <td className="py-2 px-3 font-mono text-[0.6875rem] text-ink2">{e.employeeNo}</td>
+                          <td className="py-2 px-3 font-bold text-[0.71875rem] text-ink">{e.name}</td>
+                          <td className="py-2 px-3 text-[0.71875rem] text-ink2">
                             {e.isPending ? (
-                              <span className="text-amber-600 font-medium text-[11px]">발령대기 (미지정)</span>
+                              <span className="text-amber-600 font-medium text-[0.6875rem]">발령대기 (미지정)</span>
                             ) : (
                               <div className="flex items-center gap-1.5 whitespace-nowrap">
                                 <span>{e.dept}</span>
@@ -935,7 +935,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                                   ).length;
                                   if (concCount > 0) {
                                     return (
-                                      <span className="rounded bg-slate-200 px-1.5 py-0.2 text-[9.5px] font-bold text-slate-700 border border-slate-300">
+                                      <span className="rounded bg-slate-200 px-1.5 py-0.2 text-[0.59375rem] font-bold text-slate-700 border border-slate-300">
                                         +{concCount}겸직
                                       </span>
                                     );
@@ -945,18 +945,18 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                               </div>
                             )}
                           </td>
-                          <td className="py-2 px-3 text-[11.5px] text-ink2 whitespace-nowrap">{e.position}</td>
-                          <td className="py-2 px-3 text-[11.5px] text-ink3 whitespace-nowrap">{e.duty}</td>
-                          <td className="hidden @min-[680px]:table-cell py-2 px-3 font-mono text-[11px] text-ink2 whitespace-nowrap">
+                          <td className="py-2 px-3 text-[0.71875rem] text-ink2 whitespace-nowrap">{e.position}</td>
+                          <td className="py-2 px-3 text-[0.71875rem] text-ink3 whitespace-nowrap">{e.duty}</td>
+                          <td className="hidden @min-[42.5rem]:table-cell py-2 px-3 font-mono text-[0.6875rem] text-ink2 whitespace-nowrap">
                             {(e.employmentStatus === 'RETIRED' ? e.personalEmail : e.email) || '-'}
                           </td>
                           {statusFilter !== 'RETIRED' && (
-                            <td className="hidden @min-[1030px]:table-cell py-2 px-3 font-mono text-[11px] text-ink3 whitespace-nowrap">{e.personalEmail || '-'}</td>
+                            <td className="hidden @min-[64.375rem]:table-cell py-2 px-3 font-mono text-[0.6875rem] text-ink3 whitespace-nowrap">{e.personalEmail || '-'}</td>
                           )}
-                          <td className="hidden @min-[820px]:table-cell py-2 px-3 font-mono text-[11px] text-ink3 whitespace-nowrap">{e.phone || '-'}</td>
+                          <td className="hidden @min-[51.25rem]:table-cell py-2 px-3 font-mono text-[0.6875rem] text-ink3 whitespace-nowrap">{e.phone || '-'}</td>
                           <td className="py-2 px-3 text-center">
                             <span
-                              className={`inline-block rounded border px-1.5 py-0.5 text-[9.5px] font-bold ${
+                              className={`inline-block rounded border px-1.5 py-0.5 text-[0.59375rem] font-bold ${
                                 e.employmentStatus === 'RETIRED'
                                   ? 'border-border bg-panel-alt text-ink3'
                                   : e.isPending
@@ -975,12 +975,12 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                                 : '재직'}
                             </span>
                           </td>
-                          <td className="hidden @min-[820px]:table-cell py-2 px-3 text-center">
+                          <td className="hidden @min-[51.25rem]:table-cell py-2 px-3 text-center">
                             {e.employmentStatus === 'RETIRED' ? (
-                              <span className="font-mono text-[11px] text-ink3 whitespace-nowrap">{e.resignDate || '-'}</span>
+                              <span className="font-mono text-[0.6875rem] text-ink3 whitespace-nowrap">{e.resignDate || '-'}</span>
                             ) : (
                             <span
-                              className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9.5px] font-bold ${
+                              className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[0.59375rem] font-bold ${
                                 e.isAttendanceTarget
                                   ? 'border-emerald-500/30 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400'
                                   : 'border-rose-500/30 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-400'
@@ -996,7 +996,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     })
                   ) : (
                     <tr>
-                      <td colSpan={11} className="p-12 text-center text-ink3 text-[11.5px]">
+                      <td colSpan={11} className="p-12 text-center text-ink3 text-[0.71875rem]">
                         {isUsersLoading ? '임직원 목록을 불러오는 중...' : '검색 조건에 일치하는 임직원이 없습니다.'}
                       </td>
                     </tr>
@@ -1017,18 +1017,18 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
             className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity"
           />
 
-          <div className="fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(90vh/var(--font-scale,1))] w-[720px] max-w-[95vw] flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+          <div className="fixed inset-0 z-50 m-auto flex h-fit max-h-[90vh] w-[45rem] max-w-[95vw] flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             {/* 머리 — 누구인지 한 줄로 */}
             <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3.5">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal text-[15px] font-semibold text-white">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal text-[0.9375rem] font-semibold text-white">
                 {selectedEmp.name[0]}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[14px] font-semibold text-ink">{selectedEmp.name}</span>
-                  <span className="font-mono text-[11px] text-ink3">{selectedEmp.employeeNo}</span>
+                  <span className="text-[0.875rem] font-semibold text-ink">{selectedEmp.name}</span>
+                  <span className="font-mono text-[0.6875rem] text-ink3">{selectedEmp.employeeNo}</span>
                   <span
-                    className={`rounded border px-1.5 py-px text-[10px] ${
+                    className={`rounded border px-1.5 py-px text-[0.625rem] ${
                       selectedEmp.employmentStatus === 'ACTIVE'
                         ? 'border-teal/20 bg-teal-soft/20 text-teal'
                         : selectedEmp.employmentStatus === 'LEAVE'
@@ -1039,7 +1039,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     {selectedEmp.employmentStatus === 'ACTIVE' ? '재직' : selectedEmp.employmentStatus === 'LEAVE' ? '휴직' : '퇴직'}
                   </span>
                 </div>
-                <div className="mt-0.5 truncate text-[11.5px] text-ink2">
+                <div className="mt-0.5 truncate text-[0.71875rem] text-ink2">
                   {selectedEmp.dept} · {selectedEmp.position}
                   {selectedEmp.duty && ` · ${selectedEmp.duty}`}
                 </div>
@@ -1053,7 +1053,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-4 text-[12px]">
+            <div className="flex-1 overflow-y-auto px-5 py-4 text-[0.75rem]">
               {/* 인사·소속 */}
               <section>
                 <SectionTitle>인사 · 소속</SectionTitle>
@@ -1075,10 +1075,10 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     return (
                       <div
                         key={m.id}
-                        className="flex items-center gap-2 border-b border-border px-3 py-1.5 text-[11.5px] last:border-b-0"
+                        className="flex items-center gap-2 border-b border-border px-3 py-1.5 text-[0.71875rem] last:border-b-0"
                       >
                         <span
-                          className={`w-11 shrink-0 rounded px-1 py-px text-center text-[10px] ${
+                          className={`w-11 shrink-0 rounded px-1 py-px text-center text-[0.625rem] ${
                             'text-ink3'
                           }`}
                         >
@@ -1090,7 +1090,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     );
                   })}
                   {selectedEmpMembers.length === 0 && (
-                    <div className="px-3 py-1.5 text-[11.5px] text-ink3">소속 없음</div>
+                    <div className="px-3 py-1.5 text-[0.71875rem] text-ink3">소속 없음</div>
                   )}
                 </div>
               </section>
@@ -1103,7 +1103,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     <InfoRow label="생년월일" mono>
                       {selectedEmp.birthDate || '-'}
                       {selectedEmp.birthDate && (
-                        <span className="ml-1.5 font-sans text-[10.5px] text-ink3">
+                        <span className="ml-1.5 font-sans text-[0.65625rem] text-ink3">
                           ({describeBirthday(selectedEmp, calendarToday())}
                           {!selectedEmp.birthdayPublic && ' · 비공개'})
                         </span>
@@ -1120,7 +1120,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                         <button
                           type="button"
                           onClick={() => setShowRrn(!showRrn)}
-                          className="ml-2 font-sans text-[10.5px] text-teal hover:underline"
+                          className="ml-2 font-sans text-[0.65625rem] text-teal hover:underline"
                         >
                           {showRrn ? '숨기기' : '전체 보기'}
                         </button>
@@ -1140,7 +1140,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                 <button
                   type="button"
                   onClick={() => handleRetireEmployee(selectedEmp.id)}
-                  className="flex items-center gap-1 rounded-lg border border-red/30 px-3 py-1.5 text-[11.5px] text-red transition-colors hover:bg-red-soft/20"
+                  className="flex items-center gap-1 rounded-lg border border-red/30 px-3 py-1.5 text-[0.71875rem] text-red transition-colors hover:bg-red-soft/20"
                 >
                   <AlertTriangle size={13} />
                   퇴직 처리
@@ -1148,7 +1148,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                 <button
                   type="button"
                   onClick={() => openEditModal(selectedEmp)}
-                  className="rounded-lg bg-teal px-3 py-1.5 text-[11.5px] text-white transition-opacity hover:opacity-90"
+                  className="rounded-lg bg-teal px-3 py-1.5 text-[0.71875rem] text-white transition-opacity hover:opacity-90"
                 >
                   인사 발령 / 개인 신상 수정
                 </button>
@@ -1161,9 +1161,9 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
       {/* ==================== D. 관리자 전용 신규 임직원 등록 모달 (사용자 관리 계정 연동) ==================== */}
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="flex max-h-[calc(90vh/var(--font-scale,1))] w-[480px] flex-col gap-4 overflow-y-auto rounded-xl border border-border bg-panel p-5 shadow-2xl">
+          <div className="flex max-h-[90vh] w-[30rem] flex-col gap-4 overflow-y-auto rounded-xl border border-border bg-panel p-5 shadow-2xl">
             <div className="flex shrink-0 items-center justify-between border-b border-border pb-2">
-              <span className="text-[13px] font-extrabold text-navy">👤 임직원 인사 발령 (등록)</span>
+              <span className="text-[0.8125rem] font-extrabold text-navy">👤 임직원 인사 발령 (등록)</span>
               <button onClick={() => setIsCreateModalOpen(false)} className="text-ink3 hover:text-ink p-1">
                 <X size={15} />
               </button>
@@ -1172,14 +1172,14 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
             <form onSubmit={handleCreateEmployee} className="space-y-3.5">
               {/* 계정 선택 필드 */}
               <div className="flex flex-col gap-1.5 rounded-lg border border-teal/30 bg-teal-soft/10 p-3">
-                <label className="text-[11.5px] font-extrabold text-teal">
+                <label className="text-[0.71875rem] font-extrabold text-teal">
                   1. 발령 대상 계정 선택 (사용자 관리 등록 계정) <span className="text-red">*</span>
                 </label>
                 <select
                   value={selectedCreateUserId}
                   onChange={(e) => handleSelectCreateUser(e.target.value)}
                   required
-                  className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[12px] font-semibold text-ink outline-none focus:border-teal"
+                  className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[0.75rem] font-semibold text-ink outline-none focus:border-teal"
                 >
                   <option value="">
                     {unassignedUsers.length > 0
@@ -1193,11 +1193,11 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                   ))}
                 </select>
                 {unassignedUsers.length === 0 ? (
-                  <span className="text-[10.5px] font-semibold text-teal">
+                  <span className="text-[0.65625rem] font-semibold text-teal">
                     ✨ 모든 계정이 이미 부서 발령을 마쳤습니다. 신규 직원은 <strong>[사용자 관리]</strong>에서 먼저 계정을 추가해 주세요.
                   </span>
                 ) : (
-                  <span className="text-[10.5px] text-ink3">
+                  <span className="text-[0.65625rem] text-ink3">
                     💡 <strong>[사용자 관리]</strong>에서 생성된 후 아직 부서가 지정되지 않은 계정만 표시됩니다.
                   </span>
                 )}
@@ -1211,7 +1211,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     value={newEmpNo}
                     disabled
                     placeholder="계정 선택 시 자동 입력"
-                    className="h-9 w-full rounded-lg border border-border bg-panel-alt/50 px-3 font-mono text-[12px] text-ink3 outline-none"
+                    className="h-9 w-full rounded-lg border border-border bg-panel-alt/50 px-3 font-mono text-[0.75rem] text-ink3 outline-none"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -1221,7 +1221,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     value={newEmpName}
                     disabled
                     placeholder="계정 선택 시 자동 입력"
-                    className="h-9 w-full rounded-lg border border-border bg-panel-alt/50 px-3 text-[12px] font-bold text-ink3 outline-none"
+                    className="h-9 w-full rounded-lg border border-border bg-panel-alt/50 px-3 text-[0.75rem] font-bold text-ink3 outline-none"
                   />
                 </div>
               </div>
@@ -1241,7 +1241,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                         setNewEmpDuty('팀원');
                       }
                     }}
-                    className="h-9.5 rounded-lg border border-border bg-panel px-2 text-[12px] outline-none focus:border-teal"
+                    className="h-9.5 rounded-lg border border-border bg-panel px-2 text-[0.75rem] outline-none focus:border-teal"
                   >
                     {allDepts.map((d) => (
                       <option key={d} value={d}>
@@ -1256,7 +1256,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                   <select
                     value={newEmpPos}
                     onChange={(e) => setNewEmpPos(e.target.value)}
-                    className="h-9.5 rounded-lg border border-border bg-panel px-2 text-[12px] outline-none focus:border-teal"
+                    className="h-9.5 rounded-lg border border-border bg-panel px-2 text-[0.75rem] outline-none focus:border-teal"
                   >
                     {allPositions.map((p) => (
                       <option key={p} value={p}>
@@ -1275,7 +1275,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                         value={isComm ? '' : newEmpDuty}
                         disabled={isComm}
                         onChange={(e) => setNewEmpDuty(e.target.value)}
-                        className="h-9.5 rounded-lg border border-border bg-panel px-2 text-[12px] outline-none focus:border-teal disabled:bg-panel-alt/50 disabled:text-ink3"
+                        className="h-9.5 rounded-lg border border-border bg-panel px-2 text-[0.75rem] outline-none focus:border-teal disabled:bg-panel-alt/50 disabled:text-ink3"
                       >
                         {isComm ? (
                           <option value="">직책 없음 (위원회)</option>
@@ -1300,7 +1300,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     value={newEmpEmail}
                     onChange={(e) => setNewEmpEmail(e.target.value)}
                     placeholder="name@workfit.co.kr"
-                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[12px] outline-none focus:border-teal"
+                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[0.75rem] outline-none focus:border-teal"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -1310,7 +1310,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     value={newEmpPhone}
                     onChange={(e) => setNewEmpPhone(e.target.value)}
                     placeholder="010-0000-0000"
-                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[12px] outline-none focus:border-teal"
+                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[0.75rem] outline-none focus:border-teal"
                   />
                 </div>
               </div>
@@ -1321,7 +1321,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                   <DateInput
                     value={newEmpHireDate}
                     onChange={(e) => setNewEmpHireDate(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[12px] outline-none focus:border-teal"
+                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[0.75rem] outline-none focus:border-teal"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -1331,7 +1331,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     value={newEmpRrn}
                     onChange={(e) => setNewEmpRrn(e.target.value)}
                     placeholder="900101-1234567"
-                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[12px] outline-none focus:border-teal"
+                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[0.75rem] outline-none focus:border-teal"
                   />
                 </div>
               </div>
@@ -1339,15 +1339,15 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
               {/* 근태 관리 대상 여부 설정 */}
               <div className="flex items-center justify-between rounded-lg border border-border bg-panel-alt/30 p-2.5">
                 <div>
-                  <span className="text-[11.5px] font-bold text-ink">근태 관리 대상</span>
-                  <p className="text-[10px] text-ink3">
+                  <span className="text-[0.71875rem] font-bold text-ink">근태 관리 대상</span>
+                  <p className="text-[0.625rem] text-ink3">
                     OFF 시 전사 근태/휴가 관리 및 연차 원장에서 제외됩니다 (비상근·대표이사 등).
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setNewEmpIsAttendanceTarget(!newEmpIsAttendanceTarget)}
-                  className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-extrabold transition-all cursor-pointer ${
+                  className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-extrabold transition-all cursor-pointer ${
                     newEmpIsAttendanceTarget
                       ? 'border-teal bg-teal text-white shadow-xs'
                       : 'border-slate-300 bg-slate-100 text-slate-600'
@@ -1365,7 +1365,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     value={newEmpPersonalEmail}
                     onChange={(e) => setNewEmpPersonalEmail(e.target.value)}
                     placeholder="personal@email.com"
-                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[12px] outline-none focus:border-teal"
+                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[0.75rem] outline-none focus:border-teal"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -1375,7 +1375,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     value={newEmpEmergencyPhone}
                     onChange={(e) => setNewEmpEmergencyPhone(e.target.value)}
                     placeholder="010-9999-8888"
-                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[12px] outline-none focus:border-teal"
+                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 font-mono text-[0.75rem] outline-none focus:border-teal"
                   />
                 </div>
               </div>
@@ -1388,7 +1388,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     value={newEmpAddress}
                     onChange={(e) => setNewEmpAddress(e.target.value)}
                     placeholder="자택 주소 입력"
-                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[12px] outline-none focus:border-teal"
+                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[0.75rem] outline-none focus:border-teal"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -1398,7 +1398,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                     value={newEmpEducation}
                     onChange={(e) => setNewEmpEducation(e.target.value)}
                     placeholder="예: 대학교 학사"
-                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[12px] outline-none focus:border-teal"
+                    className="h-9 w-full rounded-lg border border-border bg-panel px-3 text-[0.75rem] outline-none focus:border-teal"
                   />
                 </div>
               </div>
@@ -1429,13 +1429,13 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <form
             onSubmit={handleUpdateEmployee}
-            className="flex max-h-[calc(90vh/var(--font-scale,1))] w-[640px] max-w-[95vw] flex-col overflow-hidden rounded-2xl border border-border bg-panel text-[12px] shadow-2xl"
+            className="flex max-h-[90vh] w-[40rem] max-w-[95vw] flex-col overflow-hidden rounded-2xl border border-border bg-panel text-[0.75rem] shadow-2xl"
           >
             {/* 머리 — 이름·사번은 계정 정보라 여기서 바꾸지 않는다(사용자 관리에서) */}
             <div className="flex shrink-0 items-center gap-2 border-b border-border px-5 py-3.5">
-              <span className="text-[14px] font-semibold text-ink">{editEmpName}</span>
-              <span className="font-mono text-[11px] text-ink3">{selectedEmp.employeeNo}</span>
-              <span className="text-[12px] text-ink3">정보 수정</span>
+              <span className="text-[0.875rem] font-semibold text-ink">{editEmpName}</span>
+              <span className="font-mono text-[0.6875rem] text-ink3">{selectedEmp.employeeNo}</span>
+              <span className="text-[0.75rem] text-ink3">정보 수정</span>
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
@@ -1555,7 +1555,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
 
                 {/* 겸직 */}
                 <div className="mt-3">
-                  <div className="mb-1 text-[11px] text-ink3">겸직</div>
+                  <div className="mb-1 text-[0.6875rem] text-ink3">겸직</div>
                   <div className="overflow-hidden rounded-lg border border-border">
                     {departmentMembers
                       .filter((m) => m.userId === selectedEmp.userId && !m.isPrimary)
@@ -1563,13 +1563,13 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                         const deptObj = departments.find((d) => d.id === m.deptId || d.name === m.deptName);
                         const isComm = isCommitteeDept(deptObj || m.deptName);
                         return (
-                          <div key={m.id} className="flex items-center gap-2 border-b border-border px-3 py-1.5 text-[11.5px]">
+                          <div key={m.id} className="flex items-center gap-2 border-b border-border px-3 py-1.5 text-[0.71875rem]">
                             <span className="flex-1 text-ink">{m.deptName}</span>
                             <span className="text-ink3">{isComm ? '직책 없음(위원회)' : m.jobTitle || '팀원'}</span>
                             <button
                               type="button"
                               onClick={() => handleRemoveConcurrentAffiliation(m.id, m.deptName)}
-                              className="ml-2 text-[11px] text-ink3 hover:text-red"
+                              className="ml-2 text-[0.6875rem] text-ink3 hover:text-red"
                             >
                               해제
                             </button>
@@ -1630,7 +1630,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                         type="button"
                         onClick={handleAddConcurrentAffiliation}
                         disabled={!newConcDeptId}
-                        className="h-8 rounded-lg border border-border px-3 text-[11.5px] text-ink2 hover:bg-panel-alt disabled:opacity-40"
+                        className="h-8 rounded-lg border border-border px-3 text-[0.71875rem] text-ink2 hover:bg-panel-alt disabled:opacity-40"
                       >
                         추가
                       </button>
@@ -1726,11 +1726,11 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="rounded-lg border border-border px-4 py-1.5 text-[11.5px] text-ink2 hover:bg-panel-alt"
+                className="rounded-lg border border-border px-4 py-1.5 text-[0.71875rem] text-ink2 hover:bg-panel-alt"
               >
                 취소
               </button>
-              <button type="submit" className="rounded-lg bg-teal px-4 py-1.5 text-[11.5px] text-white hover:opacity-90">
+              <button type="submit" className="rounded-lg bg-teal px-4 py-1.5 text-[0.71875rem] text-white hover:opacity-90">
                 저장
               </button>
             </div>
@@ -1752,25 +1752,25 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
 function InfoRow({ label, children, mono, wide }: { label: string; children: ReactNode; mono?: boolean; wide?: boolean }) {
   return (
     <div className={`flex min-w-0 items-baseline gap-3 ${wide ? 'col-span-2' : ''}`}>
-      <dt className="w-[76px] shrink-0 text-[11px] text-ink3">{label}</dt>
-      <dd className={`min-w-0 break-all text-ink ${mono ? 'font-mono text-[11.5px]' : ''}`}>{children}</dd>
+      <dt className="w-[4.75rem] shrink-0 text-[0.6875rem] text-ink3">{label}</dt>
+      <dd className={`min-w-0 break-all text-ink ${mono ? 'font-mono text-[0.71875rem]' : ''}`}>{children}</dd>
     </div>
   );
 }
 
 /** 상세·수정 창의 구역 제목 */
 function SectionTitle({ children }: { children: ReactNode }) {
-  return <h3 className="mb-2.5 text-[11.5px] font-semibold text-ink2">{children}</h3>;
+  return <h3 className="mb-2.5 text-[0.71875rem] font-semibold text-ink2">{children}</h3>;
 }
 
 const EDIT_INPUT =
-  'h-8 w-full rounded-md border border-border bg-panel px-2.5 text-[12px] text-ink outline-none focus:border-teal disabled:bg-panel-alt disabled:text-ink3';
+  'h-8 w-full rounded-md border border-border bg-panel px-2.5 text-[0.75rem] text-ink outline-none focus:border-teal disabled:bg-panel-alt disabled:text-ink3';
 
 /** 수정 창 입력 칸 — 위 이름표(보통 굵기) + 입력 */
 function EditField({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
-      <span className="text-[11px] text-ink3">{label}</span>
+      <span className="text-[0.6875rem] text-ink3">{label}</span>
       {children}
     </div>
   );

@@ -6,8 +6,8 @@ import { CompanyLogo } from './CompanyLetterhead';
 export function CompanyTopMark({ company, external }: { company: ApprovalCompany; external?: boolean }) {
   return (
     <div className="flex items-center gap-2 h-full">
-      <span className="text-[17px] font-extrabold tracking-tight text-[#1a1a1a] self-center">{COMPANY_LABEL[company]}</span>
-      <span className="text-[11px] font-semibold tracking-wide text-[#888] self-center">{COMPANY_NAME_EN[company]}{external ? '' : ' · 전자결재'}</span>
+      <span className="text-[1.0625rem] font-extrabold tracking-tight text-[#1a1a1a] self-center">{COMPANY_LABEL[company]}</span>
+      <span className="text-[0.6875rem] font-semibold tracking-wide text-[#888] self-center">{COMPANY_NAME_EN[company]}{external ? '' : ' · 전자결재'}</span>
     </div>
   );
 }
@@ -21,7 +21,7 @@ export function SheetTopMark({ fallbackSrc, external }: { fallbackSrc: string; e
   return (
     <span className="inline-flex items-center gap-2">
       <CompanyLogo height={24} fallback={<img src={fallbackSrc} alt="WorkFit Logo" className="h-6 w-auto object-contain" />} />
-      {!external && <span className="text-[11px] font-semibold tracking-wide text-[#888]">workfit 그룹웨어 · 전자결재</span>}
+      {!external && <span className="text-[0.6875rem] font-semibold tracking-wide text-[#888]">workfit 그룹웨어 · 전자결재</span>}
     </span>
   );
 }

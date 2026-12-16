@@ -43,13 +43,13 @@ export default function VendorScreen() {
       </FilterBar>
 
       <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-[1.4fr_1fr]">
-        <Card title="거래처 목록" action={<span className="text-[10.5px] text-ink3">총 86건 중 {rows.length}건</span>} bodyClassName="p-0">
+        <Card title="거래처 목록" action={<span className="text-[0.65625rem] text-ink3">총 86건 중 {rows.length}건</span>} bodyClassName="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-[12px]">
+            <table className="w-full border-collapse text-[0.75rem]">
               <thead>
                 <tr>
                   {['거래처코드', '거래처명', '구분', '상태'].map((h, i) => (
-                    <th key={h} className={`border-b border-border bg-panel-alt px-3.5 py-2.5 text-[10.5px] font-bold whitespace-nowrap text-ink2 ${i === 3 ? 'text-center' : 'text-left'}`}>
+                    <th key={h} className={`border-b border-border bg-panel-alt px-3.5 py-2.5 text-[0.65625rem] font-bold whitespace-nowrap text-ink2 ${i === 3 ? 'text-center' : 'text-left'}`}>
                       {h}
                     </th>
                   ))}
@@ -57,10 +57,10 @@ export default function VendorScreen() {
               </thead>
               <tbody>
                 {isLoading && (
-                  <tr><td colSpan={4} className="px-3.5 py-8 text-center text-[11.5px] text-ink3">불러오는 중…</td></tr>
+                  <tr><td colSpan={4} className="px-3.5 py-8 text-center text-[0.71875rem] text-ink3">불러오는 중…</td></tr>
                 )}
                 {!isLoading && rows.length === 0 && (
-                  <tr><td colSpan={4} className="px-3.5 py-8 text-center text-[11.5px] text-ink3">조회된 거래처가 없습니다.</td></tr>
+                  <tr><td colSpan={4} className="px-3.5 py-8 text-center text-[0.71875rem] text-ink3">조회된 거래처가 없습니다.</td></tr>
                 )}
                 {rows.map((v) => {
                   const on = v.code === selected;
@@ -95,7 +95,7 @@ export default function VendorScreen() {
               <DetailField label="주소" multiline value={cur.addr} />
             </div>
           ) : (
-            <div className="py-10 text-center text-[11.5px] text-ink3">선택된 거래처가 없습니다.</div>
+            <div className="py-10 text-center text-[0.71875rem] text-ink3">선택된 거래처가 없습니다.</div>
           )}
         </Card>
       </div>

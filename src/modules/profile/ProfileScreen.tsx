@@ -205,18 +205,18 @@ export default function ProfileScreen() {
       <div className="flex items-center gap-3 pb-1">
         <button
           onClick={() => navigate(-1)}
-          className="grid h-7 w-7 place-items-center rounded-lg text-[16px] text-ink2 hover:bg-panel-alt"
+          className="grid h-7 w-7 place-items-center rounded-lg text-[1rem] text-ink2 hover:bg-panel-alt"
         >
           ←
         </button>
-        <h1 className="text-[17px] font-extrabold text-ink">프로필 설정</h1>
+        <h1 className="text-[1.0625rem] font-extrabold text-ink">프로필 설정</h1>
       </div>
 
       {/* ① 기본 정보 */}
       <section className="rounded-2xl border border-border bg-panel p-6 shadow-sm">
         <div className="mb-5 flex items-center gap-2">
           <span className="h-4 w-1 rounded-sm bg-teal" />
-          <h2 className="text-[13px] font-extrabold text-ink">기본 정보</h2>
+          <h2 className="text-[0.8125rem] font-extrabold text-ink">기본 정보</h2>
         </div>
 
         {/* 프로필 사진 설정 */}
@@ -226,12 +226,12 @@ export default function ProfileScreen() {
               {avatarPreview ? (
                 <img src={avatarPreview} alt="프로필 사진" className="h-full w-full object-cover" />
               ) : (
-                <span className="text-[20px] font-black">{initials}</span>
+                <span className="text-[1.25rem] font-black">{initials}</span>
               )}
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
-            <div className="text-[11px] font-bold text-ink2">프로필 사진</div>
+            <div className="text-[0.6875rem] font-bold text-ink2">프로필 사진</div>
             <div className="flex gap-2">
               <input
                 ref={avatarInputRef}
@@ -243,21 +243,21 @@ export default function ProfileScreen() {
               <button
                 onClick={() => avatarInputRef.current?.click()}
                 disabled={uploadingAvatar}
-                className="rounded-lg border border-border-hi bg-panel-alt px-3.5 py-1.5 text-[11.5px] font-semibold text-ink hover:bg-border/30 disabled:opacity-50"
+                className="rounded-lg border border-border-hi bg-panel-alt px-3.5 py-1.5 text-[0.71875rem] font-semibold text-ink hover:bg-border/30 disabled:opacity-50"
               >
                 {uploadingAvatar ? '업로드 중…' : avatarPreview ? '사진 변경' : '사진 등록'}
               </button>
               {avatarPreview && (
                 <button
                   onClick={handleDeleteAvatar}
-                  className="rounded-lg border border-danger/30 px-3.5 py-1.5 text-[11.5px] font-semibold text-danger hover:bg-danger/5"
+                  className="rounded-lg border border-danger/30 px-3.5 py-1.5 text-[0.71875rem] font-semibold text-danger hover:bg-danger/5"
                 >
                   사진 삭제
                 </button>
               )}
             </div>
-            {avatarMsg && <p className="text-[11px] font-semibold text-teal">{avatarMsg}</p>}
-            {avatarErr && <p className="text-[11px] font-semibold text-danger">{avatarErr}</p>}
+            {avatarMsg && <p className="text-[0.6875rem] font-semibold text-teal">{avatarMsg}</p>}
+            {avatarErr && <p className="text-[0.6875rem] font-semibold text-danger">{avatarErr}</p>}
           </div>
         </div>
 
@@ -271,30 +271,30 @@ export default function ProfileScreen() {
             ['직책', user.jobTitle || '—'],
           ].map(([label, value]) => (
             <div key={label}>
-              <div className="mb-0.5 text-[10.5px] font-bold text-ink3">{label}</div>
-              <div className="rounded-lg border border-border bg-panel-alt px-3 py-2 text-[12.5px] text-ink2">{value}</div>
+              <div className="mb-0.5 text-[0.65625rem] font-bold text-ink3">{label}</div>
+              <div className="rounded-lg border border-border bg-panel-alt px-3 py-2 text-[0.78125rem] text-ink2">{value}</div>
             </div>
           ))}
         </div>
 
         {/* 편집 가능: 이메일 */}
         <div className="mb-4">
-          <label className="mb-0.5 block text-[10.5px] font-bold text-ink3">업무 이메일 (로그인 ID)</label>
+          <label className="mb-0.5 block text-[0.65625rem] font-bold text-ink3">업무 이메일 (로그인 ID)</label>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-border-hi bg-transparent px-3 py-2 text-[12.5px] text-ink outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
+            className="w-full rounded-lg border border-border-hi bg-transparent px-3 py-2 text-[0.78125rem] text-ink outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
           />
         </div>
 
-        {infoMsg && <p className="mb-2 text-[11.5px] font-semibold text-teal">{infoMsg}</p>}
-        {infoErr && <p className="mb-2 text-[11.5px] font-semibold text-danger">{infoErr}</p>}
+        {infoMsg && <p className="mb-2 text-[0.71875rem] font-semibold text-teal">{infoMsg}</p>}
+        {infoErr && <p className="mb-2 text-[0.71875rem] font-semibold text-danger">{infoErr}</p>}
 
         <button
           onClick={handleSaveInfo}
           disabled={savingInfo}
-          className="rounded-lg bg-navy px-5 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-50"
+          className="rounded-lg bg-navy px-5 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-50"
         >
           {savingInfo ? '저장 중…' : '정보 저장'}
         </button>
@@ -304,8 +304,8 @@ export default function ProfileScreen() {
       <section className="rounded-2xl border border-border bg-panel p-6 shadow-sm">
         <div className="mb-5 flex items-center gap-2">
           <span className="h-4 w-1 rounded-sm bg-teal" />
-          <h2 className="text-[13px] font-extrabold text-ink">인사 정보</h2>
-          <span className="text-[10.5px] text-ink3">인명관리에 반영됩니다</span>
+          <h2 className="text-[0.8125rem] font-extrabold text-ink">인사 정보</h2>
+          <span className="text-[0.65625rem] text-ink3">인명관리에 반영됩니다</span>
         </div>
         <MyPersonalInfoSection user={user} />
       </section>
@@ -314,7 +314,7 @@ export default function ProfileScreen() {
       <section className="rounded-2xl border border-border bg-panel p-6 shadow-sm">
         <div className="mb-5 flex items-center gap-2">
           <span className="h-4 w-1 rounded-sm bg-teal" />
-          <h2 className="text-[13px] font-extrabold text-ink">비밀번호 변경</h2>
+          <h2 className="text-[0.8125rem] font-extrabold text-ink">비밀번호 변경</h2>
         </div>
 
         <div className="space-y-3 mb-4">
@@ -324,25 +324,25 @@ export default function ProfileScreen() {
             { label: '새 비밀번호 확인', value: confirmPw, setter: setConfirmPw },
           ].map(({ label, value, setter }) => (
             <div key={label}>
-              <label className="mb-0.5 block text-[10.5px] font-bold text-ink3">{label}</label>
+              <label className="mb-0.5 block text-[0.65625rem] font-bold text-ink3">{label}</label>
               <input
                 type="password"
                 value={value}
                 onChange={(e) => setter(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-lg border border-border-hi bg-transparent px-3 py-2 text-[12.5px] text-ink outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
+                className="w-full rounded-lg border border-border-hi bg-transparent px-3 py-2 text-[0.78125rem] text-ink outline-none focus:border-teal focus:ring-1 focus:ring-teal/30"
               />
             </div>
           ))}
         </div>
 
-        {pwMsg && <p className="mb-2 text-[11.5px] font-semibold text-teal">{pwMsg}</p>}
-        {pwErr && <p className="mb-2 text-[11.5px] font-semibold text-danger">{pwErr}</p>}
+        {pwMsg && <p className="mb-2 text-[0.71875rem] font-semibold text-teal">{pwMsg}</p>}
+        {pwErr && <p className="mb-2 text-[0.71875rem] font-semibold text-danger">{pwErr}</p>}
 
         <button
           onClick={handleChangePw}
           disabled={savingPw}
-          className="rounded-lg bg-navy px-5 py-2 text-[12.5px] font-bold text-white hover:opacity-90 disabled:opacity-50"
+          className="rounded-lg bg-navy px-5 py-2 text-[0.78125rem] font-bold text-white hover:opacity-90 disabled:opacity-50"
         >
           {savingPw ? '변경 중…' : '비밀번호 변경'}
         </button>
@@ -352,15 +352,15 @@ export default function ProfileScreen() {
       <section className="rounded-2xl border border-border bg-panel p-6 shadow-sm">
         <div className="mb-2 flex items-center gap-2">
           <span className="h-4 w-1 rounded-sm bg-teal" />
-          <h2 className="text-[13px] font-extrabold text-ink">결재 인증 설정</h2>
+          <h2 className="text-[0.8125rem] font-extrabold text-ink">결재 인증 설정</h2>
         </div>
-        <p className="mb-5 text-[11px] text-ink3">
+        <p className="mb-5 text-[0.6875rem] text-ink3">
           전자결재 상신 시 문서 서명란에 표시될 인증 수단을 선택하고 등록합니다.
         </p>
 
         {/* 라디오 탭 스위치 */}
         <div className="mb-6 flex gap-6 border-b border-border pb-3">
-          <label className="flex items-center gap-2 text-[12px] font-bold text-ink cursor-pointer">
+          <label className="flex items-center gap-2 text-[0.75rem] font-bold text-ink cursor-pointer">
             <input
               type="radio"
               name="signType"
@@ -370,7 +370,7 @@ export default function ProfileScreen() {
             />
             인감(도장) 이미지
           </label>
-          <label className="flex items-center gap-2 text-[12px] font-bold text-ink cursor-pointer">
+          <label className="flex items-center gap-2 text-[0.75rem] font-bold text-ink cursor-pointer">
             <input
               type="radio"
               name="signType"
@@ -387,16 +387,16 @@ export default function ProfileScreen() {
           <div className="flex items-start gap-6">
             {/* 인감 미리보기 */}
             <div
-              className="flex h-[100px] w-[100px] shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-border-hi bg-panel-alt text-center overflow-hidden"
+              className="flex h-[6.25rem] w-[6.25rem] shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-border-hi bg-panel-alt text-center overflow-hidden"
             >
               {sealPreview ? (
                 <img src={sealPreview} alt="인감" className="h-full w-full object-contain" />
               ) : (
                 <div className="space-y-1">
-                  <div className="grid h-[56px] w-[56px] mx-auto place-items-center rounded-full border-2 border-[#c0392b] text-[12px] font-bold text-[#c0392b]">
+                  <div className="grid h-[3.5rem] w-[3.5rem] mx-auto place-items-center rounded-full border-2 border-[#c0392b] text-[0.75rem] font-bold text-[#c0392b]">
                     {user.name.slice(-2)}
                   </div>
-                  <div className="text-[9px] text-ink3">미등록</div>
+                  <div className="text-[0.5625rem] text-ink3">미등록</div>
                 </div>
               )}
             </div>
@@ -412,7 +412,7 @@ export default function ProfileScreen() {
               <button
                 onClick={() => sealInputRef.current?.click()}
                 disabled={uploading || savingSeal || savingSign}
-                className="rounded-lg border border-border-hi bg-panel-alt px-4 py-2 text-[12px] font-semibold text-ink hover:bg-border/30 disabled:opacity-50"
+                className="rounded-lg border border-border-hi bg-panel-alt px-4 py-2 text-[0.75rem] font-semibold text-ink hover:bg-border/30 disabled:opacity-50"
               >
                 {uploading || savingSeal ? '저장 중…' : sealPreview ? '이미지 변경' : '이미지 등록'}
               </button>
@@ -420,7 +420,7 @@ export default function ProfileScreen() {
                 <button
                   onClick={handleDeleteSeal}
                   disabled={uploading || savingSeal || savingSign}
-                  className="rounded-lg border border-danger/30 px-4 py-2 text-[12px] font-semibold text-danger hover:bg-danger/5 disabled:opacity-50"
+                  className="rounded-lg border border-danger/30 px-4 py-2 text-[0.75rem] font-semibold text-danger hover:bg-danger/5 disabled:opacity-50"
                 >
                   이미지 삭제
                 </button>
@@ -433,14 +433,14 @@ export default function ProfileScreen() {
               <div className="flex items-start gap-6">
                 {/* 서명 미리보기 */}
                 <div
-                  className="flex h-[100px] w-[200px] shrink-0 items-center justify-center rounded-xl border border-border-hi bg-panel-alt text-center overflow-hidden"
+                  className="flex h-[6.25rem] w-[12.5rem] shrink-0 items-center justify-center rounded-xl border border-border-hi bg-panel-alt text-center overflow-hidden"
                 >
                   <img src={signPreview} alt="등록된 서명" className="h-full w-full object-contain" />
                 </div>
                 <div className="pt-2">
                   <button
                     onClick={handleDeleteSignature}
-                    className="rounded-lg border border-danger/30 px-4 py-2 text-[12px] font-semibold text-danger hover:bg-danger/5"
+                    className="rounded-lg border border-danger/30 px-4 py-2 text-[0.75rem] font-semibold text-danger hover:bg-danger/5"
                   >
                     서명 삭제
                   </button>
@@ -448,15 +448,15 @@ export default function ProfileScreen() {
               </div>
             ) : (
               <div>
-                <div className="mb-2 text-[11px] text-ink3">아래 빈 영역에 서명을 그려 등록하세요.</div>
+                <div className="mb-2 text-[0.6875rem] text-ink3">아래 빈 영역에 서명을 그려 등록하세요.</div>
                 <SignaturePad onSave={handleSaveSignature} saving={savingSign} />
               </div>
             )}
           </div>
         )}
 
-        {sealMsg && <p className="mt-4 text-[11.5px] font-semibold text-teal">{sealMsg}</p>}
-        {sealErr && <p className="mt-4 text-[11.5px] font-semibold text-danger">{sealErr}</p>}
+        {sealMsg && <p className="mt-4 text-[0.71875rem] font-semibold text-teal">{sealMsg}</p>}
+        {sealErr && <p className="mt-4 text-[0.71875rem] font-semibold text-danger">{sealErr}</p>}
       </section>
     </div>
   );

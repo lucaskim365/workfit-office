@@ -41,7 +41,7 @@ function CellStatusBadge({ record }: { record?: CommuteRecord }) {
       compact
       chips={describeCommuteRecord(record)}
       className="flex-col"
-      empty={hasTimes ? null : <span className="text-[9px] text-ink3/40 font-mono">—</span>}
+      empty={hasTimes ? null : <span className="text-[0.5625rem] text-ink3/40 font-mono">—</span>}
     />
   );
 }
@@ -85,13 +85,13 @@ export function CommuteMatrixView({ month, rows, onSelectPerson, holidayMap }: C
     // contain:inline-size — 날짜 31칸짜리 표 너비가 화면 전체(그룹웨어 셸은 min-w-fit)를 넓히지 않게 하고, 표는 이 상자 안에서 가로로 넘긴다
     <div className="overflow-hidden rounded-xl border border-border bg-panel shadow-2xs w-full max-w-full min-w-0 [contain:inline-size]">
       {/* 상태 기호 범례 헤더 */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel-alt/50 px-3.5 py-2 text-[11px] text-ink3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-panel-alt/50 px-3.5 py-2 text-[0.6875rem] text-ink3">
         <div className="flex items-center gap-1.5 font-bold text-ink2 shrink-0">
           <Users size={13} className="text-teal" />
           {/* 부서로 묶지 않고 전사 정렬 순서(업무계획 > 정렬 순서) 그대로 한 줄로 보인다. 좁혀 보기는 위 필터로 한다. */}
           <span>전 직원 근태 (총 {rows.length}명)</span>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[9.5px] font-semibold text-ink2">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.59375rem] font-semibold text-ink2">
           {LEGEND.map((chip) => (
             <span key={chip.kind} className="flex items-center gap-1">
               <StatusBadge chip={chip} compact />
@@ -104,30 +104,30 @@ export function CommuteMatrixView({ month, rows, onSelectPerson, holidayMap }: C
 
       {/* 단일 일체형 테이블 */}
       <div className="overflow-x-auto w-full max-w-full min-w-0">
-        <table className="w-full border-collapse text-left text-[11px]">
+        <table className="w-full border-collapse text-left text-[0.6875rem]">
           <thead className="sticky top-0 z-30 bg-panel-alt border-b border-border shadow-2xs">
-            <tr className="text-[10.5px] font-bold text-ink2">
-              <th className="sticky left-0 z-40 bg-panel-alt px-3 py-2.5 min-w-[150px] border-r border-border">
+            <tr className="text-[0.65625rem] font-bold text-ink2">
+              <th className="sticky left-0 z-40 bg-panel-alt px-3 py-2.5 min-w-[9.375rem] border-r border-border">
                 직원
               </th>
               {daysInMonth.map(({ dateStr, dayNum, isSun, isSat, holiday }) => (
                 <th
                   key={dateStr}
-                  className={`px-0.5 py-1.5 text-center min-w-[46px] border-r border-border/40 ${
+                  className={`px-0.5 py-1.5 text-center min-w-[2.875rem] border-r border-border/40 ${
                     holiday || isSun ? 'bg-rose-500/5 text-rose-500/90' : isSat ? 'bg-blue-500/5 text-blue-500/90' : ''
                   }`}
                   title={holiday ? `${dayNum}일 (${holiday})` : `${dayNum}일`}
                 >
-                  <div className="font-extrabold text-[11px]">{dayNum}</div>
-                  <div className="text-[8.5px] font-medium opacity-80">
+                  <div className="font-extrabold text-[0.6875rem]">{dayNum}</div>
+                  <div className="text-[0.53125rem] font-medium opacity-80">
                     {isSun ? '일' : isSat ? '토' : ''}
                   </div>
                 </th>
               ))}
-              <th className="px-2.5 py-2 text-center min-w-[55px] border-r border-border bg-panel-alt text-ink">
+              <th className="px-2.5 py-2 text-center min-w-[3.4375rem] border-r border-border bg-panel-alt text-ink">
                 근무일
               </th>
-              <th className="px-2.5 py-2 text-center min-w-[55px] bg-panel-alt text-rose-600">
+              <th className="px-2.5 py-2 text-center min-w-[3.4375rem] bg-panel-alt text-rose-600">
                 이상
               </th>
             </tr>
@@ -147,22 +147,22 @@ export function CommuteMatrixView({ month, rows, onSelectPerson, holidayMap }: C
                   className="group hover:bg-panel-alt/60 cursor-pointer transition-colors"
                 >
                   {/* 고정 직원 열 */}
-                  <td className="sticky left-0 z-10 bg-panel group-hover:bg-panel-alt/90 px-3 py-2 border-r border-border min-w-[150px] shadow-xs">
+                  <td className="sticky left-0 z-10 bg-panel group-hover:bg-panel-alt/90 px-3 py-2 border-r border-border min-w-[9.375rem] shadow-xs">
                     <div className="flex items-center justify-between">
                       <div>
                         <div className="font-bold text-ink group-hover:text-teal transition-colors flex items-center gap-1.5">
                           <span>{row.name}</span>
-                          <span className="text-[10px] font-normal text-ink3">
+                          <span className="text-[0.625rem] font-normal text-ink3">
                             {row.position || '사원'}
                           </span>
                         </div>
-                        <div className="text-[9.5px] text-ink3">
+                        <div className="text-[0.59375rem] text-ink3">
                           {row.dept || '소속 미지정'}
                         </div>
                       </div>
                       {row.anomalyCount > 0 && (
                         <span
-                          className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500/15 px-1 text-[9px] font-extrabold text-rose-600 border border-rose-500/30"
+                          className="flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-rose-500/15 px-1 text-[0.5625rem] font-extrabold text-rose-600 border border-rose-500/30"
                           title={`이상 근태 ${row.anomalyCount}건`}
                         >
                           {row.anomalyCount}
@@ -190,10 +190,10 @@ export function CommuteMatrixView({ month, rows, onSelectPerson, holidayMap }: C
                             : `${dateStr}`
                         }
                       >
-                        <div className="flex flex-col items-center justify-center min-h-[50px] gap-0.5">
+                        <div className="flex flex-col items-center justify-center min-h-[3.125rem] gap-0.5">
                           {/* 상단: 출근 시각 (지각 시 앰버 강조) */}
                           <span
-                            className={`text-[10px] font-mono leading-none tracking-tight tabular-nums h-[11px] ${
+                            className={`text-[0.625rem] font-mono leading-none tracking-tight tabular-nums h-[0.6875rem] ${
                               status === 'late' && inTime
                                 ? 'text-amber-700 dark:text-amber-400 font-extrabold'
                                 : inTime
@@ -211,7 +211,7 @@ export function CommuteMatrixView({ month, rows, onSelectPerson, holidayMap }: C
 
                           {/* 하단: 퇴근 시각 */}
                           <span
-                            className={`text-[10px] font-mono leading-none tracking-tight tabular-nums h-[11px] ${
+                            className={`text-[0.625rem] font-mono leading-none tracking-tight tabular-nums h-[0.6875rem] ${
                               outTime ? 'text-ink font-semibold' : 'text-ink3/40'
                             }`}
                           >

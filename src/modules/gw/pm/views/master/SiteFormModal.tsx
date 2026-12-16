@@ -15,12 +15,12 @@ import { pmBase, type PmBases } from '@/data/pm/pm.store';
  * ① 정부사업 정보 ② 도입기업 정보 ③ 사업비 · 공장 현황(사업비는 금액 — pm.manage 만) ④ 업무 목록 만들기(새로 등록할 때).
  * 데모와 다른 점: '생산 라인을 설비 점유 스케줄러에 등록'(자원 예약 — 데모에서 안 쓰는 화면)은 없음. 금액은 만원으로 넣고 원으로 저장.
  */
-const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[12.5px] text-ink';
+const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[0.78125rem] text-ink';
 type V = Omit<PmProject, 'budget' | 'subsidy' | 'warrantyM'> & { budget: string; subsidy: string; warrantyM: string; tpl: string; keepPeople: boolean };
 
 function F({ label, req, full, bad, help, children }: { label: string; req?: boolean; full?: boolean; bad?: boolean; help?: string; children: ReactNode }) {
   return (
-    <label className={`grid gap-1 text-[11.5px] font-bold text-ink2 ${full ? 'sm:col-span-2' : ''}`}>
+    <label className={`grid gap-1 text-[0.71875rem] font-bold text-ink2 ${full ? 'sm:col-span-2' : ''}`}>
       <span>{label}{req && <span className="text-danger"> *</span>}</span>
       <div className={bad ? 'rounded ring-2 ring-danger' : ''}>{children}</div>
       {help && <small className="font-normal text-ink3">{help}</small>}
@@ -28,11 +28,11 @@ function F({ label, req, full, bad, help, children }: { label: string; req?: boo
   );
 }
 const Sec = ({ children, help }: { children: ReactNode; help?: string }) => (
-  <div className="mt-2 border-b border-border pb-1 text-[12px] font-bold text-navy sm:col-span-2">{children}{help && <small className="ml-2 font-normal text-ink3">{help}</small>}</div>
+  <div className="mt-2 border-b border-border pb-1 text-[0.75rem] font-bold text-navy sm:col-span-2">{children}{help && <small className="ml-2 font-normal text-ink3">{help}</small>}</div>
 );
 /** 생산 라인 · 설비 목록 (type:'list') — 한 줄에 하나 */
 function ListInput({ value, onChange, ph }: { value: string[]; onChange: (v: string[]) => void; ph: string }) {
-  return <textarea className={`${inp} min-h-[56px]`} value={value.join('\n')} placeholder={`${ph} (한 줄에 하나)`} onChange={(e) => onChange(e.target.value.split('\n').map((x) => x.trimStart()))} />;
+  return <textarea className={`${inp} min-h-[3.5rem]`} value={value.join('\n')} placeholder={`${ph} (한 줄에 하나)`} onChange={(e) => onChange(e.target.value.split('\n').map((x) => x.trimStart()))} />;
 }
 const man = (won: number | null) => (won == null ? '' : String(Math.round(won / 10000)));
 const won = (m: string) => (m.trim() === '' ? null : Math.round(+m * 10000));
@@ -126,12 +126,12 @@ export function SiteFormModal({ s, presetTpl, d, people, mut, smut, money, short
       footer={(
         <div className="flex w-full items-center gap-2">
           {!isNew && <Button variant="secondary" onClick={() => void del()}>삭제</Button>}
-          <span className="flex-1 text-right text-[12px] font-bold text-danger" role="alert">{lock ? '사업 등록이 중간에 끊겼습니다. 이 창을 닫고 사업 화면에서 [삭제]로 지운 뒤 다시 등록해 주세요' : err?.[0]}</span>
+          <span className="flex-1 text-right text-[0.75rem] font-bold text-danger" role="alert">{lock ? '사업 등록이 중간에 끊겼습니다. 이 창을 닫고 사업 화면에서 [삭제]로 지운 뒤 다시 등록해 주세요' : err?.[0]}</span>
           <Button variant="secondary" onClick={onClose}>취소</Button>
           <Button disabled={lock} onClick={() => void save()}>{isNew ? '등록' : '저장'}</Button>
         </div>
       )}>
-      <p className="mb-3 rounded-lg bg-panel-alt px-3 py-2 text-[12px] text-ink2">
+      <p className="mb-3 rounded-lg bg-panel-alt px-3 py-2 text-[0.75rem] text-ink2">
         {isNew ? <>새 사업을 추가합니다. <b>표준 업무 목록</b>을 고르면 단계 · 업무 · 산출물이 협약 시작일 기준으로 자동 생성됩니다.</> : <><b>정부사업 정보</b>는 통합관제 값이고, <b>도입기업 · 사업비 · 공장 현황</b>은 사업계획서 · 협약서를 보고 입력하세요.</>}
       </p>
       {dl('pm-dl-co', orgs('도입기업'))}{dl('pm-dl-sup', orgs('공급기업'))}{dl('pm-dl-org', orgs('운영기관'))}{dl('pm-dl-track', tracks)}{dl('pm-dl-pm', people.people.map((u) => u.label))}
@@ -178,10 +178,10 @@ export function SiteFormModal({ s, presetTpl, d, people, mut, smut, money, short
             <F label="총 사업비 (만원)"><input type="number" min={0} className={inp} value={v.budget} onChange={(e) => set('budget', e.target.value)} /></F>
             <F label="정부 지원금 (만원)" bad={bad('subsidy')}><input type="number" min={0} className={inp} value={v.subsidy} onChange={(e) => set('subsidy', e.target.value)} /></F>
           </>
-        ) : <p className="text-[11.5px] text-ink3 sm:col-span-2">총 사업비 · 정부 지원금은 금액이라 프로젝트 관리(PMS) 관리 권한이 있는 사람만 보고 고칩니다.</p>}
+        ) : <p className="text-[0.71875rem] text-ink3 sm:col-span-2">총 사업비 · 정부 지원금은 금액이라 프로젝트 관리(PMS) 관리 권한이 있는 사람만 보고 고칩니다.</p>}
         <F label="생산 라인"><ListInput value={v.lines} onChange={(x) => set('lines', x)} ph="예: 포장 1라인" /></F>
         <F label="설비 · PLC · 시스템"><ListInput value={v.equip} onChange={(x) => set('equip', x)} ph="예: Siemens S7-1500 ×3, 기존 ERP(영림원)" /></F>
-        <F label="메모" full><textarea className={`${inp} min-h-[56px]`} value={v.note} onChange={(e) => set('note', e.target.value)} /></F>
+        <F label="메모" full><textarea className={`${inp} min-h-[3.5rem]`} value={v.note} onChange={(e) => set('note', e.target.value)} /></F>
 
         {isNew && (
           <>
@@ -193,7 +193,7 @@ export function SiteFormModal({ s, presetTpl, d, people, mut, smut, money, short
                 <option value="">만들지 않음 (업무 직접 추가)</option>
               </select>
             </F>
-            {v.tpl && v.tpl !== 'std' && <label className="flex items-center gap-2 text-[12px] text-ink2"><input type="checkbox" checked={v.keepPeople} onChange={(e) => set('keepPeople', e.target.checked)} />템플릿의 담당자도 복사</label>}
+            {v.tpl && v.tpl !== 'std' && <label className="flex items-center gap-2 text-[0.75rem] text-ink2"><input type="checkbox" checked={v.keepPeople} onChange={(e) => set('keepPeople', e.target.checked)} />템플릿의 담당자도 복사</label>}
           </>
         )}
       </div>

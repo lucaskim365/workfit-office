@@ -58,16 +58,16 @@ export default function MyReservations({ actor, reservations, resources, selecte
         {([
           ['UPCOMING', '예정'], ['PENDING', '승인 대기'], ['HISTORY', '지난 예약'], ['ALL', '전체'],
         ] as Array<[Filter, string]>).map(([value, label]) => (
-          <button key={value} type="button" onClick={() => setFilter(value)} className={`rounded-lg border px-3 py-2 text-[10.5px] font-bold ${filter === value ? 'border-teal bg-teal-soft/30 text-teal' : 'border-border bg-panel text-ink3 hover:bg-panel-alt'}`}>
+          <button key={value} type="button" onClick={() => setFilter(value)} className={`rounded-lg border px-3 py-2 text-[0.65625rem] font-bold ${filter === value ? 'border-teal bg-teal-soft/30 text-teal' : 'border-border bg-panel text-ink3 hover:bg-panel-alt'}`}>
             {label} <span className="ml-1 opacity-70">{counts[value]}</span>
           </button>
         ))}
       </div>
 
-      {notice && <div className="rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2.5 text-[11px] font-semibold text-teal">{notice}</div>}
+      {notice && <div className="rounded-lg border border-teal/20 bg-teal-soft/25 px-3 py-2.5 text-[0.6875rem] font-semibold text-teal">{notice}</div>}
 
       {rows.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-panel py-16 text-center text-[12px] text-ink3">해당 예약이 없습니다.</div>
+        <div className="rounded-xl border border-dashed border-border bg-panel py-16 text-center text-[0.75rem] text-ink3">해당 예약이 없습니다.</div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-border bg-panel shadow-sm">
           <div className="divide-y divide-border">
@@ -80,18 +80,18 @@ export default function MyReservations({ actor, reservations, resources, selecte
                   <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-teal-soft/35 text-xl">{resource?.typeCode === 'VEHICLE' ? '🚙' : resource?.typeCode === 'ROOM' ? '🏢' : resource?.typeCode === 'SUPPLY' ? '💻' : '📽️'}</div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-[12px] font-bold text-ink">{row.title}</span>
+                      <span className="truncate text-[0.75rem] font-bold text-ink">{row.title}</span>
                       <ReservationStatusBadge status={row.status as ReservationStatus} />
                     </div>
-                    <div className="mt-1 text-[10.5px] text-ink3">
+                    <div className="mt-1 text-[0.65625rem] text-ink3">
                       {row.resourceNameSnapshot} · {formatResourceDateTime(row.startAt)} ~ {formatResourceDateTime(row.endAt)}
                       {row.quantity > 1 && ` · ${row.quantity}${resource?.unitCode ?? '개'}`}
                     </div>
-                    <div className="mt-1 truncate text-[10px] text-ink2">{row.purpose}</div>
-                    {reason && <div className="mt-1.5 rounded-md bg-red-500/8 px-2 py-1 text-[9.5px] text-red-500">사유: {reason}</div>}
+                    <div className="mt-1 truncate text-[0.625rem] text-ink2">{row.purpose}</div>
+                    {reason && <div className="mt-1.5 rounded-md bg-red-500/8 px-2 py-1 text-[0.59375rem] text-red-500">사유: {reason}</div>}
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-[9px] font-mono text-ink3">{row.id}</span>
+                    <span className="text-[0.5625rem] font-mono text-ink3">{row.id}</span>
                     <Button onClick={() => onSelectReservation(row)} size="sm">상세</Button>
                     {cancellable && resource && (
                       <Button onClick={() => { setNotice(''); setRescheduleTarget(row); }} size="sm">시간 변경</Button>

@@ -12,10 +12,10 @@ const STAGE_OF: Record<string, number> = {
 export function PmPlaceholder({ viewId }: { viewId: string }) {
   const stage = STAGE_OF[viewId];
   return (
-    <div className="grid min-h-[calc(40vh/var(--font-scale,1))] place-items-center rounded-lg border border-dashed border-border-hi bg-panel-alt px-6 text-center">
+    <div className="grid min-h-[40vh] place-items-center rounded-lg border border-dashed border-border-hi bg-panel-alt px-6 text-center">
       <div>
-        <div className="text-[13px] font-bold text-ink2">옮기는 중인 화면입니다</div>
-        <p className="mt-1.5 text-[11.5px] text-ink3">
+        <div className="text-[0.8125rem] font-bold text-ink2">옮기는 중인 화면입니다</div>
+        <p className="mt-1.5 text-[0.71875rem] text-ink3">
           PM 데모의 이 화면은 {stage ? `${stage}단계` : '다음 단계'}에서 옮깁니다.
         </p>
       </div>

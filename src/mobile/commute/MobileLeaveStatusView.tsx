@@ -40,7 +40,7 @@ export default function MobileLeaveStatusView() {
         <button type="button" onClick={() => setMonth((m) => shiftMonth(m, -1))} className="grid h-7 w-7 place-items-center rounded-lg border border-border bg-white text-ink2 active:scale-95" aria-label="이전 달">
           <ChevronLeft size={16} />
         </button>
-        <span className="text-[13px] font-black text-ink">
+        <span className="text-[0.8125rem] font-black text-ink">
           {month.slice(0, 4)}년 {Number(month.slice(5))}월 · {leaves.length}건 · {totalDays}일
         </span>
         <button type="button" onClick={() => setMonth((m) => shiftMonth(m, 1))} className="grid h-7 w-7 place-items-center rounded-lg border border-border bg-white text-ink2 active:scale-95" aria-label="다음 달">
@@ -55,13 +55,13 @@ export default function MobileLeaveStatusView() {
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="이름, 부서 검색..."
-            className="w-full rounded-xl border border-border bg-white py-1.5 pl-8 pr-3 text-[11.5px] text-ink outline-none placeholder:text-ink3 focus:border-teal"
+            className="w-full rounded-xl border border-border bg-white py-1.5 pl-8 pr-3 text-[0.71875rem] text-ink outline-none placeholder:text-ink3 focus:border-teal"
           />
         </div>
       </div>
       <div className="flex-1 space-y-2 overflow-y-auto px-4 py-2.5">
         {leaves.length === 0 ? (
-          <div className="py-12 text-center text-[12px] text-ink3">이 달에 승인된 휴가가 없습니다.</div>
+          <div className="py-12 text-center text-[0.75rem] text-ink3">이 달에 승인된 휴가가 없습니다.</div>
         ) : (
           leaves.map(({ doc, startDate, endDate, leaveType, days }) => {
             const chip = leaveChip(leaveType, doc.title);
@@ -70,16 +70,16 @@ export default function MobileLeaveStatusView() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[12.5px] font-bold text-ink">{doc.drafterName}</span>
-                      {doc.drafterDept && <span className="truncate rounded bg-panel-alt px-1.5 text-[9px] text-ink2">{doc.drafterDept}</span>}
+                      <span className="text-[0.78125rem] font-bold text-ink">{doc.drafterName}</span>
+                      {doc.drafterDept && <span className="truncate rounded bg-panel-alt px-1.5 text-[0.5625rem] text-ink2">{doc.drafterDept}</span>}
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] text-ink2">
+                    <div className="mt-0.5 font-mono text-[0.6875rem] text-ink2">
                       {startDate === endDate ? md(startDate) : `${md(startDate)} ~ ${md(endDate)}`}
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <span className={`inline-block rounded-md border px-2 py-0.5 text-[10px] font-bold ${STATUS_TONES[chip.kind].badge}`}>{chip.label}</span>
-                    <span className="mt-0.5 block font-mono text-[10.5px] font-bold text-ink">{days}일</span>
+                    <span className={`inline-block rounded-md border px-2 py-0.5 text-[0.625rem] font-bold ${STATUS_TONES[chip.kind].badge}`}>{chip.label}</span>
+                    <span className="mt-0.5 block font-mono text-[0.65625rem] font-bold text-ink">{days}일</span>
                   </div>
                 </div>
               </div>

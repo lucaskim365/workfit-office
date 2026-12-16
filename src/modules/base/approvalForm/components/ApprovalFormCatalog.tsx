@@ -129,12 +129,12 @@ export function ApprovalFormCatalog({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-panel p-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-[15px] font-bold text-ink">{currentFolderTitle}</h2>
-            <span className="rounded-full bg-teal-soft px-2 py-0.5 text-[11px] font-bold text-teal">
+            <h2 className="text-[0.9375rem] font-bold text-ink">{currentFolderTitle}</h2>
+            <span className="rounded-full bg-teal-soft px-2 py-0.5 text-[0.6875rem] font-bold text-teal">
               {filteredForms.length}개
             </span>
           </div>
-          <div className="mt-1 flex items-center gap-3 text-[11.5px] text-ink3">
+          <div className="mt-1 flex items-center gap-3 text-[0.71875rem] text-ink3">
             <span>전체 {stats.total}종</span>
             <span>·</span>
             <span className="text-emerald font-semibold">사용 중 {stats.active}종</span>
@@ -153,12 +153,12 @@ export function ApprovalFormCatalog({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="서식명 / 코드 검색..."
-              className="h-8.5 w-48 rounded-lg border border-border bg-panel-alt pl-8 pr-3 text-[11.5px] text-ink outline-none transition-all placeholder:text-ink3 focus:w-60 focus:border-teal focus:bg-panel"
+              className="h-8.5 w-48 rounded-lg border border-border bg-panel-alt pl-8 pr-3 text-[0.71875rem] text-ink outline-none transition-all placeholder:text-ink3 focus:w-60 focus:border-teal focus:bg-panel"
             />
           </div>
 
           {/* 상태 필터 버튼 그룹 */}
-          <div className="inline-flex rounded-lg border border-border bg-panel-alt p-0.5 text-[11px]">
+          <div className="inline-flex rounded-lg border border-border bg-panel-alt p-0.5 text-[0.6875rem]">
             <button
               type="button"
               onClick={() => setStatusFilter('all')}
@@ -189,12 +189,12 @@ export function ApprovalFormCatalog({
           </div>
 
           {/* 정렬 셀렉트 */}
-          <div className="flex items-center gap-1 rounded-lg border border-border bg-panel-alt px-2.5 py-1 text-[11.5px]">
+          <div className="flex items-center gap-1 rounded-lg border border-border bg-panel-alt px-2.5 py-1 text-[0.71875rem]">
             <ArrowUpDown className="h-3 w-3 text-ink3" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-transparent text-[11px] font-semibold text-ink2 outline-none cursor-pointer"
+              className="bg-transparent text-[0.6875rem] font-semibold text-ink2 outline-none cursor-pointer"
             >
               <option value="order">정렬순서</option>
               <option value="name">서식명 (가나다)</option>
@@ -206,7 +206,7 @@ export function ApprovalFormCatalog({
           <button
             type="button"
             onClick={onAddNewForm}
-            className="flex items-center gap-1.5 rounded-lg bg-teal px-3.5 py-1.5 text-[12px] font-bold text-white shadow-xs transition-opacity hover:opacity-90 cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg bg-teal px-3.5 py-1.5 text-[0.75rem] font-bold text-white shadow-xs transition-opacity hover:opacity-90 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>새 서식 추가</span>
@@ -218,19 +218,19 @@ export function ApprovalFormCatalog({
       {filteredForms.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-panel/50 py-24 text-center">
           <FileText className="mb-2 h-10 w-10 text-ink3/40" />
-          <p className="text-[13px] font-bold text-ink2">조건에 부합하는 결재 서식이 없습니다.</p>
-          <p className="mt-1 text-[11.5px] text-ink3">검색어를 변경하거나 새로운 서식을 추가해 보세요.</p>
+          <p className="text-[0.8125rem] font-bold text-ink2">조건에 부합하는 결재 서식이 없습니다.</p>
+          <p className="mt-1 text-[0.71875rem] text-ink3">검색어를 변경하거나 새로운 서식을 추가해 보세요.</p>
           <button
             type="button"
             onClick={onAddNewForm}
-            className="mt-4 flex items-center gap-1.5 rounded-lg bg-teal-soft px-3 py-1.5 text-[11.5px] font-bold text-teal hover:bg-teal hover:text-white transition-colors cursor-pointer"
+            className="mt-4 flex items-center gap-1.5 rounded-lg bg-teal-soft px-3 py-1.5 text-[0.71875rem] font-bold text-teal hover:bg-teal hover:text-white transition-colors cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             새 서식 디자인 시작하기
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(16.25rem,1fr))] gap-3.5">
           {filteredForms.map((formItem) => {
             const ruleCount =
               (ruleCountMap.get(formItem.id) || 0) + (ruleCountMap.get(formItem.code) || 0);
@@ -254,18 +254,18 @@ export function ApprovalFormCatalog({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-panel-alt text-[20px] shadow-xs border border-border/60 group-hover:scale-105 transition-transform">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-panel-alt text-[1.25rem] shadow-xs border border-border/60 group-hover:scale-105 transition-transform">
                         {formItem.icon || '📄'}
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <h3 className="truncate text-[13.5px] font-bold text-ink group-hover:text-teal transition-colors">
+                          <h3 className="truncate text-[0.84375rem] font-bold text-ink group-hover:text-teal transition-colors">
                             {formItem.name}
                           </h3>
                           {sheetVersions?.has(formItem.id) && (
                             // 기존 서식에 시트를 붙였는데 아직 '시트로 기안'을 안 켰으면 준비 중(기안은 기존 양식)
                             <span
-                              className={`shrink-0 rounded px-1.5 py-0.2 text-[9px] font-extrabold ${
+                              className={`shrink-0 rounded px-1.5 py-0.2 text-[0.5625rem] font-extrabold ${
                                 sheetSwitches && !sheetApplied(formItem, sheetSwitches) ? 'bg-amber-500/15 text-amber-700' : 'bg-sky-500/15 text-sky-600'
                               }`}
                               title={sheetSwitches && !sheetApplied(formItem, sheetSwitches) ? '시트 틀을 붙이는 중 — 기안은 아직 기존 양식' : '시트로 기안'}
@@ -274,12 +274,12 @@ export function ApprovalFormCatalog({
                             </span>
                           )}
                           {formItem.system && (
-                            <span className="shrink-0 rounded bg-ink3/10 px-1.5 py-0.2 text-[9px] font-extrabold text-ink3">
+                            <span className="shrink-0 rounded bg-ink3/10 px-1.5 py-0.2 text-[0.5625rem] font-extrabold text-ink3">
                               기본
                             </span>
                           )}
                         </div>
-                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink3">
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[0.6875rem] text-ink3">
                           <span className="truncate">{folderName}</span>
                         </div>
                       </div>
@@ -297,10 +297,10 @@ export function ApprovalFormCatalog({
                           onChange={() => onToggleActive(formItem)}
                           className="peer sr-only"
                         />
-                        <div className="peer h-4.5 w-8 rounded-full bg-border-hi after:absolute after:left-[2px] after:top-[2px] after:h-3.5 after:w-3.5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-teal peer-checked:after:translate-x-3.5 peer-focus:outline-none"></div>
+                        <div className="peer h-4.5 w-8 rounded-full bg-border-hi after:absolute after:left-[0.125rem] after:top-[0.125rem] after:h-3.5 after:w-3.5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-teal peer-checked:after:translate-x-3.5 peer-focus:outline-none"></div>
                       </label>
                       <span
-                        className={`text-[10.5px] font-bold ${
+                        className={`text-[0.65625rem] font-bold ${
                           formItem.active ? 'text-teal' : 'text-ink3'
                         }`}
                       >
@@ -310,10 +310,10 @@ export function ApprovalFormCatalog({
                   </div>
 
                   {/* 서식 본문 필드 및 격식 정보 */}
-                  <div className="mt-3.5 rounded-lg bg-panel-alt/60 p-2.5 text-[11px] space-y-1.5">
+                  <div className="mt-3.5 rounded-lg bg-panel-alt/60 p-2.5 text-[0.6875rem] space-y-1.5">
                     <div className="flex items-center justify-between text-ink3">
                       <span>격식 문서명:</span>
-                      <span className="font-semibold text-ink2 truncate max-w-[170px]">
+                      <span className="font-semibold text-ink2 truncate max-w-[10.625rem]">
                         {formItem.docTitle || formItem.name}
                       </span>
                     </div>
@@ -326,7 +326,7 @@ export function ApprovalFormCatalog({
                   </div>
 
                   {/* 메타데이터 배지 행 */}
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px]">
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[0.625rem]">
                     <span className="inline-flex items-center gap-1 rounded bg-panel-alt px-2 py-0.5 font-medium text-ink2 border border-border/50">
                       <Shield className="h-2.5 w-2.5 text-ink3" />
                       {formItem.securityLevel || '일반'}
@@ -345,8 +345,8 @@ export function ApprovalFormCatalog({
                 </div>
 
                 {/* 하단 카드 액션 바 */}
-                <div className="flex items-center justify-between border-t border-border/60 bg-panel-alt/20 px-4 py-2 text-[11px]">
-                  <span className="text-ink3 font-mono text-[10px]">
+                <div className="flex items-center justify-between border-t border-border/60 bg-panel-alt/20 px-4 py-2 text-[0.6875rem]">
+                  <span className="text-ink3 font-mono text-[0.625rem]">
                     정렬순서: {formItem.order ?? 99}
                   </span>
                   <div className="flex items-center gap-1">

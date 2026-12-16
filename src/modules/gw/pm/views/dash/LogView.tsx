@@ -18,8 +18,8 @@ import { CardHead, ScreenHead } from './parts';
  * 업무 기록 = 업무계획 · 일일 업무 보고에 쓴 것 / 과제 수행일지 = '시간' 칸에 적은 업무 (인건비 증빙) / 완료 업무 보고서 = 완료 티켓.
  */
 const sec = 'rounded-xl border border-border bg-panel shadow-sm';
-const th = 'px-3 py-2 text-left text-[11px] font-bold text-ink3 whitespace-nowrap';
-const td = 'px-3 py-2 align-top text-[12px]';
+const th = 'px-3 py-2 text-left text-[0.6875rem] font-bold text-ink3 whitespace-nowrap';
+const td = 'px-3 py-2 align-top text-[0.75rem]';
 const esc = (s: string) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 export function LogView() {
@@ -75,24 +75,24 @@ export function LogView() {
       </ScreenHead>
 
       <div className="flex flex-wrap items-center gap-2">
-        <select className="rounded border border-border bg-panel px-2 py-1 text-[12px]" value={w} onChange={(e) => setWho(e.target.value)} aria-label="사람">
+        <select className="rounded border border-border bg-panel px-2 py-1 text-[0.75rem]" value={w} onChange={(e) => setWho(e.target.value)} aria-label="사람">
           {people.people.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
         <Button size="sm" variant="secondary" onClick={() => setOff((o) => o - 1)} title="지난주">이전 주</Button>
-        <b className="text-[12px] tabular-nums">{ws} ~ {we}</b>
+        <b className="text-[0.75rem] tabular-nums">{ws} ~ {we}</b>
         <Button size="sm" variant="secondary" onClick={() => setOff((o) => o + 1)} title="다음 주">다음 주</Button>
         {off !== 0 && <Button size="sm" variant="secondary" onClick={() => setOff(0)}>이번 주</Button>}
-        <span className="text-[12px] text-ink3">합계 <b className="text-ink">{sum}h</b></span>
+        <span className="text-[0.75rem] text-ink3">합계 <b className="text-ink">{sum}h</b></span>
         <span className="flex-1" />
         <Button size="sm" variant="secondary" onClick={print}>인쇄 / PDF</Button>
       </div>
 
       <section className={sec}>
-        <CardHead title="업무 기록"><span className="text-[11px] text-ink3">업무계획 · 일일 업무 보고에서 자동으로 쌓입니다 (비고 = 그날 한 일)</span></CardHead>
+        <CardHead title="업무 기록"><span className="text-[0.6875rem] text-ink3">업무계획 · 일일 업무 보고에서 자동으로 쌓입니다 (비고 = 그날 한 일)</span></CardHead>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="border-b border-border bg-panel-alt"><tr>
-              <th className={`${th} w-[90px]`}>일자</th><th className={th}>업무</th><th className={th}>비고 (한 일)</th><th className={`${th} w-[70px] text-right`}>진행</th><th className={`${th} w-[60px] text-right`}>시간</th>
+              <th className={`${th} w-[5.625rem]`}>일자</th><th className={th}>업무</th><th className={th}>비고 (한 일)</th><th className={`${th} w-[4.375rem] text-right`}>진행</th><th className={`${th} w-[3.75rem] text-right`}>시간</th>
             </tr></thead>
             <tbody>
               {recs.map((r, i) => (
@@ -117,9 +117,9 @@ export function LogView() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <section className={sec}>
-          <CardHead title="과제 수행일지"><span className="text-[11px] text-ink3">{label} · {range}</span></CardHead>
+          <CardHead title="과제 수행일지"><span className="text-[0.6875rem] text-ink3">{label} · {range}</span></CardHead>
           <table className="w-full">
-            <thead className="border-b border-border bg-panel-alt"><tr><th className={`${th} w-[95px]`}>일자</th><th className={th}>사업</th><th className={th}>수행 내용</th><th className={`${th} w-[50px] text-right`}>시간</th></tr></thead>
+            <thead className="border-b border-border bg-panel-alt"><tr><th className={`${th} w-[5.9375rem]`}>일자</th><th className={th}>사업</th><th className={th}>수행 내용</th><th className={`${th} w-[3.125rem] text-right`}>시간</th></tr></thead>
             <tbody>
               {mine.map((l, i) => (
                 <tr key={i} className="border-b border-border">
@@ -131,10 +131,10 @@ export function LogView() {
               <tr className="bg-panel-alt"><th colSpan={3} className={`${th} text-right`}>합계</th><th className={`${th} text-right`}>{sum}h</th></tr>
             </tbody>
           </table>
-          <p className="px-4 py-2 text-[11px] text-ink3">※ 오늘 할 일에 적은 시간(선택)으로 자동 생성 · 인건비 증빙용</p>
+          <p className="px-4 py-2 text-[0.6875rem] text-ink3">※ 오늘 할 일에 적은 시간(선택)으로 자동 생성 · 인건비 증빙용</p>
         </section>
         <section className={sec}>
-          <CardHead title="완료 업무 보고서"><span className="text-[11px] text-ink3">{label} · 완료(PM 승인) 티켓 기준</span></CardHead>
+          <CardHead title="완료 업무 보고서"><span className="text-[0.6875rem] text-ink3">{label} · 완료(PM 승인) 티켓 기준</span></CardHead>
           <table className="w-full">
             <thead className="border-b border-border bg-panel-alt"><tr><th className={th}>사업</th><th className={th}>업무 번호 · 이름</th><th className={th}>산출물</th><th className={`${th} text-right`}>투입</th></tr></thead>
             <tbody>
@@ -142,7 +142,7 @@ export function LogView() {
                 <tr key={x.no} className="border-b border-border last:border-b-0">
                   <td className={td}>{coOf(x.projectId)}</td>
                   <td className={td}><button type="button" className="text-left hover:underline" onClick={() => modals.openTicket(x.no)} title="티켓 보기">{x.code} {x.title}</button></td>
-                  <td className={`${td} text-[11.5px]`}>{x.files.map((f) => <div key={f.name}>{f.name}</div>)}{!x.files.length && '-'}</td>
+                  <td className={`${td} text-[0.71875rem]`}>{x.files.map((f) => <div key={f.name}>{f.name}</div>)}{!x.files.length && '-'}</td>
                   <td className={`${td} text-right tabular-nums`}>{tkHours(x.no, x.taskId)}h</td>
                 </tr>
               ))}

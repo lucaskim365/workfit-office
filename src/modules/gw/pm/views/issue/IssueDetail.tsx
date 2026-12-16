@@ -45,19 +45,19 @@ export function IssueTalk({ issue, notes, people, mut, onSay }: {
     } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
   return (
-    <section className="mt-4 rounded-xl border border-border p-3 text-[12px]">
-      <b className="text-[13px] text-ink">대화 · 기록</b> <small className="text-ink3">— 회신 · 송수신 확인 · 상태 바꿈은 자동으로 남고, 댓글은 고치거나 지울 수 없습니다</small>
+    <section className="mt-4 rounded-xl border border-border p-3 text-[0.75rem]">
+      <b className="text-[0.8125rem] text-ink">대화 · 기록</b> <small className="text-ink3">— 회신 · 송수신 확인 · 상태 바꿈은 자동으로 남고, 댓글은 고치거나 지울 수 없습니다</small>
       <ol className="mt-2 space-y-1.5">
         {!talk.length && <li className="text-ink3">아직 기록이 없습니다</li>}
         {talk.map((x) => (x.sys ? (
-          <li key={x.id} className="flex flex-wrap items-baseline gap-1.5 px-1 text-[11.5px] text-ink2">
+          <li key={x.id} className="flex flex-wrap items-baseline gap-1.5 px-1 text-[0.71875rem] text-ink2">
             <Tag tone={x.sys === '회신' ? (x.text.startsWith('처리 불가') ? 'bad' : 'ok') : 'plain'}>{issueNoteLabel(x)}</Tag>
             <span className="whitespace-pre-wrap break-words">{x.text}</span>
             <span className="text-ink3">— {people.labelOf(x.by) || '(알 수 없음)'} · {when(x.at)}</span>
           </li>
         ) : (
           <li key={x.id} className="rounded-lg border border-border bg-panel px-2.5 py-1.5">
-            <div className="text-[11px] text-ink3"><b className="text-ink2">{people.labelOf(x.by) || '(알 수 없음)'}</b> · {when(x.at)}</div>
+            <div className="text-[0.6875rem] text-ink3"><b className="text-ink2">{people.labelOf(x.by) || '(알 수 없음)'}</b> · {when(x.at)}</div>
             {x.text && <div className="mt-0.5 whitespace-pre-wrap break-words text-ink">{x.text}</div>}
             {x.files.length > 0 && <IssueFileList files={x.files} issueId={issue.id} people={people} onBad={setErr} />}
           </li>
@@ -65,13 +65,13 @@ export function IssueTalk({ issue, notes, people, mut, onSay }: {
       </ol>
       {people.me ? (
         <div className="mt-2 grid gap-1.5">
-          <textarea className={`${inp} min-h-[56px] ${err ? 'ring-2 ring-danger' : ''}`} placeholder="댓글 (Ctrl + Enter 로 등록)" value={text} aria-label="댓글"
+          <textarea className={`${inp} min-h-[3.5rem] ${err ? 'ring-2 ring-danger' : ''}`} placeholder="댓글 (Ctrl + Enter 로 등록)" value={text} aria-label="댓글"
             onChange={(e) => { setText(e.target.value); if (err) setErr(''); }}
             onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void send(); } }} />
           {pend.length > 0 && <PickedList files={pend} onDrop={(k) => setPend((o) => o.filter((_, j) => j !== k))} />}
           <div className="flex items-center gap-2">
             {PM_ISSUE_FILES_ON && <FilePick label="파일 · 사진" already={pend.length} disabled={busy} onPick={(fs) => { setPend((o) => [...o, ...fs]); setErr(''); }} onBad={setErr} />}
-            {err && <span className="text-[11.5px] font-bold text-danger" role="alert">{err}</span>}
+            {err && <span className="text-[0.71875rem] font-bold text-danger" role="alert">{err}</span>}
             <span className="flex-1" />
             <small className={n > ISSUE_NOTE_MAX ? 'font-bold text-danger' : 'text-ink3'}>{n.toLocaleString()} / {ISSUE_NOTE_MAX.toLocaleString()}자</small>
             <Button size="sm" disabled={busy} onClick={() => void send()}>댓글 등록</Button>
@@ -107,9 +107,9 @@ export function PickedList({ files, onDrop }: { files: readonly PickedFile[]; on
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="붙일 파일">
       {files.map((f, k) => (
-        <li key={`${f.name}-${k}`} className="flex items-center gap-1 rounded-full border border-border bg-panel px-2 py-0.5 text-[11.5px] font-normal text-ink">
+        <li key={`${f.name}-${k}`} className="flex items-center gap-1 rounded-full border border-border bg-panel px-2 py-0.5 text-[0.71875rem] font-normal text-ink">
           <span aria-hidden>{f.type.startsWith('image/') ? '🖼' : '📄'}</span>
-          <span className="max-w-[220px] truncate" title={f.name}>{f.name}</span>
+          <span className="max-w-[13.75rem] truncate" title={f.name}>{f.name}</span>
           <span className="text-ink3">{fileSizeText(f.size)}</span>
           <button type="button" className="ml-0.5 text-ink3 hover:text-danger" aria-label={`${f.name} 빼기`} onClick={() => onDrop(k)}>✕</button>
         </li>
@@ -148,17 +148,17 @@ export function IssueFileList({ files, issueId, people, onRemove, onBad, busy }:
   return (
     <ul className="mt-1.5 flex flex-wrap gap-2" aria-label="첨부 목록">
       {files.map((f) => (
-        <li key={f.path || f.name} className="flex w-[180px] flex-col overflow-hidden rounded-lg border border-border bg-panel text-[11.5px]">
+        <li key={f.path || f.name} className="flex w-[11.25rem] flex-col overflow-hidden rounded-lg border border-border bg-panel text-[0.71875rem]">
           {PM_ISSUE_FILES_ON && issueFileKind(f) === 'image' ? (
-            <button type="button" className="block h-[110px] w-full bg-panel-alt" title={`${f.name} 크게 보기`} onClick={() => void openFile(f, issueId, false, onBad)}>
+            <button type="button" className="block h-[6.875rem] w-full bg-panel-alt" title={`${f.name} 크게 보기`} onClick={() => void openFile(f, issueId, false, onBad)}>
               <img src={f.url} alt={f.name} className="h-full w-full object-cover" loading="lazy" />
             </button>
           ) : (
-            <div className="flex h-[52px] items-center justify-center bg-panel-alt text-[22px]" aria-hidden>📄</div>
+            <div className="flex h-[3.25rem] items-center justify-center bg-panel-alt text-[1.375rem]" aria-hidden>📄</div>
           )}
           <div className="grid gap-0.5 px-2 py-1">
             <button type="button" className="truncate text-left font-bold text-navy hover:underline" title={`${f.name} 내려받기`} onClick={() => void openFile(f, issueId, true, onBad)}>{f.name || '(이름 없음)'}</button>
-            <span className="flex items-center gap-1 text-[10.5px] text-ink3">
+            <span className="flex items-center gap-1 text-[0.65625rem] text-ink3">
               {fileSizeText(f.size)} · {people.labelOf(f.by) || '(알 수 없음)'}{f.at ? ` · ${when(f.at)}` : ''}
               <span className="flex-1" />
               {onRemove && f.by === people.me && <button type="button" disabled={busy} className="whitespace-nowrap text-ink3 hover:text-danger" onClick={() => onRemove(f)} aria-label={`${f.name} 지우기`}>지우기</button>}
@@ -201,14 +201,14 @@ export function IssueFiles({ issue, people, mut, onSay }: {
   };
   if (!PM_ISSUE_FILES_ON && !issue.files.length) return null;
   return (
-    <section className="mt-4 rounded-xl border border-border p-3 text-[12px]">
+    <section className="mt-4 rounded-xl border border-border p-3 text-[0.75rem]">
       <div className="flex flex-wrap items-center gap-2">
-        <b className="text-[13px] text-ink">사진 · 파일</b>
+        <b className="text-[0.8125rem] text-ink">사진 · 파일</b>
         <small className="text-ink3">{issue.files.length} / {ISSUE_FILES_MAX}개{PM_ISSUE_FILES_ON ? ` · 한 파일 ${ISSUE_FILE_MAX_TEXT} 까지` : ''}</small>
         <span className="flex-1" />
         {PM_ISSUE_FILES_ON && people.me && <FilePick label="파일 · 사진 붙이기" already={issue.files.length} disabled={busy || issue.files.length >= ISSUE_FILES_MAX} onPick={(fs) => void attach(fs)} onBad={setErr} />}
       </div>
-      {err && <p className={`mt-1.5 text-[11.5px] font-bold ${filesBad(err) ? 'text-danger' : 'text-ink2'}`} role="alert">{err}</p>}
+      {err && <p className={`mt-1.5 text-[0.71875rem] font-bold ${filesBad(err) ? 'text-danger' : 'text-ink2'}`} role="alert">{err}</p>}
       {issue.files.length ? <IssueFileList files={issue.files} issueId={issue.id} people={people} onRemove={PM_ISSUE_FILES_ON ? (f) => void remove(f) : undefined} onBad={setErr} busy={busy} /> : <p className="mt-1 text-ink3">첨부 없음</p>}
       {!PM_ISSUE_FILES_ON && <p className="mt-1 text-ink3">{ISSUE_FILES_OFF_SAY}</p>}
     </section>
@@ -219,7 +219,7 @@ export function IssueFiles({ issue, people, mut, onSay }: {
  * 이슈 창 안 협조 요청 칸 (설계 11장 I-1): 요청 팀 → 수신 팀 · 우선순위 · 기한 / 처리 가능 여부 회신 (목록, 더하기만) / 송수신 확인 기록 (목록, 더하기만).
  * 회신 · 확인은 누르는 즉시 저장 — 최신 이슈 위에 한 줄 더함(저장 계층 latest). 버튼을 숨기는 것과 같이 저장 함수도 막음.
  */
-const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[12.5px] text-ink';
+const inp = 'w-full rounded border border-border bg-panel px-2 py-1.5 text-[0.78125rem] text-ink';
 /** 그룹웨어 알림 결과 (11장 I-3) — 안내 글 끝에 ' · 알림 n명' / ' · 알림을 보내지 못했습니다 (n명)' */
 const sayTail = (n: PmNoticeResult) => (noticeSay(n) ? ` · ${noticeSay(n)}` : '');
 const when = (at: string) => (at ? `${monthDay(at.slice(0, 10))} ${at.slice(11, 16)}` : '');
@@ -239,7 +239,7 @@ export function IssueCoopPanel({ issue, d, people, mut, onSay, onSaved }: {
   const [c, setC] = useState<ConfirmInput>({ how: '통화', withId: '', memo: '' });
   const [busy, setBusy] = useState(false);
   if (!isCoop(issue)) {
-    return <p className="mt-4 rounded-lg bg-panel-alt px-3 py-2 text-[12px] text-ink2">협조 칸이 없는 옛 이슈입니다. 위에서 <b>수신 팀 · 처리 우선순위</b>를 넣고 저장하면 회신 · 송수신 확인을 기록할 수 있습니다.</p>;
+    return <p className="mt-4 rounded-lg bg-panel-alt px-3 py-2 text-[0.75rem] text-ink2">협조 칸이 없는 옛 이슈입니다. 위에서 <b>수신 팀 · 처리 우선순위</b>를 넣고 저장하면 회신 · 송수신 확인을 기록할 수 있습니다.</p>;
   }
   const cur = issueReply(issue);
   const due = issueDue(issue);
@@ -267,9 +267,9 @@ export function IssueCoopPanel({ issue, d, people, mut, onSay, onSaved }: {
     } catch (x) { onSay((x as Error).message); } finally { setBusy(false); }
   };
   return (
-    <section className="mt-4 space-y-3 rounded-xl border border-border bg-panel-alt p-3 text-[12px]">
+    <section className="mt-4 space-y-3 rounded-xl border border-border bg-panel-alt p-3 text-[0.75rem]">
       <div className="flex flex-wrap items-center gap-1.5">
-        <b className="text-[13px] text-ink">협조 요청</b>
+        <b className="text-[0.8125rem] text-ink">협조 요청</b>
         <span className="text-ink2">{deptLabel(issue.fromDept, org) === '미입력' ? '요청 팀 미입력' : deptLabel(issue.fromDept, org)} → {deptLabel(issue.toDept, org)}</span>
         {issueSameTeam(issue) && <Tag>팀 안</Tag>}
         <Tag tone={issue.prio === '즉시' ? 'bad' : issue.prio === '당일' ? 'warn' : 'plain'}>{issue.prio ? ISSUE_PRIO_LABEL[issue.prio] : '우선순위 미입력'}</Tag>
@@ -290,18 +290,18 @@ export function IssueCoopPanel({ issue, d, people, mut, onSay, onSaved }: {
           ))}
         </ul>
         {okReply ? (
-          <div className="mt-2 grid gap-2 sm:grid-cols-[auto_1fr_150px_auto]">
+          <div className="mt-2 grid gap-2 sm:grid-cols-[auto_1fr_9.375rem_auto]">
             <div className="flex items-center gap-2" role="radiogroup" aria-label="처리 가능 여부">
               {(['가능', '불가'] as const).map((o) => (
                 <label key={o} className={`flex cursor-pointer items-center gap-1 ${rErr?.[1] === 'ok' ? 'text-danger' : ''}`}><input type="radio" checked={r.ok === o} onChange={() => setR((v) => ({ ...v, ok: o }))} />처리 {o}</label>
               ))}
             </div>
             <input className={`${inp} ${rErr?.[1] === 'why' ? 'ring-2 ring-danger' : ''}`} placeholder={r.ok === '불가' ? '처리 불가 사유 (필수)' : '메모 (선택)'} value={r.why} onChange={(e) => setR((v) => ({ ...v, why: e.target.value }))} aria-label="사유 · 메모" />
-            <label className="grid gap-0.5 text-[11px] text-ink3">처리 예정일{issue.prio === '통보' ? ' (가능이면 필수)' : ' (선택)'}
+            <label className="grid gap-0.5 text-[0.6875rem] text-ink3">처리 예정일{issue.prio === '통보' ? ' (가능이면 필수)' : ' (선택)'}
               <input type="date" className={`${inp} ${rErr?.[1] === 'plan' ? 'ring-2 ring-danger' : ''}`} value={r.plan} disabled={r.ok === '불가'} onChange={(e) => setR((v) => ({ ...v, plan: e.target.value }))} aria-label="처리 예정일" />
             </label>
             <Button size="sm" disabled={busy} onClick={() => void reply()}>회신</Button>
-            {rErr && <span className="text-[11.5px] font-bold text-danger sm:col-span-4" role="alert">{rErr[0]}</span>}
+            {rErr && <span className="text-[0.71875rem] font-bold text-danger sm:col-span-4" role="alert">{rErr[0]}</span>}
             {issue.prio === '통보' && <small className="text-ink3 sm:col-span-4">처리 일자 통보 요망 — '처리 가능' 이면 처리 예정일을 꼭 적어 주세요</small>}
           </div>
         ) : (
@@ -321,7 +321,7 @@ export function IssueCoopPanel({ issue, d, people, mut, onSay, onSaved }: {
           ))}
         </ul>
         {okConfirm ? (
-          <div className="mt-2 grid gap-2 sm:grid-cols-[110px_180px_1fr_auto]">
+          <div className="mt-2 grid gap-2 sm:grid-cols-[6.875rem_11.25rem_1fr_auto]">
             <select className={inp} value={c.how} onChange={(e) => setC((v) => ({ ...v, how: e.target.value as ConfirmInput['how'] }))} aria-label="확인 방법">
               {PM_ISSUE_ACK_HOWS.map((h) => <option key={h}>{h}</option>)}
             </select>

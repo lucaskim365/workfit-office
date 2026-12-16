@@ -163,7 +163,7 @@ export default function MealTicketScreen() {
   const sumCell = (date: string) => (date === today ? 'bg-teal-soft' : 'bg-panel-alt');
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full max-w-[93.75rem] px-4 py-5 sm:px-6 sm:py-6">
       <GwHead
         icon="🎫"
         name="식권 대장"
@@ -225,28 +225,28 @@ export default function MealTicketScreen() {
         <table className="select-none border-separate border-spacing-0 text-xs">
           <thead>
             <tr>
-              <th className={`${firstCol} min-w-[150px] border-b bg-panel-alt px-3 py-2 text-left font-bold text-ink2`}>이름</th>
+              <th className={`${firstCol} min-w-[9.375rem] border-b bg-panel-alt px-3 py-2 text-left font-bold text-ink2`}>이름</th>
               {dates.map((date) => (
                 <th
                   key={date}
                   data-today={date === today || undefined}
                   title={[holidayNames.get(date), byDate.get(date)?.memo, '눌러서 메모'].filter(Boolean).join('\n')}
                   onClick={() => editMemo(date)}
-                  className={`min-w-[44px] cursor-pointer border-b border-border px-1 py-1.5 text-center font-semibold ${
+                  className={`min-w-[2.75rem] cursor-pointer border-b border-border px-1 py-1.5 text-center font-semibold ${
                     date === today
                       ? 'bg-teal text-white'
                       : `bg-panel-alt hover:bg-teal-soft ${weekdayOf(date) === 0 || holidayNames.has(date) ? 'text-danger' : weekdayOf(date) === 6 ? 'text-blue' : 'text-ink2'}`
                   }`}
                 >
                   <div>{date === today ? '오늘' : Number(date.slice(8))}</div>
-                  <div className="text-[10px] font-normal">
+                  <div className="text-[0.625rem] font-normal">
                     {date === today ? `${Number(date.slice(8))} ` : ''}
                     {dayLabel(date).slice(-2, -1)}
                     {byDate.get(date)?.memo ? ' •' : ''}
                   </div>
                 </th>
               ))}
-              <th className={`${lastCol} min-w-[48px] border-b bg-panel-alt px-2 text-center font-bold text-ink2`}>합계</th>
+              <th className={`${lastCol} min-w-[3rem] border-b bg-panel-alt px-2 text-center font-bold text-ink2`}>합계</th>
             </tr>
             <tr>
               <td className={`${firstCol} bg-panel-alt px-3 py-1 font-bold text-ink`}>입고</td>
@@ -265,11 +265,11 @@ export default function MealTicketScreen() {
               <td className={`${lastCol} bg-panel-alt text-center font-semibold text-ink`}>{summary.reduce((a, r) => a + r.issued, 0) || ''}</td>
             </tr>
             <tr>
-              <td className={`${firstCol} bg-panel-alt py-1 pl-5 pr-3 text-[11px] font-semibold text-ink3`}>└ 그중 석식</td>
+              <td className={`${firstCol} bg-panel-alt py-1 pl-5 pr-3 text-[0.6875rem] font-semibold text-ink3`}>└ 그중 석식</td>
               {summary.map((r) => (
-                <td key={r.date} className={`text-center text-[11px] font-semibold text-amber ${sumCell(r.date)}`}>{r.dinner || ''}</td>
+                <td key={r.date} className={`text-center text-[0.6875rem] font-semibold text-amber ${sumCell(r.date)}`}>{r.dinner || ''}</td>
               ))}
-              <td className={`${lastCol} bg-panel-alt text-center text-[11px] font-semibold text-amber`}>{summary.reduce((a, r) => a + r.dinner, 0) || ''}</td>
+              <td className={`${lastCol} bg-panel-alt text-center text-[0.6875rem] font-semibold text-amber`}>{summary.reduce((a, r) => a + r.dinner, 0) || ''}</td>
             </tr>
             <tr>
               <td className={`${firstCol} border-b-2 bg-panel-alt px-3 py-1.5 font-bold text-ink`}>남은 식권</td>
@@ -288,7 +288,7 @@ export default function MealTicketScreen() {
                 <tr key={p.id} className="group">
                   <td className={`${firstCol} whitespace-nowrap border-b bg-panel px-3 py-1.5 group-hover:bg-panel-alt`}>
                     <span className="font-semibold text-ink">{p.name}</span>
-                    <span className="ml-1.5 text-[10.5px] text-ink3">{p.retired ? '퇴직' : p.dept}</span>
+                    <span className="ml-1.5 text-[0.65625rem] text-ink3">{p.retired ? '퇴직' : p.dept}</span>
                   </td>
                   {dates.map((date) => {
                     const checked = isChecked(date, p.id);

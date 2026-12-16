@@ -338,7 +338,7 @@ export function ApprovalLineBuilder({
           onClick={fillAuto}
           disabled={route.isLoading}
           title="기안자 부서·직급·금액에 맞는 결재선을 룰 엔진으로 자동 생성"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-teal/30 bg-teal-soft/40 px-2.5 py-1 text-[11px] font-semibold text-teal hover:bg-teal-soft transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-teal/30 bg-teal-soft/40 px-2.5 py-1 text-[0.6875rem] font-semibold text-teal hover:bg-teal-soft transition-colors disabled:opacity-50"
         >
           <Zap size={12} className="text-teal shrink-0" />
           <span>자동 결재선(룰)</span>
@@ -352,7 +352,7 @@ export function ApprovalLineBuilder({
             setIsSavingNewRoute(false);
             setMyRouteMsg('');
           }}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-all cursor-pointer ${
             showMyRoutesMenu
               ? 'border-amber-500 bg-amber-500 text-white shadow-xs'
               : 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20'
@@ -373,11 +373,11 @@ export function ApprovalLineBuilder({
             onChange([]);
             setEmptyGroups([]);
           }}
-          className="rounded-lg border border-border-hi bg-panel-alt px-2.5 py-1 text-[11px] font-semibold text-ink3 hover:text-red-500 hover:border-red-300 transition-colors cursor-pointer"
+          className="rounded-lg border border-border-hi bg-panel-alt px-2.5 py-1 text-[0.6875rem] font-semibold text-ink3 hover:text-red-500 hover:border-red-300 transition-colors cursor-pointer"
         >
           비우기
         </button>
-        <span className="ml-auto text-[10.5px] text-ink3 font-medium">
+        <span className="ml-auto text-[0.65625rem] text-ink3 font-medium">
           결재 {approverEdits.length}명 ({renderGroups.length}단계){refEdits.length > 0 ? ` · 참조 ${refEdits.length}명` : ''}
         </span>
       </div>
@@ -387,18 +387,18 @@ export function ApprovalLineBuilder({
         <div className="mb-3.5 rounded-xl border border-amber-500/30 bg-amber-50/20 dark:bg-amber-950/10 p-3 shadow-xs space-y-2.5 animate-in fade-in slide-in-from-top-1 duration-200">
           <div className="flex items-center justify-between border-b border-amber-500/20 pb-2">
             <div>
-              <div className="text-[12px] font-bold text-ink flex items-center gap-1.5">
+              <div className="text-[0.75rem] font-bold text-ink flex items-center gap-1.5">
                 <Star size={13} className="fill-amber-500 text-amber-500" />
                 <span>내 결재선 (자주 쓰는 결재선)</span>
               </div>
-              <div className="text-[10px] text-ink3 mt-0.5">
+              <div className="text-[0.625rem] text-ink3 mt-0.5">
                 {drafterUser?.name || '사용자'}님 전용 맞춤 결재선 ({myRoutes.length}개)
               </div>
             </div>
             <button
               type="button"
               onClick={() => setShowMyRoutesMenu(false)}
-              className="text-ink3 hover:text-ink text-[12px] p-1 rounded-md hover:bg-panel-alt transition-colors cursor-pointer"
+              className="text-ink3 hover:text-ink text-[0.75rem] p-1 rounded-md hover:bg-panel-alt transition-colors cursor-pointer"
               title="닫기"
             >
               ✕
@@ -408,7 +408,7 @@ export function ApprovalLineBuilder({
           {/* 결재선 목록 */}
           <div className="max-h-56 overflow-y-auto space-y-1.5 pr-0.5">
             {myRoutes.length === 0 ? (
-              <div className="py-4 text-center text-[11.5px] text-ink3 leading-relaxed border border-dashed border-border rounded-lg bg-panel/60">
+              <div className="py-4 text-center text-[0.71875rem] text-ink3 leading-relaxed border border-dashed border-border rounded-lg bg-panel/60">
                 등록된 내 결재선이 없습니다.<br />
                 아래 버튼을 눌러 현재 결재선을 저장해 보세요.
               </div>
@@ -434,10 +434,10 @@ export function ApprovalLineBuilder({
                       onClick={() => applyMyRoute(r)}
                       className="min-w-0 flex-1 text-left cursor-pointer"
                     >
-                      <div className="text-[12px] font-bold text-ink group-hover:text-amber-600 dark:group-hover:text-amber-400 truncate">
+                      <div className="text-[0.75rem] font-bold text-ink group-hover:text-amber-600 dark:group-hover:text-amber-400 truncate">
                         📌 {r.name}
                       </div>
-                      <div className="text-[10.5px] text-ink3 truncate mt-0.5 font-medium">
+                      <div className="text-[0.65625rem] text-ink3 truncate mt-0.5 font-medium">
                         {names || `${r.steps.length}단계`}
                       </div>
                     </button>
@@ -445,7 +445,7 @@ export function ApprovalLineBuilder({
                       <button
                         type="button"
                         onClick={() => applyMyRoute(r)}
-                        className="rounded-md bg-amber-500/20 px-2 py-1 text-[10.5px] font-bold text-amber-700 dark:text-amber-400 hover:bg-amber-500 hover:text-white transition-colors cursor-pointer"
+                        className="rounded-md bg-amber-500/20 px-2 py-1 text-[0.65625rem] font-bold text-amber-700 dark:text-amber-400 hover:bg-amber-500 hover:text-white transition-colors cursor-pointer"
                       >
                         적용
                       </button>
@@ -482,20 +482,20 @@ export function ApprovalLineBuilder({
                   setNewRouteName('');
                   setMyRouteMsg('');
                 }}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-panel py-1.5 text-[11px] font-bold text-ink2 hover:border-amber-500/50 hover:text-amber-600 transition-colors cursor-pointer"
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-panel py-1.5 text-[0.6875rem] font-bold text-ink2 hover:border-amber-500/50 hover:text-amber-600 transition-colors cursor-pointer"
               >
                 <BookmarkPlus size={13} />
                 <span>현재 결재선을 '내 결재선'으로 저장</span>
               </button>
             ) : (
               <div className="space-y-1.5 rounded-lg bg-panel border border-border p-2.5 shadow-xs">
-                <div className="text-[11px] font-bold text-ink">새 결재선 이름 입력</div>
+                <div className="text-[0.6875rem] font-bold text-ink">새 결재선 이름 입력</div>
                 <input
                   type="text"
                   value={newRouteName}
                   onChange={(e) => setNewRouteName(e.target.value)}
                   placeholder="예: 주간보고용, 팀장-대표이사 결재선"
-                  className="w-full rounded-lg border border-border bg-panel-alt px-2.5 py-1 text-[11.5px] text-ink outline-none focus:border-amber-500"
+                  className="w-full rounded-lg border border-border bg-panel-alt px-2.5 py-1 text-[0.71875rem] text-ink outline-none focus:border-amber-500"
                   autoFocus
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -505,7 +505,7 @@ export function ApprovalLineBuilder({
                   }}
                 />
                 {myRouteMsg && (
-                  <div className="text-[10.5px] text-red-500 font-semibold">{myRouteMsg}</div>
+                  <div className="text-[0.65625rem] text-red-500 font-semibold">{myRouteMsg}</div>
                 )}
                 <div className="flex justify-end gap-1.5 pt-1">
                   <button
@@ -514,14 +514,14 @@ export function ApprovalLineBuilder({
                       setIsSavingNewRoute(false);
                       setMyRouteMsg('');
                     }}
-                    className="rounded-md px-2.5 py-1 text-[11px] text-ink3 hover:text-ink cursor-pointer"
+                    className="rounded-md px-2.5 py-1 text-[0.6875rem] text-ink3 hover:text-ink cursor-pointer"
                   >
                     취소
                   </button>
                   <button
                     type="button"
                     onClick={handleSaveCurrentRoute}
-                    className="rounded-md bg-amber-500 px-3 py-1 text-[11px] font-bold text-white hover:opacity-90 transition-opacity cursor-pointer"
+                    className="rounded-md bg-amber-500 px-3 py-1 text-[0.6875rem] font-bold text-white hover:opacity-90 transition-opacity cursor-pointer"
                   >
                     저장
                   </button>
@@ -548,14 +548,14 @@ export function ApprovalLineBuilder({
               <Fragment key={group.id}>
                 <div className="rounded-lg border border-sky-200 bg-sky-50/20 p-2.5 hover:border-sky-300 transition-colors">
                   <div className="flex items-start gap-2">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-sky-100 text-[10px] font-bold text-sky-700 select-none">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-sky-100 text-[0.625rem] font-bold text-sky-700 select-none">
                       {groupIdx + 1}
                     </span>
 
                     {/* 병렬 결재자 목록 */}
                     <div className="flex flex-col flex-1 min-w-0 gap-1.5">
                       {memberCount === 0 ? (
-                        <div className="flex flex-1 items-center justify-center py-2 text-center text-[11px] font-semibold text-ink3">
+                        <div className="flex flex-1 items-center justify-center py-2 text-center text-[0.6875rem] font-semibold text-ink3">
                           빈 병렬 그룹입니다. 아래의 결재자 추가 버튼을 누르세요.
                         </div>
                       ) : (
@@ -565,23 +565,23 @@ export function ApprovalLineBuilder({
                               key={originalIndex}
                               className="group relative flex items-center gap-2 rounded-md border border-border-hi bg-panel px-3 py-1.5 hover:border-teal transition-all min-w-0"
                             >
-                              <span className="text-teal/50 font-bold select-none shrink-0 text-[11px]">—</span>
+                              <span className="text-teal/50 font-bold select-none shrink-0 text-[0.6875rem]">—</span>
                               <button
                                 type="button"
                                 onClick={() => setPicker({ mode: 'replace', index: originalIndex })}
                                 className="flex-1 text-left min-w-0"
                               >
-                                <span className="text-[12px] font-semibold text-ink hover:text-teal transition-colors">
+                                <span className="text-[0.75rem] font-semibold text-ink hover:text-teal transition-colors">
                                   {nameOf(edit.approverId)}
                                 </span>
-                                <span className="ml-1.5 text-[10px] text-ink3">
+                                <span className="ml-1.5 text-[0.625rem] text-ink3">
                                   {deptPosOf(edit.approverId)}
                                 </span>
                               </button>
                               <select
                                 value={shownKind(edit.kind)}
                                 onChange={(ev) => setKind(originalIndex, ev.target.value as StepKind)}
-                                className={'shrink-0 rounded border border-border-hi bg-panel px-1.5 py-0.5 text-[10px] font-semibold outline-none ' + KIND_TONE[shownKind(edit.kind)]}
+                                className={'shrink-0 rounded border border-border-hi bg-panel px-1.5 py-0.5 text-[0.625rem] font-semibold outline-none ' + KIND_TONE[shownKind(edit.kind)]}
                               >
                                 {allowedParallelKinds.map((k) => (
                                   <option key={k} value={k}>{k}</option>
@@ -594,7 +594,7 @@ export function ApprovalLineBuilder({
                                   removeApprover(originalIndex);
                                 }}
                                 title="결재자 삭제"
-                                className="text-ink3 hover:text-rose-500 text-[13px] p-0.5 transition-colors shrink-0"
+                                className="text-ink3 hover:text-rose-500 text-[0.8125rem] p-0.5 transition-colors shrink-0"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -607,7 +607,7 @@ export function ApprovalLineBuilder({
                       <button
                         type="button"
                         onClick={() => setPicker({ mode: 'add-to-group', groupIndex: firstItemIdx, targetGroupId: group.id })}
-                        className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-teal/40 bg-teal-soft/20 py-1 text-[11px] font-semibold text-teal hover:bg-teal-soft/40 transition-colors"
+                        className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-teal/40 bg-teal-soft/20 py-1 text-[0.6875rem] font-semibold text-teal hover:bg-teal-soft/40 transition-colors"
                       >
                         <span>+ 병렬 결재자 추가</span>
                       </button>
@@ -619,7 +619,7 @@ export function ApprovalLineBuilder({
                         type="button"
                         onClick={() => moveGroup(groupIdx, -1)}
                         title="병렬 그룹 위로 이동"
-                        className="text-[9px] leading-none text-ink3 hover:text-ink"
+                        className="text-[0.5625rem] leading-none text-ink3 hover:text-ink"
                       >
                         ▲
                       </button>
@@ -627,7 +627,7 @@ export function ApprovalLineBuilder({
                         type="button"
                         onClick={() => moveGroup(groupIdx, 1)}
                         title="병렬 그룹 아래로 이동"
-                        className="text-[9px] leading-none text-ink3 hover:text-ink"
+                        className="text-[0.5625rem] leading-none text-ink3 hover:text-ink"
                       >
                         ▼
                       </button>
@@ -649,7 +649,7 @@ export function ApprovalLineBuilder({
                         }
                       }}
                       title="병렬 그룹 삭제"
-                      className="shrink-0 text-[13px] text-ink3 hover:text-red-500"
+                      className="shrink-0 text-[0.8125rem] text-ink3 hover:text-red-500"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -657,7 +657,7 @@ export function ApprovalLineBuilder({
                 </div>
                 {/* Timeline 커넥터 - 결재 순차 연결선 */}
                 {!isLast && (
-                  <div className="flex" style={{ paddingLeft: '11px' }}>
+                  <div className="flex" style={{ paddingLeft: '0.6875rem' }}>
                     <div className="w-0.5 h-2.5 bg-border-hi" />
                   </div>
                 )}
@@ -671,7 +671,7 @@ export function ApprovalLineBuilder({
             <Fragment key={originalIndex}>
               <div className="rounded-lg border border-border bg-panel-alt px-2.5 py-2 hover:border-teal/50 transition-colors">
                 <div className="flex items-center gap-2">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-teal-soft text-[10px] font-bold text-teal select-none">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-teal-soft text-[0.625rem] font-bold text-teal select-none">
                     {groupIdx + 1}
                   </span>
                   <button
@@ -679,27 +679,27 @@ export function ApprovalLineBuilder({
                     onClick={() => setPicker({ mode: 'replace', index: originalIndex })}
                     className="min-w-0 flex-1 text-left"
                   >
-                    <span className="truncate text-[12px] font-semibold text-ink">{nameOf(edit.approverId)}</span>
-                    <span className="ml-1 text-[10px] text-ink3">{deptPosOf(edit.approverId)}</span>
+                    <span className="truncate text-[0.75rem] font-semibold text-ink">{nameOf(edit.approverId)}</span>
+                    <span className="ml-1 text-[0.625rem] text-ink3">{deptPosOf(edit.approverId)}</span>
                   </button>
                   <select
                     value={shownKind(edit.kind)}
                     onChange={(ev) => setKind(originalIndex, ev.target.value as StepKind)}
-                    className={`shrink-0 rounded border border-border-hi bg-panel px-1.5 py-1 text-[11px] font-semibold outline-none ${KIND_TONE[shownKind(edit.kind)]}`}
+                    className={`shrink-0 rounded border border-border-hi bg-panel px-1.5 py-1 text-[0.6875rem] font-semibold outline-none ${KIND_TONE[shownKind(edit.kind)]}`}
                   >
                     {allowedKinds.map((k) => (
                       <option key={k} value={k}>{k}</option>
                     ))}
                   </select>
                   <div className="flex shrink-0 flex-col">
-                    <button type="button" onClick={() => moveGroup(groupIdx, -1)} title="위로 이동" className="text-[9px] leading-none text-ink3 hover:text-ink">▲</button>
-                    <button type="button" onClick={() => moveGroup(groupIdx, 1)} title="아래로 이동" className="text-[9px] leading-none text-ink3 hover:text-ink">▼</button>
+                    <button type="button" onClick={() => moveGroup(groupIdx, -1)} title="위로 이동" className="text-[0.5625rem] leading-none text-ink3 hover:text-ink">▲</button>
+                    <button type="button" onClick={() => moveGroup(groupIdx, 1)} title="아래로 이동" className="text-[0.5625rem] leading-none text-ink3 hover:text-ink">▼</button>
                   </div>
                   <button
                     type="button"
                     onClick={() => removeApprover(originalIndex)}
                     title="결재자 삭제"
-                    className="shrink-0 text-[13px] text-ink3 hover:text-red-500"
+                    className="shrink-0 text-[0.8125rem] text-ink3 hover:text-red-500"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -707,7 +707,7 @@ export function ApprovalLineBuilder({
               </div>
               {/* Timeline 커넥터: 결재 순차 연결선 */}
               {!isLast && (
-                <div className="flex" style={{ paddingLeft: '11px' }}>
+                <div className="flex" style={{ paddingLeft: '0.6875rem' }}>
                   <div className="w-0.5 h-2.5 bg-border-hi" />
                 </div>
               )}
@@ -716,7 +716,7 @@ export function ApprovalLineBuilder({
         })}
 
         {approverEdits.length === 0 && (
-          <div className="rounded-lg border border-dashed border-border py-6 text-center text-[11px] text-ink3">
+          <div className="rounded-lg border border-dashed border-border py-6 text-center text-[0.6875rem] text-ink3">
             결재선이 비어 있습니다. 결재자 추가 또는 병렬 그룹 추가로 구성하세요.
           </div>
         )}
@@ -727,14 +727,14 @@ export function ApprovalLineBuilder({
         <button
           type="button"
           onClick={() => setPicker({ mode: 'add' })}
-          className="flex-1 rounded-lg border border-dashed border-border-hi py-1.5 text-[11.5px] font-semibold text-ink2 hover:border-teal hover:text-teal transition-colors"
+          className="flex-1 rounded-lg border border-dashed border-border-hi py-1.5 text-[0.71875rem] font-semibold text-ink2 hover:border-teal hover:text-teal transition-colors"
         >
           + 결재자 추가 (순차)
         </button>
         <button
           type="button"
           onClick={() => createEmptyParallelGroup()}
-          className="flex-1 rounded-lg border border-dashed border-sky-300 bg-sky-50/50 py-1.5 text-[11.5px] font-bold text-sky-700 hover:bg-sky-100 transition-colors"
+          className="flex-1 rounded-lg border border-dashed border-sky-300 bg-sky-50/50 py-1.5 text-[0.71875rem] font-bold text-sky-700 hover:bg-sky-100 transition-colors"
         >
           + 병렬 그룹 추가
         </button>
@@ -746,26 +746,26 @@ export function ApprovalLineBuilder({
       <div className="mt-4 rounded-xl border border-border bg-panel-alt/30 p-3">
         <div className="flex items-center justify-between mb-1.5">
           <div className="flex items-center gap-1.5">
-            <span className="text-[12px] font-bold text-ink">참조자</span>
-            <span className="text-[11px] font-semibold text-ink3">
+            <span className="text-[0.75rem] font-bold text-ink">참조자</span>
+            <span className="text-[0.6875rem] font-semibold text-ink3">
               {refEdits.length > 0 ? `${refEdits.length}명` : '0명'}
             </span>
           </div>
           <button
             type="button"
             onClick={() => setPicker({ mode: 'add-ref' })}
-            className="flex items-center gap-1 rounded border border-teal/40 bg-teal-soft/30 px-2 py-1 text-[11px] font-semibold text-teal hover:bg-teal-soft hover:border-teal/60 transition-colors"
+            className="flex items-center gap-1 rounded border border-teal/40 bg-teal-soft/30 px-2 py-1 text-[0.6875rem] font-semibold text-teal hover:bg-teal-soft hover:border-teal/60 transition-colors"
           >
-            <span className="text-[12px] font-bold">+</span>
+            <span className="text-[0.75rem] font-bold">+</span>
             <span>참조자 추가</span>
           </button>
         </div>
-        <p className="text-[10px] text-ink3 mb-2.5">
+        <p className="text-[0.625rem] text-ink3 mb-2.5">
           기안 상신 즉시 실시간으로 문서를 열람할 수 있습니다. (결재 순서와 무관)
         </p>
 
         {refEdits.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border py-3 text-center text-[11px] text-ink3 bg-panel/40">
+          <div className="rounded-lg border border-dashed border-border py-3 text-center text-[0.6875rem] text-ink3 bg-panel/40">
             지정된 참조자가 없습니다.
           </div>
         ) : (
@@ -776,13 +776,13 @@ export function ApprovalLineBuilder({
                 className="flex items-center justify-between rounded-lg border border-border-hi bg-panel px-3 py-1.5 shadow-2xs hover:border-teal/50 transition-colors"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="grid h-5 px-1.5 place-items-center rounded bg-slate-100 text-[9.5px] font-bold text-ink3 border border-border/70 select-none">
+                  <span className="grid h-5 px-1.5 place-items-center rounded bg-slate-100 text-[0.59375rem] font-bold text-ink3 border border-border/70 select-none">
                     참조
                   </span>
-                  <span className="truncate text-[12px] font-semibold text-ink">
+                  <span className="truncate text-[0.75rem] font-semibold text-ink">
                     {nameOf(item.approverId)}
                   </span>
-                  <span className="truncate text-[10px] text-ink3">
+                  <span className="truncate text-[0.625rem] text-ink3">
                     {deptPosOf(item.approverId)}
                   </span>
                 </div>
@@ -790,7 +790,7 @@ export function ApprovalLineBuilder({
                   type="button"
                   onClick={() => removeRef(rIdx)}
                   title="참조자 삭제"
-                  className="shrink-0 p-0.5 text-[12px] text-ink3 hover:text-red-500 transition-colors"
+                  className="shrink-0 p-0.5 text-[0.75rem] text-ink3 hover:text-red-500 transition-colors"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -804,7 +804,7 @@ export function ApprovalLineBuilder({
       )}
 
       {dupWarn && (
-        <p className="mt-2 text-[10.5px] text-amber flex items-center gap-1">
+        <p className="mt-2 text-[0.65625rem] text-amber flex items-center gap-1">
           <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
           <span>기안자 본인 또는 중복 결재자가 포함돼 있습니다.</span>
         </p>
@@ -816,8 +816,8 @@ export function ApprovalLineBuilder({
       {/* 결재자 피커 팝오버 (Portal 적용하여 부모 쌓임 맥락 탈출) */}
       {picker && createPortal(
         <div className="fixed inset-0 z-[9999] grid place-items-center bg-black/30 p-4" onClick={() => setPicker(null)}>
-          <div className="max-h-[calc(75vh/var(--font-scale,1))] w-full max-w-md overflow-hidden rounded-2xl bg-panel shadow-2xl flex flex-col" onClick={(ev) => ev.stopPropagation()}>
-            <div className="border-b border-border px-4 py-3 text-[13px] font-bold text-ink flex items-center justify-between shrink-0">
+          <div className="max-h-[75vh] w-full max-w-md overflow-hidden rounded-2xl bg-panel shadow-2xl flex flex-col" onClick={(ev) => ev.stopPropagation()}>
+            <div className="border-b border-border px-4 py-3 text-[0.8125rem] font-bold text-ink flex items-center justify-between shrink-0">
               <span>
                 {picker.mode === 'add'
                   ? '결재자 추가'
@@ -896,7 +896,7 @@ function UserPickList({
   };
 
   return (
-    <div className="flex max-h-[calc(66vh/var(--font-scale,1))] flex-col min-h-0 flex-1">
+    <div className="flex max-h-[66vh] flex-col min-h-0 flex-1">
       {/* 탭 & 검색창 */}
       <div className="border-b border-border p-3 space-y-2 shrink-0">
         <div className="flex gap-1 rounded-lg bg-panel-alt p-1">
@@ -904,7 +904,7 @@ function UserPickList({
             <button
               type="button"
               onClick={() => setTab('role')}
-              className={`flex-1 rounded-md py-1 text-[11.5px] font-bold transition-all ${tab === 'role' ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'}`}
+              className={`flex-1 rounded-md py-1 text-[0.71875rem] font-bold transition-all ${tab === 'role' ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'}`}
             >
               역할
             </button>
@@ -912,7 +912,7 @@ function UserPickList({
           <button
             type="button"
             onClick={() => setTab('org')}
-            className={`flex-1 rounded-md py-1 text-[11.5px] font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'org' ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'
+            className={`flex-1 rounded-md py-1 text-[0.71875rem] font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'org' ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'
               }`}
           >
             <Network size={12} className="shrink-0" />
@@ -921,7 +921,7 @@ function UserPickList({
           <button
             type="button"
             onClick={() => setTab('list')}
-            className={`flex-1 rounded-md py-1 text-[11.5px] font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'list' ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'
+            className={`flex-1 rounded-md py-1 text-[0.71875rem] font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'list' ? 'bg-panel text-teal shadow-xs' : 'text-ink3 hover:text-ink'
               }`}
           >
             <Users size={12} className="shrink-0" />
@@ -933,7 +933,7 @@ function UserPickList({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="이름·부서 검색..."
-          className="w-full rounded-full border border-border-hi bg-panel-alt px-3.5 py-1.5 text-[12px] text-ink outline-none focus:border-teal"
+          className="w-full rounded-full border border-border-hi bg-panel-alt px-3.5 py-1.5 text-[0.75rem] text-ink outline-none focus:border-teal"
         />
       </div>
 
@@ -945,7 +945,7 @@ function UserPickList({
             {list.map((u) => (
               <UserPickItem key={u.id} user={u} onPick={toggleSelect} isSelected={selectedIds.includes(u.id)} isMulti={isMultiSelect} />
             ))}
-            {list.length === 0 && <div className="py-8 text-center text-[11.5px] text-ink3">검색 결과가 없습니다.</div>}
+            {list.length === 0 && <div className="py-8 text-center text-[0.71875rem] text-ink3">검색 결과가 없습니다.</div>}
           </div>
         ) : tab === 'role' && roles ? (
           /* 역할(직속 상급자·부서장 등) — 결재선 규칙 설정 전용 */
@@ -959,8 +959,8 @@ function UserPickList({
                   onClick={() => toggleSelect(r.token)}
                   className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition-colors ${on ? 'bg-teal-soft/50' : 'hover:bg-panel-alt'}`}
                 >
-                  <span className="text-[12px] font-semibold text-ink">{r.label}</span>
-                  <span className="ml-2 truncate text-[10.5px] text-ink3">{r.desc}</span>
+                  <span className="text-[0.75rem] font-semibold text-ink">{r.label}</span>
+                  <span className="ml-2 truncate text-[0.65625rem] text-ink3">{r.desc}</span>
                 </button>
               );
             })}
@@ -971,7 +971,7 @@ function UserPickList({
             {filteredRoots.map((root) => (
               <OrgTreeNodeItem key={root.dept.id} node={root} onPick={toggleSelect} selectedIds={selectedIds} isMulti={isMultiSelect} />
             ))}
-            {filteredRoots.length === 0 && <div className="py-8 text-center text-[11.5px] text-ink3">조직도 정보가 없습니다.</div>}
+            {filteredRoots.length === 0 && <div className="py-8 text-center text-[0.71875rem] text-ink3">조직도 정보가 없습니다.</div>}
           </div>
         ) : (
           /* 전체 사용자 리스트 뷰 */
@@ -979,7 +979,7 @@ function UserPickList({
             {list.map((u) => (
               <UserPickItem key={u.id} user={u} onPick={toggleSelect} isSelected={selectedIds.includes(u.id)} isMulti={isMultiSelect} />
             ))}
-            {list.length === 0 && <div className="py-8 text-center text-[11.5px] text-ink3">사용자가 없습니다.</div>}
+            {list.length === 0 && <div className="py-8 text-center text-[0.71875rem] text-ink3">사용자가 없습니다.</div>}
           </div>
         )}
       </div>
@@ -987,13 +987,13 @@ function UserPickList({
       {/* 다중 선택 시 하단 확정 버튼 */}
       {isMultiSelect && (
         <div className="border-t border-border bg-panel-alt p-3 flex items-center justify-between shrink-0">
-          <span className="text-[11.5px] font-bold text-ink">
+          <span className="text-[0.71875rem] font-bold text-ink">
             선택된 결재자: <strong className="text-teal font-extrabold">{selectedIds.length}명</strong>
           </span>
           <button
             type="button"
             onClick={handleConfirm}
-            className="rounded-lg bg-teal px-4 py-1.5 text-[12px] font-bold text-white hover:bg-teal-dark transition-colors shadow-xs"
+            className="rounded-lg bg-teal px-4 py-1.5 text-[0.75rem] font-bold text-white hover:bg-teal-dark transition-colors shadow-xs"
           >
             선택 완료 ({selectedIds.length}명)
           </button>
@@ -1024,14 +1024,14 @@ function OrgTreeNodeItem({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between rounded-md px-2 py-1 text-left text-[12px] font-bold text-ink hover:bg-panel-alt transition-colors"
+        className="flex w-full items-center justify-between rounded-md px-2 py-1 text-left text-[0.75rem] font-bold text-ink hover:bg-panel-alt transition-colors"
       >
         <span className="flex items-center gap-1.5 truncate">
           <Building2 size={13} className="text-teal shrink-0" />
           <span className="truncate">{node.dept.name}</span>
-          <span className="text-[10px] text-ink3 font-normal">({node.members.length})</span>
+          <span className="text-[0.625rem] text-ink3 font-normal">({node.members.length})</span>
         </span>
-        {hasContent && <span className="text-[9px] text-ink3">{open ? '▼' : '▶'}</span>}
+        {hasContent && <span className="text-[0.5625rem] text-ink3">{open ? '▼' : '▶'}</span>}
       </button>
 
       {/* 부서원 및 하위 부서 (펼침 상태) */}
@@ -1073,20 +1073,20 @@ function UserPickItem({
           : 'hover:bg-teal-soft/30 hover:text-teal'
         }`}
     >
-      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold transition-colors ${isSelected ? 'bg-teal text-white' : 'bg-teal-soft text-teal group-hover:bg-teal group-hover:text-white'
+      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[0.6875rem] font-bold transition-colors ${isSelected ? 'bg-teal text-white' : 'bg-teal-soft text-teal group-hover:bg-teal group-hover:text-white'
         }`}>
         {isSelected ? '✓' : user.name[0]}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-1">
-          <span className={`truncate text-[12px] ${isSelected ? 'font-bold text-teal' : 'font-semibold text-ink group-hover:text-teal'}`}>
+          <span className={`truncate text-[0.75rem] ${isSelected ? 'font-bold text-teal' : 'font-semibold text-ink group-hover:text-teal'}`}>
             {user.name}
           </span>
-          <span className="text-[10px] text-teal font-medium shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+          <span className="text-[0.625rem] text-teal font-medium shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
             {isMulti ? (isSelected ? '해제' : '선택') : '선택 ➔'}
           </span>
         </div>
-        <div className="truncate text-[10.5px] text-ink3">{user.dept} · {user.position}</div>
+        <div className="truncate text-[0.65625rem] text-ink3">{user.dept} · {user.position}</div>
       </div>
     </button>
   );

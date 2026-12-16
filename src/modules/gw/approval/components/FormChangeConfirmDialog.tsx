@@ -48,7 +48,7 @@ export function FormChangeConfirmDialog({
           <p className="text-xs text-ink leading-relaxed">
             현재 <strong className="text-teal font-bold">{currentFormName}</strong> 양식으로 작성 중인 내용이 있습니다.
           </p>
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-[11.5px] text-ink2 leading-relaxed">
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-[0.71875rem] text-ink2 leading-relaxed">
             새로운 양식으로 변경하면 현재 입력된 필드 구성이 달라집니다. 작성 중인 내용을 보존할지 선택해 주세요.
           </div>
         </div>
@@ -66,7 +66,7 @@ export function FormChangeConfirmDialog({
               <Save className="h-4 w-4" />
               <span>작성 내용 임시 저장 후 새 양식 선택</span>
             </span>
-            <span className="text-[10px] opacity-80">권장</span>
+            <span className="text-[0.625rem] opacity-80">권장</span>
           </button>
 
           {/* 2. 폐기 후 변경 */}
@@ -80,7 +80,7 @@ export function FormChangeConfirmDialog({
               <Trash2 className="h-4 w-4" />
               <span>작성 내용 폐기 후 새 양식 선택</span>
             </span>
-            <span className="text-[10px] opacity-80">초기화</span>
+            <span className="text-[0.625rem] opacity-80">초기화</span>
           </button>
 
           {/* 3. 취소 */}

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { Attachment } from '@/domain/chatMessage/schema';
 import type { RichNode } from '@/domain/chatMessage/richBody';
+import { rem } from '@/shared/lib/uiScale';
 
 /** @멘션 후보 */
 export interface MentionCandidate {
@@ -27,6 +28,8 @@ export interface ChatRichEditorHandle {
   /** 보낼 문서와 아직 올리지 않은 사진들 */
   getDraft: () => { doc: RichNode; pendingImages: Map<string, File> };
   clear: () => void;
+  /** 입력창 내용을 이 문서로 바꾼다(다른 화면이 채운 임시 글) */
+  setDoc: (doc: RichNode) => void;
   focus: () => void;
   isEmpty: () => boolean;
 }
@@ -73,12 +76,6 @@ const ChatImage = Image.extend({
 });
 
 const newImageId = () => `img-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-
-/** 화면 배율(body zoom) — 고정 위치 팝업 좌표를 맞추는 데 쓴다 */
-const fontScale = () => {
-  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--font-scale'));
-  return Number.isFinite(v) && v > 0 ? v : 1;
-};
 
 /** 편집 문서 → 저장 문서: 사진의 미리보기 주소(src)는 빼고 첨부 id 만 남긴다 */
 function stripImageSrc(node: RichNode): RichNode {
@@ -289,11 +286,12 @@ export const ChatRichEditor = forwardRef<ChatRichEditorHandle, ChatRichEditorPro
       pendingRef.current.forEach((v) => URL.revokeObjectURL(v.url));
       pendingRef.current.clear();
     },
+    setDoc: (doc) => {
+      editor?.commands.setContent(doc.content?.length ? doc : '', { emitUpdate: true });
+    },
     focus: () => editor?.commands.focus('end'),
     isEmpty: () => !editor || editor.isEmpty,
   }));
-
-  const scale = typeof window === 'undefined' ? 1 : fontScale();
 
   return (
     <div className="chat-rich min-w-0 flex-1">
@@ -301,7 +299,7 @@ export const ChatRichEditor = forwardRef<ChatRichEditorHandle, ChatRichEditorPro
       {/* 서식 모드에서는 최소 높이가 커지며 입력창이 위로 넓어진다(Teams 방식) */}
       <div
         className="menu-scroll overflow-y-auto py-1 text-ink transition-[min-height] duration-200 ease-out"
-        style={{ maxHeight, minHeight }}
+        style={{ maxHeight: rem(maxHeight), minHeight: rem(minHeight) }}
         onMouseDown={(e) => {
           // 넓어진 빈 자리를 눌러도 글을 쓸 수 있게
           if (e.target === e.currentTarget) {
@@ -317,7 +315,7 @@ export const ChatRichEditor = forwardRef<ChatRichEditorHandle, ChatRichEditorPro
           <ul
             role="listbox"
             aria-label="멘션할 사람"
-            style={{ left: mention.rect.left / scale, bottom: (window.innerHeight - mention.rect.top) / scale + 4 }}
+            style={{ left: mention.rect.left, bottom: window.innerHeight - mention.rect.top + 4 }}
             className="fixed z-[200] max-h-60 w-56 overflow-y-auto rounded-lg border border-border bg-panel py-1 shadow-xl"
           >
             {mention.items.map((m, i) => (
@@ -328,10 +326,10 @@ export const ChatRichEditor = forwardRef<ChatRichEditorHandle, ChatRichEditorPro
                     e.preventDefault();
                     mention.command({ id: m.id, label: m.name });
                   }}
-                  className={`flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[11.5px] ${i === mention.index ? 'bg-teal-soft/50' : 'hover:bg-panel-alt'}`}
+                  className={`flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[0.71875rem] ${i === mention.index ? 'bg-teal-soft/50' : 'hover:bg-panel-alt'}`}
                 >
                   <span className="font-bold text-ink">{m.name}</span>
-                  <span className="truncate text-[10.5px] text-ink3">{[m.position, m.dept].filter(Boolean).join(' · ')}</span>
+                  <span className="truncate text-[0.65625rem] text-ink3">{[m.position, m.dept].filter(Boolean).join(' · ')}</span>
                 </button>
               </li>
             ))}

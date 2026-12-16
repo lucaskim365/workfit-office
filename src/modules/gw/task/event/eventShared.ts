@@ -8,28 +8,16 @@ import { resolveTag, selectableGeneralTags, type WorkPlanTag, ETC_TAG_ID } from 
 import { weekOfMonth } from '@/domain/workPlan/weekOfMonth';
 import { TAG_COLOR_PRESETS } from '@/features/workPlan/useWorkPlanConfig';
 import type { EventForm } from './EventFields';
+import { savedNotice } from './eventFormMapping';
+import { dateLabel } from './eventView';
 import { entriesToBlocks, type TimeGridBlock } from './TimeGrid';
 import type { EventKind, EventTarget } from './useWorkPlanEventForm';
 
 /* 일정 창(PC 창·모바일 시트) 공용 — 주인 찾기, 시간표 블록, 저장·삭제·합류 버튼 동작. */
 
-export const SAVED_MESSAGE: Record<EventKind, string> = {
-  ITEM: '업무를 저장했습니다.',
-  MEETING: '회의를 저장했습니다.',
-  OUTSIDE: '외근·출장을 저장했습니다.',
-  TRIP: '외근·출장을 저장했습니다.',
-};
-
 export const isOutsideKind = (kind: EventKind) => kind === 'OUTSIDE' || kind === 'TRIP';
 
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-
-/** 'YYYY-MM-DD' → 'M월 D일 (요일)' */
-export function dateLabel(date: string): string {
-  if (!isValidCalendarDate(date)) return '';
-  const [y, m, d] = date.split('-').map(Number);
-  return `${m}월 ${d}일 (${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`;
-}
+export { dateLabel } from './eventView';
 
 /** 도구 막대의 고정 종류 버튼(일반 ▾ 앞) */
 export const FIXED_KINDS: Array<{ kind: Exclude<EventKind, 'ITEM'>; label: string; Icon: LucideIcon }> = [
@@ -71,7 +59,9 @@ export function eventWhenLabel(date: string, endDate?: string): { date: string; 
     ? ` ~ ${endDate.slice(0, 4) !== date.slice(0, 4) ? `${endDate.slice(0, 4)}년 ` : ''}${dateLabel(endDate)}`
     : '';
   const w = weekOfMonth(date);
-  return { date: `${year}${dateLabel(date)}${range}`, week: w ? `${w.week}주차` : '' };
+  // 수요일 기준이라 달 첫머리·끝은 앞뒤 달 주차일 수 있다 — 그때만 달을 붙인다
+  const week = !w ? '' : w.month === Number(date.slice(5, 7)) ? `${w.week}주차` : `${w.month}월 ${w.week}주차`;
+  return { date: `${year}${dateLabel(date)}${range}`, week };
 }
 
 /** 시간표에 보일 그날 일정(종일·미정 포함) — 주인 + (회의면) 참석자, 고른 회의실 예약. 고치는 일정 자신은 뺀다. */
@@ -113,11 +103,12 @@ export function useEventBlocks(
 export function useEventActions(form: EventForm, onSaved: (message: string) => void, onClose: () => void) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
-  const save = async () => {
-    const kind = form.state.kind;
+  /** after 를 주면(저장하고 이어서 적기) 닫는 대신 그것을 부른다 */
+  const save = async (after?: () => void) => {
+    const { kind, date, endDate } = form.state;
     if (await form.save()) {
-      onSaved(SAVED_MESSAGE[kind]);
-      onClose();
+      onSaved(savedNotice(kind, date, isOutsideKind(kind) ? endDate : ''));
+      (after ?? onClose)();
     }
   };
 

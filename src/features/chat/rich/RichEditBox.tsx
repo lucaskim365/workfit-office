@@ -145,14 +145,14 @@ export function RichEditBox({
   };
 
   const mobile = variant === 'mobile';
-  const btn = mobile ? 'rounded px-2.5 py-1 text-[12px]' : 'rounded px-1.5 py-0.5';
+  const btn = mobile ? 'rounded px-2.5 py-1 text-[0.75rem]' : 'rounded px-1.5 py-0.5';
   // 말풍선 안쪽 여백(위아래 10px씩)을 뺀 높이를 편집 영역으로
   const editorHeight = fitTo ? Math.min(Math.max(fitTo.height - 20, MIN_EDIT_HEIGHT), MAX_EDIT_HEIGHT) : 0;
   const fileChip = (key: string, name: string, size: number, onRemove: () => void) => (
     <div key={key} className="flex min-w-0 max-w-full items-center gap-1.5 rounded-lg border border-border bg-white/80 py-1 pl-1.5 pr-1">
       <FileKindIcon name={name} size={18} />
-      <span className="min-w-0 truncate text-[11px] font-semibold text-ink" title={name}>{name}</span>
-      <span className="shrink-0 text-[10px] text-ink3">{fmtSize(size)}</span>
+      <span className="min-w-0 truncate text-[0.6875rem] font-semibold text-ink" title={name}>{name}</span>
+      <span className="shrink-0 text-[0.625rem] text-ink3">{fmtSize(size)}</span>
       <button type="button" onClick={onRemove} title="첨부 빼기" aria-label={`${name} 빼기`} className="grid h-4 w-4 shrink-0 place-items-center rounded-full text-ink3 hover:bg-black/10">
         <X size={10} />
       </button>
@@ -162,7 +162,7 @@ export function RichEditBox({
   return (
     <div
       ref={boxRef}
-      className={`flex max-w-full flex-col gap-1 rounded-xl border border-[#bae0ff] bg-[#f8fbfe] px-2 py-1.5 ${fitTo ? '' : 'w-[min(420px,100%)]'}`}
+      className={`flex max-w-full flex-col gap-1 rounded-xl border border-[#bae0ff] bg-[#f8fbfe] px-2 py-1.5 ${fitTo ? '' : 'w-[min(26.25rem,100%)]'}`}
       style={fitTo ? { width: Math.max(fitTo.width, MIN_EDIT_WIDTH) } : undefined}
     >
       <ChatRichEditor
@@ -183,7 +183,7 @@ export function RichEditBox({
           {staged.map((s) => fileChip(s.id, s.file.name, s.file.size, () => setStaged((prev) => prev.filter((x) => x.id !== s.id))))}
         </div>
       )}
-      <div className="flex items-center justify-between gap-1 text-[9.5px]">
+      <div className="flex items-center justify-between gap-1 text-[0.59375rem]">
         <span className="flex min-w-0 items-center gap-1 text-ink3">
           <input ref={fileRef} type="file" multiple className="hidden" onChange={onPickFile} />
           <button

@@ -13,15 +13,15 @@ export interface Opt { id: string; name: string; use: boolean }
 
 /** 칸 안 입력 — 평소에는 칸처럼 보이고, 올리거나 누르면 테두리가 보인다. */
 const box =
-  'w-full rounded border border-transparent bg-transparent px-1.5 py-1 text-[12px] text-ink outline-none transition-colors hover:border-border-hi focus:border-teal focus:bg-panel';
+  'w-full rounded border border-transparent bg-transparent px-1.5 py-1 text-[0.75rem] text-ink outline-none transition-colors hover:border-border-hi focus:border-teal focus:bg-panel';
 const bad = '!border-danger';
 
 /** 상태 칸 색 — 엑셀처럼 칸 전체를 칠한다(계획은 칠하지 않음). */
 export const STATUS_CELL: Record<BuildStatus, string> = {
   plan: 'text-ink2',
-  doing: 'bg-blue text-white font-bold',
-  done: 'bg-ok text-white font-bold',
-  delay: 'bg-danger text-white font-bold',
+  doing: 'bg-blue text-white font-medium',
+  done: 'bg-ok text-white font-medium',
+  delay: 'bg-danger text-white font-medium',
 };
 
 /** 고르기 목록 — 사용 중인 것 + (사용 안 함이어도) 지금 고른 값. */
@@ -43,7 +43,7 @@ function TextCell({ value, onCommit, placeholder, center }: {
       placeholder={placeholder}
       onChange={(e) => setV(e.target.value)}
       onBlur={() => v !== value && onCommit(v)}
-      className={`${box} min-w-[160px] resize-none whitespace-pre-wrap ${center ? 'text-center' : ''}`}
+      className={`${box} min-w-[10rem] resize-none whitespace-pre-wrap ${center ? 'text-center' : ''}`}
     />
   );
 }
@@ -70,7 +70,7 @@ function CompanyCell({ value, companies, listId, onCommit }: {
         if (hit && hit.id !== value) onCommit(hit.id);
       }}
       onBlur={() => setT(nameOfId(value))}
-      className={`${box} min-w-[110px] text-center`}
+      className={`${box} min-w-[6.875rem] text-center`}
     />
   );
 }
@@ -91,14 +91,14 @@ export function BuildScheduleRow({ no, row, categories, companies, companyListId
 }) {
   const set = <K extends keyof BuildSchedule>(k: K, v: BuildSchedule[K]) => onChange({ ...row, [k]: v });
   const reversed = datesReversed(row);
-  const cell = 'border-b border-border px-1 py-1 align-middle';
+  const cell = 'border-b border-r border-border px-1 py-1 align-middle last:border-r-0';
   const sel = `${box} cursor-pointer text-center`;
 
   return (
     <tr>
-      <td className={`${cell} text-center text-[12px] text-ink3`}>{no}</td>
+      <td className={`${cell} text-center text-[0.75rem] text-ink3`}>{no}</td>
       <td className={cell}>
-        <select value={row.bizCategoryId} onChange={(e) => set('bizCategoryId', e.target.value)} className={`${sel} min-w-[100px]`}>
+        <select value={row.bizCategoryId} onChange={(e) => set('bizCategoryId', e.target.value)} className={`${sel} min-w-[6.25rem]`}>
           <option value="">선택</option>
           {pickable(categories, row.bizCategoryId).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
@@ -120,14 +120,14 @@ export function BuildScheduleRow({ no, row, categories, companies, companyListId
           type="date"
           value={row.endDate}
           onChange={(e) => set('endDate', e.target.value)}
-          className={`${box} tabular-nums ${isOverdue(row, today) ? 'font-bold !text-danger' : ''} ${reversed ? bad : ''}`}
+          className={`${box} tabular-nums ${isOverdue(row, today) ? 'font-semibold !text-danger' : ''} ${reversed ? bad : ''}`}
         />
       </td>
-      <td className={`border-b border-border p-0 align-middle ${STATUS_CELL[row.status]}`}>
+      <td className={`border-b border-r border-border p-0 align-middle ${STATUS_CELL[row.status]}`}>
         <select
           value={row.status}
           onChange={(e) => set('status', e.target.value as BuildStatus)}
-          className="h-full min-h-[34px] w-full min-w-[76px] cursor-pointer bg-transparent px-1 text-center text-[12px] outline-none [&>option]:bg-panel [&>option]:text-ink"
+          className="h-full min-h-[2.125rem] w-full min-w-[4.75rem] cursor-pointer bg-transparent px-1 text-center text-[0.75rem] outline-none [&>option]:bg-panel [&>option]:text-ink"
         >
           {BUILD_STATUSES.map((s) => <option key={s} value={s}>{BUILD_STATUS_LABEL[s]}</option>)}
         </select>

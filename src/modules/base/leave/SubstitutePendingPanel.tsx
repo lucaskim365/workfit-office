@@ -24,7 +24,7 @@ import { Button } from '@/shared/ui/Button';
 const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
 
-const inputCls = 'h-8 w-14 rounded-md border border-border-hi bg-panel px-2 text-right text-[12px] tabular-nums text-ink outline-none focus:border-teal';
+const inputCls = 'h-8 w-14 rounded-md border border-border-hi bg-panel px-2 text-right text-[0.75rem] tabular-nums text-ink outline-none focus:border-teal';
 
 /**
  * 관리자 콘솔 › 연차 관리 — 대체휴무 지급 대기.
@@ -107,10 +107,10 @@ export function SubstitutePendingPanel({ approvals, canManage, adminName }: { ap
   return (
     <Card title={`대체휴무 지급 대기 (${rows.length})`} bodyClassName="p-0">
       {rows.length === 0 ? (
-        <p className="px-4 py-3 text-[12px] text-ink3">지급을 기다리는 휴일근무가 없습니다.</p>
+        <p className="px-4 py-3 text-[0.75rem] text-ink3">지급을 기다리는 휴일근무가 없습니다.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[12px]">
+          <table className="w-full border-collapse text-[0.75rem]">
             <thead className="bg-panel-alt/60 text-left text-ink2">
               <tr>
                 <th className="px-3 py-2 font-semibold">근무일</th>
@@ -131,14 +131,14 @@ export function SubstitutePendingPanel({ approvals, canManage, adminName }: { ap
                     <td className="px-3 py-2 font-semibold text-ink">{doc.drafterName}</td>
                     <td className="px-3 py-2 text-ink2">
                       <span className="tabular-nums">{doc.docNo}</span>
-                      <span className="ml-2 text-[11px] text-ink3">
+                      <span className="ml-2 text-[0.6875rem] text-ink3">
                         예정 {String(fv.planStart ?? '')}~{String(fv.planEnd ?? '')}
                         {fv.planHours ? ` (${String(fv.planHours)}시간)` : ''}
                       </span>
                     </td>
                     {/* 매일 아침 근태가 있으면 자동 지급된다 — 여기 남아 있으면 아직 근태가 안 들어온 것(늦게 결재된 건은 다음 날 아침) */}
                     <td className="px-3 py-2 font-semibold text-amber-600">
-                      근태 확인 중<span className="ml-1.5 text-[11px] font-normal text-ink3">근무일 {passed}일 지남</span>
+                      근태 확인 중<span className="ml-1.5 text-[0.6875rem] font-normal text-ink3">근무일 {passed}일 지남</span>
                     </td>
                     {canManage && (
                       <td className="px-3 py-2">
@@ -159,7 +159,7 @@ export function SubstitutePendingPanel({ approvals, canManage, adminName }: { ap
                             onChange={(e) => setInput((s) => ({ ...s, [doc.id]: { h: s[doc.id]?.h ?? '', m: e.target.value.replace(/\D/g, '') } }))}
                           />
                           <span className="text-ink3">분</span>
-                          <span className="w-24 text-right text-[11px] tabular-nums text-ink3">
+                          <span className="w-24 text-right text-[0.6875rem] tabular-nums text-ink3">
                             {actual > 0 ? `→ ${formatMinutes(substituteGrantMinutes(actual))}` : ''}
                           </span>
                           <Button size="sm" variant="primary" disabled={busy !== null || actual <= 0} onClick={() => void grant(doc)}>
@@ -175,7 +175,7 @@ export function SubstitutePendingPanel({ approvals, canManage, adminName }: { ap
           </table>
         </div>
       )}
-      {message && <p className="border-t border-border px-4 py-2 text-[11.5px] text-ink2">{message}</p>}
+      {message && <p className="border-t border-border px-4 py-2 text-[0.71875rem] text-ink2">{message}</p>}
     </Card>
   );
 }

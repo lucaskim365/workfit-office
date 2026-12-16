@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { diffDays, isDone, isLate, monthDay, type Live } from '@/domain/pm/rules';
 import type { PmTask } from '@/domain/pm/schema';
+import { rem } from '@/shared/lib/uiScale';
 
 /**
  * 업무 목록 작은 부품 — 데모 `d4*` 모양을 그룹웨어 토큰으로. 공용 부품에 같은 모양이 없어 PM 전용 (§3.2.2).
@@ -13,7 +14,7 @@ export function ProgressBar({ pct, todayPct, big }: { pct: number; todayPct?: nu
       <i className="block h-full rounded-full bg-teal" style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
       {todayPct != null && (
         <em
-          className="absolute -top-1 block h-[calc(100%+8px)] w-0.5 rounded bg-navy"
+          className="absolute -top-1 block h-[calc(100%+0.5rem)] w-0.5 rounded bg-navy"
           style={{ left: `${todayPct}%` }}
           title={`오늘 = 기간의 ${todayPct}%`}
         />
@@ -25,7 +26,7 @@ export function ProgressBar({ pct, todayPct, big }: { pct: number; todayPct?: nu
 /** 작은 막대 (묶음 줄) */
 export function MiniBar({ pct, w = 48 }: { pct: number; w?: number }) {
   return (
-    <span className="inline-block h-1.5 overflow-hidden rounded-full bg-border align-middle" style={{ width: w }}>
+    <span className="inline-block h-1.5 overflow-hidden rounded-full bg-border align-middle" style={{ width: rem(w) }}>
       <i className="block h-full bg-teal" style={{ width: `${pct}%` }} />
     </span>
   );
@@ -41,8 +42,8 @@ const RING: Record<TaskTone, string> = { ok: 'var(--color-ok)', bad: 'var(--colo
 export function StatusRing({ pct, tone }: { pct: number; tone: TaskTone }) {
   return (
     <span
-      className="inline-block h-[18px] w-[18px] flex-none rounded-full"
-      style={{ background: `conic-gradient(${RING[tone]} ${pct * 3.6}deg, var(--color-border) 0)`, padding: 3 }}
+      className="inline-block h-[1.125rem] w-[1.125rem] flex-none rounded-full"
+      style={{ background: `conic-gradient(${RING[tone]} ${pct * 3.6}deg, var(--color-border) 0)`, padding: '0.1875rem' }}
       title={`진행 ${pct}%`}
     >
       <span className="block h-full w-full rounded-full bg-panel" />
@@ -61,7 +62,7 @@ export function Tag({ children, tone = 'plain', title }: { children: ReactNode; 
     navy: 'bg-navy text-white border-navy',
   }[tone];
   return (
-    <span title={title} className={`inline-flex items-center gap-1 whitespace-nowrap rounded border px-1.5 py-px text-[10.5px] font-bold ${cls}`}>
+    <span title={title} className={`inline-flex items-center gap-1 whitespace-nowrap rounded border px-1.5 py-px text-[0.65625rem] font-bold ${cls}`}>
       {children}
     </span>
   );
@@ -71,9 +72,9 @@ export function Tag({ children, tone = 'plain', title }: { children: ReactNode; 
 export function DueCell({ t, l, today }: { t: PmTask; l: Live; today: string }) {
   if (!t.end) {
     return (
-      <span className="flex w-[64px] flex-none flex-col items-end text-right leading-tight">
-        <b className="text-[12px] text-ink3">-</b>
-        <small className="text-[10.5px] text-ink3">일정 없음</small>
+      <span className="flex w-[4rem] flex-none flex-col items-end text-right leading-tight">
+        <b className="text-[0.75rem] text-ink3">-</b>
+        <small className="text-[0.65625rem] text-ink3">일정 없음</small>
       </span>
     );
   }
@@ -90,9 +91,9 @@ export function DueCell({ t, l, today }: { t: PmTask; l: Live; today: string }) 
             ? ['text-amber', `D-${d}`]
             : ['text-ink3', `D-${d}`];
   return (
-    <span className="flex w-[64px] flex-none flex-col items-end text-right leading-tight">
-      <b className="text-[12px] text-ink">{monthDay(t.end)}</b>
-      <small className={`text-[10.5px] font-bold ${c}`}>{s}</small>
+    <span className="flex w-[4rem] flex-none flex-col items-end text-right leading-tight">
+      <b className="text-[0.75rem] text-ink">{monthDay(t.end)}</b>
+      <small className={`text-[0.65625rem] font-bold ${c}`}>{s}</small>
     </span>
   );
 }
@@ -100,7 +101,7 @@ export function DueCell({ t, l, today }: { t: PmTask; l: Live; today: string }) 
 /** 이름 머리글자 동그라미 */
 export function Avatar({ name }: { name: string }) {
   return (
-    <span className="grid h-5 w-5 flex-none place-items-center rounded-full bg-navy text-[9.5px] font-bold text-white">
+    <span className="grid h-5 w-5 flex-none place-items-center rounded-full bg-navy text-[0.59375rem] font-bold text-white">
       {name.slice(-2)}
     </span>
   );
@@ -110,13 +111,13 @@ export function Avatar({ name }: { name: string }) {
 export function EmptyHint({ title, hint }: { title: string; hint?: ReactNode }) {
   return (
     <div className="px-4 py-10 text-center">
-      <div className="text-[13px] font-bold text-ink2">{title}</div>
-      {hint && <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink3">{hint}</p>}
+      <div className="text-[0.8125rem] font-bold text-ink2">{title}</div>
+      {hint && <p className="mt-1.5 text-[0.71875rem] leading-relaxed text-ink3">{hint}</p>}
     </div>
   );
 }
 
 /** 사업 꼬리표 (데모 d4tag) */
 export function ProjectTag({ children }: { children: ReactNode }) {
-  return <span className="whitespace-nowrap rounded bg-navy px-1.5 py-px text-[10.5px] font-bold text-white">{children}</span>;
+  return <span className="whitespace-nowrap rounded bg-navy px-1.5 py-px text-[0.65625rem] font-bold text-white">{children}</span>;
 }

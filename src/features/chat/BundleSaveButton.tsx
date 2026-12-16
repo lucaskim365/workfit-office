@@ -157,12 +157,12 @@ export function BundleSaveButton({
   const empty = state.kind === 'idle' && attachments.length === 0;
   const look =
     variant === 'viewer'
-      ? 'h-8 rounded-lg bg-white/15 px-2.5 text-[12px] text-white hover:bg-white/25 active:bg-white/25'
+      ? 'h-8 rounded-lg bg-white/15 px-2.5 text-[0.75rem] text-white hover:bg-white/25 active:bg-white/25'
       : variant === 'row'
-        ? 'h-6 rounded-full bg-black/[0.06] px-2.5 text-[11px] text-ink2 hover:bg-black/[0.12]'
+        ? 'h-6 rounded-full bg-black/[0.06] px-2.5 text-[0.6875rem] text-ink2 hover:bg-black/[0.12]'
         : variant === 'bar'
-          ? 'h-9 justify-center rounded-lg bg-[#1890ff] px-3.5 text-[12.5px] text-white hover:bg-[#1677d9] disabled:bg-black/15'
-          : `h-7 rounded-full bg-black/60 px-2.5 text-[11px] text-white shadow-sm backdrop-blur-sm hover:bg-black/75 ${
+          ? 'h-9 justify-center rounded-lg bg-[#1890ff] px-3.5 text-[0.78125rem] text-white hover:bg-[#1677d9] disabled:bg-black/15'
+          : `h-7 rounded-full bg-black/60 px-2.5 text-[0.6875rem] text-white shadow-sm backdrop-blur-sm hover:bg-black/75 ${
               state.kind === 'idle'
                 ? 'pointer-events-none opacity-0 transition-opacity group-hover/bundle:pointer-events-auto group-hover/bundle:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100'
                 : ''

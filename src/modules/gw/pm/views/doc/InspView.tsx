@@ -11,6 +11,7 @@ import { usePmModals } from '../ticket/usePmModals';
 import { EmptyHint, ProjectTag, Tag } from '../wbs/parts';
 import { ScreenHead } from '../dash/parts';
 import { FixItemsModal, GovResultModal } from '../dash/SiteModals';
+import { rem } from '@/shared/lib/uiScale';
 
 /**
  * 점검 · 요구사항 · 산출물 › 점검 · 감리 대비 (데모 pInsp 7134 · inspDetail 7168) — D-day 카운트다운:
@@ -61,27 +62,27 @@ export function InspView() {
       {/* 점검 일정 띠 */}
       <section className="rounded-xl border border-border bg-panel shadow-sm">
         <div className="flex flex-wrap items-center gap-2 px-4 pt-3.5">
-          <b className="text-[13px] text-ink">점검 일정</b>
+          <b className="text-[0.8125rem] text-ink">점검 일정</b>
           <Pill on={only === 'bad'} tone="bad" onClick={() => pick('bad')} title="14일 안에 점검인데 준비 문제가 있는 사업만 보기">위험 {b.nBad}</Pill>
           <Pill on={only === 'warn'} tone="warn" onClick={() => pick('warn')} title="준비 문제가 있는 사업만 보기">주의 {b.nWarn}</Pill>
           <Pill on={only === 'soon'} onClick={() => pick('soon')} title="점검일이 30일 안(지난 것 포함)인 사업만 보기">30일 안 {b.soon}건</Pill>
           <Pill on={only === 'gi'} onClick={() => pick('gi')} title="보완 지적 사항이 남은 사업만 보기">보완 미조치 {b.nGi}건</Pill>
           {only && <Button size="sm" variant="secondary" onClick={() => setOnly('')}>모두 보기</Button>}
           <span className="flex-1" />
-          <small className="text-[11px] text-ink3">한 달 전 ~ 6개월 반 뒤</small>
+          <small className="text-[0.6875rem] text-ink3">한 달 전 ~ 6개월 반 뒤</small>
         </div>
-        <div className="relative mx-6 mb-3 mt-2 h-[120px]">
+        <div className="relative mx-6 mb-3 mt-2 h-[7.5rem]">
           <div className="absolute bottom-6 left-0 right-0 h-px bg-border-hi" />
           {sp.mons.map(([p, l]) => (
-            <span key={l + p} className="absolute bottom-0 border-l border-border pl-1 text-[11px] text-ink3" style={{ left: `${p}%`, height: 30 }}>{l}</span>
+            <span key={l + p} className="absolute bottom-0 border-l border-border pl-1 text-[0.6875rem] text-ink3" style={{ left: `${p}%`, height: '1.875rem' }}>{l}</span>
           ))}
           <span className="absolute bottom-6 top-3 w-0.5 bg-danger/70" style={{ left: `${sp.P(d.today)}%` }}>
-            <em className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-danger px-1 text-[10px] not-italic font-bold text-white">오늘</em>
+            <em className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-danger px-1 text-[0.625rem] not-italic font-bold text-white">오늘</em>
           </span>
           {dots.map((x, i) => (
             <button key={x.c.p.id} type="button" onClick={() => toggle(x.c.p.id)} title={`${shortOf(x.c.p.id)} · ${INSP_NM[x.g!.id]} · ${x.g!.due}`}
-              className="absolute flex -translate-x-1/2 flex-col items-center" style={{ left: `${sp.P(x.g!.due)}%`, bottom: 18 }}>
-              <span className="mb-1 whitespace-nowrap rounded border border-border bg-panel px-1.5 text-[11px] font-bold text-ink shadow-sm" style={{ marginBottom: 4 + (i % 3) * 22 }}>{shortOf(x.c.p.id)}</span>
+              className="absolute flex -translate-x-1/2 flex-col items-center" style={{ left: `${sp.P(x.g!.due)}%`, bottom: '1.125rem' }}>
+              <span className="mb-1 whitespace-nowrap rounded border border-border bg-panel px-1.5 text-[0.6875rem] font-bold text-ink shadow-sm" style={{ marginBottom: rem(4 + (i % 3) * 22) }}>{shortOf(x.c.p.id)}</span>
               <i className={`block h-3.5 w-3.5 rounded-full border-2 border-white ${LV_DOT[x.lv]}`} />
             </button>
           ))}
@@ -98,18 +99,18 @@ export function InspView() {
         return (
           <section key={x.c.p.id} className={`rounded-xl border border-l-4 border-border bg-panel shadow-sm ${LV_BORDER[x.lv]}`}>
             <button type="button" onClick={() => toggle(x.c.p.id)} title={open ? '접기' : '무엇이 부족한지 펼쳐 보기'} className="flex w-full items-center gap-4 px-4 py-3 text-left">
-              <div className={`flex w-[96px] flex-none flex-col items-center rounded-lg py-2 ${x.lv === 'bad' ? 'bg-danger/10 text-danger' : x.lv === 'warn' ? 'bg-amber-soft text-amber' : 'bg-ok/10 text-ok'}`}>
-                <b className="text-[22px] leading-tight">{dd == null ? '미정' : dd < 0 ? `D+${-dd}` : dd === 0 ? 'D-DAY' : `D-${dd}`}</b>
-                <span className="text-[11.5px]">{g.due ? monthDay(g.due) : '날짜 미정'}</span>
+              <div className={`flex w-[6rem] flex-none flex-col items-center rounded-lg py-2 ${x.lv === 'bad' ? 'bg-danger/10 text-danger' : x.lv === 'warn' ? 'bg-amber-soft text-amber' : 'bg-ok/10 text-ok'}`}>
+                <b className="text-[1.375rem] leading-tight">{dd == null ? '미정' : dd < 0 ? `D+${-dd}` : dd === 0 ? 'D-DAY' : `D-${dd}`}</b>
+                <span className="text-[0.71875rem]">{g.due ? monthDay(g.due) : '날짜 미정'}</span>
               </div>
-              <div className="min-w-[200px] flex-1">
-                <div className="flex flex-wrap items-center gap-2 whitespace-nowrap"><ProjectTag>{shortOf(x.c.p.id)}</ProjectTag><b className="text-[14px] text-ink">{INSP_NM[g.id]}</b><Tag tone={LV_TONE[x.lv]}>{INSP_LV[x.lv]}</Tag></div>
-                <div className="mt-0.5 truncate text-[11.5px] text-ink3">{x.c.p.biz} · PM {pmOf(x)} · <span title={g.dueTxt}>{trunc(g.dueTxt, 34)}</span></div>
+              <div className="min-w-[12.5rem] flex-1">
+                <div className="flex flex-wrap items-center gap-2 whitespace-nowrap"><ProjectTag>{shortOf(x.c.p.id)}</ProjectTag><b className="text-[0.875rem] text-ink">{INSP_NM[g.id]}</b><Tag tone={LV_TONE[x.lv]}>{INSP_LV[x.lv]}</Tag></div>
+                <div className="mt-0.5 truncate text-[0.71875rem] text-ink3">{x.c.p.biz} · PM {pmOf(x)} · <span title={g.dueTxt}>{trunc(g.dueTxt, 34)}</span></div>
                 <div className="mt-1 flex flex-wrap gap-1">
                   {x.probs.length ? x.probs.map((p) => <Tag key={p} tone={x.lv === 'bad' ? 'bad' : 'warn'}>{p}</Tag>) : <Tag tone="ok">준비 문제 없음</Tag>}
                 </div>
               </div>
-              <div className="grid w-[46%] max-w-[600px] flex-none grid-cols-4 gap-3">
+              <div className="grid w-[46%] max-w-[37.5rem] flex-none grid-cols-4 gap-3">
                 <Meter lb="약속 기능" val={x.dev ? <>{x.fnDone}<em>/{x.dev.length}</em></> : '-'} sub={x.dev ? (x.fnLate.length ? `지연 ${x.fnLate.length}` : '완료 기준') : '계획서 없음'} pct={fnP} bad={x.fnLate.length > 0} />
                 <Meter lb="업무 진척" val={<>{Math.round(x.ps.act)}<em>%</em></>} sub={`계획 ${Math.round(x.ps.plan)}%${x.ps.late.length ? ` · 지연 ${x.ps.late.length}` : ''}`} pct={x.ps.act} bad={x.ps.act + 3 < x.ps.plan} />
                 <Meter lb="보완 미조치" val={<>{x.gi.length}<em>건</em></>} sub={x.gi.length ? '조치 필요' : '없음'} pct={x.gi.length ? 100 : 0} bad={x.gi.length > 0} />
@@ -122,11 +123,11 @@ export function InspView() {
           </section>
         );
       }) : <section className="rounded-xl border border-border bg-panel shadow-sm"><EmptyHint title={b.up.length ? '조건에 맞는 점검이 없습니다' : '남은 점검이 없습니다'} hint={b.up.length ? '위쪽 [모두 보기]를 누르세요.' : '모든 정부사업의 점검 결과가 기록되었습니다.'} /></section>}
-      <p className="text-[11px] text-ink3">※ 준비 상태: 업무 지연 · 점검 일정이 규정 기한보다 늦음 · 약속 기능 지연 · 보완 지적 미조치 · (최종점검 60일 전부터) 최종점검 준비 · 산출물 미제출 · 결과 미기록 중 하나라도 있으면 <b>주의</b>, 점검이 14일 안이면 <b>위험</b>.</p>
+      <p className="text-[0.6875rem] text-ink3">※ 준비 상태: 업무 지연 · 점검 일정이 규정 기한보다 늦음 · 약속 기능 지연 · 보완 지적 미조치 · (최종점검 60일 전부터) 최종점검 준비 · 산출물 미제출 · 결과 미기록 중 하나라도 있으면 <b>주의</b>, 점검이 14일 안이면 <b>위험</b>.</p>
 
       {b.fin.length > 0 && (
         <section className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-panel px-4 py-3 shadow-sm">
-          <b className="text-[12.5px] text-ink">점검을 모두 마친 사업 {b.fin.length}</b>
+          <b className="text-[0.78125rem] text-ink">점검을 모두 마친 사업 {b.fin.length}</b>
           {b.fin.map((x) => (
             <Button key={x.c.p.id} size="sm" variant="secondary" onClick={() => go('dash/site', x.c.p.id)}>{shortOf(x.c.p.id)} · {x.last ? `${x.last.nm} · ${x.last.v}` : '완료'}</Button>
           ))}
@@ -150,16 +151,16 @@ export function InspView() {
 
 function Pill({ children, on, tone, onClick, title }: { children: ReactNode; on: boolean; tone?: 'bad' | 'warn'; onClick: () => void; title: string }) {
   const c = tone === 'bad' ? 'border-danger/30 bg-danger/10 text-danger' : tone === 'warn' ? 'border-amber/30 bg-amber-soft text-amber' : 'border-border-hi bg-panel text-ink2';
-  return <button type="button" onClick={onClick} title={title} className={`rounded-full border px-2.5 py-0.5 text-[11.5px] font-bold ${c} ${on ? 'ring-2 ring-navy' : 'hover:border-teal'}`}>{children}</button>;
+  return <button type="button" onClick={onClick} title={title} className={`rounded-full border px-2.5 py-0.5 text-[0.71875rem] font-bold ${c} ${on ? 'ring-2 ring-navy' : 'hover:border-teal'}`}>{children}</button>;
 }
 
 function Meter({ lb, val, sub, pct, bad }: { lb: string; val: ReactNode; sub: string; pct: number; bad?: boolean }) {
   return (
     <div className="min-w-0">
-      <small className="text-[11px] text-ink3">{lb}</small>
-      <div className={`text-[18px] font-extrabold leading-tight [&_em]:ml-0.5 [&_em]:text-[12px] [&_em]:font-bold [&_em]:not-italic [&_em]:text-ink3 ${bad ? 'text-danger' : 'text-ink'}`}>{val}</div>
+      <small className="text-[0.6875rem] text-ink3">{lb}</small>
+      <div className={`text-[1.125rem] font-extrabold leading-tight [&_em]:ml-0.5 [&_em]:text-[0.75rem] [&_em]:font-bold [&_em]:not-italic [&_em]:text-ink3 ${bad ? 'text-danger' : 'text-ink'}`}>{val}</div>
       <div className="my-1 h-1.5 overflow-hidden rounded-full bg-panel-alt"><i className={`block h-full ${bad ? 'bg-danger' : 'bg-blue'}`} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></div>
-      <span className={`text-[11px] ${bad ? 'text-danger' : 'text-ink3'}`}>{sub}</span>
+      <span className={`text-[0.6875rem] ${bad ? 'text-danger' : 'text-ink3'}`}>{sub}</span>
     </div>
   );
 }
@@ -173,9 +174,9 @@ function Detail({ x, nameOf, docSt, onRes, onFix, onSite, onDoc }: { x: InspInfo
       {arr.length > 6 && <li className="text-ink3">외 {arr.length - 6}건{more ? ` — ${more}` : ''}</li>}
     </ul>
   ) : <div className="text-ok">✓ 없음</div>);
-  const box = (t: string, body: ReactNode) => <div className="min-w-[220px] flex-1"><div className="mb-0.5 font-bold text-ink">{t}</div><div>{body}</div></div>;
+  const box = (t: string, body: ReactNode) => <div className="min-w-[13.75rem] flex-1"><div className="mb-0.5 font-bold text-ink">{t}</div><div>{body}</div></div>;
   return (
-    <div className="border-t border-border px-4 py-3 text-[12px] text-ink2">
+    <div className="border-t border-border px-4 py-3 text-[0.75rem] text-ink2">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         {x.last ? <>지난 점검: <b>{x.last.nm}</b> <Tag tone={govResTone(x.last.v)}>{x.last.v}</Tag> {monthDay(x.last.d)}</> : <span className="text-ink3">지난 점검 기록 없음</span>}
         <span className="flex-1" />

@@ -102,7 +102,7 @@ export function VendorFormModal({
           </Field>
         </div>
       </div>
-      {err && <p className="mt-3 rounded-lg bg-danger/10 px-3 py-2 text-[11.5px] font-semibold text-danger">{err}</p>}
+      {err && <p className="mt-3 rounded-lg bg-danger/10 px-3 py-2 text-[0.71875rem] font-semibold text-danger">{err}</p>}
     </Modal>
   );
 }

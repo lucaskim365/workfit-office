@@ -38,7 +38,7 @@ export default function MailList({ mails, failures, accounts, selectedKey, onSel
       {failures.length > 0 && (
         <div className="border-b border-amber/25 bg-amber-soft/25 px-3 py-2.5">
           {failures.map((failure) => (
-            <div key={failure.accountId} className="text-[10px] leading-relaxed text-amber">
+            <div key={failure.accountId} className="text-[0.625rem] leading-relaxed text-amber">
               <strong className="font-bold">{nameOf(failure.accountId)}</strong> 계정을 불러오지 못했습니다.
               <span className="text-ink3"> {MAIL_ERROR_GUIDE[failure.code]}</span>
             </div>
@@ -50,10 +50,10 @@ export default function MailList({ mails, failures, accounts, selectedKey, onSel
         <div className="grid flex-1 place-items-center px-6 py-12 text-center">
           <div>
             <div className="text-2xl">{filtered ? '🔍' : '📭'}</div>
-            <div className="mt-2 text-[12px] font-bold text-ink">
+            <div className="mt-2 text-[0.75rem] font-bold text-ink">
               {filtered ? '조건에 맞는 메일이 없습니다.' : `${folderLabel}이(가) 비어 있습니다.`}
             </div>
-            <div className="mt-1 text-[10.5px] text-ink3">
+            <div className="mt-1 text-[0.65625rem] text-ink3">
               {failures.length > 0
                 ? '연결된 계정에서 메일을 불러오지 못했습니다.'
                 : filtered
@@ -73,7 +73,7 @@ export default function MailList({ mails, failures, accounts, selectedKey, onSel
                 aria-label="전체 선택"
                 className="h-3.5 w-3.5 accent-teal"
               />
-              <span className="text-[9.5px] font-semibold text-ink3">
+              <span className="text-[0.59375rem] font-semibold text-ink3">
                 {checkedKeys.size > 0 ? `${checkedKeys.size}건 선택됨` : '전체 선택'}
               </span>
             </label>
@@ -88,7 +88,7 @@ export default function MailList({ mails, failures, accounts, selectedKey, onSel
             return (
               <li key={key} className="flex flex-wrap items-stretch border-b border-border">
                 {showGroup && (
-                  <div className="w-full bg-panel-alt/60 px-3.5 py-1 text-[9px] font-bold text-ink3">
+                  <div className="w-full bg-panel-alt/60 px-3.5 py-1 text-[0.5625rem] font-bold text-ink3">
                     {groupLabel}
                   </div>
                 )}
@@ -111,7 +111,7 @@ export default function MailList({ mails, failures, accounts, selectedKey, onSel
                     onClick={() => onToggleFlag(mail)}
                     title={mail.flagged ? '중요 표시 해제' : '중요 표시'}
                     aria-label={mail.flagged ? '중요 표시 해제' : '중요 표시'}
-                    className={`flex shrink-0 items-center px-1.5 text-[13px] transition-colors ${mail.flagged ? 'text-amber' : 'text-ink3/40 hover:text-amber'}`}
+                    className={`flex shrink-0 items-center px-1.5 text-[0.8125rem] transition-colors ${mail.flagged ? 'text-amber' : 'text-ink3/40 hover:text-amber'}`}
                   >
                     {mail.flagged ? '★' : '☆'}
                   </button>
@@ -122,7 +122,7 @@ export default function MailList({ mails, failures, accounts, selectedKey, onSel
                   className={`min-w-0 flex-1 px-3.5 py-3 text-left transition-colors ${selected ? 'bg-teal-soft/35' : 'hover:bg-ink3/5'}`}
                 >
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className={`min-w-0 flex-1 truncate text-[11.5px] ${mail.seen ? 'text-ink2' : 'font-bold text-ink'}`}>
+                    <span className={`min-w-0 flex-1 truncate text-[0.71875rem] ${mail.seen ? 'text-ink2' : 'font-bold text-ink'}`}>
                       {/*
                         보낸메일함은 이 칸이 받는사람이다(서버가 바꿔 보낸다). 보낸 사람은
                         늘 나라서 상대를 보여야 목록이 쓸모 있다. 누가 보냈는지는 상세에서
@@ -131,16 +131,16 @@ export default function MailList({ mails, failures, accounts, selectedKey, onSel
                       */}
                       {mail.from.name || mail.from.email}
                     </span>
-                    <span className="shrink-0 text-[9.5px] text-ink3">{formatMailListTime(mail.receivedAt)}</span>
+                    <span className="shrink-0 text-[0.59375rem] text-ink3">{formatMailListTime(mail.receivedAt)}</span>
                   </div>
                   <div className={`mt-0.5 flex items-center gap-1.5 ${mail.seen ? '' : 'font-bold'}`}>
                     {!mail.seen && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal" />}
-                    {mail.answered && <span className="shrink-0 text-[9.5px] text-teal">↩</span>}
-                    {mail.hasAttachment && <span className="shrink-0 text-[9.5px] text-ink3">📎</span>}
-                    <span className="min-w-0 flex-1 truncate text-[11.5px] text-ink">{mail.subject || '(제목 없음)'}</span>
+                    {mail.answered && <span className="shrink-0 text-[0.59375rem] text-teal">↩</span>}
+                    {mail.hasAttachment && <span className="shrink-0 text-[0.59375rem] text-ink3">📎</span>}
+                    <span className="min-w-0 flex-1 truncate text-[0.71875rem] text-ink">{mail.subject || '(제목 없음)'}</span>
                   </div>
                   <div className="mt-0.5 flex items-center gap-1.5">
-                    <span className="shrink-0 rounded bg-ink3/10 px-1.5 py-px text-[8.5px] font-semibold text-ink2">
+                    <span className="shrink-0 rounded bg-ink3/10 px-1.5 py-px text-[0.53125rem] font-semibold text-ink2">
                       {nameOf(mail.ref.accountId)}
                     </span>
                     {/*
@@ -151,19 +151,19 @@ export default function MailList({ mails, failures, accounts, selectedKey, onSel
                     {mail.sentBy && (mail.sentBy.name ? (
                       <span
                         title={`보낸이 ${mail.sentBy.name} · ${mail.sentBy.email}`}
-                        className="shrink-0 rounded bg-teal-soft/50 px-1.5 py-px text-[8.5px] font-semibold text-teal"
+                        className="shrink-0 rounded bg-teal-soft/50 px-1.5 py-px text-[0.53125rem] font-semibold text-teal"
                       >
                         {mail.sentBy.name}
                       </span>
                     ) : (
                       <span
                         title="그룹웨어 밖에서 보낸 메일이라 보낸 사람을 가릴 수 없습니다."
-                        className="shrink-0 rounded bg-ink3/10 px-1.5 py-px text-[8.5px] font-semibold text-ink3"
+                        className="shrink-0 rounded bg-ink3/10 px-1.5 py-px text-[0.53125rem] font-semibold text-ink3"
                       >
                         미확인
                       </span>
                     ))}
-                    <span className="min-w-0 flex-1 truncate text-[10px] text-ink3">{mail.preview}</span>
+                    <span className="min-w-0 flex-1 truncate text-[0.625rem] text-ink3">{mail.preview}</span>
                   </div>
                 </button>
               </li>

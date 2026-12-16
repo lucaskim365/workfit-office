@@ -55,14 +55,14 @@ export default function PeopleScreen() {
   return (
     <div className="flex flex-col gap-3.5">
       <PageHead title="사람별 권한" path="권한 / 사람별 권한" desc="한 사람이 받은 역할과 실제로 쓸 수 있는 권한을 봅니다" />
-      <div className="grid grid-cols-[280px_minmax(0,1fr)] items-start gap-3.5">
+      <div className="grid grid-cols-[17.5rem_minmax(0,1fr)] items-start gap-3.5">
         {/* 사람 목록 */}
-        <div className="flex flex-col rounded-[10px] border border-border bg-panel shadow-[0_1px_2px_rgba(23,34,65,0.04)]">
+        <div className="flex flex-col rounded-[0.625rem] border border-border bg-panel shadow-[0_1px_0.125rem_rgba(23,34,65,0.04)]">
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">
             <Search size={13} className="text-ink3" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름·부서·직급 검색" className="w-full bg-transparent text-[12.5px] outline-none placeholder:text-ink3" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름·부서·직급 검색" className="w-full bg-transparent text-[0.78125rem] outline-none placeholder:text-ink3" />
           </div>
-          <ul className="m-0 max-h-[calc(100vh/var(--font-scale,1)-230px)] list-none overflow-y-auto p-0 py-1">
+          <ul className="m-0 max-h-[calc(100vh-14.375rem)] list-none overflow-y-auto p-0 py-1">
             {list.map((u) => {
               const on = u.id === selected.id;
               return (
@@ -73,8 +73,8 @@ export default function PeopleScreen() {
                     className={`flex w-full items-center gap-2 px-4 py-2 text-left transition-colors ${on ? 'bg-teal-soft' : 'hover:bg-panel-alt'}`}
                     style={on ? { boxShadow: 'inset 3px 0 0 0 var(--color-teal)' } : undefined}
                   >
-                    <span className={`text-[12.5px] font-bold ${on ? 'text-teal' : 'text-ink'}`}>{u.name}</span>
-                    <span className="truncate text-[11px] text-ink3">
+                    <span className={`text-[0.78125rem] font-bold ${on ? 'text-teal' : 'text-ink'}`}>{u.name}</span>
+                    <span className="truncate text-[0.6875rem] text-ink3">
                       {u.dept} · {u.position}
                     </span>
                   </button>
@@ -90,7 +90,7 @@ export default function PeopleScreen() {
             title={
               <span className="flex items-center gap-2">
                 {selected.name}
-                <span className="text-[12px] font-medium text-ink3">
+                <span className="text-[0.75rem] font-medium text-ink3">
                   {selected.dept} · {selected.position}
                 </span>
               </span>
@@ -103,10 +103,10 @@ export default function PeopleScreen() {
             }
             bodyClassName="p-0"
           >
-            <table className="w-full border-collapse text-[12px]">
+            <table className="w-full border-collapse text-[0.75rem]">
               <thead>
-                <tr className="text-left text-[10.5px] text-ink2">
-                  <th className="w-[200px] border-b border-border bg-panel-alt px-5 py-2 font-bold">받은 역할</th>
+                <tr className="text-left text-[0.65625rem] text-ink2">
+                  <th className="w-[12.5rem] border-b border-border bg-panel-alt px-5 py-2 font-bold">받은 역할</th>
                   <th className="border-b border-border bg-panel-alt px-3 py-2 font-bold">받은 이유</th>
                 </tr>
               </thead>
@@ -131,11 +131,11 @@ export default function PeopleScreen() {
             bodyClassName="p-0"
             action={
               <div className="flex items-center gap-3">
-                <label className="flex cursor-pointer items-center gap-1.5 text-[11.5px] font-semibold text-ink2">
+                <label className="flex cursor-pointer items-center gap-1.5 text-[0.71875rem] font-semibold text-ink2">
                   <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} className="accent-[var(--color-teal)]" />
                   받은 권한만
                 </label>
-                <div className="flex rounded-lg border border-border p-0.5 text-[11.5px] font-bold">
+                <div className="flex rounded-lg border border-border p-0.5 text-[0.71875rem] font-bold">
                   {(
                     [
                       ['work', '업무 권한', countIn(false)],
@@ -155,18 +155,18 @@ export default function PeopleScreen() {
               if (perms.length === 0) return null;
               return (
                 <section key={area.id} className="border-t border-border first:border-t-0">
-                  <div className="bg-panel-alt/60 px-5 py-2 text-[12px] font-extrabold text-navy">{area.name}</div>
+                  <div className="bg-panel-alt/60 px-5 py-2 text-[0.75rem] font-extrabold text-navy">{area.name}</div>
                   <ul className="m-0 list-none p-0">
                     {perms.map((p) => {
                       const g = result.grants.get(p.key);
                       return (
                         <li key={p.key} className="flex items-center gap-3 border-t border-border/60 px-5 py-2.5 first:border-t-0">
-                          <span className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full ${g ? 'bg-ok/15 text-ok' : 'bg-ink3/10 text-ink3'}`}>{g ? <Check size={11} strokeWidth={3} /> : <Minus size={11} />}</span>
+                          <span className={`grid h-[1.125rem] w-[1.125rem] shrink-0 place-items-center rounded-full ${g ? 'bg-ok/15 text-ok' : 'bg-ink3/10 text-ink3'}`}>{g ? <Check size={11} strokeWidth={3} /> : <Minus size={11} />}</span>
                           <span className="min-w-0 flex-1">
-                            <span className={`block text-[12.5px] font-bold ${g ? 'text-ink' : 'text-ink3'}`}>{p.name}</span>
-                            {g && <span className="block truncate text-[11px] text-ink3">{[...new Set(g.via.map((v) => v.roleName))].join(', ')}</span>}
+                            <span className={`block text-[0.78125rem] font-bold ${g ? 'text-ink' : 'text-ink3'}`}>{p.name}</span>
+                            {g && <span className="block truncate text-[0.6875rem] text-ink3">{[...new Set(g.via.map((v) => v.roleName))].join(', ')}</span>}
                           </span>
-                          {g && p.scoped && <span className="shrink-0 text-[11.5px] font-semibold text-ink2">범위 · {scopeLabel(g)}</span>}
+                          {g && p.scoped && <span className="shrink-0 text-[0.71875rem] font-semibold text-ink2">범위 · {scopeLabel(g)}</span>}
                         </li>
                       );
                     })}
@@ -175,7 +175,7 @@ export default function PeopleScreen() {
               );
             })}
             {areas.every((a) => PERMISSIONS.every((p) => p.area !== a.id || (onlyMine && !result.grants.has(p.key)))) && (
-              <div className="px-5 py-10 text-center text-[12.5px] text-ink3">받은 {tab === 'admin' ? '관리자' : '업무'} 권한이 없습니다.</div>
+              <div className="px-5 py-10 text-center text-[0.78125rem] text-ink3">받은 {tab === 'admin' ? '관리자' : '업무'} 권한이 없습니다.</div>
             )}
           </Card>
         </div>

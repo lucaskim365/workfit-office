@@ -2,6 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { useCompanyInfo } from '@/features/companyInfo/useCompanyInfo';
 import { useCompanyMarks } from '@/features/companyMark/useCompanyMarks';
 import { markUrlOf } from '@/domain/companyMark/schema';
+import { rem } from '@/shared/lib/uiScale';
 
 /** 이 문서가 쓸 직인(회사 로고·직인 목록의 id) — 없으면 대표 직인. 문서 보기·작성 화면이 서식 설정으로 감싼다 */
 const SealMarkContext = createContext<string | undefined>(undefined);
@@ -21,10 +22,10 @@ export function SealImage({ stamped, size = 64 }: { stamped: boolean; size?: num
   if (stamped && url) {
     // maxWidth none — 글자 끝에 띄운 칸처럼 폭이 0인 곳에서도 공통 스타일(img max-width:100%)에 눌려 폭 0으로 사라지지 않게
     return (
-      <img src={url} alt="회사 직인" style={{ width: size, height: size, maxWidth: 'none' }} className="shrink-0 object-contain" />
+      <img src={url} alt="회사 직인" style={{ width: rem(size), height: rem(size), maxWidth: 'none' }} className="shrink-0 object-contain" />
     );
   }
-  return <span className="text-[12px] font-semibold text-[#bbb] select-none">(직인)</span>;
+  return <span className="text-[0.75rem] font-semibold text-[#bbb] select-none">(직인)</span>;
 }
 
 /**
@@ -42,12 +43,12 @@ export function SealFieldRow({ label, stamped, onLabelChange }: { label: string;
           onChange={(e) => onLabelChange(e.target.value)}
           // 한글은 글자 폭이 넓어 size(영문 기준)로는 잘린다 — 글자 수만큼 em 으로
           style={{ width: `${Math.max(8, label.length) * 1.1 + 1}em` }}
-          className="min-w-0 max-w-full rounded border border-dashed border-[#ccc] bg-transparent px-1.5 py-0.5 text-right text-[15px] font-bold tracking-[0.05em] text-[#111] outline-none focus:border-teal"
+          className="min-w-0 max-w-full rounded border border-dashed border-[#ccc] bg-transparent px-1.5 py-0.5 text-right text-[0.9375rem] font-bold tracking-[0.05em] text-[#111] outline-none focus:border-teal"
         />
       ) : (
-        <span className="text-[15px] font-bold tracking-[0.05em] text-[#111]">{label}</span>
+        <span className="text-[0.9375rem] font-bold tracking-[0.05em] text-[#111]">{label}</span>
       )}
-      <span className="relative -ml-3 inline-flex h-[72px] w-[72px] items-center justify-center">
+      <span className="relative -ml-3 inline-flex h-[4.5rem] w-[4.5rem] items-center justify-center">
         <SealImage stamped={stamped} size={72} />
       </span>
     </div>
@@ -62,7 +63,7 @@ export function CellSealSlot({ stamped, children }: { stamped: boolean; children
   return (
     <div className="relative">
       {children}
-      <span className="pointer-events-none absolute right-0 top-1/2 z-10 -translate-y-1/2" style={{ width: 56, height: 56 }}>
+      <span className="pointer-events-none absolute right-0 top-1/2 z-10 -translate-y-1/2" style={{ width: '3.5rem', height: '3.5rem' }}>
         <SealImage stamped={stamped} size={56} />
       </span>
     </div>

@@ -81,7 +81,7 @@ export function FileBoxSelectBar({
         onClick={sel.toggleAll}
         disabled={sel.locked}
         aria-pressed={sel.allChosen}
-        className="flex cursor-pointer items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-[12.5px] font-bold text-ink2 hover:bg-black/5 disabled:cursor-default disabled:opacity-50"
+        className="flex cursor-pointer items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-[0.78125rem] font-bold text-ink2 hover:bg-black/5 disabled:cursor-default disabled:opacity-50"
       >
         <SelectMark on={sel.allChosen} />
         전체 선택
@@ -109,7 +109,7 @@ export function FileBoxSelectToggle({ sel, disabled, className = '' }: { sel: Fi
       onClick={sel.selecting ? sel.stop : sel.start}
       disabled={sel.locked}
       aria-pressed={sel.selecting}
-      className={`shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-[12.5px] font-bold disabled:cursor-default disabled:opacity-50 ${className}`}
+      className={`shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-[0.78125rem] font-bold disabled:cursor-default disabled:opacity-50 ${className}`}
     >
       {sel.selecting ? '취소' : '선택'}
     </button>

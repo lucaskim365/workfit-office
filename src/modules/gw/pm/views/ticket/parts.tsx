@@ -43,16 +43,16 @@ export function TicketCard({ x, short, who, today, onOpen, onDragStart }: {
         {x.taskChange && <Tag tone="bad" title="업무 원본이 바뀜">업무 {x.taskChange}</Tag>}
         {x.legacyKey && <LegacyTag k={x.legacyKey} />}
         <span className="flex-1" />
-        <span className="text-[10px] text-ink3">{x.no}</span>
+        <span className="text-[0.625rem] text-ink3">{x.no}</span>
       </div>
-      <div className="line-clamp-2 text-[12px] font-bold text-ink">{x.title}</div>
-      <div className="mt-0.5 truncate text-[10.5px] text-ink3" title={`${x.subtaskId ? '세부 작업 · ' : ''}업무 ${workLabel(x)}${work ? ` ${work}` : ''}`}>
+      <div className="line-clamp-2 text-[0.75rem] font-bold text-ink">{x.title}</div>
+      <div className="mt-0.5 truncate text-[0.65625rem] text-ink3" title={`${x.subtaskId ? '세부 작업 · ' : ''}업무 ${workLabel(x)}${work ? ` ${work}` : ''}`}>
         {x.subtaskId && <b>세부 · </b>}{workLabel(x)}{work ? ` ${work}` : ''}
       </div>
       {!done && (
         <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-border"><i className="block h-full bg-teal" style={{ width: `${x.prog}%` }} /></div>
       )}
-      <div className="mt-1.5 flex items-center gap-1.5 text-[10.5px]">
+      <div className="mt-1.5 flex items-center gap-1.5 text-[0.65625rem]">
         <b className="text-ink">{who || '담당 없음'}</b>
         <span className="flex-1" />
         {x.files.length > 0 && <span className="text-ink3">📎{x.files.length}</span>}

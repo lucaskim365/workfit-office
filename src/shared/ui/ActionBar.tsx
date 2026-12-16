@@ -67,7 +67,7 @@ export function ActionButton({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded-[7px] px-[11px] text-[11px] font-bold tracking-tight transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`inline-flex h-[1.875rem] items-center gap-1.5 whitespace-nowrap rounded-[0.4375rem] px-[0.6875rem] text-[0.6875rem] font-bold tracking-tight transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
         primary
           ? 'border border-navy bg-navy text-white shadow-sm hover:opacity-95'
           : 'border border-border-hi bg-panel text-ink2 hover:bg-panel-alt'

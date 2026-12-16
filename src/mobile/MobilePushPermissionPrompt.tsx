@@ -81,29 +81,29 @@ export default function MobilePushPermissionPrompt({ userId }: { userId: string 
         {guide ? (
           <>
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-amber-600"><BellOff size={28} /></div>
-            <h2 id="push-intro-title" className="mt-4 text-[16px] font-bold text-slate-900">알림을 켤 수 없는 상태예요</h2>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-slate-600">{guide.title}</p>
-            <ol className="mt-3 list-decimal space-y-1.5 rounded-xl bg-slate-50 py-3 pl-8 pr-3 text-left text-[12.5px] leading-relaxed text-slate-700">
+            <h2 id="push-intro-title" className="mt-4 text-[1rem] font-bold text-slate-900">알림을 켤 수 없는 상태예요</h2>
+            <p className="mt-2 text-[0.78125rem] leading-relaxed text-slate-600">{guide.title}</p>
+            <ol className="mt-3 list-decimal space-y-1.5 rounded-xl bg-slate-50 py-3 pl-8 pr-3 text-left text-[0.78125rem] leading-relaxed text-slate-700">
               {guide.steps.map((step) => <li key={step}>{step}</li>)}
             </ol>
-            {error && <p role="alert" className="mt-3 whitespace-pre-line break-all text-[12px] text-red-600">{error}</p>}
+            {error && <p role="alert" className="mt-3 whitespace-pre-line break-all text-[0.75rem] text-red-600">{error}</p>}
             <div className="mt-5 flex gap-2">
-              <button type="button" disabled={busy} onClick={close} className="flex-1 rounded-xl bg-slate-100 py-3 text-[13px] font-bold text-slate-600 disabled:opacity-50">닫기</button>
+              <button type="button" disabled={busy} onClick={close} className="flex-1 rounded-xl bg-slate-100 py-3 text-[0.8125rem] font-bold text-slate-600 disabled:opacity-50">닫기</button>
               {guide.recheckable && (
-                <button type="button" disabled={busy} onClick={recheck} className="flex-1 rounded-xl bg-teal-600 py-3 text-[13px] font-bold text-white disabled:opacity-50">{busy ? '설정 중…' : '다시 확인'}</button>
+                <button type="button" disabled={busy} onClick={recheck} className="flex-1 rounded-xl bg-teal-600 py-3 text-[0.8125rem] font-bold text-white disabled:opacity-50">{busy ? '설정 중…' : '다시 확인'}</button>
               )}
             </div>
           </>
         ) : (
           <>
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-teal-50 text-teal-600"><Bell size={28} /></div>
-            <h2 id="push-intro-title" className="mt-4 text-[17px] font-bold text-slate-900">알림을 허용하시겠습니까?</h2>
-            <p className="mt-2 text-[13px] leading-relaxed text-slate-500">새 메시지와 전자결재, 일정 알림을<br />바로 받아볼 수 있어요.</p>
-            <p className="mt-2 text-[11.5px] leading-relaxed text-slate-400">이어서 뜨는 창에서 "허용"을 눌러 주세요.<br />"차단"을 누르면 설정에서 직접 풀어야 해요.</p>
-            {error && <p role="alert" className="mt-3 whitespace-pre-line break-all text-[12px] text-red-600">{error}</p>}
+            <h2 id="push-intro-title" className="mt-4 text-[1.0625rem] font-bold text-slate-900">알림을 허용하시겠습니까?</h2>
+            <p className="mt-2 text-[0.8125rem] leading-relaxed text-slate-500">새 메시지와 전자결재, 일정 알림을<br />바로 받아볼 수 있어요.</p>
+            <p className="mt-2 text-[0.71875rem] leading-relaxed text-slate-400">이어서 뜨는 창에서 "허용"을 눌러 주세요.<br />"차단"을 누르면 설정에서 직접 풀어야 해요.</p>
+            {error && <p role="alert" className="mt-3 whitespace-pre-line break-all text-[0.75rem] text-red-600">{error}</p>}
             <div className="mt-5 flex gap-2">
-              <button type="button" disabled={busy} onClick={close} className="flex-1 rounded-xl bg-slate-100 py-3 text-[13px] font-bold text-slate-600 disabled:opacity-50">나중에</button>
-              <button type="button" disabled={busy} onClick={() => void allow()} className="flex-1 rounded-xl bg-teal-600 py-3 text-[13px] font-bold text-white disabled:opacity-50">{busy ? '설정 중…' : error ? '다시 시도' : '허용'}</button>
+              <button type="button" disabled={busy} onClick={close} className="flex-1 rounded-xl bg-slate-100 py-3 text-[0.8125rem] font-bold text-slate-600 disabled:opacity-50">나중에</button>
+              <button type="button" disabled={busy} onClick={() => void allow()} className="flex-1 rounded-xl bg-teal-600 py-3 text-[0.8125rem] font-bold text-white disabled:opacity-50">{busy ? '설정 중…' : error ? '다시 시도' : '허용'}</button>
             </div>
           </>
         )}

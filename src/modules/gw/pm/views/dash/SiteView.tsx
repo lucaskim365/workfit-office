@@ -117,11 +117,11 @@ export function SiteView() {
         {x.res ? (
           <>
             {rec?.v ? <Tag tone={govResTone(rec.v)} title={`${rec.memo ? `${rec.memo} — ` : ''}${people.nameOf(rec.by)}`}>{rec.v} · {monthDay(rec.date)}</Tag>
-              : auto ? <span className="text-[11px] text-ink3">{recText(x)}</span> : null}
+              : auto ? <span className="text-[0.6875rem] text-ink3">{recText(x)}</span> : null}
             <Button size="sm" variant="secondary" onClick={() => setPop({ kind: 'res', id: x.id! })}>{rec?.v ? '수정' : '결과 기록'}</Button>
           </>
         ) : x.chk ? (
-          <label className="flex cursor-pointer items-center gap-1 text-[11.5px] text-ink2" title={auto ? '같은 일을 하는 업무가 완료되어 자동으로 완료 처리됨' : '끝났으면 체크'}>
+          <label className="flex cursor-pointer items-center gap-1 text-[0.71875rem] text-ink2" title={auto ? '같은 일을 하는 업무가 완료되어 자동으로 완료 처리됨' : '끝났으면 체크'}>
             <input type="checkbox" checked={x.done} disabled={auto || ('pre' in (x.duty ?? {}))}
               onChange={(e) => {
                 if (e.target.checked) void smut.checkDeadlines.mutateAsync({ items: [{ projectId: k, kind: x.chk!, id: x.id! }], date: today, bulk: false });
@@ -176,21 +176,21 @@ export function SiteView() {
 
       <div className="grid gap-3 lg:grid-cols-3">
         <Card className="px-4 py-3">
-          <div className="text-[11.5px] font-bold text-ink2">협약 기간</div>
-          <b className="block text-[24px] leading-tight text-ink">{p.end ? dday(p.end, today) : '-'}<small className="ml-1 text-[12px] font-bold text-ink3">종료까지</small></b>
-          <small className="text-[11px] text-ink3">{p.start || '-'} ~ {p.end || '-'} · 기간 {elP}% 지남
+          <div className="text-[0.71875rem] font-bold text-ink2">협약 기간</div>
+          <b className="block text-[1.5rem] leading-tight text-ink">{p.end ? dday(p.end, today) : '-'}<small className="ml-1 text-[0.75rem] font-bold text-ink3">종료까지</small></b>
+          <small className="text-[0.6875rem] text-ink3">{p.start || '-'} ~ {p.end || '-'} · 기간 {elP}% 지남
             {aw && <span className="text-danger" title="업무 목록 마지막 업무가 협약 종료일보다 늦음"> · 업무 {aw.days}일 초과 → {aw.kind === '승인' ? '협약변경 승인 필요' : '등록 필요'}</span>}</small>
         </Card>
         <Card className="px-4 py-3">
-          <div className="text-[11.5px] font-bold text-ink2">업무 진척 (실적 / 오늘 계획) · 갱신 <span className={updN > 14 ? 'text-danger' : 'text-ink3'} title={upd ? `최종 갱신 ${upd}${updN > 14 ? ' · 2주 넘게 갱신 없음 — 진척률을 그대로 믿기 어렵습니다' : ''}` : '갱신 기록 없음'}>{agoText(upd, today)}</span></div>
-          <b className="block text-[24px] leading-tight text-ink">{Math.round(st.act)}<small className="text-[12px] font-bold text-ink3">% / {Math.round(st.plan)}%</small></b>
-          <span className="flex items-center gap-1.5 text-[11px] text-ink3"><SiteStatusTag st={b.status} />
+          <div className="text-[0.71875rem] font-bold text-ink2">업무 진척 (실적 / 오늘 계획) · 갱신 <span className={updN > 14 ? 'text-danger' : 'text-ink3'} title={upd ? `최종 갱신 ${upd}${updN > 14 ? ' · 2주 넘게 갱신 없음 — 진척률을 그대로 믿기 어렵습니다' : ''}` : '갱신 기록 없음'}>{agoText(upd, today)}</span></div>
+          <b className="block text-[1.5rem] leading-tight text-ink">{Math.round(st.act)}<small className="text-[0.75rem] font-bold text-ink3">% / {Math.round(st.plan)}%</small></b>
+          <span className="flex items-center gap-1.5 text-[0.6875rem] text-ink3"><SiteStatusTag st={b.status} />
             {st.late.length ? <button type="button" className="rounded-full border border-danger/30 bg-danger/10 px-2 py-0.5 font-bold text-danger" onClick={() => setPop({ kind: 'late' })} title="지연 업무 목록 보기">지연 업무 {st.late.length}건 ›</button> : '지연 업무 없음'}</span>
         </Card>
         <Card className="px-4 py-3">
-          <div className="text-[11.5px] font-bold text-ink2">계획서 약속 기능 (추가 · 변경)</div>
-          <b className="block text-[24px] leading-tight text-ink">{fl ? <>{cnt['완료'] ?? 0}<small className="ml-0.5 text-[12px] font-bold text-ink3">/ {dev.length}개 완료</small></> : '-'}</b>
-          <small className="text-[11px] text-ink3">{fl ? <>진행 중 {cnt['진행 중'] ?? 0} · 지연 <b className={cnt['지연'] ? 'text-danger' : ''}>{cnt['지연'] ?? 0}</b> · 시작 전 {cnt['시작 전'] ?? 0}{cnt['연결 없음'] ? ` · 연결 없음 ${cnt['연결 없음']}` : ''}</> : '사업계획서 미등록'}</small>
+          <div className="text-[0.71875rem] font-bold text-ink2">계획서 약속 기능 (추가 · 변경)</div>
+          <b className="block text-[1.5rem] leading-tight text-ink">{fl ? <>{cnt['완료'] ?? 0}<small className="ml-0.5 text-[0.75rem] font-bold text-ink3">/ {dev.length}개 완료</small></> : '-'}</b>
+          <small className="text-[0.6875rem] text-ink3">{fl ? <>진행 중 {cnt['진행 중'] ?? 0} · 지연 <b className={cnt['지연'] ? 'text-danger' : ''}>{cnt['지연'] ?? 0}</b> · 시작 전 {cnt['시작 전'] ?? 0}{cnt['연결 없음'] ? ` · 연결 없음 ${cnt['연결 없음']}` : ''}</> : '사업계획서 미등록'}</small>
         </Card>
       </div>
 
@@ -200,9 +200,9 @@ export function SiteView() {
           <UpdatesCard L={siteUpdates(c)} nameOf={people.nameOf} noteNow={!!d.snap.reports.find((r) => r.projectId === k && r.week === weekStart(today))?.note} onWrite={() => go('doc/check', { k })} />
           <AgreementCard c={c} onNew={() => setPop({ kind: 'agr', x: null })} onEdit={(x) => setPop({ kind: 'agr', x })} />
         </div>
-        <Card className="flex min-h-[520px] min-w-0 flex-col">
+        <Card className="flex min-h-[32.5rem] min-w-0 flex-col">
           <CardHead title="기한">
-            {dst.past.length > 0 && <button type="button" onClick={() => setPop({ kind: 'past' })} title="날짜가 지났는데 완료 체크가 안 된 것 — 눌러서 한 번에 정리" className="rounded-full border border-danger/30 bg-danger/10 px-2 py-0.5 text-[11px] font-bold text-danger">지난 기한 {dst.past.length}건 · 정리 ›</button>}
+            {dst.past.length > 0 && <button type="button" onClick={() => setPop({ kind: 'past' })} title="날짜가 지났는데 완료 체크가 안 된 것 — 눌러서 한 번에 정리" className="rounded-full border border-danger/30 bg-danger/10 px-2 py-0.5 text-[0.6875rem] font-bold text-danger">지난 기한 {dst.past.length}건 · 정리 ›</button>}
             <span className="flex-1" />
             {sideBtn('', '전체', '')}
             {sideBtn('buyer', `도입기업 챙길 일 ${dst.buyer.length}`, '도입기업이 해야 하는데 PM이 챙겨야 하는 일 (함께 하는 일 포함) · 지났거나 2주 안')}
@@ -210,18 +210,18 @@ export function SiteView() {
           </CardHead>
           <div className="relative min-h-0 flex-1">
             <div className="absolute inset-0 overflow-y-auto px-4 py-1.5">
-              {!G && <p className="pb-2 text-[11.5px] text-ink3">{p.biz || '이 사업'}은 세부관리기준 공통 일정이 아니라 공고문 · 협약서 기준이라 관리기준 기한을 만들지 않았습니다.</p>}
+              {!G && <p className="pb-2 text-[0.71875rem] text-ink3">{p.biz || '이 사업'}은 세부관리기준 공통 일정이 아니라 공고문 · 협약서 기준이라 관리기준 기한을 만들지 않았습니다.</p>}
               {shown.length ? shown.map((x) => <DeadlineRow key={`${x.src}${x.id ?? x.taskId ?? x.t}`} x={x} today={today} right={ctl(x)} />)
-                : <p className="py-2 text-[11.5px] text-ink3">{isB ? '지났거나 2주 안인 도입기업 몫 기한이 없습니다' : '남은 기한이 없습니다'}</p>}
+                : <p className="py-2 text-[0.71875rem] text-ink3">{isB ? '지났거나 2주 안인 도입기업 몫 기한이 없습니다' : '남은 기한이 없습니다'}</p>}
             </div>
           </div>
           <div className="border-t border-border px-4 py-2">
-            <div className="flex items-center gap-2 text-[11.5px]">
+            <div className="flex items-center gap-2 text-[0.71875rem]">
               <span className="text-ink3">{dlAll ? `완료 포함 ${dlF.length}건` : isB ? `지났거나 2주 안 ${openF.length}건 (도입기업 몫 전체 ${dst.buyerAll.length}건)` : `남은 기한 ${openF.length}건`} · 목록 안에서 스크롤</span>
               <span className="flex-1" />
               <Button size="sm" variant="secondary" onClick={() => setDlAll((v) => !v)}>{dlAll ? '남은 것만 보기' : `완료 포함 ${dlF.length}건 보기`}</Button>
             </div>
-            <p className="pt-1 text-[11px] text-ink3">※ 서류를 내는 관리기준 기한은 {GOV_INNER}일 전을 내부 마감일로 잡습니다. 날짜에 마우스를 올리면 실제 기한이 보입니다.</p>
+            <p className="pt-1 text-[0.6875rem] text-ink3">※ 서류를 내는 관리기준 기한은 {GOV_INNER}일 전을 내부 마감일로 잡습니다. 날짜에 마우스를 올리면 실제 기한이 보입니다.</p>
           </div>
         </Card>
       </div>

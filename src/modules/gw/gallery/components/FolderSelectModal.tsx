@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { FolderTreeNode } from '@/features/gw/gallery/useGalleryDirectory';
 import { X, Folder, ChevronRight, ChevronDown, Check } from 'lucide-react';
+import { rem } from '@/shared/lib/uiScale';
 
 interface FolderSelectModalProps {
   isOpen: boolean;
@@ -64,12 +65,12 @@ export function FolderSelectModal({
       // 바깥(어두운 배경)을 누르면 닫는다 — 처리 중에는 닫지 않는다
       onMouseDown={(e) => { if (e.target === e.currentTarget && !isSubmitting) onClose(); }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-border bg-panel shadow-2xl overflow-hidden flex flex-col max-h-[calc(85vh/var(--font-scale,1))]">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-panel shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
         {/* 헤더 */}
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5 bg-panel-alt shrink-0">
           <div>
-            <h3 className="text-[14px] font-bold text-ink">{title}</h3>
-            <p className="text-[11px] text-ink3">선택된 사진 {count}장을 이동/복사할 대상 폴더를 선택하세요.</p>
+            <h3 className="text-[0.875rem] font-bold text-ink">{title}</h3>
+            <p className="text-[0.6875rem] text-ink3">선택된 사진 {count}장을 이동/복사할 대상 폴더를 선택하세요.</p>
           </div>
           <button
             type="button"
@@ -83,7 +84,7 @@ export function FolderSelectModal({
         </div>
 
         {error && (
-          <div role="alert" className="mx-4 mt-3 shrink-0 rounded-lg bg-danger/10 p-2.5 text-[12px] font-medium text-danger">
+          <div role="alert" className="mx-4 mt-3 shrink-0 rounded-lg bg-danger/10 p-2.5 text-[0.75rem] font-medium text-danger">
             {error}
           </div>
         )}
@@ -101,7 +102,7 @@ export function FolderSelectModal({
             />
           ))}
           {folderTree.length === 0 && (
-            <div className="py-12 text-center text-[12px] text-ink3">
+            <div className="py-12 text-center text-[0.75rem] text-ink3">
               선택 가능한 폴더가 없습니다. 먼저 폴더를 생성해주세요.
             </div>
           )}
@@ -113,7 +114,7 @@ export function FolderSelectModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="rounded-xl border border-border px-4 py-2 text-[12.5px] font-semibold text-ink hover:bg-panel-alt transition-colors"
+            className="rounded-xl border border-border px-4 py-2 text-[0.78125rem] font-semibold text-ink hover:bg-panel-alt transition-colors"
           >
             취소
           </button>
@@ -121,7 +122,7 @@ export function FolderSelectModal({
             type="button"
             onClick={handleConfirm}
             disabled={isSubmitting || !selectedFolderId}
-            className="flex items-center gap-1.5 rounded-xl bg-teal px-5 py-2 text-[12.5px] font-bold text-white shadow-xs hover:bg-teal/90 disabled:opacity-50 transition-all"
+            className="flex items-center gap-1.5 rounded-xl bg-teal px-5 py-2 text-[0.78125rem] font-bold text-white shadow-xs hover:bg-teal/90 disabled:opacity-50 transition-all"
           >
             {isSubmitting ? '처리 중…' : '선택 완료'}
           </button>
@@ -152,8 +153,8 @@ function SelectNodeItem({
     <div>
       <div
         onClick={() => onSelect(node.id)}
-        style={{ paddingLeft: `${node.depth * 14 + 6}px` }}
-        className={`flex items-center justify-between pr-2.5 py-2 rounded-lg cursor-pointer text-[12.5px] transition-colors ${
+        style={{ paddingLeft: rem(node.depth * 14 + 6) }}
+        className={`flex items-center justify-between pr-2.5 py-2 rounded-lg cursor-pointer text-[0.78125rem] transition-colors ${
           isSelected
             ? 'bg-teal text-white font-bold'
             : 'text-ink hover:bg-panel-alt'

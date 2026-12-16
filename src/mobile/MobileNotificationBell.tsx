@@ -13,7 +13,7 @@ export default function MobileNotificationBell() {
       title="알림센터" aria-label={`알림센터${unread ? `, 미읽음 ${unread}건` : ''}`}
       className="relative grid h-8.5 w-8.5 place-items-center rounded-xl text-white hover:bg-white/10 active:scale-95">
       <Bell size={18} strokeWidth={2} />
-      {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">{unread > 99 ? '99+' : unread}</span>}
+      {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[0.5625rem] font-bold text-white">{unread > 99 ? '99+' : unread}</span>}
     </button>
   );
 }

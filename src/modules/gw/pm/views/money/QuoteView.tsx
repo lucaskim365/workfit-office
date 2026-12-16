@@ -22,13 +22,13 @@ import { PARTIAL_LOCK_MSG, usePmPartialLock } from '@/features/pm/pmSaveBus';
  * [엑셀로 내보내기]는 회사 견적서 양식으로 같은 숫자를 뽑는다. 금액 화면이라 pm.manage 만 (PmScreen 이 막음).
  */
 const card = 'rounded-xl border border-border bg-panel shadow-sm';
-const th = 'px-1.5 py-2 text-left text-[11.5px] font-bold text-ink3';
+const th = 'px-1.5 py-2 text-left text-[0.71875rem] font-bold text-ink3';
 const td = 'px-1.5 py-1.5 align-top';
-const inp = 'w-full min-w-0 rounded border border-border bg-panel px-2 py-1.5 text-[12.5px] text-ink';
+const inp = 'w-full min-w-0 rounded border border-border bg-panel px-2 py-1.5 text-[0.78125rem] text-ink';
 const w = (n: number) => Math.round(n).toLocaleString();
 
 function Fld({ label, span, children }: { label: string; span?: string; children: ReactNode }) {
-  return <label className={`grid gap-1 text-[11.5px] font-bold text-ink2 ${span ?? ''}`}><span>{label}</span>{children}</label>;
+  return <label className={`grid gap-1 text-[0.71875rem] font-bold text-ink2 ${span ?? ''}`}><span>{label}</span>{children}</label>;
 }
 /** 금액 칸 — 고칠 땐 그대로, 나오면 '1,234,000' (데모 qm · focusout fmtW) */
 function Num({ value, onChange, zero, right = true, placeholder, label }: { value: number | null; onChange: (v: number | null) => void; zero?: boolean; right?: boolean; placeholder?: string; label?: string }) {
@@ -161,13 +161,13 @@ function QuoteEditor({ snap, today, projectId, cid, onBack }: { snap: PmSnapshot
         <Button variant="secondary" disabled={busy} onClick={() => void exportXlsx()} title="회사 견적서 양식(명성ENG 11/6 기준)으로 내려받기 — 화면에 보이는 값 그대로">엑셀로 내보내기</Button>
         <Button disabled={busy || lock} onClick={() => void save()}>저장</Button>
       </ScreenHead>
-      {lock && <div role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-[12px] font-bold text-danger">{PARTIAL_LOCK_MSG}</div>}
-      {(err || msg) && <div role={err ? 'alert' : 'status'} className={`rounded-lg border px-3 py-2 text-[12px] font-bold ${err ? 'border-danger/30 bg-danger/10 text-danger' : 'border-ok/30 bg-ok/10 text-ok'}`}>{err || msg}</div>}
+      {lock && <div role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-[0.75rem] font-bold text-danger">{PARTIAL_LOCK_MSG}</div>}
+      {(err || msg) && <div role={err ? 'alert' : 'status'} className={`rounded-lg border px-3 py-2 text-[0.75rem] font-bold ${err ? 'border-danger/30 bg-danger/10 text-danger' : 'border-ok/30 bg-ok/10 text-ok'}`}>{err || msg}</div>}
 
       <section className={card}>
-        <div className="flex items-center border-b border-border px-4 py-2.5"><h3 className="text-[13px] font-bold">견적서 정보</h3><span className="flex-1" />{E.cid && <Button size="sm" variant="secondary" onClick={() => void delC()}>계약 · 견적 삭제</Button>}</div>
+        <div className="flex items-center border-b border-border px-4 py-2.5"><h3 className="text-[0.8125rem] font-bold">견적서 정보</h3><span className="flex-1" />{E.cid && <Button size="sm" variant="secondary" onClick={() => void delC()}>계약 · 견적 삭제</Button>}</div>
         <div className="px-4 py-3">
-          {E.conv && <div className="mb-2.5 rounded-lg border border-teal/30 bg-teal-soft px-3 py-2 text-[12px] text-ink2">이 계약은 품목 없이 항목별 금액만 있어서 항목마다 한 줄로 바꿔 보여 줍니다. 저장하면 이 줄들이 견적 품목이 됩니다.</div>}
+          {E.conv && <div className="mb-2.5 rounded-lg border border-teal/30 bg-teal-soft px-3 py-2 text-[0.75rem] text-ink2">이 계약은 품목 없이 항목별 금액만 있어서 항목마다 한 줄로 바꿔 보여 줍니다. 저장하면 이 줄들이 견적 품목이 됩니다.</div>}
           <div className="grid gap-2.5 sm:grid-cols-4">
             <Fld label="계약 이름 *">{txt(E.name, (v) => upd((x) => ({ ...x, name: v })), '예: 부처협업형 정부지원 MES 구축')}</Fld>
             <Fld label="종류">{sel(E.kind, ['정부지원', '자체'], (v) => upd((x) => ({ ...x, kind: v as QuoteDraft['kind'] })), '종류')}</Fld>
@@ -192,14 +192,14 @@ function QuoteEditor({ snap, today, projectId, cid, onBack }: { snap: PmSnapshot
         return (
           <section key={sec} className={card} aria-label={title}>
             <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5">
-              <h3 className="text-[13px] font-bold">{title}</h3>
-              <span className="text-[11.5px] text-ink3">소계 {w(a)}원 · 매입 {w(b)}원 · 이익 {w(a - b)}원</span>
+              <h3 className="text-[0.8125rem] font-bold">{title}</h3>
+              <span className="text-[0.71875rem] text-ink3">소계 {w(a)}원 · 매입 {w(b)}원 · 이익 {w(a - b)}원</span>
               <span className="flex-1" />
               <Button size="sm" variant="primary" onClick={() => setPick(sec)} title="기준정보 › 품목 · 단가에 등록된 장비 · 소프트웨어에서 골라 넣기">품목에서 고르기</Button>
               <Button size="sm" variant="secondary" onClick={() => upd((x) => ({ ...x, q: { ...x.q, items: [...x.q.items, qIt(sec)] } }))} title="목록에 없는 것을 직접 쓰기">+ 직접 줄 추가</Button>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full table-fixed text-[12.5px]">
+              <table className="w-full table-fixed text-[0.78125rem]">
                 <colgroup><col className="w-[13%]" /><col /><col className="w-[5%]" /><col className="w-[5.5%]" /><col className="w-[11%]" /><col className="w-[10%]" /><col className="w-[11%]" /><col className="w-[9.5%]" /><col className="w-[11%]" /><col className="w-[6%]" /><col className="w-[6%]" /></colgroup>
                 <thead className="border-b border-border bg-panel-alt"><tr>
                   <th className={th}>품목</th><th className={th}>세부 내역</th><th className={th}>수량</th><th className={th}>단위</th><th className={`${th} text-right`}>공급단가</th><th className={`${th} text-right`}>공급금액</th>
@@ -211,16 +211,16 @@ function QuoteEditor({ snap, today, projectId, cid, onBack }: { snap: PmSnapshot
                       <td className={td}>
                         <textarea className={`${inp} resize-y`} rows={2} value={it.name} aria-label="품목" onChange={(e) => setIt(i, { name: e.target.value })} />
                         {it.pid && itemIds.has(it.pid)
-                          ? <div className="mt-0.5 text-[11px] text-ink3" title="기준정보 › 품목 · 단가에 있는 품목">✓ 목록 품목</div>
+                          ? <div className="mt-0.5 text-[0.6875rem] text-ink3" title="기준정보 › 품목 · 단가에 있는 품목">✓ 목록 품목</div>
                           : <Button size="sm" variant="primary" block onClick={() => void reg1(i)} title="이 줄을 기준정보 › 품목 · 단가에 등록 — 다음 견적부터 [품목에서 고르기]로 쓸 수 있음">+ 기준정보 추가</Button>}
                       </td>
-                      <td className={td}><textarea className={`${inp} resize-y text-[12px] leading-snug`} rows={3} value={it.desc} aria-label="세부 내역" onChange={(e) => setIt(i, { desc: e.target.value })} /></td>
+                      <td className={td}><textarea className={`${inp} resize-y text-[0.75rem] leading-snug`} rows={3} value={it.desc} aria-label="세부 내역" onChange={(e) => setIt(i, { desc: e.target.value })} /></td>
                       <td className={td}><Num value={it.qty} zero label="수량" onChange={(v) => setIt(i, { qty: v ?? 0 })} /></td>
                       <td className={td}><input className={inp} value={it.unit} aria-label="단위" onChange={(e) => setIt(i, { unit: e.target.value })} /></td>
                       <td className={td}><Num value={it.price} label="공급단가" onChange={(v) => setIt(i, { price: v ?? 0 })} /></td>
                       <td className={`${td} pt-3 text-right tabular-nums`}>{w(qAmt(it))}</td>
                       <td className={td}>
-                        {sec === 'etc' && <label className="flex items-center gap-1 whitespace-nowrap text-[11.5px]" title="받은 금액을 그대로 냄 (매입 = 공급금액)"><input type="checkbox" checked={it.pass} onChange={(e) => setIt(i, { pass: e.target.checked })} /> 그대로</label>}
+                        {sec === 'etc' && <label className="flex items-center gap-1 whitespace-nowrap text-[0.71875rem]" title="받은 금액을 그대로 냄 (매입 = 공급금액)"><input type="checkbox" checked={it.pass} onChange={(e) => setIt(i, { pass: e.target.checked })} /> 그대로</label>}
                         {!it.pass && <Num value={it.cost} label="매입 단가" onChange={(v) => setIt(i, { cost: v ?? 0 })} />}
                       </td>
                       <td className={`${td} pt-3 text-right tabular-nums`}>{w(qBuy(it))}</td>
@@ -228,7 +228,7 @@ function QuoteEditor({ snap, today, projectId, cid, onBack }: { snap: PmSnapshot
                       <td className={td}><input className={inp} value={it.note} aria-label="비고" onChange={(e) => setIt(i, { note: e.target.value })} /></td>
                       <td className={td}><Button size="sm" variant="secondary" onClick={() => delRow(i)} title="이 줄 삭제">삭제</Button></td>
                     </tr>
-                  )) : <tr><td colSpan={11} className="px-4 py-3 text-[12px] text-ink3">줄이 없습니다 — [품목에서 고르기]로 넣거나, 목록에 없으면 [+ 직접 줄 추가]</td></tr>}
+                  )) : <tr><td colSpan={11} className="px-4 py-3 text-[0.75rem] text-ink3">줄이 없습니다 — [품목에서 고르기]로 넣거나, 목록에 없으면 [+ 직접 줄 추가]</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -237,16 +237,16 @@ function QuoteEditor({ snap, today, projectId, cid, onBack }: { snap: PmSnapshot
       })}
 
       {newRows.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-teal/30 bg-teal-soft px-3 py-2 text-[12px] text-ink2">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-teal/30 bg-teal-soft px-3 py-2 text-[0.75rem] text-ink2">
           <span className="flex-1">직접 쓴 줄 중 품목 목록에 없는 것이 <b>{newRows.length}개</b> 있습니다 ({newRows.map((it) => String(it.name).split('\n')[0]).slice(0, 4).join(', ')}{newRows.length > 4 ? ' …' : ''}). 줄마다 [+ 기준정보 추가]로 골라 넣거나, 한 번에 모두 넣을 수 있습니다.</span>
           <Button size="sm" variant="secondary" onClick={() => void regAll()}>모두 기준정보에 추가</Button>
         </div>
       )}
 
       <section className={card}>
-        <div className="flex items-center gap-2 border-b border-border px-4 py-2.5"><h3 className="text-[13px] font-bold">표지 요약</h3><span className="text-[11.5px] text-ink3">표지 분류별 매출 · 매입 · 이익</span><span className="flex-1" /><b className="tabular-nums">합계 1+2+3 (VAT 별도) {w(T.rev)}원</b></div>
-        <table className="w-full text-[12.5px]">
-          <thead className="border-b border-border bg-panel-alt"><tr><th className="px-4 py-2 text-left text-[11.5px] font-bold text-ink3">분류</th>{['매출 (원)', '매입 (원)', '이익 (원)', '이익률'].map((h) => <th key={h} className="px-4 py-2 text-right text-[11.5px] font-bold text-ink3">{h}</th>)}</tr></thead>
+        <div className="flex items-center gap-2 border-b border-border px-4 py-2.5"><h3 className="text-[0.8125rem] font-bold">표지 요약</h3><span className="text-[0.71875rem] text-ink3">표지 분류별 매출 · 매입 · 이익</span><span className="flex-1" /><b className="tabular-nums">합계 1+2+3 (VAT 별도) {w(T.rev)}원</b></div>
+        <table className="w-full text-[0.78125rem]">
+          <thead className="border-b border-border bg-panel-alt"><tr><th className="px-4 py-2 text-left text-[0.71875rem] font-bold text-ink3">분류</th>{['매출 (원)', '매입 (원)', '이익 (원)', '이익률'].map((h) => <th key={h} className="px-4 py-2 text-right text-[0.71875rem] font-bold text-ink3">{h}</th>)}</tr></thead>
           <tbody>
             {L.map((l) => <tr key={l.cat} className="border-b border-border"><td className="px-4 py-1.5">{l.cat}</td><td className="px-4 py-1.5 text-right tabular-nums">{w(l.rev)}</td><td className="px-4 py-1.5 text-right tabular-nums">{w(l.buy)}</td><td className="px-4 py-1.5 text-right tabular-nums">{w(l.rev - l.buy)}</td><td className="px-4 py-1.5 text-right tabular-nums">{pctText(l.rev ? (l.rev - l.buy) / l.rev : null)}</td></tr>)}
             <tr className="bg-panel-alt font-bold"><td className="px-4 py-1.5">합계</td><td className="px-4 py-1.5 text-right tabular-nums">{w(T.rev)}</td><td className="px-4 py-1.5 text-right tabular-nums">{w(T.buy)}</td><td className="px-4 py-1.5 text-right tabular-nums">{w(T.rev - T.buy)}</td><td className="px-4 py-1.5 text-right tabular-nums">{pctText(T.rev ? (T.rev - T.buy) / T.rev : null)}</td></tr>
@@ -256,7 +256,7 @@ function QuoteEditor({ snap, today, projectId, cid, onBack }: { snap: PmSnapshot
 
       {E.kind === '정부지원' && (
         <section className={card}>
-          <div className="flex items-center gap-2 border-b border-border px-4 py-2.5"><h3 className="text-[13px] font-bold">사업비 현황</h3><span className="text-[11.5px] text-ink3">견적서 아래 표 · 재원 탭과 같은 계산</span></div>
+          <div className="flex items-center gap-2 border-b border-border px-4 py-2.5"><h3 className="text-[0.8125rem] font-bold">사업비 현황</h3><span className="text-[0.71875rem] text-ink3">견적서 아래 표 · 재원 탭과 같은 계산</span></div>
           <div className="space-y-2.5 px-4 py-3">
             <div className="grid gap-2.5 sm:grid-cols-4">
               <Fld label="지원 기준" span="sm:col-span-2">{sel(E.f.rule, [['', '자동 (사업구분 · 연도)'], ...snap.fundRules.map((r) => [r.id, ruleText(r) + (r.conf ? '' : ' (확인 필요)')] as const)], (v) => setF('rule', v), '지원 기준')}</Fld>
@@ -265,24 +265,24 @@ function QuoteEditor({ snap, today, projectId, cid, onBack }: { snap: PmSnapshot
               <Fld label="⑤ 클라우드 월 단가 (원)"><Num value={E.f.cloudMonthly} zero placeholder="예: 150,000 / 350,000(NHN)" onChange={(v) => setF('cloudMonthly', v ?? 0)} /></Fld>
               <Fld label="⑤ 클라우드 개월 수"><input type="number" min={0} className={inp} value={E.f.cloudM} onChange={(e) => setF('cloudM', qNum(e.target.value))} /></Fld>
             </div>
-            {!ov.solo && <div className="rounded-lg border border-teal/30 bg-teal-soft px-3 py-2 text-[12px] text-ink2">이 사업에는 다른 정부지원 계약({oth.map((x) => x.name).join(', ')})이 있어 <b>이 견적 금액만</b>으로 계산합니다. 사업에 넣어 둔 확정 금액 · 계획서 금액은 쓰지 않고, 저장해도 사업 재원은 바뀌지 않습니다. 사업 전체 재원은 사업별 수익 › 재원 탭에서 봅니다.</div>}
-            <table className="w-full text-[12.5px]">
-              <thead className="border-b border-border bg-panel-alt"><tr><th className="px-3 py-2 text-left text-[11.5px] font-bold text-ink3">구분</th><th className="px-3 py-2 text-right text-[11.5px] font-bold text-ink3">금액 (원)</th><th className="px-3 py-2 text-left text-[11.5px] font-bold text-ink3">기준</th></tr></thead>
+            {!ov.solo && <div className="rounded-lg border border-teal/30 bg-teal-soft px-3 py-2 text-[0.75rem] text-ink2">이 사업에는 다른 정부지원 계약({oth.map((x) => x.name).join(', ')})이 있어 <b>이 견적 금액만</b>으로 계산합니다. 사업에 넣어 둔 확정 금액 · 계획서 금액은 쓰지 않고, 저장해도 사업 재원은 바뀌지 않습니다. 사업 전체 재원은 사업별 수익 › 재원 탭에서 봅니다.</div>}
+            <table className="w-full text-[0.78125rem]">
+              <thead className="border-b border-border bg-panel-alt"><tr><th className="px-3 py-2 text-left text-[0.71875rem] font-bold text-ink3">구분</th><th className="px-3 py-2 text-right text-[0.71875rem] font-bold text-ink3">금액 (원)</th><th className="px-3 py-2 text-left text-[0.71875rem] font-bold text-ink3">기준</th></tr></thead>
               <tbody>{R.map((r) => (
                 <tr key={r.l} className={`border-b border-border last:border-b-0 ${r.b ? 'bg-panel-alt font-bold' : ''}`}>
-                  <td className="px-3 py-1.5">{r.l}</td><td className="px-3 py-1.5 text-right tabular-nums">{r.v == null ? <Tag tone="warn">확인 필요</Tag> : w(r.v)}</td><td className="px-3 py-1.5 text-[11.5px] font-normal text-ink2">{r.n}</td>
+                  <td className="px-3 py-1.5">{r.l}</td><td className="px-3 py-1.5 text-right tabular-nums">{r.v == null ? <Tag tone="warn">확인 필요</Tag> : w(r.v)}</td><td className="px-3 py-1.5 text-[0.71875rem] font-normal text-ink2">{r.n}</td>
                 </tr>
               ))}</tbody>
             </table>
             {F.planTot ? (Math.abs(F.planTot - F.total) >= 1000
-              ? <div className="text-[11.5px] font-bold text-amber">사업계획서 총괄 {w(F.planTot)}원과 {w(Math.abs(F.planTot - F.total))}원 다릅니다</div>
-              : <div className="text-[11.5px] font-bold text-ok">✓ 사업계획서 총괄과 같음</div>) : null}
+              ? <div className="text-[0.71875rem] font-bold text-amber">사업계획서 총괄 {w(F.planTot)}원과 {w(Math.abs(F.planTot - F.total))}원 다릅니다</div>
+              : <div className="text-[0.71875rem] font-bold text-ok">✓ 사업계획서 총괄과 같음</div>) : null}
           </div>
         </section>
       )}
 
       <section className={card}>
-        <div className="flex items-center gap-2 border-b border-border px-4 py-2.5"><h3 className="text-[13px] font-bold">Remarks</h3><span className="text-[11.5px] text-ink3">한 줄에 하나 · 비우면 회사 기본 문구 (1) 시스템별 설치 후 세금계산서 발행함 …)</span></div>
+        <div className="flex items-center gap-2 border-b border-border px-4 py-2.5"><h3 className="text-[0.8125rem] font-bold">Remarks</h3><span className="text-[0.71875rem] text-ink3">한 줄에 하나 · 비우면 회사 기본 문구 (1) 시스템별 설치 후 세금계산서 발행함 …)</span></div>
         <div className="px-4 py-3"><textarea className={inp} rows={3} value={q.remarks} aria-label="Remarks" onChange={(e) => setQ('remarks', e.target.value)} /></div>
       </section>
 

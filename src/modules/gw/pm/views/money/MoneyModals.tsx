@@ -45,7 +45,7 @@ export function FundModal({ short, F: FO, rec, fundId, rules, cfg, onSave, onClo
   const bad = (k: string) => err?.[1] === k;
   return (
     <Modal open onClose={onClose} width={640} title={`재원 수정 — ${short}`} footer={<Foot err={err?.[0] ?? ''} onClose={onClose} onSave={() => void save()} />}>
-      <p className="mb-3 text-[12px] text-ink2">지원 기준을 고르면 비율 · 상한으로 계산합니다. 사업계획서 · 협약서에 <b>확정 금액</b>이 있으면 넣어 주세요 (만원) — 계산값보다 우선합니다.</p>
+      <p className="mb-3 text-[0.75rem] text-ink2">지원 기준을 고르면 비율 · 상한으로 계산합니다. 사업계획서 · 협약서에 <b>확정 금액</b>이 있으면 넣어 주세요 (만원) — 계산값보다 우선합니다.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <F label="지원 기준" full>
           <select className={inp} value={v.rule} onChange={(e) => setV({ ...v, rule: e.target.value })}>
@@ -56,7 +56,7 @@ export function FundModal({ short, F: FO, rec, fundId, rules, cfg, onSave, onClo
         <F label="인력 현물 (만원)" bad={bad('man')}><input type="number" min={0} className={inp} value={v.man} onChange={(e) => setV({ ...v, man: e.target.value })} /></F>
         <F label={`클라우드 월 단가 (원, 비우면 ${cfg.cloudMonthly.toLocaleString()})`} bad={bad('cloudMo')}><input type="number" min={0} className={inp} value={v.cloudMo} onChange={(e) => setV({ ...v, cloudMo: e.target.value })} /></F>
         <F label={`클라우드 개월 수 (비우면 ${cfg.cloudMonths})`} bad={bad('cloudM')}><input type="number" min={0} className={inp} value={v.cloudM} onChange={(e) => setV({ ...v, cloudM: e.target.value })} /></F>
-        <div className="border-t border-border pt-2 text-[12px] font-bold text-ink sm:col-span-2">확정 금액 (만원) <span className="font-normal text-ink3">비우면 계산값 사용</span></div>
+        <div className="border-t border-border pt-2 text-[0.75rem] font-bold text-ink sm:col-span-2">확정 금액 (만원) <span className="font-normal text-ink3">비우면 계산값 사용</span></div>
         {FUND_SRC.map(([k, nm]) => (
           <F key={k} label={`${nm} 확정`} bad={bad(`x${k}`)}><input type="number" min={0} className={inp} value={v.fix[k]} onChange={(e) => setV({ ...v, fix: { ...v.fix, [k]: e.target.value } })} /></F>
         ))}
@@ -81,7 +81,7 @@ export function PayModal({ p, projectId, cs, onSave, onRemove, onClose }: { p: P
   const bad = (k: string) => err?.[1] === k;
   return (
     <Modal open onClose={onClose} width={600} title={p ? '대금 단계 수정' : '대금 단계 추가'} footer={<Foot lock={lock} err={err?.[0] ?? ''} onDel={p ? () => void onRemove(p.id) : undefined} onClose={onClose} onSave={() => void save()} />}>
-      <p className="mb-3 text-[12px] text-ink2">금액을 비우면 계약 매출 × 비율로 계산합니다. 세금계산서 발행일 · 입금일을 넣으면 월별 손익에 매출로 잡힙니다.</p>
+      <p className="mb-3 text-[0.75rem] text-ink2">금액을 비우면 계약 매출 × 비율로 계산합니다. 세금계산서 발행일 · 입금일을 넣으면 월별 손익에 매출로 잡힙니다.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <F label="계약" bad={bad('cid')}><select className={inp} value={v.cid} onChange={(e) => set('cid', e.target.value)}>{cs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></F>
         <F label="단계" req bad={bad('name')}><input className={inp} value={v.name} placeholder="예: 선급금 50%" onChange={(e) => set('name', e.target.value)} /></F>
@@ -110,7 +110,7 @@ export function CostModal({ c, projectId, short, today, onSave, onRemove, onClos
   const bad = (k: string) => err?.[1] === k;
   return (
     <Modal open onClose={onClose} width={600} title={c ? '원가 변경 수정' : `원가 변경 등록 — ${short}`} footer={<Foot lock={lock} err={err?.[0] ?? ''} onDel={c ? () => void onRemove(c.id) : undefined} onClose={onClose} onSave={() => void save()} />}>
-      <p className="mb-3 text-[12px] text-ink2">최종 견적서 매입과 달라진 금액만 넣습니다. 늘면 +, 줄면 − (예: 장비 추가 +300, 수량 축소 −120).</p>
+      <p className="mb-3 text-[0.75rem] text-ink2">최종 견적서 매입과 달라진 금액만 넣습니다. 늘면 +, 줄면 − (예: 장비 추가 +300, 수량 축소 −120).</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <F label="날짜" req bad={bad('date')}><input type="date" className={inp} value={v.date} onChange={(e) => set('date', e.target.value)} /></F>
         <F label="분류"><select className={inp} value={v.cat} onChange={(e) => set('cat', e.target.value)}>{COST_CATS.map((x) => <option key={x}>{x}</option>)}</select></F>
@@ -139,12 +139,12 @@ export function OhModal({ m, oh, cfg, onSave, onClose }: { m: string; oh: readon
   const bad = (k: string) => err?.[1] === k;
   return (
     <Modal open onClose={onClose} width={600} title="간접비 입력 (회사 공통 비용)" footer={<Foot err={err?.[0] ?? ''} onClose={onClose} onSave={() => void save()} />}>
-      <p className="mb-3 text-[12px] text-ink2">사업에 직접 들어가지 않는 회사 비용(관리직 급여, 임대료, 공통 운영비 등)을 달마다 넣습니다. 비워 두면 [단가 · 계산 기준]의 <b>기본 월 간접비</b>를 씁니다. 무엇을 넣을지는 재무 확인 필요.</p>
+      <p className="mb-3 text-[0.75rem] text-ink2">사업에 직접 들어가지 않는 회사 비용(관리직 급여, 임대료, 공통 운영비 등)을 달마다 넣습니다. 비워 두면 [단가 · 계산 기준]의 <b>기본 월 간접비</b>를 씁니다. 무엇을 넣을지는 재무 확인 필요.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <F label="달 (YYYY-MM)" req bad={bad('m')}><input className={inp} value={v.m} placeholder="예: 2026-11" onChange={(e) => set('m', e.target.value)} /></F>
         <F label="이 달 간접비 (만원)" bad={bad('amt')}><input type="number" min={0} step={0.1} className={inp} value={v.amt} onChange={(e) => set('amt', e.target.value)} /></F>
         <F label="내용" full><input className={inp} value={v.memo} placeholder="예: 관리직 급여 3명 + 사무실 임대료" onChange={(e) => set('memo', e.target.value)} /></F>
-        <div className="border-t border-border pt-2 text-[12px] font-bold text-ink sm:col-span-2">기본값</div>
+        <div className="border-t border-border pt-2 text-[0.75rem] font-bold text-ink sm:col-span-2">기본값</div>
         <F label="기본 월 간접비 (만원) — 입력 안 한 지난달에 적용" full bad={bad('def')}><input type="number" min={0} step={0.1} className={inp} value={v.def} onChange={(e) => set('def', e.target.value)} /></F>
       </div>
     </Modal>

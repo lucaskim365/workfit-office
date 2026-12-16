@@ -226,13 +226,13 @@ export default function MobileApprovalDetail() {
     <div className="flex h-full flex-col" style={{ background: '#f0f4f8' }}>
       <header className="m-header flex shrink-0 items-center justify-between px-3 py-3 text-white">
         <div className="flex items-center gap-2">
-          <button onClick={back} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[18px] hover:bg-white/10">←</button>
-          <span className="text-[15px] font-bold">전자결재 상세</span>
+          <button onClick={back} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[1.125rem] hover:bg-white/10">←</button>
+          <span className="text-[0.9375rem] font-bold">전자결재 상세</span>
         </div>
         {doc && (
           <button
             onClick={() => setViewMode((m) => (m === 'compact' ? 'original' : 'compact'))}
-            className="rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-bold hover:bg-white/20 transition-all select-none active:scale-95"
+            className="rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-[0.6875rem] font-bold hover:bg-white/20 transition-all select-none active:scale-95"
           >
             {viewMode === 'compact' ? '📄 원본문서 보기' : '📱 컴팩트 보기'}
           </button>
@@ -240,17 +240,17 @@ export default function MobileApprovalDetail() {
       </header>
 
       {!doc ? (
-        <div className="grid flex-1 place-items-center text-[12px] text-ink3">문서를 불러오는 중…</div>
+        <div className="grid flex-1 place-items-center text-[0.75rem] text-ink3">문서를 불러오는 중…</div>
       ) : !canAccessDocument && postReadQuery.isLoading ? (
-        <div className="grid flex-1 place-items-center text-[12px] text-ink3">열람 권한 확인 중…</div>
+        <div className="grid flex-1 place-items-center text-[0.75rem] text-ink3">열람 권한 확인 중…</div>
       ) : !canAccessDocument ? (
         <div className="flex-1 p-6 flex flex-col items-center justify-center text-center space-y-3 bg-white m-4 rounded-xl border border-black/10">
-          <div className="text-[32px]">🛡️</div>
-          <div className="text-[14px] font-bold text-ink" style={{ color: '#101830' }}>열람할 수 없는 보안 문서입니다.</div>
-          <div className="text-[11.5px] text-ink3 max-w-xs leading-relaxed">
+          <div className="text-[2rem]">🛡️</div>
+          <div className="text-[0.875rem] font-bold text-ink" style={{ color: '#101830' }}>열람할 수 없는 보안 문서입니다.</div>
+          <div className="text-[0.71875rem] text-ink3 max-w-xs leading-relaxed">
             본 문서는 <span className="font-semibold text-danger">[{doc.securityLevel ?? '대외비'}]</span> 보안 등급 문서로 지정되어 모바일 PWA에서의 접근 권한이 제한되어 있습니다.
           </div>
-          <button onClick={back} className="mt-2 rounded-lg bg-[#2563eb] px-4 py-2 text-[12.5px] font-semibold text-white">뒤로가기</button>
+          <button onClick={back} className="mt-2 rounded-lg bg-[#2563eb] px-4 py-2 text-[0.78125rem] font-semibold text-white">뒤로가기</button>
         </div>
       ) : (
         <>
@@ -273,7 +273,7 @@ export default function MobileApprovalDetail() {
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); setZoomIn((z) => !z); }}
-                  className="rounded-full bg-[#2563eb] px-3 py-2 text-[10.5px] font-extrabold text-white shadow-xl active:scale-95 transition-all select-none border border-white/10 flex items-center gap-1"
+                  className="rounded-full bg-[#2563eb] px-3 py-2 text-[0.65625rem] font-extrabold text-white shadow-xl active:scale-95 transition-all select-none border border-white/10 flex items-center gap-1"
                 >
                   {zoomIn ? (
                     <>
@@ -292,11 +292,11 @@ export default function MobileApprovalDetail() {
               {/* 문서 헤더 카드 */}
               <Card>
                 <div className="flex items-center gap-1.5">
-                  <span className="rounded-md px-1.5 py-0.5 text-[10px] font-bold" style={{ background: '#dbeafe', color: '#1e40af' }}>{doc.docType}</span>
-                  <span className="rounded-md px-1.5 py-0.5 text-[10px] font-bold" style={{ background: `${statusColor(doc.status)}1f`, color: statusColor(doc.status) }}>{doc.status}</span>
-                  <span className="ml-auto text-[11px] tabular-nums text-ink3">{docNoOf(doc)}</span>
+                  <span className="rounded-md px-1.5 py-0.5 text-[0.625rem] font-bold" style={{ background: '#dbeafe', color: '#1e40af' }}>{doc.docType}</span>
+                  <span className="rounded-md px-1.5 py-0.5 text-[0.625rem] font-bold" style={{ background: `${statusColor(doc.status)}1f`, color: statusColor(doc.status) }}>{doc.status}</span>
+                  <span className="ml-auto text-[0.6875rem] tabular-nums text-ink3">{docNoOf(doc)}</span>
                 </div>
-                <div className="mt-2.5 text-[17px] font-bold" style={{ color: '#101830' }}>{doc.title}</div>
+                <div className="mt-2.5 text-[1.0625rem] font-bold" style={{ color: '#101830' }}>{doc.title}</div>
                 <div className="my-3 h-px bg-black/10" />
                 <InfoRow label="기안자" value={`${doc.drafterName || nameOf(doc.drafterId)}${doc.drafterDept ? ` (${doc.drafterDept})` : ''}`} />
                 <InfoRow label="기안일시" value={fmtDocDate(doc.submittedAt ?? doc.createdAt)} />
@@ -315,10 +315,10 @@ export default function MobileApprovalDetail() {
               {/* 선조치 결재(사후 감사 대상) 카드 */}
               {doc.isPostApproval && (
                 <div className="rounded-xl border border-rose-200 bg-rose-50/30 p-4 space-y-2.5">
-                  <div className="flex items-center gap-1.5 text-[13px] font-bold text-rose-800">
+                  <div className="flex items-center gap-1.5 text-[0.8125rem] font-bold text-rose-800">
                     <span>🚨 사후 감사 대상 (선조치 결재)</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-[11.5px] border-b border-rose-100 pb-2">
+                  <div className="grid grid-cols-2 gap-2 text-[0.71875rem] border-b border-rose-100 pb-2">
                     <div>
                       <span className="text-rose-700/80">선조치 일시: </span>
                       <span className="font-semibold text-rose-900">{doc.postApprovedAt ? fmtDocDate(doc.postApprovedAt) : '—'}</span>
@@ -329,13 +329,13 @@ export default function MobileApprovalDetail() {
                     </div>
                   </div>
                   {doc.postApprovalActionTaken && (
-                    <div className="text-[11.5px]">
+                    <div className="text-[0.71875rem]">
                       <div className="font-bold text-rose-800">1. 선조치 내용 및 결과</div>
                       <div className="mt-0.5 rounded bg-white p-2 border border-rose-100/70 whitespace-pre-wrap wrap-anywhere text-ink leading-relaxed">{doc.postApprovalActionTaken}</div>
                     </div>
                   )}
                   {doc.postApprovalNecessity && (
-                    <div className="text-[11.5px]">
+                    <div className="text-[0.71875rem]">
                       <div className="font-bold text-rose-800">2. 긴급성 및 불가피성 소명</div>
                       <div className="mt-0.5 rounded bg-white p-2 border border-rose-100/70 whitespace-pre-wrap wrap-anywhere text-ink leading-relaxed">{doc.postApprovalNecessity}</div>
                     </div>
@@ -345,7 +345,7 @@ export default function MobileApprovalDetail() {
 
               {/* 결재선 타임라인 */}
               <div>
-                <div className="mb-2 text-[14px] font-bold" style={{ color: '#101830' }}>결재선</div>
+                <div className="mb-2 text-[0.875rem] font-bold" style={{ color: '#101830' }}>결재선</div>
                 <Card>
                   <div className="flex flex-col gap-2">
                     {(() => {
@@ -373,11 +373,11 @@ export default function MobileApprovalDetail() {
                           return (
                             <div key={g.key} className="flex items-start gap-2.5 py-0.5">
                               {/* 박스 바깥 좌측에 위치할 단일 대표 순번 원 */}
-                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white mt-3" style={{ background: '#8b5cf6' }}>
+                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.6875rem] font-bold text-white mt-3" style={{ background: '#8b5cf6' }}>
                                 {g.steps[0].seq}
                               </span>
                               {/* 병렬 묶음 박스 */}
-                              <div className="flex-1 min-w-0 rounded-2xl border border-[#d0e6f7] bg-[#f8fbfe]/60 p-3 space-y-1 shadow-[0_2px_8px_rgba(30,50,90,0.015)]">
+                              <div className="flex-1 min-w-0 rounded-2xl border border-[#d0e6f7] bg-[#f8fbfe]/60 p-3 space-y-1 shadow-[0_0.125rem_0.5rem_rgba(30,50,90,0.015)]">
                                 {g.steps.map((s) => (
                                   <StepRow key={s.seq} doc={doc} step={s} name={nameOf(s.approverId, s.approverName)} hideSeq={true} users={users} />
                                 ))}
@@ -395,7 +395,7 @@ export default function MobileApprovalDetail() {
 
               {/* 본문 */}
               <div>
-                <div className="mb-2 text-[14px] font-bold" style={{ color: '#101830' }}>본문</div>
+                <div className="mb-2 text-[0.875rem] font-bold" style={{ color: '#101830' }}>본문</div>
                 <Card>
                   {isSheetDoc(doc.fieldValues) ? (
                     // 시트 서식 문서 — PC 문서 보기와 같은 부품을 휴대폰 폭에 맞춰 줄여 그린다
@@ -406,13 +406,13 @@ export default function MobileApprovalDetail() {
 
                   {/* 맺음말 격식 보완 — 문서 머리 전체(맺음말 포함)가 든 시트 문서는 시트 안에 있으므로 뺀다 */}
                   <div className={`mt-4 pt-3 border-t border-black/5 text-center ${isSheetDoc(doc.fieldValues) && sheetFullHeader ? 'hidden' : ''}`}>
-                    <div className="text-[11.5px] italic text-ink3 leading-relaxed">
+                    <div className="text-[0.71875rem] italic text-ink3 leading-relaxed">
                       {form?.closing || FALLBACK_CLOSING[doc.docType] || '위와 같이 신청하오니 재가하여 주시기 바랍니다.'}
                     </div>
-                    <div className="mt-3.5 text-[11px] font-bold text-ink2 tabular-nums">
+                    <div className="mt-3.5 text-[0.6875rem] font-bold text-ink2 tabular-nums">
                       {fmtDocDate(doc.submittedAt ?? doc.createdAt)}
                     </div>
-                    <div className="mt-1 text-[12px] font-bold text-ink" style={{ color: '#101830' }}>
+                    <div className="mt-1 text-[0.75rem] font-bold text-ink" style={{ color: '#101830' }}>
                       기안자: {doc.drafterName || nameOf(doc.drafterId)}
                     </div>
                   </div>
@@ -422,7 +422,7 @@ export default function MobileApprovalDetail() {
               {/* 첨부파일 */}
               {doc.attachments && doc.attachments.length > 0 && (
                 <div>
-                  <div className="mb-2 text-[14px] font-bold" style={{ color: '#101830' }}>첨부파일</div>
+                  <div className="mb-2 text-[0.875rem] font-bold" style={{ color: '#101830' }}>첨부파일</div>
                   <Card>
                     <div className="flex flex-col gap-2">
                       {doc.attachments.map((file, idx) => (
@@ -430,12 +430,12 @@ export default function MobileApprovalDetail() {
                           key={idx}
                           type="button"
                           onClick={() => void downloadFile(file.url, file.name)}
-                          className="flex items-center justify-between rounded-lg border border-black/5 bg-black/[0.02] px-3 py-2 text-[12.5px] hover:bg-black/[0.04] active:scale-[0.99] transition-all text-left w-full cursor-pointer"
+                          className="flex items-center justify-between rounded-lg border border-black/5 bg-black/[0.02] px-3 py-2 text-[0.78125rem] hover:bg-black/[0.04] active:scale-[0.99] transition-all text-left w-full cursor-pointer"
                         >
                           <span className="font-semibold text-ink truncate mr-2 flex items-center gap-1">
                             <Paperclip size={12} className="shrink-0 text-ink3" /> {file.name}
                           </span>
-                          <span className="shrink-0 text-[11px] font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded">다운로드</span>
+                          <span className="shrink-0 text-[0.6875rem] font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded">다운로드</span>
                         </button>
                       ))}
                     </div>
@@ -453,7 +453,7 @@ export default function MobileApprovalDetail() {
                   type="button"
                   onClick={() => openDecisionModal('반려')}
                   disabled={busy}
-                  className="flex-1 rounded-xl border border-[#e0483b]/40 bg-red-50/40 py-3 text-[15px] font-bold text-[#e0483b] active:scale-[0.98] transition-all disabled:opacity-50 shadow-xs"
+                  className="flex-1 rounded-xl border border-[#e0483b]/40 bg-red-50/40 py-3 text-[0.9375rem] font-bold text-[#e0483b] active:scale-[0.98] transition-all disabled:opacity-50 shadow-xs"
                 >
                   반려
                 </button>
@@ -461,7 +461,7 @@ export default function MobileApprovalDetail() {
                   type="button"
                   onClick={() => openDecisionModal('승인')}
                   disabled={busy}
-                  className="flex-1 rounded-xl py-3 text-[15px] font-bold text-white active:scale-[0.98] transition-all disabled:opacity-50 shadow-sm"
+                  className="flex-1 rounded-xl py-3 text-[0.9375rem] font-bold text-white active:scale-[0.98] transition-all disabled:opacity-50 shadow-sm"
                   style={{ background: '#16a34a' }}
                 >
                   승인
@@ -477,7 +477,7 @@ export default function MobileApprovalDetail() {
                 type="button"
                 onClick={() => setShowRecallModal(true)}
                 disabled={busy}
-                className="w-full rounded-xl border border-amber-500/40 bg-amber-50 py-3 text-[15px] font-bold text-amber-700 active:scale-[0.98] transition-all disabled:opacity-50 shadow-xs"
+                className="w-full rounded-xl border border-amber-500/40 bg-amber-50 py-3 text-[0.9375rem] font-bold text-amber-700 active:scale-[0.98] transition-all disabled:opacity-50 shadow-xs"
               >
                 {approvedApprovers.length > 0 ? '결재 회수' : '회수'}
               </button>
@@ -487,7 +487,7 @@ export default function MobileApprovalDetail() {
           {/* 반려·회수 문서인 경우 하단 안내바 */}
           {!myTurn && (doc.status === '반려' || doc.status === '긴급 조치 사후 검토 반려' || doc.status === '시행반송' || doc.status === '회수') && (
             <div className="shrink-0 border-t border-slate-200/80 bg-slate-50/90 p-3.5 text-center shadow-xs" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-              <p className="text-[12px] text-slate-600 flex items-center justify-center gap-1.5 font-medium">
+              <p className="text-[0.75rem] text-slate-600 flex items-center justify-center gap-1.5 font-medium">
                 <Info size={15} className="text-blue-500 shrink-0" strokeWidth={2.2} />
                 <span>{doc.status === '회수' ? '회수' : '반려'} 문서의 <strong className="text-slate-800 font-bold">편집 및 재상신</strong>은 <strong className="text-blue-600 font-bold">PC 웹</strong>에서 진행해 주시기 바랍니다.</span>
               </p>
@@ -530,7 +530,7 @@ export default function MobileApprovalDetail() {
                   <CheckCircle2 size={18} className="text-[#16a34a]" />
                 )}
                 <span
-                  className="text-[15px] font-extrabold"
+                  className="text-[0.9375rem] font-extrabold"
                   style={{ color: modalDecision === '반려' ? '#b91c1c' : '#15803d' }}
                 >
                   {modalDecision === '반려'
@@ -551,21 +551,21 @@ export default function MobileApprovalDetail() {
             {/* 본문 */}
             <div className="p-5 space-y-3.5">
               <div className="rounded-xl bg-slate-50 p-3 border border-slate-100">
-                <div className="text-[11px] font-semibold text-slate-500">문서 제목</div>
-                <div className="text-[13px] font-bold text-[#101830] truncate mt-0.5">{doc.title}</div>
+                <div className="text-[0.6875rem] font-semibold text-slate-500">문서 제목</div>
+                <div className="text-[0.8125rem] font-bold text-[#101830] truncate mt-0.5">{doc.title}</div>
               </div>
 
-              <p className="text-[12px] text-slate-600 leading-relaxed">
+              <p className="text-[0.75rem] text-slate-600 leading-relaxed">
                 {modalDecision === '반려'
                   ? '이 결재 문서를 반려하시겠습니까? 기안자가 확인할 수 있도록 사유를 반드시 입력해 주세요.'
                   : '이 결재 문서를 승인하시겠습니까? 필요한 경우 의견을 남기실 수 있습니다.'}
               </p>
 
               <div>
-                <label className="block text-[11.5px] font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                <label className="block text-[0.71875rem] font-bold text-slate-700 mb-1.5 flex items-center justify-between">
                   <span>{modalDecision === '반려' ? '반려 사유' : '결재 의견'}</span>
                   <span
-                    className={`text-[10.5px] font-medium ${
+                    className={`text-[0.65625rem] font-medium ${
                       modalDecision === '반려' ? 'text-red-500 font-bold' : 'text-slate-400'
                     }`}
                   >
@@ -582,7 +582,7 @@ export default function MobileApprovalDetail() {
                   }
                   rows={3}
                   autoFocus
-                  className={`w-full resize-none rounded-xl border p-3 text-[13px] text-[#101830] outline-none transition-all placeholder:text-slate-400 ${
+                  className={`w-full resize-none rounded-xl border p-3 text-[0.8125rem] text-[#101830] outline-none transition-all placeholder:text-slate-400 ${
                     modalDecision === '반려'
                       ? 'border-red-200 focus:border-red-500 focus:ring-2 focus:ring-red-100'
                       : 'border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
@@ -597,7 +597,7 @@ export default function MobileApprovalDetail() {
                 type="button"
                 onClick={closeDecisionModal}
                 disabled={busy}
-                className="flex-1 rounded-xl bg-slate-200/80 py-2.5 text-[13.5px] font-bold text-slate-700 hover:bg-slate-300 active:scale-95 transition-all disabled:opacity-50"
+                className="flex-1 rounded-xl bg-slate-200/80 py-2.5 text-[0.84375rem] font-bold text-slate-700 hover:bg-slate-300 active:scale-95 transition-all disabled:opacity-50"
               >
                 취소
               </button>
@@ -605,7 +605,7 @@ export default function MobileApprovalDetail() {
                 type="button"
                 onClick={confirmDecision}
                 disabled={busy || (modalDecision === '반려' && !modalComment.trim())}
-                className={`flex-1 rounded-xl py-2.5 text-[13.5px] font-bold text-white active:scale-95 transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`flex-1 rounded-xl py-2.5 text-[0.84375rem] font-bold text-white active:scale-95 transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed ${
                   modalDecision === '반려'
                     ? 'bg-[#e0483b] hover:bg-red-600'
                     : 'bg-[#16a34a] hover:bg-green-700'
@@ -628,14 +628,14 @@ export default function MobileApprovalDetail() {
 }
 
 function Card({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_4px_20px_rgba(30,50,90,0.03)]">{children}</div>;
+  return <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_0.25rem_1.25rem_rgba(30,50,90,0.03)]">{children}</div>;
 }
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start gap-2 py-0.5">
-      <span className="w-16 shrink-0 text-[12.5px] text-ink3">{label}</span>
-      <span className="flex-1 text-[12.5px] font-semibold text-ink">{value}</span>
+      <span className="w-16 shrink-0 text-[0.78125rem] text-ink3">{label}</span>
+      <span className="flex-1 text-[0.78125rem] font-semibold text-ink">{value}</span>
     </div>
   );
 }
@@ -684,22 +684,22 @@ function StepRow({ doc, step, name, hideSeq, users }: { doc: ApprovalDoc; step: 
   return (
     <div className="flex items-center gap-2.5 py-1.5">
       {!hideSeq && (
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white transition-colors" style={{ background: color }}>
+        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.6875rem] font-bold text-white transition-colors" style={{ background: color }}>
           {step.seq}
         </span>
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="shrink-0 text-[10px] font-bold text-ink3" style={{ color: step.kind === '합의' ? '#8b5cf6' : undefined }}>{step.kind}</span>
-          <span className="truncate text-[12.5px] font-bold text-ink">
+          <span className="shrink-0 text-[0.625rem] font-bold text-ink3" style={{ color: step.kind === '합의' ? '#8b5cf6' : undefined }}>{step.kind}</span>
+          <span className="truncate text-[0.78125rem] font-bold text-ink">
             {name}
             {position ? ` ${position}` : ''}
           </span>
         </div>
-        {step.comment && <div className="mt-0.5 truncate text-[11px] italic text-ink3">“{step.comment}”</div>}
+        {step.comment && <div className="mt-0.5 truncate text-[0.6875rem] italic text-ink3">“{step.comment}”</div>}
       </div>
       <span
-        className="shrink-0 rounded-md px-2 py-0.5 text-[10.5px] font-bold transition-all"
+        className="shrink-0 rounded-md px-2 py-0.5 text-[0.65625rem] font-bold transition-all"
         style={{ background: `${color}1a`, color: color }}
       >
         {badgeText}
@@ -818,7 +818,7 @@ function ApprovalBody({
       const pushSection = () => {
         if (f.section && f.section !== lastSection) {
           rows.push(
-            <div key={`sec-${f.key}`} className="pb-1.5 pt-2.5 text-[12.5px] font-bold" style={{ color: '#101830' }}>
+            <div key={`sec-${f.key}`} className="pb-1.5 pt-2.5 text-[0.78125rem] font-bold" style={{ color: '#101830' }}>
               {f.section}
             </div>,
           );
@@ -844,7 +844,7 @@ function ApprovalBody({
         pushSection();
         rows.push(
           <div key={f.key} className="py-1.5">
-            {f.label && <div className="mb-1 text-[11.5px] text-ink3">{f.label}</div>}
+            {f.label && <div className="mb-1 text-[0.71875rem] text-ink3">{f.label}</div>}
             {tbl}
           </div>,
         );
@@ -860,11 +860,11 @@ function ApprovalBody({
       if (f.type === '장문' || f.key === bodyKey) {
         rows.push(
           <div key={f.key} className="py-1.5">
-            <div className="mb-1 text-[11.5px] text-ink3 flex items-center gap-1">
+            <div className="mb-1 text-[0.71875rem] text-ink3 flex items-center gap-1">
               {f.label}
-              {isBlurred && <span className="text-[9px] font-bold text-amber-600 bg-amber-500/10 px-1 py-0.2 rounded">🔒 보안</span>}
+              {isBlurred && <span className="text-[0.5625rem] font-bold text-amber-600 bg-amber-500/10 px-1 py-0.2 rounded">🔒 보안</span>}
             </div>
-            <div className={`whitespace-pre-line break-words text-[13px] leading-relaxed text-ink ${isBlurred ? 'blur-xs select-none opacity-60' : ''}`} style={{ overflowWrap: 'anywhere' }}>
+            <div className={`whitespace-pre-line break-words text-[0.8125rem] leading-relaxed text-ink ${isBlurred ? 'blur-xs select-none opacity-60' : ''}`} style={{ overflowWrap: 'anywhere' }}>
               {text}
             </div>
           </div>,
@@ -872,24 +872,24 @@ function ApprovalBody({
       } else {
         rows.push(
           <div key={f.key} className="flex items-start gap-2 py-1">
-            <span className="w-20 shrink-0 text-[12.5px] text-ink3">{f.label}</span>
-            <span className={`min-w-0 flex-1 whitespace-pre-line break-words text-[12.5px] font-semibold text-ink ${isBlurred ? 'blur-xs select-none opacity-60' : ''}`} style={{ overflowWrap: 'anywhere' }}>
+            <span className="w-20 shrink-0 text-[0.78125rem] text-ink3">{f.label}</span>
+            <span className={`min-w-0 flex-1 whitespace-pre-line break-words text-[0.78125rem] font-semibold text-ink ${isBlurred ? 'blur-xs select-none opacity-60' : ''}`} style={{ overflowWrap: 'anywhere' }}>
               {text}
             </span>
-            {isBlurred && <span className="shrink-0 text-[9px] font-bold text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded">🔒 보안</span>}
+            {isBlurred && <span className="shrink-0 text-[0.5625rem] font-bold text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded">🔒 보안</span>}
           </div>,
         );
       }
     }
   } else if (plainBody) {
     rows.push(
-      <div key="body" className="whitespace-pre-line break-words text-[13px] leading-relaxed text-ink" style={{ overflowWrap: 'anywhere' }}>
+      <div key="body" className="whitespace-pre-line break-words text-[0.8125rem] leading-relaxed text-ink" style={{ overflowWrap: 'anywhere' }}>
         {plainBody}
       </div>,
     );
   }
 
-  if (rows.length === 0) return <div className="text-[13px] text-ink">(본문 없음)</div>;
+  if (rows.length === 0) return <div className="text-[0.8125rem] text-ink">(본문 없음)</div>;
   return (
     <SealMarkProvider markId={sealMarkIdOf(form?.fields)}>
       <div className="flex flex-col">{rows}</div>

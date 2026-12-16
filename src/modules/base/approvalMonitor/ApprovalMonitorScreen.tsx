@@ -91,7 +91,7 @@ export default function ApprovalMonitorScreen() {
   // 권한 안내는 훅을 모두 부른 뒤에 — 훅보다 먼저 돌아가면 훅 순서 규칙을 어긴다
   if (!canAccess('/base/approval-monitor')) {
     return (
-      <div className="flex h-[calc(100vh/var(--font-scale,1)-130px)] items-center justify-center p-6">
+      <div className="flex h-[calc(100vh-8.125rem)] items-center justify-center p-6">
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-panel p-8 text-center max-w-md shadow-sm">
           <h2 className="text-base font-bold text-ink">접근 권한 제한</h2>
           <p className="text-xs leading-relaxed text-ink2">
@@ -119,7 +119,7 @@ export default function ApprovalMonitorScreen() {
               <button
                 key={t}
                 onClick={() => { setTab(t); setPage(1); }}
-                className={`rounded-lg px-3 py-1.5 text-[11.5px] font-bold transition-all ${
+                className={`rounded-lg px-3 py-1.5 text-[0.71875rem] font-bold transition-all ${
                   tab === t ? 'bg-teal text-white shadow-sm' : 'text-ink2 hover:bg-panel-alt'
                 }`}
               >
@@ -136,7 +136,7 @@ export default function ApprovalMonitorScreen() {
                 value={q}
                 onChange={(e) => { setQ(e.target.value); setPage(1); }}
                 placeholder="기안자, 문서제목, 문서유형, 문서번호 검색..."
-                className="w-full bg-transparent text-[11.5px] text-ink outline-none placeholder:text-ink3"
+                className="w-full bg-transparent text-[0.71875rem] text-ink outline-none placeholder:text-ink3"
               />
               {q && (
                 <button onClick={() => { setQ(''); setPage(1); }} className="text-ink3 hover:text-ink cursor-pointer">
@@ -149,11 +149,11 @@ export default function ApprovalMonitorScreen() {
           {/* 테이블 리스트 (높이 고정 제거로 15개 행이 한 번에 표시됨) */}
           <div className="w-full">
             {isLoading ? (
-              <div className="py-12 text-center text-[12px] text-ink3">로딩 중…</div>
+              <div className="py-12 text-center text-[0.75rem] text-ink3">로딩 중…</div>
             ) : filtered.length === 0 ? (
-              <div className="py-12 text-center text-[12px] text-ink3">조건에 일치하는 결재 문서가 없습니다.</div>
+              <div className="py-12 text-center text-[0.75rem] text-ink3">조건에 일치하는 결재 문서가 없습니다.</div>
             ) : (
-              <table className="w-full border-collapse text-left text-[11.5px]">
+              <table className="w-full border-collapse text-left text-[0.71875rem]">
                 <thead className="bg-panel-alt/90 border-b border-border font-bold text-ink2">
                   <tr>
                     <th className="px-4 py-2.5">문서번호</th>
@@ -179,12 +179,12 @@ export default function ApprovalMonitorScreen() {
                       >
                         <td className="px-4 py-3 font-semibold tabular-nums text-ink">{d.docNo || '—'}</td>
                         <td className="px-4 py-3 text-ink2">{d.docType}</td>
-                        <td className="px-4 py-3 font-semibold text-ink truncate max-w-[480px]" title={d.title}>
+                        <td className="px-4 py-3 font-semibold text-ink truncate max-w-[30rem]" title={d.title}>
                           {d.title}
                         </td>
                         <td className="px-4 py-3 text-ink2 font-medium">
                           {nameOf(d.drafterId)}
-                          <span className="text-[10px] text-ink3 ml-1">({d.drafterDept || '—'})</span>
+                          <span className="text-[0.625rem] text-ink3 ml-1">({d.drafterDept || '—'})</span>
                         </td>
                         <td className="px-4 py-3 text-ink3 tabular-nums">
                           {formatDateTime(d.submittedAt ?? d.createdAt)}
@@ -193,7 +193,7 @@ export default function ApprovalMonitorScreen() {
                           {getWaitingApprovers(d)}
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold ${st.bg} ${st.text}`}>
+                          <span className={`inline-block rounded-full px-2 py-0.5 text-[0.625rem] font-extrabold ${st.bg} ${st.text}`}>
                             {d.status}
                           </span>
                         </td>
@@ -207,7 +207,7 @@ export default function ApprovalMonitorScreen() {
 
           {/* 하단 페이지네이션 바 */}
           <div className="flex items-center justify-between border-t border-border bg-panel-alt/40 px-4 py-2.5 shrink-0">
-            <span className="text-[11px] font-medium text-ink3">
+            <span className="text-[0.6875rem] font-medium text-ink3">
               전체 <strong className="text-ink font-bold">{filtered.length}</strong>건 (페이지 {page}/{totalPages})
             </span>
 
@@ -216,7 +216,7 @@ export default function ApprovalMonitorScreen() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded-lg border border-border bg-panel px-2.5 py-1 text-[11px] font-bold text-ink2 hover:bg-panel-alt disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="rounded-lg border border-border bg-panel px-2.5 py-1 text-[0.6875rem] font-bold text-ink2 hover:bg-panel-alt disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
                 ◀ 이전
               </button>
@@ -226,7 +226,7 @@ export default function ApprovalMonitorScreen() {
                   key={pNum}
                   type="button"
                   onClick={() => setPage(pNum)}
-                  className={`h-7 w-7 rounded-lg text-[11.5px] font-bold transition-all ${
+                  className={`h-7 w-7 rounded-lg text-[0.71875rem] font-bold transition-all ${
                     page === pNum
                       ? 'bg-teal text-white shadow-2xs'
                       : 'border border-border/80 bg-panel text-ink2 hover:bg-panel-alt'
@@ -240,7 +240,7 @@ export default function ApprovalMonitorScreen() {
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="rounded-lg border border-border bg-panel px-2.5 py-1 text-[11px] font-bold text-ink2 hover:bg-panel-alt disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="rounded-lg border border-border bg-panel px-2.5 py-1 text-[0.6875rem] font-bold text-ink2 hover:bg-panel-alt disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
                 다음 ▶
               </button>
@@ -269,11 +269,11 @@ export default function ApprovalMonitorScreen() {
         return (
           <>
             <div className="flex items-center justify-between border-b border-border pb-1.5 shrink-0">
-              <span className="text-[12px] font-bold text-ink flex items-center gap-1.5">
+              <span className="text-[0.75rem] font-bold text-ink flex items-center gap-1.5">
                 <span className="h-3 w-1 rounded-sm bg-teal" />
                 결재선 진행 상태
               </span>
-              <span className="text-[10.5px] font-extrabold text-ink3">
+              <span className="text-[0.65625rem] font-extrabold text-ink3">
                 총 {blockingSteps.length}단계
               </span>
             </div>
@@ -284,7 +284,7 @@ export default function ApprovalMonitorScreen() {
                 return (
                   <div
                     key={s.seq}
-                    className={`flex items-center justify-between p-2 rounded-lg border text-[11px] ${
+                    className={`flex items-center justify-between p-2 rounded-lg border text-[0.6875rem] ${
                       isCurrent
                         ? 'border-teal/30 bg-teal-soft/30 font-bold'
                         : s.decision === '승인'
@@ -293,21 +293,21 @@ export default function ApprovalMonitorScreen() {
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className={`grid h-4.5 w-4.5 place-items-center rounded-full text-[9px] font-bold ${
+                      <span className={`grid h-4.5 w-4.5 place-items-center rounded-full text-[0.5625rem] font-bold ${
                         s.decision === '승인' ? 'bg-teal text-white' : 'bg-ink3/15 text-ink2'
                       }`}>
                         {displaySeq}
                       </span>
                       <span className="text-ink">{nameOf(s.approverId)}</span>
-                      <span className="text-[9.5px] text-ink3">({s.kind})</span>
+                      <span className="text-[0.59375rem] text-ink3">({s.kind})</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       {isCurrent && (
-                        <span className="animate-pulse rounded bg-amber/20 px-1 py-0.5 text-[9.5px] font-extrabold text-amber">
+                        <span className="animate-pulse rounded bg-amber/20 px-1 py-0.5 text-[0.59375rem] font-extrabold text-amber">
                           ⏳ 대기 중
                         </span>
                       )}
-                      <span className={`text-[9.5px] font-extrabold ${
+                      <span className={`text-[0.59375rem] font-extrabold ${
                         s.decision === '승인'
                           ? 'text-teal'
                           : s.decision === '반려'
@@ -325,19 +325,19 @@ export default function ApprovalMonitorScreen() {
             {/* 공유처 (수신 / 참조) - 마지막 결재단계 바로 아래 표시 */}
             {hasShared && (
               <div className="mt-1 border-t border-border/60 pt-2.5">
-                <div className="mb-1.5 text-[11px] font-bold text-ink flex items-center gap-1.5">
+                <div className="mb-1.5 text-[0.6875rem] font-bold text-ink flex items-center gap-1.5">
                   <span className="text-indigo-500">└ 📨 공유처</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 pl-2">
                   {/* 결재선 내 참조 노드 */}
                   {doc.steps.filter((s) => s.kind === '참조').map((s) => (
-                    <span key={`ref-${s.seq}`} className="flex items-center gap-1 rounded-md bg-panel-alt border border-teal/20 px-2 py-0.5 text-[10.5px] font-semibold text-ink2">
+                    <span key={`ref-${s.seq}`} className="flex items-center gap-1 rounded-md bg-panel-alt border border-teal/20 px-2 py-0.5 text-[0.65625rem] font-semibold text-ink2">
                       <span className="font-bold text-teal">[참조]</span> {nameOf(s.approverId)}
                     </span>
                   ))}
                   {/* 수신/참조처(recipients) 노드 */}
                   {doc.recipients?.map((r) => (
-                    <span key={`rec-${r.id}`} className="flex items-center gap-1 rounded-md bg-panel-alt border border-indigo-500/20 px-2 py-0.5 text-[10.5px] font-semibold text-ink2">
+                    <span key={`rec-${r.id}`} className="flex items-center gap-1 rounded-md bg-panel-alt border border-indigo-500/20 px-2 py-0.5 text-[0.65625rem] font-semibold text-ink2">
                       <span className="font-bold text-indigo-600">[{r.type === 'dept' ? '수신부서' : r.type === 'drafter' ? '기안자' : '수신'}]</span>
                       {r.type === 'dept' ? `📁 ${r.name}` : `👤 ${r.name}`}
                     </span>
@@ -350,10 +350,10 @@ export default function ApprovalMonitorScreen() {
             {doc.execution && (
               <div className="mt-1 border-t border-border/60 pt-2.5">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-bold text-teal flex items-center gap-1.5">
+                  <span className="text-[0.6875rem] font-bold text-teal flex items-center gap-1.5">
                     <span>└ 📦 시행 정보</span>
                   </span>
-                  <span className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded-full ${
+                  <span className={`text-[0.59375rem] font-extrabold px-2 py-0.5 rounded-full ${
                     doc.execution.status === '시행완료'
                       ? 'bg-teal text-white'
                       : doc.execution.status === '처리중'
@@ -363,7 +363,7 @@ export default function ApprovalMonitorScreen() {
                     {doc.execution.status}
                   </span>
                 </div>
-                <div className="text-[10.5px] text-ink2 space-y-1 pl-2">
+                <div className="text-[0.65625rem] text-ink2 space-y-1 pl-2">
                   <div className="flex items-center justify-between">
                     <span className="text-ink3">시행 대상</span>
                     <span className="font-bold text-ink">
@@ -393,11 +393,11 @@ export default function ApprovalMonitorScreen() {
   }
 }
 
-/** 문서 종이 폭(px) — ApprovalDocumentView 의 w-[800px] */
+/** 문서 종이 폭(px) — ApprovalDocumentView 의 w-[50rem] */
 const DOC_PAPER_PX = 800;
 
 /**
- * 문서 창. 화면 배율(--font-scale)만큼 커지므로 창 크기를 실제 화면에 맞춰 제한하고,
+ * 문서 창. 창 크기를 실제 화면에 맞춰 제한하고,
  * 문서는 화면에서만 창 폭에 맞춰 보인다(인쇄는 print:![zoom:1] 로 원래 크기 그대로).
  */
 function MonitorDocModal({ doc, onClose, children }: { doc: ApprovalDoc; onClose: () => void; children: ReactNode }) {
@@ -425,13 +425,13 @@ function MonitorDocModal({ doc, onClose, children }: { doc: ApprovalDoc; onClose
       <div
         className="flex flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-xl"
         style={{
-          width: 'min(1200px, calc(100vw / var(--font-scale, 1) - 32px))',
-          height: 'calc(100vh / var(--font-scale, 1) - 32px)',
+          width: 'min(75rem, calc(100vw - 2rem))',
+          height: 'calc(100vh - 2rem)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 print:hidden">
-          <div className="min-w-0 truncate text-[12.5px] font-bold text-ink">
+          <div className="min-w-0 truncate text-[0.78125rem] font-bold text-ink">
             <span className="mr-2 tabular-nums text-ink3">{doc.docNo || '—'}</span>
             {doc.title}
           </div>
@@ -439,7 +439,7 @@ function MonitorDocModal({ doc, onClose, children }: { doc: ApprovalDoc; onClose
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[11px] font-semibold text-ink2 hover:border-teal hover:text-teal cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-2.5 py-1 text-[0.6875rem] font-semibold text-ink2 hover:border-teal hover:text-teal cursor-pointer"
             >
               <Printer size={13} /> 인쇄
             </button>
@@ -453,7 +453,7 @@ function MonitorDocModal({ doc, onClose, children }: { doc: ApprovalDoc; onClose
             </button>
           </div>
         </div>
-        <div className="grid min-h-0 flex-1 grid-cols-[1fr_300px]">
+        <div className="grid min-h-0 flex-1 grid-cols-[1fr_18.75rem]">
           <div ref={paneRef} className="menu-scroll min-h-0 overflow-auto bg-panel-alt/30 p-4">
             <div className="mx-auto w-fit [zoom:var(--doc-fit)] print:![zoom:1]" style={{ '--doc-fit': fit } as React.CSSProperties}>
               <ApprovalDocumentView doc={doc} isPreview={true} />

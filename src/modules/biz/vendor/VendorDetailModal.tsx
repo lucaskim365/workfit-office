@@ -87,10 +87,10 @@ export function VendorDetailModal({
   return (
     <Modal open onClose={onClose} title={vendor.name} width={880} footer={canEdit ? <Button onClick={onEdit}>도입기업 정보 수정</Button> : undefined}>
       <div className="flex flex-col gap-5">
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-2.5 rounded-lg border border-border bg-panel-alt/40 p-4 text-[12px]">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-2.5 rounded-lg border border-border bg-panel-alt/40 p-4 text-[0.75rem]">
           {info.map(([k, v]) => (
             <div key={k} className={`flex gap-3 ${k === '주소' ? 'col-span-2' : ''}`}>
-              <dt className="w-24 shrink-0 font-bold text-ink3">{k}</dt>
+              <dt className="w-24 shrink-0 font-medium text-ink3">{k}</dt>
               <dd className={`min-w-0 text-ink ${k === '사업자번호' || k === '도입기업코드' ? 'font-mono' : ''}`}>{v}</dd>
             </div>
           ))}
@@ -98,11 +98,11 @@ export function VendorDetailModal({
 
         <section className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
-            <h3 className="text-[13px] font-extrabold text-ink">
+            <h3 className="text-[0.8125rem] font-semibold text-ink">
               진행 중인 사업 <span className="text-teal">{rows.length - doneCount}</span>
             </h3>
             {doneCount > 0 && (
-              <label className="flex items-center gap-1.5 text-[11px] text-ink3">
+              <label className="flex items-center gap-1.5 text-[0.6875rem] text-ink3">
                 <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
                 완료·보관 사업 {doneCount}건도 보기
               </label>
@@ -117,21 +117,21 @@ export function VendorDetailModal({
               </thead>
               <tbody>
                 {visible.length === 0 && (
-                  <tr><td colSpan={7} className="px-3 py-8 text-center text-[12px] text-ink3">연결된 사업이 없습니다.</td></tr>
+                  <tr><td colSpan={7} className="px-3 py-8 text-center text-[0.75rem] text-ink3">연결된 사업이 없습니다.</td></tr>
                 )}
                 {visible.map((r) => {
                   const p = r.project;
                   const period = [dateOf(p.contractStartAt ?? p.startAt), dateOf(p.contractEndAt ?? p.dueAt)].filter(Boolean).join(' ~ ');
                   return (
                     <tr key={p.id} className={isOngoingProject(p) ? '' : 'opacity-60'}>
-                      <td className={`${bizTd} font-mono font-bold text-ink`}>{p.code}</td>
+                      <td className={`${bizTd} font-mono text-ink`}>{p.code}</td>
                       <td className={bizTd}>
-                        <div className="font-semibold text-ink">{p.name}</div>
-                        {p.contractNo && <div className="font-mono text-[10.5px] text-ink3">계약 {p.contractNo}</div>}
+                        <div className="font-medium text-ink">{p.name}</div>
+                        {p.contractNo && <div className="font-mono text-[0.65625rem] text-ink3">계약 {p.contractNo}</div>}
                       </td>
                       <td className={bizTd}>
                         <Pill tone={r.role === '발주처' ? 'info' : r.role === '매입처' ? 'ok' : 'mute'}>{r.role}</Pill>
-                        {r.source === 'clientName' && <span className="ml-1.5 text-[10.5px] text-ink3" title="프로젝트의 발주처명이 이 도입기업명과 같아 보입니다">발주처명 일치</span>}
+                        {r.source === 'clientName' && <span className="ml-1.5 text-[0.65625rem] text-ink3" title="프로젝트의 발주처명이 이 도입기업명과 같아 보입니다">발주처명 일치</span>}
                       </td>
                       <td className={`${bizTd} text-ink2`}>{ownerName(p.ownerUserId)}</td>
                       <td className={`${bizTd} tabular-nums text-ink2`}>{period || '-'}</td>
@@ -157,8 +157,8 @@ export function VendorDetailModal({
 
           {canEdit && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-border p-3">
-              <span className="text-[11.5px] font-bold text-ink2">사업 연결</span>
-              <div className="min-w-[280px] flex-1">
+              <span className="text-[0.71875rem] font-semibold text-ink2">사업 연결</span>
+              <div className="min-w-[17.5rem] flex-1">
                 <SelectField
                   value={pick}
                   onChange={(e) => setPick(e.target.value)}
@@ -173,8 +173,8 @@ export function VendorDetailModal({
               </Button>
             </div>
           )}
-          {err && <p className="rounded-lg bg-danger/10 px-3 py-2 text-[11.5px] font-semibold text-danger">{err}</p>}
-          <p className="text-[10.5px] text-ink3">사업은 그룹웨어 › 프로젝트에 등록된 것만 보입니다(볼 권한이 있는 사업만).</p>
+          {err && <p className="rounded-lg bg-danger/10 px-3 py-2 text-[0.71875rem] font-semibold text-danger">{err}</p>}
+          <p className="text-[0.65625rem] text-ink3">사업은 그룹웨어 › 프로젝트에 등록된 것만 보입니다(볼 권한이 있는 사업만).</p>
         </section>
       </div>
     </Modal>

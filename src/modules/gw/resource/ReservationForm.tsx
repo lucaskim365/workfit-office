@@ -75,10 +75,10 @@ export default function ReservationForm({ actor, resources, departments, initial
     }
   };
 
-  if (!resource) return <div className="rounded-xl border border-dashed border-border py-12 text-center text-[12px] text-ink3">예약 가능한 자원이 없습니다.</div>;
+  if (!resource) return <div className="rounded-xl border border-dashed border-border py-12 text-center text-[0.75rem] text-ink3">예약 가능한 자원이 없습니다.</div>;
 
-  const inputClass = 'h-9 w-full rounded-lg border border-border bg-panel px-3 text-[11px] text-ink outline-none focus:border-teal';
-  const labelClass = 'mb-1.5 block text-[10.5px] font-bold text-ink2';
+  const inputClass = 'h-9 w-full rounded-lg border border-border bg-panel px-3 text-[0.6875rem] text-ink outline-none focus:border-teal';
+  const labelClass = 'mb-1.5 block text-[0.65625rem] font-bold text-ink2';
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -121,16 +121,16 @@ export default function ReservationForm({ actor, resources, departments, initial
         </label>
         <label className="sm:col-span-2">
           <span className={labelClass}>사용 목적</span>
-          <textarea required maxLength={500} rows={3} value={purpose} onChange={(event) => setPurpose(event.target.value)} placeholder="사용 목적과 필요한 내용을 입력하세요." className="w-full resize-none rounded-lg border border-border bg-panel px-3 py-2.5 text-[11px] text-ink outline-none focus:border-teal" />
+          <textarea required maxLength={500} rows={3} value={purpose} onChange={(event) => setPurpose(event.target.value)} placeholder="사용 목적과 필요한 내용을 입력하세요." className="w-full resize-none rounded-lg border border-border bg-panel px-3 py-2.5 text-[0.6875rem] text-ink outline-none focus:border-teal" />
         </label>
       </div>
 
-      <div className="rounded-lg border border-teal/20 bg-teal-soft/25 p-3 text-[10.5px] leading-relaxed text-ink2">
+      <div className="rounded-lg border border-teal/20 bg-teal-soft/25 p-3 text-[0.65625rem] leading-relaxed text-ink2">
         <strong className="text-teal">{resource.approvalMode === 'INSTANT' ? '즉시 확정' : '담당자 승인 필요'}</strong>
         <span className="mx-1.5 text-border-hi">·</span>다른 예약과 겹치지 않으면 원하는 시간에 예약할 수 있습니다
       </div>
 
-      {error && <div className="rounded-lg border border-red-500/20 bg-red-500/8 px-3 py-2.5 text-[11px] font-semibold text-red-500">{error}</div>}
+      {error && <div className="rounded-lg border border-red-500/20 bg-red-500/8 px-3 py-2.5 text-[0.6875rem] font-semibold text-red-500">{error}</div>}
 
       <div className="flex justify-end gap-2 border-t border-border pt-4">
         {onCancel && <Button onClick={onCancel}>취소</Button>}

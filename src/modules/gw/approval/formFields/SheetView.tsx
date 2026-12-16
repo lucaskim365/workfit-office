@@ -2,6 +2,7 @@ import { getCellMergeInfo } from './utils';
 import { normalizeTablePayload, type SheetPayload } from './sheetModel';
 import { CellSealSlot } from '../components/CompanySeal';
 import { cellCss, defaultAlign, displayCellValue, isLegacyHeaderCell, isSecretCell } from './sheetStyle';
+import { len } from '@/shared/lib/uiScale';
 
 /**
  * 문서 보기용 시트 — 서식 마스터(placeholder)와 문서 값으로 보여 줄 시트를 정함
@@ -80,10 +81,10 @@ export function SheetView({ sheet, allSecret, isMaskingActive, maskValue, minWid
       : 'p-1.5 border border-black/10 text-ink whitespace-pre-wrap break-words';
 
   return (
-    <table className="table-fixed border-collapse text-left text-[11.5px]" style={{ width: '100%', minWidth }}>
+    <table className="table-fixed border-collapse text-left text-[0.71875rem]" style={{ width: '100%', minWidth: len(minWidth) }}>
       <colgroup>
         {cols.map((col) => (
-          <col key={col} style={{ width: colWidths[col] || 'auto' }} />
+          <col key={col} style={{ width: len(colWidths[col]) || 'auto' }} />
         ))}
       </colgroup>
       <tbody>
@@ -114,7 +115,7 @@ export function SheetView({ sheet, allSecret, isMaskingActive, maskValue, minWid
         ))}
         {rows.length === 0 && (
           <tr>
-            <td colSpan={cols.length} className="py-4 text-center text-[#999] text-[11px]">
+            <td colSpan={cols.length} className="py-4 text-center text-[#999] text-[0.6875rem]">
               등록된 데이터가 없습니다.
             </td>
           </tr>

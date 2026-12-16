@@ -36,7 +36,7 @@ export default function MobileLeaveHistory({
   );
   const substitutes = balance.substituteHoliday.detailList;
 
-  const tabClass = (on: boolean) => `rounded-lg py-1.5 text-[12px] font-bold ${on ? 'bg-white text-teal shadow-xs' : 'text-ink3'}`;
+  const tabClass = (on: boolean) => `rounded-lg py-1.5 text-[0.75rem] font-bold ${on ? 'bg-white text-teal shadow-xs' : 'text-ink3'}`;
 
   return (
     <div className="space-y-2.5 rounded-2xl border border-border/80 bg-white p-3.5 shadow-xs">
@@ -51,26 +51,26 @@ export default function MobileLeaveHistory({
             <li key={`subp-${p.docId}`} className="flex items-center justify-between gap-2 py-2.5">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="rounded border border-border px-1.5 py-0.5 text-[10.5px] font-bold text-ink3">대체휴무</span>
-                  <span className="text-[11px] text-ink3">{p.workDate}</span>
+                  <span className="rounded border border-border px-1.5 py-0.5 text-[0.65625rem] font-bold text-ink3">대체휴무</span>
+                  <span className="text-[0.6875rem] text-ink3">{p.workDate}</span>
                 </div>
-                <p className="mt-1 truncate text-[11.5px] text-ink2">{substitutePendingLabel(p)}</p>
-                <p className="text-[10.5px] text-ink3">{substitutePendingHint(p)}</p>
+                <p className="mt-1 truncate text-[0.71875rem] text-ink2">{substitutePendingLabel(p)}</p>
+                <p className="text-[0.65625rem] text-ink3">{substitutePendingHint(p)}</p>
               </div>
-              <b className="shrink-0 text-[13px] text-ink3">—</b>
+              <b className="shrink-0 text-[0.8125rem] text-ink3">—</b>
             </li>
           ))}
           {substitutes.map((item) => (
             <li key={`sub-${item.entry.id}`} className="flex items-center justify-between gap-2 py-2.5">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className={`rounded border px-1.5 py-0.5 text-[10.5px] font-bold ${PERSON_TONES.leave.badge}`}>대체휴무</span>
-                  <span className="text-[11px] text-ink3">{item.entry.workDate}</span>
+                  <span className={`rounded border px-1.5 py-0.5 text-[0.65625rem] font-bold ${PERSON_TONES.leave.badge}`}>대체휴무</span>
+                  <span className="text-[0.6875rem] text-ink3">{item.entry.workDate}</span>
                 </div>
-                <p className="mt-1 truncate text-[11.5px] text-ink2">휴일근로 {formatMinutes(item.workMin)}</p>
-                <p className="text-[10.5px] text-ink3">{item.status === 'REVOKED' ? '취소됨' : item.status === 'EXPIRED' ? '만료됨' : `만료 ~${item.entry.expiresOn}`}</p>
+                <p className="mt-1 truncate text-[0.71875rem] text-ink2">휴일근로 {formatMinutes(item.workMin)}</p>
+                <p className="text-[0.65625rem] text-ink3">{item.status === 'REVOKED' ? '취소됨' : item.status === 'EXPIRED' ? '만료됨' : `만료 ~${item.entry.expiresOn}`}</p>
               </div>
-              <b className={`shrink-0 text-[13px] ${item.status === 'REVOKED' || item.status === 'EXPIRED' ? 'text-ink3 line-through' : 'text-emerald-600'}`}>+{formatMinutes(item.grantedMin)}</b>
+              <b className={`shrink-0 text-[0.8125rem] ${item.status === 'REVOKED' || item.status === 'EXPIRED' ? 'text-ink3 line-through' : 'text-emerald-600'}`}>+{formatMinutes(item.grantedMin)}</b>
             </li>
           ))}
 
@@ -80,12 +80,12 @@ export default function MobileLeaveHistory({
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <StatusBadge chip={leaveChip(d.form?.leaveType, d.title)} />
-                    <span className="truncate text-[11px] text-ink3">{d.form?.startDate} ~ {d.form?.endDate}</span>
+                    <span className="truncate text-[0.6875rem] text-ink3">{d.form?.startDate} ~ {d.form?.endDate}</span>
                   </div>
-                  <p className="mt-1 truncate text-[11.5px] text-ink2">{d.body || d.title}</p>
+                  <p className="mt-1 truncate text-[0.71875rem] text-ink2">{d.body || d.title}</p>
                 </div>
                 <span className="flex shrink-0 items-center gap-0.5">
-                  <b className="text-[13px] text-rose-500">
+                  <b className="text-[0.8125rem] text-rose-500">
                     -{calculateLeaveDays({
                       leaveType: d.form?.leaveType,
                       startDate: d.form?.startDate,
@@ -102,7 +102,7 @@ export default function MobileLeaveHistory({
           ))}
 
           {usedDocs.length === 0 && substitutes.length === 0 && balance.substitutePending.length === 0 && (
-            <li className="py-5 text-center text-[12px] text-ink3">사용 완료된 연차가 없습니다.</li>
+            <li className="py-5 text-center text-[0.75rem] text-ink3">사용 완료된 연차가 없습니다.</li>
           )}
         </ul>
       ) : (
@@ -113,7 +113,7 @@ export default function MobileLeaveHistory({
                 key={st}
                 type="button"
                 onClick={() => setFilter(st)}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-bold ${filter === st ? 'bg-teal text-white' : 'bg-slate-100 text-ink3'}`}
+                className={`rounded-md px-2.5 py-1 text-[0.6875rem] font-bold ${filter === st ? 'bg-teal text-white' : 'bg-slate-100 text-ink3'}`}
               >
                 {st}
               </button>
@@ -126,16 +126,16 @@ export default function MobileLeaveHistory({
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <StatusBadge chip={leaveChip(d.form?.leaveType, d.title)} />
-                      <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${STATUS_STYLE[d.status] ?? 'bg-amber/20 text-amber'}`}>{d.status}</span>
+                      <span className={`rounded px-1.5 py-0.5 text-[0.625rem] font-bold ${STATUS_STYLE[d.status] ?? 'bg-amber/20 text-amber'}`}>{d.status}</span>
                     </div>
-                    <p className="mt-1 text-[11.5px] text-ink2">{d.form?.startDate} ~ {d.form?.endDate} · {d.form?.days}일</p>
-                    <p className="text-[10.5px] text-ink3">{d.docNo || d.id.slice(0, 8)}</p>
+                    <p className="mt-1 text-[0.71875rem] text-ink2">{d.form?.startDate} ~ {d.form?.endDate} · {d.form?.days}일</p>
+                    <p className="text-[0.65625rem] text-ink3">{d.docNo || d.id.slice(0, 8)}</p>
                   </div>
                   <ChevronRight size={14} className="shrink-0 text-ink3" />
                 </button>
               </li>
             ))}
-            {requests.length === 0 && <li className="py-5 text-center text-[12px] text-ink3">신청 내역이 없습니다.</li>}
+            {requests.length === 0 && <li className="py-5 text-center text-[0.75rem] text-ink3">신청 내역이 없습니다.</li>}
           </ul>
         </>
       )}

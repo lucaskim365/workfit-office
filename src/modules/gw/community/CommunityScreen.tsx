@@ -310,10 +310,10 @@ export default function CommunityScreen() {
   };
 
   return (
-    <div className="flex h-full w-full gap-5 bg-panel p-6 text-[12.5px] text-ink relative overflow-hidden">
+    <div className="flex h-full w-full gap-5 bg-panel p-6 text-[0.78125rem] text-ink relative overflow-hidden">
       
       {/* ── 좌측 네비게이션 사이드바 ── */}
-      <aside className="w-[230px] shrink-0 flex flex-col gap-5 rounded-xl border border-border bg-panel p-4.5 shadow-sm">
+      <aside className="w-[14.375rem] shrink-0 flex flex-col gap-5 rounded-xl border border-border bg-panel p-4.5 shadow-sm">
         <div className="space-y-5">
           <div>
             <h2 className="text-sm font-extrabold text-navy flex items-center gap-1.5">
@@ -341,7 +341,7 @@ export default function CommunityScreen() {
 
           {/* 가입된 소모임 리스트 - 둥근 원형 아이콘(프로필 형태) 탑재 */}
           <div className="space-y-2 pt-3.5 border-t border-border">
-            <div className="px-2 text-[10px] font-bold tracking-wider text-ink3 uppercase">가입한 소모임 ({myClubs.length})</div>
+            <div className="px-2 text-[0.625rem] font-bold tracking-wider text-ink3 uppercase">가입한 소모임 ({myClubs.length})</div>
             <div className="flex flex-col gap-1">
               {myClubs.map((c) => {
                 const cleanName = c.name.replace(/^[^\s]+\s+/, '');
@@ -363,12 +363,12 @@ export default function CommunityScreen() {
                     <span className="grid h-8 w-8 place-items-center rounded-full bg-teal-soft/50 text-base shadow-2xs border border-teal/10 shrink-0 select-none">
                       {c.icon}
                     </span>
-                    <span className="truncate flex-1 text-[11.5px]">{cleanName}</span>
+                    <span className="truncate flex-1 text-[0.71875rem]">{cleanName}</span>
                   </button>
                 );
               })}
               {myClubs.length === 0 && (
-                <div className="px-2 py-2 text-[11px] text-ink3 italic">가입된 모임이 없습니다.</div>
+                <div className="px-2 py-2 text-[0.6875rem] text-ink3 italic">가입된 모임이 없습니다.</div>
               )}
             </div>
           </div>
@@ -380,7 +380,7 @@ export default function CommunityScreen() {
         
         {/* ==================== 1. 커뮤니티 통합 홈 (새소식 + 소모임 탐색 통합 뷰) ==================== */}
         {!selectedClubId && clubViewMode !== 'create' && (
-          <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-5 overflow-hidden">
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_16.25rem] gap-5 overflow-hidden">
             
             {/* 왼쪽 컬럼: 새 소식 피드 & 소모임 탐색 통합 스크롤 */}
             <div className="flex flex-col gap-4 overflow-hidden">
@@ -389,11 +389,11 @@ export default function CommunityScreen() {
               <div className="flex justify-between items-center border-b border-border pb-3 shrink-0">
                 <div>
                   <h1 className="text-base font-extrabold text-ink">커뮤니티 홈</h1>
-                  <p className="text-[11px] text-ink3 mt-0.5">사내 동호회 소식 확인 및 다양한 소모임을 한곳에서 탐색합니다.</p>
+                  <p className="text-[0.6875rem] text-ink3 mt-0.5">사내 동호회 소식 확인 및 다양한 소모임을 한곳에서 탐색합니다.</p>
                 </div>
                 <button
                   onClick={() => setClubViewMode('create')}
-                  className="rounded-lg bg-teal px-4 py-2 font-bold text-white shadow-xs hover:opacity-90 transition-opacity text-[11.5px]"
+                  className="rounded-lg bg-teal px-4 py-2 font-bold text-white shadow-xs hover:opacity-90 transition-opacity text-[0.71875rem]"
                 >
                   ＋ 소모임 개설
                 </button>
@@ -422,12 +422,12 @@ export default function CommunityScreen() {
                           }}
                           className="rounded-xl border border-border bg-panel p-4.5 space-y-3.5 shadow-2xs hover:border-teal/30 hover:bg-panel-alt/10 transition-all cursor-pointer"
                         >
-                          <div className="flex justify-between items-center text-[11px] border-b border-border/40 pb-2">
+                          <div className="flex justify-between items-center text-[0.6875rem] border-b border-border/40 pb-2">
                             <div className="flex items-center gap-2">
-                              <span className="grid h-5 w-5 place-items-center rounded-full bg-teal-soft/60 text-[10.5px] shadow-3xs border border-teal/15 select-none font-bold shrink-0">
+                              <span className="grid h-5 w-5 place-items-center rounded-full bg-teal-soft/60 text-[0.65625rem] shadow-3xs border border-teal/15 select-none font-bold shrink-0">
                                 {cp.clubIcon}
                               </span>
-                              <span className="text-teal font-extrabold text-[11.5px] hover:underline">
+                              <span className="text-teal font-extrabold text-[0.71875rem] hover:underline">
                                 {cp.clubName}
                               </span>
                               <span className="text-ink3">•</span>
@@ -437,16 +437,16 @@ export default function CommunityScreen() {
                           </div>
                           <div>
                             <h3 className="text-sm font-extrabold text-ink leading-snug">{cp.post.title}</h3>
-                            <p className="text-[12px] text-ink2 leading-relaxed whitespace-pre-wrap mt-1">{cp.post.content}</p>
+                            <p className="text-[0.75rem] text-ink2 leading-relaxed whitespace-pre-wrap mt-1">{cp.post.content}</p>
                           </div>
-                          <div className="flex items-center gap-3 text-[11px] text-ink3 border-t border-border/40 pt-2 shrink-0">
+                          <div className="flex items-center gap-3 text-[0.6875rem] text-ink3 border-t border-border/40 pt-2 shrink-0">
                             <span>💬 댓글 0</span>
                             <span className="flex items-center gap-1"><Paperclip size={12} className="text-ink3" /> 첨부파일 없음</span>
                           </div>
                         </div>
                       ))
                     ) : (
-                      <div className="py-8 text-center bg-panel-alt/10 rounded-xl border border-dashed text-ink3 text-[11.5px]">
+                      <div className="py-8 text-center bg-panel-alt/10 rounded-xl border border-dashed text-ink3 text-[0.71875rem]">
                         가입된 소모임이 없거나 최신 소식이 없습니다.
                       </div>
                     )}
@@ -468,7 +468,7 @@ export default function CommunityScreen() {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="소모임 이름, 설명, 태그 검색..."
-                        className="h-8 w-56 rounded-lg border border-border bg-panel pl-7 pr-7 text-[11px] outline-none focus:border-teal"
+                        className="h-8 w-56 rounded-lg border border-border bg-panel pl-7 pr-7 text-[0.6875rem] outline-none focus:border-teal"
                       />
                       <Search size={13} className="absolute left-2.5 top-2.5 text-ink3 pointer-events-none" />
                       {searchQuery && (
@@ -491,7 +491,7 @@ export default function CommunityScreen() {
                           setSelectedInterest(interest);
                           setSearchQuery('');
                         }}
-                        className={`rounded-full px-3.5 py-1.5 font-bold text-[10.5px] border transition-all shrink-0 ${
+                        className={`rounded-full px-3.5 py-1.5 font-bold text-[0.65625rem] border transition-all shrink-0 ${
                           selectedInterest === interest
                             ? 'bg-teal border-teal text-white shadow-2xs'
                             : 'bg-panel border-border text-ink2 hover:bg-panel-alt'
@@ -515,7 +515,7 @@ export default function CommunityScreen() {
                               onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800'; }}
                               className="w-full h-full object-cover" 
                             />
-                            <span className="absolute left-3 top-3 px-2 py-0.5 rounded bg-black/60 font-bold text-white text-[9.5px]">
+                            <span className="absolute left-3 top-3 px-2 py-0.5 rounded bg-black/60 font-bold text-white text-[0.59375rem]">
                               {c.joinPolicy === 'free' ? '🔓 자유가입' : c.joinPolicy === 'approval' ? '⏳ 승인제' : '🔒 초대전용'}
                             </span>
                           </div>
@@ -523,14 +523,14 @@ export default function CommunityScreen() {
                           <div className="p-4 pt-2.5 flex-1 flex flex-col justify-between gap-3">
                             <div className="space-y-1.5">
                               <h3 className="text-sm font-extrabold text-ink">{c.name}</h3>
-                              <div className="flex items-center gap-2 text-[10.5px] text-ink3">
+                              <div className="flex items-center gap-2 text-[0.65625rem] text-ink3">
                                 <span className="text-teal font-extrabold">멤버 {c.memberCount}명</span>
                                 <span>•</span>
                                 <span className="font-semibold text-ink2">
                                   {c.joinPolicy === 'free' ? '자유가입' : c.joinPolicy === 'approval' ? '승인제' : '초대전용'}
                                 </span>
                               </div>
-                              <p className="text-[11.5px] text-ink2 line-clamp-2 leading-relaxed">{c.desc}</p>
+                              <p className="text-[0.71875rem] text-ink2 line-clamp-2 leading-relaxed">{c.desc}</p>
                               
                               {c.tags && c.tags.length > 0 && (
                                 <div className="flex flex-wrap gap-1 pt-1">
@@ -541,7 +541,7 @@ export default function CommunityScreen() {
                                         e.stopPropagation();
                                         setSearchQuery(t);
                                       }}
-                                      className="text-[9.5px] text-teal font-bold bg-teal-soft/20 px-1.5 py-0.5 rounded cursor-pointer hover:bg-teal-soft/40"
+                                      className="text-[0.59375rem] text-teal font-bold bg-teal-soft/20 px-1.5 py-0.5 rounded cursor-pointer hover:bg-teal-soft/40"
                                     >
                                       {t}
                                     </span>
@@ -557,18 +557,18 @@ export default function CommunityScreen() {
                                   setClubViewMode('detail');
                                   setClubTab('post');
                                 }}
-                                className="flex-1 rounded-lg border border-border-hi bg-panel py-2 text-center font-bold text-ink2 hover:bg-panel-alt transition-colors text-[11px]"
+                                className="flex-1 rounded-lg border border-border-hi bg-panel py-2 text-center font-bold text-ink2 hover:bg-panel-alt transition-colors text-[0.6875rem]"
                               >
                                 상세 보기
                               </button>
                               {joined ? (
-                                <span className="flex-1 rounded-lg bg-teal-soft/40 border border-teal/20 py-2 text-center font-bold text-teal text-[11px]">가입됨</span>
+                                <span className="flex-1 rounded-lg bg-teal-soft/40 border border-teal/20 py-2 text-center font-bold text-teal text-[0.6875rem]">가입됨</span>
                               ) : waiting ? (
-                                <span className="flex-1 rounded-lg bg-amber-soft border border-amber/20 py-2 text-center font-bold text-amber text-[11px]">대기중</span>
+                                <span className="flex-1 rounded-lg bg-amber-soft border border-amber/20 py-2 text-center font-bold text-amber text-[0.6875rem]">대기중</span>
                               ) : (
                                 <button
                                   onClick={() => handleJoinClub(c)}
-                                  className="flex-1 rounded-lg bg-teal py-2 text-center font-bold text-white hover:opacity-90 transition-opacity text-[11px]"
+                                  className="flex-1 rounded-lg bg-teal py-2 text-center font-bold text-white hover:opacity-90 transition-opacity text-[0.6875rem]"
                                 >
                                   가입 신청
                                 </button>
@@ -581,7 +581,7 @@ export default function CommunityScreen() {
                   </div>
 
                   {filteredClubs.length === 0 && (
-                    <div className="py-12 flex flex-col items-center justify-center gap-1.5 text-ink3 border border-dashed rounded-xl text-[11.5px]">
+                    <div className="py-12 flex flex-col items-center justify-center gap-1.5 text-ink3 border border-dashed rounded-xl text-[0.71875rem]">
                       <Search size={20} className="opacity-40" />
                       <span>조건에 맞는 소모임이 없습니다.</span>
                     </div>
@@ -592,7 +592,7 @@ export default function CommunityScreen() {
             </div>
 
             {/* 오른쪽 컬럼: 추천 소모임 & 안내 배너 */}
-            <aside className="hidden lg:flex flex-col gap-4 w-[260px] shrink-0 border-l border-border pl-4.5 pt-1">
+            <aside className="hidden lg:flex flex-col gap-4 w-[16.25rem] shrink-0 border-l border-border pl-4.5 pt-1">
               {recommendedClubs.length > 0 && (
                 <div className="rounded-xl border border-border bg-panel p-4 space-y-3.5 shadow-xs">
                   {/* 추천 소모임 헤더 클릭 시 탐색 뷰 영역으로 스크롤 이동 */}
@@ -612,7 +612,7 @@ export default function CommunityScreen() {
                         <div key={c.id} className="py-3.5 first:pt-0 last:pb-0 flex flex-col gap-1">
                           <div className="flex items-center justify-between gap-2">
                             <div className="min-w-0 flex-1">
-                              <span className={`inline-block text-[9px] font-extrabold px-1.5 py-0.2 rounded border ${badgeColor} mb-1`}>
+                              <span className={`inline-block text-[0.5625rem] font-extrabold px-1.5 py-0.2 rounded border ${badgeColor} mb-1`}>
                                 {badgeText}
                               </span>
                               {/* 소모임 명칭 클릭 시 상세 정보창으로 즉각 이동 */}
@@ -622,18 +622,18 @@ export default function CommunityScreen() {
                                   setClubViewMode('detail');
                                   setClubTab('post');
                                 }}
-                                className="font-bold text-ink truncate text-[11.5px] cursor-pointer hover:text-teal hover:underline transition-colors"
+                                className="font-bold text-ink truncate text-[0.71875rem] cursor-pointer hover:text-teal hover:underline transition-colors"
                               >
                                 {c.name}
                               </h4>
-                              <p className="text-[10px] text-ink3 mt-0.5">멤버 {c.memberCount}명</p>
+                              <p className="text-[0.625rem] text-ink3 mt-0.5">멤버 {c.memberCount}명</p>
                             </div>
                             {waiting ? (
-                              <span className="text-[10px] font-bold text-amber bg-amber-soft/40 px-2 py-0.5 rounded-md">대기</span>
+                              <span className="text-[0.625rem] font-bold text-amber bg-amber-soft/40 px-2 py-0.5 rounded-md">대기</span>
                             ) : (
                               <button
                                 onClick={() => handleJoinClub(c)}
-                                className="text-[10.5px] font-bold text-teal bg-teal-soft/40 hover:bg-teal-soft/60 px-2.5 py-1 rounded-md transition-colors shrink-0"
+                                className="text-[0.65625rem] font-bold text-teal bg-teal-soft/40 hover:bg-teal-soft/60 px-2.5 py-1 rounded-md transition-colors shrink-0"
                               >
                                 가입
                               </button>
@@ -645,7 +645,7 @@ export default function CommunityScreen() {
                   </div>
                 </div>
               )}
-              <div className="rounded-xl border border-dashed border-border bg-panel-alt/10 p-4 leading-relaxed text-[11px] text-ink3">
+              <div className="rounded-xl border border-dashed border-border bg-panel-alt/10 p-4 leading-relaxed text-[0.6875rem] text-ink3">
                 📢 <strong>사내 동호회 지원제도 안내</strong><br />
                 인증된 소모임 활동 보고 시 분기별 동호회 보조금이 지급되니, 많은 활용 바랍니다.
               </div>
@@ -725,7 +725,7 @@ export default function CommunityScreen() {
                 {newClubTags.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-1.5">
                     {newClubTags.map((t, idx) => (
-                      <span key={idx} className="inline-flex items-center gap-1 text-[10px] text-teal font-extrabold bg-teal-soft/30 px-2 py-0.5 rounded-full">
+                      <span key={idx} className="inline-flex items-center gap-1 text-[0.625rem] text-teal font-extrabold bg-teal-soft/30 px-2 py-0.5 rounded-full">
                         <span>{t}</span>
                         <button type="button" onClick={() => removeNewClubTag(idx)} className="text-ink3 hover:text-ink">
                           <X size={10} />
@@ -811,7 +811,7 @@ export default function CommunityScreen() {
                       setEditClubDesc(activeClub.desc);
                       setIsAdminModalOpen(true);
                     }}
-                    className="rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[11px] font-bold text-ink2 hover:bg-panel-alt transition-colors"
+                    className="rounded-lg border border-border-hi bg-panel px-3 py-1.5 text-[0.6875rem] font-bold text-ink2 hover:bg-panel-alt transition-colors"
                   >
                     ⚙️ 소모임 관리
                   </button>
@@ -819,7 +819,7 @@ export default function CommunityScreen() {
                 {isMyClub && !isClubOwner && (
                   <button
                     onClick={() => handleLeaveClub(activeClub.id)}
-                    className="rounded-lg border border-border-hi text-ink3 hover:text-rose-500 hover:bg-rose-50 px-3 py-1.5 text-[11px] font-bold bg-panel transition-colors"
+                    className="rounded-lg border border-border-hi text-ink3 hover:text-rose-500 hover:bg-rose-50 px-3 py-1.5 text-[0.6875rem] font-bold bg-panel transition-colors"
                   >
                     탈퇴하기
                   </button>
@@ -846,7 +846,7 @@ export default function CommunityScreen() {
                 <div className="flex justify-between items-start gap-3">
                   <div className="space-y-0.5">
                     <h2 className="text-base font-extrabold text-ink">{activeClub.name}</h2>
-                    <div className="flex items-center gap-2 text-[10.5px] text-ink3">
+                    <div className="flex items-center gap-2 text-[0.65625rem] text-ink3">
                       <span className="text-teal font-extrabold">멤버 {activeClub.memberCount}명</span>
                       <span>•</span>
                       <span className="font-semibold text-ink2">
@@ -855,13 +855,13 @@ export default function CommunityScreen() {
                     </div>
                   </div>
                 </div>
-                <p className="text-[11.5px] text-ink2 leading-relaxed mt-1.5">{activeClub.desc}</p>
+                <p className="text-[0.71875rem] text-ink2 leading-relaxed mt-1.5">{activeClub.desc}</p>
                 
                 {/* 상세 화면 상단에도 태그 노출 */}
                 {activeClub.tags && activeClub.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1 pt-1.5">
                     {activeClub.tags.map((t, idx) => (
-                      <span key={idx} className="text-[9.5px] text-teal font-bold bg-teal-soft/20 px-1.5 py-0.5 rounded">
+                      <span key={idx} className="text-[0.59375rem] text-teal font-bold bg-teal-soft/20 px-1.5 py-0.5 rounded">
                         {t}
                       </span>
                     ))}
@@ -899,7 +899,7 @@ export default function CommunityScreen() {
             </div>
 
             {/* 2열 레이아웃 바디 (네이버 밴드 스타일) */}
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5 overflow-hidden mt-2">
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_17.5rem] gap-5 overflow-hidden mt-2">
               
               {/* 왼쪽: 탭 본문 스크롤 영역 */}
               <div className="flex-1 overflow-y-auto pr-1 py-1 space-y-4">
@@ -915,7 +915,7 @@ export default function CommunityScreen() {
                             className="w-full rounded-xl border border-border bg-panel p-3.5 flex items-center gap-2.5 cursor-pointer hover:bg-panel-alt/50 transition-colors shadow-2xs"
                           >
                             <Pencil size={15} className="text-teal shrink-0" />
-                            <span className="text-ink3 text-[11.5px] flex-1">소모임에 새로운 이야기를 남겨보세요...</span>
+                            <span className="text-ink3 text-[0.71875rem] flex-1">소모임에 새로운 이야기를 남겨보세요...</span>
                           </div>
                         ) : (
                           <form onSubmit={handleCreateClubPost} className="rounded-xl border border-border p-4 bg-panel-alt/25 space-y-3">
@@ -924,7 +924,7 @@ export default function CommunityScreen() {
                               <button
                                 type="button"
                                 onClick={() => setIsPostWriteOpen(false)}
-                                className="text-[11px] text-ink3 hover:text-ink"
+                                className="text-[0.6875rem] text-ink3 hover:text-ink"
                               >
                                 취소
                               </button>
@@ -935,7 +935,7 @@ export default function CommunityScreen() {
                               onChange={(e) => setNewPostTitle(e.target.value)}
                               placeholder="제목을 적어주세요"
                               required
-                              className="h-9 w-full rounded-lg border border-border bg-panel px-3 outline-none focus:border-teal text-[11.5px]"
+                              className="h-9 w-full rounded-lg border border-border bg-panel px-3 outline-none focus:border-teal text-[0.71875rem]"
                             />
                             <textarea
                               value={newPostContent}
@@ -943,19 +943,19 @@ export default function CommunityScreen() {
                               placeholder="내용을 상세히 입력하세요."
                               required
                               rows={4}
-                              className="w-full rounded-lg border border-border bg-panel p-3 outline-none focus:border-teal resize-y leading-relaxed text-[11.5px]"
+                              className="w-full rounded-lg border border-border bg-panel p-3 outline-none focus:border-teal resize-y leading-relaxed text-[0.71875rem]"
                             />
                             <div className="flex justify-end gap-1.5 pt-1">
                               <button
                                 type="button"
                                 onClick={() => setIsPostWriteOpen(false)}
-                                className="rounded-lg border px-3 py-1.5 text-[11px] font-bold hover:bg-panel"
+                                className="rounded-lg border px-3 py-1.5 text-[0.6875rem] font-bold hover:bg-panel"
                               >
                                 취소
                               </button>
                               <button
                                 type="submit"
-                                className="rounded-lg bg-teal text-white px-4 py-1.5 text-[11px] font-bold hover:opacity-90"
+                                className="rounded-lg bg-teal text-white px-4 py-1.5 text-[0.6875rem] font-bold hover:opacity-90"
                               >
                                 등록
                               </button>
@@ -967,13 +967,13 @@ export default function CommunityScreen() {
                           {activeClub.posts.length > 0 ? (
                             activeClub.posts.map((p) => (
                               <div key={p.id} className="rounded-xl border border-border bg-panel p-4.5 space-y-2.5 shadow-xs">
-                                <div className="flex items-center justify-between text-[11px] text-ink3">
+                                <div className="flex items-center justify-between text-[0.6875rem] text-ink3">
                                   <span className="font-bold text-ink2">{p.author}</span>
                                   <span className="font-mono">{p.date}</span>
                                 </div>
                                 <h4 className="font-extrabold text-ink text-sm leading-snug">{p.title}</h4>
-                                <p className="text-[12px] text-ink2 leading-relaxed whitespace-pre-wrap">{p.content}</p>
-                                <div className="flex items-center gap-3 text-[11px] text-ink3 border-t border-border/40 pt-2 shrink-0">
+                                <p className="text-[0.75rem] text-ink2 leading-relaxed whitespace-pre-wrap">{p.content}</p>
+                                <div className="flex items-center gap-3 text-[0.6875rem] text-ink3 border-t border-border/40 pt-2 shrink-0">
                                   <span>💬 댓글 0</span>
                                   <span className="flex items-center gap-1"><Paperclip size={12} className="text-ink3" /> 첨부파일 없음</span>
                                 </div>
@@ -986,10 +986,10 @@ export default function CommunityScreen() {
                       </>
                     ) : (
                       <div className="py-10 text-center border border-dashed rounded-xl bg-panel-alt/10 p-5 space-y-3">
-                        <p className="text-ink3 text-[12.5px]">🔒 소모임 멤버에게만 활동 피드가 오픈됩니다.</p>
+                        <p className="text-ink3 text-[0.78125rem]">🔒 소모임 멤버에게만 활동 피드가 오픈됩니다.</p>
                         <button
                           onClick={() => handleJoinClub(activeClub)}
-                          className="rounded-lg bg-teal px-5 py-2 font-bold text-white hover:opacity-90 text-[11.5px]"
+                          className="rounded-lg bg-teal px-5 py-2 font-bold text-white hover:opacity-90 text-[0.71875rem]"
                         >
                           소모임 가입 후 소통 참여하기
                         </button>
@@ -1018,55 +1018,55 @@ export default function CommunityScreen() {
                               <button
                                 type="button"
                                 onClick={() => setIsEventWriteOpen(false)}
-                                className="text-[11px] text-ink3 hover:text-ink"
+                                className="text-[0.6875rem] text-ink3 hover:text-ink"
                               >
                                 취소
                               </button>
                             </div>
                             
                             <div className="space-y-1">
-                              <label className="text-[11px] font-bold text-ink2">모임 제목</label>
+                              <label className="text-[0.6875rem] font-bold text-ink2">모임 제목</label>
                               <input
                                 type="text"
                                 value={eventTitle}
                                 onChange={(e) => setEventTitle(e.target.value)}
                                 placeholder="예: 8월 2째주 정기 스터디"
                                 required
-                                className="h-8.5 w-full rounded-lg border border-border bg-panel px-3 outline-none focus:border-teal text-[11.5px]"
+                                className="h-8.5 w-full rounded-lg border border-border bg-panel px-3 outline-none focus:border-teal text-[0.71875rem]"
                               />
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
                               <div className="space-y-1">
-                                <label className="text-[11px] font-bold text-ink2">일시</label>
+                                <label className="text-[0.6875rem] font-bold text-ink2">일시</label>
                                 <input
                                   type="datetime-local"
                                   value={eventDate}
                                   onChange={(e) => setEventDate(e.target.value)}
                                   required
-                                  className="h-8.5 w-full rounded-lg border border-border bg-panel px-3 outline-none focus:border-teal text-[11.5px]"
+                                  className="h-8.5 w-full rounded-lg border border-border bg-panel px-3 outline-none focus:border-teal text-[0.71875rem]"
                                 />
                               </div>
                               <div className="space-y-1">
-                                <label className="text-[11px] font-bold text-ink2">장소</label>
+                                <label className="text-[0.6875rem] font-bold text-ink2">장소</label>
                                 <input
                                   type="text"
                                   value={eventLocation}
                                   onChange={(e) => setEventLocation(e.target.value)}
                                   placeholder="예: 4층 대회의실"
-                                  className="h-8.5 w-full rounded-lg border border-border bg-panel px-3 outline-none focus:border-teal text-[11.5px]"
+                                  className="h-8.5 w-full rounded-lg border border-border bg-panel px-3 outline-none focus:border-teal text-[0.71875rem]"
                                 />
                               </div>
                             </div>
 
                             <div className="space-y-1">
-                              <label className="text-[11px] font-bold text-ink2">설명</label>
+                              <label className="text-[0.6875rem] font-bold text-ink2">설명</label>
                               <textarea
                                 value={eventDesc}
                                 onChange={(e) => setEventDesc(e.target.value)}
                                 placeholder="준비물 및 세부 공지사항을 기재하세요."
                                 rows={3}
-                                className="w-full rounded-lg border border-border bg-panel p-2.5 outline-none focus:border-teal text-[11.5px] leading-normal"
+                                className="w-full rounded-lg border border-border bg-panel p-2.5 outline-none focus:border-teal text-[0.71875rem] leading-normal"
                               />
                             </div>
 
@@ -1074,13 +1074,13 @@ export default function CommunityScreen() {
                               <button
                                 type="button"
                                 onClick={() => setIsEventWriteOpen(false)}
-                                className="rounded-lg border px-3 py-1.5 text-[11px] font-bold hover:bg-panel"
+                                className="rounded-lg border px-3 py-1.5 text-[0.6875rem] font-bold hover:bg-panel"
                               >
                                 취소
                               </button>
                               <button
                                 type="submit"
-                                className="rounded-lg bg-teal text-white px-4 py-1.5 text-[11px] font-bold hover:opacity-90"
+                                className="rounded-lg bg-teal text-white px-4 py-1.5 text-[0.6875rem] font-bold hover:opacity-90"
                               >
                                 등록
                               </button>
@@ -1109,7 +1109,7 @@ export default function CommunityScreen() {
                                   <div className="flex justify-between items-start">
                                     <div className="space-y-1">
                                       <h4 className="text-sm font-extrabold text-ink">{e.title}</h4>
-                                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink3">
+                                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] text-ink3">
                                         {/* 사람 중심 한글 날짜 포맷팅 반영 */}
                                         <span>📅 {formatEventDate(e.date)}</span>
                                         <span>📍 {e.location || '장소 미정'}</span>
@@ -1119,28 +1119,28 @@ export default function CommunityScreen() {
                                   </div>
 
                                   {e.desc && (
-                                    <p className="text-[12px] text-ink2 leading-relaxed whitespace-pre-wrap bg-panel-alt/30 border border-border/30 rounded-lg p-3">
+                                    <p className="text-[0.75rem] text-ink2 leading-relaxed whitespace-pre-wrap bg-panel-alt/30 border border-border/30 rounded-lg p-3">
                                       {e.desc}
                                     </p>
                                   )}
 
                                   {/* 참석 명단 취합 현황 */}
                                   <div className="bg-panel-alt/50 border rounded-lg p-3 space-y-2">
-                                    <div className="text-[11px] font-extrabold text-ink2 flex items-center justify-between border-b border-border/50 pb-1.5">
+                                    <div className="text-[0.6875rem] font-extrabold text-ink2 flex items-center justify-between border-b border-border/50 pb-1.5">
                                       <span>📊 RSVP 참석 투표 현황</span>
                                       <span className="text-teal">참석: {attendees.length}명 / 불참: {absenteesCount}명 / 미정: {undecidedCount}명</span>
                                     </div>
                                     {attendees.length > 0 ? (
-                                      <div className="text-[11.5px] leading-relaxed text-ink flex flex-wrap gap-1.5 items-center">
+                                      <div className="text-[0.71875rem] leading-relaxed text-ink flex flex-wrap gap-1.5 items-center">
                                         <span className="text-teal font-bold shrink-0">참석자:</span>
                                         {attendees.map((name, nIdx) => (
-                                          <span key={nIdx} className="bg-teal-soft/40 border border-teal/20 text-teal text-[10.5px] px-2 py-0.5 rounded font-semibold">
+                                          <span key={nIdx} className="bg-teal-soft/40 border border-teal/20 text-teal text-[0.65625rem] px-2 py-0.5 rounded font-semibold">
                                             {name}
                                           </span>
                                         ))}
                                       </div>
                                     ) : (
-                                      <div className="text-[11px] text-ink3 italic">아직 투표한 참석자가 없습니다.</div>
+                                      <div className="text-[0.6875rem] text-ink3 italic">아직 투표한 참석자가 없습니다.</div>
                                     )}
                                   </div>
 
@@ -1148,7 +1148,7 @@ export default function CommunityScreen() {
                                   <div className="flex gap-2">
                                     <button
                                       onClick={() => voteClubEvent(activeClub.id, e.id, CURRENT_USER.id, 'attend')}
-                                      className={`flex-1 py-2 text-center rounded-lg font-bold text-[11.5px] transition-all border ${myVote === 'attend'
+                                      className={`flex-1 py-2 text-center rounded-lg font-bold text-[0.71875rem] transition-all border ${myVote === 'attend'
                                           ? 'bg-teal text-white border-teal shadow-xs'
                                           : 'bg-panel border-border text-ink2 hover:bg-panel-alt'
                                         }`}
@@ -1157,7 +1157,7 @@ export default function CommunityScreen() {
                                     </button>
                                     <button
                                       onClick={() => voteClubEvent(activeClub.id, e.id, CURRENT_USER.id, 'absent')}
-                                      className={`flex-1 py-2 text-center rounded-lg font-bold text-[11.5px] transition-all border ${myVote === 'absent'
+                                      className={`flex-1 py-2 text-center rounded-lg font-bold text-[0.71875rem] transition-all border ${myVote === 'absent'
                                           ? 'bg-rose-500 text-white border-rose-500 shadow-xs'
                                           : 'bg-panel border-border text-ink2 hover:bg-panel-alt'
                                         }`}
@@ -1166,7 +1166,7 @@ export default function CommunityScreen() {
                                     </button>
                                     <button
                                       onClick={() => voteClubEvent(activeClub.id, e.id, CURRENT_USER.id, 'undecided')}
-                                      className={`flex-1 py-2 text-center rounded-lg font-bold text-[11.5px] transition-all border ${myVote === 'undecided'
+                                      className={`flex-1 py-2 text-center rounded-lg font-bold text-[0.71875rem] transition-all border ${myVote === 'undecided'
                                           ? 'bg-amber text-white border-amber shadow-xs'
                                           : 'bg-panel border-border text-ink2 hover:bg-panel-alt'
                                         }`}
@@ -1184,10 +1184,10 @@ export default function CommunityScreen() {
                       </>
                     ) : (
                       <div className="py-10 text-center border border-dashed rounded-xl bg-panel-alt/10 p-5 space-y-3">
-                        <p className="text-ink3 text-[12.5px]">🔒 소모임 멤버에게만 모임 일정 및 참석 투표 기능이 활성화됩니다.</p>
+                        <p className="text-ink3 text-[0.78125rem]">🔒 소모임 멤버에게만 모임 일정 및 참석 투표 기능이 활성화됩니다.</p>
                         <button
                           onClick={() => handleJoinClub(activeClub)}
-                          className="rounded-lg bg-teal px-5 py-2 font-bold text-white hover:opacity-90 text-[11.5px]"
+                          className="rounded-lg bg-teal px-5 py-2 font-bold text-white hover:opacity-90 text-[0.71875rem]"
                         >
                           소모임 가입 후 모임 참가하기
                         </button>
@@ -1206,11 +1206,11 @@ export default function CommunityScreen() {
                             <span className="grid h-7 w-7 place-items-center rounded bg-teal-soft/40 text-xs">👤</span>
                             <div>
                               <span className="font-bold text-ink">{m.name}</span>
-                              <span className="text-[10px] text-ink3 ml-2">{m.dept} · {m.position}</span>
+                              <span className="text-[0.625rem] text-ink3 ml-2">{m.dept} · {m.position}</span>
                             </div>
                           </div>
                           {m.role === 'owner' && (
-                            <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded border border-amber/30 text-amber bg-amber-soft/20">
+                            <span className="text-[0.5625rem] font-extrabold px-1.5 py-0.5 rounded border border-amber/30 text-amber bg-amber-soft/20">
                               운영자
                             </span>
                           )}
@@ -1222,7 +1222,7 @@ export default function CommunityScreen() {
               </div>
 
               {/* 오른쪽: 소모임 사이드바 정보 위젯 */}
-              <aside className="hidden lg:flex flex-col gap-4 w-[280px] shrink-0 border-l border-border pl-5 py-1 overflow-y-auto">
+              <aside className="hidden lg:flex flex-col gap-4 w-[17.5rem] shrink-0 border-l border-border pl-5 py-1 overflow-y-auto">
                 {/* 1. 가입 인사 / 방명록 피드 위젯 */}
                 <div className="rounded-xl border border-border bg-panel p-4 space-y-3 shadow-xs">
                   <h3 className="font-extrabold text-ink2 text-xs border-b border-border/40 pb-2 flex items-center gap-1.5">
@@ -1246,11 +1246,11 @@ export default function CommunityScreen() {
                         onChange={(e) => setGreetingInput(e.target.value)}
                         placeholder="가입인사를 작성해 보세요!"
                         required
-                        className="flex-1 h-7.5 rounded-lg border border-border bg-panel px-2.5 text-[11px] outline-none focus:border-teal"
+                        className="flex-1 h-7.5 rounded-lg border border-border bg-panel px-2.5 text-[0.6875rem] outline-none focus:border-teal"
                       />
                       <button
                         type="submit"
-                        className="rounded-lg bg-teal text-white px-2.5 text-[10.5px] font-bold hover:opacity-90 transition-opacity"
+                        className="rounded-lg bg-teal text-white px-2.5 text-[0.65625rem] font-bold hover:opacity-90 transition-opacity"
                       >
                         등록
                       </button>
@@ -1260,16 +1260,16 @@ export default function CommunityScreen() {
                   <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                     {activeClub.greetings && activeClub.greetings.length > 0 ? (
                       activeClub.greetings.map((g) => (
-                        <div key={g.id} className="p-2 bg-panel-alt/30 border border-border/40 rounded-lg text-[11px] space-y-1">
-                          <div className="flex justify-between items-center text-[9.5px] text-ink3">
+                        <div key={g.id} className="p-2 bg-panel-alt/30 border border-border/40 rounded-lg text-[0.6875rem] space-y-1">
+                          <div className="flex justify-between items-center text-[0.59375rem] text-ink3">
                             <span className="font-bold text-ink2">{g.author}</span>
                             <span>{g.date}</span>
                           </div>
-                          <p className="text-ink text-[11px] leading-snug whitespace-pre-wrap">{g.content}</p>
+                          <p className="text-ink text-[0.6875rem] leading-snug whitespace-pre-wrap">{g.content}</p>
                         </div>
                       ))
                     ) : (
-                      <div className="text-[10px] text-ink3 italic py-2 text-center">등록된 가입인사가 없습니다.</div>
+                      <div className="text-[0.625rem] text-ink3 italic py-2 text-center">등록된 가입인사가 없습니다.</div>
                     )}
                   </div>
                 </div>
@@ -1280,7 +1280,7 @@ export default function CommunityScreen() {
                     <span>📢</span>
                     <span>소모임 정보</span>
                   </h3>
-                  <div className="space-y-2.5 text-[11.5px] text-ink2">
+                  <div className="space-y-2.5 text-[0.71875rem] text-ink2">
                     <div className="flex justify-between">
                       <span className="text-ink3">개설 리더</span>
                       <span className="font-bold text-teal">{activeClub.members.find(m => m.role === 'owner')?.name || '관리자'}</span>
@@ -1307,17 +1307,17 @@ export default function CommunityScreen() {
                       activeClub.events.slice(0, 2).map((ev) => {
                         const displayDate = formatEventDate(ev.date);
                         return (
-                          <div key={ev.id} className="p-2.5 bg-panel-alt/40 border border-border/50 rounded-lg flex flex-col gap-1 text-[11px] leading-snug">
+                          <div key={ev.id} className="p-2.5 bg-panel-alt/40 border border-border/50 rounded-lg flex flex-col gap-1 text-[0.6875rem] leading-snug">
                             <span className="font-bold text-ink truncate">{ev.title}</span>
-                            <span className="text-teal font-extrabold text-[10px]">📅 {displayDate}</span>
-                            <span className="text-ink3 text-[9.5px]">
+                            <span className="text-teal font-extrabold text-[0.625rem]">📅 {displayDate}</span>
+                            <span className="text-ink3 text-[0.59375rem]">
                               투표: {Object.keys(ev.votes).length}명 참여완료
                             </span>
                           </div>
                         );
                       })
                     ) : (
-                      <div className="text-[11px] text-ink3 italic py-2 text-center">등록된 일정이 없습니다.</div>
+                      <div className="text-[0.6875rem] text-ink3 italic py-2 text-center">등록된 일정이 없습니다.</div>
                     )}
                   </div>
                 </div>
@@ -1330,9 +1330,9 @@ export default function CommunityScreen() {
       {/* ==================== 4. 모의 소모임 관리자(Owner) 모달 ==================== */}
       {isAdminModalOpen && activeClub && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-panel border border-border w-[400px] rounded-xl p-5 shadow-2xl space-y-4">
+          <div className="bg-panel border border-border w-[25rem] rounded-xl p-5 shadow-2xl space-y-4">
             <div className="flex justify-between items-center border-b border-border pb-2">
-              <span className="font-extrabold text-navy text-[13px]">⚙️ 소모임 관리자 메뉴</span>
+              <span className="font-extrabold text-navy text-[0.8125rem]">⚙️ 소모임 관리자 메뉴</span>
               <button onClick={() => setIsAdminModalOpen(false)} className="text-ink3 hover:text-ink p-1">
                 <X size={15} />
               </button>
@@ -1340,30 +1340,30 @@ export default function CommunityScreen() {
             
             <div className="space-y-3">
               <div className="space-y-1">
-                <label className="font-bold text-ink2 text-[11.5px]">소모임 소개글 수정</label>
+                <label className="font-bold text-ink2 text-[0.71875rem]">소모임 소개글 수정</label>
                 <textarea
                   value={editClubDesc}
                   onChange={(e) => setEditClubDesc(e.target.value)}
                   rows={3}
-                  className="w-full rounded-lg border border-border bg-panel p-2.5 outline-none focus:border-teal text-[11.5px]"
+                  className="w-full rounded-lg border border-border bg-panel p-2.5 outline-none focus:border-teal text-[0.71875rem]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-ink2 text-[11.5px] block">회원 목록 관리 (방출 모의)</label>
+                <label className="font-bold text-ink2 text-[0.71875rem] block">회원 목록 관리 (방출 모의)</label>
                 <div className="max-h-24 overflow-y-auto border border-border rounded-lg bg-panel-alt/10 p-2 divide-y divide-border/50">
                   {activeClub.members.map((m) => (
-                    <div key={m.userId} className="flex justify-between items-center py-1 text-[11px]">
+                    <div key={m.userId} className="flex justify-between items-center py-1 text-[0.6875rem]">
                       <span>{m.name} {m.position}</span>
                       {m.role !== 'owner' ? (
                         <button 
                           onClick={() => alert(`${m.name} 회원을 내보냈습니다. (시뮬레이션)`)}
-                          className="text-rose-500 hover:underline font-bold text-[10px]"
+                          className="text-rose-500 hover:underline font-bold text-[0.625rem]"
                         >
                           방출
                         </button>
                       ) : (
-                        <span className="text-amber text-[9px] font-bold">방장</span>
+                        <span className="text-amber text-[0.5625rem] font-bold">방장</span>
                       )}
                     </div>
                   ))}
@@ -1374,20 +1374,20 @@ export default function CommunityScreen() {
             <div className="border-t border-border pt-3 flex justify-between items-center">
               <button 
                 onClick={handleCloseClub} 
-                className="text-rose-500 hover:bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors"
+                className="text-rose-500 hover:bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-colors"
               >
                 🚨 소모임 폐쇄
               </button>
               <div className="flex gap-1.5">
                 <button 
                   onClick={() => setIsAdminModalOpen(false)}
-                  className="border border-border-hi px-3 py-1.5 rounded-lg text-[11px] hover:bg-panel-alt font-semibold"
+                  className="border border-border-hi px-3 py-1.5 rounded-lg text-[0.6875rem] hover:bg-panel-alt font-semibold"
                 >
                   취소
                 </button>
                 <button 
                   onClick={handleSaveClubDesc}
-                  className="bg-teal text-white px-3.5 py-1.5 rounded-lg text-[11px] font-bold hover:opacity-90"
+                  className="bg-teal text-white px-3.5 py-1.5 rounded-lg text-[0.6875rem] font-bold hover:opacity-90"
                 >
                   저장
                 </button>
@@ -1400,20 +1400,20 @@ export default function CommunityScreen() {
       {/* ── 기능 제한 공지 모달 ── */}
       {isNoticeOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs select-none text-ink">
-          <div className="w-[400px] rounded-2xl border border-border bg-panel p-6 shadow-2xl flex flex-col gap-4 text-center font-sans">
+          <div className="w-[25rem] rounded-2xl border border-border bg-panel p-6 shadow-2xl flex flex-col gap-4 text-center font-sans">
             <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-amber/10 text-amber">
               <AlertTriangle size={24} />
             </div>
             <div className="space-y-1.5 text-center">
               <h3 className="text-base font-extrabold text-ink">서비스 이용 안내</h3>
-              <p className="text-[12px] text-ink2 leading-relaxed">
+              <p className="text-[0.75rem] text-ink2 leading-relaxed">
                 해당 페이지는 **아직 개발 및 구현 중**이므로<br />
                 실제 기능 및 데이터를 정상적으로 이용할 수 없습니다.
               </p>
             </div>
             <button
               onClick={() => setIsNoticeOpen(false)}
-              className="mt-2 w-full rounded-xl bg-teal py-2.5 font-bold text-white shadow-sm hover:opacity-90 transition-opacity text-[12px]"
+              className="mt-2 w-full rounded-xl bg-teal py-2.5 font-bold text-white shadow-sm hover:opacity-90 transition-opacity text-[0.75rem]"
             >
               확인하였습니다
             </button>

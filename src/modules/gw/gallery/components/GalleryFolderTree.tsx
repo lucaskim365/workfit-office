@@ -52,7 +52,7 @@ export function GalleryFolderTree({
       <div className="pb-2 border-b border-border/60">
         <div
           onClick={() => onSelectFolder(null)}
-          className={`flex items-center justify-between px-2.5 py-2 rounded-xl cursor-pointer text-[12px] font-semibold transition-all ${
+          className={`flex items-center justify-between px-2.5 py-2 rounded-xl cursor-pointer text-[0.75rem] font-semibold transition-all ${
             currentFolderId === null
               ? 'bg-teal/12 text-teal font-bold border border-teal/25 shadow-xs'
               : 'text-ink hover:bg-panel-alt'
@@ -63,7 +63,7 @@ export function GalleryFolderTree({
             <span className="truncate">전체 사진 보기</span>
           </div>
           <span
-            className={`text-[10.5px] px-2 py-0.5 rounded-full font-semibold tabular-nums ${
+            className={`text-[0.65625rem] px-2 py-0.5 rounded-full font-semibold tabular-nums ${
               currentFolderId === null
                 ? 'bg-teal text-white'
                 : 'bg-panel-alt text-ink3 border border-border/50'
@@ -75,12 +75,12 @@ export function GalleryFolderTree({
       </div>
 
       {/* 카테고리 헤더 & 신규 카테고리 추가 */}
-      <div className="flex items-center justify-between px-1.5 pt-3 pb-1.5 text-[11px] font-bold text-ink3 uppercase tracking-wider">
+      <div className="flex items-center justify-between px-1.5 pt-3 pb-1.5 text-[0.6875rem] font-bold text-ink3 uppercase tracking-wider">
         <span>카테고리</span>
         <button
           type="button"
           onClick={() => onCreateSubFolder(null)}
-          className="flex items-center gap-1 text-[11px] font-semibold text-teal hover:text-teal/80 transition-colors"
+          className="flex items-center gap-1 text-[0.6875rem] font-semibold text-teal hover:text-teal/80 transition-colors"
           title="새 카테고리 추가"
         >
           <Plus size={13} />
@@ -104,12 +104,12 @@ export function GalleryFolderTree({
           />
         ))}
         {folderTree.length === 0 && (
-          <div className="py-8 text-center text-[11.5px] text-ink3 border border-dashed border-border/60 rounded-xl bg-panel-alt/20 my-1">
+          <div className="py-8 text-center text-[0.71875rem] text-ink3 border border-dashed border-border/60 rounded-xl bg-panel-alt/20 my-1">
             <p>등록된 카테고리가 없습니다.</p>
             <button
               type="button"
               onClick={() => onCreateSubFolder(null)}
-              className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-teal hover:underline"
+              className="mt-2 inline-flex items-center gap-1 text-[0.6875rem] font-bold text-teal hover:underline"
             >
               <Plus size={12} />
               <span>첫 카테고리 추가</span>
@@ -148,7 +148,7 @@ function TreeNodeItem({
     <div className="relative">
       <div
         onClick={() => onSelectFolder(node.id)}
-        className={`group flex items-center justify-between px-2 py-1.5 rounded-xl cursor-pointer text-[12px] transition-all ${
+        className={`group flex items-center justify-between px-2 py-1.5 rounded-xl cursor-pointer text-[0.75rem] transition-all ${
           isSelected
             ? 'bg-teal/12 font-bold text-teal border border-teal/25 shadow-xs'
             : 'text-ink hover:bg-panel-alt'
@@ -220,7 +220,7 @@ function TreeNodeItem({
 
           {/* 소속 사진 수 배지 */}
           <span
-            className={`text-[10.5px] tabular-nums font-semibold px-2 py-0.5 rounded-full ml-1.5 ${
+            className={`text-[0.65625rem] tabular-nums font-semibold px-2 py-0.5 rounded-full ml-1.5 ${
               isSelected ? 'bg-teal text-white' : 'bg-panel-alt text-ink3 border border-border/40'
             }`}
             title={`소속 사진: ${node.photoCount}장 (하위 포함: ${node.totalPhotoCount}장)`}

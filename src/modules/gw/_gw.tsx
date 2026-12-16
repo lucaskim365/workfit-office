@@ -64,11 +64,11 @@ export function GwSideNav({ title, desc, items, activeId, onSelect, filter, scro
     <aside className="flex flex-col gap-4 rounded-xl border border-border bg-panel p-4 shadow-sm">
       <div>
         <h2 className="text-sm font-extrabold text-navy">{title}</h2>
-        {desc && <p className="mt-1 text-[11px] text-ink3">{desc}</p>}
+        {desc && <p className="mt-1 text-[0.6875rem] text-ink3">{desc}</p>}
       </div>
       {filter}
       {items && items.length > 0 && (
-        <nav className={`flex flex-col gap-1 ${scrollItems ? 'content-scroll max-h-[calc(52vh/var(--font-scale,1))] min-h-0 overflow-y-auto pr-0.5' : ''}`}>
+        <nav className={`flex flex-col gap-1 ${scrollItems ? 'content-scroll max-h-[52vh] min-h-0 overflow-y-auto pr-0.5' : ''}`}>
           {items.map((item) => {
             const active = item.id === activeId;
             return (
@@ -78,7 +78,7 @@ export function GwSideNav({ title, desc, items, activeId, onSelect, filter, scro
                 disabled={item.disabled}
                 title={item.hint}
                 onClick={() => onSelect?.(item.id)}
-                className={`flex w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left text-[12.5px] font-bold transition-all ${
+                className={`flex w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left text-[0.78125rem] font-bold transition-all ${
                   active
                     ? 'bg-teal text-white shadow-xs'
                     : item.disabled
@@ -93,7 +93,7 @@ export function GwSideNav({ title, desc, items, activeId, onSelect, filter, scro
                 )}
                 <span className="flex-1 truncate">{item.label}</span>
                 {item.badge && (
-                  <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8px] font-bold ${
+                  <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[0.5rem] font-bold ${
                     active ? 'bg-white/25 text-white' : item.badgeTone === 'amber' ? 'bg-amber text-white' : 'bg-teal text-white'
                   }`}>
                     {item.badge}
@@ -112,7 +112,7 @@ export function GwSideNav({ title, desc, items, activeId, onSelect, filter, scro
 /** 좌측 세부 메뉴 + 우측 본문 2단 배치. 좁은 화면에서는 위아래로 쌓인다. */
 export function GwSplit({ nav, children }: { nav: ReactNode; children: ReactNode }) {
   return (
-    <div className="mt-5 grid items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="mt-5 grid items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
       {nav}
       <div className="min-w-0">{children}</div>
     </div>
@@ -134,7 +134,7 @@ const STATUS_TONE: Record<DocStatus, string> = {
 
 export function StatusBadge({ status, label, className }: { status: DocStatus; label?: string; className?: string }) {
   return (
-    <span className={`inline-block shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${className || STATUS_TONE[status]}`}>
+    <span className={`inline-block shrink-0 rounded-full px-2 py-0.5 text-[0.65625rem] font-bold ${className || STATUS_TONE[status]}`}>
       {label || status}
     </span>
   );
@@ -149,7 +149,7 @@ const DECISION_TONE: Record<StepDecision, string> = {
 
 export function DecisionBadge({ decision }: { decision: StepDecision }) {
   return (
-    <span className={`inline-block shrink-0 rounded px-1.5 py-px text-[9.5px] font-bold ${DECISION_TONE[decision]}`}>
+    <span className={`inline-block shrink-0 rounded px-1.5 py-px text-[0.59375rem] font-bold ${DECISION_TONE[decision]}`}>
       {decision}
     </span>
   );

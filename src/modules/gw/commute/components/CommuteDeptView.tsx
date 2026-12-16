@@ -24,26 +24,26 @@ export function CommuteDeptView({ deptSummaries, onDrillDownDept }: CommuteDeptV
                 <div className="grid h-8 w-8 place-items-center rounded-lg bg-teal/10 text-teal group-hover:bg-teal group-hover:text-white transition-colors">
                   <Building2 size={16} />
                 </div>
-                <div className="font-extrabold text-[13.5px] text-ink group-hover:text-teal transition-colors">
+                <div className="font-extrabold text-[0.84375rem] text-ink group-hover:text-teal transition-colors">
                   {dept.dept}
                 </div>
               </div>
-              <span className="flex items-center gap-1 text-[11px] font-bold text-ink3 group-hover:text-teal transition-colors">
+              <span className="flex items-center gap-1 text-[0.6875rem] font-bold text-ink3 group-hover:text-teal transition-colors">
                 상세 <ArrowRight size={12} />
               </span>
             </div>
 
             <div className="mt-3 grid grid-cols-3 gap-2 border-t border-border/60 pt-3 text-center">
               <div>
-                <div className="text-[10px] text-ink3">인원</div>
+                <div className="text-[0.625rem] text-ink3">인원</div>
                 <div className="text-xs font-bold text-ink">{dept.memberCount}명</div>
               </div>
               <div>
-                <div className="text-[10px] text-ink3">출근율</div>
+                <div className="text-[0.625rem] text-ink3">출근율</div>
                 <div className="text-xs font-bold text-teal">{dept.attendanceRate}%</div>
               </div>
               <div>
-                <div className="text-[10px] text-ink3">이상 관리</div>
+                <div className="text-[0.625rem] text-ink3">이상 관리</div>
                 <div
                   className={`text-xs font-bold ${
                     dept.anomalyCount > 0 ? 'text-rose-600 font-black' : 'text-ink3'
@@ -67,9 +67,9 @@ export function CommuteDeptView({ deptSummaries, onDrillDownDept }: CommuteDeptV
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[11.5px]">
+          <table className="w-full border-collapse text-left text-[0.71875rem]">
             <thead>
-              <tr className="border-b border-border bg-panel-alt/80 text-[10.5px] font-bold text-ink2">
+              <tr className="border-b border-border bg-panel-alt/80 text-[0.65625rem] font-bold text-ink2">
                 <th className="p-3">부서명</th>
                 <th className="p-3 text-center">인원</th>
                 <th className="p-3 text-center">정상출근(연)</th>
@@ -117,7 +117,7 @@ export function CommuteDeptView({ deptSummaries, onDrillDownDept }: CommuteDeptV
                   </td>
                   <td className="p-3 text-center tabular-nums">
                     {dept.anomalyCount > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-extrabold text-rose-600 border border-rose-500/25">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2 py-0.5 text-[0.625rem] font-extrabold text-rose-600 border border-rose-500/25">
                         <AlertTriangle size={10} />
                         {dept.anomalyCount}건
                       </span>
@@ -133,7 +133,7 @@ export function CommuteDeptView({ deptSummaries, onDrillDownDept }: CommuteDeptV
                           style={{ width: `${Math.min(100, Math.max(0, dept.attendanceRate))}%` }}
                         />
                       </div>
-                      <span className="font-bold text-ink text-[11px]">{dept.attendanceRate}%</span>
+                      <span className="font-bold text-ink text-[0.6875rem]">{dept.attendanceRate}%</span>
                     </div>
                   </td>
                   <td className="p-3 text-center">
@@ -143,7 +143,7 @@ export function CommuteDeptView({ deptSummaries, onDrillDownDept }: CommuteDeptV
                         e.stopPropagation();
                         onDrillDownDept(dept.dept);
                       }}
-                      className="rounded-md bg-panel-alt hover:bg-teal hover:text-white px-2.5 py-1 text-[10.5px] font-bold text-ink2 border border-border transition-colors"
+                      className="rounded-md bg-panel-alt hover:bg-teal hover:text-white px-2.5 py-1 text-[0.65625rem] font-bold text-ink2 border border-border transition-colors"
                     >
                       직원 현황 →
                     </button>
