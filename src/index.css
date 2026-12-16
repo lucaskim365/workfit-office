@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+/*
+  dark: 는 앱이 html 에 .dark 를 붙였을 때만 — 기본(Tailwind 4)은 윈도우·맥의 어두운 모드를 따라가서,
+  아직 어두운 화면이 없는 앱에서 dark: 를 쓴 곳만 어둡게 바뀌어 글씨가 안 보였다(업무계획 오늘 칸 외근 글씨 등, 2026-12-16).
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --color-header-bg: #dbeafe;
   --color-header-text: #1c2536;
