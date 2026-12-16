@@ -16,6 +16,7 @@ import { PersonModal } from './PersonModal';
 import { usePmPlanCtx } from '@/features/pm/usePmPlan';
 import { isWeekend, pDone, planDay, planDaysOf, planH, planHourRows, planText, type PlanCtx } from '@/domain/pm/plan';
 import { TeamPdfModal } from '../plan/PlanModals';
+import { initialOf } from '@/features/user/avatarStyle';
 
 /**
  * 대시보드 › 팀 현황 — 오늘 (pTeam 3579) · 앞으로 4주 (schedLoad 4164) · 투입 시간 (pHours 8299). 3-4단계.
@@ -72,7 +73,7 @@ function SitePick({ d, value, onChange }: { d: PmDerived; value: string; onChang
 }
 
 const Initials = ({ name }: { name: string }) => (
-  <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-navy text-[0.75rem] font-bold text-white">{name.slice(-2)}</span>
+  <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-navy text-[0.75rem] font-bold text-white">{initialOf(name)}</span>
 );
 
 // ── 오늘 ─────────────────────────────────────────────

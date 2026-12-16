@@ -16,6 +16,7 @@ import { planDayEdit, usePmPlanCtx } from '@/features/pm/usePmPlan';
 import { planMarkTask, planRecentIdx, planUpdDates, todayRecord } from '@/domain/pm/plan';
 import { EmptyHint, ProgressBar, ProjectTag, Tag } from '../wbs/parts';
 import { CardHead, ScreenHead, SiteStatusTag } from './parts';
+import { initialOf } from '@/features/user/avatarStyle';
 
 /**
  * 대시보드 › 내 업무 (pMy 3470) — 3-5단계. 로그인한 사람 = '나'.
@@ -237,7 +238,7 @@ export function MyView() {
       {/* 오늘 숫자 4개 (11-12 내 업무 = 내 하루) */}
       <div className="flex flex-wrap items-center gap-6 rounded-2xl border border-blue/20 bg-gradient-to-r from-blue-soft to-panel px-5 py-4">
         <div className="flex min-w-0 flex-1 items-center gap-4">
-          <span className="grid h-[3.25rem] w-[3.25rem] flex-none place-items-center rounded-full bg-navy text-[0.9375rem] font-extrabold text-white ring-4 ring-white">{name.slice(-2)}</span>
+          <span className="grid h-[3.25rem] w-[3.25rem] flex-none place-items-center rounded-full bg-navy text-[0.9375rem] font-extrabold text-white ring-4 ring-white">{initialOf(name)}</span>
           <div className="min-w-0">
             <small className="text-[0.65625rem] font-bold text-ink3">{dt.getMonth() + 1}월 {dt.getDate()}일 {WD[dt.getDay()]}요일</small>
             <h3 className="my-0.5 text-[1.0625rem] font-extrabold text-ink">{people.labelOf(me)}님, 오늘 챙길 일이에요</h3>

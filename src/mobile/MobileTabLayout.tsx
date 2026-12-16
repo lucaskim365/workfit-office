@@ -11,7 +11,7 @@ import MobileTabBar from './MobileTabBar';
 import MobileUserMenuSheet from './MobileUserMenuSheet';
 import { loadGroupwareView, saveGroupwareView, type GroupwareViewMode } from './groupwarePrefs';
 import { smallPhotoOf } from '@/domain/user/schema';
-import { getAvatarStyle } from '@/features/user/avatarStyle';
+import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
 
 /** 탭 화면이 Outlet 으로 받는 값 */
 export interface MobileTabContext {
@@ -66,7 +66,7 @@ export default function MobileTabLayout() {
   };
 
   const isGroupware = pathname.replace(/\/$/, '') === '/m';
-  const initials = user?.name ? user.name.slice(-2) : 'WF';
+  const initials = initialOf(user?.name);
   const context: MobileTabContext = { viewMode, pendingApprovals };
 
   return (

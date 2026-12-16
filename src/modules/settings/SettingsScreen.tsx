@@ -30,7 +30,8 @@ import type { UserAbsenceConfig } from '@/domain/absence/schema';
 import type { ApprovalForm } from '@/domain/approvalForm/schema';
 import { NOTIFICATION_PREF_ROWS, type NotificationPrefs } from '@/domain/notificationPrefs/schema';
 import { useNotificationPrefs, useSaveNotificationPrefs } from '@/features/notification/useNotificationPrefs';
-import { getAvatarStyle } from '@/features/user/avatarStyle';
+import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
+import { UserPhoto } from '@/features/user/UserPhoto';
 
 export default function SettingsScreen() {
   const { user: me } = useAuth();
@@ -509,8 +510,9 @@ export default function SettingsScreen() {
 
                     {selectedDelegateUser && (
                       <div className="mt-2 flex items-center gap-3 rounded-lg border border-teal/20 bg-teal/5 p-3 text-xs">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full font-bold" style={{ backgroundColor: getAvatarStyle(selectedDelegateUser.id).bg, color: getAvatarStyle(selectedDelegateUser.id).text }}>
-                          {selectedDelegateUser.name.slice(0, 1)}
+                        <div className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full font-bold" style={{ backgroundColor: getAvatarStyle(selectedDelegateUser.id).bg, color: getAvatarStyle(selectedDelegateUser.id).text }}>
+                          {initialOf(selectedDelegateUser.name)}
+                          <UserPhoto userId={selectedDelegateUser.id} />
                         </div>
                         <div className="flex flex-col">
                           <span className="font-bold text-ink">

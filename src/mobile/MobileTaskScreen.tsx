@@ -47,7 +47,8 @@ import type { EventTarget } from '@/modules/gw/task/event/eventFormMapping';
 import { createTarget, routeEntry } from '@/modules/gw/task/event/entryRouting';
 import MobileCommonHeader from './MobileCommonHeader';
 import { DateInput } from '@/shared/ui/form/DateInput';
-import { getAvatarStyle } from '@/features/user/avatarStyle';
+import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
+import { UserPhoto } from '@/features/user/UserPhoto';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 /** 모바일 앱 틀(z-[100]) 위에 띄우는 공통 창 층 */
@@ -400,8 +401,9 @@ function MobileTaskBody({ actor }: { actor: User }) {
               displayedMembers.map((member) => (
                 <div key={member.id} className="rounded-2xl border border-border/80 bg-white p-3.5 shadow-2xs">
                   <div className="mb-2 flex items-center gap-2 border-b border-border/50 pb-2">
-                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[0.65625rem] font-black" style={{ backgroundColor: getAvatarStyle(member.id).bg, color: getAvatarStyle(member.id).text }}>
-                      {member.name.slice(-2)}
+                    <div className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full text-[0.65625rem] font-black" style={{ backgroundColor: getAvatarStyle(member.id).bg, color: getAvatarStyle(member.id).text }}>
+                      {initialOf(member.name)}
+                      <UserPhoto userId={member.id} />
                     </div>
                     <div className="flex min-w-0 flex-1 items-center gap-1">
                       <span className="truncate text-[0.78125rem] font-black text-ink">{member.name}</span>

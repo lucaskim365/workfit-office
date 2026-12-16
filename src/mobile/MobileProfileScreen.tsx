@@ -8,6 +8,7 @@ import NotificationPrefsCard from './profile/NotificationPrefsCard';
 import PersonalInfoCard from './profile/PersonalInfoCard';
 import SignCard from './profile/SignCard';
 import { Card, Feedback, dangerOutlineButton, inputClass, labelClass, outlineButton, saveButton } from './profile/shared';
+import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
 
 const PASSWORD_RULE = /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{9,}$/;
 
@@ -91,7 +92,7 @@ function BasicInfoCard() {
             {user.photoUrl ? (
               <img src={user.photoUrl} alt="프로필 사진" className="h-full w-full object-cover" />
             ) : (
-              <span className="text-[1.1875rem] font-black text-ink3">{user.name ? user.name.slice(-2) : 'WF'}</span>
+              <span className="grid h-full w-full place-items-center text-[1.1875rem] font-black" style={{ backgroundColor: getAvatarStyle(user.id).bg, color: getAvatarStyle(user.id).text }}>{initialOf(user.name)}</span>
             )}
           </span>
           <span className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full border-2 border-white bg-teal text-white"><Camera size={12} /></span>

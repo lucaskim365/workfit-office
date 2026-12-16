@@ -6,7 +6,7 @@ import { useUploadAvatar } from '@/features/user/useUploadAvatar';
 import { useQueryClient } from '@tanstack/react-query';
 import SignaturePad from './components/SignaturePad';
 import MyPersonalInfoSection from './components/MyPersonalInfoSection';
-import { getAvatarStyle } from '@/features/user/avatarStyle';
+import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
 
 /**
  * 개인 프로필 설정 화면 — /profile 라우트.
@@ -50,7 +50,7 @@ export default function ProfileScreen() {
 
   if (!user) return null;
 
-  const initials = user.name ? user.name.slice(-2) : 'WF';
+  const initials = initialOf(user.name);
 
   /* ── 핸들러: 기본 정보 저장 ── */
   const handleSaveInfo = async () => {

@@ -19,3 +19,6 @@ export function getAvatarStyle(userId: string): { bg: string; text: string } {
   }
   return PASTEL_PALETTE[sum % PASTEL_PALETTE.length];
 }
+
+/** 사진이 없을 때 얼굴 칸에 쓰는 글자 — 이름 첫 글자(메신저와 같게). 이름이 없으면 '?' */
+export const initialOf = (name: string | null | undefined): string => name?.trim()[0] ?? '?';

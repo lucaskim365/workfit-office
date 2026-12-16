@@ -27,7 +27,7 @@ import { isTestAccount } from '@/domain/user/testAccount';
 import defaultLogo from '@/assets/logo.png';
 import { smallPhotoOf } from '@/domain/user/schema';
 import { rem } from '@/shared/lib/uiScale';
-import { getAvatarStyle } from '@/features/user/avatarStyle';
+import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
 
 interface TopbarProps {
   activeModuleId: string;
@@ -110,7 +110,7 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
   };
 
   // 로그인 사용자 이니셜(이름 뒤 2글자). 미로그인/데모 시 기본 표기.
-  const initials = user?.name ? user.name.slice(-2) : 'WF';
+  const initials = initialOf(user?.name);
   const { meta: presenceMeta, presence: myPresence } = useMyPresence();
   const [notiOpen, setNotiOpen] = useState(false);
   const rawNotifications = useNotifications(user?.id);

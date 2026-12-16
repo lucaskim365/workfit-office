@@ -5,7 +5,7 @@ import { useMyPresence } from '@/features/userPresence/useUserPresence';
 import { MANUAL_PRESENCE_STATUSES, USER_PRESENCE_META, type UserPresenceStatus } from '@/domain/userPresence/schema';
 import { User as UserIcon, Settings, MessageSquare } from 'lucide-react';
 import { smallPhotoOf } from '@/domain/user/schema';
-import { getAvatarStyle } from '@/features/user/avatarStyle';
+import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
 
 interface UserMenuProps {
   onClose: () => void;
@@ -37,7 +37,7 @@ export function UserMenu({ onClose, onOpenSelfChat }: UserMenuProps) {
   // 로그인 사용자 정보
   const name = user?.name ?? '게스트';
   const email = user?.email ?? '-';
-  const initials = name.slice(-2);
+  const initials = initialOf(name);
 
   const goProfile = () => {
     onClose();
