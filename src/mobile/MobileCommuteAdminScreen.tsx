@@ -21,6 +21,7 @@ import MobileCommonHeader from './MobileCommonHeader';
 import MobileCommuteTabs from './MobileCommuteTabs';
 import MobileLeaveStatusView from './commute/MobileLeaveStatusView';
 import MobileLeaveLedgerView from './commute/MobileLeaveLedgerView';
+import { getAvatarStyle } from '@/features/user/avatarStyle';
 
 const pad = (v: number) => String(v).padStart(2, '0');
 
@@ -386,7 +387,7 @@ export default function MobileCommuteAdminScreen() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-panel-alt text-[0.75rem] font-bold text-ink">
+                  <div className="grid h-8 w-8 place-items-center rounded-lg text-[0.75rem] font-bold" style={{ backgroundColor: getAvatarStyle(item.userId).bg, color: getAvatarStyle(item.userId).text }}>
                     {item.name.slice(-2)}
                   </div>
                   <div>

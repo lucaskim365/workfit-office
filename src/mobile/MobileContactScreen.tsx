@@ -17,6 +17,7 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { useChatRooms, useCreateRoom } from '@/features/chat/useChatRooms';
 import MobileCommonHeader from './MobileCommonHeader';
 import { smallPhotoOf } from '@/domain/user/schema';
+import { getAvatarStyle } from '@/features/user/avatarStyle';
 
 export default function MobileContactScreen() {
   const { user } = useAuth();
@@ -192,8 +193,8 @@ export default function MobileContactScreen() {
                         />
                       ) : (
                         <div
-                          className="grid h-10 w-10 place-items-center rounded-full text-[0.75rem] font-bold text-white shadow-xs"
-                          style={{ background: '#17a89a' }}
+                          className="grid h-10 w-10 place-items-center rounded-full text-[0.75rem] font-bold shadow-xs"
+                          style={{ backgroundColor: getAvatarStyle(u.id).bg, color: getAvatarStyle(u.id).text }}
                         >
                           {initials}
                         </div>

@@ -20,6 +20,7 @@ import type { User } from '@/domain/user/schema';
 import { displayEmpNo, emptyContactText, formatPhone, isPrivateContact, publicEmailOf } from '@/domain/user/publicContact';
 import MobileCommonHeader from './MobileCommonHeader';
 import MobileSeatLayoutView from './MobileSeatLayoutView';
+import { getAvatarStyle } from '@/features/user/avatarStyle';
 
 // 테스트 계정 숨김은 사람 목록 repo 가 접속자 기준으로 처리한다([[testAccountVisibility]]).
 
@@ -662,7 +663,7 @@ function EmployeeDetailModal({
 
         {/* 프로필 카드 상단 */}
         <div className="mt-4 flex items-center gap-3.5 rounded-2xl bg-slate-50 p-4 border border-border/60">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-teal text-xl font-black text-white shadow-sm shrink-0">
+          <div className="grid h-14 w-14 place-items-center rounded-2xl text-xl font-black shadow-sm shrink-0" style={{ backgroundColor: getAvatarStyle(user.id).bg, color: getAvatarStyle(user.id).text }}>
             {user.name.slice(-2)}
           </div>
           <div className="min-w-0 flex-1">

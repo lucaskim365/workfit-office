@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { CHAT_TEXT_SIZES, setChatTextSize, useChatTextSize } from './chatTextSize';
 import { smallPhotoOf } from '@/domain/user/schema';
+import { getAvatarStyle } from '@/features/user/avatarStyle';
 
 interface MobileUserMenuSheetProps {
   isOpen: boolean;
@@ -127,8 +128,8 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
               />
             ) : (
               <div
-                className="grid h-13 w-13 place-items-center rounded-full text-[1.0625rem] font-bold text-white shadow-sm"
-                style={{ background: '#17a89a' }}
+                className="grid h-13 w-13 place-items-center rounded-full text-[1.0625rem] font-bold shadow-sm"
+                style={{ backgroundColor: getAvatarStyle(user.id).bg, color: getAvatarStyle(user.id).text }}
               >
                 {initials}
               </div>

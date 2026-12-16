@@ -11,6 +11,7 @@ import MobileTabBar from './MobileTabBar';
 import MobileUserMenuSheet from './MobileUserMenuSheet';
 import { loadGroupwareView, saveGroupwareView, type GroupwareViewMode } from './groupwarePrefs';
 import { smallPhotoOf } from '@/domain/user/schema';
+import { getAvatarStyle } from '@/features/user/avatarStyle';
 
 /** 탭 화면이 Outlet 으로 받는 값 */
 export interface MobileTabContext {
@@ -99,7 +100,7 @@ export default function MobileTabLayout() {
             {user?.photoUrl ? (
               <img src={smallPhotoOf(user)} alt={user.name} className="h-8 w-8 rounded-full border border-white/30 object-cover" />
             ) : (
-              <div className="grid h-8 w-8 place-items-center rounded-full text-[0.75rem] font-bold text-white shadow-xs" style={{ background: '#17a89a' }}>
+              <div className="grid h-8 w-8 place-items-center rounded-full text-[0.75rem] font-bold shadow-xs" style={{ backgroundColor: getAvatarStyle(user?.id ?? '').bg, color: getAvatarStyle(user?.id ?? '').text }}>
                 {initials}
               </div>
             )}

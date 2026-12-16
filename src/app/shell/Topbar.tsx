@@ -27,6 +27,7 @@ import { isTestAccount } from '@/domain/user/testAccount';
 import defaultLogo from '@/assets/logo.png';
 import { smallPhotoOf } from '@/domain/user/schema';
 import { rem } from '@/shared/lib/uiScale';
+import { getAvatarStyle } from '@/features/user/avatarStyle';
 
 interface TopbarProps {
   activeModuleId: string;
@@ -445,7 +446,7 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
             title={user ? `${user.name} (${user.empNo}) · ${presenceMeta.label}${myPresence.message ? ` - ${myPresence.message}` : ''}` : '계정'}
             className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-all ${userOpen ? 'ring-2 ring-white/40' : 'hover:opacity-90'}`}
           >
-            <div className="grid h-full w-full place-items-center rounded-full bg-teal text-[0.71875rem] font-bold text-white overflow-hidden shadow-xs">
+            <div className="grid h-full w-full place-items-center rounded-full text-[0.71875rem] font-bold overflow-hidden shadow-xs" style={{ backgroundColor: getAvatarStyle(user?.id ?? '').bg, color: getAvatarStyle(user?.id ?? '').text }}>
               {user?.photoUrl ? (
                 <img src={smallPhotoOf(user)} alt="프로필 사진" className="h-full w-full object-cover" />
               ) : (

@@ -6,6 +6,7 @@ import { useEmployeeProfiles } from '@/features/employeeProfile/useEmployeeProfi
 import type { User } from '@/domain/user/schema';
 import { displayEmpNo, emptyContactText, formatPhone, hasDisplayEmpNo, isPrivateContact, publicEmailOf } from '@/domain/user/publicContact';
 import { Button } from '@/shared/ui/Button';
+import { getAvatarStyle } from '@/features/user/avatarStyle';
 
 // 테스트 계정 숨김은 사람 목록 repo 가 접속자 기준으로 처리한다([[testAccountVisibility]]).
 
@@ -131,7 +132,7 @@ export default function OrgChartScreen() {
             {/* 좌측 프로필 카드 영역 */}
             <div className="flex w-[14.375rem] shrink-0 select-none flex-col items-center justify-between border-r border-border bg-gradient-to-b from-teal-soft/10 to-panel-alt/5 p-6">
               <div className="mt-4 flex w-full flex-col items-center">
-                <div className="grid h-20 w-20 place-items-center rounded-full border-2 border-panel bg-teal text-3xl font-black text-white shadow-md">
+                <div className="grid h-20 w-20 place-items-center rounded-full border-2 border-panel text-3xl font-black shadow-md" style={{ backgroundColor: getAvatarStyle(selectedUser.id).bg, color: getAvatarStyle(selectedUser.id).text }}>
                   {selectedUser.name[0]}
                 </div>
 
