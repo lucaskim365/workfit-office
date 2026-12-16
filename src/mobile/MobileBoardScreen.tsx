@@ -19,7 +19,7 @@ import {
 import type { Post } from '@/domain/board/schema';
 import { canModifyPost, postDateLabel, sortPostsForList } from '@/domain/board/rules';
 import { useBoardPosts } from '@/features/board/useBoardPosts';
-import { attachmentSizeLabel, useBoardActions, type BoardAttachment } from '@/features/board/useBoardActions';
+import { attachmentSizeLabel, oversizedNames, useBoardActions, type BoardAttachment } from '@/features/board/useBoardActions';
 import { ErrorNotice } from '@/shared/ui/ErrorNotice';
 import { usePermission } from '@/features/auth/usePermission';
 import { downloadFile } from '@/shared/lib/download';
@@ -138,7 +138,10 @@ export default function MobileBoardScreen() {
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (isSubmitting) return;
-    const files = Array.from(e.currentTarget.files ?? []);
+    const all = Array.from(e.currentTarget.files ?? []);
+    const big = oversizedNames(all);
+    if (big.length) window.alert(`파일당 최대 20MB까지 올릴 수 있어요. 빼고 담았어요: ${big.join(', ')}`);
+    const files = all.filter((f) => !big.includes(f.name));
     setSelectedFiles((previous) => [
       ...previous,
       ...files.map((file) => ({ id: crypto.randomUUID(), file })),
