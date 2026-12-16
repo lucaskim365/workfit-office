@@ -131,7 +131,7 @@ export function ReportView() {
           <tbody>
             {team.length ? team.map((x) => (
               <tr key={x.who} className="border-b border-border last:border-b-0">
-                <td className="px-3 py-2"><span className="flex items-center gap-1.5"><Avatar name={people.nameOf(x.who) || '?'} />{x.rs.length ? <b>{people.labelOf(x.who)}</b> : <span className="text-ink3">{people.labelOf(x.who)}</span>}</span></td>
+                <td className="px-3 py-2"><span className="flex items-center gap-1.5"><Avatar name={people.nameOf(x.who) || '?'} userId={x.who} />{x.rs.length ? <b>{people.labelOf(x.who)}</b> : <span className="text-ink3">{people.labelOf(x.who)}</span>}</span></td>
                 {x.rs.length ? <>
                   <td className="px-3 py-2 text-right">{new Set(x.rs.map((r) => r.d)).size}일</td>
                   <td className="px-3 py-2 text-right">{x.rs.length}건</td>

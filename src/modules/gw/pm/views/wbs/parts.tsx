@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { diffDays, isDone, isLate, monthDay, type Live } from '@/domain/pm/rules';
 import type { PmTask } from '@/domain/pm/schema';
 import { rem } from '@/shared/lib/uiScale';
-import { initialOf } from '@/features/user/avatarStyle';
+import { initialOf, getAvatarStyle } from '@/features/user/avatarStyle';
+import { UserPhoto } from '@/features/user/UserPhoto';
 
 /**
  * 업무 목록 작은 부품 — 데모 `d4*` 모양을 그룹웨어 토큰으로. 공용 부품에 같은 모양이 없어 PM 전용 (§3.2.2).
@@ -99,11 +100,15 @@ export function DueCell({ t, l, today }: { t: PmTask; l: Live; today: string }) 
   );
 }
 
-/** 이름 머리글자 동그라미 */
-export function Avatar({ name }: { name: string }) {
+/** 사람 얼굴 동그라미 — 사진이 있으면 사진, 없으면 사람 색 + 이름 첫 글자(메신저·조직도와 같게) */
+export function Avatar({ name, userId }: { name: string; userId: string }) {
   return (
-    <span className="grid h-5 w-5 flex-none place-items-center rounded-full bg-navy text-[0.59375rem] font-bold text-white">
+    <span
+      className="relative grid h-5 w-5 flex-none place-items-center overflow-hidden rounded-full text-[0.59375rem] font-bold"
+      style={{ backgroundColor: getAvatarStyle(userId).bg, color: getAvatarStyle(userId).text }}
+    >
       {initialOf(name)}
+      <UserPhoto userId={userId} />
     </span>
   );
 }

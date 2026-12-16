@@ -179,7 +179,7 @@ function WbsList({ d, k, setK, people, init, initPeriod }: { d: PmDerived; k: st
         <div className="flex w-[6.875rem] flex-none items-center gap-1.5 text-[0.71875rem]">
           {as ? (
             <>
-              <Avatar name={people.nameOf(as)} />
+              <Avatar name={people.nameOf(as)} userId={as} />
               <span className="truncate text-ink2">{people.nameOf(as)}</span>
               {n > 1 && <em className="text-[0.65625rem] not-italic text-ink3">+{n - 1}</em>}
             </>
