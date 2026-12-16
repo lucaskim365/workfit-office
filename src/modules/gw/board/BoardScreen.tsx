@@ -25,9 +25,13 @@ import { GwHead, GwSideNav, GwSplit } from '@/modules/gw/_gw';
 import { Button } from '@/shared/ui/Button';
 import { ErrorNotice } from '@/shared/ui/ErrorNotice';
 import { Modal } from '@/shared/ui/Modal';
+import { UploadError } from '@/shared/lib/uploadFailure';
 
-const failMessage = (error: unknown, fallback: string) =>
-  error instanceof Error && error.message ? `${fallback} (${error.message})` : fallback;
+const failMessage = (error: unknown, fallback: string) => {
+  // 첨부 올리기 실패는 사유 문장을 그대로 — "다시 시도" 안내가 사유와 어긋나지 않게
+  if (error instanceof UploadError) return `첨부파일을 올리지 못했어요. ${error.message}`;
+  return error instanceof Error && error.message ? `${fallback} (${error.message})` : fallback;
+};
 
 
 const BOARDS = BOARDS_SEED;
@@ -585,7 +589,6 @@ export default function BoardScreen() {
                     className="absolute inset-0 opacity-0 cursor-pointer"
                   />
                   <div className="text-[0.75rem] text-ink2 font-semibold">+ 파일을 드래그하거나 클릭하여 추가하세요</div>
-                  <div className="text-[0.625rem] text-ink3 mt-1">파일당 최대 20MB</div>
                 </div>
                 {writeAttachments.length > 0 && (
                   <ul className="mt-2 space-y-1">
