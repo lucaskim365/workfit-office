@@ -7,19 +7,19 @@ import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
 import { canEditRoomInfo, roomAvatar, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
-
-/** 명함에 얼굴로 보이는 참여자 수 — 나머지는 +N */
-const FACES = 6;
+import { useStartDirect } from './useStartDirect';
 
 const KIND_LABEL: Record<string, string> = { project: '과제방', dept: '부서방', group: '단체방' };
 
 /**
  * 방 명함(PC) — 단체방·과제방·부서방 썸네일을 누르면 사람 명함 자리에 뜬다.
- * 사진(크게 보기)·이름·종류·참여자·만든 사람, [대화하기](목록에서 열었을 때), [방 정보 수정](방장·관리자).
+ * 사진(크게 보기)·이름·종류, 참여자 한 줄씩(사진·이름·직급·💬 1:1 대화, 많으면 스크롤),
+ * [대화하기](목록에서 열었을 때), [방 정보 수정](방장·관리자).
  */
 export function RoomCardContent({
   roomId,
   me,
+  meName,
   isAdmin,
   inRoom,
   onOpenRoom,
@@ -28,25 +28,32 @@ export function RoomCardContent({
 }: {
   roomId: string;
   me: string;
+  meName: string;
   isAdmin: boolean;
   /** 그 방 안에서 열었다 — [대화하기]를 뺀다 */
   inRoom: boolean;
   onOpenRoom: (roomId: string) => void;
+  /** 참여자 줄을 누르면 — 그 사람 명함(돌아오기 버튼과 함께) */
   onOpenMember: (userId: string, name: string) => void;
   onEdit: () => void;
 }) {
   const { data: rooms = [] } = useChatRooms(me);
   const { data: users = [] } = useUsers();
   const [photoOpen, setPhotoOpen] = useState(false);
+  const direct = useStartDirect(me, meName, onOpenRoom);
   const room = rooms.find((r) => r.id === roomId);
   if (!room) return <div className="px-4 py-6 text-center text-[12px] text-ink3">방 정보를 찾을 수 없습니다.</div>;
 
   const avatar = roomAvatar(room);
-  const nameOf = (id: string) => users.find((u) => u.id === id)?.name ?? '알 수 없음';
-  // 나를 맨 앞에, 나머지는 방에 들어온 순서
-  const members = [...room.members.filter((m) => m === me), ...room.members.filter((m) => m !== me)];
-  const faces = members.slice(0, FACES);
-  const more = members.length - faces.length;
+  const userOf = (id: string) => users.find((u) => u.id === id);
+  // 나를 맨 앞에, 나머지는 이름 순 — 사람이 많아도 찾기 쉽게
+  const others = room.members
+    .filter((m) => m !== me)
+    .map((id) => ({ id, name: userOf(id)?.name ?? '알 수 없음' }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  const members = room.members.includes(me) ? [{ id: me, name: userOf(me)?.name ?? meName }, ...others] : others;
+  // 부서방은 방장이 없다(조직에서 만든 방)
+  const owner = room.type !== 'dept' ? room.createdBy : '';
   const canEdit = canEditRoomInfo(roomInfoAccess(room, me, isAdmin));
 
   return (
@@ -72,34 +79,56 @@ export function RoomCardContent({
         </div>
       </div>
 
-      <div className="space-y-2 px-4 py-3 text-[11.5px]">
-        {/* 참여자 얼굴 — 누르면 그 사람 명함 */}
-        <div className="flex items-center gap-1">
-          {faces.map((id) => {
-            const st = getAvatarStyle(id);
-            const name = nameOf(id);
-            return (
+      {/* 참여자 — 한 줄에 한 사람. 줄을 누르면 그 사람 명함, 💬는 바로 1:1 대화 */}
+      <ul className="menu-scroll max-h-[240px] overflow-y-auto py-1">
+        {members.map(({ id, name }) => {
+          const u = userOf(id);
+          const st = getAvatarStyle(id);
+          const active = u?.status === '사용';
+          const sub = !u ? '' : active ? u.position : '퇴직';
+          return (
+            <li key={id} className="flex items-center gap-1 pr-2 hover:bg-panel-alt">
               <button
-                key={id}
                 type="button"
                 onClick={() => onOpenMember(id, name)}
-                title={name}
-                style={{ backgroundColor: st.bg, color: st.text }}
-                className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full text-[11px] font-bold ring-2 ring-white hover:ring-[#4ea8de]/60"
+                title={`${name} 프로필`}
+                className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pl-4 text-left"
               >
-                {name[0] ?? '?'}
-                <ChatAvatarPhoto userId={id} />
+                <span
+                  style={{ backgroundColor: st.bg, color: st.text }}
+                  className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full text-[11px] font-bold"
+                >
+                  {name[0] ?? '?'}
+                  <ChatAvatarPhoto userId={id} />
+                </span>
+                <span className="min-w-0 truncate text-[12px] font-semibold text-ink">{name}</span>
+                {sub && <span className="shrink-0 text-[10.5px] text-ink3">{sub}</span>}
+                {id === me && <span className="shrink-0 rounded bg-[#4ea8de]/15 px-1 text-[10px] font-bold text-[#2b7fb5]">나</span>}
+                {id === owner && <span className="shrink-0 rounded bg-amber-100 px-1 text-[10px] font-bold text-amber-700">방장</span>}
               </button>
-            );
-          })}
-          {more > 0 && <span className="ml-0.5 text-[11px] font-semibold text-ink3">+{more}</span>}
+              {id !== me && u && active && (
+                <button
+                  type="button"
+                  onClick={() => direct.start({ id, name })}
+                  disabled={direct.pending}
+                  title={`${name}님과 1:1 대화`}
+                  aria-label={`${name}님과 1:1 대화`}
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-ink3 hover:bg-[#4ea8de]/15 hover:text-[#2b7fb5] disabled:opacity-50"
+                >
+                  <MessageCircle size={14} />
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* 방을 만든 사람이 나갔으면 줄에 없으니 따로 적는다 */}
+      {owner && !room.members.includes(owner) && (
+        <div className="border-t border-border px-4 py-2 text-[11px] text-ink3">
+          만든 사람 <span className="font-semibold text-ink2">{userOf(owner)?.name ?? '알 수 없음'}</span> (나감)
         </div>
-        {room.createdBy && room.type !== 'dept' && (
-          <div className="text-ink3">
-            만든 사람 <span className="font-semibold text-ink2">{nameOf(room.createdBy)}</span>
-          </div>
-        )}
-      </div>
+      )}
 
       {(!inRoom || canEdit) && (
         <div className="flex gap-1.5 border-t border-border p-2">

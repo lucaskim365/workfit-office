@@ -48,7 +48,7 @@ import { registerViewedChatRoom } from '@/shared/lib/viewedChatRoom';
 
 // 아바타 색 — 웹·모바일 공용(features/chat/avatarStyle)
 export { getAvatarStyle } from '@/features/chat/avatarStyle';
-import { getAvatarStyle } from '@/features/chat/avatarStyle';
+import { getAvatarStyle, roomThumbStyle } from '@/features/chat/avatarStyle';
 import { useMobileBack } from './useMobileBack';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 
@@ -342,7 +342,7 @@ export default function MobileChatThread() {
                 className="relative shrink-0 mr-1"
               >
                 <span
-                  style={{ background: (room?.color || '#101830') + '33', color: '#fff' }}
+                  style={room ? (({ bg, text }) => ({ background: bg, color: text }))(roomThumbStyle(room, me)) : undefined}
                   className="relative overflow-hidden grid h-8 w-8 place-items-center rounded-[10px] text-[13px] font-bold border border-white/20"
                 >
                   {isSelf ? '나' : (displayName[0] ?? '?')}

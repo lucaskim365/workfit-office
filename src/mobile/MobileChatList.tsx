@@ -17,6 +17,7 @@ import { useAllUserPresences } from '@/features/userPresence/useUserPresence';
 import { PresenceDot, PresenceBadge } from '@/features/userPresence/PresenceIndicator';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { chatTextScaleStyle, useChatTextSize } from './chatTextSize';
+import { roomThumbStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
@@ -190,7 +191,7 @@ export default function MobileChatList() {
           const isSelf = isSelfRoom(r);
           // 과제방 — 기업명 첫 글자 + 사업구분 색
           const project = isProjectRoom(r) ? projectAvatar(r.name) : null;
-          const avatarColor = project?.color ?? (r.color || '#101830');
+          const thumb = roomThumbStyle(r, me);
           const otherId = isDirect ? r.members.find((m) => m !== me) : null;
           const otherPresence = otherId ? presenceMap[otherId] : null;
 
@@ -206,7 +207,7 @@ export default function MobileChatList() {
               >
                 <div className="relative shrink-0">
                   <span
-                    style={{ background: avatarColor + '22', color: avatarColor }}
+                    style={{ background: thumb.bg, color: thumb.text }}
                     className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[10px] text-[15px] font-bold"
                   >
                     {isSelf ? '나' : isDirect ? r.displayName[0] : r.type === 'dept' ? '🏢' : r.type === 'group' ? '👥' : project ? project.label : (r.displayName[0] ?? '#')}

@@ -63,7 +63,7 @@ export function fmtTime(iso?: string): string {
 
 // 아바타 색 — 웹·모바일 공용(features/chat/avatarStyle)
 export { getAvatarStyle } from '@/features/chat/avatarStyle';
-import { getAvatarStyle } from '@/features/chat/avatarStyle';
+import { getAvatarStyle, roomThumbStyle } from '@/features/chat/avatarStyle';
 
 // SW 알림 클릭(데스크톱) → 메신저 도크에서 열 방 ID 를 전달하는 브릿지.
 let pendingChatRoomId: string | null = null;
@@ -335,7 +335,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             const isSelf = isSelfRoom(r);
             // 과제방 — 기업명 첫 글자 + 사업구분 색
             const project = isProjectRoom(r) ? projectAvatar(r.name) : null;
-            const avatarColor = project?.color ?? r.color;
+            const thumb = roomThumbStyle(r, me);
             const otherId = isDirect ? r.members.find((m) => m !== me) : null;
             const otherPresence = otherId ? presenceMap[otherId] : null;
             const pinned = pinnedIds.includes(r.id);
@@ -397,7 +397,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                 </button>
                 <ListThumb room={r} me={me} meName={meName} otherId={otherId ?? null} display={display}>
                   <span
-                    style={{ background: avatarColor + '22', color: avatarColor }}
+                    style={{ background: thumb.bg, color: thumb.text }}
                     className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[10px] text-[15px] font-bold"
                   >
                     {isSelf ? '나' : isDirect ? display[0] : project ? project.label : '👥'}
@@ -909,6 +909,7 @@ function MessengerThread({
         const otherPresence = otherId ? presenceMap[otherId] : null;
         // 과제방은 기업명 첫 글자 + 사업구분 색, 다른 단체방은 👥
         const headerAvatar = roomAvatar(room);
+        const headerThumb = roomThumbStyle(room, me);
 
         return (
           <div className="relative flex shrink-0 items-center gap-2.5 border-b border-border bg-panel px-2.5 py-2.5">
@@ -1007,7 +1008,7 @@ function MessengerThread({
                 }}
                 title={isSelf ? '내 프로필' : isDirect ? `${displayName} 프로필` : hasRoomInfo(room) ? '방 정보' : '참여자 목록 보기'}
                 className="relative overflow-hidden grid h-8 w-8 cursor-pointer place-items-center rounded-[10px] text-[14px] font-bold hover:ring-2 hover:ring-[#4ea8de]/50"
-                style={{ background: headerAvatar.color + '22', color: headerAvatar.color }}
+                style={{ background: headerThumb.bg, color: headerThumb.text }}
               >
                 {isSelf ? '나' : isDirect ? displayName[0] : headerAvatar.label}
                 <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
@@ -2252,7 +2253,10 @@ function OrgTreeNode({
                 className="flex items-center gap-3 py-1.5 px-2 rounded-lg text-left hover:bg-panel-alt transition-colors w-full"
               >
                 <div className="relative shrink-0">
-                  <span className="relative overflow-hidden grid h-7 w-7 place-items-center rounded-full bg-teal-soft text-[11px] font-bold text-teal">
+                  <span
+                    style={{ backgroundColor: getAvatarStyle(u.id).bg, color: getAvatarStyle(u.id).text }}
+                    className="relative overflow-hidden grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold"
+                  >
                     {u.name[0]}
                     <ChatAvatarPhoto userId={u.id} />
                   </span>

@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Copy, Mail, MessageCircle, Phone } from 'lucide-react';
+import { ChevronLeft, Copy, Mail, MessageCircle, Phone } from 'lucide-react';
 import { useUsers } from '@/features/user/useUsers';
 import { useEmployeeProfiles } from '@/features/employeeProfile/useEmployeeProfiles';
 import { useAllUserPresences } from '@/features/userPresence/useUserPresence';
 import { PresenceBadge } from '@/features/userPresence/PresenceIndicator';
-import { useChatRooms, useCreateRoom } from '@/features/chat/useChatRooms';
+import { useChatRooms } from '@/features/chat/useChatRooms';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { RoomCardContent } from './RoomCard';
+import { useStartDirect } from './useStartDirect';
 import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
@@ -38,7 +39,8 @@ interface Anchor {
   panel: DOMRect | null;
 }
 type Target =
-  | ({ kind: 'user'; userId: string; fallbackName?: string } & Anchor)
+  /** back — 방 명함의 참여자 줄에서 열었다. 위에 [← 방 정보]를 두어 그 방 명함으로 돌아간다 */
+  | ({ kind: 'user'; userId: string; fallbackName?: string; back?: { roomId: string; inRoom: boolean } } & Anchor)
   | ({ kind: 'room'; roomId: string; inRoom: boolean } & Anchor);
 
 const anchorOf = (el: HTMLElement): Anchor => ({ el, rect: el.getBoundingClientRect(), panel: el.closest('.dock-panel')?.getBoundingClientRect() ?? null });
@@ -69,7 +71,9 @@ export function ProfileCardHost({
     setTarget((cur) => (cur?.kind === 'user' && cur.userId === userId ? null : { kind: 'user', userId, fallbackName, ...anchorOf(anchor) }));
   };
   const openRoom: OpenRoomCard = (roomId, anchor, opts) => {
-    setTarget((cur) => (cur?.kind === 'room' && cur.roomId === roomId ? null : { kind: 'room', roomId, inRoom: !!opts?.inRoom, ...anchorOf(anchor) }));
+    // 같은 방 썸네일을 다시 누르면 닫는다 — 그 방 명함에서 넘어간 참여자 명함이 떠 있어도
+    const same = (cur: Target | null) => (cur?.kind === 'room' ? cur.roomId === roomId : cur?.back?.roomId === roomId && cur.el === anchor);
+    setTarget((cur) => (same(cur) ? null : { kind: 'room', roomId, inRoom: !!opts?.inRoom, ...anchorOf(anchor) }));
   };
   const close = () => setTarget(null);
   const goRoom = (id: string) => {
@@ -88,16 +92,24 @@ export function ProfileCardHost({
             onClose={close}
           >
             {target.kind === 'user' ? (
-              <ProfileCardContent userId={target.userId} fallbackName={target.fallbackName} me={me} meName={meName} onOpenRoom={goRoom} />
+              <>
+                {target.back && (
+                  <BackToRoom onClick={() => setTarget({ kind: 'room', roomId: target.back!.roomId, inRoom: target.back!.inRoom, el: target.el, rect: target.rect, panel: target.panel })} />
+                )}
+                <ProfileCardContent userId={target.userId} fallbackName={target.fallbackName} me={me} meName={meName} onOpenRoom={goRoom} />
+              </>
             ) : (
               <RoomCardContent
                 roomId={target.roomId}
                 me={me}
+                meName={meName}
                 isAdmin={isAdmin}
                 inRoom={target.inRoom}
                 onOpenRoom={goRoom}
-                // 참여자 얼굴 → 그 사람 명함(같은 자리에)
-                onOpenMember={(userId, name) => setTarget({ kind: 'user', userId, fallbackName: name, el: target.el, rect: target.rect, panel: target.panel })}
+                // 참여자 줄 → 그 사람 명함(같은 자리에, [← 방 정보]로 돌아온다)
+                onOpenMember={(userId, name) =>
+                  setTarget({ kind: 'user', userId, fallbackName: name, back: { roomId: target.roomId, inRoom: target.inRoom }, el: target.el, rect: target.rect, panel: target.panel })
+                }
                 onEdit={() => {
                   setTarget(null);
                   setEditRoomId(target.roomId);
@@ -115,6 +127,19 @@ export function ProfileCardHost({
 }
 
 const CARD_W = 264;
+
+/** 방 명함에서 사람 명함으로 넘어왔을 때 맨 위 줄 — 누르면 그 방 명함으로 */
+function BackToRoom({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center gap-0.5 border-b border-border bg-white px-2 py-1.5 text-left text-[11.5px] font-semibold text-ink2 hover:bg-panel-alt hover:text-ink"
+    >
+      <ChevronLeft size={14} /> 방 정보
+    </button>
+  );
+}
 
 /** 명함 틀 — 누른 자리 옆에 띄우고, 바깥을 누르거나 Esc 면 닫는다(사람·방 명함 공용) */
 function FloatingCard({ anchor, label, onClose, children }: { anchor: Anchor; label: string; onClose: () => void; children: ReactNode }) {
@@ -189,7 +214,7 @@ export function ProfileCardContent({
   const { data: users = [] } = useUsers();
   const { data: profiles = [] } = useEmployeeProfiles();
   const presenceMap = useAllUserPresences();
-  const createRoom = useCreateRoom();
+  const direct = useStartDirect(me, meName, onOpenRoom);
   const [copied, setCopied] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
 
@@ -200,16 +225,7 @@ export function ProfileCardContent({
   const title = [user?.position, user?.jobTitle && user.jobTitle !== user.position ? user.jobTitle : ''].filter(Boolean).join(' · ');
   const avatar = getAvatarStyle(userId);
 
-  const startDirect = async () => {
-    if (!user || createRoom.isPending) return;
-    try {
-      // 같은 두 사람의 1:1 방이 있으면 저장소가 그 방을 돌려준다
-      const room = await createRoom.mutateAsync({ name: `${meName}, ${user.name}`, type: 'direct', members: [me, user.id], createdBy: me });
-      onOpenRoom(room.id);
-    } catch (e) {
-      window.alert(`대화방을 열지 못했습니다: ${(e as Error)?.message || e}`);
-    }
-  };
+  const startDirect = () => user && direct.start(user);
 
   const copyEmail = async () => {
     if (!user?.email) return;
@@ -270,11 +286,11 @@ export function ProfileCardContent({
           <button
             type="button"
             onClick={startDirect}
-            disabled={createRoom.isPending}
+            disabled={direct.pending}
             className="flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-bold text-white transition-all hover:brightness-95 active:scale-[0.98] disabled:opacity-60"
             style={{ background: '#4ea8de' }}
           >
-            <MessageCircle size={14} /> {createRoom.isPending ? '여는 중…' : '1:1 대화'}
+            <MessageCircle size={14} /> {direct.pending ? '여는 중…' : '1:1 대화'}
           </button>
         </div>
       )}
