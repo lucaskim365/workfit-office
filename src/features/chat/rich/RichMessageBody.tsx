@@ -61,7 +61,13 @@ export function RichMessageBody({
       case 'hardBreak':
         return <br key={key} />;
       case 'paragraph':
-        return <p key={key}>{kids()}</p>;
+        // 문단 끝 줄바꿈(Shift+Enter)은 브라우저가 그리지 않아 편집 창에서 본 빈 줄이 사라진다 — 편집기(ProseMirror)처럼 한 줄을 더 둔다
+        return (
+          <p key={key}>
+            {kids()}
+            {n.content?.[n.content.length - 1]?.type === 'hardBreak' && <br />}
+          </p>
+        );
       case 'heading': {
         const level = Number(n.attrs?.level);
         return level === 1 ? <h1 key={key}>{kids()}</h1> : level === 3 ? <h3 key={key}>{kids()}</h3> : <h2 key={key}>{kids()}</h2>;
