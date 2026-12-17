@@ -43,6 +43,12 @@ export const chatRoomSchema = z.object({
    * 방장·관리자가 바꾼다. 방 전체 저장(save)에는 싣지 않고 patch 로만 쓴다(옛 값으로 덮지 않게).
    */
   photoUrl: z.string().default(''),
+  /**
+   * 과제방 담당 PL(users.id). 빈 문자열 = 지정 안 함(선택 지정). 과제방에서만 쓴다.
+   * 방장·관리자가 방 정보에서 지정한다. photoUrl 처럼 patch 로만 쓴다.
+   * 보여 줄 때는 roomPlId 로 — 방을 나간 사람은 PL 로 보이지 않는다.
+   */
+  plId: z.string().default(''),
 });
 
 export type ChatRoom = z.infer<typeof chatRoomSchema>;

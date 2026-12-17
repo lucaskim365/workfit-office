@@ -33,7 +33,7 @@ import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal, RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
-import { ROOM_FILTERS, ROOM_INFO_ALL, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, ROOM_INFO_ALL, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, roomAvatar, roomPlId, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
@@ -131,6 +131,8 @@ function downloadAttachment(att: Attachment) {
 }
 
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
+import { ProjectTag } from '@/features/chat/ProjectTag';
+import { PlTag } from '@/features/chat/PlTag';
 
 /** 메신저 패널 — 방 목록 ↔ 대화 뷰 2-state 전환. */
 export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
@@ -407,6 +409,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1.5 min-w-0">
+                      <ProjectTag room={r} />
                       <span className="truncate text-[0.78125rem] font-bold text-ink">{display}</span>
                       {isDirect && <BirthdayMark userId={otherId} />}
                       {isDirect && otherPresence && otherPresence.status !== 'OFFLINE' && (
@@ -941,6 +944,7 @@ function MessengerThread({
                             <PresenceDot presence={p} size="sm" />
                           </div>
                           <span className="font-semibold text-ink truncate">{m.name}</span>
+                          {m.id === roomPlId(room) && <PlTag />}
                           <BirthdayMark userId={m.id} />
                           <span className="truncate text-[0.625rem] text-ink3">{m.position ?? ''}{m.dept ? ` · ${m.dept}` : ''}</span>
                         </button>
@@ -1020,6 +1024,7 @@ function MessengerThread({
             </div>
             <div className="min-w-0 flex-1 ml-0.5">
               <div className="flex items-center gap-1.5 min-w-0">
+                <ProjectTag room={room} />
                 <span className="truncate text-[0.78125rem] font-bold text-ink">{displayName}</span>
                 {isDirect && <BirthdayMark userId={otherId} />}
                 {isDirect && otherPresence && (

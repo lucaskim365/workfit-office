@@ -6,14 +6,16 @@ import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
-import { canEditRoomInfo, roomAvatar, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import { canEditRoomInfo, roomAvatar, roomInfoAccess, roomPlId } from '@/domain/chatRoom/roomKinds';
 import { useStartDirect } from './useStartDirect';
+import { PlTag } from '@/features/chat/PlTag';
+import { ProjectTag } from '@/features/chat/ProjectTag';
 
 const KIND_LABEL: Record<string, string> = { project: '과제방', dept: '부서방', group: '단체방' };
 
 /**
  * 방 명함(PC) — 단체방·과제방·부서방 썸네일을 누르면 사람 명함 자리에 뜬다.
- * 사진(크게 보기)·이름·종류, 참여자 한 줄씩(사진·이름·직급·💬 1:1 대화, 많으면 스크롤),
+ * 사진(크게 보기)·이름·종류·PL(과제방), 참여자 한 줄씩(사진·이름·직급·💬 1:1 대화, 많으면 스크롤),
  * [대화하기](목록에서 열었을 때), [방 정보 수정](방장·관리자).
  */
 export function RoomCardContent({
@@ -46,11 +48,12 @@ export function RoomCardContent({
 
   const avatar = roomAvatar(room);
   const userOf = (id: string) => users.find((u) => u.id === id);
-  // 나를 맨 앞에, 나머지는 이름 순 — 사람이 많아도 찾기 쉽게
+  const pl = roomPlId(room);
+  // 나를 맨 앞에, 그다음 PL, 나머지는 이름 순 — 사람이 많아도 찾기 쉽게
   const others = room.members
     .filter((m) => m !== me)
     .map((id) => ({ id, name: userOf(id)?.name ?? '알 수 없음' }))
-    .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    .sort((a, b) => Number(b.id === pl) - Number(a.id === pl) || a.name.localeCompare(b.name, 'ko'));
   const members = room.members.includes(me) ? [{ id: me, name: userOf(me)?.name ?? meName }, ...others] : others;
   // 부서방은 방장이 없다(조직에서 만든 방)
   const owner = room.type !== 'dept' ? room.createdBy : '';
@@ -72,10 +75,19 @@ export function RoomCardContent({
         </button>
         {photoOpen && room.photoUrl && <ProfilePhotoViewer url={room.photoUrl} name={room.name} onClose={() => setPhotoOpen(false)} />}
         <div className="min-w-0">
-          <div className="truncate text-[0.875rem] font-extrabold" title={room.name}>{room.name}</div>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <ProjectTag room={room} />
+            <span className="truncate text-[0.875rem] font-extrabold" title={room.name}>{room.name}</span>
+          </div>
           <div className="mt-0.5 text-[0.6875rem] text-ink2">
             {KIND_LABEL[room.type] ?? '대화방'} · 참여자 {room.members.length}명
           </div>
+          {pl && (
+            <div className="mt-0.5 flex items-center gap-1 text-[0.6875rem] text-ink2">
+              <PlTag />
+              <span className="truncate font-semibold text-ink">{userOf(pl)?.name ?? '알 수 없음'}</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -104,6 +116,7 @@ export function RoomCardContent({
                 <span className="min-w-0 truncate text-[0.75rem] font-semibold text-ink">{name}</span>
                 {sub && <span className="shrink-0 text-[0.65625rem] text-ink3">{sub}</span>}
                 {id === me && <span className="shrink-0 rounded bg-[#4ea8de]/15 px-1 text-[0.625rem] font-bold text-[#2b7fb5]">나</span>}
+                {id === pl && <PlTag />}
                 {id === owner && <span className="shrink-0 rounded bg-amber-100 px-1 text-[0.625rem] font-bold text-amber-700">방장</span>}
               </button>
               {id !== me && u && active && (

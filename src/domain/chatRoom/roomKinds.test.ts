@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describeRoomInfoChange, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, unreadByFilter } from './roomKinds';
+import { describeRoomInfoChange, describeRoomPlChange, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, roomPlId, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -33,8 +33,8 @@ test('과제방 표시 — 기업명 첫 글자, 정해 둔 사업구분은 정�
   assert.equal(projectAvatar('').label, '#');
 });
 
-const all = { name: true, kind: true, photo: true };
-const none = { name: false, kind: false, photo: false };
+const all = { name: true, kind: true, photo: true, pl: true };
+const none = { name: false, kind: false, photo: false, pl: false };
 
 test('방 정보 — 단체방·과제방은 방장·관리자가 다, 부서방은 사진만 관리자, 1:1·나와의 채팅·공지방은 없음', () => {
   assert.deepEqual(roomInfoAccess({ type: 'group', createdBy: 'A' }, 'A', false), all);
@@ -42,7 +42,7 @@ test('방 정보 — 단체방·과제방은 방장·관리자가 다, 부서방
   assert.deepEqual(roomInfoAccess({ type: 'project', createdBy: 'A' }, 'B', true), all);
   assert.deepEqual(roomInfoAccess({ type: 'group', createdBy: '' }, '', false), none, '만든 사람이 비어 있으면 관리자만');
   assert.deepEqual(roomInfoAccess({ type: 'dept', createdBy: 'A' }, 'A', false), none);
-  assert.deepEqual(roomInfoAccess({ type: 'dept', createdBy: '' }, 'B', true), { name: false, kind: false, photo: true });
+  assert.deepEqual(roomInfoAccess({ type: 'dept', createdBy: '' }, 'B', true), { name: false, kind: false, photo: true, pl: false });
   for (const type of ['direct', 'self', 'notice'] as const) assert.deepEqual(roomInfoAccess({ type, createdBy: 'A' }, 'A', true), none);
 });
 
@@ -73,6 +73,38 @@ test('방 정보 창 — 바뀐 칸만, 권한 없는 칸은 빼고 저장한다
   assert.deepEqual(roomInfoChangeOf({ ...room, photoUrl: 'u' }, all, { name: '기획', kind: 'group', photo: 'clear' }), { photo: 'cleared' });
   assert.deepEqual(roomInfoChangeOf(room, all, { name: '   ', kind: 'group', photo: 'keep' }), {}, '빈 이름은 바꾸지 않음');
   const dept = { type: 'dept' as const, name: '경영지원팀', photoUrl: '' };
-  const deptAdmin = { name: false, kind: false, photo: true };
+  const deptAdmin = { name: false, kind: false, photo: true, pl: false };
   assert.deepEqual(roomInfoChangeOf(dept, deptAdmin, { name: '다른 이름', kind: 'project', photo: 'set' }), { photo: 'set' });
+});
+
+test('과제방 PL — 과제방이고 아직 방에 있는 사람일 때만 PL 로 보인다', () => {
+  assert.equal(roomPlId({ type: 'project', members: ['A', 'B'], plId: 'B' }), 'B');
+  assert.equal(roomPlId({ type: 'project', members: ['A'], plId: 'B' }), '', '방을 나간 사람');
+  assert.equal(roomPlId({ type: 'group', members: ['A', 'B'], plId: 'B' }), '', '일반 대화방');
+  assert.equal(roomPlId({ type: 'project', members: ['A', 'B'], plId: '' }), '');
+});
+
+test('방 정보 창 — PL 은 과제방에서만, 바뀌었을 때만 저장하고 일반 대화방이 되면 지운다', () => {
+  const room = { type: 'project' as const, name: '해찬_정부일반', photoUrl: '', plId: '' };
+  const v = { name: '해찬_정부일반', kind: 'project' as const, photo: 'keep' as const };
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, plId: 'B' }), { pl: 'B' });
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, plId: '' }), {}, '그대로');
+  assert.deepEqual(roomInfoChangeOf(room, all, v), {}, 'PL 칸이 없는 창은 건드리지 않음');
+  assert.deepEqual(roomInfoChangeOf({ ...room, plId: 'B' }, all, { ...v, plId: '' }), { pl: '' }, '해제');
+  assert.deepEqual(roomInfoChangeOf({ ...room, plId: 'B' }, all, { ...v, kind: 'group', plId: 'B' }), { kind: 'group', pl: '' }, '일반 대화방이 되면 PL 도 지움');
+  assert.deepEqual(roomInfoChangeOf({ ...room, type: 'group' as const }, all, { ...v, plId: 'B' }), { kind: 'project', pl: 'B' }, '과제방으로 바꾸며 함께 지정');
+  assert.deepEqual(roomInfoChangeOf(room, { ...all, pl: false }, { ...v, plId: 'B' }), {}, '권한이 없으면 뺀다');
+});
+
+test('PL 안내 — 지정·해제만 알리고, 일반 대화방으로 바꾸며 지워진 것은 알리지 않는다', () => {
+  assert.equal(describeRoomPlChange('홍길동', {}, ''), null);
+  assert.equal(describeRoomPlChange('홍길동', { pl: 'B' }, '김철수'), '홍길동님이 김철수님을 PL로 지정했습니다');
+  assert.equal(describeRoomPlChange('홍길동', { pl: '' }, ''), '홍길동님이 PL 지정을 해제했습니다');
+  assert.equal(describeRoomPlChange('홍길동', { kind: 'group', pl: '' }, ''), null);
+  assert.equal(describeRoomPlChange('홍길동', { kind: 'project', pl: 'B' }, '김철수'), '홍길동님이 김철수님을 PL로 지정했습니다');
+});
+
+test('방 정보 창 — PL 이 방을 나간 뒤 이름만 고쳐도 저장된 PL 을 지우지 않는다', () => {
+  const room = { type: 'project' as const, name: '해찬_정부일반', photoUrl: '', plId: 'GONE' };
+  assert.deepEqual(roomInfoChangeOf(room, all, { name: '해찬_K방산', kind: 'project', photo: 'keep', plId: 'GONE' }), { name: '해찬_K방산' });
 });

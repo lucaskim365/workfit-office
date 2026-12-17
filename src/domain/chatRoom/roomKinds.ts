@@ -40,27 +40,37 @@ export interface RoomInfoAccess {
   name: boolean;
   kind: boolean;
   photo: boolean;
+  /** 과제방 담당 PL 지정 */
+  pl: boolean;
 }
 
 /**
- * 방 정보(이름·종류·사진)를 누가 바꾸나 — 한 규칙으로 맞춘다.
- * 단체방·과제방: 방장(만든 사람)과 관리자가 셋 다.
+ * 방 정보(이름·종류·사진·PL)를 누가 바꾸나 — 한 규칙으로 맞춘다.
+ * 단체방·과제방: 방장(만든 사람)과 관리자가 다. PL 로 지정된 사람은 표시만 되고 권한은 늘지 않는다.
  * 부서방: 이름·종류는 부서 정보를 따라가서 잠그고, 사진만 관리자.
  * 1:1·나와의 채팅·공지방: 없음.
  */
 export function roomInfoAccess(room: Pick<ChatRoom, 'type' | 'createdBy'>, me: string, isAdmin: boolean): RoomInfoAccess {
-  if (room.type === 'dept') return { name: false, kind: false, photo: isAdmin };
+  if (room.type === 'dept') return { name: false, kind: false, photo: isAdmin, pl: false };
   const ok = isGroupLike(room.type) && (isAdmin || (!!room.createdBy && room.createdBy === me));
-  return { name: ok, kind: ok, photo: ok };
+  return { name: ok, kind: ok, photo: ok, pl: ok };
+}
+
+/**
+ * 지금 보여 줄 과제방 PL — 과제방이고, 지정돼 있고, 아직 방에 있는 사람일 때만. 아니면 빈 문자열.
+ * PL 이 방을 나가도 저장된 값은 건드리지 않고 여기서 가린다(다시 들어오면 그대로 PL).
+ */
+export function roomPlId(room: Pick<ChatRoom, 'type' | 'members' | 'plId'>): string {
+  return isProjectRoom(room) && room.plId && room.members.includes(room.plId) ? room.plId : '';
 }
 
 /** 방 정보 창을 여는 방 — 단체방·과제방·부서방(권한이 없으면 보기만) */
 export const hasRoomInfo = (room: Pick<ChatRoom, 'type'>): boolean => isGroupLike(room.type) || room.type === 'dept';
 
-export const canEditRoomInfo = (a: RoomInfoAccess): boolean => a.name || a.kind || a.photo;
+export const canEditRoomInfo = (a: RoomInfoAccess): boolean => a.name || a.kind || a.photo || a.pl;
 
 /** 새 방을 만들 때 — 다 고를 수 있다 */
-export const ROOM_INFO_ALL: RoomInfoAccess = { name: true, kind: true, photo: true };
+export const ROOM_INFO_ALL: RoomInfoAccess = { name: true, kind: true, photo: true, pl: true };
 
 /** 목록·방 머리에 그리는 기본 표시(사진이 없을 때) — 과제방은 기업명 첫 글자 + 사업구분 색, 다른 단체방은 👥 */
 export function roomAvatar(room: Pick<ChatRoom, 'type' | 'name' | 'color'>): { label: string; color: string } {
@@ -73,16 +83,19 @@ export interface RoomInfoChange {
   kind?: 'group' | 'project';
   /** set=새 사진, cleared=지움 */
   photo?: 'set' | 'cleared';
+  /** 새 PL(users.id). 빈 문자열 = 지정 해제 */
+  pl?: string;
 }
 
 /**
  * 방 정보 창에서 고친 값 중 바뀐 것만 — 권한 없는 칸과 안 바뀐 칸은 뺀다.
  * photo: keep=그대로, set=새 사진, clear=지움(사진이 있을 때만 바뀐 것)
+ * plId: 고른 PL(빈 문자열=없음, 안 주면 그대로). 일반 대화방이 되면 PL 은 지운다(과제방에만 있다).
  */
 export function roomInfoChangeOf(
-  room: Pick<ChatRoom, 'type' | 'name' | 'photoUrl'>,
+  room: Pick<ChatRoom, 'type' | 'name' | 'photoUrl'> & { plId?: string },
   access: RoomInfoAccess,
-  v: { name: string; kind: 'group' | 'project'; photo: 'keep' | 'set' | 'clear' },
+  v: { name: string; kind: 'group' | 'project'; photo: 'keep' | 'set' | 'clear'; plId?: string },
 ): RoomInfoChange {
   const change: RoomInfoChange = {};
   const name = v.name.trim();
@@ -90,6 +103,10 @@ export function roomInfoChangeOf(
   if (access.kind && isGroupLike(room.type) && room.type !== v.kind) change.kind = v.kind;
   if (access.photo && v.photo === 'set') change.photo = 'set';
   else if (access.photo && v.photo === 'clear' && room.photoUrl) change.photo = 'cleared';
+  const curPl = room.plId ?? '';
+  const project = (change.kind ?? room.type) === 'project';
+  const wantPl = project ? v.plId ?? curPl : '';
+  if (access.pl && wantPl !== curPl) change.pl = wantPl;
   return change;
 }
 
@@ -103,6 +120,15 @@ export function describeRoomInfoChange(userName: string, c: RoomInfoChange): str
   if (c.name !== undefined) return `${userName}님이 대화방 이름을 '${c.name}'(으)로 변경했습니다`;
   if (kindText) return `${userName}님이 이 방을 ${kindText} 바꿨습니다`;
   return null;
+}
+
+/**
+ * PL 을 바꿨을 때 대화방에 남기는 한 줄 — 방 종류를 일반 대화방으로 바꿔 함께 지워진 PL 은 따로 알리지 않는다.
+ * plName: 새 PL 이름(지정할 때)
+ */
+export function describeRoomPlChange(userName: string, c: RoomInfoChange, plName: string): string | null {
+  if (c.pl === undefined || c.kind === 'group') return null;
+  return c.pl ? `${userName}님이 ${plName || '담당자'}님을 PL로 지정했습니다` : `${userName}님이 PL 지정을 해제했습니다`;
 }
 
 /**

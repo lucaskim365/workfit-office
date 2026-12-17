@@ -11,7 +11,7 @@ import { useChatThread, useMarkRead, useEditMessage, useUpdateMessageReactions, 
 import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { canDeleteMessage, DELETED_MESSAGE_TEXT, isDeletedMessage } from '@/domain/chatMessage/deletion';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
-import { canEditRoomInfo, hasRoomInfo, isGroupLike, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import { canEditRoomInfo, hasRoomInfo, isGroupLike, roomInfoAccess, roomPlId } from '@/domain/chatRoom/roomKinds';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useUsers } from '@/features/user/useUsers';
@@ -51,6 +51,7 @@ export { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { getAvatarStyle, roomThumbStyle } from '@/features/chat/avatarStyle';
 import { useMobileBack } from './useMobileBack';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
+import { ProjectTag } from '@/features/chat/ProjectTag';
 
 /** 방 진입 시 숨김(삭제) 해제 — 데스크톱과 동일 규칙. */
 function unhideRoom(me: string, roomId: string) {
@@ -353,6 +354,7 @@ export default function MobileChatThread() {
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
+                <ProjectTag room={room} onDark />
                 {/* 1:1 방은 상대 명함, 단체방은 참여자 목록 */}
                 <button
                   type="button"
@@ -568,6 +570,7 @@ export default function MobileChatThread() {
       {showMembers && room && (
         <MobileMemberSheet
           memberIds={room.members}
+          plId={roomPlId(room)}
           onClose={() => setShowMembers(false)}
           onPick={(userId, name) => {
             setShowMembers(false);

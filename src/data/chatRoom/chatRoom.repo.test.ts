@@ -159,3 +159,32 @@ test('방 정보는 이름·종류·사진을 한 번에 저장하고, 빈 이�
   await chatRoomRepo.updateInfo('RM-INFO-D', { photoUrl: 'https://files/chat/RM-INFO-D/p.jpg' });
   assert.equal((await find('RM-INFO-D')).photoUrl, 'https://files/chat/RM-INFO-D/p.jpg');
 });
+
+test('과제방 PL — 참여자 중에서만 지정하고, 다른 저장이 지우지 않으며, 일반 대화방이 되면 함께 지운다', async () => {
+  await save({ id: 'RM-PL1', type: 'project', members: ['L1', 'L2', 'L3'], createdBy: 'L1' });
+  await chatRoomRepo.updateInfo('RM-PL1', { plId: 'L2' });
+  assert.equal((await find('RM-PL1')).plId, 'L2');
+  await chatRoomRepo.updateInfo('RM-PL1', { name: '해찬_K방산' });
+  await chatRoomRepo.updateLastMessage('RM-PL1', { text: '안녕', at: '2026-12-17T10:00:00', senderId: 'L1' });
+  assert.equal((await find('RM-PL1')).plId, 'L2', '이름·마지막 메시지 저장이 PL 을 지우지 않는다');
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PL1', { plId: 'NOT-MEMBER' }));
+  await chatRoomRepo.updateInfo('RM-PL1', { plId: '' });
+  assert.equal((await find('RM-PL1')).plId, '');
+  await chatRoomRepo.updateInfo('RM-PL1', { plId: 'L3' });
+  await chatRoomRepo.updateInfo('RM-PL1', { type: 'group' });
+  assert.equal((await find('RM-PL1')).plId, '', '일반 대화방이 되면 PL 도 지운다');
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PL1', { plId: 'L2' }), '일반 대화방에는 지정하지 않는다');
+  await chatRoomRepo.updateInfo('RM-PL1', { type: 'project', plId: 'L2' });
+  const room = await find('RM-PL1');
+  assert.equal(room.type, 'project');
+  assert.equal(room.plId, 'L2', '과제방으로 바꾸며 함께 지정');
+});
+
+test('방 전체 저장(참여자 추가)은 옛 방 값으로 PL 을 덮지 않는다', async () => {
+  await save({ id: 'RM-PL2', type: 'project', members: ['M1', 'M2', 'M3'], createdBy: 'M1' });
+  await chatRoomRepo.updateInfo('RM-PL2', { plId: 'M2' });
+  await chatRoomRepo.addMembers('RM-PL2', ['M4']);
+  const room = await find('RM-PL2');
+  assert.deepEqual(room.members, ['M1', 'M2', 'M3', 'M4']);
+  assert.equal(room.plId, 'M2');
+});

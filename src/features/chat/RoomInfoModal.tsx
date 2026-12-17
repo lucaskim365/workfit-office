@@ -5,12 +5,22 @@ import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { useSaveRoomInfo } from '@/features/chat/useChatRooms';
 import { canEditRoomInfo, roomAvatar, roomInfoAccess, roomInfoChangeOf, type RoomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
+import { useUsers } from '@/features/user/useUsers';
 
 /** 방 정보 창에서 고른 값 — photo: undefined=그대로, File=새 사진, null=지움 */
 export interface RoomInfoValues {
   name: string;
   kind: 'group' | 'project';
   photo: File | null | undefined;
+  /** 과제방 담당 PL(users.id). 빈 문자열 = 지정 안 함. 고를 사람 목록이 없는 창(만들기)에서는 없다 */
+  plId?: string;
+}
+
+/** PL 로 고를 수 있는 사람 — 이 방 참여자 */
+export interface PlCandidate {
+  id: string;
+  /** 고르는 칸에 보일 글 — 이름 직급 */
+  label: string;
 }
 
 /** 만들기 화면에서 새 방 미리보기 색(방 색은 만들 때 정해진다) */
@@ -19,7 +29,7 @@ const NEW_ROOM_COLOR = '#4ea8de';
 const PREVIEW_SETTLE_MS = 500;
 
 /**
- * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름).
+ * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름). 과제방은 고칠 때 담당 PL 도(선택).
  * PC는 가운데 창(dialog), 휴대폰은 아래에서 올라오는 창(sheet). 항목과 규칙은 같다.
  * 권한이 없는 칸은 잠기고, 아무것도 못 바꾸면 보기 전용으로 열린다.
  */
@@ -29,6 +39,7 @@ export function RoomInfoModal({
   room,
   access,
   namePlaceholder,
+  plCandidates,
   pending,
   onSubmit,
   onClose,
@@ -41,6 +52,8 @@ export function RoomInfoModal({
   access: RoomInfoAccess;
   /** 이름을 비워 둘 때 쓸 이름(만들 때 — 참여자 이름들) */
   namePlaceholder?: string;
+  /** PL 로 고를 사람들(참여자). 주면 과제방일 때 PL 칸이 보인다 — 참여자가 정해진 뒤인 고치기 창에서 준다 */
+  plCandidates?: PlCandidate[];
   pending: boolean;
   onSubmit: (v: RoomInfoValues) => void;
   onClose: () => void;
@@ -48,6 +61,9 @@ export function RoomInfoModal({
   const [name, setName] = useState(room?.name ?? '');
   const [kind, setKind] = useState<'group' | 'project'>(room?.type === 'project' ? 'project' : 'group');
   const [photo, setPhoto] = useState<File | null | undefined>(undefined);
+  // 저장된 값 그대로 — 방을 나간 PL 도 그대로 두어야 이름만 고칠 때 PL 을 지우지 않는다(후보에 '방에 없음'으로 보인다)
+  const [plId, setPlId] = useState(room?.plId ?? '');
+  const showPl = kind === 'project' && !!plCandidates;
   const fileRef = useRef<HTMLInputElement>(null);
   const isDept = room?.type === 'dept';
   const editable = canEditRoomInfo(access);
@@ -89,7 +105,8 @@ export function RoomInfoModal({
       return;
     }
     submittedRef.current = true;
-    onSubmit({ name: name.trim(), kind, photo });
+    // 일반 대화방이면 PL 을 지우는 규칙은 roomInfoChangeOf 가 맡는다
+    onSubmit({ name: name.trim(), kind, photo, plId: plCandidates ? plId : undefined });
   };
 
   const sheet = variant === 'sheet';
@@ -179,6 +196,23 @@ export function RoomInfoModal({
           {isDept && <div className="mt-1 text-[0.6875rem] text-ink3">부서방 이름은 부서 이름을 따라갑니다.</div>}
         </div>
 
+        {/* 담당 PL — 과제방만, 참여자 중 한 명(선택) */}
+        {showPl && (
+          <div className="mb-4">
+            <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">담당 PL <span className="font-normal text-ink3">(선택)</span></div>
+            <select
+              value={plId}
+              onChange={(e) => setPlId(e.target.value)}
+              disabled={!access.pl || pending}
+              aria-label="담당 PL"
+              className="w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-[#4ea8de] disabled:bg-panel-alt disabled:text-ink2 disabled:opacity-100"
+            >
+              <option value="">지정 안 함</option>
+              {plCandidates!.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+            </select>
+          </div>
+        )}
+
         {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">방장(만든 사람)과 관리자만 바꿀 수 있어요.</div>}
 
         <div className="flex justify-end gap-2">
@@ -225,9 +259,23 @@ export function EditRoomInfoModal({
   onClose: () => void;
 }) {
   const save = useSaveRoomInfo();
+  const { data: users = [] } = useUsers();
   // 연 때의 방과 비교한다 — 창을 연 사이 다른 사람이 바꾼 이름·종류를, 내가 안 건드렸으면 되돌리지 않게
   const [opened] = useState(room);
   const access = roomInfoAccess(opened, me, isAdmin);
+  // PL 후보 — 지금 참여자(그사이 초대된 사람도 고를 수 있게 최신 방 기준). 퇴직자는 빼되 이미 PL 이면 남긴다.
+  // 지정된 PL 이 후보에 없으면(방을 나감·명단을 못 읽음) 그 값도 한 줄로 넣는다 — 고르는 칸이 '지정 안 함'으로 잘못 보이지 않게.
+  const plCandidates = useMemo<PlCandidate[]>(() => {
+    const list = room.members
+      .map((id) => users.find((u) => u.id === id))
+      .filter((u): u is NonNullable<typeof u> => !!u && (u.status === '사용' || u.id === opened.plId))
+      .map((u) => ({ id: u.id, label: [u.name, u.position].filter(Boolean).join(' ') }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'ko'));
+    if (opened.plId && !list.some((c) => c.id === opened.plId)) {
+      list.push({ id: opened.plId, label: `${users.find((u) => u.id === opened.plId)?.name ?? '알 수 없음'} (방에 없음)` });
+    }
+    return list;
+  }, [room.members, users, opened.plId]);
 
   const onSubmit = async (v: RoomInfoValues) => {
     const change = roomInfoChangeOf(opened, access, { ...v, photo: v.photo ? 'set' : v.photo === null ? 'clear' : 'keep' });
@@ -236,7 +284,8 @@ export function EditRoomInfoModal({
       return;
     }
     try {
-      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, userName: meName });
+      const plName = change.pl ? users.find((u) => u.id === change.pl)?.name ?? '' : '';
+      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, userName: meName, plName });
       onClose();
     } catch (e) {
       window.alert(`방 정보를 저장하지 못했습니다: ${(e as Error)?.message || e}`);
@@ -249,6 +298,7 @@ export function EditRoomInfoModal({
       mode="edit"
       room={opened}
       access={access}
+      plCandidates={plCandidates}
       pending={save.isPending}
       onSubmit={(v) => void onSubmit(v)}
       onClose={onClose}

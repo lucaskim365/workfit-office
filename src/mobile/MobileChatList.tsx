@@ -22,6 +22,7 @@ import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { useAuthz } from '@/features/authz/useAuthz';
+import { ProjectTag } from '@/features/chat/ProjectTag';
 
 /** 모바일 채팅방 목록 — 검색·상대 이름·상단 고정·숨김·새 대화. */
 export default function MobileChatList() {
@@ -219,6 +220,7 @@ export default function MobileChatList() {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 truncate chat-text-[0.875rem] font-bold text-ink">
+                      <ProjectTag room={r} />
                       <span className="truncate">{r.displayName}</span>
                       {isDirect && <BirthdayMark userId={otherId} />}
                       {isPinned && <Pin size={11} className="inline shrink-0" />}

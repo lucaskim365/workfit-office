@@ -4,7 +4,7 @@ import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
 import { fileStorage } from '@/shared/lib/storage';
 import { dataUrlToBlob, resizeImage } from '@/features/user/useUploadAvatar';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
-import { describeRoomInfoChange, type RoomInfoChange } from '@/domain/chatRoom/roomKinds';
+import { describeRoomInfoChange, describeRoomPlChange, type RoomInfoChange } from '@/domain/chatRoom/roomKinds';
 import { CHAT_THREAD_KEY } from './useChatThread';
 import { chatPollInterval, useChatRealtime } from './chatRealtime';
 
@@ -112,24 +112,26 @@ export interface SaveRoomInfoVars {
   /** change.photo === 'set' 일 때 올릴 사진 */
   photoFile?: File | null;
   userName: string;
+  /** change.pl 로 새로 지정한 사람 이름(안내 한 줄에 쓴다) */
+  plName?: string;
 }
 
 /**
- * 방 정보 저장(이름·종류·사진) — 바뀐 것만 한 번에 저장한다. 이름·종류가 바뀌면 대화방에 한 줄 남기고, 사진만 바꾸면 남기지 않는다.
+ * 방 정보 저장(이름·종류·사진·PL) — 바뀐 것만 한 번에 저장한다. 이름·종류·PL 이 바뀌면 대화방에 한 줄씩 남기고, 사진만 바꾸면 남기지 않는다.
  */
 export function useSaveRoomInfo() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, change, photoFile, userName }: SaveRoomInfoVars) => {
+    mutationFn: async ({ roomId, change, photoFile, userName, plName }: SaveRoomInfoVars) => {
       let photoUrl: string | undefined;
       if (change.photo === 'set') {
         if (!photoFile) throw new Error('올릴 사진이 없습니다.');
         photoUrl = await uploadRoomPhoto(roomId, photoFile);
       } else if (change.photo === 'cleared') photoUrl = '';
-      await chatRoomRepo.updateInfo(roomId, { name: change.name, type: change.kind, photoUrl });
-      const text = describeRoomInfoChange(userName, change);
+      await chatRoomRepo.updateInfo(roomId, { name: change.name, type: change.kind, photoUrl, plId: change.pl });
       // 방 정보는 이미 바뀌었다 — 안내 메시지가 실패해도 실패로 알리지 않는다
-      if (text) {
+      for (const text of [describeRoomInfoChange(userName, change), describeRoomPlChange(userName, change, plName ?? '')]) {
+        if (!text) continue;
         try {
           await appendSystemMessage(roomId, text);
         } catch (e) {

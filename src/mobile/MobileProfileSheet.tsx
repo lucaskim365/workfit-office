@@ -6,6 +6,7 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { useUsers } from '@/features/user/useUsers';
 import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
+import { PlTag } from '@/features/chat/PlTag';
 
 /**
  * 모바일 대화방 명함 — 프로필 사진·이름을 누르면 아래에서 올라온다. 내용은 웹 명함과 같다(ProfileCardContent).
@@ -48,10 +49,13 @@ export function MobileProfileSheet({
  */
 export function MobileMemberSheet({
   memberIds,
+  plId = '',
   onPick,
   onClose,
 }: {
   memberIds: string[];
+  /** 과제방 담당 PL — 이름 옆에 [PL] */
+  plId?: string;
   onPick: (userId: string, name: string) => void;
   onClose: () => void;
 }) {
@@ -96,6 +100,7 @@ export function MobileMemberSheet({
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1">
                     <span className="truncate text-[0.8125rem] font-semibold text-ink">{m.name}</span>
+                    {m.id === plId && <PlTag />}
                     <BirthdayMark userId={m.id} />
                     <span className="shrink-0 text-[0.6875rem] text-ink3">{m.position ?? ''}</span>
                   </span>
