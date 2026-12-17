@@ -32,8 +32,8 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
-import { EditRoomInfoModal, RoomInfoModal, plCandidatesOf, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
-import { ROOM_FILTERS, ROOM_INFO_ALL, canEditRoomInfo, canKickMembers, hasRoomInfo, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, roomAvatar, roomPlRoles, roomInfoAccess, unreadByFilter, type PlRole, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { EditRoomInfoModal, RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
+import { ROOM_FILTERS, canEditRoomInfo, canKickMembers, hasRoomInfo, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, roomAvatar, newRoomAccess, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
@@ -137,7 +137,9 @@ function downloadAttachment(att: Attachment) {
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomTag } from '@/features/chat/RoomTag';
 import { MeTag } from '@/features/chat/MeTag';
-import { PlTag } from '@/features/chat/PlTag';
+import { RoleTag } from '@/features/chat/RoleTag';
+import { useProjectRoles } from '@/features/chat/useProjectRoles';
+import type { RoomRole } from '@/domain/chatRoom/projectRoles';
 import { ProjectFilterBar, projectEmptyText, useProjectFilter } from '@/features/chat/ProjectFilterBar';
 import { matchesProjectFilter } from '@/domain/chatRoom/projectFilter';
 import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
@@ -165,6 +167,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   const [roomFilter, setRoomFilter] = useState<RoomFilter>('all');
   const hiddenIds = useHiddenRooms(me);
   const shownRooms = rooms.filter((r) => !hiddenIds.includes(r.id) || (unreadMap[r.id] ?? 0) > 0);
+  const { canAssignPl } = useProjectRoles(me);
   const { filter: projectFilter, setFilter: setProjectFilter, years: projectYears } = useProjectFilter(me, shownRooms);
   // 숨긴 과제방만 있으면 칩을 보이지 않는다 / 마지막 과제방이 풀리면 [전체]로 돌아간다
   const hasProjectRooms = shownRooms.some(isProjectRoom);
@@ -258,12 +261,12 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     const list = rooms
       .filter((r) => !hiddenIds.includes(r.id) || (unreadMap[r.id] ?? 0) > 0)
       .filter((r) => !hasProjectRooms || matchesRoomFilter(r, roomFilter))
-      .filter((r) => roomFilter !== 'project' || matchesProjectFilter(r, { mine: projectFilter.mine, year: projectFilter.year }, me));
+      .filter((r) => roomFilter !== 'project' || matchesProjectFilter(r, { roles: projectFilter.roles, year: projectFilter.year }, me));
     const kw = q.trim().toLowerCase();
     const filtered = kw ? list.filter((r) => getRoomDisplayName(r, me, users).toLowerCase().includes(kw)) : list;
     // 고정한 방을 맨 위로(고정한 순서), 나머지는 최근 대화순 그대로
     return sortPinnedFirst(filtered, pinnedIds);
-  }, [rooms, hiddenIds, me, q, users, unreadMap, pinnedIds, hasProjectRooms, roomFilter, projectFilter.mine, projectFilter.year]);
+  }, [rooms, hiddenIds, me, q, users, unreadMap, pinnedIds, hasProjectRooms, roomFilter, projectFilter.roles, projectFilter.year]);
 
   // 우클릭 메뉴는 바깥을 누르거나 Esc·스크롤하면 닫는다
   useEffect(() => {
@@ -504,7 +507,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
               className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
             >
               <span>⚙️</span>
-              {canEditRoomInfo(roomInfoAccess(menuRoom, me, isAdmin)) ? '방 정보 수정' : '방 정보'}
+              {canEditRoomInfo(roomInfoAccess(menuRoom, me, isAdmin, canAssignPl)) ? '방 정보 수정' : '방 정보'}
             </button>
           )}
           <button
@@ -585,7 +588,8 @@ function MessengerThread({
   const leave = useLeaveRoom();
   const remove = useDeleteRoom();
   // 방 정보(이름·종류·사진) — 방 목록 우클릭 메뉴와 같은 창·같은 규칙
-  const infoAccess = roomInfoAccess(room, me, isAdmin);
+  const { canAssignPl, rolesIn } = useProjectRoles(me);
+  const infoAccess = roomInfoAccess(room, me, isAdmin, canAssignPl);
   const [infoOpen, setInfoOpen] = useState(false);
   const updateReactions = useUpdateMessageReactions(room.id);
   const deleteMessage = useDeleteMessage(room.id);
@@ -726,7 +730,7 @@ function MessengerThread({
   const kick = useKickMember();
   /** 내보내기 — 방장·PL·관리자만. 방 안 시스템 메시지로 기록된다. */
   const canKick = canKickMembers(room, me, isAdmin);
-  const plRoles = roomPlRoles(room);
+  const roles = rolesIn(room);
   const onKick = async (targetId: string, targetName: string) => {
     if (kick.isPending) return;
     // 확인은 케밥 메뉴 안에서 한 번 더 받는다
@@ -961,8 +965,10 @@ function MessengerThread({
                             <PresenceDot presence={p} size="sm" />
                           </div>
                           {m.id === me && <MeTag />}
-                          <span className="font-semibold text-ink truncate">{m.name}</span>
-                          <PlTag role={plRoles[m.id]} />
+                          <span className="flex min-w-0 items-center">
+                            <span className="font-semibold text-ink truncate">{m.name}</span>
+                            <RoleTag role={roles[m.id]} />
+                          </span>
                           <BirthdayMark userId={m.id} />
                           <span className="truncate text-[0.625rem] text-ink3">{m.position ?? ''}{m.dept ? ` · ${m.dept}` : ''}</span>
                         </button>
@@ -1243,7 +1249,7 @@ function MessengerThread({
                       me={me}
                       group={isGroupLike(room.type)}
                       roomMembers={audienceOf(room, m)}
-                      plRole={plRoles[m.senderId ?? '']}
+                      role={roles[m.senderId ?? '']}
                       onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                       onReply={setReplyTo}
                       onJumpToMessage={jumpToMessage}
@@ -1266,7 +1272,7 @@ function MessengerThread({
                     me={me}
                     group={isGroupLike(room.type)}
                     roomMembers={audienceOf(room, m)}
-                    plRole={plRoles[m.senderId ?? '']}
+                    role={roles[m.senderId ?? '']}
                     // 서식 메시지는 본문 속 사진들을 함께 넘긴다 — 넘겨 보기·전체 저장(휴대폰과 같게)
                     onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                     onReply={setReplyTo}
@@ -1607,7 +1613,7 @@ function CompositeMessageBubble({
   me,
   group,
   roomMembers,
-  plRole,
+  role,
   onOpenImage,
   onReply,
   onJumpToMessage,
@@ -1621,8 +1627,8 @@ function CompositeMessageBubble({
   me: string;
   group: boolean;
   roomMembers: string[];
-  /** 보낸 사람이 과제방 PL 이면 그 역할 — 이름 옆에 [총괄PL]·[PL]·[개발PL] */
-  plRole: PlRole | undefined;
+  /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
+  role: RoomRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   onReply: (m: ChatMessage) => void;
   onJumpToMessage?: (messageId: string) => void;
@@ -1694,7 +1700,7 @@ function CompositeMessageBubble({
               className="mb-0.5 block cursor-pointer text-[0.625rem] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
             >
               {m.senderName}
-              {plRole && <span className="ml-1"><PlTag role={plRole} /></span>}
+              <RoleTag role={role} />
             </button>
           )}
           {m.replyTo && (
@@ -1774,7 +1780,7 @@ function MessageBubble({
   me,
   group,
   roomMembers,
-  plRole,
+  role,
   onOpenImage,
   onReply,
   onJumpToMessage,
@@ -1795,8 +1801,8 @@ function MessageBubble({
   me: string;
   group: boolean;
   roomMembers: string[];
-  /** 보낸 사람이 과제방 PL 이면 그 역할 — 이름 옆에 [총괄PL]·[PL]·[개발PL] */
-  plRole: PlRole | undefined;
+  /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
+  role: RoomRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   onReply: (m: ChatMessage) => void;
   /** 답장 인용 클릭 → 원본 메시지로 이동 */
@@ -1984,7 +1990,7 @@ function MessageBubble({
               className="mb-0.5 block cursor-pointer text-[0.625rem] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
             >
               {m.senderName}
-              {plRole && <span className="ml-1"><PlTag role={plRole} /></span>}
+              <RoleTag role={role} />
             </button>
           )}
           {m.replyTo && (
@@ -2363,6 +2369,7 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
   const { data: users = [] } = useUsers();
   const create = useCreateRoom();
   const createGroup = useCreateGroupRoom();
+  const { canAssignPl } = useProjectRoles(me);
   const [selected, setSelected] = useState<string[]>([]);
   /** 여럿을 고르면 방 정보 창(종류·사진·이름)을 띄운다 — 1:1은 바로 시작 */
   const [infoOpen, setInfoOpen] = useState(false);
@@ -2385,9 +2392,7 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
         type: v.kind,
         members: [me, ...selected],
         photo: v.photo ?? null,
-        plId: v.plId,
-        midPlIds: v.midPlIds,
-        devPlIds: v.devPlIds,
+        pls: v.pls,
         bizYear: v.bizYear,
       });
       if (photoError) window.alert(`방은 만들었지만 사진을 올리지 못했습니다: ${photoError}
@@ -2420,9 +2425,9 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
         <RoomInfoModal
           variant="dialog"
           mode="create"
-          access={ROOM_INFO_ALL}
+          access={newRoomAccess(canAssignPl)}
           namePlaceholder={pickedNames.join(', ')}
-          plCandidates={plCandidatesOf([me, ...selected], users)}
+          memberIds={[me, ...selected]}
           pending={createGroup.isPending}
           onSubmit={(v) => void createGroupRoom(v)}
           onClose={() => setInfoOpen(false)}

@@ -6,9 +6,9 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { useUsers } from '@/features/user/useUsers';
 import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
-import type { PlRole } from '@/domain/chatRoom/roomKinds';
+import type { RoomRole } from '@/domain/chatRoom/projectRoles';
 import { MeTag } from '@/features/chat/MeTag';
-import { PlTag } from '@/features/chat/PlTag';
+import { RoleTag } from '@/features/chat/RoleTag';
 
 /**
  * 모바일 대화방 명함 — 프로필 사진·이름을 누르면 아래에서 올라온다. 내용은 웹 명함과 같다(ProfileCardContent).
@@ -52,15 +52,15 @@ export function MobileProfileSheet({
 export function MobileMemberSheet({
   memberIds,
   me,
-  plRoles = {},
+  roles = {},
   onPick,
   onClose,
 }: {
   memberIds: string[];
   /** 내 users.id — 이름 왼쪽에 [나] */
   me: string;
-  /** 과제방 PL(users.id → 역할) — 이름 옆에 [총괄PL]·[PL]·[개발PL] */
-  plRoles?: Record<string, PlRole>;
+  /** 과제방 역할(users.id → 역할) — 이름 옆 표식 */
+  roles?: Record<string, RoomRole>;
   onPick: (userId: string, name: string) => void;
   onClose: () => void;
 }) {
@@ -105,8 +105,10 @@ export function MobileMemberSheet({
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1">
                     {m.id === me && <MeTag />}
-                    <span className="truncate text-[0.8125rem] font-semibold text-ink">{m.name}</span>
-                    <PlTag role={plRoles[m.id]} />
+                    <span className="flex min-w-0 items-center">
+                      <span className="truncate text-[0.8125rem] font-semibold text-ink">{m.name}</span>
+                      <RoleTag role={roles[m.id]} />
+                    </span>
                     <BirthdayMark userId={m.id} />
                     <span className="shrink-0 text-[0.6875rem] text-ink3">{m.position ?? ''}</span>
                   </span>

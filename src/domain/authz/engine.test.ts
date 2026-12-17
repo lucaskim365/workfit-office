@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canOnUser, canUseAdminConsole, resolveGrants, type AuthzOrg } from './engine';
+import { canOnUser, canUseAdminConsole, grantedByRole, resolveGrants, type AuthzOrg } from './engine';
 import { LEGACY_MAP, convertLegacy } from './legacy';
 import { PERMISSION_BY_KEY, PERMISSIONS } from './permissions';
 import type { AuthAssignment, AuthRole } from './types';
@@ -42,6 +42,16 @@ test('부서장 지정 + 본인 소속 부서 범위 — 자기 부서(하위 �
   const rb = resolveGrants(boss, roles, as, org);
   assert.ok(canOnUser(rb, 'commute.view', staff2, org), '본부장은 하위 팀까지');
   assert.equal(resolveGrants(staff1, roles, as, org).grants.size, 0);
+});
+
+test('역할로 받은 권한만 — 최고 관리자·마스터 계정이라 생긴 권한은 세지 않는다', () => {
+  const key = 'messenger.leadPl';
+  const roles = [role('PL', [key]), role('S', [], 'super')];
+  const as = [asg('PL', { targetId: 'lead' }), asg('S', { targetId: 's1' })];
+  assert.ok(resolveGrants(staff1, roles, as, org).grants.has(key));
+  assert.equal(grantedByRole(resolveGrants(staff1, roles, as, org), key), false);
+  assert.equal(grantedByRole(resolveGrants(lead, roles, as, org), key), true);
+  assert.equal(grantedByRole(resolveGrants(staff1, roles, [...as, asg('PL', { targetId: 's1' })], org), key), true, '최고 관리자도 따로 받으면');
 });
 
 test('직급 이상 지정, 부서 하위 포함 지정', () => {

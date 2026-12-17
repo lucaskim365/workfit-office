@@ -19,7 +19,7 @@ const SCREEN = '역할·권한 관리';
 
 export type OrgForAuthz = ReturnType<typeof useOrgTree>;
 
-export function toAuthzOrg(org: OrgForAuthz): AuthzOrg {
+export function toAuthzOrg(org: Pick<OrgForAuthz, 'depts' | 'positions'>): AuthzOrg {
   return {
     depts: org.depts.map((d) => ({ id: d.id, name: d.name, parentId: d.parentId, headUserId: d.headUserId })),
     positions: org.positions.map((p) => ({ id: p.id, name: p.name, rank: p.rank })),

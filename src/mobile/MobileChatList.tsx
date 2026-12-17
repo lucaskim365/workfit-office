@@ -23,6 +23,7 @@ import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { useAuthz } from '@/features/authz/useAuthz';
 import { ProjectFilterBar, projectEmptyText, useProjectFilter } from '@/features/chat/ProjectFilterBar';
+import { useProjectRoles } from '@/features/chat/useProjectRoles';
 import { matchesProjectFilter } from '@/domain/chatRoom/projectFilter';
 import { RoomTag } from '@/features/chat/RoomTag';
 
@@ -49,6 +50,7 @@ export default function MobileChatList() {
   const [roomFilter, setRoomFilter] = useState<RoomFilter>('all');
   const hiddenIds = useHiddenRooms(me);
   const shownRooms = rooms.filter((r) => !hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0);
+  const { canAssignPl } = useProjectRoles(me);
   const { filter: projectFilter, setFilter: setProjectFilter, years: projectYears } = useProjectFilter(me, shownRooms);
   // 숨긴 과제방만 있으면 칩을 보이지 않는다 / 마지막 과제방이 풀리면 [전체]로 돌아간다
   const hasProjectRooms = shownRooms.some(isProjectRoom);
@@ -102,7 +104,7 @@ export default function MobileChatList() {
     const visible = rooms
       .filter((r) => !hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0)
       .filter((r) => !hasProjectRooms || matchesRoomFilter(r, roomFilter))
-      .filter((r) => roomFilter !== 'project' || matchesProjectFilter(r, { mine: projectFilter.mine, year: projectFilter.year }, me));
+      .filter((r) => roomFilter !== 'project' || matchesProjectFilter(r, { roles: projectFilter.roles, year: projectFilter.year }, me));
     const named = visible.map((r) => ({ ...r, displayName: getRoomDisplayName(r, me, users) }));
     const filtered = kw ? named.filter((r) => r.displayName.toLowerCase().includes(kw)) : named;
     const byRecent = [...filtered].sort((a, b) => {
@@ -111,7 +113,7 @@ export default function MobileChatList() {
       return bt - at;
     });
     return sortPinnedFirst(byRecent, pinnedIds);
-  }, [rooms, hiddenIds, unread, users, me, kw, pinnedIds, hasProjectRooms, roomFilter, projectFilter.mine, projectFilter.year]);
+  }, [rooms, hiddenIds, unread, users, me, kw, pinnedIds, hasProjectRooms, roomFilter, projectFilter.roles, projectFilter.year]);
 
   const sheetFull = sheetRoom ? rooms.find((r) => r.id === sheetRoom.id) ?? null : null;
   const infoRoom = infoRoomId ? rooms.find((r) => r.id === infoRoomId) ?? null : null;
@@ -124,7 +126,7 @@ export default function MobileChatList() {
           ? [{ label: '고정 순서 아래로', onClick: () => shiftPinnedRoom(me, sheetRoom.id, 1) }]
           : []),
         ...(sheetFull && hasRoomInfo(sheetFull)
-          ? [{ label: canEditRoomInfo(roomInfoAccess(sheetFull, me, isAdmin)) ? '방 정보 수정' : '방 정보', onClick: () => setInfoRoomId(sheetFull.id) }]
+          ? [{ label: canEditRoomInfo(roomInfoAccess(sheetFull, me, isAdmin, canAssignPl)) ? '방 정보 수정' : '방 정보', onClick: () => setInfoRoomId(sheetFull.id) }]
           : []),
         ...(sheetRoom.type === 'direct'
           ? [{ label: '채팅방 삭제', danger: true, onClick: () => hideRoom(sheetRoom.id) }]

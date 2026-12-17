@@ -11,9 +11,11 @@ import { useChatThread, useMarkRead, useUpdateMessageReactions, useDeleteMessage
 import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { canDeleteMessage, DELETED_MESSAGE_TEXT, isDeletedMessage } from '@/domain/chatMessage/deletion';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
-import { canEditRoomInfo, hasRoomInfo, isGroupLike, roomInfoAccess, roomPlRoles, type PlRole } from '@/domain/chatRoom/roomKinds';
+import { canEditRoomInfo, hasRoomInfo, isGroupLike, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
-import { PlTag } from '@/features/chat/PlTag';
+import { RoleTag } from '@/features/chat/RoleTag';
+import { useProjectRoles } from '@/features/chat/useProjectRoles';
+import type { RoomRole } from '@/domain/chatRoom/projectRoles';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useUsers } from '@/features/user/useUsers';
@@ -77,7 +79,8 @@ export default function MobileChatThread() {
   const { data: users = [] } = useUsers();
   const presenceMap = useAllUserPresences();
   const room = rooms.find((r) => r.id === roomId);
-  const plRoles = room ? roomPlRoles(room) : {};
+  const { canAssignPl, rolesIn } = useProjectRoles(me);
+  const roles = rolesIn(room);
   useLayoutEffect(() => {
     if (!room) return;
     return registerViewedChatRoom(room.id);
@@ -311,7 +314,7 @@ export default function MobileChatThread() {
     back();
   };
 
-  const infoAccess = room ? roomInfoAccess(room, me, isAdmin) : null;
+  const infoAccess = room ? roomInfoAccess(room, me, isAdmin, canAssignPl) : null;
   const canEditInfo = !!infoAccess && canEditRoomInfo(infoAccess);
 
   const menuActions: SheetAction[] = room
@@ -359,7 +362,7 @@ export default function MobileChatThread() {
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
-                <RoomTag room={room} onDark />
+                <RoomTag room={room} onHeader />
                 {/* 1:1 방은 상대 명함, 단체방은 참여자 목록 */}
                 <button
                   type="button"
@@ -500,7 +503,7 @@ export default function MobileChatThread() {
                   me={me}
                   group={isGroupLike(room?.type)}
                   roomMembers={audienceOf(room, m)}
-                  plRole={plRoles[m.senderId ?? '']}
+                  role={roles[m.senderId ?? '']}
                   onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}
                   showProfile={!groupedWithPrev}
@@ -516,7 +519,7 @@ export default function MobileChatThread() {
                   me={me}
                   group={isGroupLike(room?.type)}
                   roomMembers={audienceOf(room, m)}
-                  plRole={plRoles[m.senderId ?? '']}
+                  role={roles[m.senderId ?? '']}
                   onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}
                   showProfile={!groupedWithPrev}
@@ -578,7 +581,7 @@ export default function MobileChatThread() {
         <MobileMemberSheet
           memberIds={room.members}
           me={me}
-          plRoles={plRoles}
+          roles={roles}
           onClose={() => setShowMembers(false)}
           onPick={(userId, name) => {
             setShowMembers(false);
@@ -793,7 +796,7 @@ function CompositeMessageBubble({
   me,
   group,
   roomMembers,
-  plRole,
+  role,
   onOpenImage,
   showTime,
   showProfile = true,
@@ -807,8 +810,8 @@ function CompositeMessageBubble({
   me: string;
   group?: boolean;
   roomMembers: string[];
-  /** 보낸 사람이 과제방 PL 이면 그 역할 — 이름 옆에 [총괄PL]·[PL]·[개발PL] */
-  plRole: PlRole | undefined;
+  /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
+  role: RoomRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   showTime: boolean;
   showProfile?: boolean;
@@ -903,7 +906,7 @@ function CompositeMessageBubble({
               className="mb-0.5 block text-left chat-text-[0.65625rem] text-ink3"
             >
               {m.senderName}
-              {plRole && <span className="ml-1"><PlTag role={plRole} /></span>}
+              <RoleTag role={role} />
             </button>
           )}
           {m.replyTo && (
@@ -971,7 +974,7 @@ function MessageBubble({
   me,
   group,
   roomMembers,
-  plRole,
+  role,
   onOpenImage,
   showTime,
   showProfile = true,
@@ -989,8 +992,8 @@ function MessageBubble({
   me: string;
   group?: boolean;
   roomMembers: string[];
-  /** 보낸 사람이 과제방 PL 이면 그 역할 — 이름 옆에 [총괄PL]·[PL]·[개발PL] */
-  plRole: PlRole | undefined;
+  /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
+  role: RoomRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   showTime: boolean;
   /** 앞 말풍선과 이어지면 false — 프로필 사진·이름을 숨기고 자리만 둔다 */
@@ -1161,7 +1164,7 @@ function MessageBubble({
               className="mb-0.5 block text-left chat-text-[0.625rem] text-ink3"
             >
               {m.senderName}
-              {plRole && <span className="ml-1"><PlTag role={plRole} /></span>}
+              <RoleTag role={role} />
             </button>
           )}
           {m.replyTo && (

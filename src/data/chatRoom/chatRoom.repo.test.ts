@@ -160,29 +160,30 @@ test('방 정보는 이름·종류·사진을 한 번에 저장하고, 빈 이�
   assert.equal((await find('RM-INFO-D')).photoUrl, 'https://files/chat/RM-INFO-D/p.jpg');
 });
 
-test('과제방 PL — 참여자 중에서만 지정하고, 다른 저장이 지우지 않으며, 일반 대화방이 되면 함께 지운다', async () => {
+test('과제방 PL·사업 연도 — 참여자 중에서 한 명씩, 다른 저장이 지우지 않으며, 일반 대화방이 되면 함께 지운다', async () => {
+  const plsIn = async () => { const r = await find('RM-PL1'); return [r.plId, r.midPlId, r.devPlId, r.bizYear]; };
   await save({ id: 'RM-PL1', type: 'project', members: ['L1', 'L2', 'L3'], createdBy: 'L1' });
-  await chatRoomRepo.updateInfo('RM-PL1', { plId: 'L2' });
-  assert.equal((await find('RM-PL1')).plId, 'L2');
+  await chatRoomRepo.updateInfo('RM-PL1', { pls: { lead: 'L1', mid: 'L2', dev: 'L3' }, bizYear: '2027' });
   await chatRoomRepo.updateInfo('RM-PL1', { name: '해찬_K방산' });
   await chatRoomRepo.updateLastMessage('RM-PL1', { text: '안녕', at: '2026-12-17T10:00:00', senderId: 'L1' });
-  assert.equal((await find('RM-PL1')).plId, 'L2', '이름·마지막 메시지 저장이 PL 을 지우지 않는다');
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PL1', { plId: 'NOT-MEMBER' }));
-  await chatRoomRepo.updateInfo('RM-PL1', { plId: '' });
-  assert.equal((await find('RM-PL1')).plId, '');
-  await chatRoomRepo.updateInfo('RM-PL1', { plId: 'L3' });
+  assert.deepEqual(await plsIn(), ['L1', 'L2', 'L3', '2027'], '이름·마지막 메시지 저장이 PL 을 지우지 않는다');
+  await chatRoomRepo.updateInfo('RM-PL1', { pls: { dev: '' } });
+  assert.deepEqual(await plsIn(), ['L1', 'L2', '', '2027'], '준 역할만 바꾼다');
+  await chatRoomRepo.updateInfo('RM-PL1', { pls: { dev: 'L2' } });
+  assert.deepEqual(await plsIn(), ['L1', '', 'L2', '2027'], '한 사람은 한 역할만');
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PL1', { pls: { mid: 'NOT-MEMBER' } }));
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PL1', { bizYear: '27' }));
   await chatRoomRepo.updateInfo('RM-PL1', { type: 'group' });
-  assert.equal((await find('RM-PL1')).plId, '', '일반 대화방이 되면 PL 도 지운다');
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PL1', { plId: 'L2' }), '일반 대화방에는 지정하지 않는다');
-  await chatRoomRepo.updateInfo('RM-PL1', { type: 'project', plId: 'L2' });
-  const room = await find('RM-PL1');
-  assert.equal(room.type, 'project');
-  assert.equal(room.plId, 'L2', '과제방으로 바꾸며 함께 지정');
+  assert.deepEqual(await plsIn(), ['', '', '', '']);
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PL1', { pls: { lead: 'L2' } }), '일반 대화방에는 지정하지 않는다');
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PL1', { bizYear: '2027' }));
+  await chatRoomRepo.updateInfo('RM-PL1', { type: 'project', pls: { lead: 'L2' } });
+  assert.deepEqual(await plsIn(), ['L2', '', '', ''], '과제방으로 바꾸며 함께 지정');
 });
 
 test('방 전체 저장(참여자 추가)은 옛 방 값으로 PL 을 덮지 않는다', async () => {
   await save({ id: 'RM-PL2', type: 'project', members: ['M1', 'M2', 'M3'], createdBy: 'M1' });
-  await chatRoomRepo.updateInfo('RM-PL2', { plId: 'M2' });
+  await chatRoomRepo.updateInfo('RM-PL2', { pls: { lead: 'M2' } });
   await chatRoomRepo.addMembers('RM-PL2', ['M4']);
   const room = await find('RM-PL2');
   assert.deepEqual(room.members, ['M1', 'M2', 'M3', 'M4']);
@@ -200,41 +201,9 @@ test('초대하면 새로 들어온 사람만 초대 시각이 적히고, 다시
   assert.deepEqual(Object.keys((await find('RM-JOIN')).joinedAt), ['M4']); // 나간 사람 기록은 치운다
 });
 
-test('개발PL·사업 연도 — 참여자 중에서만, 다른 저장이 지우지 않으며, 일반 대화방이 되면 함께 지운다', async () => {
-  await save({ id: 'RM-PL3', type: 'project', members: ['N1', 'N2', 'N3'], createdBy: 'N1' });
-  await chatRoomRepo.updateInfo('RM-PL3', { plId: 'N1', devPls: { add: ['N1', 'N2', 'N3'], remove: [] }, bizYear: '2027' });
-  await chatRoomRepo.addMembers('RM-PL3', ['N4']);
-  let room = await find('RM-PL3');
-  assert.deepEqual([room.plId, room.devPlIds, room.bizYear], ['N1', ['N2', 'N3'], '2027']);
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PL3', { devPls: { add: ['NOT-MEMBER'], remove: [] } }));
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PL3', { bizYear: '27' }));
-  await chatRoomRepo.leave('RM-PL3', 'N3');
-  await chatRoomRepo.updateInfo('RM-PL3', { devPls: { add: ['N4'], remove: ['N2'] } }); // 바뀐 사람만 — 방을 나간 N3 은 그대로
-  assert.deepEqual((await find('RM-PL3')).devPlIds, ['N3', 'N4']);
-  await chatRoomRepo.updateInfo('RM-PL3', { type: 'group' });
-  room = await find('RM-PL3');
-  assert.deepEqual([room.plId, room.devPlIds, room.bizYear], ['', [], '']);
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PL3', { bizYear: '2027' }));
-});
-
-test('PL — 총괄PL·개발PL 과 겹치지 않게 저장하고, 다른 저장이 지우지 않으며, 일반 대화방이 되면 지운다', async () => {
-  await save({ id: 'RM-PL4', type: 'project', members: ['Q1', 'Q2', 'Q3'], createdBy: 'Q1' });
-  await chatRoomRepo.updateInfo('RM-PL4', { plId: 'Q1', midPls: { add: ['Q1', 'Q2'], remove: [] }, devPls: { add: ['Q2', 'Q3'], remove: [] } });
-  await chatRoomRepo.addMembers('RM-PL4', ['Q4']);
-  let room = await find('RM-PL4');
-  assert.deepEqual([room.plId, room.midPlIds, room.devPlIds], ['Q1', ['Q2'], ['Q3']]);
-  await chatRoomRepo.updateInfo('RM-PL4', { midPls: { add: [], remove: ['Q2'] }, devPls: { add: ['Q2'], remove: [] } });
-  room = await find('RM-PL4');
-  assert.deepEqual([room.midPlIds, room.devPlIds], [[], ['Q3', 'Q2']]);
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PL4', { midPls: { add: ['NOT-MEMBER'], remove: [] } }));
-  await chatRoomRepo.updateInfo('RM-PL4', { midPls: { add: ['Q4'], remove: [] } });
-  await chatRoomRepo.updateInfo('RM-PL4', { type: 'group' });
-  assert.deepEqual((await find('RM-PL4')).midPlIds, []);
-});
-
 test('내보내기 — 방장·PL·관리자만, 다른 참여자는 저장 단계에서도 거부된다', async () => {
   await save({ id: 'RM-KICK', type: 'project', members: ['M1', 'M2', 'M3', 'M4', 'M5'], createdBy: 'M1' });
-  await chatRoomRepo.updateInfo('RM-KICK', { plId: 'M2' });
+  await chatRoomRepo.updateInfo('RM-KICK', { pls: { lead: 'M2' } });
   await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M3', isAdmin: false }, 'M4'), /방장·PL·관리자만/);
   await chatRoomRepo.kick('RM-KICK', { id: 'M1', isAdmin: false }, 'M4');
   await chatRoomRepo.kick('RM-KICK', { id: 'M2', isAdmin: false }, 'M5');

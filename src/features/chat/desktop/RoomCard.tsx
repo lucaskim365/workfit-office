@@ -6,18 +6,20 @@ import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
-import { PL_ROLES, canEditRoomInfo, roomAvatar, roomInfoAccess, roomPlRoles } from '@/domain/chatRoom/roomKinds';
+import { canEditRoomInfo, roomAvatar, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import { ROOM_ROLES } from '@/domain/chatRoom/projectRoles';
 import { useStartDirect } from './useStartDirect';
 import { MeTag } from '@/features/chat/MeTag';
-import { PlTag } from '@/features/chat/PlTag';
+import { RoleTag } from '@/features/chat/RoleTag';
+import { useProjectRoles } from '@/features/chat/useProjectRoles';
 import { RoomTag } from '@/features/chat/RoomTag';
 
 const KIND_LABEL: Record<string, string> = { project: '과제방', dept: '부서방', group: '단체방' };
 
 /**
  * 방 명함(PC) — 단체방·과제방·부서방 썸네일을 누르면 사람 명함 자리에 뜬다.
- * 사진(크게 보기)·이름·종류·사업 연도·PL(과제방), 참여자 한 줄씩(사진·이름·직급·💬 1:1 대화, 많으면 스크롤),
- * [대화하기](목록에서 열었을 때), [방 정보 수정](방장·관리자).
+ * 사진(크게 보기)·이름·종류·사업 연도, 참여자 한 줄씩(사진·이름·과제방 역할·직급·💬 1:1 대화, 많으면 스크롤),
+ * [대화하기](목록에서 열었을 때), [방 정보 수정](고칠 수 있는 사람).
  */
 export function RoomCardContent({
   roomId,
@@ -44,22 +46,23 @@ export function RoomCardContent({
   const { data: users = [] } = useUsers();
   const [photoOpen, setPhotoOpen] = useState(false);
   const direct = useStartDirect(me, meName, onOpenRoom);
+  const { canAssignPl, rolesIn } = useProjectRoles(me);
   const room = rooms.find((r) => r.id === roomId);
   if (!room) return <div className="px-4 py-6 text-center text-[0.75rem] text-ink3">방 정보를 찾을 수 없습니다.</div>;
 
   const avatar = roomAvatar(room);
   const userOf = (id: string) => users.find((u) => u.id === id);
-  const plRoles = roomPlRoles(room);
-  const plOrder = (id: string) => (plRoles[id] ? PL_ROLES.indexOf(plRoles[id]) : PL_ROLES.length);
-  // 나를 맨 앞에, 그다음 총괄PL·PL·개발PL, 나머지는 이름 순 — 사람이 많아도 찾기 쉽게
+  const roles = rolesIn(room);
+  const roleOrder = (id: string) => ROOM_ROLES.indexOf(roles[id] ?? 'member');
+  // 나를 맨 앞에, 그다음 본부장·총괄PL·PL·개발PL, 나머지는 이름 순 — 사람이 많아도 찾기 쉽게
   const others = room.members
     .filter((m) => m !== me)
     .map((id) => ({ id, name: userOf(id)?.name ?? '알 수 없음' }))
-    .sort((a, b) => plOrder(a.id) - plOrder(b.id) || a.name.localeCompare(b.name, 'ko'));
+    .sort((a, b) => roleOrder(a.id) - roleOrder(b.id) || a.name.localeCompare(b.name, 'ko'));
   const members = room.members.includes(me) ? [{ id: me, name: userOf(me)?.name ?? meName }, ...others] : others;
   // 부서방은 방장이 없다(조직에서 만든 방)
   const owner = room.type !== 'dept' ? room.createdBy : '';
-  const canEdit = canEditRoomInfo(roomInfoAccess(room, me, isAdmin));
+  const canEdit = canEditRoomInfo(roomInfoAccess(room, me, isAdmin, canAssignPl));
 
   return (
     <>
@@ -84,15 +87,6 @@ export function RoomCardContent({
           <div className="mt-0.5 text-[0.6875rem] text-ink2">
             {KIND_LABEL[room.type] ?? '대화방'} {room.type === 'project' && room.bizYear ? ` · ${room.bizYear}년` : ''} · 참여자 {room.members.length}명
           </div>
-          {PL_ROLES.map((role) => {
-            const names = Object.keys(plRoles).filter((id) => plRoles[id] === role).map((id) => userOf(id)?.name ?? '알 수 없음');
-            return names.length > 0 && (
-              <div key={role} className="mt-0.5 flex items-start gap-1 text-[0.6875rem]">
-                <PlTag role={role} />
-                <span className="font-semibold text-ink">{names.join(', ')}</span>
-              </div>
-            );
-          })}
         </div>
       </div>
 
@@ -119,9 +113,11 @@ export function RoomCardContent({
                   <ChatAvatarPhoto userId={id} />
                 </span>
                 {id === me && <MeTag />}
-                <span className="min-w-0 truncate text-[0.75rem] font-semibold text-ink">{name}</span>
+                <span className="flex min-w-0 items-center">
+                  <span className="truncate text-[0.75rem] font-semibold text-ink">{name}</span>
+                  <RoleTag role={roles[id]} />
+                </span>
                 {sub && <span className="shrink-0 text-[0.65625rem] text-ink3">{sub}</span>}
-                <PlTag role={plRoles[id]} />
                 {id === owner && <span className="shrink-0 rounded bg-amber-100 px-1 text-[0.625rem] font-bold text-amber-700">방장</span>}
               </button>
               {id !== me && u && active && (

@@ -1,15 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NO_YEAR, bizYearChoices, matchesProjectFilter, projectYearsOf } from './projectFilter';
+import { MY_ROLES, NO_YEAR, bizYearChoices, matchesProjectFilter, projectYearsOf, type MyRole } from './projectFilter';
 
-const room = (over: object = {}) => ({ type: 'project' as const, members: ['A', 'B', 'C', 'D'], plId: 'A', midPlIds: ['D'], devPlIds: ['B'], bizYear: '2027', ...over });
+const room = (over: object = {}) => ({ type: 'project' as const, members: ['A', 'B', 'C', 'D'], plId: 'A', midPlId: 'D', devPlId: 'B', bizYear: '2027', ...over });
 
-test('내가 PL — 총괄PL·PL·개발PL 인 방만, 연도와 함께 쓸 수 있다', () => {
-  assert.deepEqual(['A', 'B', 'C', 'D'].map((me) => matchesProjectFilter(room(), { mine: true, year: '' }, me)), [true, true, false, true]);
-  assert.equal(matchesProjectFilter(room(), { mine: true, year: '2026' }, 'A'), false);
-  assert.equal(matchesProjectFilter(room(), { mine: false, year: '2027' }, 'C'), true);
-  assert.equal(matchesProjectFilter(room({ bizYear: '' }), { mine: false, year: NO_YEAR }, 'C'), true);
-  assert.equal(matchesProjectFilter(room(), { mine: false, year: NO_YEAR }, 'C'), false);
+const shown = (roles: MyRole[], me: string, year = '', over: object = {}) => matchesProjectFilter(room(over), { roles, year }, me);
+const all = ['A', 'B', 'C', 'D'];
+
+test('내 역할 칩 — 켠 역할 중 하나라도 맞으면 보이고, 아무것도 안 켜면 모두', () => {
+  assert.deepEqual(MY_ROLES.map((r) => all.filter((me) => shown([r], me))), [['A'], ['D'], ['B'], ['C']]);
+  assert.deepEqual(all.filter((me) => shown(['lead', 'dev'], me)), ['A', 'B']);
+  assert.deepEqual(all.filter((me) => shown([], me)), all);
+});
+
+test('연도는 역할과 함께 걸린다', () => {
+  assert.equal(shown(['lead'], 'A', '2027'), true);
+  assert.equal(shown(['lead'], 'A', '2026'), false);
+  assert.equal(shown([], 'C', NO_YEAR), false);
+  assert.equal(shown([], 'C', NO_YEAR, { bizYear: '' }), true);
 });
 
 test('고를 수 있는 연도 — 최근부터, 안 정한 과제방이 섞여 있으면 미지정도. 정한 방이 없으면 빈 목록', () => {

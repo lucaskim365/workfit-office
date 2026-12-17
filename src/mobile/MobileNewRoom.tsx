@@ -5,8 +5,9 @@ import { useCreateGroupRoom, useCreateRoom } from '@/features/chat/useChatRooms'
 import { useUsers } from '@/features/user/useUsers';
 import { MobileMemberPicker } from './MobileMemberPicker';
 import { useMobileBack } from './useMobileBack';
-import { RoomInfoModal, plCandidatesOf, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
-import { ROOM_INFO_ALL } from '@/domain/chatRoom/roomKinds';
+import { RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
+import { useProjectRoles } from '@/features/chat/useProjectRoles';
+import { newRoomAccess } from '@/domain/chatRoom/roomKinds';
 
 /**
  * 모바일 새 대화 만들기 — 조직도에서 멤버 다중 선택.
@@ -20,6 +21,7 @@ export default function MobileNewRoom() {
   const { data: users = [] } = useUsers();
   const create = useCreateRoom();
   const createGroup = useCreateGroupRoom();
+  const { canAssignPl } = useProjectRoles(me);
   const [selected, setSelected] = useState<string[]>([]);
   /** 여럿을 고르면 방 정보 창(종류·사진·이름)을 띄운다 — 1:1은 바로 시작 */
   const [infoOpen, setInfoOpen] = useState(false);
@@ -43,9 +45,7 @@ export default function MobileNewRoom() {
         type: v.kind,
         members: [me, ...selected],
         photo: v.photo ?? null,
-        plId: v.plId,
-        midPlIds: v.midPlIds,
-        devPlIds: v.devPlIds,
+        pls: v.pls,
         bizYear: v.bizYear,
       });
       if (photoError) window.alert(`방은 만들었지만 사진을 올리지 못했습니다: ${photoError}\n방 정보 수정에서 다시 넣어 주세요.`);
@@ -79,9 +79,9 @@ export default function MobileNewRoom() {
         <RoomInfoModal
           variant="sheet"
           mode="create"
-          access={ROOM_INFO_ALL}
+          access={newRoomAccess(canAssignPl)}
           namePlaceholder={pickedNames.join(', ')}
-          plCandidates={plCandidatesOf([me, ...selected], users)}
+          memberIds={[me, ...selected]}
           pending={createGroup.isPending}
           onSubmit={(v) => void createGroupRoom(v)}
           onClose={() => setInfoOpen(false)}

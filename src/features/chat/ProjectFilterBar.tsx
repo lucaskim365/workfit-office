@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { NO_YEAR, PROJECT_FILTER_ALL, projectYearsOf, type ProjectFilter } from '@/domain/chatRoom/projectFilter';
+import { MY_ROLES, NO_YEAR, PROJECT_FILTER_ALL, projectYearsOf, type MyRole, type ProjectFilter } from '@/domain/chatRoom/projectFilter';
+import { ROOM_ROLE_LABEL } from '@/domain/chatRoom/projectRoles';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 
 const keyOf = (me: string) => `workfit.chat.projectFilter.${me}`;
 
 function readSaved(me: string): ProjectFilter {
   try {
-    const v = JSON.parse(localStorage.getItem(keyOf(me)) ?? 'null') as Partial<ProjectFilter> | null;
-    return { mine: v?.mine === true, year: typeof v?.year === 'string' ? v.year : '' };
+    const v = JSON.parse(localStorage.getItem(keyOf(me)) ?? 'null') as { roles?: unknown; year?: unknown } | null;
+    const saved = Array.isArray(v?.roles) ? v.roles : [];
+    return { roles: MY_ROLES.filter((r) => saved.includes(r)), year: typeof v?.year === 'string' ? v.year : '' };
   } catch {
     return PROJECT_FILTER_ALL;
   }
@@ -17,7 +19,7 @@ function readSaved(me: string): ProjectFilter {
 export function useProjectFilter(me: string, rooms: ChatRoom[]) {
   const [saved, setSaved] = useState(() => readSaved(me));
   const years = projectYearsOf(rooms);
-  const filter: ProjectFilter = { mine: saved.mine, year: years.includes(saved.year) ? saved.year : '' };
+  const filter: ProjectFilter = { roles: saved.roles, year: years.includes(saved.year) ? saved.year : '' };
   const setFilter = (next: ProjectFilter) => {
     setSaved(next);
     try {
@@ -30,10 +32,9 @@ export function useProjectFilter(me: string, rooms: ChatRoom[]) {
 }
 
 /** 조건에 맞는 과제방이 없을 때 */
-export const projectEmptyText = (f: ProjectFilter): string =>
-  f.mine && f.year ? '조건에 맞는 과제방이 없습니다.' : f.mine ? '내가 PL로 지정된 과제방이 없습니다.' : '과제방이 없습니다.';
+export const projectEmptyText = (f: ProjectFilter): string => (f.roles.length || f.year ? '조건에 맞는 과제방이 없습니다.' : '과제방이 없습니다.');
 
-/** [과제]를 눌렀을 때 칩 아래 한 줄 — 사업 연도(정한 방이 있을 때만) · 내가 PL. PC·휴대폰 공용 */
+/** [과제]를 눌렀을 때 칩 아래 한 줄 — 사업 연도(정한 방이 있을 때만) | 내 역할 칩(여러 개 켤 수 있다). PC·휴대폰 공용 */
 export function ProjectFilterBar({
   filter,
   years,
@@ -45,29 +46,42 @@ export function ProjectFilterBar({
   onChange: (next: ProjectFilter) => void;
   mobile?: boolean;
 }) {
-  const text = mobile ? 'chat-text-[0.75rem] py-1.5' : 'text-[0.71875rem] py-1';
+  const text = mobile ? 'chat-text-[0.75rem] py-1.5' : 'text-[0.6875rem] py-1';
+  const toggle = (role: MyRole) =>
+    onChange({ ...filter, roles: MY_ROLES.filter((r) => (r === role ? !filter.roles.includes(r) : filter.roles.includes(r))) });
   return (
-    <div className="flex shrink-0 items-center gap-3 border-b border-border bg-[#f2f8fc] px-4 py-1.5 select-none">
+    <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-border bg-[#f2f8fc] px-4 py-1.5 select-none">
       {years.length > 0 && (
-        <select
-          aria-label="사업 연도"
-          value={filter.year}
-          onChange={(e) => onChange({ ...filter, year: e.target.value })}
-          className={`rounded-lg border border-border bg-white px-2 font-semibold text-ink outline-none focus:border-[#4ea8de] ${text}`}
-        >
-          <option value="">전체 연도</option>
-          {years.map((y) => <option key={y} value={y}>{y === NO_YEAR ? '연도 미지정' : `${y}년`}</option>)}
-        </select>
+        <>
+          <select
+            aria-label="사업 연도"
+            value={filter.year}
+            onChange={(e) => onChange({ ...filter, year: e.target.value })}
+            className={`rounded-lg border border-border bg-white px-1.5 font-semibold text-ink outline-none focus:border-[#4ea8de] ${text}`}
+          >
+            <option value="">전체 연도</option>
+            {years.map((y) => <option key={y} value={y}>{y === NO_YEAR ? '연도 미지정' : `${y}년`}</option>)}
+          </select>
+          <span className="h-4 w-px shrink-0 bg-border-hi" />
+        </>
       )}
-      <label className={`flex cursor-pointer items-center gap-1.5 font-semibold text-ink2 ${text}`}>
-        <input
-          type="checkbox"
-          checked={filter.mine}
-          onChange={(e) => onChange({ ...filter, mine: e.target.checked })}
-          className="h-3.5 w-3.5 accent-[#4ea8de]"
-        />
-        내가 PL
-      </label>
+      {MY_ROLES.map((role) => {
+        const on = filter.roles.includes(role);
+        return (
+          <button
+            key={role}
+            type="button"
+            aria-pressed={on}
+            title={`내가 ${ROOM_ROLE_LABEL[role]}인 과제방`}
+            onClick={() => toggle(role)}
+            className={`whitespace-nowrap rounded-full border px-2 font-semibold ${text} ${
+              on ? 'border-[#4ea8de] bg-[#e3f2fb] text-[#2279ac]' : 'border-border bg-white text-ink2 hover:bg-panel-alt'
+            }`}
+          >
+            {on ? '✓ ' : ''}{ROOM_ROLE_LABEL[role]}
+          </button>
+        );
+      })}
     </div>
   );
 }
