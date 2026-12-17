@@ -55,3 +55,16 @@ test('칸을 나중에 만든 DB의 예전 메시지(isEdited 등이 null)도 �
   // 정말 틀린 문서(시각 없음)는 여전히 건너뛴다
   assert.equal(parseStoredChatMessage({ id: 'bad-1', roomId: 'r', text: 'x' }), null);
 });
+
+test('안 읽은 수 — 안내 한 줄과 초대 전 메시지는 세지 않고, 읽음 처리도 초대 뒤 메시지만 한다', async () => {
+  const other = { senderId: 'U011', senderName: '김승기', roomId: 'room-join' };
+  await chatMessageRepo.append(msg({ id: 'join-1', ...other, at: '2026-12-17T09:00:00' }));
+  await chatMessageRepo.append(msg({ id: 'join-2', ...other, senderId: '', type: 'system', at: '2026-12-17T10:00:00' }));
+  await chatMessageRepo.append(msg({ id: 'join-3', ...other, at: '2026-12-17T11:00:00' }));
+  assert.deepEqual(await chatMessageRepo.unreadByRoom(me.id, [{ id: 'room-join' }]), { 'room-join': 2 });
+  const since = '2026-12-17T10:00:00';
+  assert.deepEqual(await chatMessageRepo.unreadByRoom(me.id, [{ id: 'room-join', since }]), { 'room-join': 1 });
+  await chatMessageRepo.markRead('room-join', me.id, since);
+  assert.deepEqual(await chatMessageRepo.unreadByRoom(me.id, [{ id: 'room-join', since }]), {});
+  assert.deepEqual((await chatMessageRepo.listByRoom('room-join')).map((m) => m.readBy.includes(me.id)), [false, false, true]);
+});

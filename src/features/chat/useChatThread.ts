@@ -173,8 +173,9 @@ export function useRoomFiles(roomId: string, enabled: boolean) {
 export function useMarkRead() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ roomId, userId }: { roomId: string; userId: string }) =>
-      chatMessageRepo.markRead(roomId, userId),
+    /** since: 내가 이 방에 초대된 시각 — 그 전 메시지는 읽음 처리하지 않는다 */
+    mutationFn: ({ roomId, userId, since }: { roomId: string; userId: string; since?: string }) =>
+      chatMessageRepo.markRead(roomId, userId, since),
     onSuccess: (readUpTo, { roomId }) => {
       if (readUpTo) requestChatNotificationRecall(roomId, readUpTo);
       qc.invalidateQueries({ queryKey: [CHAT_UNREAD_KEY] });

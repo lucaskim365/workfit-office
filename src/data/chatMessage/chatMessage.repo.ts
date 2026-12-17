@@ -12,6 +12,7 @@ import {
 import { CHAT_MESSAGE_SEED } from '@/data/seeds/chatMessage.seed';
 import { applyDeletion, canDeleteMessage, DELETE_DENIED_MESSAGE, scrubReplyPreviews } from '@/domain/chatMessage/deletion';
 import { compareChatMessages } from '@/domain/chatMessage/order';
+import { isUnreadFor } from '@/domain/chatMessage/unread';
 
 /**
  * 채팅 메시지 Repository — DB 접근을 캡슐화하는 유일한 계층.
@@ -43,13 +44,13 @@ interface ChatMessageBackend {
   /** 한 방에서 글에 q 가 든 메시지(시스템 메시지 제외)의 id·시각 — 본문은 받지 않는다. */
   searchText(roomId: string, q: string): Promise<{ id: string; at: string }[]>;
   /** 한 방에서 내가 보내지 않았고 아직 안 읽은 메시지. */
-  listUnread(roomId: string, userId: string): Promise<ChatMessage[]>;
+  listUnread(roomId: string, userId: string, since?: string): Promise<ChatMessage[]>;
   /** 한 방의 파일 첨부(attachment) 메시지 — 파일함. */
   listWithAttachment(roomId: string): Promise<ChatMessage[]>;
   /** 메시지 하나(없으면 null). */
   get(id: string): Promise<ChatMessage | null>;
   /** 내가 보내지 않았고 아직 안 읽은 메시지의 roomId 들(메시지 1건당 1개). 본문은 받지 않는다. roomIds 를 주면 그 방들만. */
-  unreadRoomIds(userId: string, roomIds?: string[]): Promise<string[]>;
+  unreadRoomIds(userId: string, rooms: UnreadScope[]): Promise<string[]>;
   /** 기존 문서 갱신 우선(markRead/수정용) — 없으면 생성 폴백. */
   save(message: ChatMessage): Promise<void>;
   /** 신규 추가(append용) — 생성 우선, 이미 있으면 갱신 폴백. 신규 전송 시 불필요한 404 방지. */
@@ -58,12 +59,19 @@ interface ChatMessageBackend {
   deleteByRoom(roomId: string): Promise<void>;
 }
 
-/** 미읽음 판정(메모리·Firestore 공용) — 내가 보내지 않았고 readBy 에 내가 없는 메시지. */
-function unreadRoomIdsOf(rows: ChatMessage[], userId: string, roomIds?: string[]): string[] {
-  const only = roomIds ? new Set(roomIds) : null;
-  return rows
-    .filter((m) => m.senderId !== userId && !m.readBy.includes(userId) && (!only || only.has(m.roomId)))
-    .map((m) => m.roomId);
+/** 초대받은 방 조건을 한 번에 몇 개까지 묻나 — 조건이 주소(URL)에 실려, 약 25개부터 8KB 를 넘어 서버가 거절한다(414, 실측) */
+const JOINED_ROOMS_PER_QUERY = 15;
+
+/** 안 읽은 수를 셀 방 — since: 내가 초대된 시각(처음부터 있었으면 없음). 그 전 메시지는 세지 않는다 */
+export interface UnreadScope {
+  id: string;
+  since?: string;
+}
+
+/** 미읽음 판정(메모리·Firestore 공용) — 규칙은 domain/chatMessage/unread */
+function unreadRoomIdsOf(rows: ChatMessage[], userId: string, rooms: UnreadScope[]): string[] {
+  const sinceOf = new Map(rooms.map((r) => [r.id, r.since ?? '']));
+  return rows.filter((m) => sinceOf.has(m.roomId) && isUnreadFor(m, userId, sinceOf.get(m.roomId))).map((m) => m.roomId);
 }
 
 /**
@@ -88,8 +96,8 @@ abstract class FilteringBackend {
       .filter((m) => m.type !== 'system' && m.text.toLowerCase().includes(k))
       .map((m) => ({ id: m.id, at: m.at }));
   }
-  async listUnread(roomId: string, userId: string) {
-    return (await this.listByRoom(roomId)).filter((m) => m.senderId !== userId && !m.readBy.includes(userId));
+  async listUnread(roomId: string, userId: string, since?: string) {
+    return (await this.listByRoom(roomId)).filter((m) => isUnreadFor(m, userId, since));
   }
   async listWithAttachment(roomId: string) {
     return (await this.listByRoom(roomId)).filter((m) => m.attachment || m.attachments?.length);
@@ -140,8 +148,8 @@ class MemoryBackend extends FilteringBackend implements ChatMessageBackend {
   async get(id: string) {
     return this.rows.find((m) => m.id === id) ?? null;
   }
-  async unreadRoomIds(userId: string, roomIds?: string[]) {
-    return unreadRoomIdsOf(this.rows, userId, roomIds);
+  async unreadRoomIds(userId: string, rooms: UnreadScope[]) {
+    return unreadRoomIdsOf(this.rows, userId, rooms);
   }
   async save(message: ChatMessage) {
     const i = this.rows.findIndex((x) => x.id === message.id);
@@ -175,8 +183,8 @@ class FirestoreBackend extends FilteringBackend implements ChatMessageBackend {
   async get(id: string) {
     return (await this.loadAll()).find((m) => m.id === id) ?? null;
   }
-  async unreadRoomIds(userId: string, roomIds?: string[]) {
-    return unreadRoomIdsOf(await this.loadAll(), userId, roomIds);
+  async unreadRoomIds(userId: string, rooms: UnreadScope[]) {
+    return unreadRoomIdsOf(await this.loadAll(), userId, rooms);
   }
   async save(message: ChatMessage) {
     await setDoc(doc(db!, COLL, message.id), message);
@@ -331,9 +339,14 @@ class AppwriteBackend implements ChatMessageBackend {
     return rows.map((r) => ({ id: r.$id, at: String(r.at) }));
   }
 
-  async listUnread(roomId: string, userId: string) {
+  /** isUnreadFor 와 같은 조건을 서버 쿼리로 */
+  private unreadQueries(userId: string) {
+    return [Query.notEqual('type', 'system'), Query.notEqual('senderId', userId), Query.notContains('readBy', userId)];
+  }
+
+  async listUnread(roomId: string, userId: string, since?: string) {
     return this.parseRows(
-      await this.loadRows([Query.equal('roomId', roomId), Query.notEqual('senderId', userId), Query.notContains('readBy', userId)]),
+      await this.loadRows([Query.equal('roomId', roomId), ...this.unreadQueries(userId), ...(since ? [Query.greaterThanEqual('at', since)] : [])]),
     );
   }
 
@@ -358,16 +371,18 @@ class AppwriteBackend implements ChatMessageBackend {
     }
   }
 
-  async unreadRoomIds(userId: string, roomIds?: string[]) {
-    const base = [Query.select(['$id', 'roomId']), Query.notEqual('senderId', userId), Query.notContains('readBy', userId)];
-    if (!roomIds) return (await this.loadRows(base)).map((r) => String(r.roomId));
+  async unreadRoomIds(userId: string, rooms: UnreadScope[]) {
+    const base = [Query.select(['$id', 'roomId']), ...this.unreadQueries(userId)];
+    const chunks = <T,>(list: T[], size: number) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
     // 내 방만 — 들어가 보지 않은 남의 방 메시지까지 받지 않는다. 한 쿼리 값은 100개까지.
-    const out: string[] = [];
-    for (let i = 0; i < roomIds.length; i += 100) {
-      const rows = await this.loadRows([...base, Query.equal('roomId', roomIds.slice(i, i + 100))]);
-      out.push(...rows.map((r) => String(r.roomId)));
-    }
-    return out;
+    const whole = chunks(rooms.filter((r) => !r.since).map((r) => r.id), 100).map((ids) => Query.equal('roomId', ids));
+    // 초대받아 들어간 방은 방마다 시작 시각이 달라 조건을 하나씩 붙인다
+    const since = chunks(rooms.filter((r) => r.since), JOINED_ROOMS_PER_QUERY).map((part) => {
+      const each = part.map((r) => Query.and([Query.equal('roomId', r.id), Query.greaterThanEqual('at', r.since!)]));
+      return each.length === 1 ? each[0] : Query.or(each);
+    });
+    const pages = await Promise.all([...whole, ...since].map((cond) => this.loadRows([...base, cond])));
+    return pages.flat().map((r) => String(r.roomId));
   }
 
   async save(message: ChatMessage) {
@@ -484,10 +499,10 @@ export const chatMessageRepo = {
     return dbDriver === 'appwrite' && typeof payload.$id === 'string' ? AppwriteBackend.fromRow(payload as AppwriteRow) : null;
   },
 
-  /** 방별 미읽음 수(도출) — 내가 보내지 않았고 readBy 에 내가 없는 메시지 수. */
-  async unreadByRoom(userId: string, roomIds?: string[]): Promise<Record<string, number>> {
+  /** 방별 미읽음 수(도출) — 규칙은 domain/chatMessage/unread */
+  async unreadByRoom(userId: string, rooms: UnreadScope[]): Promise<Record<string, number>> {
     const acc: Record<string, number> = {};
-    for (const roomId of await backend.unreadRoomIds(userId, roomIds)) {
+    for (const roomId of await backend.unreadRoomIds(userId, rooms)) {
       acc[roomId] = (acc[roomId] ?? 0) + 1;
     }
     return acc;
@@ -518,7 +533,7 @@ export const chatMessageRepo = {
   },
 
   /**
-   * 방 진입 시 읽음 처리 — 방의 안 읽은 메시지 readBy 에 userId 추가.
+   * 방 진입 시 읽음 처리 — 방의 안 읽은 메시지 readBy 에 userId 추가. since: 내가 초대된 시각(그 전 메시지는 건드리지 않는다).
    *
    * 메시지마다 문서를 고쳐 쓰므로 Appwrite 수정 한도(한 사람 분당 약 120건, 접속 상태·방 삭제 등 모든 수정 공용)에
    * 걸릴 수 있다. 그래서 ① 같은 방을 동시에 두 번 처리하지 않고(화면 중복 마운트·개발 모드 이중 실행)
@@ -526,7 +541,7 @@ export const chatMessageRepo = {
    * 처리 중에 새 메시지가 와서 다시 불리면 끝난 뒤 한 번 더 돈다(안 그러면 그 메시지만 '1'로 남는다).
    */
   /** 돌려주는 값: 이번에 읽음으로 바꾼 메시지 중 가장 늦은 시각(at). 바꾼 게 없으면 '' */
-  markRead(roomId: string, userId: string): Promise<string> {
+  markRead(roomId: string, userId: string, since?: string): Promise<string> {
     const key = `${roomId}|${userId}`;
     const running = markReadInFlight.get(key);
     if (running) {
@@ -539,7 +554,7 @@ export const chatMessageRepo = {
         for (let round = 0; round < 5; round++) {
           markReadAgain.delete(key);
           // 안 읽은 메시지만 서버에서 골라 받는다(방 전체를 받지 않는다)
-          const targets = (await backend.listUnread(roomId, userId)).sort(compareChatMessages).reverse();
+          const targets = (await backend.listUnread(roomId, userId, since)).sort(compareChatMessages).reverse();
           try {
             for (let i = 0; i < targets.length; i += 5) {
               const batch = targets.slice(i, i + 5);

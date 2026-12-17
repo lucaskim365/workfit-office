@@ -12,6 +12,8 @@ import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { canDeleteMessage, DELETED_MESSAGE_TEXT, isDeletedMessage } from '@/domain/chatMessage/deletion';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { canEditRoomInfo, hasRoomInfo, isGroupLike, roomInfoAccess, roomPlId } from '@/domain/chatRoom/roomKinds';
+import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
+import { PlTag } from '@/features/chat/PlTag';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useUsers } from '@/features/user/useUsers';
@@ -235,14 +237,16 @@ export default function MobileChatThread() {
   }, [roomId, me]);
 
   // 읽음 처리 — 들어올 때뿐 아니라 방을 열어 둔 동안 새로 온 메시지도(안 그러면 보낸 사람 쪽 숫자가 안 줄어든다)
-  const myUnreadCount = useMemo(() => messages.filter((m) => m.senderId !== me && !m.readBy.includes(me)).length, [messages, me]);
+  const joinedSince = room?.joinedAt[me];
+  const myUnreadCount = useMemo(() => messages.filter((m) => isUnreadFor(m, me, joinedSince)).length, [messages, me, joinedSince]);
   // 서버가 세는 이 방 안 읽음 — 불러온 최근 메시지 밖(오래된 메시지)에 안 읽은 게 남아 있어도 읽음 처리를 돌린다
   const { data: unreadMap = {} } = useUnreadCounts(me);
   const serverUnread = unreadMap[roomId] ?? 0;
   useEffect(() => {
-    if (myUnreadCount > 0 || serverUnread > 0) markRead.mutate({ roomId, userId: me });
+    if (!room) return; // 초대 시각을 모르는 채로 옛 메시지까지 읽음 처리하지 않게
+    if (myUnreadCount > 0 || serverUnread > 0) markRead.mutate({ roomId, userId: me, since: joinedSince });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [myUnreadCount, serverUnread, roomId, me]);
+  }, [myUnreadCount, serverUnread, roomId, me, joinedSince, !room]);
 
   useEffect(() => {
     if (prevRoomIdRef.current !== roomId) {
@@ -494,7 +498,8 @@ export default function MobileChatThread() {
                   item={item}
                   me={me}
                   group={isGroupLike(room?.type)}
-                  roomMembers={room?.members ?? []}
+                  roomMembers={audienceOf(room, m)}
+                  plId={room ? roomPlId(room) : ''}
                   onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}
                   showProfile={!groupedWithPrev}
@@ -509,7 +514,8 @@ export default function MobileChatThread() {
                   m={m}
                   me={me}
                   group={isGroupLike(room?.type)}
-                  roomMembers={room?.members ?? []}
+                  roomMembers={audienceOf(room, m)}
+                  plId={room ? roomPlId(room) : ''}
                   onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}
                   showProfile={!groupedWithPrev}
@@ -706,7 +712,7 @@ export default function MobileChatThread() {
       {readStatusMsg && (
         <MobileReadStatusSheet
           message={readStatusMsg}
-          roomMembers={room?.members ?? []}
+          roomMembers={audienceOf(room, readStatusMsg)}
           me={me}
           meName={meName}
           onClose={() => setReadStatusMsgId(null)}
@@ -785,6 +791,7 @@ function CompositeMessageBubble({
   me,
   group,
   roomMembers,
+  plId,
   onOpenImage,
   showTime,
   showProfile = true,
@@ -798,6 +805,8 @@ function CompositeMessageBubble({
   me: string;
   group?: boolean;
   roomMembers: string[];
+  /** 과제방 담당 PL — 보낸 사람 이름 옆에 [PL] */
+  plId: string;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   showTime: boolean;
   showProfile?: boolean;
@@ -892,6 +901,7 @@ function CompositeMessageBubble({
               className="mb-0.5 block text-left chat-text-[0.65625rem] text-ink3"
             >
               {m.senderName}
+              {plId && m.senderId === plId && <span className="ml-1"><PlTag /></span>}
             </button>
           )}
           {m.replyTo && (
@@ -959,6 +969,7 @@ function MessageBubble({
   me,
   group,
   roomMembers,
+  plId,
   onOpenImage,
   showTime,
   showProfile = true,
@@ -976,6 +987,8 @@ function MessageBubble({
   me: string;
   group?: boolean;
   roomMembers: string[];
+  /** 과제방 담당 PL — 보낸 사람 이름 옆에 [PL] */
+  plId: string;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   showTime: boolean;
   /** 앞 말풍선과 이어지면 false — 프로필 사진·이름을 숨기고 자리만 둔다 */
@@ -1146,6 +1159,7 @@ function MessageBubble({
               className="mb-0.5 block text-left chat-text-[0.625rem] text-ink3"
             >
               {m.senderName}
+              {plId && m.senderId === plId && <span className="ml-1"><PlTag /></span>}
             </button>
           )}
           {m.replyTo && (

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describeRoomInfoChange, describeRoomPlChange, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, roomPlId, unreadByFilter } from './roomKinds';
+import { canKickMembers, describeRoomInfoChange, describeRoomPlChange, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, roomPlId, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -107,4 +107,13 @@ test('PL 안내 — 지정·해제만 알리고, 일반 대화방으로 바꾸�
 test('방 정보 창 — PL 이 방을 나간 뒤 이름만 고쳐도 저장된 PL 을 지우지 않는다', () => {
   const room = { type: 'project' as const, name: '해찬_정부일반', photoUrl: '', plId: 'GONE' };
   assert.deepEqual(roomInfoChangeOf(room, all, { name: '해찬_K방산', kind: 'project', photo: 'keep', plId: 'GONE' }), { name: '해찬_K방산' });
+});
+
+test('내보내기 권한 — 방장과 과제방 PL 만. 만든 사람이 없는 방은 아무도 못 한다', () => {
+  const room = { type: 'project' as const, members: ['A', 'B', 'C'], plId: 'B', createdBy: 'A' };
+  assert.deepEqual(['A', 'B', 'C'].map((id) => canKickMembers(room, id)), [true, true, false]);
+  assert.equal(canKickMembers({ ...room, type: 'group' }, 'B'), false); // 일반 대화방에는 PL 이 없다
+  assert.equal(canKickMembers({ ...room, members: ['A', 'C'] }, 'B'), false); // 방을 나간 PL
+  assert.equal(canKickMembers({ ...room, plId: '', createdBy: '' }, ''), false);
+  assert.equal(canKickMembers({ ...room, type: 'direct' }, 'A'), false);
 });

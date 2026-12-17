@@ -49,6 +49,11 @@ export const chatRoomSchema = z.object({
    * 보여 줄 때는 roomPlId 로 — 방을 나간 사람은 PL 로 보이지 않는다.
    */
   plId: z.string().default(''),
+  /**
+   * 나중에 초대된 사람의 초대 시각(users.id → 메시지 at 과 같은 형식). 처음부터 있던 사람은 없다.
+   * 초대 전 메시지를 안 읽음으로 세지 않는 데 쓴다. photoUrl 처럼 patch 로만 쓴다.
+   */
+  joinedAt: z.record(z.string(), z.string()).default({}),
 });
 
 export type ChatRoom = z.infer<typeof chatRoomSchema>;

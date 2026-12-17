@@ -4,6 +4,7 @@ import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
 import { fileStorage } from '@/shared/lib/storage';
 import { dataUrlToBlob, resizeImage } from '@/features/user/useUploadAvatar';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
+import { postRoomNotice } from '@/data/chatRoom/roomNotice';
 import { describeRoomInfoChange, describeRoomPlChange, type RoomInfoChange } from '@/domain/chatRoom/roomKinds';
 import { CHAT_THREAD_KEY } from './useChatThread';
 import { chatPollInterval, useChatRealtime } from './chatRealtime';
@@ -37,7 +38,7 @@ export function useUnreadCounts(userId?: string) {
         queryKey: [CHAT_ROOMS_KEY, userId ?? null],
         queryFn: () => chatRoomRepo.list(userId),
       });
-      return chatMessageRepo.unreadByRoom(userId!, rooms.map((r) => r.id));
+      return chatMessageRepo.unreadByRoom(userId!, rooms.map((r) => ({ id: r.id, since: r.joinedAt[userId!] })));
     },
     enabled: !!userId,
     refetchInterval: chatPollInterval, // 언제 다시 받는지는 chatRealtime.ts
@@ -141,7 +142,7 @@ export function useSaveRoomInfo() {
       for (const text of [describeRoomInfoChange(userName, change), describeRoomPlChange(userName, change, plName ?? '')]) {
         if (!text) continue;
         try {
-          await appendSystemMessage(roomId, text);
+          await postRoomNotice(roomId, text);
         } catch (e) {
           console.warn('Room info system message skipped:', (e as Error)?.message || e);
         }
@@ -168,7 +169,7 @@ export function useInviteMembers() {
   return useMutation({
     mutationFn: async ({ roomId, userIds, inviterName, inviteeNames }: InviteVars) => {
       await chatRoomRepo.addMembers(roomId, userIds);
-      await appendSystemMessage(roomId, `${inviterName}님이 ${inviteeNames.join(', ')}님을 초대했습니다`);
+      await postRoomNotice(roomId, `${inviterName}님이 ${inviteeNames.join(', ')}님을 초대했습니다`);
     },
     onSuccess: (_data, { roomId }) => {
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
@@ -182,7 +183,7 @@ export function useLeaveRoom() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ roomId, userId, userName }: { roomId: string; userId: string; userName: string }) => {
-      await appendSystemMessage(roomId, `${userName}님이 나갔습니다`);
+      await postRoomNotice(roomId, `${userName}님이 나갔습니다`);
       await chatRoomRepo.leave(roomId, userId);
     },
     onSuccess: () => {
@@ -193,15 +194,16 @@ export function useLeaveRoom() {
 }
 
 /**
- * 단체방 내보내기 — 참여자 누구나 다른 참여자를 내보낼 수 있다.
+ * 단체방 내보내기 — 방장과 과제방 담당 PL 만(canKickMembers).
  * 초대·이름 변경과 같이 "○○님이 △△님을 내보냈습니다" 시스템 메시지를 남긴다. 대화는 보존.
  */
 export function useKickMember() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, targetId, targetName, kickerName }: { roomId: string; targetId: string; targetName: string; kickerName: string }) => {
-      await appendSystemMessage(roomId, `${kickerName}님이 ${targetName}님을 내보냈습니다`);
-      await chatRoomRepo.leave(roomId, targetId);
+    mutationFn: async ({ roomId, targetId, targetName, kickerId, kickerName }: { roomId: string; targetId: string; targetName: string; kickerId: string; kickerName: string }) => {
+      await chatRoomRepo.kick(roomId, kickerId, targetId);
+      // 이미 내보냈다 — 안내 한 줄이 실패해도 실패로 알리지 않는다
+      await postRoomNotice(roomId, `${kickerName}님이 ${targetName}님을 내보냈습니다`).catch((e) => console.warn('[chat] 내보내기 안내 실패', e));
     },
     onSuccess: (_data, { roomId }) => {
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });

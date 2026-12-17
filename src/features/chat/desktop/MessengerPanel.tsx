@@ -33,7 +33,7 @@ import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal, RoomInfoModal, plCandidatesOf, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
-import { ROOM_FILTERS, ROOM_INFO_ALL, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, roomAvatar, roomPlId, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, ROOM_INFO_ALL, canEditRoomInfo, canKickMembers, hasRoomInfo, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, roomAvatar, roomPlId, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
@@ -137,6 +137,7 @@ function downloadAttachment(att: Attachment) {
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomTag } from '@/features/chat/RoomTag';
 import { PlTag } from '@/features/chat/PlTag';
+import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
 
 /** 메신저 패널 — 방 목록 ↔ 대화 뷰 2-state 전환. */
 export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
@@ -714,17 +715,17 @@ function MessengerThread({
     setConfirmKick(false);
   };
   const kick = useKickMember();
-  /** 단체방·부서방에서 내보내기 — 참여자 누구나. 방 안 시스템 메시지로 기록된다. */
-  const canKick = isGroupLike(room.type) || room.type === 'dept';
+  /** 내보내기 — 방장과 담당 PL 만. 방 안 시스템 메시지로 기록된다. */
+  const canKick = canKickMembers(room, me);
   const onKick = async (targetId: string, targetName: string) => {
     if (kick.isPending) return;
     // 확인은 케밥 메뉴 안에서 한 번 더 받는다
     try {
-      await kick.mutateAsync({ roomId: room.id, targetId, targetName, kickerName: meName });
+      await kick.mutateAsync({ roomId: room.id, targetId, targetName, kickerId: me, kickerName: meName });
       setMemberMenu(null);
       setConfirmKick(false);
-    } catch {
-      window.alert('내보내는 중 오류가 발생했습니다.');
+    } catch (e) {
+      window.alert(`내보내지 못했습니다: ${(e as Error)?.message || e}`);
     }
   };
   /** @멘션 후보 — 이 방 참여자(나 제외) */
@@ -797,15 +798,16 @@ function MessengerThread({
   // 읽음 처리 — 들어올 때뿐 아니라 방을 열어 둔 동안 새로 온 메시지도(안 그러면 보낸 사람 쪽 숫자가 안 줄어든다)
   // 다른 창·탭을 보는 동안은 읽음으로 치지 않는다 — 돌아오면 그때 읽음 처리(windowActive 가 바뀌며 다시 돈다)
   const windowActive = useWindowActive();
-  const myUnreadCount = useMemo(() => messages.filter((m) => m.senderId !== me && !m.readBy.includes(me)).length, [messages, me]);
+  const joinedSince = room.joinedAt[me];
+  const myUnreadCount = useMemo(() => messages.filter((m) => isUnreadFor(m, me, joinedSince)).length, [messages, me, joinedSince]);
   // 서버가 세는 이 방 안 읽음 — 불러온 최근 메시지 밖(오래된 메시지)에 안 읽은 게 남아 있어도 읽음 처리를 돌린다.
   // (화면에 불러온 메시지만 보면, 오래된 안 읽음은 들어가도 영영 안 사라졌다)
   const { data: unreadMap = {} } = useUnreadCounts(me);
   const serverUnread = unreadMap[room.id] ?? 0;
   useEffect(() => {
-    if (windowActive && (myUnreadCount > 0 || serverUnread > 0)) markRead.mutate({ roomId: room.id, userId: me });
+    if (windowActive && (myUnreadCount > 0 || serverUnread > 0)) markRead.mutate({ roomId: room.id, userId: me, since: joinedSince });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [myUnreadCount, serverUnread, room.id, me, windowActive]);
+  }, [myUnreadCount, serverUnread, room.id, me, windowActive, joinedSince]);
 
   useEffect(() => {
     if (prevRoomIdRef.current !== room.id) {
@@ -1229,7 +1231,8 @@ function MessengerThread({
                       item={item}
                       me={me}
                       group={isGroupLike(room.type)}
-                      roomMembers={room.members}
+                      roomMembers={audienceOf(room, m)}
+                      plId={roomPlId(room)}
                       onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                       onReply={setReplyTo}
                       onJumpToMessage={jumpToMessage}
@@ -1251,7 +1254,8 @@ function MessengerThread({
                     m={m}
                     me={me}
                     group={isGroupLike(room.type)}
-                    roomMembers={room.members}
+                    roomMembers={audienceOf(room, m)}
+                    plId={roomPlId(room)}
                     // 서식 메시지는 본문 속 사진들을 함께 넘긴다 — 넘겨 보기·전체 저장(휴대폰과 같게)
                     onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                     onReply={setReplyTo}
@@ -1336,7 +1340,7 @@ function MessengerThread({
       {readStatusMsg && (
         <ReadStatusDialog
           message={readStatusMsg}
-          roomMembers={room.members}
+          roomMembers={audienceOf(room, readStatusMsg)}
           me={me}
           meName={meName}
           onClose={() => setReadStatusMsgId(null)}
@@ -1592,6 +1596,7 @@ function CompositeMessageBubble({
   me,
   group,
   roomMembers,
+  plId,
   onOpenImage,
   onReply,
   onJumpToMessage,
@@ -1605,6 +1610,8 @@ function CompositeMessageBubble({
   me: string;
   group: boolean;
   roomMembers: string[];
+  /** 과제방 담당 PL — 보낸 사람 이름 옆에 [PL] */
+  plId: string;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   onReply: (m: ChatMessage) => void;
   onJumpToMessage?: (messageId: string) => void;
@@ -1676,6 +1683,7 @@ function CompositeMessageBubble({
               className="mb-0.5 block cursor-pointer text-[0.625rem] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
             >
               {m.senderName}
+              {plId && m.senderId === plId && <span className="ml-1"><PlTag /></span>}
             </button>
           )}
           {m.replyTo && (
@@ -1755,6 +1763,7 @@ function MessageBubble({
   me,
   group,
   roomMembers,
+  plId,
   onOpenImage,
   onReply,
   onJumpToMessage,
@@ -1775,6 +1784,8 @@ function MessageBubble({
   me: string;
   group: boolean;
   roomMembers: string[];
+  /** 과제방 담당 PL — 보낸 사람 이름 옆에 [PL] */
+  plId: string;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   onReply: (m: ChatMessage) => void;
   /** 답장 인용 클릭 → 원본 메시지로 이동 */
@@ -1962,6 +1973,7 @@ function MessageBubble({
               className="mb-0.5 block cursor-pointer text-[0.625rem] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
             >
               {m.senderName}
+              {plId && m.senderId === plId && <span className="ml-1"><PlTag /></span>}
             </button>
           )}
           {m.replyTo && (

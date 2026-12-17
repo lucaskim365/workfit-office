@@ -29,7 +29,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { Department } from '@/domain/department/schema';
 import { isDeptHeadTitle, releaseDeptHeadOnLeave, syncDeptHeadFromTitle } from '@/data/orgSync/orgSync';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
-import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
+import { postRoomNotice } from '@/data/chatRoom/roomNotice';
 import { CHAT_ROOMS_KEY } from '@/features/chat/useChatRooms';
 import { DateInput } from '@/shared/ui/form/DateInput';
 import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
@@ -78,7 +78,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
     try {
       const roomId = await chatRoomRepo.addMemberToDeptRoom(dept.id, userId);
       if (!roomId) return;
-      await appendSystemMessage(roomId, `부서 발령으로 ${users.find((u) => u.id === userId)?.name ?? userId}님이 초대되었습니다`);
+      await postRoomNotice(roomId, `부서 발령으로 ${users.find((u) => u.id === userId)?.name ?? userId}님이 초대되었습니다`);
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
     } catch (e) {
       console.warn('부서방 초대 실패:', (e as Error)?.message || e);

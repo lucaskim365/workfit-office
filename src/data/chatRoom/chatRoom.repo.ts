@@ -3,6 +3,7 @@ import { db } from '@/shared/lib/firebase';
 import { databases, APPWRITE_DATABASE_ID, Query, assertAppwriteId } from '@/shared/lib/appwrite';
 import { dbDriver } from '@/shared/lib/dbDriver';
 import { nowLocalIso } from '@/shared/lib/datetime';
+import { serverNowLocalIso } from '@/shared/lib/serverClock';
 import { chatRoomSchema, type ChatRoom, type ChatRoomType, type LastMessage } from '@/domain/chatRoom/schema';
 import { CHAT_ROOM_SEED } from '@/data/seeds/chatRoom.seed';
 import { departmentRepo } from '@/data/department/department.repo';
@@ -10,6 +11,7 @@ import { userRepo } from '@/data/user/user.repo';
 import { deptIdOfRoom, isDeptRoomSyncDue, planDeptRoomSync } from '@/domain/chatRoom/deptRoom';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
 import { SELF_ROOM_NAME, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
+import { canKickMembers } from '@/domain/chatRoom/roomKinds';
 
 /**
  * 채팅방 Repository — DB 접근을 캡슐화하는 유일한 계층.
@@ -46,7 +48,7 @@ interface ChatRoomBackend {
 }
 
 /** 부분 저장할 수 있는 칸 */
-type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId'>>;
+type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'joinedAt'>>;
 
 const roomExists = (id: string) => new Error(`이미 있는 방 번호입니다: ${id}`);
 
@@ -58,8 +60,8 @@ class MemoryBackend implements ChatRoomBackend {
   }
   async save(room: ChatRoom) {
     const i = this.rows.findIndex((x) => x.id === room.id);
-    // 방 사진·PL 은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(다른 백엔드와 같게)
-    if (i >= 0) this.rows[i] = { ...room, photoUrl: this.rows[i].photoUrl, plId: this.rows[i].plId };
+    // 방 사진·PL·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(다른 백엔드와 같게)
+    if (i >= 0) this.rows[i] = { ...room, photoUrl: this.rows[i].photoUrl, plId: this.rows[i].plId, joinedAt: this.rows[i].joinedAt };
     else this.rows = [...this.rows, room];
   }
   async createIfAbsent(room: ChatRoom) {
@@ -86,8 +88,8 @@ class FirestoreBackend implements ChatRoomBackend {
     return out;
   }
   async save(room: ChatRoom) {
-    // 방 사진·PL 은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(merge 라 빠진 칸은 남는다)
-    const { photoUrl: _photo, plId: _pl, ...rest } = room;
+    // 방 사진·PL·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(merge 라 빠진 칸은 남는다)
+    const { photoUrl: _photo, plId: _pl, joinedAt: _joined, ...rest } = room;
     await setDoc(doc(db!, COLL, room.id), rest, { merge: true });
   }
   async createIfAbsent(room: ChatRoom) {
@@ -123,7 +125,7 @@ class AppwriteBackend implements ChatRoomBackend {
       deletedAt: r.deletedAt,
       deletedBy: r.deletedBy,
       lastMessage: r.lastMessage ? JSON.stringify(r.lastMessage) : null,
-      // photoUrl·plId 는 싣지 않는다 — patch 로만 쓴다(방 전체 저장이 옛 값으로 덮지 않게, 칸이 아직 없는 DB 에서도 저장되게)
+      // photoUrl·plId·joinedAt 은 싣지 않는다 — patch 로만 쓴다(방 전체 저장이 옛 값으로 덮지 않게, 칸이 아직 없는 DB 에서도 저장되게)
     };
   }
   private fromRow(row: AppwriteRow): ChatRoom | null {
@@ -141,6 +143,7 @@ class AppwriteBackend implements ChatRoomBackend {
       lastMessage: parseJson(row.lastMessage),
       photoUrl: typeof row.photoUrl === 'string' ? row.photoUrl : '',
       plId: typeof row.plId === 'string' ? row.plId : '',
+      joinedAt: parseJson(row.joinedAt) ?? {},
     });
   }
   async loadAll() {
@@ -194,6 +197,7 @@ class AppwriteBackend implements ChatRoomBackend {
     if (fields.lastMessage !== undefined) attrs.lastMessage = fields.lastMessage ? JSON.stringify(fields.lastMessage) : null;
     if (fields.photoUrl !== undefined) attrs.photoUrl = fields.photoUrl;
     if (fields.plId !== undefined) attrs.plId = fields.plId;
+    if (fields.joinedAt !== undefined) attrs.joinedAt = JSON.stringify(fields.joinedAt);
     await this.dbs.updateDocument(APPWRITE_DATABASE_ID, COLL, assertAppwriteId(id), attrs);
   }
 }
@@ -209,6 +213,22 @@ function selectBackend(): ChatRoomBackend {
   }
 }
 const backend: ChatRoomBackend = selectBackend();
+
+/**
+ * 초대 시각 적기 — 참여자에 넣기 전에 먼저 적는다(넣은 직후 옛 메시지가 안 읽음으로 잠깐 뜨지 않게).
+ * 적지 못해도 초대는 그대로 한다. 이미 있던 사람은 건드리지 않고, 나간 사람의 옛 기록은 이때 치운다.
+ */
+async function recordJoin(room: ChatRoom, userIds: string[]): Promise<void> {
+  const added = userIds.filter((uid) => !room.members.includes(uid));
+  if (added.length === 0) return;
+  const now = serverNowLocalIso();
+  const kept = Object.entries(room.joinedAt).filter(([uid]) => room.members.includes(uid));
+  try {
+    await backend.patch(room.id, { joinedAt: Object.fromEntries([...kept, ...added.map((uid) => [uid, now])]) });
+  } catch (e) {
+    console.warn('[chat] 초대 시각을 적지 못함 — 초대 전 메시지도 안 읽음으로 보일 수 있습니다', e);
+  }
+}
 
 /** 참여자 집합이 같은지(순서 무관) — 1:1 방 중복 판정용. */
 function sameMembers(a: string[], b: string[]): boolean {
@@ -398,7 +418,16 @@ export const chatRoomRepo = {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
     const merged = Array.from(new Set([...room.members, ...userIds]));
+    await recordJoin(room, userIds);
     await this.save({ ...room, members: merged });
+  },
+
+  /** 내보내기 — 방장·PL 만(canKickMembers). 화면을 연 뒤 PL 이 바뀌었을 수 있어 최신 방으로 다시 확인한다. */
+  async kick(id: string, actorId: string, targetId: string): Promise<void> {
+    const room = await this.get(id);
+    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
+    if (!canKickMembers(room, actorId)) throw new Error('방장과 담당 PL만 내보낼 수 있습니다.');
+    await this.leave(id, targetId);
   },
 
   /** 방 나가기(탈퇴) — members 에서 userId 제거. 대화 내용은 보존. */
@@ -460,6 +489,7 @@ export const chatRoomRepo = {
   async addMemberToDeptRoom(deptId: string, userId: string): Promise<string | null> {
     const room = (await backend.loadAll()).find((r) => !r.deletedAt && deptIdOfRoom(r) === deptId);
     if (!room || room.members.includes(userId)) return null;
+    await recordJoin(room, [userId]);
     await backend.save({ ...room, members: [...room.members, userId] });
     return room.id;
   },

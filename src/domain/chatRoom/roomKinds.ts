@@ -46,7 +46,7 @@ export interface RoomInfoAccess {
 
 /**
  * 방 정보(이름·종류·사진·PL)를 누가 바꾸나 — 한 규칙으로 맞춘다.
- * 단체방·과제방: 방장(만든 사람)과 관리자가 다. PL 로 지정된 사람은 표시만 되고 권한은 늘지 않는다.
+ * 단체방·과제방: 방장(만든 사람)과 관리자가 다. PL 은 여기에 들지 않는다(PL 이 하는 일은 내보내기 — canKickMembers).
  * 부서방: 이름·종류는 부서 정보를 따라가서 잠그고, 사진만 관리자.
  * 1:1·나와의 채팅·공지방: 없음.
  */
@@ -62,6 +62,12 @@ export function roomInfoAccess(room: Pick<ChatRoom, 'type' | 'createdBy'>, me: s
  */
 export function roomPlId(room: Pick<ChatRoom, 'type' | 'members' | 'plId'>): string {
   return isProjectRoom(room) && room.plId && room.members.includes(room.plId) ? room.plId : '';
+}
+
+/** 다른 참여자를 내보낼 수 있는지 — 방장(만든 사람)과 과제방 담당 PL 만. 단체방·과제방·부서방에서 */
+export function canKickMembers(room: Pick<ChatRoom, 'type' | 'members' | 'plId' | 'createdBy'>, me: string): boolean {
+  if (!me || !(isGroupLike(room.type) || room.type === 'dept')) return false;
+  return room.createdBy === me || roomPlId(room) === me;
 }
 
 /** 방 정보 창을 여는 방 — 단체방·과제방·부서방(권한이 없으면 보기만) */
