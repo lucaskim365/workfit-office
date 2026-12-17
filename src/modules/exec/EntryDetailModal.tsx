@@ -347,7 +347,7 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
           </Row>
         )}
         {o?.purpose && (
-          <Row icon={<Target size={13} />} label="목적">
+          <Row icon={<Target size={13} />} label="제목">
             {o.purpose}
           </Row>
         )}

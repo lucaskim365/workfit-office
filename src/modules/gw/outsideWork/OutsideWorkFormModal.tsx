@@ -16,6 +16,7 @@ import type { OutsideWorkActor } from '@/data/outsideWork/outsideWork.repo';
 import { useCreateOutsideWork, useOutsideSchedulesOf, useUpdateOutsideWork } from '@/features/outsideWork/useOutsideWorks';
 import { useCommutePolicy } from '@/features/commute/useCommutePolicy';
 import { DEFAULT_COMMUTE_POLICY } from '@/domain/commutePolicy/schema';
+import { ContactInput } from './ContactInput';
 import { MemberPicker } from '@/modules/gw/task/MemberPicker';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
@@ -169,6 +170,14 @@ export function OutsideWorkFormModal({ actor: baseActor, initialDate, work, user
           </div>
         </Field>
 
+        <Field label="제목">
+          <textarea className={textareaClass} value={purpose} maxLength={500} placeholder="예: 고객사 미팅" onChange={(e) => setPurpose(e.target.value)} />
+        </Field>
+
+        <Field label={category === 'TRIP' ? '출장지' : '외근지'} required>
+          <TextField value={destination} maxLength={200} placeholder="예: OO전자 수원사업장" onChange={(e) => setDestination(e.target.value)} />
+        </Field>
+
         <div className="grid grid-cols-2 gap-2.5">
           <Field label="시작일" required>
             <TextField
@@ -201,14 +210,6 @@ export function OutsideWorkFormModal({ actor: baseActor, initialDate, work, user
           </div>
         </Field>
 
-        <Field label="장소" required>
-          <TextField value={destination} maxLength={200} placeholder="예: OO전자 수원사업장" onChange={(e) => setDestination(e.target.value)} />
-        </Field>
-
-        <Field label="목적">
-          <textarea className={textareaClass} value={purpose} maxLength={500} placeholder="예: 신규 설비 견적 협의" onChange={(e) => setPurpose(e.target.value)} />
-        </Field>
-
         <Field label="동행자">
           {companions.length > 0 && (
             <div className="mb-1 text-[0.71875rem] font-semibold text-ink">{companions.map(nameOf).join(', ')}</div>
@@ -227,7 +228,7 @@ export function OutsideWorkFormModal({ actor: baseActor, initialDate, work, user
             <TextField value={transportation} maxLength={50} placeholder="예: 법인차량" onChange={(e) => setTransportation(e.target.value)} />
           </Field>
           <Field label="연락처">
-            <TextField value={contact} maxLength={50} placeholder="현지 연락처" onChange={(e) => setContact(e.target.value)} />
+            <ContactInput value={contact} onChange={setContact} ownerId={ownerId} ownerName={nameOf(ownerId)} isMine={ownerId === actor.userId} />
           </Field>
         </div>
 
