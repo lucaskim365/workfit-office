@@ -15,6 +15,8 @@ export interface RoomInfoValues {
   photo: File | null | undefined;
   /** 과제방 총괄PL(users.id). 빈 문자열 = 지정 안 함. 고를 사람 목록(plCandidates)을 안 준 창에서는 PL 칸이 없다 */
   plId?: string;
+  /** 과제방 PL(users.id) 여러 명 */
+  midPlIds?: string[];
   /** 과제방 개발PL(users.id) 여러 명 */
   devPlIds?: string[];
   /** 과제방 사업 연도. 빈 문자열 = 지정 안 함 */
@@ -58,7 +60,7 @@ const NEW_ROOM_COLOR = '#4ea8de';
 const PREVIEW_SETTLE_MS = 500;
 
 /**
- * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름). 과제방은 총괄PL·개발PL·사업 연도도(선택).
+ * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름). 과제방은 총괄PL·PL·개발PL·사업 연도도(선택).
  * PC는 가운데 창(dialog), 휴대폰은 아래에서 올라오는 창(sheet). 항목과 규칙은 같다.
  * 권한이 없는 칸은 잠기고, 아무것도 못 바꾸면 보기 전용으로 열린다.
  */
@@ -93,9 +95,11 @@ export function RoomInfoModal({
   // 저장된 값 그대로 — 방을 나간 PL 도 그대로 두어야 이름만 고칠 때 PL 을 지우지 않는다(후보에 '방에 없음'으로 보인다)
   const [plId, setPlId] = useState(room?.plId ?? '');
   const [pickedDevPls, setPickedDevPls] = useState<string[]>(room?.devPlIds ?? []);
-  // 총괄PL 로 고른 사람은 개발PL 에서 뺀다
-  const devPlIds = pickedDevPls.filter((id) => id !== plId);
-  const toggleDevPl = (id: string) => setPickedDevPls((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const [pickedMidPls, setPickedMidPls] = useState<string[]>(room?.midPlIds ?? []);
+  // 한 사람은 한 역할만 — 총괄PL, PL, 개발PL 순
+  const midPlIds = pickedMidPls.filter((id) => id !== plId);
+  const devPlIds = pickedDevPls.filter((id) => id !== plId && !midPlIds.includes(id));
+  const toggleIn = (set: typeof setPickedMidPls) => (id: string) => set((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const [bizYear, setBizYear] = useState(room?.bizYear ?? '');
   const showPl = kind === 'project' && !!plCandidates;
   const fileRef = useRef<HTMLInputElement>(null);
@@ -171,7 +175,7 @@ export function RoomInfoModal({
     }
     submittedRef.current = true;
     // 일반 대화방이면 PL·사업 연도를 지우는 규칙은 roomInfoChangeOf 가 맡는다
-    onSubmit({ name: name.trim(), kind, photo, plId: plCandidates ? plId : undefined, devPlIds: plCandidates ? devPlIds : undefined, bizYear });
+    onSubmit({ name: name.trim(), kind, photo, plId: plCandidates ? plId : undefined, midPlIds: plCandidates ? midPlIds : undefined, devPlIds: plCandidates ? devPlIds : undefined, bizYear });
   };
 
   const sheet = variant === 'sheet';
@@ -304,30 +308,18 @@ export function RoomInfoModal({
           </div>
         )}
 
-        {/* 개발PL — 과제방만, 참여자 중 여러 명(선택). 누르면 켜지고 다시 누르면 꺼진다 */}
+        {/* PL·개발PL — 과제방만, 참여자 중 여러 명씩(선택). 한 사람은 한 역할만이라 앞에서 고른 사람은 뒤 목록에서 뺀다 */}
         {showPl && (
-          <div className="mb-4">
-            <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">개발PL <span className="font-normal text-ink3">(선택 · 여러 명)</span></div>
-            <div role="group" aria-label="개발PL" className="content-scroll flex max-h-[7.5rem] flex-wrap gap-1.5 overflow-y-auto rounded-lg border border-border-hi p-2">
-              {plCandidates!.filter((c) => c.id !== plId).map((c) => {
-                const on = devPlIds.includes(c.id);
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={on}
-                    disabled={!access.pl || pending}
-                    onClick={() => toggleDevPl(c.id)}
-                    className={`rounded-full border px-2.5 py-1 text-[0.75rem] font-semibold ${
-                      on ? 'border-emerald-600 bg-emerald-100 text-emerald-700' : 'border-border text-ink2 enabled:hover:bg-panel-alt'
-                    }`}
-                  >
-                    {on ? '✓ ' : ''}{c.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <>
+            <PlChips label="PL" candidates={plCandidates!.filter((c) => c.id !== plId)} picked={midPlIds} disabled={!access.pl || pending} onToggle={toggleIn(setPickedMidPls)} />
+            <PlChips
+              label="개발PL"
+              candidates={plCandidates!.filter((c) => c.id !== plId && !midPlIds.includes(c.id))}
+              picked={devPlIds}
+              disabled={!access.pl || pending}
+              onToggle={toggleIn(setPickedDevPls)}
+            />
+          </>
         )}
 
         {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">방장(만든 사람)과 관리자만 바꿀 수 있어요.</div>}
@@ -359,6 +351,47 @@ export function RoomInfoModal({
   );
 }
 
+/** 여러 명을 고르는 PL 칸 — 누르면 켜지고 다시 누르면 꺼진다 */
+function PlChips({
+  label,
+  candidates,
+  picked,
+  disabled,
+  onToggle,
+}: {
+  label: string;
+  candidates: PlCandidate[];
+  picked: string[];
+  disabled: boolean;
+  onToggle: (id: string) => void;
+}) {
+  return (
+    <div className="mb-4">
+      <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">{label} <span className="font-normal text-ink3">(선택 · 여러 명)</span></div>
+      <div role="group" aria-label={label} className="content-scroll flex max-h-[5.5rem] flex-wrap gap-1.5 overflow-y-auto rounded-lg border border-border-hi p-2">
+        {candidates.length === 0 && <span className="text-[0.71875rem] text-ink3">고를 사람이 없어요.</span>}
+        {candidates.map((c) => {
+          const on = picked.includes(c.id);
+          return (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={on}
+              disabled={disabled}
+              onClick={() => onToggle(c.id)}
+              className={`rounded-full border px-2.5 py-1 text-[0.75rem] font-semibold ${
+                on ? 'border-emerald-600 bg-emerald-100 text-emerald-700' : 'border-border text-ink2 enabled:hover:bg-panel-alt'
+              }`}
+            >
+              {on ? '✓ ' : ''}{c.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /** 지금 방의 정보 창 — 권한을 가려 열고, 바뀐 것만 저장한다(PC·휴대폰 공용) */
 export function EditRoomInfoModal({
   room,
@@ -381,7 +414,7 @@ export function EditRoomInfoModal({
   const [opened] = useState(room);
   const access = roomInfoAccess(opened, me, isAdmin);
   // PL 후보 — 지금 참여자(그사이 초대된 사람도 고를 수 있게 최신 방 기준)
-  const plCandidates = useMemo(() => plCandidatesOf(room.members, users, [opened.plId, ...opened.devPlIds].filter(Boolean)), [room.members, users, opened]);
+  const plCandidates = useMemo(() => plCandidatesOf(room.members, users, [opened.plId, ...opened.midPlIds, ...opened.devPlIds].filter(Boolean)), [room.members, users, opened]);
 
   const onSubmit = async (v: RoomInfoValues) => {
     const change = roomInfoChangeOf(opened, access, { ...v, photo: v.photo ? 'set' : v.photo === null ? 'clear' : 'keep' });

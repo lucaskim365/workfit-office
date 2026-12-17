@@ -59,7 +59,7 @@ export function MobileMemberSheet({
   memberIds: string[];
   /** 내 users.id — 이름 왼쪽에 [나] */
   me: string;
-  /** 과제방 PL(users.id → 역할) — 이름 옆에 [총괄PL]·[개발PL] */
+  /** 과제방 PL(users.id → 역할) — 이름 옆에 [총괄PL]·[PL]·[개발PL] */
   plRoles?: Record<string, PlRole>;
   onPick: (userId: string, name: string) => void;
   onClose: () => void;

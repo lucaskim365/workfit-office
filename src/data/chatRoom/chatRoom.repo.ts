@@ -11,7 +11,7 @@ import { userRepo } from '@/data/user/user.repo';
 import { deptIdOfRoom, isDeptRoomSyncDue, planDeptRoomSync } from '@/domain/chatRoom/deptRoom';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
 import { SELF_ROOM_NAME, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
-import { canKickMembers, type DevPlChange } from '@/domain/chatRoom/roomKinds';
+import { canKickMembers, type PlListChange } from '@/domain/chatRoom/roomKinds';
 
 /**
  * 채팅방 Repository — DB 접근을 캡슐화하는 유일한 계층.
@@ -48,7 +48,7 @@ interface ChatRoomBackend {
 }
 
 /** 부분 저장할 수 있는 칸 */
-type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'devPlIds' | 'bizYear' | 'joinedAt'>>;
+type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'midPlIds' | 'devPlIds' | 'bizYear' | 'joinedAt'>>;
 
 const roomExists = (id: string) => new Error(`이미 있는 방 번호입니다: ${id}`);
 
@@ -62,8 +62,8 @@ class MemoryBackend implements ChatRoomBackend {
     const i = this.rows.findIndex((x) => x.id === room.id);
     // 방 사진·PL·사업 연도·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(다른 백엔드와 같게)
     if (i >= 0) {
-      const { photoUrl, plId, devPlIds, bizYear, joinedAt } = this.rows[i];
-      this.rows[i] = { ...room, photoUrl, plId, devPlIds, bizYear, joinedAt };
+      const { photoUrl, plId, midPlIds, devPlIds, bizYear, joinedAt } = this.rows[i];
+      this.rows[i] = { ...room, photoUrl, plId, midPlIds, devPlIds, bizYear, joinedAt };
     }
     else this.rows = [...this.rows, room];
   }
@@ -92,7 +92,7 @@ class FirestoreBackend implements ChatRoomBackend {
   }
   async save(room: ChatRoom) {
     // 방 사진·PL·사업 연도·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(merge 라 빠진 칸은 남는다)
-    const { photoUrl: _photo, plId: _pl, devPlIds: _devPls, bizYear: _year, joinedAt: _joined, ...rest } = room;
+    const { photoUrl: _photo, plId: _pl, midPlIds: _midPls, devPlIds: _devPls, bizYear: _year, joinedAt: _joined, ...rest } = room;
     await setDoc(doc(db!, COLL, room.id), rest, { merge: true });
   }
   async createIfAbsent(room: ChatRoom) {
@@ -128,7 +128,7 @@ class AppwriteBackend implements ChatRoomBackend {
       deletedAt: r.deletedAt,
       deletedBy: r.deletedBy,
       lastMessage: r.lastMessage ? JSON.stringify(r.lastMessage) : null,
-      // photoUrl·plId·devPlIds·bizYear·joinedAt 은 싣지 않는다 — patch 로만 쓴다(방 전체 저장이 옛 값으로 덮지 않게, 칸이 아직 없는 DB 에서도 저장되게)
+      // photoUrl·plId·midPlIds·devPlIds·bizYear·joinedAt 은 싣지 않는다 — patch 로만 쓴다(방 전체 저장이 옛 값으로 덮지 않게, 칸이 아직 없는 DB 에서도 저장되게)
     };
   }
   private fromRow(row: AppwriteRow): ChatRoom | null {
@@ -146,6 +146,7 @@ class AppwriteBackend implements ChatRoomBackend {
       lastMessage: parseJson(row.lastMessage),
       photoUrl: typeof row.photoUrl === 'string' ? row.photoUrl : '',
       plId: typeof row.plId === 'string' ? row.plId : '',
+      midPlIds: Array.isArray(row.midPlIds) ? row.midPlIds : [],
       devPlIds: Array.isArray(row.devPlIds) ? row.devPlIds : [],
       bizYear: typeof row.bizYear === 'string' ? row.bizYear : '',
       joinedAt: parseJson(row.joinedAt) ?? {},
@@ -202,6 +203,7 @@ class AppwriteBackend implements ChatRoomBackend {
     if (fields.lastMessage !== undefined) attrs.lastMessage = fields.lastMessage ? JSON.stringify(fields.lastMessage) : null;
     if (fields.photoUrl !== undefined) attrs.photoUrl = fields.photoUrl;
     if (fields.plId !== undefined) attrs.plId = fields.plId;
+    if (fields.midPlIds !== undefined) attrs.midPlIds = fields.midPlIds;
     if (fields.devPlIds !== undefined) attrs.devPlIds = fields.devPlIds;
     if (fields.bizYear !== undefined) attrs.bizYear = fields.bizYear;
     if (fields.joinedAt !== undefined) attrs.joinedAt = JSON.stringify(fields.joinedAt);
@@ -387,12 +389,12 @@ export const chatRoomRepo = {
   /**
    * 방 정보(이름·종류·사진·PL·사업 연도) 저장 — 준 칸만 저장한다. 그사이 바뀐 참여자·마지막 메시지를 옛 값으로 덮지 않게.
    * 종류는 단체방 ↔ 과제방만, 사진은 1:1·나와의 채팅에 넣지 않는다. 사진 지우기는 빈 문자열.
-   * 총괄PL(한 명)·개발PL(여러 명)은 과제방에서 참여자 중에(비우면 해제). 일반 대화방으로 바꾸면 PL·사업 연도도 지운다.
+   * 총괄PL(한 명)·PL·개발PL(여러 명)은 과제방에서 참여자 중에(비우면 해제), 한 사람은 한 역할만. 일반 대화방으로 바꾸면 PL·사업 연도도 지운다.
    * 예전 사진 파일은 지우지 않는다. 누가 바꿀 수 있는지는 화면이 roomInfoAccess 로 가린다.
    */
   async updateInfo(
     id: string,
-    info: { name?: string; type?: 'group' | 'project'; photoUrl?: string; plId?: string; devPls?: DevPlChange; bizYear?: string },
+    info: { name?: string; type?: 'group' | 'project'; photoUrl?: string; plId?: string; midPls?: PlListChange; devPls?: PlListChange; bizYear?: string },
   ): Promise<void> {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
@@ -420,16 +422,22 @@ export const chatRoomRepo = {
       if (room.plId) fields.plId = '';
     }
     if (nextType !== 'project') {
-      if (info.devPls?.add.length || info.bizYear) throw new Error('개발PL과 사업 연도는 과제방에서만 지정할 수 있습니다.');
+      if (info.midPls?.add.length || info.devPls?.add.length || info.bizYear) throw new Error('PL과 사업 연도는 과제방에서만 지정할 수 있습니다.');
+      if (room.midPlIds.length) fields.midPlIds = [];
       if (room.devPlIds.length) fields.devPlIds = [];
       if (room.bizYear) fields.bizYear = '';
     } else {
-      // 바뀐 사람만 최신 명단에 반영한다 — 방을 나간 개발PL 도 빼지 않았으면 남는다(다시 들어오면 그대로 PL)
-      const { add = [], remove = [] } = info.devPls ?? {};
-      if (add.some((m) => !room.members.includes(m))) throw new Error('개발PL은 이 방 참여자 중에서 지정해 주세요.');
+      // 바뀐 사람만 최신 명단에 반영한다 — 방을 나간 PL 도 빼지 않았으면 남는다(다시 들어오면 그대로 PL)
+      const applied = (cur: string[], change: PlListChange | undefined, taken: string[]) => {
+        const { add = [], remove = [] } = change ?? {};
+        if (add.some((m) => !room.members.includes(m))) throw new Error('PL은 이 방 참여자 중에서 지정해 주세요.');
+        return [...new Set([...cur, ...add])].filter((m) => !taken.includes(m) && !remove.includes(m));
+      };
       const lead = fields.plId ?? room.plId;
-      const next = [...new Set([...room.devPlIds, ...add])].filter((m) => m !== lead && !remove.includes(m));
-      if (next.join() !== room.devPlIds.join()) fields.devPlIds = next;
+      const mid = applied(room.midPlIds, info.midPls, [lead]);
+      const dev = applied(room.devPlIds, info.devPls, [lead, ...mid]);
+      if (mid.join() !== room.midPlIds.join()) fields.midPlIds = mid;
+      if (dev.join() !== room.devPlIds.join()) fields.devPlIds = dev;
       if (info.bizYear !== undefined && info.bizYear !== room.bizYear) {
         if (info.bizYear && !/^\d{4}$/.test(info.bizYear)) throw new Error('사업 연도는 네 자리로 적어 주세요.');
         fields.bizYear = info.bizYear;

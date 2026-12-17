@@ -88,7 +88,7 @@ async function uploadRoomPhoto(roomId: string, file: File): Promise<string> {
 export function useCreateGroupRoom() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ photo, plId, devPlIds, bizYear, ...input }: CreateRoomInput & { photo?: File | null; plId?: string; devPlIds?: string[]; bizYear?: string }) => {
+    mutationFn: async ({ photo, plId, midPlIds, devPlIds, bizYear, ...input }: CreateRoomInput & { photo?: File | null; plId?: string; midPlIds?: string[]; devPlIds?: string[]; bizYear?: string }) => {
       const room = await chatRoomRepo.create(input);
       let photoError: string | null = null;
       if (photo) {
@@ -99,9 +99,14 @@ export function useCreateGroupRoom() {
         }
       }
       let plError: string | null = null;
-      if (input.type === 'project' && (plId || devPlIds?.length || bizYear)) {
+      if (input.type === 'project' && (plId || midPlIds?.length || devPlIds?.length || bizYear)) {
         try {
-          await chatRoomRepo.updateInfo(room.id, { plId, devPls: { add: devPlIds ?? [], remove: [] }, bizYear });
+          await chatRoomRepo.updateInfo(room.id, {
+            plId,
+            midPls: { add: midPlIds ?? [], remove: [] },
+            devPls: { add: devPlIds ?? [], remove: [] },
+            bizYear,
+          });
         } catch (e) {
           plError = (e as Error)?.message || String(e);
         }
@@ -137,7 +142,7 @@ export function useSaveRoomInfo() {
         if (!photoFile) throw new Error('올릴 사진이 없습니다.');
         photoUrl = await uploadRoomPhoto(roomId, photoFile);
       } else if (change.photo === 'cleared') photoUrl = '';
-      await chatRoomRepo.updateInfo(roomId, { name: change.name, type: change.kind, photoUrl, plId: change.pl, devPls: change.devPls, bizYear: change.year });
+      await chatRoomRepo.updateInfo(roomId, { name: change.name, type: change.kind, photoUrl, plId: change.pl, midPls: change.midPls, devPls: change.devPls, bizYear: change.year });
       // 방 정보는 이미 바뀌었다 — 안내 메시지가 실패해도 실패로 알리지 않는다
       for (const text of [describeRoomInfoChange(userName, change), ...describeRoomPlChange(userName, change, nameOf)]) {
         if (!text) continue;

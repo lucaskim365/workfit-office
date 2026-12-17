@@ -120,9 +120,22 @@ test('개발PL·사업 연도 — 바뀐 것만 저장하고, 총괄PL 은 개�
   assert.deepEqual(roomInfoChangeOf(room, { ...all, pl: false }, { ...v, devPlIds: [], bizYear: '' }), {}, '권한이 없으면 뺀다');
 });
 
+test('PL — 한 사람은 한 역할만, 역할을 옮기면 지정 한 줄만 알린다', () => {
+  const nameOf = (id: string) => ({ B: '김철수', C: '이영희' })[id] ?? '';
+  const room = { type: 'project' as const, name: '해찬_정부일반', photoUrl: '', plId: 'A', midPlIds: ['B'], devPlIds: ['C'] };
+  const v = { name: room.name, kind: 'project' as const, photo: 'keep' as const, plId: 'A' };
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, midPlIds: ['B', 'C'], devPlIds: ['C'] }), { midPls: { add: ['C'], remove: [] }, devPls: { add: [], remove: ['C'] } });
+  const moved = roomInfoChangeOf(room, all, { ...v, midPlIds: [], devPlIds: ['C', 'B'] });
+  assert.deepEqual(describeRoomPlChange('홍길동', moved, nameOf), ['홍길동님이 김철수님을 개발PL로 지정했습니다']);
+  assert.deepEqual(describeRoomPlChange('홍길동', { midPls: { add: ['C'], remove: ['B'] } }, nameOf), [
+    '홍길동님이 이영희님을 PL로 지정했습니다',
+    '홍길동님이 김철수님의 PL 지정을 해제했습니다',
+  ]);
+});
+
 test('과제방 PL 역할 — 방에 있는 사람만, 총괄PL 이 먼저', () => {
-  const room = { type: 'project' as const, members: ['A', 'B'], plId: 'A', devPlIds: ['A', 'B', 'GONE'] };
-  assert.deepEqual(roomPlRoles(room), { A: 'lead', B: 'dev' });
+  const room = { type: 'project' as const, members: ['A', 'B', 'C'], plId: 'A', midPlIds: ['C', 'GONE'], devPlIds: ['A', 'B', 'GONE'] };
+  assert.deepEqual(roomPlRoles(room), { A: 'lead', B: 'dev', C: 'mid' });
   assert.deepEqual(roomPlRoles({ ...room, type: 'group' }), {});
 });
 
@@ -132,8 +145,8 @@ test('방 정보 창 — PL 이 방을 나간 뒤 이름만 고쳐도 저장된 
 });
 
 test('내보내기 권한 — 방장·과제방 PL·관리자만', () => {
-  const room = { type: 'project' as const, members: ['A', 'B', 'C', 'D'], plId: 'B', devPlIds: ['D'], createdBy: 'A' };
-  assert.deepEqual(['A', 'B', 'C', 'D'].map((id) => canKickMembers(room, id, false)), [true, true, false, true]);
+  const room = { type: 'project' as const, members: ['A', 'B', 'C', 'D', 'E'], plId: 'B', midPlIds: ['E'], devPlIds: ['D'], createdBy: 'A' };
+  assert.deepEqual(['A', 'B', 'C', 'D', 'E'].map((id) => canKickMembers(room, id, false)), [true, true, false, true, true]);
   assert.equal(canKickMembers({ ...room, type: 'group' }, 'B', false), false); // 일반 대화방에는 PL 이 없다
   assert.equal(canKickMembers({ ...room, members: ['A', 'C'] }, 'B', false), false); // 방을 나간 PL
   assert.equal(canKickMembers({ ...room, plId: '', createdBy: '' }, '', false), false);

@@ -40,7 +40,7 @@ export interface RoomInfoAccess {
   name: boolean;
   kind: boolean;
   photo: boolean;
-  /** 과제방 총괄PL·개발PL·사업 연도 지정 */
+  /** 과제방 총괄PL·PL·개발PL·사업 연도 지정 */
   pl: boolean;
 }
 
@@ -64,25 +64,27 @@ export function roomPlId(room: Pick<ChatRoom, 'type' | 'members' | 'plId'>): str
   return isProjectRoom(room) && room.plId && room.members.includes(room.plId) ? room.plId : '';
 }
 
-/** 과제방에서 맡은 일 — lead=총괄PL(한 명), dev=개발PL(여러 명) */
-export type PlRole = 'lead' | 'dev';
-export const PL_ROLE_LABEL: Record<PlRole, string> = { lead: '총괄PL', dev: '개발PL' };
+/** 과제방에서 맡은 일 — lead=총괄PL(한 명), mid=PL(여러 명), dev=개발PL(여러 명). 보여 주는 순서 */
+export const PL_ROLES = ['lead', 'mid', 'dev'] as const;
+export type PlRole = (typeof PL_ROLES)[number];
+export const PL_ROLE_LABEL: Record<PlRole, string> = { lead: '총괄PL', mid: 'PL', dev: '개발PL' };
 
 /** 지금 보여 줄 PL 들(users.id → 역할) — roomPlId 처럼 과제방에 아직 있는 사람만 */
-export function roomPlRoles(room: Pick<ChatRoom, 'type' | 'members' | 'plId' | 'devPlIds'>): Record<string, PlRole> {
+export function roomPlRoles(room: Pick<ChatRoom, 'type' | 'members' | 'plId' | 'midPlIds' | 'devPlIds'>): Record<string, PlRole> {
   const out: Record<string, PlRole> = {};
   if (!isProjectRoom(room)) return out;
   for (const id of room.devPlIds) if (room.members.includes(id)) out[id] = 'dev';
+  for (const id of room.midPlIds) if (room.members.includes(id)) out[id] = 'mid';
   const lead = roomPlId(room);
   if (lead) out[lead] = 'lead';
   return out;
 }
 
 /**
- * 다른 참여자를 내보낼 수 있는지 — 방장(만든 사람)·과제방 총괄PL과 개발PL·관리자. 단체방·과제방·부서방에서.
+ * 다른 참여자를 내보낼 수 있는지 — 방장(만든 사람)·과제방 PL(총괄PL·PL·개발PL)·관리자. 단체방·과제방·부서방에서.
  * 부서방과 옛 방은 만든 사람 기록이 없어 관리자만 할 수 있다.
  */
-export function canKickMembers(room: Pick<ChatRoom, 'type' | 'members' | 'plId' | 'devPlIds' | 'createdBy'>, me: string, isAdmin: boolean): boolean {
+export function canKickMembers(room: Pick<ChatRoom, 'type' | 'members' | 'plId' | 'midPlIds' | 'devPlIds' | 'createdBy'>, me: string, isAdmin: boolean): boolean {
   if (!me || !(isGroupLike(room.type) || room.type === 'dept')) return false;
   return isAdmin || room.createdBy === me || !!roomPlRoles(room)[me];
 }
@@ -100,7 +102,7 @@ export function roomAvatar(room: Pick<ChatRoom, 'type' | 'name' | 'color'>): { l
   return isProjectRoom(room) ? projectAvatar(room.name) : { label: '👥', color: room.color };
 }
 
-export interface DevPlChange {
+export interface PlListChange {
   add: string[];
   remove: string[];
 }
@@ -113,21 +115,29 @@ export interface RoomInfoChange {
   photo?: 'set' | 'cleared';
   /** 새 총괄PL(users.id). 빈 문자열 = 지정 해제 */
   pl?: string;
-  /** 더하고 뺀 개발PL — 명단 전체가 아니라 바뀐 사람만(둘이 함께 고쳐도 서로 지우지 않게) */
-  devPls?: DevPlChange;
+  /** 더하고 뺀 PL·개발PL — 명단 전체가 아니라 바뀐 사람만(둘이 함께 고쳐도 서로 지우지 않게) */
+  midPls?: PlListChange;
+  devPls?: PlListChange;
   /** 새 사업 연도. 빈 문자열 = 지정 해제 */
   year?: string;
+}
+
+/** 명단에서 더하고 뺀 사람. 같으면(순서만 다르면) undefined */
+function plListChange(cur: string[], want: string[]): PlListChange | undefined {
+  const add = want.filter((id) => !cur.includes(id));
+  const remove = cur.filter((id) => !want.includes(id));
+  return add.length || remove.length ? { add, remove } : undefined;
 }
 
 /**
  * 방 정보 창에서 고친 값 중 바뀐 것만 — 권한 없는 칸과 안 바뀐 칸은 뺀다.
  * photo: keep=그대로, set=새 사진, clear=지움(사진이 있을 때만 바뀐 것)
- * plId·devPlIds·bizYear: 고른 값(비었으면 없음, 안 주면 그대로). 일반 대화방이 되면 지운다(과제방에만 있다).
+ * plId·midPlIds·devPlIds·bizYear: 고른 값(비었으면 없음, 안 주면 그대로). 일반 대화방이 되면 지운다(과제방에만 있다).
  */
 export function roomInfoChangeOf(
-  room: Pick<ChatRoom, 'type' | 'name' | 'photoUrl'> & Partial<Pick<ChatRoom, 'plId' | 'devPlIds' | 'bizYear'>>,
+  room: Pick<ChatRoom, 'type' | 'name' | 'photoUrl'> & Partial<Pick<ChatRoom, 'plId' | 'midPlIds' | 'devPlIds' | 'bizYear'>>,
   access: RoomInfoAccess,
-  v: { name: string; kind: 'group' | 'project'; photo: 'keep' | 'set' | 'clear'; plId?: string; devPlIds?: string[]; bizYear?: string },
+  v: { name: string; kind: 'group' | 'project'; photo: 'keep' | 'set' | 'clear'; plId?: string; midPlIds?: string[]; devPlIds?: string[]; bizYear?: string },
 ): RoomInfoChange {
   const change: RoomInfoChange = {};
   const name = v.name.trim();
@@ -139,10 +149,15 @@ export function roomInfoChangeOf(
   const project = (change.kind ?? room.type) === 'project';
   const wantPl = project ? v.plId ?? curPl : '';
   if (access.pl && wantPl !== curPl) change.pl = wantPl;
+  // 한 사람은 한 역할만 — 총괄PL, PL, 개발PL 순으로 앞선 역할을 따른다
+  const curMid = room.midPlIds ?? [];
+  const wantMid = project ? (v.midPlIds ?? curMid).filter((id) => id !== wantPl) : [];
   const curDev = room.devPlIds ?? [];
-  const wantDev = project ? (v.devPlIds ?? curDev).filter((id) => id !== wantPl) : [];
-  const devPls = { add: wantDev.filter((id) => !curDev.includes(id)), remove: curDev.filter((id) => !wantDev.includes(id)) };
-  if (access.pl && (devPls.add.length || devPls.remove.length)) change.devPls = devPls;
+  const wantDev = project ? (v.devPlIds ?? curDev).filter((id) => id !== wantPl && !wantMid.includes(id)) : [];
+  const midPls = plListChange(curMid, wantMid);
+  const devPls = plListChange(curDev, wantDev);
+  if (access.pl && midPls) change.midPls = midPls;
+  if (access.pl && devPls) change.devPls = devPls;
   const curYear = room.bizYear ?? '';
   const wantYear = project ? v.bizYear ?? curYear : '';
   if (access.pl && wantYear !== curYear) change.year = wantYear;
@@ -162,7 +177,7 @@ export function describeRoomInfoChange(userName: string, c: RoomInfoChange): str
 }
 
 /**
- * PL 을 바꿨을 때 대화방에 남기는 글(총괄PL·개발PL 한 줄씩) — 방 종류를 일반 대화방으로 바꿔 함께 지워진 PL 은 따로 알리지 않는다.
+ * PL 을 바꿨을 때 대화방에 남기는 글(역할마다 한 줄씩) — 방 종류를 일반 대화방으로 바꿔 함께 지워진 PL 은 따로 알리지 않는다.
  * nameOf: users.id → 이름
  */
 export function describeRoomPlChange(userName: string, c: RoomInfoChange, nameOf: (id: string) => string): string[] {
@@ -171,11 +186,14 @@ export function describeRoomPlChange(userName: string, c: RoomInfoChange, nameOf
   const out: string[] = [];
   if (c.pl) out.push(`${userName}님이 ${names([c.pl])}을 총괄PL로 지정했습니다`);
   else if (c.pl === '') out.push(`${userName}님이 총괄PL 지정을 해제했습니다`);
-  const added = c.devPls?.add ?? [];
-  // 총괄PL 이 되면서 개발PL 에서 빠진 사람은 위 줄로 충분하다
-  const removed = (c.devPls?.remove ?? []).filter((id) => id !== c.pl);
-  if (added.length) out.push(`${userName}님이 ${names(added)}을 개발PL로 지정했습니다`);
-  if (removed.length) out.push(`${userName}님이 ${names(removed)}의 개발PL 지정을 해제했습니다`);
+  // 다른 역할로 옮겨 간 사람은 '지정' 한 줄로 충분하다 — 예전 역할 해제는 적지 않는다
+  const moved = [c.pl, ...(c.midPls?.add ?? []), ...(c.devPls?.add ?? [])];
+  for (const [role, list] of [['mid', c.midPls], ['dev', c.devPls]] as const) {
+    const added = list?.add ?? [];
+    const removed = (list?.remove ?? []).filter((id) => !moved.includes(id));
+    if (added.length) out.push(`${userName}님이 ${names(added)}을 ${PL_ROLE_LABEL[role]}로 지정했습니다`);
+    if (removed.length) out.push(`${userName}님이 ${names(removed)}의 ${PL_ROLE_LABEL[role]} 지정을 해제했습니다`);
+  }
   return out;
 }
 

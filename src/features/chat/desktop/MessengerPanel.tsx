@@ -1621,7 +1621,7 @@ function CompositeMessageBubble({
   me: string;
   group: boolean;
   roomMembers: string[];
-  /** 보낸 사람이 과제방 PL 이면 그 역할 — 이름 옆에 [총괄PL]·[개발PL] */
+  /** 보낸 사람이 과제방 PL 이면 그 역할 — 이름 옆에 [총괄PL]·[PL]·[개발PL] */
   plRole: PlRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   onReply: (m: ChatMessage) => void;
@@ -1795,7 +1795,7 @@ function MessageBubble({
   me: string;
   group: boolean;
   roomMembers: string[];
-  /** 보낸 사람이 과제방 PL 이면 그 역할 — 이름 옆에 [총괄PL]·[개발PL] */
+  /** 보낸 사람이 과제방 PL 이면 그 역할 — 이름 옆에 [총괄PL]·[PL]·[개발PL] */
   plRole: PlRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   onReply: (m: ChatMessage) => void;
@@ -2386,6 +2386,7 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
         members: [me, ...selected],
         photo: v.photo ?? null,
         plId: v.plId,
+        midPlIds: v.midPlIds,
         devPlIds: v.devPlIds,
         bizYear: v.bizYear,
       });

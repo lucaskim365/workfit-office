@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NO_YEAR, bizYearChoices, matchesProjectFilter, projectYearsOf } from './projectFilter';
 
-const room = (over: object = {}) => ({ type: 'project' as const, members: ['A', 'B', 'C'], plId: 'A', devPlIds: ['B'], bizYear: '2027', ...over });
+const room = (over: object = {}) => ({ type: 'project' as const, members: ['A', 'B', 'C', 'D'], plId: 'A', midPlIds: ['D'], devPlIds: ['B'], bizYear: '2027', ...over });
 
-test('내가 PL — 총괄PL·개발PL 인 방만, 연도와 함께 쓸 수 있다', () => {
-  assert.deepEqual(['A', 'B', 'C'].map((me) => matchesProjectFilter(room(), { mine: true, year: '' }, me)), [true, true, false]);
+test('내가 PL — 총괄PL·PL·개발PL 인 방만, 연도와 함께 쓸 수 있다', () => {
+  assert.deepEqual(['A', 'B', 'C', 'D'].map((me) => matchesProjectFilter(room(), { mine: true, year: '' }, me)), [true, true, false, true]);
   assert.equal(matchesProjectFilter(room(), { mine: true, year: '2026' }, 'A'), false);
   assert.equal(matchesProjectFilter(room(), { mine: false, year: '2027' }, 'C'), true);
   assert.equal(matchesProjectFilter(room({ bizYear: '' }), { mine: false, year: NO_YEAR }, 'C'), true);

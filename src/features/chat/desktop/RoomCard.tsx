@@ -6,7 +6,7 @@ import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
-import { canEditRoomInfo, roomAvatar, roomInfoAccess, roomPlRoles } from '@/domain/chatRoom/roomKinds';
+import { PL_ROLES, canEditRoomInfo, roomAvatar, roomInfoAccess, roomPlRoles } from '@/domain/chatRoom/roomKinds';
 import { useStartDirect } from './useStartDirect';
 import { MeTag } from '@/features/chat/MeTag';
 import { PlTag } from '@/features/chat/PlTag';
@@ -50,8 +50,8 @@ export function RoomCardContent({
   const avatar = roomAvatar(room);
   const userOf = (id: string) => users.find((u) => u.id === id);
   const plRoles = roomPlRoles(room);
-  const plOrder = (id: string) => (plRoles[id] === 'lead' ? 0 : plRoles[id] === 'dev' ? 1 : 2);
-  // 나를 맨 앞에, 그다음 총괄PL·개발PL, 나머지는 이름 순 — 사람이 많아도 찾기 쉽게
+  const plOrder = (id: string) => (plRoles[id] ? PL_ROLES.indexOf(plRoles[id]) : PL_ROLES.length);
+  // 나를 맨 앞에, 그다음 총괄PL·PL·개발PL, 나머지는 이름 순 — 사람이 많아도 찾기 쉽게
   const others = room.members
     .filter((m) => m !== me)
     .map((id) => ({ id, name: userOf(id)?.name ?? '알 수 없음' }))
@@ -84,7 +84,7 @@ export function RoomCardContent({
           <div className="mt-0.5 text-[0.6875rem] text-ink2">
             {KIND_LABEL[room.type] ?? '대화방'} {room.type === 'project' && room.bizYear ? ` · ${room.bizYear}년` : ''} · 참여자 {room.members.length}명
           </div>
-          {(['lead', 'dev'] as const).map((role) => {
+          {PL_ROLES.map((role) => {
             const names = Object.keys(plRoles).filter((id) => plRoles[id] === role).map((id) => userOf(id)?.name ?? '알 수 없음');
             return names.length > 0 && (
               <div key={role} className="mt-0.5 flex items-start gap-1 text-[0.6875rem]">

@@ -44,6 +44,7 @@ export default function MobileNewRoom() {
         members: [me, ...selected],
         photo: v.photo ?? null,
         plId: v.plId,
+        midPlIds: v.midPlIds,
         devPlIds: v.devPlIds,
         bizYear: v.bizYear,
       });

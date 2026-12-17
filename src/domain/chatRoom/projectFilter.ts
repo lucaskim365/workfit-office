@@ -1,7 +1,7 @@
 import type { ChatRoom } from './schema';
 import { isProjectRoom, roomPlRoles } from './roomKinds';
 
-/** [과제] 안에서 한 번 더 고르는 조건 — 내가 PL(총괄·개발)인 방, 사업 연도 */
+/** [과제] 안에서 한 번 더 고르는 조건 — 내가 PL(총괄PL·PL·개발PL)인 방, 사업 연도 */
 export interface ProjectFilter {
   mine: boolean;
   /** '' = 전체 연도, NO_YEAR = 연도를 안 정한 방, 그 밖은 '2027' 같은 연도 */
@@ -10,7 +10,7 @@ export interface ProjectFilter {
 export const NO_YEAR = 'none';
 export const PROJECT_FILTER_ALL: ProjectFilter = { mine: false, year: '' };
 
-type FilterRoom = Pick<ChatRoom, 'type' | 'members' | 'plId' | 'devPlIds' | 'bizYear'>;
+type FilterRoom = Pick<ChatRoom, 'type' | 'members' | 'plId' | 'midPlIds' | 'devPlIds' | 'bizYear'>;
 
 /** 고를 수 있는 연도 — 최근 연도부터. 연도를 안 정한 방이 섞여 있으면 NO_YEAR 를 끝에. 정한 방이 없으면 빈 목록(고를 게 없다) */
 export function projectYearsOf(rooms: FilterRoom[]): string[] {
