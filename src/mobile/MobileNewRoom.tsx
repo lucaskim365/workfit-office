@@ -5,7 +5,7 @@ import { useCreateGroupRoom, useCreateRoom } from '@/features/chat/useChatRooms'
 import { useUsers } from '@/features/user/useUsers';
 import { MobileMemberPicker } from './MobileMemberPicker';
 import { useMobileBack } from './useMobileBack';
-import { RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
+import { RoomInfoModal, plCandidatesOf, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
 import { ROOM_INFO_ALL } from '@/domain/chatRoom/roomKinds';
 
 /**
@@ -38,13 +38,15 @@ export default function MobileNewRoom() {
   const createGroupRoom = async (v: RoomInfoValues) => {
     if (pending) return;
     try {
-      const { room, photoError } = await createGroup.mutateAsync({
+      const { room, photoError, plError } = await createGroup.mutateAsync({
         name: v.name || pickedNames.join(', '),
         type: v.kind,
         members: [me, ...selected],
         photo: v.photo ?? null,
+        plId: v.plId,
       });
       if (photoError) window.alert(`방은 만들었지만 사진을 올리지 못했습니다: ${photoError}\n방 정보 수정에서 다시 넣어 주세요.`);
+      if (plError) window.alert(`방은 만들었지만 PL을 지정하지 못했습니다: ${plError}\n방 정보 수정에서 다시 지정해 주세요.`);
       nav(`/m/room/${room.id}`, { replace: true });
     } catch (e) {
       window.alert(`방을 만들지 못했습니다: ${(e as Error)?.message || e}`);
@@ -76,6 +78,7 @@ export default function MobileNewRoom() {
           mode="create"
           access={ROOM_INFO_ALL}
           namePlaceholder={pickedNames.join(', ')}
+          plCandidates={plCandidatesOf([me, ...selected], users)}
           pending={createGroup.isPending}
           onSubmit={(v) => void createGroupRoom(v)}
           onClose={() => setInfoOpen(false)}

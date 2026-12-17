@@ -51,7 +51,7 @@ export { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { getAvatarStyle, roomThumbStyle } from '@/features/chat/avatarStyle';
 import { useMobileBack } from './useMobileBack';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
-import { ProjectTag } from '@/features/chat/ProjectTag';
+import { RoomTag } from '@/features/chat/RoomTag';
 
 /** 방 진입 시 숨김(삭제) 해제 — 데스크톱과 동일 규칙. */
 function unhideRoom(me: string, roomId: string) {
@@ -354,7 +354,7 @@ export default function MobileChatThread() {
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
-                <ProjectTag room={room} onDark />
+                <RoomTag room={room} onDark />
                 {/* 1:1 방은 상대 명함, 단체방은 참여자 목록 */}
                 <button
                   type="button"

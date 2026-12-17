@@ -32,7 +32,7 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
-import { EditRoomInfoModal, RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
+import { EditRoomInfoModal, RoomInfoModal, plCandidatesOf, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
 import { ROOM_FILTERS, ROOM_INFO_ALL, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, roomAvatar, roomPlId, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
@@ -73,7 +73,11 @@ export function requestOpenChatRoom(roomId: string): void {
 }
 
 function getRoomDisplayName(room: ChatRoom, me: string, users: any[]): string {
-  if (room.type === 'self') return SELF_ROOM_NAME;
+  // 나와의 채팅 — 내 이름으로(1:1 방이 상대 이름인 것과 같게). 이름 앞 [나] 표식이 붙는다(RoomTag)
+  if (room.type === 'self') {
+    const meUser = users.find((x) => x.id === me);
+    return meUser ? `${meUser.name} ${meUser.position}` : SELF_ROOM_NAME;
+  }
   if (room.type !== 'direct') return room.name;
   const otherId = room.members.find((m) => m !== me);
   if (!otherId) return room.name;
@@ -131,7 +135,7 @@ function downloadAttachment(att: Attachment) {
 }
 
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
-import { ProjectTag } from '@/features/chat/ProjectTag';
+import { RoomTag } from '@/features/chat/RoomTag';
 import { PlTag } from '@/features/chat/PlTag';
 
 /** 메신저 패널 — 방 목록 ↔ 대화 뷰 2-state 전환. */
@@ -409,7 +413,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <ProjectTag room={r} />
+                      <RoomTag room={r} />
                       <span className="truncate text-[0.78125rem] font-bold text-ink">{display}</span>
                       {isDirect && <BirthdayMark userId={otherId} />}
                       {isDirect && otherPresence && otherPresence.status !== 'OFFLINE' && (
@@ -1024,7 +1028,7 @@ function MessengerThread({
             </div>
             <div className="min-w-0 flex-1 ml-0.5">
               <div className="flex items-center gap-1.5 min-w-0">
-                <ProjectTag room={room} />
+                <RoomTag room={room} />
                 <span className="truncate text-[0.78125rem] font-bold text-ink">{displayName}</span>
                 {isDirect && <BirthdayMark userId={otherId} />}
                 {isDirect && otherPresence && (
@@ -2351,14 +2355,17 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
   const createGroupRoom = async (v: RoomInfoValues) => {
     if (pending) return;
     try {
-      const { room, photoError } = await createGroup.mutateAsync({
+      const { room, photoError, plError } = await createGroup.mutateAsync({
         name: v.name || pickedNames.join(', '),
         type: v.kind,
         members: [me, ...selected],
         photo: v.photo ?? null,
+        plId: v.plId,
       });
       if (photoError) window.alert(`방은 만들었지만 사진을 올리지 못했습니다: ${photoError}
 방 정보 수정에서 다시 넣어 주세요.`);
+      if (plError) window.alert(`방은 만들었지만 PL을 지정하지 못했습니다: ${plError}
+방 정보 수정에서 다시 지정해 주세요.`);
       onCreated(room.id);
     } catch (e) {
       window.alert(`방을 만들지 못했습니다: ${(e as Error)?.message || e}`);
@@ -2387,6 +2394,7 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
           mode="create"
           access={ROOM_INFO_ALL}
           namePlaceholder={pickedNames.join(', ')}
+          plCandidates={plCandidatesOf([me, ...selected], users)}
           pending={createGroup.isPending}
           onSubmit={(v) => void createGroupRoom(v)}
           onClose={() => setInfoOpen(false)}

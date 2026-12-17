@@ -12,7 +12,7 @@ export interface RoomInfoValues {
   name: string;
   kind: 'group' | 'project';
   photo: File | null | undefined;
-  /** 과제방 담당 PL(users.id). 빈 문자열 = 지정 안 함. 고를 사람 목록이 없는 창(만들기)에서는 없다 */
+  /** 과제방 담당 PL(users.id). 빈 문자열 = 지정 안 함. 고를 사람 목록(plCandidates)을 안 준 창에서는 없다 */
   plId?: string;
 }
 
@@ -23,13 +23,33 @@ export interface PlCandidate {
   label: string;
 }
 
+/**
+ * PL 후보 — 참여자 중 재직자, 이름 순. keepId(이미 지정된 PL)는 퇴직했거나 방에 없어도 남긴다
+ * — 고르는 칸이 '지정 안 함'으로 잘못 보이지 않게.
+ */
+export function plCandidatesOf(
+  memberIds: string[],
+  users: { id: string; name: string; position?: string | null; status?: string }[],
+  keepId = '',
+): PlCandidate[] {
+  const list = memberIds
+    .map((id) => users.find((u) => u.id === id))
+    .filter((u): u is NonNullable<typeof u> => !!u && (u.status === '사용' || u.id === keepId))
+    .map((u) => ({ id: u.id, label: [u.name, u.position].filter(Boolean).join(' ') }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'ko'));
+  if (keepId && !list.some((c) => c.id === keepId)) {
+    list.push({ id: keepId, label: `${users.find((u) => u.id === keepId)?.name ?? '알 수 없음'} (방에 없음)` });
+  }
+  return list;
+}
+
 /** 만들기 화면에서 새 방 미리보기 색(방 색은 만들 때 정해진다) */
 const NEW_ROOM_COLOR = '#4ea8de';
 /** 이름을 멈추고 이만큼 지나면 미리보기를 바꾼다 */
 const PREVIEW_SETTLE_MS = 500;
 
 /**
- * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름). 과제방은 고칠 때 담당 PL 도(선택).
+ * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름). 과제방은 담당 PL 도(선택).
  * PC는 가운데 창(dialog), 휴대폰은 아래에서 올라오는 창(sheet). 항목과 규칙은 같다.
  * 권한이 없는 칸은 잠기고, 아무것도 못 바꾸면 보기 전용으로 열린다.
  */
@@ -52,7 +72,7 @@ export function RoomInfoModal({
   access: RoomInfoAccess;
   /** 이름을 비워 둘 때 쓸 이름(만들 때 — 참여자 이름들) */
   namePlaceholder?: string;
-  /** PL 로 고를 사람들(참여자). 주면 과제방일 때 PL 칸이 보인다 — 참여자가 정해진 뒤인 고치기 창에서 준다 */
+  /** PL 로 고를 사람들(참여자). 주면 과제방일 때 PL 칸이 보인다 */
   plCandidates?: PlCandidate[];
   pending: boolean;
   onSubmit: (v: RoomInfoValues) => void;
@@ -263,19 +283,8 @@ export function EditRoomInfoModal({
   // 연 때의 방과 비교한다 — 창을 연 사이 다른 사람이 바꾼 이름·종류를, 내가 안 건드렸으면 되돌리지 않게
   const [opened] = useState(room);
   const access = roomInfoAccess(opened, me, isAdmin);
-  // PL 후보 — 지금 참여자(그사이 초대된 사람도 고를 수 있게 최신 방 기준). 퇴직자는 빼되 이미 PL 이면 남긴다.
-  // 지정된 PL 이 후보에 없으면(방을 나감·명단을 못 읽음) 그 값도 한 줄로 넣는다 — 고르는 칸이 '지정 안 함'으로 잘못 보이지 않게.
-  const plCandidates = useMemo<PlCandidate[]>(() => {
-    const list = room.members
-      .map((id) => users.find((u) => u.id === id))
-      .filter((u): u is NonNullable<typeof u> => !!u && (u.status === '사용' || u.id === opened.plId))
-      .map((u) => ({ id: u.id, label: [u.name, u.position].filter(Boolean).join(' ') }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'ko'));
-    if (opened.plId && !list.some((c) => c.id === opened.plId)) {
-      list.push({ id: opened.plId, label: `${users.find((u) => u.id === opened.plId)?.name ?? '알 수 없음'} (방에 없음)` });
-    }
-    return list;
-  }, [room.members, users, opened.plId]);
+  // PL 후보 — 지금 참여자(그사이 초대된 사람도 고를 수 있게 최신 방 기준)
+  const plCandidates = useMemo(() => plCandidatesOf(room.members, users, opened.plId), [room.members, users, opened.plId]);
 
   const onSubmit = async (v: RoomInfoValues) => {
     const change = roomInfoChangeOf(opened, access, { ...v, photo: v.photo ? 'set' : v.photo === null ? 'clear' : 'keep' });

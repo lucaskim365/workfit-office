@@ -9,7 +9,7 @@ import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
 import { canEditRoomInfo, roomAvatar, roomInfoAccess, roomPlId } from '@/domain/chatRoom/roomKinds';
 import { useStartDirect } from './useStartDirect';
 import { PlTag } from '@/features/chat/PlTag';
-import { ProjectTag } from '@/features/chat/ProjectTag';
+import { RoomTag } from '@/features/chat/RoomTag';
 
 const KIND_LABEL: Record<string, string> = { project: '과제방', dept: '부서방', group: '단체방' };
 
@@ -76,7 +76,7 @@ export function RoomCardContent({
         {photoOpen && room.photoUrl && <ProfilePhotoViewer url={room.photoUrl} name={room.name} onClose={() => setPhotoOpen(false)} />}
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-1.5">
-            <ProjectTag room={room} />
+            <RoomTag room={room} />
             <span className="truncate text-[0.875rem] font-extrabold" title={room.name}>{room.name}</span>
           </div>
           <div className="mt-0.5 text-[0.6875rem] text-ink2">

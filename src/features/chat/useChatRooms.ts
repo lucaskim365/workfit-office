@@ -83,11 +83,11 @@ async function uploadRoomPhoto(roomId: string, file: File): Promise<string> {
   return url;
 }
 
-/** 새 단체방·과제방 — 방을 만든 뒤 사진을 올린다. 사진이 실패해도 방은 남고, photoError 로 알린다. */
+/** 새 단체방·과제방 — 방을 만든 뒤 사진을 올리고 PL(과제방)을 지정한다. 둘이 실패해도 방은 남고, photoError·plError 로 알린다. */
 export function useCreateGroupRoom() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ photo, ...input }: CreateRoomInput & { photo?: File | null }) => {
+    mutationFn: async ({ photo, plId, ...input }: CreateRoomInput & { photo?: File | null; plId?: string }) => {
       const room = await chatRoomRepo.create(input);
       let photoError: string | null = null;
       if (photo) {
@@ -97,7 +97,15 @@ export function useCreateGroupRoom() {
           photoError = (e as Error)?.message || String(e);
         }
       }
-      return { room, photoError };
+      let plError: string | null = null;
+      if (plId && input.type === 'project') {
+        try {
+          await chatRoomRepo.updateInfo(room.id, { plId });
+        } catch (e) {
+          plError = (e as Error)?.message || String(e);
+        }
+      }
+      return { room, photoError, plError };
     },
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
