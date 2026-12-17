@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
@@ -91,6 +91,37 @@ export function RoomInfoModal({
   // 고른 사진 미리보기 — 창을 닫거나 다른 사진을 고르면 주소를 돌려준다
   const pickedUrl = useMemo(() => (photo ? URL.createObjectURL(photo) : ''), [photo]);
   useEffect(() => () => { if (pickedUrl) URL.revokeObjectURL(pickedUrl); }, [pickedUrl]);
+  const pickPhoto = (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      window.alert('사진 파일만 넣을 수 있어요.');
+      return;
+    }
+    setPhoto(file);
+  };
+
+  // 사진 끌어 넣기 — 창 어디에 놓아도 된다. 사진을 못 바꾸는 사람이 놓아도 여기서 막는다
+  // (안 막으면 뒤의 대화창 입력칸으로 들어가거나, 브라우저가 그 파일을 열어 버린다)
+  const canDropPhoto = access.photo && !pending;
+  const [dragging, setDragging] = useState(false);
+  const onDragOver = (e: DragEvent) => {
+    e.stopPropagation();
+    if (!e.dataTransfer.types.includes('Files')) return; // 글자를 끄는 것은 그대로 둔다(이름 칸에 놓기)
+    e.preventDefault();
+    e.dataTransfer.dropEffect = canDropPhoto ? 'copy' : 'none';
+    setDragging(canDropPhoto);
+  };
+  const onDragLeave = (e: DragEvent) => {
+    e.stopPropagation();
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+  };
+  const onDrop = (e: DragEvent) => {
+    e.stopPropagation();
+    setDragging(false);
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    if (canDropPhoto) pickPhoto(e.dataTransfer.files[0]);
+  };
   const previewPhoto = photo === undefined ? room?.photoUrl ?? '' : pickedUrl;
 
   // 기본 표시 미리보기 — 이름·종류를 바꾸면 바로 바뀐다(목록에 보일 모양)
@@ -136,14 +167,22 @@ export function RoomInfoModal({
     <div
       className={`fixed inset-0 z-[999999] flex bg-black/40 ${sheet ? 'flex-col justify-end' : 'items-center justify-center p-4'}`}
       onMouseDown={(e) => { if (e.target === e.currentTarget && !pending) onClose(); }}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full bg-panel shadow-xl ${sheet ? 'rounded-t-2xl px-5 pt-4' : 'max-w-sm rounded-xl px-5 pt-4'}`}
+        className={`relative w-full bg-panel shadow-xl ${sheet ? 'rounded-t-2xl px-5 pt-4' : 'max-w-sm rounded-xl px-5 pt-4'}`}
         style={sheet ? { paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' } : { paddingBottom: '1rem' }}
       >
+        {dragging && (
+          <div className="pointer-events-none absolute inset-2 z-10 grid place-items-center rounded-xl border-2 border-dashed border-[#4ea8de] bg-[#f2f8fc]/95 text-[0.8125rem] font-bold text-ink">
+            여기에 사진을 놓아 방 사진으로 넣기
+          </div>
+        )}
         <div className="mb-3 text-[0.875rem] font-bold text-ink">{title}</div>
 
         {/* 사진 — 없으면 목록에 보일 기본 표시 */}
@@ -182,11 +221,12 @@ export function RoomInfoModal({
                 accept="image/*"
                 className="hidden"
                 onChange={(e) => {
-                  const file = e.target.files?.[0] ?? null;
+                  const file = e.target.files?.[0];
                   e.target.value = '';
-                  if (file) setPhoto(file);
+                  pickPhoto(file);
                 }}
               />
+              {!sheet && <div className="w-full text-[0.6875rem] text-ink3">사진 파일을 이 창에 끌어다 놓아도 돼요.</div>}
             </div>
           ) : (
             <div className="text-[0.71875rem] text-ink3">{isDept ? '부서방 사진은 관리자가 바꿀 수 있어요.' : ''}</div>
