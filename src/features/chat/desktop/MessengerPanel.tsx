@@ -706,7 +706,7 @@ function MessengerThread({
 
   const [showMemberList, setShowMemberList] = useState(false);
   /** 참여자 목록에서 케밥 메뉴가 열린 사람, 내보내기 확인 단계 */
-  const [memberMenu, setMemberMenu] = useState<string | null>(null);
+  const [memberMenu, setMemberMenu] = useState<MemberMenuAnchor | null>(null);
   const [confirmKick, setConfirmKick] = useState(false);
   const closeMemberList = () => {
     setShowMemberList(false);
@@ -926,11 +926,12 @@ function MessengerThread({
             {showMemberList && !isDirect && !isSelf && (
               <>
                 <div className="fixed inset-0 z-20" onClick={closeMemberList} />
-                <div className="absolute left-2 right-2 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-border bg-panel p-2 shadow-lg">
+                {/* 목록을 굴리면 메뉴는 닫는다 — 메뉴는 목록 밖(화면 기준)에 떠 있어 따라 움직이지 않는다 */}
+                <div onScroll={() => setMemberMenu(null)} className="absolute left-2 right-2 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-border bg-panel p-2 shadow-lg">
                   <div className="px-1.5 pb-1.5 text-[0.6875rem] font-bold text-ink2">참여자 {memberDetails.length}</div>
                   {memberDetails.map((m) => {
                     const p = presenceMap[m.id];
-                    const menuOpenHere = memberMenu === m.id;
+                    const menuOpenHere = memberMenu?.id === m.id;
                     return (
                       <div key={m.id} className="relative flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-[0.71875rem] hover:bg-panel-alt/60">
                         <button
@@ -957,8 +958,9 @@ function MessengerThread({
                           {canKick && m.id !== me && (
                             <button
                               type="button"
-                              onClick={() => {
-                                setMemberMenu(menuOpenHere ? null : m.id);
+                              onClick={(e) => {
+                                const r = e.currentTarget.getBoundingClientRect();
+                                setMemberMenu(menuOpenHere ? null : { id: m.id, right: r.right, top: r.top, bottom: r.bottom });
                                 setConfirmKick(false);
                               }}
                               aria-label={`${m.name} 더보기`}
@@ -969,8 +971,8 @@ function MessengerThread({
                           )}
                         </div>
                         {/* 케밥 메뉴 — 내보내기는 한 번 더 확인 */}
-                        {menuOpenHere && (
-                          <div className="absolute right-1 top-full z-10 mt-0.5 w-44 rounded-lg border border-border bg-panel p-1 shadow-lg">
+                        {menuOpenHere && memberMenu && (
+                          <MemberMenuLayer anchor={memberMenu}>
                             {!confirmKick ? (
                               <button
                                 type="button"
@@ -997,7 +999,7 @@ function MessengerThread({
                                 </div>
                               </div>
                             )}
-                          </div>
+                          </MemberMenuLayer>
                         )}
                       </div>
                     );
@@ -2930,5 +2932,40 @@ function DesktopFileBoxPanel({
       </div>
       <FileBoxSelectBar sel={sel} kind={tab === 'photo' ? 'photo' : 'file'} target="zip" />
     </div>
+  );
+}
+
+/** 참여자 목록에서 ⋮ 를 누른 사람과 그 버튼의 화면 위치 */
+interface MemberMenuAnchor {
+  id: string;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/**
+ * 참여자 ⋮ 메뉴 — 목록 안이 아니라 화면 위에 띄운다. 목록은 높이가 정해져 굴러가는 창이라,
+ * 안에 띄우면 아래쪽 사람의 메뉴가 잘려 목록을 굴려야 보였다. 아래 자리가 모자라면 버튼 위로 띄운다.
+ */
+function MemberMenuLayer({ anchor, children }: { anchor: MemberMenuAnchor; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState(anchor.bottom + 2);
+  // 그리기 전에 자리를 맞춘다 — 내용(내보내기 ↔ 확인)에 따라 높이가 달라져 매번 다시 잰다
+  useLayoutEffect(() => {
+    const h = ref.current?.offsetHeight ?? 0;
+    const below = anchor.bottom + 2;
+    setTop(below + h > window.innerHeight - 8 ? Math.max(8, anchor.top - 2 - h) : below);
+  });
+  return createPortal(
+    <div
+      ref={ref}
+      role="menu"
+      onMouseDown={(e) => e.stopPropagation()}
+      style={{ top, right: Math.max(8, window.innerWidth - anchor.right) }}
+      className="fixed z-[200] w-44 rounded-lg border border-border bg-panel p-1 shadow-lg"
+    >
+      {children}
+    </div>,
+    document.body,
   );
 }
