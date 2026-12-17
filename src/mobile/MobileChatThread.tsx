@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { CompositeMessageCard } from '@/features/chat/CompositeMessageCard';
 import { isSameMinute, processMessageBundles, isGroupedWithPrevious, bubbleMessagesOf, type RenderMessageItem } from '@/features/chat/messageBundles';
-import { useChatThread, useMarkRead, useEditMessage, useUpdateMessageReactions, useDeleteMessage, useRoomFiles } from '@/features/chat/useChatThread';
+import { useChatThread, useMarkRead, useUpdateMessageReactions, useDeleteMessage, useRoomFiles } from '@/features/chat/useChatThread';
 import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { canDeleteMessage, DELETED_MESSAGE_TEXT, isDeletedMessage } from '@/domain/chatMessage/deletion';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
@@ -993,16 +993,10 @@ function MessageBubble({
   /** 안 읽은 수를 누르면 읽음 명단 */
   onShowReadStatus?: (messageId: string) => void;
 }) {
-  const [editVal, setEditVal] = useState(m.text);
-  const editMsg = useEditMessage(m.roomId);
   const presenceMap = useAllUserPresences();
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const isMoving = useRef(false);
-
-  useEffect(() => {
-    setEditVal(m.text);
-  }, [m.text]);
 
   const handleTouchStart = () => {
     isMoving.current = false;
@@ -1042,53 +1036,9 @@ function MessageBubble({
   const unreadCount = roomMembers.filter((uid) => uid !== m.senderId && !m.readBy.includes(uid)).length;
 
   let body;
-  if (isEditing && m.format === 'rich') {
+  if (isEditing) {
+    // 글·서식 메시지 모두 입력창과 같은 편집기로(PC와 같게) — 화면 폭을 다 쓰고, 사진·파일도 더하고 뺀다
     body = <RichEditBox message={m} onDone={onCancelEdit} variant="mobile" />;
-  } else if (isEditing) {
-    body = (
-      <div className="flex flex-col gap-1 w-full min-w-[11.25rem]">
-        <textarea
-          value={editVal}
-          onChange={(e) => setEditVal(e.target.value)}
-          className="w-full bg-[#f8fbfe] chat-text-[0.75rem] text-ink border border-[#bae0ff] rounded-lg px-2 py-1.5 outline-none resize-none"
-          rows={2}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              const val = editVal.trim();
-              if (val) {
-                editMsg.mutate({ messageId: m.id, text: val });
-                onCancelEdit();
-              }
-            }
-          }}
-        />
-        <div className="flex justify-end gap-1 chat-text-[0.625rem]">
-          <button
-            onClick={() => { onCancelEdit(); setEditVal(m.text); }}
-            className="px-2 py-0.5 bg-black/5 text-ink2 rounded"
-          >
-            취소
-          </button>
-          <button
-            onClick={async () => {
-              const val = editVal.trim();
-              if (!val) return;
-              try {
-                await editMsg.mutateAsync({ messageId: m.id, text: val });
-                onCancelEdit();
-              } catch (e) {
-                window.alert("수정에 실패했습니다.");
-              }
-            }}
-            disabled={editMsg.isPending}
-            className="px-2 py-0.5 bg-[#4ea8de] text-white rounded disabled:opacity-50"
-          >
-            저장
-          </button>
-        </div>
-      </div>
-    );
   } else if (m.type === 'approval_bot' && m.approvalPayload) {
     body = <ApprovalBotCard payload={m.approvalPayload} text={m.text} />;
   } else if (m.type === 'image' && att) {
@@ -1169,7 +1119,8 @@ function MessageBubble({
 
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-      <div className={`flex max-w-[82%] gap-2 ${mine ? 'flex-row-reverse' : 'flex-row'}`}>
+      {/* 수정 중에는 말풍선 폭 제한을 풀어 화면 폭을 다 쓴다 */}
+      <div className={`flex gap-2 ${isEditing ? 'w-full' : 'max-w-[82%]'} ${mine ? 'flex-row-reverse' : 'flex-row'}`}>
         {!mine && !showProfile && <div className="w-[1.625rem] shrink-0" />}
         {!mine && showProfile && (
           <button
@@ -1186,7 +1137,7 @@ function MessageBubble({
             <PresenceDot presence={presenceMap[m.senderId || '']} size="sm" />
           </button>
         )}
-        <div className="min-w-0">
+        <div className={`min-w-0 ${isEditing ? 'flex-1' : ''}`}>
           {!mine && group && showProfile && (
             <button
               type="button"
@@ -1211,7 +1162,7 @@ function MessageBubble({
             </button>
           )}
           <div className={`flex items-end gap-1 ${mine ? 'flex-row-reverse' : 'flex-row'}`}>
-            {body}
+            {isEditing ? <div className="min-w-0 flex-1">{body}</div> : body}
             {(unreadCount > 0 || showTime || m.isEdited) && (
               // 안읽음 수·시간은 말풍선 바로 옆(아래 맞춤)에
               <div className={`flex shrink-0 flex-col gap-0.5 pb-0.5 leading-none ${mine ? 'items-end' : 'items-start'}`}>

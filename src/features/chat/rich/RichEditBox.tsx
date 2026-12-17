@@ -27,6 +27,9 @@ const MIN_EDIT_WIDTH = 360;
 const MIN_EDIT_HEIGHT = 60;
 /** 사진이 많은 말풍선이라도 편집 영역은 이 높이까지만 늘리고 안에서 넘겨 본다 */
 const MAX_EDIT_HEIGHT = 480;
+/** 휴대폰 — 말풍선 크기를 재지 않고 화면 폭을 다 쓰며, 편집 영역은 이 높이로 열어 이만큼까지 늘린다(키보드가 올라와도 보이게) */
+const MOBILE_EDIT_MIN_HEIGHT = 120;
+const MOBILE_EDIT_MAX_HEIGHT = 280;
 
 /** 수정 창에 파일을 넣는 함수 — 대화 화면이 끌어놓은 파일을 수정 중인 메시지로 보낼 때 쓴다 */
 export type EditAttach = (files: FileList | File[]) => void;
@@ -159,7 +162,7 @@ export function RichEditBox({
   const mobile = variant === 'mobile';
   const btn = mobile ? 'rounded px-2.5 py-1 text-[0.75rem]' : 'rounded px-1.5 py-0.5';
   // 말풍선 안쪽 여백(위아래 10px씩)을 뺀 높이를 편집 영역으로
-  const editorHeight = fitTo ? Math.min(Math.max(fitTo.height - 20, MIN_EDIT_HEIGHT), MAX_EDIT_HEIGHT) : 0;
+  const editorHeight = fitTo ? Math.min(Math.max(fitTo.height - 20, MIN_EDIT_HEIGHT), MAX_EDIT_HEIGHT) : mobile ? MOBILE_EDIT_MIN_HEIGHT : 0;
   const fileChip = (key: string, name: string, size: number, onRemove: () => void) => (
     <div key={key} className="flex min-w-0 max-w-full items-center gap-1.5 rounded-lg border border-border bg-white/80 py-1 pl-1.5 pr-1">
       <FileKindIcon name={name} size={18} />
@@ -174,7 +177,7 @@ export function RichEditBox({
   return (
     <div
       ref={boxRef}
-      className={`flex max-w-full flex-col gap-1 rounded-xl border border-[#bae0ff] bg-[#f8fbfe] px-2 py-1.5 ${fitTo ? '' : 'w-[min(26.25rem,100%)]'}`}
+      className={`flex max-w-full flex-col gap-1 rounded-xl border border-[#bae0ff] bg-[#f8fbfe] px-2 py-1.5 ${fitTo ? '' : mobile ? 'w-full' : 'w-[min(26.25rem,100%)]'}`}
       style={fitTo ? { width: Math.max(fitTo.width, MIN_EDIT_WIDTH) } : undefined}
     >
       <ChatRichEditor
@@ -187,7 +190,7 @@ export function RichEditBox({
         onFiles={attachFiles}
         disabled={pending}
         minHeight={editorHeight}
-        maxHeight={Math.max(240, editorHeight)}
+        maxHeight={mobile ? MOBILE_EDIT_MAX_HEIGHT : Math.max(240, editorHeight)}
       />
       {(keptFiles.length > 0 || staged.length > 0) && (
         <div className="flex flex-wrap gap-1 border-t border-[#bae0ff]/60 pt-1">
