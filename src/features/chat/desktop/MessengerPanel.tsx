@@ -715,13 +715,13 @@ function MessengerThread({
     setConfirmKick(false);
   };
   const kick = useKickMember();
-  /** 내보내기 — 방장과 담당 PL 만. 방 안 시스템 메시지로 기록된다. */
-  const canKick = canKickMembers(room, me);
+  /** 내보내기 — 방장·담당 PL·관리자만. 방 안 시스템 메시지로 기록된다. */
+  const canKick = canKickMembers(room, me, isAdmin);
   const onKick = async (targetId: string, targetName: string) => {
     if (kick.isPending) return;
     // 확인은 케밥 메뉴 안에서 한 번 더 받는다
     try {
-      await kick.mutateAsync({ roomId: room.id, targetId, targetName, kickerId: me, kickerName: meName });
+      await kick.mutateAsync({ roomId: room.id, targetId, targetName, kicker: { id: me, name: meName, isAdmin } });
       setMemberMenu(null);
       setConfirmKick(false);
     } catch (e) {

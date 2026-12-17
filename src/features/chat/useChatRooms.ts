@@ -194,16 +194,16 @@ export function useLeaveRoom() {
 }
 
 /**
- * 단체방 내보내기 — 방장과 과제방 담당 PL 만(canKickMembers).
+ * 단체방 내보내기 — 방장·과제방 담당 PL·관리자만(canKickMembers).
  * 초대·이름 변경과 같이 "○○님이 △△님을 내보냈습니다" 시스템 메시지를 남긴다. 대화는 보존.
  */
 export function useKickMember() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, targetId, targetName, kickerId, kickerName }: { roomId: string; targetId: string; targetName: string; kickerId: string; kickerName: string }) => {
-      await chatRoomRepo.kick(roomId, kickerId, targetId);
+    mutationFn: async ({ roomId, targetId, targetName, kicker }: { roomId: string; targetId: string; targetName: string; kicker: { id: string; name: string; isAdmin: boolean } }) => {
+      await chatRoomRepo.kick(roomId, kicker, targetId);
       // 이미 내보냈다 — 안내 한 줄이 실패해도 실패로 알리지 않는다
-      await postRoomNotice(roomId, `${kickerName}님이 ${targetName}님을 내보냈습니다`).catch((e) => console.warn('[chat] 내보내기 안내 실패', e));
+      await postRoomNotice(roomId, `${kicker.name}님이 ${targetName}님을 내보냈습니다`).catch((e) => console.warn('[chat] 내보내기 안내 실패', e));
     },
     onSuccess: (_data, { roomId }) => {
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });

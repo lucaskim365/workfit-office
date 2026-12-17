@@ -64,10 +64,13 @@ export function roomPlId(room: Pick<ChatRoom, 'type' | 'members' | 'plId'>): str
   return isProjectRoom(room) && room.plId && room.members.includes(room.plId) ? room.plId : '';
 }
 
-/** 다른 참여자를 내보낼 수 있는지 — 방장(만든 사람)과 과제방 담당 PL 만. 단체방·과제방·부서방에서 */
-export function canKickMembers(room: Pick<ChatRoom, 'type' | 'members' | 'plId' | 'createdBy'>, me: string): boolean {
+/**
+ * 다른 참여자를 내보낼 수 있는지 — 방장(만든 사람)·과제방 담당 PL·관리자. 단체방·과제방·부서방에서.
+ * 부서방과 옛 방은 만든 사람 기록이 없어 관리자만 할 수 있다.
+ */
+export function canKickMembers(room: Pick<ChatRoom, 'type' | 'members' | 'plId' | 'createdBy'>, me: string, isAdmin: boolean): boolean {
   if (!me || !(isGroupLike(room.type) || room.type === 'dept')) return false;
-  return room.createdBy === me || roomPlId(room) === me;
+  return isAdmin || room.createdBy === me || roomPlId(room) === me;
 }
 
 /** 방 정보 창을 여는 방 — 단체방·과제방·부서방(권한이 없으면 보기만) */

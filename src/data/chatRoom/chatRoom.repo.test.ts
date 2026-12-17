@@ -200,11 +200,11 @@ test('초대하면 새로 들어온 사람만 초대 시각이 적히고, 다시
   assert.deepEqual(Object.keys((await find('RM-JOIN')).joinedAt), ['M4']); // 나간 사람 기록은 치운다
 });
 
-test('내보내기 — 방장과 담당 PL 만, 다른 참여자는 저장 단계에서도 거부된다', async () => {
+test('내보내기 — 방장·담당 PL·관리자만, 다른 참여자는 저장 단계에서도 거부된다', async () => {
   await save({ id: 'RM-KICK', type: 'project', members: ['M1', 'M2', 'M3', 'M4', 'M5'], createdBy: 'M1' });
   await chatRoomRepo.updateInfo('RM-KICK', { plId: 'M2' });
-  await assert.rejects(chatRoomRepo.kick('RM-KICK', 'M3', 'M4'), /방장과 담당 PL/);
-  await chatRoomRepo.kick('RM-KICK', 'M1', 'M4');
-  await chatRoomRepo.kick('RM-KICK', 'M2', 'M5');
+  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M3', isAdmin: false }, 'M4'), /방장·담당 PL·관리자만/);
+  await chatRoomRepo.kick('RM-KICK', { id: 'M1', isAdmin: false }, 'M4');
+  await chatRoomRepo.kick('RM-KICK', { id: 'M2', isAdmin: false }, 'M5');
   assert.deepEqual((await find('RM-KICK')).members, ['M1', 'M2', 'M3']);
 });

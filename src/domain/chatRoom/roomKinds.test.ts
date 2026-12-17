@@ -109,11 +109,13 @@ test('방 정보 창 — PL 이 방을 나간 뒤 이름만 고쳐도 저장된 
   assert.deepEqual(roomInfoChangeOf(room, all, { name: '해찬_K방산', kind: 'project', photo: 'keep', plId: 'GONE' }), { name: '해찬_K방산' });
 });
 
-test('내보내기 권한 — 방장과 과제방 PL 만. 만든 사람이 없는 방은 아무도 못 한다', () => {
+test('내보내기 권한 — 방장·과제방 PL·관리자만', () => {
   const room = { type: 'project' as const, members: ['A', 'B', 'C'], plId: 'B', createdBy: 'A' };
-  assert.deepEqual(['A', 'B', 'C'].map((id) => canKickMembers(room, id)), [true, true, false]);
-  assert.equal(canKickMembers({ ...room, type: 'group' }, 'B'), false); // 일반 대화방에는 PL 이 없다
-  assert.equal(canKickMembers({ ...room, members: ['A', 'C'] }, 'B'), false); // 방을 나간 PL
-  assert.equal(canKickMembers({ ...room, plId: '', createdBy: '' }, ''), false);
-  assert.equal(canKickMembers({ ...room, type: 'direct' }, 'A'), false);
+  assert.deepEqual(['A', 'B', 'C'].map((id) => canKickMembers(room, id, false)), [true, true, false]);
+  assert.equal(canKickMembers({ ...room, type: 'group' }, 'B', false), false); // 일반 대화방에는 PL 이 없다
+  assert.equal(canKickMembers({ ...room, members: ['A', 'C'] }, 'B', false), false); // 방을 나간 PL
+  assert.equal(canKickMembers({ ...room, plId: '', createdBy: '' }, '', false), false);
+  assert.equal(canKickMembers({ ...room, type: 'direct' }, 'A', false), false);
+  assert.equal(canKickMembers({ ...room, type: 'dept', createdBy: '' }, 'C', true), true); // 만든 사람이 없는 방은 관리자가
+  assert.equal(canKickMembers({ ...room, type: 'direct' }, 'C', true), false);
 });

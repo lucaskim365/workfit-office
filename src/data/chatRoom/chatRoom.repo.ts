@@ -422,11 +422,11 @@ export const chatRoomRepo = {
     await this.save({ ...room, members: merged });
   },
 
-  /** 내보내기 — 방장·PL 만(canKickMembers). 화면을 연 뒤 PL 이 바뀌었을 수 있어 최신 방으로 다시 확인한다. */
-  async kick(id: string, actorId: string, targetId: string): Promise<void> {
+  /** 내보내기 — 방장·PL·관리자(canKickMembers). 화면을 연 뒤 PL 이 바뀌었을 수 있어 최신 방으로 다시 확인한다. */
+  async kick(id: string, actor: { id: string; isAdmin: boolean }, targetId: string): Promise<void> {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
-    if (!canKickMembers(room, actorId)) throw new Error('방장과 담당 PL만 내보낼 수 있습니다.');
+    if (!canKickMembers(room, actor.id, actor.isAdmin)) throw new Error('방장·담당 PL·관리자만 내보낼 수 있습니다.');
     await this.leave(id, targetId);
   },
 
