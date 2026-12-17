@@ -2,12 +2,14 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { AlignLeft, ArrowRight, Car, ChevronDown, Clock, Eye, Flag, MapPin, Phone, Plane, UserPlus, Users, X } from 'lucide-react';
 import { canJoinMeeting } from '@/domain/calendarEvent/meeting';
 import { CALENDAR_VISIBILITY_LABELS, type CalendarEvent, type CalendarVisibility } from '@/domain/calendarEvent/schema';
+import { formatPhone, isPrivateContact } from '@/domain/user/publicContact';
 import type { User } from '@/domain/user/schema';
 import { OUTSIDE_WORK_SUBTYPES, outsideKindLabel } from '@/domain/outsideWork/schema';
 import { DEFAULT_COMMUTE_POLICY } from '@/domain/commutePolicy/schema';
 import { DAY_END, endTimeOptions, quickDefaultRange, startTimeOptions, toHHmm, toMinutes } from '@/domain/workPlan/timeGrid';
 import { useCanDesignate } from '@/features/auth/useCanDesignate';
 import { useCommutePolicy } from '@/features/commute/useCommutePolicy';
+import { useEmployeeProfiles } from '@/features/employeeProfile/useEmployeeProfiles';
 import { useOutsideSchedulesOf } from '@/features/outsideWork/useOutsideWorks';
 import { MemberPicker } from '@/modules/gw/task/MemberPicker';
 import { Button } from '@/shared/ui/Button';
@@ -54,7 +56,7 @@ interface EventFieldsProps {
    * 'more' = [자세히] 안의 나머지 칸. 기본 'all'(PC 창, 한 번에 전부).
    */
   part?: 'all' | 'main' | 'more';
-  /** 제목(행선지) 칸에 처음 포커스 — 기본 켬(PC). 모바일은 새 일정일 때만(키보드가 바로 뜨므로) */
+  /** 제목 칸에 처음 포커스 — 기본 켬(PC). 모바일은 새 일정일 때만(키보드가 바로 뜨므로) */
   autoFocusTitle?: boolean;
   /** 최근 적은 업무 제목 — 새 업무 제목 아래 버튼 */
   recentTitles?: string[];
@@ -206,8 +208,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * 외근·출장 입력 — 장소 → 목적(비워도 됨, 표에 보이는 글) → 기간 → 세부 정보(교통수단, 출장 구분, 더보기: 동행자·연락처, 메모).
- * 나눠 그릴 때(모바일) 'main' = 장소·목적·기간, 'more' = 종료일과 세부 정보.
+ * 외근·출장 입력 — 제목(저장 칸은 purpose, 비워도 됨, 표에 보이는 글) → 장소 → 기간 → 세부 정보(교통수단, 출장 구분, 더보기: 동행자·연락처, 메모).
+ * 나눠 그릴 때(모바일) 'main' = 제목·장소·기간, 'more' = 종료일과 세부 정보.
  */
 function OutsideFields({
   form,
@@ -237,19 +239,20 @@ function OutsideFields({
     <div className="flex flex-col gap-4">
       {main && (
         <div className="flex flex-col gap-3">
-          <Row icon={<MapPin size={15} />} label={placeLabel}>
-            <DestinationField form={form} ownerId={ownerId} ownerName={ownerName} placeholder={placeLabel} autoFocus={autoFocusTitle && !readOnly} />
-          </Row>
-          <Row icon={<Flag size={15} />} label="목적">
+          <Row icon={<Flag size={15} />} label="제목">
             <TextField
-              aria-label="목적"
+              aria-label="제목"
               value={state.purpose}
               maxLength={500}
-              placeholder="목적 (예: 고객사 미팅)"
+              placeholder="제목 (예: 고객사 미팅)"
               disabled={readOnly}
+              autoFocus={autoFocusTitle && !readOnly}
               className="w-full"
               onChange={(e) => set('purpose', e.target.value)}
             />
+          </Row>
+          <Row icon={<MapPin size={15} />} label={placeLabel}>
+            <DestinationField form={form} ownerId={ownerId} ownerName={ownerName} placeholder={placeLabel} />
           </Row>
           <Row icon={<Clock size={15} />} label="날짜·시간">
             <TimeFields form={form} stacked={split} showEndDate={!split} />
@@ -304,15 +307,7 @@ function OutsideFields({
           )}
           {showExtra && (
           <Row icon={<Phone size={15} />} label="연락처">
-            <TextField
-              aria-label="연락처"
-              value={state.contact}
-              maxLength={50}
-              placeholder="연락처"
-              disabled={readOnly}
-              className="w-full max-w-[15rem]"
-              onChange={(e) => set('contact', e.target.value)}
-            />
+            <ContactField form={form} ownerId={ownerId} ownerName={ownerName} isMine={ownerId === actor.id} />
           </Row>
           )}
           <Row icon={<AlignLeft size={15} />} label="메모">
@@ -337,19 +332,42 @@ function LengthBadge({ length }: { length: string }) {
   return <span className="mt-1.5 inline-block rounded bg-teal/10 px-1.5 py-0.5 text-[0.6875rem] font-bold text-teal">{length}</span>;
 }
 
+/** 연락처 — 인사정보에 적힌 일정 주인의 번호를 눌러 채운다. 번호가 없거나 비공개인 사람이면 버튼이 없다 */
+function ContactField({ form, ownerId, ownerName, isMine }: { form: EventForm; ownerId: string; ownerName: string; isMine: boolean }) {
+  const { state, set, readOnly } = form;
+  const { data: profiles = [] } = useEmployeeProfiles();
+  const phone = isMine || !isPrivateContact({ id: ownerId }) ? formatPhone(profiles.find((p) => p.userId === ownerId)?.phone) : '';
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <TextField
+        aria-label="연락처"
+        value={state.contact}
+        maxLength={50}
+        placeholder="연락처"
+        disabled={readOnly}
+        className="w-full max-w-[15rem]"
+        onChange={(e) => set('contact', e.target.value)}
+      />
+      {!readOnly && phone && state.contact.trim() !== phone && (
+        <Button size="sm" onClick={() => set('contact', phone)}>
+          {isMine ? '내 연락처 넣기' : `${ownerName} 연락처 넣기`}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /** 행선지 — 비어 있으면 일정 주인의 지난 행선지를 눌러 채운다 */
 function DestinationField({
   form,
   ownerId,
   ownerName,
   placeholder,
-  autoFocus = false,
 }: {
   form: EventForm;
   ownerId: string;
   ownerName: string;
   placeholder: string;
-  autoFocus?: boolean;
 }) {
   const { state, set, readOnly } = form;
   const schedules = useOutsideSchedulesOf(ownerId, ownerName);
@@ -364,7 +382,6 @@ function DestinationField({
         maxLength={200}
         placeholder={placeholder}
         disabled={readOnly}
-        autoFocus={autoFocus}
         className="w-full"
         onChange={(e) => set('destination', e.target.value)}
       />
