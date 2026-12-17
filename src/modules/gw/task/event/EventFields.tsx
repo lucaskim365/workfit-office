@@ -2,15 +2,14 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { AlignLeft, ArrowRight, Car, ChevronDown, Clock, Eye, Flag, MapPin, Phone, Plane, UserPlus, Users, X } from 'lucide-react';
 import { canJoinMeeting } from '@/domain/calendarEvent/meeting';
 import { CALENDAR_VISIBILITY_LABELS, type CalendarEvent, type CalendarVisibility } from '@/domain/calendarEvent/schema';
-import { formatPhone, isPrivateContact } from '@/domain/user/publicContact';
 import type { User } from '@/domain/user/schema';
 import { OUTSIDE_WORK_SUBTYPES, outsideKindLabel } from '@/domain/outsideWork/schema';
 import { DEFAULT_COMMUTE_POLICY } from '@/domain/commutePolicy/schema';
 import { DAY_END, endTimeOptions, quickDefaultRange, startTimeOptions, toHHmm, toMinutes } from '@/domain/workPlan/timeGrid';
 import { useCanDesignate } from '@/features/auth/useCanDesignate';
 import { useCommutePolicy } from '@/features/commute/useCommutePolicy';
-import { useEmployeeProfiles } from '@/features/employeeProfile/useEmployeeProfiles';
 import { useOutsideSchedulesOf } from '@/features/outsideWork/useOutsideWorks';
+import { ContactInput } from '@/modules/gw/outsideWork/ContactInput';
 import { MemberPicker } from '@/modules/gw/task/MemberPicker';
 import { Button } from '@/shared/ui/Button';
 import { SelectField } from '@/shared/ui/form/SelectField';
@@ -307,7 +306,14 @@ function OutsideFields({
           )}
           {showExtra && (
           <Row icon={<Phone size={15} />} label="연락처">
-            <ContactField form={form} ownerId={ownerId} ownerName={ownerName} isMine={ownerId === actor.id} />
+            <ContactInput
+              value={state.contact}
+              onChange={(next) => set('contact', next)}
+              ownerId={ownerId}
+              ownerName={ownerName}
+              isMine={ownerId === actor.id}
+              disabled={readOnly}
+            />
           </Row>
           )}
           <Row icon={<AlignLeft size={15} />} label="메모">
@@ -330,31 +336,6 @@ function OutsideFields({
 
 function LengthBadge({ length }: { length: string }) {
   return <span className="mt-1.5 inline-block rounded bg-teal/10 px-1.5 py-0.5 text-[0.6875rem] font-bold text-teal">{length}</span>;
-}
-
-/** 연락처 — 인사정보에 적힌 일정 주인의 번호를 눌러 채운다. 번호가 없거나 비공개인 사람이면 버튼이 없다 */
-function ContactField({ form, ownerId, ownerName, isMine }: { form: EventForm; ownerId: string; ownerName: string; isMine: boolean }) {
-  const { state, set, readOnly } = form;
-  const { data: profiles = [] } = useEmployeeProfiles();
-  const phone = isMine || !isPrivateContact({ id: ownerId }) ? formatPhone(profiles.find((p) => p.userId === ownerId)?.phone) : '';
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <TextField
-        aria-label="연락처"
-        value={state.contact}
-        maxLength={50}
-        placeholder="연락처"
-        disabled={readOnly}
-        className="w-full max-w-[15rem]"
-        onChange={(e) => set('contact', e.target.value)}
-      />
-      {!readOnly && phone && state.contact.trim() !== phone && (
-        <Button size="sm" onClick={() => set('contact', phone)}>
-          {isMine ? '내 연락처 넣기' : `${ownerName} 연락처 넣기`}
-        </Button>
-      )}
-    </div>
-  );
 }
 
 /** 행선지 — 비어 있으면 일정 주인의 지난 행선지를 눌러 채운다 */
