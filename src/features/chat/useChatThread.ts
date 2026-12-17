@@ -5,7 +5,7 @@ import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import type { Attachment, ChatMessage, ReplyPreview } from '@/domain/chatMessage/schema';
 import { RICH_BODY_MAX_CHARS, imageIdsOfRich, mentionIdsOfRich, plainTextOfRich, sanitizeRichDoc, type RichNode } from '@/domain/chatMessage/richBody';
 import { notificationRepo } from '@/data/notification/notification.repo';
-import { nowLocalIso } from '@/shared/lib/datetime';
+import { serverNowLocalIso, serverNowMs } from '@/shared/lib/serverClock';
 import { CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from './useChatRooms';
 import { buildAttachmentBatch } from './attachmentBatch';
 import { CHAT_POLL_FALLBACK_MS, chatPollInterval, fetchThread, useChatRealtime } from './chatRealtime';
@@ -82,9 +82,9 @@ async function touchRoom(roomId: string, last: { text: string; at: string; sende
 
 /** 글 메시지 1건 저장 — 보낼 메시지 보관함(outboxRunner)이 부른다 */
 export async function sendTextMessage(roomId: string, { text, senderId, senderName, replyTo, messageId }: SendVars): Promise<ChatMessage> {
-  const at = nowLocalIso();
+  const at = serverNowLocalIso();
   const message: ChatMessage = {
-    id: messageId ?? `${roomId}-${Date.now()}`,
+    id: messageId ?? `${roomId}-${serverNowMs()}`,
     roomId,
     senderId,
     senderName,
@@ -192,8 +192,8 @@ export function useSendAttachments(roomId: string) {
   return useMutation({
     mutationFn: async ({ files, senderId, senderName, text = '', replyTo = null }: { files: File[]; senderId: string; senderName: string; text?: string; replyTo?: ReplyPreview | null }) => {
       const attachments = await Promise.all(files.map((file) => chatMessageRepo.uploadAttachment(roomId, file)));
-      const at = nowLocalIso();
-      const messages = buildAttachmentBatch({ roomId, senderId, senderName, attachments, text, replyTo, at, baseTime: Date.now() });
+      const at = serverNowLocalIso();
+      const messages = buildAttachmentBatch({ roomId, senderId, senderName, attachments, text, replyTo, at, baseTime: serverNowMs() });
       for (const message of messages) await chatMessageRepo.append(message);
 
       const last = messages[messages.length - 1];
@@ -294,9 +294,9 @@ export interface SendRichVars {
  */
 export async function sendRichMessage(roomId: string, { draft, senderId, senderName, replyTo = null, messageId }: SendRichVars): Promise<ChatMessage> {
   const prepared = await prepareRich(roomId, draft);
-  const at = nowLocalIso();
+  const at = serverNowLocalIso();
   const message: ChatMessage = {
-    id: messageId ?? `${roomId}-${Date.now()}`,
+    id: messageId ?? `${roomId}-${serverNowMs()}`,
     roomId,
     senderId,
     senderName,

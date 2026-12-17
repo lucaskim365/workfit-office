@@ -1,3 +1,4 @@
+import { serverNowMs } from '@/shared/lib/serverClock';
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReplyPreview } from '@/domain/chatMessage/schema';
@@ -20,7 +21,8 @@ export function useOutboxSender(roomId: string) {
       qc,
       toOutboxItem({
         id: `out-${now}-${Math.random().toString(36).slice(2, 8)}`,
-        messageId: `${roomId}-${now}`,
+        // 메시지 번호의 숫자는 같은 초 안에서 순서를 가린다 — 기기마다 같게 서버 기준 시각으로
+        messageId: `${roomId}-${serverNowMs(now)}`,
         roomId,
         ...who,
         payload,

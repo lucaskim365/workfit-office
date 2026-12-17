@@ -37,7 +37,7 @@ import { ROOM_FILTERS, ROOM_INFO_ALL, canEditRoomInfo, hasRoomInfo, isGroupLike,
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
-import { nowLocalIso } from '@/shared/lib/datetime';
+import { serverNowLocalIso, serverNowMs } from '@/shared/lib/serverClock';
 import { AutoLinkText } from '@/shared/ui/AutoLinkText';
 import { registerViewedChatRoom } from '@/shared/lib/viewedChatRoom';
 import { useWindowActive } from '@/shared/lib/useWindowActive';
@@ -2537,7 +2537,7 @@ function DesktopForwardModal({
     }
     setSending(true);
     try {
-      const at = nowLocalIso();
+      const at = serverNowLocalIso();
       for (const target of selectedTargets) {
         let targetRoomId = '';
         
@@ -2566,7 +2566,7 @@ function DesktopForwardModal({
         if (comment.trim()) {
           const forwardPreview = msg.text || (msg.type === 'image' ? '📷 사진' : `📎 ${msg.attachment?.name ?? '파일'}`);
           const newMsg: ChatMessage = {
-            id: `${targetRoomId}-${Date.now()}`,
+            id: `${targetRoomId}-${serverNowMs()}`,
             roomId: targetRoomId,
             senderId: me,
             senderName: meName,
@@ -2592,7 +2592,7 @@ function DesktopForwardModal({
           });
         } else {
           const newMsg: ChatMessage = {
-            id: `${targetRoomId}-${Date.now()}`,
+            id: `${targetRoomId}-${serverNowMs()}`,
             roomId: targetRoomId,
             senderId: me,
             senderName: meName,

@@ -19,7 +19,7 @@ import { type ChatMessage, type Attachment, type ApprovalBotPayload } from '@/do
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
-import { nowLocalIso } from '@/shared/lib/datetime';
+import { serverNowLocalIso, serverNowMs } from '@/shared/lib/serverClock';
 import { CHAT_THREAD_KEY } from '@/features/chat/useChatThread';
 import { AutoLinkText } from '@/shared/ui/AutoLinkText';
 import { RichMessageBody } from '@/features/chat/rich/RichMessageBody';
@@ -1645,7 +1645,7 @@ function MobileForwardModal({
     }
     setSending(true);
     try {
-      const at = nowLocalIso();
+      const at = serverNowLocalIso();
       for (const target of selectedTargets) {
         let targetRoomId = '';
         
@@ -1674,7 +1674,7 @@ function MobileForwardModal({
         if (comment.trim()) {
           const forwardPreview = msg.text || (msg.type === 'image' ? '📷 사진' : `📎 ${msg.attachment?.name ?? '파일'}`);
           const newMsg: ChatMessage = {
-            id: `${targetRoomId}-${Date.now()}`,
+            id: `${targetRoomId}-${serverNowMs()}`,
             roomId: targetRoomId,
             senderId: me,
             senderName: meName,
@@ -1700,7 +1700,7 @@ function MobileForwardModal({
           });
         } else {
           const newMsg: ChatMessage = {
-            id: `${targetRoomId}-${Date.now()}`,
+            id: `${targetRoomId}-${serverNowMs()}`,
             roomId: targetRoomId,
             senderId: me,
             senderName: meName,

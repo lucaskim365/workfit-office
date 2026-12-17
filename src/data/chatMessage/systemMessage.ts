@@ -1,4 +1,4 @@
-import { nowLocalIso } from '@/shared/lib/datetime';
+import { serverNowLocalIso, serverNowMs } from '@/shared/lib/serverClock';
 import { chatMessageRepo } from './chatMessage.repo';
 
 /**
@@ -7,7 +7,7 @@ import { chatMessageRepo } from './chatMessage.repo';
  */
 export async function appendSystemMessage(roomId: string, text: string): Promise<void> {
   await chatMessageRepo.append({
-    id: `${roomId}-sys-${Date.now()}`,
+    id: `${roomId}-sys-${serverNowMs()}`,
     roomId,
     senderId: '',
     senderName: '',
@@ -16,7 +16,7 @@ export async function appendSystemMessage(roomId: string, text: string): Promise
     attachment: null,
     replyTo: null,
     approvalPayload: null,
-    at: nowLocalIso(),
+    at: serverNowLocalIso(),
     readBy: [],
     isEdited: false,
     reactions: {},

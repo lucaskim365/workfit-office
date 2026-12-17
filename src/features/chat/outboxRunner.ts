@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
 import type { ChatMessage } from '@/domain/chatMessage/schema';
-import { nowLocalIso } from '@/shared/lib/datetime';
+import { serverNowLocalIso } from '@/shared/lib/serverClock';
 import { chatOutbox, shouldResume, type OutboxItem } from '@/features/chat/chatOutbox';
 import { applyLiveChange } from '@/features/chat/threadCache';
 import { CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
@@ -47,7 +47,7 @@ export function runOutboxItem(qc: QueryClient, item: OutboxItem, again = false):
       attachment: null,
       replyTo: item.replyTo,
       approvalPayload: null,
-      at: nowLocalIso(),
+      at: serverNowLocalIso(),
       readBy: [item.senderId],
       isEdited: false,
       reactions: {},
