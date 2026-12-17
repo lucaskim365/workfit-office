@@ -136,6 +136,7 @@ function downloadAttachment(att: Attachment) {
 
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomTag } from '@/features/chat/RoomTag';
+import { MeTag } from '@/features/chat/MeTag';
 import { PlTag } from '@/features/chat/PlTag';
 import { ProjectFilterBar, projectEmptyText, useProjectFilter } from '@/features/chat/ProjectFilterBar';
 import { matchesProjectFilter } from '@/domain/chatRoom/projectFilter';
@@ -959,6 +960,7 @@ function MessengerThread({
                             </span>
                             <PresenceDot presence={p} size="sm" />
                           </div>
+                          {m.id === me && <MeTag />}
                           <span className="font-semibold text-ink truncate">{m.name}</span>
                           <PlTag role={plRoles[m.id]} />
                           <BirthdayMark userId={m.id} />

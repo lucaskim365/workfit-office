@@ -7,6 +7,7 @@ import { useUsers } from '@/features/user/useUsers';
 import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import type { PlRole } from '@/domain/chatRoom/roomKinds';
+import { MeTag } from '@/features/chat/MeTag';
 import { PlTag } from '@/features/chat/PlTag';
 
 /**
@@ -50,11 +51,14 @@ export function MobileProfileSheet({
  */
 export function MobileMemberSheet({
   memberIds,
+  me,
   plRoles = {},
   onPick,
   onClose,
 }: {
   memberIds: string[];
+  /** 내 users.id — 이름 왼쪽에 [나] */
+  me: string;
   /** 과제방 PL(users.id → 역할) — 이름 옆에 [총괄PL]·[개발PL] */
   plRoles?: Record<string, PlRole>;
   onPick: (userId: string, name: string) => void;
@@ -100,6 +104,7 @@ export function MobileMemberSheet({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1">
+                    {m.id === me && <MeTag />}
                     <span className="truncate text-[0.8125rem] font-semibold text-ink">{m.name}</span>
                     <PlTag role={plRoles[m.id]} />
                     <BirthdayMark userId={m.id} />

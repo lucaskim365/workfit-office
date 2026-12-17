@@ -8,6 +8,7 @@ import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
 import { canEditRoomInfo, roomAvatar, roomInfoAccess, roomPlRoles } from '@/domain/chatRoom/roomKinds';
 import { useStartDirect } from './useStartDirect';
+import { MeTag } from '@/features/chat/MeTag';
 import { PlTag } from '@/features/chat/PlTag';
 import { RoomTag } from '@/features/chat/RoomTag';
 
@@ -117,9 +118,9 @@ export function RoomCardContent({
                   {name[0] ?? '?'}
                   <ChatAvatarPhoto userId={id} />
                 </span>
+                {id === me && <MeTag />}
                 <span className="min-w-0 truncate text-[0.75rem] font-semibold text-ink">{name}</span>
                 {sub && <span className="shrink-0 text-[0.65625rem] text-ink3">{sub}</span>}
-                {id === me && <span className="shrink-0 rounded bg-[#4ea8de]/15 px-1 text-[0.625rem] font-bold text-[#2b7fb5]">나</span>}
                 <PlTag role={plRoles[id]} />
                 {id === owner && <span className="shrink-0 rounded bg-amber-100 px-1 text-[0.625rem] font-bold text-amber-700">방장</span>}
               </button>

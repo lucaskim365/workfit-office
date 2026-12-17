@@ -577,6 +577,7 @@ export default function MobileChatThread() {
       {showMembers && room && (
         <MobileMemberSheet
           memberIds={room.members}
+          me={me}
           plRoles={plRoles}
           onClose={() => setShowMembers(false)}
           onPick={(userId, name) => {
