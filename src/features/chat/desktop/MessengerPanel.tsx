@@ -1,7 +1,7 @@
 import { useAuthz } from '@/features/authz/useAuthz';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { useCanDesignate } from '@/features/auth/useCanDesignate';
-import type { MouseEvent, PointerEvent, ReactNode, WheelEvent } from 'react';
+import type { MouseEvent, MutableRefObject, PointerEvent, ReactNode, WheelEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, X, Pencil, Download, MoreVertical, MessageSquare } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -18,7 +18,7 @@ import { isSameMinute, processMessageBundles, isGroupedWithPrevious, bubbleMessa
 import { useChatThread, useMarkRead, useUpdateMessageReactions, useDeleteMessage, usePrefetchChatThread, useRoomFiles, CHAT_THREAD_KEY } from '@/features/chat/useChatThread';
 import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { type MentionCandidate } from '@/features/chat/rich/ChatRichEditor';
-import { RichEditBox, type EditBoxSize } from '@/features/chat/rich/RichEditBox';
+import { RichEditBox, type EditAttach, type EditBoxSize } from '@/features/chat/rich/RichEditBox';
 import { ChatComposer, type ChatComposerHandle } from '@/features/chat/ChatComposer';
 import { OutboxBubbles } from '@/features/chat/OutboxBubbles';
 import { useFailedOutboxRooms } from '@/features/chat/chatOutbox';
@@ -738,6 +738,8 @@ function MessengerThread({
   }, [room.members, users]);
 
   const [isDragging, setIsDragging] = useState(false);
+  /** 수정 창이 열려 있으면 그 창의 파일 넣기 — 끌어놓은 파일을 입력창이 아니라 수정 중인 메시지에 넣는다 */
+  const editAttachRef = useRef<EditAttach | null>(null);
   const handleDragOver = (e: React.DragEvent) => {
     if (readonly) return;
     e.preventDefault();
@@ -752,7 +754,8 @@ function MessengerThread({
     setIsDragging(false);
 
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      composerRef.current?.attachFiles(e.dataTransfer.files);
+      if (editAttachRef.current) editAttachRef.current(e.dataTransfer.files);
+      else composerRef.current?.attachFiles(e.dataTransfer.files);
     }
   };
 
@@ -865,7 +868,8 @@ function MessengerThread({
     if (imageFiles.length > 0) {
       e.preventDefault();
       e.stopPropagation();
-      composerRef.current?.attachFiles(imageFiles);
+      if (editAttachRef.current) editAttachRef.current(imageFiles);
+      else composerRef.current?.attachFiles(imageFiles);
     }
   };
 
@@ -895,7 +899,7 @@ function MessengerThread({
           className="absolute inset-0 z-[60] flex flex-col items-center justify-center bg-[#f2f8fc]/95 backdrop-blur-xs border-2 border-dashed border-amber m-2 rounded-2xl"
         >
           <Download size={32} className="text-amber mb-2" />
-          <div className="text-[0.8125rem] font-extrabold text-[#1c2536]">여기에 파일을 놓아 전송</div>
+          <div className="text-[0.8125rem] font-extrabold text-[#1c2536]">{editingMsgId ? '여기에 파일을 놓아 수정 중인 메시지에 넣기' : '여기에 파일을 놓아 전송'}</div>
           <div className="text-[0.65625rem] text-ink3 mt-1">최대 {Math.floor(MAX_ATTACHMENT_BYTES / 1024 / 1024)}MB</div>
         </div>
       )}
@@ -1243,6 +1247,7 @@ function MessengerThread({
                     onJumpToMessage={jumpToMessage}
                     isEditing={editingMsgId === m.id}
                     mentionMembers={mentionCandidates}
+                    editAttachRef={editAttachRef}
                     onStartEdit={() => setEditingMsgId(m.id)}
                     onCancelEdit={() => setEditingMsgId(null)}
                     onToggleEmoji={handleToggleEmoji}
@@ -1744,6 +1749,7 @@ function MessageBubble({
   onJumpToMessage,
   isEditing,
   mentionMembers,
+  editAttachRef,
   onStartEdit: _onStartEdit,
   onCancelEdit,
   onContextMenu,
@@ -1765,6 +1771,7 @@ function MessageBubble({
   isEditing: boolean;
   /** 수정 창의 @멘션 후보 — 입력창과 같게 */
   mentionMembers?: MentionCandidate[];
+  editAttachRef?: MutableRefObject<EditAttach | null>;
   onStartEdit: () => void;
   onCancelEdit: () => void;
   onContextMenu: (e: React.MouseEvent) => void;
@@ -1811,7 +1818,7 @@ function MessageBubble({
   let body: ReactNode;
   if (isEditing) {
     // 글·서식 메시지 모두 입력창과 같은 편집기로 — 사진·파일 추가·빼기, 말풍선 크기로 연다
-    body = <RichEditBox message={m} onDone={onCancelEdit} fitTo={editSizeRef.current} members={mentionMembers} />;
+    body = <RichEditBox message={m} onDone={onCancelEdit} fitTo={editSizeRef.current} members={mentionMembers} attachRef={editAttachRef} />;
   } else if (m.type === 'image' && att) {
     body = (
       <div className="flex flex-col gap-1.5" onContextMenu={handleContextMenu}>

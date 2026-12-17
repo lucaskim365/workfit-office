@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type MutableRefObject } from 'react';
 import { Paperclip, X } from 'lucide-react';
 import { useEditMessage, useEditRich } from '@/features/chat/useChatThread';
 import { ChatRichEditor, type ChatRichEditorHandle, type MentionCandidate } from '@/features/chat/rich/ChatRichEditor';
@@ -28,6 +28,9 @@ const MIN_EDIT_HEIGHT = 60;
 /** 사진이 많은 말풍선이라도 편집 영역은 이 높이까지만 늘리고 안에서 넘겨 본다 */
 const MAX_EDIT_HEIGHT = 480;
 
+/** 수정 창에 파일을 넣는 함수 — 대화 화면이 끌어놓은 파일을 수정 중인 메시지로 보낼 때 쓴다 */
+export type EditAttach = (files: FileList | File[]) => void;
+
 /** 새로 붙인 파일(사진이 아닌 것 — 사진은 본문 커서 자리에 들어간다) */
 interface StagedFile {
   id: string;
@@ -39,6 +42,7 @@ interface StagedFile {
  * - 사진·파일은 처음 보낼 때처럼: 📎·붙여넣기·끌어놓기로 더하고, 본문 사진은 지우면 빠진다. 파일은 목록에서 뺀다.
  * - 평문 메시지도 여기서 고친다. 글만 고치면 평문 그대로 저장하고, 꾸밈·사진·파일이 생기면 서식 메시지로 바꾼다.
  * - fitTo — 수정을 누른 말풍선의 크기. 수정 창을 그 크기로 연다(너무 좁으면 MIN_EDIT_WIDTH).
+ * - attachRef — 열려 있는 동안 파일 넣는 함수를 걸어 둔다. 대화 화면 어디에 끌어놓아도 입력창이 아니라 이 수정 창에 들어가게.
  */
 export function RichEditBox({
   message,
@@ -46,6 +50,7 @@ export function RichEditBox({
   variant = 'desktop',
   fitTo,
   members,
+  attachRef,
 }: {
   message: ChatMessage;
   onDone: () => void;
@@ -53,6 +58,7 @@ export function RichEditBox({
   fitTo?: EditBoxSize | null;
   /** @멘션 후보 — 입력창과 같게 */
   members?: MentionCandidate[];
+  attachRef?: MutableRefObject<EditAttach | null>;
 }) {
   const editorRef = useRef<ChatRichEditorHandle>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -101,6 +107,12 @@ export function RichEditBox({
     if (images.length) editorRef.current?.insertImages(images);
     if (others.length) setStaged((prev) => [...prev, ...others]);
   };
+  // 열려 있는 동안만 걸어 두고, 닫히면 비운다(끌어놓기가 다시 입력창으로 가게)
+  useEffect(() => {
+    if (!attachRef) return;
+    attachRef.current = attachFiles;
+    return () => { attachRef.current = null; };
+  });
   const onPickFile = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.length) attachFiles(e.target.files);
     e.target.value = '';
