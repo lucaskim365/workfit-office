@@ -23,7 +23,7 @@ function InfoTooltip({ text }: { text: string }) {
       </button>
 
       {visible && (
-        <div className="absolute right-0 top-full mt-1 z-[9999] w-[11.875rem] rounded-lg border border-border bg-panel shadow-2xl p-2.5 text-[0.65625rem] text-ink2 leading-relaxed pointer-events-none break-keep">
+        <div className="absolute right-0 bottom-full mb-1 z-[9999] w-[11.875rem] rounded-lg border border-border bg-panel shadow-2xl p-2.5 text-[0.65625rem] text-ink2 leading-relaxed pointer-events-none break-keep">
           {text}
         </div>
       )}
@@ -306,7 +306,7 @@ export function DraftRecipientSection({
   const excludeRecipientIds = new Set((recipients || []).map((r) => r.id));
 
   return (
-    <div className="rounded-xl border border-border bg-panel-alt/30 overflow-hidden">
+    <div className="rounded-xl border border-border bg-panel-alt/30">
       {/* 섹션 헤더 */}
       <div className="px-3 pt-2.5 pb-2 border-b border-border/60 flex items-center justify-between">
         <span className="text-[0.71875rem] font-bold text-ink2 flex items-center gap-1.5">
