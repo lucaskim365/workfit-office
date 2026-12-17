@@ -36,6 +36,18 @@ test('최근 값만 본다 — 기기 시계가 도중에 맞춰지면 따라간
   assert.equal(serverClockOffsetMs(), 0);
 });
 
+test('기기 시계가 갑자기 바뀌면 다음 한 번으로 바로 따라간다 — 옛 값이 더 빠른 응답이었어도', () => {
+  observeServerTime(iso(T + 5 + 3000), T, T + 10); // 3초 느림, 아주 빠른 응답
+  observeServerTime(iso(T + 100), T, T + 200); // 시계를 맞춘 뒤: 차이 없음, 느린 응답
+  assert.equal(serverClockOffsetMs(), 0);
+});
+
+test('오차 범위 안의 흔들림은 시계가 바뀐 것으로 보지 않는다 — 더 빠른 응답의 값을 지킨다', () => {
+  observeServerTime(iso(T + 10 + 3000), T, T + 20);
+  observeServerTime(iso(T + 400 + 3000), T, T + 600); // 느린 응답이라 100ms 어긋나 보임
+  assert.equal(serverClockOffsetMs(), 3000);
+});
+
 test('저장 형식 — 초 단위 로컬 시각 문자열', () => {
   const d = new Date(2026, 11, 17, 9, 5, 7, 900);
   assert.equal(localIsoOf(d.getTime()), '2026-12-17T09:05:07');

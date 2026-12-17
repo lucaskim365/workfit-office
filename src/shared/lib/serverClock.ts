@@ -24,6 +24,9 @@ const KEEP = 8;
 /** 이보다 오래 걸린 응답은 버린다(오차가 너무 크다) */
 const MAX_RTT_MS = 3000;
 
+/** 시계가 바뀌었다고 볼 때 오차 범위에 더하는 여유 — 서버가 응답을 만드는 데 쓰는 시간 몫 */
+const JUMP_MARGIN_MS = 100;
+
 let samples: Sample[] = [];
 
 /** 서버 응답 하나로 시계 차이를 잰다. serverIso: 서버가 쓴 시각, sentAt·receivedAt: 기기 시계(ms) */
@@ -32,13 +35,21 @@ export function observeServerTime(serverIso: unknown, sentAt: number, receivedAt
   const server = Date.parse(serverIso);
   const rtt = receivedAt - sentAt;
   if (Number.isNaN(server) || rtt < 0 || rtt > MAX_RTT_MS) return;
-  samples = [...samples.slice(-(KEEP - 1)), { rtt, offset: server - (sentAt + receivedAt) / 2 }];
+  const next: Sample = { rtt, offset: server - (sentAt + receivedAt) / 2 };
+  // 잰 값의 오차는 왕복 시간의 절반까지다 — 새 값이 지금 쓰는 값과 그 범위를 넘어 다르면 기기 시계가 바뀐 것
+  // (윈도우 시간 동기화 · 사용자가 시각을 고침)이라 옛 값을 버리고 새로 시작한다
+  const best = bestSample();
+  const moved = best !== null && Math.abs(next.offset - best.offset) > (next.rtt + best.rtt) / 2 + JUMP_MARGIN_MS;
+  samples = moved ? [next] : [...samples.slice(-(KEEP - 1)), next];
+}
+
+function bestSample(): Sample | null {
+  return samples.length ? samples.reduce((best, s) => (s.rtt < best.rtt ? s : best)) : null;
 }
 
 /** 서버 − 기기 (ms). 못 쟀으면 0 */
 export function serverClockOffsetMs(): number {
-  if (!samples.length) return 0;
-  return Math.round(samples.reduce((best, s) => (s.rtt < best.rtt ? s : best)).offset);
+  return Math.round(bestSample()?.offset ?? 0);
 }
 
 /** 서버 기준 지금(ms) */
