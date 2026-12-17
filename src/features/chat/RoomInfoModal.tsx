@@ -4,6 +4,7 @@ import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { useSaveRoomInfo } from '@/features/chat/useChatRooms';
 import { canEditRoomInfo, roomAvatar, roomInfoAccess, roomInfoChangeOf, type RoomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import { bizYearChoices } from '@/domain/chatRoom/projectFilter';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { useUsers } from '@/features/user/useUsers';
 
@@ -12,8 +13,12 @@ export interface RoomInfoValues {
   name: string;
   kind: 'group' | 'project';
   photo: File | null | undefined;
-  /** 과제방 담당 PL(users.id). 빈 문자열 = 지정 안 함. 고를 사람 목록(plCandidates)을 안 준 창에서는 없다 */
+  /** 과제방 총괄PL(users.id). 빈 문자열 = 지정 안 함. 고를 사람 목록(plCandidates)을 안 준 창에서는 PL 칸이 없다 */
   plId?: string;
+  /** 과제방 개발PL(users.id) 여러 명 */
+  devPlIds?: string[];
+  /** 과제방 사업 연도. 빈 문자열 = 지정 안 함 */
+  bizYear: string;
 }
 
 /** PL 로 고를 수 있는 사람 — 이 방 참여자 */
@@ -24,24 +29,28 @@ export interface PlCandidate {
 }
 
 /**
- * PL 후보 — 참여자 중 재직자, 이름 순. keepId(이미 지정된 PL)는 퇴직했거나 방에 없어도 남긴다
+ * PL 후보 — 참여자 중 재직자, 이름 순. keepIds(이미 지정된 PL)는 퇴직했거나 방에 없어도 남긴다
  * — 고르는 칸이 '지정 안 함'으로 잘못 보이지 않게.
  */
 export function plCandidatesOf(
   memberIds: string[],
   users: { id: string; name: string; position?: string | null; status?: string }[],
-  keepId = '',
+  keepIds: string[] = [],
 ): PlCandidate[] {
   const list = memberIds
     .map((id) => users.find((u) => u.id === id))
-    .filter((u): u is NonNullable<typeof u> => !!u && (u.status === '사용' || u.id === keepId))
+    .filter((u): u is NonNullable<typeof u> => !!u && (u.status === '사용' || keepIds.includes(u.id)))
     .map((u) => ({ id: u.id, label: [u.name, u.position].filter(Boolean).join(' ') }))
     .sort((a, b) => a.label.localeCompare(b.label, 'ko'));
-  if (keepId && !list.some((c) => c.id === keepId)) {
+  for (const keepId of keepIds) {
+    if (list.some((c) => c.id === keepId)) continue;
     list.push({ id: keepId, label: `${users.find((u) => u.id === keepId)?.name ?? '알 수 없음'} (방에 없음)` });
   }
   return list;
 }
+
+const SELECT_CLASS =
+  'w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-[#4ea8de] disabled:bg-panel-alt disabled:text-ink2 disabled:opacity-100';
 
 /** 만들기 화면에서 새 방 미리보기 색(방 색은 만들 때 정해진다) */
 const NEW_ROOM_COLOR = '#4ea8de';
@@ -49,7 +58,7 @@ const NEW_ROOM_COLOR = '#4ea8de';
 const PREVIEW_SETTLE_MS = 500;
 
 /**
- * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름). 과제방은 담당 PL 도(선택).
+ * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름). 과제방은 총괄PL·개발PL·사업 연도도(선택).
  * PC는 가운데 창(dialog), 휴대폰은 아래에서 올라오는 창(sheet). 항목과 규칙은 같다.
  * 권한이 없는 칸은 잠기고, 아무것도 못 바꾸면 보기 전용으로 열린다.
  */
@@ -83,6 +92,11 @@ export function RoomInfoModal({
   const [photo, setPhoto] = useState<File | null | undefined>(undefined);
   // 저장된 값 그대로 — 방을 나간 PL 도 그대로 두어야 이름만 고칠 때 PL 을 지우지 않는다(후보에 '방에 없음'으로 보인다)
   const [plId, setPlId] = useState(room?.plId ?? '');
+  const [pickedDevPls, setPickedDevPls] = useState<string[]>(room?.devPlIds ?? []);
+  // 총괄PL 로 고른 사람은 개발PL 에서 뺀다
+  const devPlIds = pickedDevPls.filter((id) => id !== plId);
+  const toggleDevPl = (id: string) => setPickedDevPls((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const [bizYear, setBizYear] = useState(room?.bizYear ?? '');
   const showPl = kind === 'project' && !!plCandidates;
   const fileRef = useRef<HTMLInputElement>(null);
   const isDept = room?.type === 'dept';
@@ -156,8 +170,8 @@ export function RoomInfoModal({
       return;
     }
     submittedRef.current = true;
-    // 일반 대화방이면 PL 을 지우는 규칙은 roomInfoChangeOf 가 맡는다
-    onSubmit({ name: name.trim(), kind, photo, plId: plCandidates ? plId : undefined });
+    // 일반 대화방이면 PL·사업 연도를 지우는 규칙은 roomInfoChangeOf 가 맡는다
+    onSubmit({ name: name.trim(), kind, photo, plId: plCandidates ? plId : undefined, devPlIds: plCandidates ? devPlIds : undefined, bizYear });
   };
 
   const sheet = variant === 'sheet';
@@ -175,7 +189,7 @@ export function RoomInfoModal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative w-full bg-panel shadow-xl ${sheet ? 'rounded-t-2xl px-5 pt-4' : 'max-w-sm rounded-xl px-5 pt-4'}`}
+        className={`relative max-h-[92dvh] w-full overflow-y-auto bg-panel shadow-xl ${sheet ? 'rounded-t-2xl px-5 pt-4' : 'max-w-sm rounded-xl px-5 pt-4'}`}
         style={sheet ? { paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' } : { paddingBottom: '1rem' }}
       >
         {dragging && (
@@ -256,20 +270,63 @@ export function RoomInfoModal({
           {isDept && <div className="mt-1 text-[0.6875rem] text-ink3">부서방 이름은 부서 이름을 따라갑니다.</div>}
         </div>
 
-        {/* 담당 PL — 과제방만, 참여자 중 한 명(선택) */}
+        {/* 사업 연도 — 과제방만(선택). 목록에서 연도별로 골라 볼 때 쓴다 */}
+        {kind === 'project' && !isDept && (
+          <div className="mb-4">
+            <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">사업 연도 <span className="font-normal text-ink3">(선택)</span></div>
+            <select
+              value={bizYear}
+              onChange={(e) => setBizYear(e.target.value)}
+              disabled={!access.pl || pending}
+              aria-label="사업 연도"
+              className={SELECT_CLASS}
+            >
+              <option value="">지정 안 함</option>
+              {bizYearChoices(new Date().getFullYear(), room?.bizYear).map((y) => <option key={y} value={y}>{y}년</option>)}
+            </select>
+          </div>
+        )}
+
+        {/* 총괄PL — 과제방만, 참여자 중 한 명(선택) */}
         {showPl && (
           <div className="mb-4">
-            <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">담당 PL <span className="font-normal text-ink3">(선택)</span></div>
+            <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">총괄PL <span className="font-normal text-ink3">(선택)</span></div>
             <select
               value={plId}
               onChange={(e) => setPlId(e.target.value)}
               disabled={!access.pl || pending}
-              aria-label="담당 PL"
-              className="w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-[#4ea8de] disabled:bg-panel-alt disabled:text-ink2 disabled:opacity-100"
+              aria-label="총괄PL"
+              className={SELECT_CLASS}
             >
               <option value="">지정 안 함</option>
               {plCandidates!.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
+          </div>
+        )}
+
+        {/* 개발PL — 과제방만, 참여자 중 여러 명(선택). 누르면 켜지고 다시 누르면 꺼진다 */}
+        {showPl && (
+          <div className="mb-4">
+            <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">개발PL <span className="font-normal text-ink3">(선택 · 여러 명)</span></div>
+            <div role="group" aria-label="개발PL" className="content-scroll flex max-h-[7.5rem] flex-wrap gap-1.5 overflow-y-auto rounded-lg border border-border-hi p-2">
+              {plCandidates!.filter((c) => c.id !== plId).map((c) => {
+                const on = devPlIds.includes(c.id);
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={!access.pl || pending}
+                    onClick={() => toggleDevPl(c.id)}
+                    className={`rounded-full border px-2.5 py-1 text-[0.75rem] font-semibold ${
+                      on ? 'border-emerald-600 bg-emerald-100 text-emerald-700' : 'border-border text-ink2 enabled:hover:bg-panel-alt'
+                    }`}
+                  >
+                    {on ? '✓ ' : ''}{c.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
@@ -324,7 +381,7 @@ export function EditRoomInfoModal({
   const [opened] = useState(room);
   const access = roomInfoAccess(opened, me, isAdmin);
   // PL 후보 — 지금 참여자(그사이 초대된 사람도 고를 수 있게 최신 방 기준)
-  const plCandidates = useMemo(() => plCandidatesOf(room.members, users, opened.plId), [room.members, users, opened.plId]);
+  const plCandidates = useMemo(() => plCandidatesOf(room.members, users, [opened.plId, ...opened.devPlIds].filter(Boolean)), [room.members, users, opened]);
 
   const onSubmit = async (v: RoomInfoValues) => {
     const change = roomInfoChangeOf(opened, access, { ...v, photo: v.photo ? 'set' : v.photo === null ? 'clear' : 'keep' });
@@ -333,8 +390,8 @@ export function EditRoomInfoModal({
       return;
     }
     try {
-      const plName = change.pl ? users.find((u) => u.id === change.pl)?.name ?? '' : '';
-      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, userName: meName, plName });
+      const nameOf = (id: string) => users.find((u) => u.id === id)?.name ?? '';
+      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, userName: meName, nameOf });
       onClose();
     } catch (e) {
       window.alert(`방 정보를 저장하지 못했습니다: ${(e as Error)?.message || e}`);

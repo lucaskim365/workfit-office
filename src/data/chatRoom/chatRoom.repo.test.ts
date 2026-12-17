@@ -200,10 +200,27 @@ test('초대하면 새로 들어온 사람만 초대 시각이 적히고, 다시
   assert.deepEqual(Object.keys((await find('RM-JOIN')).joinedAt), ['M4']); // 나간 사람 기록은 치운다
 });
 
-test('내보내기 — 방장·담당 PL·관리자만, 다른 참여자는 저장 단계에서도 거부된다', async () => {
+test('개발PL·사업 연도 — 참여자 중에서만, 다른 저장이 지우지 않으며, 일반 대화방이 되면 함께 지운다', async () => {
+  await save({ id: 'RM-PL3', type: 'project', members: ['N1', 'N2', 'N3'], createdBy: 'N1' });
+  await chatRoomRepo.updateInfo('RM-PL3', { plId: 'N1', devPls: { add: ['N1', 'N2', 'N3'], remove: [] }, bizYear: '2027' });
+  await chatRoomRepo.addMembers('RM-PL3', ['N4']);
+  let room = await find('RM-PL3');
+  assert.deepEqual([room.plId, room.devPlIds, room.bizYear], ['N1', ['N2', 'N3'], '2027']);
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PL3', { devPls: { add: ['NOT-MEMBER'], remove: [] } }));
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PL3', { bizYear: '27' }));
+  await chatRoomRepo.leave('RM-PL3', 'N3');
+  await chatRoomRepo.updateInfo('RM-PL3', { devPls: { add: ['N4'], remove: ['N2'] } }); // 바뀐 사람만 — 방을 나간 N3 은 그대로
+  assert.deepEqual((await find('RM-PL3')).devPlIds, ['N3', 'N4']);
+  await chatRoomRepo.updateInfo('RM-PL3', { type: 'group' });
+  room = await find('RM-PL3');
+  assert.deepEqual([room.plId, room.devPlIds, room.bizYear], ['', [], '']);
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PL3', { bizYear: '2027' }));
+});
+
+test('내보내기 — 방장·PL·관리자만, 다른 참여자는 저장 단계에서도 거부된다', async () => {
   await save({ id: 'RM-KICK', type: 'project', members: ['M1', 'M2', 'M3', 'M4', 'M5'], createdBy: 'M1' });
   await chatRoomRepo.updateInfo('RM-KICK', { plId: 'M2' });
-  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M3', isAdmin: false }, 'M4'), /방장·담당 PL·관리자만/);
+  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M3', isAdmin: false }, 'M4'), /방장·PL·관리자만/);
   await chatRoomRepo.kick('RM-KICK', { id: 'M1', isAdmin: false }, 'M4');
   await chatRoomRepo.kick('RM-KICK', { id: 'M2', isAdmin: false }, 'M5');
   assert.deepEqual((await find('RM-KICK')).members, ['M1', 'M2', 'M3']);

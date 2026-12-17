@@ -44,11 +44,15 @@ export const chatRoomSchema = z.object({
    */
   photoUrl: z.string().default(''),
   /**
-   * 과제방 담당 PL(users.id). 빈 문자열 = 지정 안 함(선택 지정). 과제방에서만 쓴다.
+   * 과제방 총괄PL(users.id) — 한 명. 빈 문자열 = 지정 안 함(선택 지정). 과제방에서만 쓴다.
    * 방장·관리자가 방 정보에서 지정한다. photoUrl 처럼 patch 로만 쓴다.
-   * 보여 줄 때는 roomPlId 로 — 방을 나간 사람은 PL 로 보이지 않는다.
+   * 보여 줄 때는 roomPlRoles 로 — 방을 나간 사람은 PL 로 보이지 않는다.
    */
   plId: z.string().default(''),
+  /** 과제방 개발PL(users.id) — 여러 명. 총괄PL 과 겹치지 않는다. plId 와 같은 규칙(선택 지정, patch 로만) */
+  devPlIds: z.array(z.string()).default([]),
+  /** 과제방 사업 연도('2027'). 빈 문자열 = 지정 안 함. 방을 만든 해와 다를 수 있어 사람이 고른다. patch 로만 쓴다 */
+  bizYear: z.string().default(''),
   /**
    * 나중에 초대된 사람의 초대 시각(users.id → 메시지 at 과 같은 형식). 처음부터 있던 사람은 없다.
    * 초대 전 메시지를 안 읽음으로 세지 않는 데 쓴다. photoUrl 처럼 patch 로만 쓴다.

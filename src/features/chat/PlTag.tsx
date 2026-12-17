@@ -1,4 +1,12 @@
-/** 과제방 담당 PL 표시 — 참여자 이름 옆 작은 [PL] */
-export function PlTag() {
-  return <span className="shrink-0 rounded bg-emerald-100 px-1 text-[0.625rem] font-bold text-emerald-700">PL</span>;
+import { PL_ROLE_LABEL, type PlRole } from '@/domain/chatRoom/roomKinds';
+
+const TONE: Record<PlRole, string> = {
+  lead: 'bg-emerald-600 text-white',
+  dev: 'bg-emerald-100 text-emerald-700',
+};
+
+/** 과제방 PL 표시 — 이름 옆 작은 [총괄PL]·[개발PL]. PL 이 아니면 아무것도 그리지 않는다 */
+export function PlTag({ role }: { role: PlRole | undefined }) {
+  if (!role) return null;
+  return <span className={`shrink-0 rounded px-1 text-[0.625rem] font-bold ${TONE[role]}`}>{PL_ROLE_LABEL[role]}</span>;
 }

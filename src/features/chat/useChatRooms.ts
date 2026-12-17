@@ -84,11 +84,11 @@ async function uploadRoomPhoto(roomId: string, file: File): Promise<string> {
   return url;
 }
 
-/** 새 단체방·과제방 — 방을 만든 뒤 사진을 올리고 PL(과제방)을 지정한다. 둘이 실패해도 방은 남고, photoError·plError 로 알린다. */
+/** 새 단체방·과제방 — 방을 만든 뒤 사진을 올리고 PL·사업 연도(과제방)를 지정한다. 둘이 실패해도 방은 남고, photoError·plError 로 알린다. */
 export function useCreateGroupRoom() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ photo, plId, ...input }: CreateRoomInput & { photo?: File | null; plId?: string }) => {
+    mutationFn: async ({ photo, plId, devPlIds, bizYear, ...input }: CreateRoomInput & { photo?: File | null; plId?: string; devPlIds?: string[]; bizYear?: string }) => {
       const room = await chatRoomRepo.create(input);
       let photoError: string | null = null;
       if (photo) {
@@ -99,9 +99,9 @@ export function useCreateGroupRoom() {
         }
       }
       let plError: string | null = null;
-      if (plId && input.type === 'project') {
+      if (input.type === 'project' && (plId || devPlIds?.length || bizYear)) {
         try {
-          await chatRoomRepo.updateInfo(room.id, { plId });
+          await chatRoomRepo.updateInfo(room.id, { plId, devPls: { add: devPlIds ?? [], remove: [] }, bizYear });
         } catch (e) {
           plError = (e as Error)?.message || String(e);
         }
@@ -121,25 +121,25 @@ export interface SaveRoomInfoVars {
   /** change.photo === 'set' 일 때 올릴 사진 */
   photoFile?: File | null;
   userName: string;
-  /** change.pl 로 새로 지정한 사람 이름(안내 한 줄에 쓴다) */
-  plName?: string;
+  /** users.id → 이름(PL 지정 안내에 쓴다) */
+  nameOf: (id: string) => string;
 }
 
 /**
- * 방 정보 저장(이름·종류·사진·PL) — 바뀐 것만 한 번에 저장한다. 이름·종류·PL 이 바뀌면 대화방에 한 줄씩 남기고, 사진만 바꾸면 남기지 않는다.
+ * 방 정보 저장(이름·종류·사진·PL·사업 연도) — 바뀐 것만 한 번에 저장한다. 이름·종류·PL 이 바뀌면 대화방에 한 줄씩 남기고, 사진·연도만 바꾸면 남기지 않는다.
  */
 export function useSaveRoomInfo() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, change, photoFile, userName, plName }: SaveRoomInfoVars) => {
+    mutationFn: async ({ roomId, change, photoFile, userName, nameOf }: SaveRoomInfoVars) => {
       let photoUrl: string | undefined;
       if (change.photo === 'set') {
         if (!photoFile) throw new Error('올릴 사진이 없습니다.');
         photoUrl = await uploadRoomPhoto(roomId, photoFile);
       } else if (change.photo === 'cleared') photoUrl = '';
-      await chatRoomRepo.updateInfo(roomId, { name: change.name, type: change.kind, photoUrl, plId: change.pl });
+      await chatRoomRepo.updateInfo(roomId, { name: change.name, type: change.kind, photoUrl, plId: change.pl, devPls: change.devPls, bizYear: change.year });
       // 방 정보는 이미 바뀌었다 — 안내 메시지가 실패해도 실패로 알리지 않는다
-      for (const text of [describeRoomInfoChange(userName, change), describeRoomPlChange(userName, change, plName ?? '')]) {
+      for (const text of [describeRoomInfoChange(userName, change), ...describeRoomPlChange(userName, change, nameOf)]) {
         if (!text) continue;
         try {
           await postRoomNotice(roomId, text);

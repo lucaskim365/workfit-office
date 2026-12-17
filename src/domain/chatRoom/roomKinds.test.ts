@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canKickMembers, describeRoomInfoChange, describeRoomPlChange, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, roomPlId, unreadByFilter } from './roomKinds';
+import { canKickMembers, describeRoomInfoChange, describeRoomPlChange, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, roomPlId, roomPlRoles, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -97,11 +97,33 @@ test('방 정보 창 — PL 은 과제방에서만, 바뀌었을 때만 저장�
 });
 
 test('PL 안내 — 지정·해제만 알리고, 일반 대화방으로 바꾸며 지워진 것은 알리지 않는다', () => {
-  assert.equal(describeRoomPlChange('홍길동', {}, ''), null);
-  assert.equal(describeRoomPlChange('홍길동', { pl: 'B' }, '김철수'), '홍길동님이 김철수님을 PL로 지정했습니다');
-  assert.equal(describeRoomPlChange('홍길동', { pl: '' }, ''), '홍길동님이 PL 지정을 해제했습니다');
-  assert.equal(describeRoomPlChange('홍길동', { kind: 'group', pl: '' }, ''), null);
-  assert.equal(describeRoomPlChange('홍길동', { kind: 'project', pl: 'B' }, '김철수'), '홍길동님이 김철수님을 PL로 지정했습니다');
+  const nameOf = (id: string) => ({ B: '김철수', C: '이영희' })[id] ?? '';
+  assert.deepEqual(describeRoomPlChange('홍길동', {}, nameOf), []);
+  assert.deepEqual(describeRoomPlChange('홍길동', { pl: 'B' }, nameOf), ['홍길동님이 김철수님을 총괄PL로 지정했습니다']);
+  assert.deepEqual(describeRoomPlChange('홍길동', { pl: '', devPls: { add: ['B', 'C'], remove: [] } }, nameOf), [
+    '홍길동님이 총괄PL 지정을 해제했습니다',
+    '홍길동님이 김철수님, 이영희님을 개발PL로 지정했습니다',
+  ]);
+  assert.deepEqual(describeRoomPlChange('홍길동', { kind: 'group', pl: '', devPls: { add: [], remove: ['B'] } }, nameOf), []);
+  assert.deepEqual(describeRoomPlChange('홍길동', { devPls: { add: [], remove: ['C'] } }, nameOf), ['홍길동님이 이영희님의 개발PL 지정을 해제했습니다']);
+  assert.deepEqual(describeRoomPlChange('홍길동', { pl: 'B', devPls: { add: [], remove: ['B'] } }, nameOf), ['홍길동님이 김철수님을 총괄PL로 지정했습니다']);
+});
+
+test('개발PL·사업 연도 — 바뀐 것만 저장하고, 총괄PL 은 개발PL 에서 빠지며, 일반 대화방이 되면 지운다', () => {
+  const room = { type: 'project' as const, name: '해찬_정부일반', photoUrl: '', plId: 'A', devPlIds: ['B', 'C'], bizYear: '2027' };
+  const v = { name: room.name, kind: 'project' as const, photo: 'keep' as const, plId: 'A' };
+  assert.deepEqual(roomInfoChangeOf(room, all, v), {}, '안 준 칸은 그대로');
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, devPlIds: ['C', 'B'], bizYear: '2027' }), {}, '순서만 다르면 그대로');
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, devPlIds: ['B'], bizYear: '2026' }), { devPls: { add: [], remove: ['C'] }, year: '2026' });
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, plId: 'B' }), { pl: 'B', devPls: { add: [], remove: ['B'] } });
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, kind: 'group' }), { kind: 'group', pl: '', devPls: { add: [], remove: ['B', 'C'] }, year: '' });
+  assert.deepEqual(roomInfoChangeOf(room, { ...all, pl: false }, { ...v, devPlIds: [], bizYear: '' }), {}, '권한이 없으면 뺀다');
+});
+
+test('과제방 PL 역할 — 방에 있는 사람만, 총괄PL 이 먼저', () => {
+  const room = { type: 'project' as const, members: ['A', 'B'], plId: 'A', devPlIds: ['A', 'B', 'GONE'] };
+  assert.deepEqual(roomPlRoles(room), { A: 'lead', B: 'dev' });
+  assert.deepEqual(roomPlRoles({ ...room, type: 'group' }), {});
 });
 
 test('방 정보 창 — PL 이 방을 나간 뒤 이름만 고쳐도 저장된 PL 을 지우지 않는다', () => {
@@ -110,8 +132,8 @@ test('방 정보 창 — PL 이 방을 나간 뒤 이름만 고쳐도 저장된 
 });
 
 test('내보내기 권한 — 방장·과제방 PL·관리자만', () => {
-  const room = { type: 'project' as const, members: ['A', 'B', 'C'], plId: 'B', createdBy: 'A' };
-  assert.deepEqual(['A', 'B', 'C'].map((id) => canKickMembers(room, id, false)), [true, true, false]);
+  const room = { type: 'project' as const, members: ['A', 'B', 'C', 'D'], plId: 'B', devPlIds: ['D'], createdBy: 'A' };
+  assert.deepEqual(['A', 'B', 'C', 'D'].map((id) => canKickMembers(room, id, false)), [true, true, false, true]);
   assert.equal(canKickMembers({ ...room, type: 'group' }, 'B', false), false); // 일반 대화방에는 PL 이 없다
   assert.equal(canKickMembers({ ...room, members: ['A', 'C'] }, 'B', false), false); // 방을 나간 PL
   assert.equal(canKickMembers({ ...room, plId: '', createdBy: '' }, '', false), false);

@@ -22,6 +22,8 @@ import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { useAuthz } from '@/features/authz/useAuthz';
+import { ProjectFilterBar, projectEmptyText, useProjectFilter } from '@/features/chat/ProjectFilterBar';
+import { matchesProjectFilter } from '@/domain/chatRoom/projectFilter';
 import { RoomTag } from '@/features/chat/RoomTag';
 
 /** 모바일 채팅방 목록 — 검색·상대 이름·상단 고정·숨김·새 대화. */
@@ -46,8 +48,10 @@ export default function MobileChatList() {
   /** 목록 위 거르기 칩 — 과제방이 하나라도 있을 때만 보인다 */
   const [roomFilter, setRoomFilter] = useState<RoomFilter>('all');
   const hiddenIds = useHiddenRooms(me);
+  const shownRooms = rooms.filter((r) => !hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0);
+  const { filter: projectFilter, setFilter: setProjectFilter, years: projectYears } = useProjectFilter(me, shownRooms);
   // 숨긴 과제방만 있으면 칩을 보이지 않는다 / 마지막 과제방이 풀리면 [전체]로 돌아간다
-  const hasProjectRooms = rooms.some((r) => isProjectRoom(r) && (!hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0));
+  const hasProjectRooms = shownRooms.some(isProjectRoom);
   useEffect(() => {
     if (!hasProjectRooms) setRoomFilter('all');
   }, [hasProjectRooms]);
@@ -97,7 +101,8 @@ export default function MobileChatList() {
   const sortedRooms = useMemo(() => {
     const visible = rooms
       .filter((r) => !hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0)
-      .filter((r) => !hasProjectRooms || matchesRoomFilter(r, roomFilter));
+      .filter((r) => !hasProjectRooms || matchesRoomFilter(r, roomFilter))
+      .filter((r) => roomFilter !== 'project' || matchesProjectFilter(r, { mine: projectFilter.mine, year: projectFilter.year }, me));
     const named = visible.map((r) => ({ ...r, displayName: getRoomDisplayName(r, me, users) }));
     const filtered = kw ? named.filter((r) => r.displayName.toLowerCase().includes(kw)) : named;
     const byRecent = [...filtered].sort((a, b) => {
@@ -106,7 +111,7 @@ export default function MobileChatList() {
       return bt - at;
     });
     return sortPinnedFirst(byRecent, pinnedIds);
-  }, [rooms, hiddenIds, unread, users, me, kw, pinnedIds, hasProjectRooms, roomFilter]);
+  }, [rooms, hiddenIds, unread, users, me, kw, pinnedIds, hasProjectRooms, roomFilter, projectFilter.mine, projectFilter.year]);
 
   const sheetFull = sheetRoom ? rooms.find((r) => r.id === sheetRoom.id) ?? null : null;
   const infoRoom = infoRoomId ? rooms.find((r) => r.id === infoRoomId) ?? null : null;
@@ -180,10 +185,13 @@ export default function MobileChatList() {
           })}
         </div>
       )}
+      {hasProjectRooms && roomFilter === 'project' && (
+        <ProjectFilterBar mobile filter={projectFilter} years={projectYears} onChange={setProjectFilter} />
+      )}
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {sortedRooms.length === 0 && (
-          <div className="py-16 text-center chat-text-[0.75rem] text-ink3">{kw ? '검색 결과가 없습니다.' : roomFilter === 'project' && hasProjectRooms ? '과제방이 없습니다.' : '대화방이 없습니다.'}</div>
+          <div className="py-16 text-center chat-text-[0.75rem] text-ink3">{kw ? '검색 결과가 없습니다.' : roomFilter === 'project' && hasProjectRooms ? projectEmptyText(projectFilter) : '대화방이 없습니다.'}</div>
         )}
         {sortedRooms.map((r) => {
           const n = unread[r.id] ?? 0;

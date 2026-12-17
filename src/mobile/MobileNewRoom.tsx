@@ -44,9 +44,11 @@ export default function MobileNewRoom() {
         members: [me, ...selected],
         photo: v.photo ?? null,
         plId: v.plId,
+        devPlIds: v.devPlIds,
+        bizYear: v.bizYear,
       });
       if (photoError) window.alert(`방은 만들었지만 사진을 올리지 못했습니다: ${photoError}\n방 정보 수정에서 다시 넣어 주세요.`);
-      if (plError) window.alert(`방은 만들었지만 PL을 지정하지 못했습니다: ${plError}\n방 정보 수정에서 다시 지정해 주세요.`);
+      if (plError) window.alert(`방은 만들었지만 PL·사업 연도를 저장하지 못했습니다: ${plError}\n방 정보 수정에서 다시 지정해 주세요.`);
       nav(`/m/room/${room.id}`, { replace: true });
     } catch (e) {
       window.alert(`방을 만들지 못했습니다: ${(e as Error)?.message || e}`);

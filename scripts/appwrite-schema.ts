@@ -169,7 +169,9 @@ const COLLECTIONS: CollectionDef[] = [
       S('deletedBy', 64),
       J('lastMessage', 8000), // text/at/senderId
       S('photoUrl', 1000), // 방 사진(목록용 작은 사진 주소) — 방장·관리자가 바꿈
-      S('plId', 64), // 과제방 담당 PL(users.id) — 선택 지정
+      S('plId', 64), // 과제방 총괄PL(users.id) — 선택 지정
+      SA('devPlIds', 64), // 과제방 개발PL(users.id) 여러 명 — 선택 지정
+      S('bizYear', 4), // 과제방 사업 연도('2027') — 선택 지정
       S('joinedAt', 20000), // 나중에 초대된 사람의 초대 시각 JSON — 초대 전 메시지를 안 읽음으로 세지 않게
     ],
     indexes: [IX('type', ['type'])],
