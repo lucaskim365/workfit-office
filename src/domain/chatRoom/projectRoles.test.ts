@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describeRoomPlChange, divisionHeadIds, mergePls, roomPlRoles, roomRoles } from './projectRoles';
+import { describeRoomPlChange, divisionHeadIds, mergePls, orderMembers, roomPlRoles, roomRoles } from './projectRoles';
 
 const room = { type: 'project' as const, members: ['H', 'A', 'B', 'C'], plId: 'A', midPlId: 'GONE', devPlId: 'B' };
 
@@ -37,4 +37,19 @@ test('PL 안내 — 역할마다 한 줄, 일반 대화방으로 바꾸며 지�
     '홍길동님이 김철수님을 PL로 지정했습니다',
   ]);
   assert.deepEqual(describeRoomPlChange('홍길동', { kind: 'group', pls: { lead: '' } }, nameOf), []);
+});
+
+test('참여자 순서 — 나 → 본부장·총괄PL·PL·개발PL → 이름 순, 일반 방은 나 → 이름 순', () => {
+  const people = [
+    { id: 'u1', name: '홍길동' },
+    { id: 'u2', name: '가나다' },
+    { id: 'u3', name: '본부장' },
+    { id: 'me', name: '하하하' },
+    { id: 'u4', name: '개발자' },
+    { id: 'u5', name: '총괄' },
+  ];
+  const roles = { u1: 'member', u2: 'member', u3: 'head', me: 'member', u4: 'dev', u5: 'lead' } as const;
+  assert.deepEqual(orderMembers(people, 'me', roles).map((p) => p.id), ['me', 'u3', 'u5', 'u4', 'u2', 'u1']);
+  assert.deepEqual(orderMembers(people, 'me', {}).map((p) => p.id), ['me', 'u2', 'u4', 'u3', 'u5', 'u1']);
+  assert.deepEqual(orderMembers(people, 'nobody', {}).map((p) => p.id)[0], 'u2', '내가 없는 방은 이름 순');
 });

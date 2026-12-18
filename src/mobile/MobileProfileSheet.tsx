@@ -6,7 +6,7 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { useUsers } from '@/features/user/useUsers';
 import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
-import type { RoomRole } from '@/domain/chatRoom/projectRoles';
+import { orderMembers, type RoomRole } from '@/domain/chatRoom/projectRoles';
 import { MeTag } from '@/features/chat/MeTag';
 import { RoleTag } from '@/features/chat/RoleTag';
 
@@ -53,10 +53,13 @@ export function MobileMemberSheet({
   memberIds,
   me,
   roles = {},
+  ownerId,
   onPick,
   onClose,
 }: {
   memberIds: string[];
+  /** 방장(만든 사람) users.id — 직급 뒤에 작은 회색 '· 방장'. 부서방·옛 방은 없다 */
+  ownerId?: string;
   /** 내 users.id — 이름 왼쪽에 [나] */
   me: string;
   /** 과제방 역할(users.id → 역할) — 이름 옆 표식 */
@@ -66,10 +69,12 @@ export function MobileMemberSheet({
 }) {
   const { data: users = [] } = useUsers();
   const presenceMap = useAllUserPresences();
-  const members = memberIds
-    .map((id) => users.find((u) => u.id === id))
-    .filter((u): u is NonNullable<typeof u> => Boolean(u))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  // PC 방 명함·참여자 목록과 같은 순서 — 나 → 본부장·총괄PL·PL·개발PL → 이름 순
+  const members = orderMembers(
+    memberIds.map((id) => users.find((u) => u.id === id)).filter((u): u is NonNullable<typeof u> => Boolean(u)),
+    me,
+    roles,
+  );
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex flex-col justify-end bg-black/40" onClick={onClose}>
@@ -110,7 +115,7 @@ export function MobileMemberSheet({
                       <RoleTag role={roles[m.id]} />
                     </span>
                     <BirthdayMark userId={m.id} />
-                    <span className="shrink-0 text-[0.6875rem] text-ink3">{m.position ?? ''}</span>
+                    <span className="shrink-0 text-[0.6875rem] text-ink3">{m.position ?? ''}{ownerId && m.id === ownerId ? ' · 방장' : ''}</span>
                   </span>
                   <span className="block truncate text-[0.6875rem] text-ink3">{m.dept ?? ''}</span>
                 </span>

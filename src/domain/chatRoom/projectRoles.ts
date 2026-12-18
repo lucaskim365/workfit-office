@@ -61,6 +61,15 @@ export function roomRoles(room: RoleRoom, headIds: ReadonlySet<string>): Record<
 }
 
 /**
+ * 참여자 목록 순서 — 나를 맨 앞에, 그다음 본부장·총괄PL·PL·개발PL, 나머지는 이름 순.
+ * 방 명함·대화방 위 참여자 목록·휴대폰 참여자 창이 모두 이 순서를 쓴다. 일반 방은 역할이 없어 나 → 이름 순.
+ */
+export function orderMembers<T extends { id: string; name: string }>(people: readonly T[], me: string, roles: Readonly<Record<string, RoomRole>>): T[] {
+  const rank = (p: T) => (p.id === me ? -1 : ROOM_ROLES.indexOf(roles[p.id] ?? 'member'));
+  return [...people].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'ko'));
+}
+
+/**
  * 본부장 — 본부의 부서장, 또는 직책이 본부장인 사람.
  * 부서 종류를 '본부'로 정하지 않고 이름만 '○○본부'로 쓰는 회사도 있어 이름도 본다.
  * 부서 목록에 없는 이름이라 조직도가 임시로 만든 부서(번호가 'dept:'로 시작)는 부서장이 짐작이라 뺀다.

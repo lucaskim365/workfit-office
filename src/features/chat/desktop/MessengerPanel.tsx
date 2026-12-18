@@ -139,7 +139,7 @@ import { RoomTag } from '@/features/chat/RoomTag';
 import { MeTag } from '@/features/chat/MeTag';
 import { RoleTag } from '@/features/chat/RoleTag';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
-import type { RoomRole } from '@/domain/chatRoom/projectRoles';
+import { orderMembers, type RoomRole } from '@/domain/chatRoom/projectRoles';
 import { ProjectFilterBar, projectEmptyText, useProjectFilter } from '@/features/chat/ProjectFilterBar';
 import { matchesProjectFilter } from '@/domain/chatRoom/projectFilter';
 import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
@@ -752,12 +752,12 @@ function MessengerThread({
         .map((u) => ({ id: u.id, name: u.name, position: u.position, dept: u.dept })),
     [room.members, users, me],
   );
-  const memberDetails = useMemo(() => {
-    return room.members
-      .map((mId) => users.find((u) => u.id === mId))
-      .filter(Boolean)
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [room.members, users]);
+  // 방 명함과 같은 순서 — 나 → 본부장·총괄PL·PL·개발PL → 이름 순
+  const memberDetails = orderMembers(
+    room.members.map((mId) => users.find((u) => u.id === mId)).filter((u): u is NonNullable<typeof u> => Boolean(u)),
+    me,
+    roles,
+  );
 
   const [isDragging, setIsDragging] = useState(false);
   /** 수정 창이 열려 있으면 그 창의 파일 넣기 — 끌어놓은 파일을 입력창이 아니라 수정 중인 메시지에 넣는다 */
@@ -971,6 +971,8 @@ function MessengerThread({
                           </span>
                           <BirthdayMark userId={m.id} />
                           <span className="truncate text-[0.625rem] text-ink3">{m.position ?? ''}{m.dept ? ` · ${m.dept}` : ''}</span>
+                          {/* 방장 — 역할 표식과 헷갈리지 않게 테두리 없이 작은 회색 글씨(부서방·옛 방은 만든 사람 기록이 없다) */}
+                          {room.type !== 'dept' && room.createdBy === m.id && <span className="-ml-1.5 shrink-0 text-[0.625rem] text-ink3">· 방장</span>}
                         </button>
                         <div className="flex shrink-0 items-center gap-1">
                           {p && <PresenceBadge presence={p} showMessage={false} size="xs" />}

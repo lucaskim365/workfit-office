@@ -7,7 +7,7 @@ import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
 import { canEditRoomInfo, roomAvatar, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
-import { ROOM_ROLES } from '@/domain/chatRoom/projectRoles';
+import { orderMembers } from '@/domain/chatRoom/projectRoles';
 import { useStartDirect } from './useStartDirect';
 import { MeTag } from '@/features/chat/MeTag';
 import { RoleTag } from '@/features/chat/RoleTag';
@@ -53,13 +53,12 @@ export function RoomCardContent({
   const avatar = roomAvatar(room);
   const userOf = (id: string) => users.find((u) => u.id === id);
   const roles = rolesIn(room);
-  const roleOrder = (id: string) => ROOM_ROLES.indexOf(roles[id] ?? 'member');
   // 나를 맨 앞에, 그다음 본부장·총괄PL·PL·개발PL, 나머지는 이름 순 — 사람이 많아도 찾기 쉽게
-  const others = room.members
-    .filter((m) => m !== me)
-    .map((id) => ({ id, name: userOf(id)?.name ?? '알 수 없음' }))
-    .sort((a, b) => roleOrder(a.id) - roleOrder(b.id) || a.name.localeCompare(b.name, 'ko'));
-  const members = room.members.includes(me) ? [{ id: me, name: userOf(me)?.name ?? meName }, ...others] : others;
+  const members = orderMembers(
+    room.members.map((id) => ({ id, name: userOf(id)?.name ?? (id === me ? meName : '알 수 없음') })),
+    me,
+    roles,
+  );
   // 부서방은 방장이 없다(조직에서 만든 방)
   const owner = room.type !== 'dept' ? room.createdBy : '';
   const canEdit = canEditRoomInfo(roomInfoAccess(room, me, isAdmin, canAssignPl));
@@ -118,7 +117,8 @@ export function RoomCardContent({
                   <RoleTag role={roles[id]} />
                 </span>
                 {sub && <span className="shrink-0 text-[0.65625rem] text-ink3">{sub}</span>}
-                {id === owner && <span className="shrink-0 rounded bg-amber-100 px-1 text-[0.625rem] font-bold text-amber-700">방장</span>}
+                {/* 방장은 역할 표식(둥근 테두리)과 헷갈리지 않게 테두리·배경 없이 작은 회색 글씨로 */}
+                {id === owner && <span className="-ml-1.5 shrink-0 text-[0.625rem] text-ink3">· 방장</span>}
               </button>
               {id !== me && u && active && (
                 <button

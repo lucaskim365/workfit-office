@@ -582,6 +582,7 @@ export default function MobileChatThread() {
           memberIds={room.members}
           me={me}
           roles={roles}
+          ownerId={room.type === 'dept' ? undefined : room.createdBy}
           onClose={() => setShowMembers(false)}
           onPick={(userId, name) => {
             setShowMembers(false);
