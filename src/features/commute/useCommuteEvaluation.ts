@@ -8,6 +8,7 @@ import { evaluateCommuteRecord } from '@/domain/commute/engine';
 import { buildApprovalDayIndex, type ApprovalDayMap } from '@/domain/commute/approvalDayIndex';
 import { useOutsideWorks } from '@/features/outsideWork/useOutsideWorks';
 import { useScheduleChanges } from '@/features/scheduleChange/useScheduleChanges';
+import { useEmployeeProfiles } from '@/features/employeeProfile/useEmployeeProfiles';
 
 export type CommuteRawRecord = {
   empId: number;
@@ -43,6 +44,20 @@ export function useCommuteEvaluation() {
     [approvalIndex],
   );
 
+  /** 사람(사용자 id·이름)의 입사일 — 인사 정보 기준. 입사 전 날은 '—', 입사 첫날은 지각으로 보지 않는 데 쓴다 */
+  const profilesQuery = useEmployeeProfiles();
+  const hireDateOf = useCallback(
+    (person: { id?: string | null; name?: string | null }): string | null => {
+      const profiles = profilesQuery.data ?? [];
+      const name = (person.name ?? '').replace(/\s+/g, '');
+      const p =
+        (person.id ? profiles.find((x) => x.userId === person.id) : undefined) ??
+        (name ? profiles.find((x) => (x.name ?? '').replace(/\s+/g, '') === name) : undefined);
+      return p?.hireDate?.trim() || null;
+    },
+    [profilesQuery.data],
+  );
+
   const evaluate = useCallback(
     (raw: CommuteRawRecord, approvalDays: ApprovalDayMap, hireDate?: string | null): CommuteRecord =>
       evaluateCommuteRecord(raw, policy, approvalDays, hireDate, holidayMap),
@@ -56,6 +71,7 @@ export function useCommuteEvaluation() {
     approvals: approvalsQuery.data,
     isApprovalsLoading: approvalsQuery.isLoading || outsideWorksQuery.isLoading,
     approvalDaysOf,
+    hireDateOf,
     evaluate,
   };
 }

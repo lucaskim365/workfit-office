@@ -122,15 +122,17 @@ export default function MobileCommuteScreen() {
   const { data: selectedMonthRows = [] } = useCommuteMonth(myEmpId, selectedMonth, { enabled: boot.isSettled });
 
   // 근태 판정(정책·공휴일·승인 결재) — 데스크톱과 같은 엔진으로 다시 판정한다
-  const { policy, holidayMap, approvalDaysOf, evaluate } = useCommuteEvaluation();
+  const { policy, holidayMap, approvalDaysOf, hireDateOf, evaluate } = useCommuteEvaluation();
   const myApprovalDays = useMemo(() => approvalDaysOf({ id: user?.id, name: user?.name }), [approvalDaysOf, user?.id, user?.name]);
+  const myHireDate = hireDateOf({ id: user?.id, name: user?.name });
   const evaluateDate = useCallback(
     (dateStr: string, rows: CommuteRecord[]) =>
       evaluate(
         rows.find((r) => r.date === dateStr) ?? { empId: myEmpId ?? 0, date: dateStr, inAt: null, outAt: null },
         myApprovalDays,
+        myHireDate,
       ),
-    [evaluate, myApprovalDays, myEmpId],
+    [evaluate, myApprovalDays, myEmpId, myHireDate],
   );
 
   // 휴가 밸런스 조회

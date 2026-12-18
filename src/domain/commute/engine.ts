@@ -262,6 +262,8 @@ export function evaluateCommuteRecord(
   const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const isFuture = date > todayStr;
   const isBeforeHire = Boolean(hireDate && hireDate.trim() && date < hireDate.trim());
+  // 입사 첫날 — 출입 카드 발급·안내 등으로 늦게 찍히는 게 당연해 지각으로 보지 않는다
+  const isHireDay = Boolean(hireDate && hireDate.trim() && date === hireDate.trim().slice(0, 10));
 
   const base = { empId, date, basicMin: 0, overMin: 0, nightMin: 0, lateMin: 0, totalMin: 0 };
 
@@ -350,7 +352,7 @@ export function evaluateCommuteRecord(
     status = holidayWorkApproved ? 'holiday_work' : 'off';
   } else if (workStatus) {
     status = workStatus; // 외근/출장 승인일은 지각 면제
-  } else if (required.length > 0) {
+  } else if (required.length > 0 && !isHireDay) {
     const requiredStart = required[0][0];
     if (inMin > requiredStart + (policy.lateGraceMin || 0)) {
       lateMin = inMin - requiredStart;

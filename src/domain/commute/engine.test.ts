@@ -238,3 +238,16 @@ test('8시간 상한에 걸려도 leaveMin 은 반차 4시간 그대로(합계 t
   assert.equal(evalDay('08:30', '17:30').leaveMin, undefined);
   assert.equal(evalDay('08:30', '10:00', [OUTSIDE]).leaveMin, undefined);
 });
+
+// ── 입사 첫날 ──
+
+test('입사 첫날은 늦게 찍어도 지각이 아니다 — 다음 날부터는 지각', () => {
+  const day = (date: string) =>
+    evaluateCommuteRecord({ empId: 1, date, inAt: `${date}T10:12:00`, outAt: `${date}T18:00:00` }, policy, new Map(), D);
+  const first = day(D);
+  assert.equal(first.status, 'normal');
+  assert.equal(first.lateMin, 0);
+  const next = day('2026-09-18');
+  assert.equal(next.status, 'late');
+  assert.equal(next.lateMin, 102);
+});
