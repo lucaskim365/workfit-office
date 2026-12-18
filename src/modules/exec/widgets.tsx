@@ -584,14 +584,15 @@ function useMyCommuteDays(month: string) {
     const found = employees.find((e) => (me?.name && norm(e.name) === norm(me.name)) || (me?.empNo && e.empId === Number(me.empNo)));
     return found?.empId ?? null;
   }, [viewer, employees, me]);
-  const { evaluate, approvalDaysOf } = useCommuteEvaluation();
+  const { evaluate, approvalDaysOf, hireDateOf } = useCommuteEvaluation();
   const myMonthQuery = useCommuteMonth(myEmpId, month, { enabled: boot.isSettled });
   const myDays = useMemo(() => {
     const approvalDays = approvalDaysOf({ id: me?.id, name: me?.name });
+    const hireDate = hireDateOf({ id: me?.id, name: me?.name });
     const rows = new Map((myMonthQuery.data ?? []).map((r) => [r.date, r]));
     return monthDates(month).map((date) => {
       const raw = rows.get(date);
-      const rec = evaluate({ empId: myEmpId ?? 0, date, inAt: raw?.inAt ?? null, outAt: raw?.outAt ?? null }, approvalDays);
+      const rec = evaluate({ empId: myEmpId ?? 0, date, inAt: raw?.inAt ?? null, outAt: raw?.outAt ?? null }, approvalDays, hireDate);
       let bucket = bucketOf(rec.status);
       if (date > today && bucket !== 'leave') bucket = 'pending';
       /*
@@ -602,7 +603,7 @@ function useMyCommuteDays(month: string) {
       const actualMin = away ? (raw?.inAt && raw?.outAt ? evaluate({ empId: myEmpId ?? 0, date, inAt: raw.inAt, outAt: raw.outAt }, NO_APPROVALS).totalMin ?? 0 : 0) : rec.totalMin ?? 0;
       return { date, bucket, status: rec.status, minutes: rec.totalMin ?? 0, leaveMin: rec.leaveMin ?? 0, workedMin: rec.workedMin, actualMin, away, inAt: rec.inAt, outAt: rec.outAt };
     });
-  }, [month, myMonthQuery.data, evaluate, approvalDaysOf, me?.id, me?.name, myEmpId, today]);
+  }, [month, myMonthQuery.data, evaluate, approvalDaysOf, hireDateOf, me?.id, me?.name, myEmpId, today]);
 
   // 받아 둔 값 없이 실패한 조회 — 빈 결과를 "기록 없음"·"사번 없음"으로 보이지 않게 따로 알린다.
   // isError 가 아니라 "받아 봤는데 값이 없다"로 본다: 값이 없는 조회는 다시 받는 동안 상태가 pending 으로 돌아가

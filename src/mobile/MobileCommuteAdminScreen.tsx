@@ -89,7 +89,7 @@ export default function MobileCommuteAdminScreen() {
   const { data: dayRecords = [] } = useCommuteDay(selectedDateStr);
   const { data: employees = [] } = useCommuteEmployees();
   // 근태 판정(정책·공휴일·승인 결재) — 데스크톱과 같은 엔진으로 다시 판정한다
-  const { policy, approvalDaysOf, evaluate } = useCommuteEvaluation();
+  const { policy, approvalDaysOf, hireDateOf, evaluate } = useCommuteEvaluation();
   const presenceMap = useAllUserPresences();
 
   const empIdToNameMap = useMemo(() => {
@@ -119,6 +119,7 @@ export default function MobileCommuteAdminScreen() {
       const evaluated = evaluate(
         rec ?? { empId: 0, date: selectedDateStr, inAt: null, outAt: null },
         approvalDays,
+        hireDateOf({ id: u.id, name: u.name }),
       );
       const approvedLeaveType = evaluated.leaveName ?? evaluated.outsideName ?? evaluated.tripName;
       const userPresence = presenceMap[u.id];
@@ -186,7 +187,7 @@ export default function MobileCommuteAdminScreen() {
         isAnomaly: statusTone === 'late' || (statusTone === 'absent' && !approvedLeaveType),
       };
     });
-  }, [targetUsers, dayRecords, selectedDateStr, todayStr, presenceMap, empIdToNameMap, approvalDaysOf, evaluate, policy]);
+  }, [targetUsers, dayRecords, selectedDateStr, todayStr, presenceMap, empIdToNameMap, approvalDaysOf, hireDateOf, evaluate, policy]);
 
   // 5. 검색 및 서브탭 필터링
   const filteredRoster = useMemo(() => {
