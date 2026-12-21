@@ -16,6 +16,7 @@ export interface MasterRow {
   use: boolean;
   note: string;
   singlePerProject?: boolean;
+  withField?: boolean;
   createdBy: string;
   createdAt: string;
   updatedBy: string;
@@ -26,6 +27,7 @@ export interface MasterRow {
  * 기준정보 목록(기업분류·사업구분 공용) — 목록 + 추가·수정 창. 지우지 않고 '사용 안 함'.
  * 순서는 숫자를 직접 적지 않고 목록의 ▲▼ 로 옮긴다(10, 20, 30… 으로 다시 매김 — 겹치거나 틀린 값이 생기지 않게).
  * `withSingle` 이면 '프로젝트당' 칸(한 곳만 / 여러 곳)을 함께 다룬다(기업분류).
+ * `withFieldFlag` 이면 '분야' 칸(함께 적음 / 적지 않음)을 함께 다룬다(사업구분 — 메신저 과제방이 협업 분야를 적는다).
  */
 export function MasterListView<T extends MasterRow>({
   head,
@@ -34,6 +36,7 @@ export function MasterListView<T extends MasterRow>({
   isLoading,
   canEdit,
   withSingle = false,
+  withFieldFlag = false,
   newRow,
   onSave,
 }: {
@@ -43,6 +46,7 @@ export function MasterListView<T extends MasterRow>({
   isLoading: boolean;
   canEdit: boolean;
   withSingle?: boolean;
+  withFieldFlag?: boolean;
   newRow: (order: number) => T;
   onSave: (input: { item: T; isNew: boolean }) => Promise<unknown>;
 }) {
@@ -50,7 +54,7 @@ export function MasterListView<T extends MasterRow>({
   const [moving, setMoving] = useState(false);
   const [moveError, setMoveError] = useState('');
   const list = sortMasters(rows);
-  const cols = ['No.', `${label} 이름`, ...(withSingle ? ['프로젝트당'] : []), ...(canEdit ? ['순서'] : []), '메모', '사용', ...(canEdit ? ['관리'] : [])];
+  const cols = ['No.', `${label} 이름`, ...(withSingle ? ['프로젝트당'] : []), ...(withFieldFlag ? ['분야'] : []), ...(canEdit ? ['순서'] : []), '메모', '사용', ...(canEdit ? ['관리'] : [])];
 
   /** ▲▼ — 이웃과 자리를 바꾸고 순서가 바뀐 항목만 저장 */
   const move = async (id: string, dir: -1 | 1) => {
@@ -81,7 +85,7 @@ export function MasterListView<T extends MasterRow>({
         {moveError && <p className="border-t border-border bg-danger/10 px-3 py-2 text-[0.75rem] font-semibold text-danger">{moveError}</p>}
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr>{cols.map((h, i) => <th key={h} className={`${bizTh} ${i === 0 || ['프로젝트당', '순서', '사용', '관리'].includes(h) ? 'text-center' : ''}`}>{h}</th>)}</tr>
+            <tr>{cols.map((h, i) => <th key={h} className={`${bizTh} ${i === 0 || ['프로젝트당', '분야', '순서', '사용', '관리'].includes(h) ? 'text-center' : ''}`}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {isLoading && <BizEmptyRow colSpan={cols.length}>불러오는 중…</BizEmptyRow>}
@@ -93,6 +97,11 @@ export function MasterListView<T extends MasterRow>({
                 {withSingle && (
                   <td className={`${bizTd} text-center`}>
                     <Pill tone={r.singlePerProject ? 'info' : 'mute'}>{r.singlePerProject ? '한 곳만' : '여러 곳'}</Pill>
+                  </td>
+                )}
+                {withFieldFlag && (
+                  <td className={`${bizTd} text-center`}>
+                    {r.withField ? <Pill tone="info">함께 적음</Pill> : <span className="text-ink3">-</span>}
                   </td>
                 )}
                 {canEdit && (
@@ -128,6 +137,7 @@ export function MasterListView<T extends MasterRow>({
           isNew={editing.isNew}
           all={rows}
           withSingle={withSingle}
+          withFieldFlag={withFieldFlag}
           onClose={() => setEditing(null)}
           onSave={async (item) => { await onSave({ item, isNew: editing.isNew }); setEditing(null); }}
         />
@@ -142,6 +152,7 @@ function MasterForm<T extends MasterRow>({
   isNew,
   all,
   withSingle,
+  withFieldFlag,
   onClose,
   onSave,
 }: {
@@ -150,6 +161,7 @@ function MasterForm<T extends MasterRow>({
   isNew: boolean;
   all: T[];
   withSingle: boolean;
+  withFieldFlag: boolean;
   onClose: () => void;
   onSave: (item: T) => Promise<void>;
 }) {
@@ -198,6 +210,17 @@ function MasterForm<T extends MasterRow>({
                 value={form.singlePerProject ? 'one' : 'many'}
                 onChange={(e) => set('singlePerProject', (e.target.value === 'one') as T['singlePerProject'])}
                 options={[{ value: 'one', label: '한 곳만' }, { value: 'many', label: '여러 곳' }]}
+              />
+            </Field>
+          </div>
+        )}
+        {withFieldFlag && (
+          <div className="col-span-2">
+            <Field label="분야">
+              <SelectField
+                value={form.withField ? 'Y' : 'N'}
+                onChange={(e) => set('withField', (e.target.value === 'Y') as T['withField'])}
+                options={[{ value: 'N', label: '적지 않음' }, { value: 'Y', label: '함께 적음 — 과제방에서 협업 분야(예: K방산)를 적는다' }]}
               />
             </Field>
           </div>

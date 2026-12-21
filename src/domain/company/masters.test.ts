@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  INITIAL_BIZ_CATEGORIES,
   INITIAL_COMPANY_CLASSES,
+  bizCategorySchema,
+  isBizCategoryId,
   newBizCategoryId,
   newCompanyClassId,
   moveMaster,
@@ -52,4 +55,13 @@ test('초기 기업분류 — 도입기업은 프로젝트당 한 곳, 매입기
 test('ID 머리 — CCL·BCT', () => {
   assert.match(newCompanyClassId(), /^CCL-[a-z0-9]+$/);
   assert.match(newBizCategoryId(), /^BCT-[a-z0-9]+$/);
+});
+
+test('사업구분 — 분야 칸이 없던 옛 항목(null)도 읽는다 · 초기값은 번호 모양', () => {
+  assert.equal(bizCategorySchema.parse({ id: 'BCT-1', name: '옛 항목', withField: null }).withField, false);
+  assert.equal(bizCategorySchema.parse({ id: 'BCT-1', name: '옛 항목' }).withField, false);
+  assert.equal(bizCategorySchema.parse({ id: 'BCT-1', name: '부처협업', withField: true }).withField, true);
+  assert.ok(INITIAL_BIZ_CATEGORIES.every((c) => isBizCategoryId(c.id)));
+  assert.deepEqual(INITIAL_BIZ_CATEGORIES.filter((c) => c.withField).map((c) => c.name), ['부처협업']);
+  assert.ok(!isBizCategoryId('부처협업'));
 });

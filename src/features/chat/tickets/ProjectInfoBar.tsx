@@ -4,6 +4,7 @@ import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { PL_ROLES, ROOM_ROLE_LABEL, plsOf } from '@/domain/chatRoom/projectRoles';
 import { bizPartLabel } from '@/domain/chatRoom/projectSearch';
 import { useUsers } from '@/features/user/useUsers';
+import { useBizCats } from '@/features/chat/useBizCats';
 
 const KEY = 'workfit.chat.projectInfoOpen';
 /** 처음엔 접힌 한 줄 — 대화를 가리지 않게. 편 상태는 이 기기에 기억한다(모든 과제방 공통) */
@@ -30,9 +31,10 @@ export function ProjectInfoBar({ room, me, mobile = false }: { room: ChatRoom; m
     }
   };
   const { data: users = [] } = useUsers();
+  const cats = useBizCats();
   const pls = plsOf(room);
   const person = (id: string) => (id && room.members.includes(id) ? users.find((u) => u.id === id)?.name || '알 수 없음' : '');
-  const facts = [room.projectNo || '과제번호 미입력', room.bizPart && bizPartLabel(room.bizPart), room.bizYear && `${room.bizYear}년`].filter(Boolean).join(' · ');
+  const facts = [room.projectNo || '과제번호 미입력', room.bizPart && bizPartLabel(room.bizPart, cats), room.bizYear && `${room.bizYear}년`].filter(Boolean).join(' · ');
   const text = mobile ? 'chat-text-[0.6875rem]' : 'text-[0.6875rem]';
 
   return (

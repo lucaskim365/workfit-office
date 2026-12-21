@@ -174,7 +174,7 @@ const COLLECTIONS: CollectionDef[] = [
       S('devPlId', 64), // 과제방 개발PL(users.id) — 선택 지정
       S('bizYear', 4), // 과제방 사업 연도('2027') — 선택 지정
       S('projectNo', 64), // 과제방 과제번호(정부 과제번호 그대로) — 선택 입력
-      S('bizPart', 64), // 과제방 사업구분('정부일반'·'K방산' 등) — 선택 입력
+      S('bizPart', 64), // 과제방 사업구분 — 사업구분 번호(bizCategories), 분야를 함께 적으면 '번호/분야'. 선택 입력
       S('joinedAt', 20000), // 나중에 초대된 사람의 초대 시각 JSON — 초대 전 메시지를 안 읽음으로 세지 않게
     ],
     indexes: [IX('type', ['type'])],
@@ -875,10 +875,11 @@ const COLLECTIONS: CollectionDef[] = [
   {
     id: 'bizCategories',
     name: '사업구분',
-    /* 업무 기준정보(사업관리). 정부사업 종류 — 부처협업형·제조AI 등. 지우지 않고 use=false. */
+    /* 업무 기준정보(사업관리). 정부사업 종류 — 부처협업·제조AI 등. 지우지 않고 use=false. 메신저 과제방의 사업구분도 이 목록을 쓴다. */
     attributes: [
       S('id', 64, true),
       S('name', 64, true),
+      BOOL('withField', false), // 분야를 함께 적는 사업구분(부처협업 — 과제방이 협업 분야를 적는다)
       INT('order', false, 0, 0, 100000),
       BOOL('use', true),
       S('note', 200),

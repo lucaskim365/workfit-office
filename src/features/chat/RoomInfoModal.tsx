@@ -10,7 +10,8 @@ import { usePlCandidateRules, useProjectRoles } from '@/features/chat/useProject
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { useUsers } from '@/features/user/useUsers';
 import { useAuth } from '@/app/auth/AuthProvider';
-import { BIZ_PARTS, BIZ_PART_WITH_FIELD, bizSubChoices, joinBizPart, projectRoomName, splitBizPart } from '@/domain/chatRoom/projectSearch';
+import { bizCatChoices, bizCatName, bizHasField, bizSubChoices, joinBizPart, projectRoomName, splitBizPart } from '@/domain/chatRoom/projectSearch';
+import { useBizCats } from './useBizCats';
 import { BIZ_PART_MAX, PROJECT_NO_MAX } from '@/domain/chatRoom/schema';
 
 /** 방 정보 창에서 고른 값 — photo: undefined=그대로, File=새 사진, null=지움 */
@@ -106,19 +107,21 @@ export function RoomInfoModal({
   const [pls, setPls] = useState<RoomPls>(() => plsOf(room ?? {}));
   const [bizYear, setBizYear] = useState(room?.bizYear ?? '');
   const [projectNo, setProjectNo] = useState(room?.projectNo ?? '');
-  // 사업구분 — 큰 틀은 고르고(BIZ_PARTS), 부처협업이면 협업 분야를 적는다. 저장은 '부처협업/K방산'
+  // 사업구분 — 사업관리 기준정보에서 고르고, 분야를 함께 적는 사업구분(부처협업)이면 협업 분야를 적는다. 저장은 '사업구분 번호/K방산'
+  const cats = useBizCats();
   const [bizTop, setBizTop] = useState(() => splitBizPart(room?.bizPart ?? '').top);
   const [bizSub, setBizSub] = useState(() => splitBizPart(room?.bizPart ?? '').sub);
-  const bizPart = joinBizPart(bizTop, bizSub);
+  const bizPart = joinBizPart(bizTop, bizSub, cats);
+  const bizWithField = bizHasField(cats, bizTop);
   // 새 과제방 — 기업명과 사업구분으로 방 이름을 채운다(이름 칸을 직접 고치면 그때부터는 건드리지 않는다)
   const [company, setCompany] = useState('');
   const [nameTyped, setNameTyped] = useState(false);
   // 협업 분야 추천 — 내가 보는 과제방에 이미 적힌 것(같은 분야를 다른 글자로 적지 않게)
   const { user } = useAuth();
   const { data: myRooms = [] } = useChatRooms(user?.id);
-  const bizSubHints = useMemo(() => bizSubChoices(myRooms, BIZ_PART_WITH_FIELD), [myRooms]);
-  // 예전에 적은 값이 목록에 없으면 그대로 보이게 고를 칸에 남긴다
-  const bizTops: string[] = bizTop && !(BIZ_PARTS as readonly string[]).includes(bizTop) ? [...BIZ_PARTS, bizTop] : [...BIZ_PARTS];
+  const bizSubHints = useMemo(() => bizSubChoices(myRooms, bizTop), [myRooms, bizTop]);
+  // 지금 값이 고를 목록에 없으면(사용 안 함·예전 값) 그대로 보이게 끝에 남긴다
+  const bizTops = bizCatChoices(cats, bizTop);
   const { data: users = [] } = useUsers();
   const { headIds, leadIds } = usePlCandidateRules();
   // 총괄PL 은 대상자 중에서만. 본부장은 언제나 본부장으로 보여 PL 로 고르지 않는다
@@ -133,8 +136,8 @@ export function RoomInfoModal({
   // 새 과제방을 만들 때만 기업명 칸을 두고 이름을 채운다
   const autoName = mode === 'create' && showProjectInfo && access.info && access.name;
   useEffect(() => {
-    if (autoName && !nameTyped) setName(company.trim() ? projectRoomName(company, bizPart) : '');
-  }, [autoName, nameTyped, company, bizPart]);
+    if (autoName && !nameTyped) setName(company.trim() ? projectRoomName(company, bizPart, cats) : '');
+  }, [autoName, nameTyped, company, bizPart, cats]);
   const editable = canEditRoomInfo(access);
 
   // 고른 사진 미리보기 — 창을 닫거나 다른 사진을 고르면 주소를 돌려준다
@@ -266,19 +269,19 @@ export function RoomInfoModal({
                   className={INPUT_CLASS}
                 >
                   <option value="">선택 안 함</option>
-                  {bizTops.map((p) => <option key={p} value={p}>{p}</option>)}
+                  {bizTops.map((p) => <option key={p} value={p}>{bizCatName(cats, p) || '불러오는 중…'}</option>)}
                 </select>
               </label>
             </div>
             {access.info && <div className="mt-1 text-[0.6875rem] text-ink3">과제번호는 정부 과제번호를 그대로 적어 주세요.</div>}
-            {bizTop === BIZ_PART_WITH_FIELD && (
+            {bizWithField && (
               <label className="mt-2 block">
                 <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">협업 분야 <span className="font-normal text-ink3">(예: K방산, 조선해양)</span></div>
                 <input
                   value={bizSub}
                   onChange={(e) => setBizSub(e.target.value)}
                   readOnly={!access.info || pending}
-                  maxLength={BIZ_PART_MAX - BIZ_PART_WITH_FIELD.length - 1}
+                  maxLength={BIZ_PART_MAX - bizTop.length - 1}
                   list="room-biz-sub-hints"
                   placeholder="협업하는 분야"
                   className={INPUT_CLASS}

@@ -17,13 +17,16 @@ import {
   bizSubChoices,
   bizPartLabel,
   splitBizPart,
-  BIZ_PART_WITH_FIELD,
+  BIZ_SUB_SEP,
+  bizCatName,
+  bizHasField,
   personRoleCounts,
   projectPeopleLine,
   searchTokens,
   type ProjectDetail,
 } from '@/domain/chatRoom/projectSearch';
 import { useUsers } from '@/features/user/useUsers';
+import { useBizCats } from '@/features/chat/useBizCats';
 import { useOrgTree } from '@/features/gw/useOrgTree';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
 import { MY_ROLES, NO_YEAR, type ProjectFilter } from '@/domain/chatRoom/projectFilter';
@@ -49,10 +52,12 @@ export function useProjectSearch(me: string, q: string, shownRooms: ChatRoom[]) 
   // 고른 사람 — 필터 창이나 사람 카드에서 고른다. 목록 위 조건 줄에 늘 보인다
   const personOn = !!detail.person;
   const listDetail: ProjectDetail = { ...detail, person: '', personRole: '' };
-  const bizParts = useMemo(() => bizPartChoices(shownRooms), [shownRooms]);
+  const cats = useBizCats();
+  const bizParts = useMemo(() => bizPartChoices(shownRooms, cats), [shownRooms, cats]);
   const people = useMemo(() => personChoices(shownRooms, nameOf), [shownRooms, nameOf]);
-  /** 부처협업 아래 쓰인 협업 분야 — 필터 창에서 부처협업을 고르면 보인다 */
-  const bizSubs = useMemo(() => bizSubChoices(shownRooms, BIZ_PART_WITH_FIELD), [shownRooms]);
+  /** 고른 사업구분 아래 쓰인 협업 분야 — 필터 창에서 분야를 함께 적는 사업구분(부처협업)을 고르면 보인다 */
+  const bizTop = splitBizPart(detail.bizPart).top;
+  const bizSubs = useMemo(() => (bizHasField(cats, bizTop) ? bizSubChoices(shownRooms, bizTop) : []), [shownRooms, cats, bizTop]);
   const detailOn = isDetailActive(listDetail) || personOn;
 
   const matchesSearch = (room: ChatRoom, displayName: string) => matchesRoomSearch(room, tokens, displayName, nameOf);
@@ -81,7 +86,7 @@ export function useProjectSearch(me: string, q: string, shownRooms: ChatRoom[]) 
   const pickPersonRole = (person: string, role: ProjectDetail['personRole']) =>
     setDetail((d) => (personOn && d.person === person && d.personRole === role ? { ...d, person: '', personRole: '' } : { ...d, person, personRole: role }));
 
-  return { tokens, nameOf, deptOf, detail, setDetail, personOn, detailOn, bizParts, bizSubs, people, matchesSearch, matchesDetail, matchesPerson, peopleLineOf, personSummaries, pickPersonRole };
+  return { tokens, nameOf, deptOf, detail, setDetail, personOn, detailOn, cats, bizParts, bizSubs, people, matchesSearch, matchesDetail, matchesPerson, peopleLineOf, personSummaries, pickPersonRole };
 }
 
 export type ProjectSearch = ReturnType<typeof useProjectSearch>;
@@ -90,12 +95,12 @@ type FilterState = { filter: ProjectFilter; years: string[]; onChange: (next: Pr
 
 /** 지금 걸린 조건을 글로 — 목록 위 한 줄에 보인다 */
 function activeConditions({ filter }: FilterState, search: ProjectSearch): string[] {
-  const { detail, nameOf } = search;
+  const { detail, nameOf, cats } = search;
   const out: string[] = [];
   if (filter.year) out.push(filter.year === NO_YEAR ? '연도 미지정' : `${filter.year}년`);
   if (filter.roles[0]) out.push(`내가 ${ROOM_ROLE_LABEL[filter.roles[0]]}`);
   if (detail.person) out.push(`${nameOf(detail.person) || '알 수 없음'}${detail.personRole ? `: ${ROOM_ROLE_LABEL[detail.personRole]}` : ''}`);
-  if (detail.bizPart) out.push(detail.bizPart === NO_BIZ_PART ? '사업구분 미입력' : bizPartLabel(detail.bizPart));
+  if (detail.bizPart) out.push(detail.bizPart === NO_BIZ_PART ? '사업구분 미입력' : bizPartLabel(detail.bizPart, cats));
   if (detail.plMissing) out.push('PL 미지정');
   return out;
 }
@@ -164,7 +169,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  */
 function ProjectFilterPanel({ state, search, count, mobile, onClose }: { state: FilterState; search: ProjectSearch; count: number; mobile: boolean; onClose: () => void }) {
   const { filter, years, onChange } = state;
-  const { detail, setDetail, bizParts, bizSubs, people, nameOf, deptOf } = search;
+  const { detail, setDetail, cats, bizParts, bizSubs, people, nameOf, deptOf } = search;
   const biz = splitBizPart(detail.bizPart);
   const role = filter.roles[0] ?? '';
   return createPortal(
@@ -223,15 +228,15 @@ function ProjectFilterPanel({ state, search, count, mobile, onClose }: { state: 
             <Section title="사업구분">
               <Pick on={!detail.bizPart} onClick={() => setDetail({ ...detail, bizPart: '' })}>전체</Pick>
               {bizParts.map((p) => (
-                <Pick key={p} on={biz.top === p} onClick={() => setDetail({ ...detail, bizPart: p })}>{p === NO_BIZ_PART ? '미입력' : p}</Pick>
+                <Pick key={p} on={biz.top === p} onClick={() => setDetail({ ...detail, bizPart: p })}>{p === NO_BIZ_PART ? '미입력' : bizCatName(cats, p) || '…'}</Pick>
               ))}
-              {/* 부처협업을 고르면 그 아래 협업 분야로 한 번 더 — 고르지 않으면 부처협업 전부 */}
-              {biz.top === BIZ_PART_WITH_FIELD && bizSubs.length > 0 && (
+              {/* 분야를 함께 적는 사업구분(부처협업)을 고르면 그 아래 협업 분야로 한 번 더 — 고르지 않으면 그 사업구분 전부 */}
+              {bizSubs.length > 0 && (
                 <div className="mt-1 flex w-full flex-wrap items-center gap-1.5 rounded-lg bg-panel-alt px-2.5 py-2">
                   <span className="mr-0.5 text-[0.71875rem] font-semibold text-ink3">협업 분야</span>
-                  <Pick on={!biz.sub} onClick={() => setDetail({ ...detail, bizPart: BIZ_PART_WITH_FIELD })}>전체</Pick>
+                  <Pick on={!biz.sub} onClick={() => setDetail({ ...detail, bizPart: biz.top })}>전체</Pick>
                   {bizSubs.map((sub) => (
-                    <Pick key={sub} on={biz.sub === sub} onClick={() => setDetail({ ...detail, bizPart: `${BIZ_PART_WITH_FIELD}/${sub}` })}>{sub}</Pick>
+                    <Pick key={sub} on={biz.sub === sub} onClick={() => setDetail({ ...detail, bizPart: `${biz.top}${BIZ_SUB_SEP}${sub}` })}>{sub}</Pick>
                   ))}
                 </div>
               )}

@@ -27,6 +27,9 @@ export type CompanyClass = z.infer<typeof companyClassSchema>;
 export const bizCategorySchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
+  /** 분야를 함께 적는 사업구분(부처협업 — K방산·조선해양…). 메신저 과제방이 사업구분 뒤에 협업 분야를 적게 한다 */
+  // 이 칸이 생기기 전에 만든 항목은 DB 가 null 로 준다 — 그 항목이 목록에서 빠지지 않게 false 로 읽는다
+  withField: z.boolean().nullish().transform((v) => !!v),
   order: z.number().int().default(0),
   use: z.boolean().default(true),
   note: z.string().default(''),
@@ -39,9 +42,21 @@ export const INITIAL_COMPANY_CLASSES: ReadonlyArray<{ id: string; name: string; 
   { id: 'CCL-BUY', name: '매입기업', singlePerProject: false, order: 20 },
 ];
 
+/** 사업구분 초기값 — '자체구축' = 정부 사업 없이 회사가 스스로 구축하는 과제 */
+export const INITIAL_BIZ_CATEGORIES: ReadonlyArray<{ id: string; name: string; withField: boolean; order: number }> = [
+  { id: 'BCT-GOV', name: '정부일반', withField: false, order: 10 },
+  { id: 'BCT-MINISTRY', name: '부처협업', withField: true, order: 20 },
+  { id: 'BCT-PURCHASE', name: '구매조건부', withField: false, order: 30 },
+  { id: 'BCT-MFGAI', name: '제조AI', withField: false, order: 40 },
+  { id: 'BCT-SELF', name: '자체구축', withField: false, order: 50 },
+];
+const BIZ_CATEGORY_PREFIX = 'BCT';
+/** 사업구분 번호 모양인가 — 번호와 예전에 글자로 적은 값을 가릴 때 */
+export const isBizCategoryId = (v: string) => v.startsWith(`${BIZ_CATEGORY_PREFIX}-`);
+
 const rid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 export const newCompanyClassId = () => rid('CCL');
-export const newBizCategoryId = () => rid('BCT');
+export const newBizCategoryId = () => rid(BIZ_CATEGORY_PREFIX);
 
 interface MasterLike { id: string; name: string; use: boolean; order: number }
 

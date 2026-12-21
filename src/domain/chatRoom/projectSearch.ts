@@ -1,5 +1,6 @@
 import type { ChatRoom } from './schema';
 import { isProjectRoom } from './roomKinds';
+import { isBizCategoryId, sortMasters, type BizCategory } from '../company/masters';
 import { PL_ROLES, ROOM_ROLES, plsOf, roomRoles, type RoomRole } from './projectRoles';
 
 /**
@@ -82,31 +83,38 @@ export function matchesProjectDetail(room: DetailRoom, d: ProjectDetail, headIds
 const byKo = (a: string, b: string) => a.localeCompare(b, 'ko');
 
 /**
- * 사업구분 — 큰 틀(BIZ_PARTS)과, 부처협업이면 그 아래 협업 분야(K방산·조선해양처럼 사업마다 바뀐다)를
- * 방의 bizPart 한 칸에 '부처협업/K방산'으로 적는다.
- * 큰 틀은 지금 여기 고정 — 나중에 사업관리 기준정보(사업구분)와 같은 목록을 쓰려면 같은 이름으로 넣는다.
+ * 사업구분 — 사업관리 기준정보(bizCategories)를 쓴다. 방의 bizPart 한 칸에 사업구분 번호를 적고,
+ * '분야를 함께 적는' 사업구분(부처협업)이면 뒤에 협업 분야(K방산·조선해양처럼 사업마다 바뀐다)를 붙인다: 'BCT-…/K방산'.
+ * 이름은 기준정보에서 읽으므로 기준정보에서 이름을 고치면 방에도 바로 반영된다.
  */
-/** '자체구축' = 정부 사업 없이 회사가 스스로 구축하는 과제 */
-export const BIZ_PARTS = ['정부일반', '부처협업', '구매조건부', '제조AI', '자체구축'] as const;
-/** 협업 분야를 적는 큰 틀 */
-export const BIZ_PART_WITH_FIELD = '부처협업';
+export type BizCat = Pick<BizCategory, 'id' | 'name' | 'use' | 'order' | 'withField'>;
 export const BIZ_SUB_SEP = '/';
+/** top = 사업구분 번호, sub = 협업 분야 */
 export function splitBizPart(v: string): { top: string; sub: string } {
   const i = v.indexOf(BIZ_SUB_SEP);
   return i < 0 ? { top: v.trim(), sub: '' } : { top: v.slice(0, i).trim(), sub: v.slice(i + 1).trim() };
 }
-/** 큰 틀 + 협업 분야 → 저장 값. 협업 분야는 부처협업일 때만 붙는다 */
-export function joinBizPart(top: string, sub: string): string {
+const catOf = (cats: readonly BizCat[], id: string) => cats.find((c) => c.id === id);
+/** 분야를 함께 적는 사업구분인가 */
+export const bizHasField = (cats: readonly BizCat[], top: string): boolean => !!catOf(cats, top)?.withField;
+/** 사업구분 이름 — 기준정보에 없으면: 번호 모양이면 빈 글자(아직 못 읽음), 아니면 적힌 글자 그대로(예전에 글자로 적은 값) */
+export const bizCatName = (cats: readonly BizCat[], top: string): string => catOf(cats, top)?.name ?? (isBizCategoryId(top) ? '' : top);
+/**
+ * 사업구분 번호 + 협업 분야 → 저장 값. 분야를 적지 않는 사업구분이면 협업 분야를 뗀다.
+ * 기준정보에서 못 찾은 사업구분(아직 못 읽었거나 예전 값)은 적힌 분야를 그대로 둔다 — 읽기 전에 저장해도 분야가 지워지지 않게
+ */
+export function joinBizPart(top: string, sub: string, cats: readonly BizCat[]): string {
   const t = top.trim();
-  const s = t === BIZ_PART_WITH_FIELD ? sub.trim().replaceAll(BIZ_SUB_SEP, ' ') : '';
+  const cat = catOf(cats, t);
+  const s = cat && !cat.withField ? '' : sub.trim().replaceAll(BIZ_SUB_SEP, ' ');
   return t ? (s ? `${t}${BIZ_SUB_SEP}${s}` : t) : '';
 }
 /** 화면 글 — '부처협업 · K방산' */
-export const bizPartLabel = (v: string): string => {
+export const bizPartLabel = (v: string, cats: readonly BizCat[]): string => {
   const { top, sub } = splitBizPart(v);
-  return [top, sub].filter(Boolean).join(' · ');
+  return [bizCatName(cats, top), sub].filter(Boolean).join(' · ');
 };
-/** 필터 값과 맞는지 — 큰 틀만 고르면 그 아래 협업 분야 모두, '부처협업/K방산'을 고르면 그것만. NO_BIZ_PART 는 안 적은 방 */
+/** 필터 값과 맞는지 — 사업구분만 고르면 그 아래 협업 분야 모두, 분야까지 고르면 그것만. NO_BIZ_PART 는 안 적은 방 */
 export function matchesBizPart(roomValue: string, want: string): boolean {
   if (want === NO_BIZ_PART) return !roomValue;
   const r = splitBizPart(roomValue);
@@ -114,24 +122,27 @@ export function matchesBizPart(roomValue: string, want: string): boolean {
   return r.top === w.top && (!w.sub || r.sub === w.sub);
 }
 
-/** 방들에 쓰인 큰 틀(가나다 순) */
-export function knownBizParts(rooms: Pick<ChatRoom, 'type' | 'bizPart'>[]): string[] {
-  return [...new Set(rooms.filter(isProjectRoom).map((r) => splitBizPart(r.bizPart).top).filter(Boolean))].sort(byKo);
-}
-
-/** 그 큰 틀 아래 쓰인 협업 분야(가나다 순) — 방 정보 창 추천·필터 */
+/** 그 사업구분 아래 쓰인 협업 분야(가나다 순) — 방 정보 창 추천·필터 */
 export function bizSubChoices(rooms: Pick<ChatRoom, 'type' | 'bizPart'>[], top: string): string[] {
   const subs = rooms.filter(isProjectRoom).map((r) => splitBizPart(r.bizPart)).filter((x) => x.top === top && x.sub).map((x) => x.sub);
   return [...new Set(subs)].sort(byKo);
 }
 
+/** 고를 수 있는 사업구분(번호) — 사용 중인 것을 기준정보 순서로. keep: 지금 값이 그 안에 없어도(사용 안 함·예전 값) 끝에 남긴다 */
+export function bizCatChoices(cats: readonly BizCat[], keep = ''): string[] {
+  const ids = sortMasters(cats.filter((c) => c.use)).map((c) => c.id);
+  return keep && !ids.includes(keep) ? [...ids, keep] : ids;
+}
+
 /**
- * 필터에서 고를 큰 틀 — BIZ_PARTS(순서 그대로) 다음에 목록에 없지만 방에 쓰인 것(예전 값).
+ * 필터에서 고를 사업구분 — 사용 중인 것(기준정보 순서) 다음에, 그 밖에 방에 쓰인 것(사용 안 함·예전 값, 이름 순).
  * 안 적은 방이 있으면 NO_BIZ_PART 를 끝에
  */
-export function bizPartChoices(rooms: Pick<ChatRoom, 'type' | 'bizPart'>[]): string[] {
-  const base: string[] = [...BIZ_PARTS];
-  const parts = [...base, ...knownBizParts(rooms).filter((u) => !base.includes(u))];
+export function bizPartChoices(rooms: Pick<ChatRoom, 'type' | 'bizPart'>[], cats: readonly BizCat[]): string[] {
+  const base = bizCatChoices(cats);
+  const used = [...new Set(rooms.filter(isProjectRoom).map((r) => splitBizPart(r.bizPart).top).filter(Boolean))];
+  const rest = used.filter((u) => !base.includes(u)).sort((x, y) => byKo(bizCatName(cats, x), bizCatName(cats, y)));
+  const parts = [...base, ...rest];
   if (rooms.some((r) => isProjectRoom(r) && !r.bizPart)) parts.push(NO_BIZ_PART);
   return parts;
 }
@@ -186,10 +197,10 @@ export function personRoleCounts(
 }
 
 /**
- * 과제방 이름 채우기 — '기업명_사업구분'. 부처협업은 협업 분야를 붙인다('코닉스_K방산', 분야를 아직 안 적었으면 '코닉스_부처협업').
+ * 과제방 이름 채우기 — '기업명_사업구분'. 분야를 함께 적는 사업구분은 협업 분야를 붙인다('코닉스_K방산', 분야를 아직 안 적었으면 '코닉스_부처협업').
  * 사업구분을 안 골랐으면 기업명만.
  */
-export function projectRoomName(company: string, bizPart: string): string {
+export function projectRoomName(company: string, bizPart: string, cats: readonly BizCat[]): string {
   const { top, sub } = splitBizPart(bizPart);
-  return [company.trim(), sub || top].filter(Boolean).join('_');
+  return [company.trim(), sub || bizCatName(cats, top)].filter(Boolean).join('_');
 }
