@@ -11,6 +11,7 @@ import { staleDocKeys } from '@/domain/approvalDoc/staleValues';
 import { RESERVED_BODY_KEY, amountFieldOf, documentBodyKeyOf, type ApprovalForm, type FormField } from '@/domain/approvalForm/schema';
 import { fieldText } from '@/modules/gw/approval/formFields';
 import { SheetView, hasSealCell, resolveViewSheet } from '@/modules/gw/approval/formFields/SheetView';
+import { approvedDateText, withOrderConfirmDate } from '@/modules/gw/approval/formFields/orderConfirm';
 import { ApprovalStampTable } from './components/ApprovalStampTable';
 import { ApprovalDocMetaTable, MetaRow } from './components/ApprovalDocMetaTable';
 import logoImg from '@/assets/logo.png';
@@ -1031,7 +1032,7 @@ export function ApprovalDocumentView({
 
               if (block.type === 'table-field') {
                 const isHalf = effectiveFieldProps(block.fields[0]).width === 'half';
-                const sheets = block.fields.map((f) => resolveViewSheet(f.placeholder, doc.fieldValues[f.key], f.options));
+                const sheets = block.fields.map((f) => withOrderConfirmDate(resolveViewSheet(f.placeholder, doc.fieldValues[f.key], f.options), approvedDateText(doc)));
                 // 직인 칸이 있으면 상자가 직인을 자르지 않게 — 직인은 칸 위아래(제목 줄 포함)로 넘쳐 찍힌다
                 const sealed = sheets.some(hasSealCell);
                 const clip = sealed ? '' : 'overflow-hidden';
