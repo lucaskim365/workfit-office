@@ -66,7 +66,7 @@ test('사업구분 — 상위 칸이 없던 옛 항목(null)도 읽는다 · 초
   assert.equal(bizCategorySchema.parse({ id: 'BCT-1', name: '옛 항목' }).parentId, '');
   assert.equal(bizCategorySchema.parse({ id: 'BCT-2', name: 'K방산', parentId: 'BCT-1' }).parentId, 'BCT-1');
   assert.ok(INITIAL_BIZ_CATEGORIES.every((c) => isBizCategoryId(c.id)));
-  assert.deepEqual(INITIAL_BIZ_CATEGORIES.filter((c) => c.parentId).map((c) => `${c.parentId}>${c.name}`), ['BCT-MINISTRY>K방산', 'BCT-MINISTRY>조선해양']);
+  assert.deepEqual(INITIAL_BIZ_CATEGORIES.filter((c) => c.parentId).map((c) => `${c.parentId}>${c.name}`), ['BCT-MINISTRY>K방산', 'BCT-MINISTRY>조선해양', 'BCT-MINISTRY>식품의약품 안전원']);
   assert.ok(INITIAL_BIZ_CATEGORIES.filter((c) => c.parentId).every((c) => INITIAL_BIZ_CATEGORIES.some((p) => p.id === c.parentId && !p.parentId)), '두 단계까지만');
   assert.ok(!isBizCategoryId('부처협업'));
 });

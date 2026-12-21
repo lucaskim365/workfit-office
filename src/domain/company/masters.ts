@@ -44,12 +44,13 @@ export const INITIAL_COMPANY_CLASSES: ReadonlyArray<{ id: string; name: string; 
   { id: 'CCL-BUY', name: '매입기업', singlePerProject: false, order: 20 },
 ];
 
-/** 사업구분 초기값 — '자체구축' = 도입기업이 정부 지원 없이 스스로 구축하는 과제. K방산·조선해양은 부처협업 아래 */
+/** 사업구분 초기값 — '자체구축' = 도입기업이 정부 지원 없이 스스로 구축하는 과제. K방산·조선해양·식품의약품 안전원은 부처협업 아래 */
 export const INITIAL_BIZ_CATEGORIES: ReadonlyArray<{ id: string; name: string; parentId: string; order: number }> = [
   { id: 'BCT-GOV', name: '정부일반', parentId: '', order: 10 },
   { id: 'BCT-MINISTRY', name: '부처협업', parentId: '', order: 20 },
   { id: 'BCT-MINISTRY-KDEFENSE', name: 'K방산', parentId: 'BCT-MINISTRY', order: 10 },
   { id: 'BCT-MINISTRY-SHIP', name: '조선해양', parentId: 'BCT-MINISTRY', order: 20 },
+  { id: 'BCT-MINISTRY-FOODDRUG', name: '식품의약품 안전원', parentId: 'BCT-MINISTRY', order: 30 },
   { id: 'BCT-PURCHASE', name: '구매조건부', parentId: '', order: 30 },
   { id: 'BCT-MFGAI', name: '제조AI', parentId: '', order: 40 },
   { id: 'BCT-SELF', name: '자체구축', parentId: '', order: 50 },
