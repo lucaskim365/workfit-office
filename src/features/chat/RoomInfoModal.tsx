@@ -2,13 +2,16 @@ import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
-import { useSaveRoomInfo } from '@/features/chat/useChatRooms';
+import { useChatRooms, useSaveRoomInfo } from '@/features/chat/useChatRooms';
 import { canEditRoomInfo, roomAvatar, roomInfoAccess, roomInfoChangeOf, type RoomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { bizYearChoices } from '@/domain/chatRoom/projectFilter';
 import { PL_ROLES, ROOM_ROLE_LABEL, mergePls, plsOf, type PlRole, type RoomPls } from '@/domain/chatRoom/projectRoles';
 import { usePlCandidateRules, useProjectRoles } from '@/features/chat/useProjectRoles';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { useUsers } from '@/features/user/useUsers';
+import { useAuth } from '@/app/auth/AuthProvider';
+import { BIZ_PARTS, BIZ_PART_WITH_FIELD, bizSubChoices, joinBizPart, projectRoomName, splitBizPart } from '@/domain/chatRoom/projectSearch';
+import { BIZ_PART_MAX, PROJECT_NO_MAX } from '@/domain/chatRoom/schema';
 
 /** 방 정보 창에서 고른 값 — photo: undefined=그대로, File=새 사진, null=지움 */
 export interface RoomInfoValues {
@@ -19,6 +22,10 @@ export interface RoomInfoValues {
   pls: RoomPls;
   /** 과제방 사업 연도. 빈 문자열 = 지정 안 함 */
   bizYear: string;
+  /** 과제방 과제번호(정부 과제번호). 빈 문자열 = 없음 */
+  projectNo: string;
+  /** 과제방 사업구분. 빈 문자열 = 없음 */
+  bizPart: string;
 }
 
 /** PL 로 고를 수 있는 사람 — 이 방 참여자 */
@@ -51,6 +58,9 @@ function plCandidatesOf(
   return list;
 }
 
+const INPUT_CLASS =
+  'w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none placeholder:text-ink3 read-only:bg-panel-alt read-only:text-ink2 focus:border-[#4ea8de]';
+
 const SELECT_CLASS =
   'w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-[#4ea8de] disabled:bg-panel-alt disabled:text-ink2 disabled:opacity-100';
 
@@ -60,7 +70,7 @@ const NEW_ROOM_COLOR = '#4ea8de';
 const PREVIEW_SETTLE_MS = 500;
 
 /**
- * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름). 과제방은 총괄PL·PL·개발PL·사업 연도도(선택).
+ * 방 정보 창 — 방을 만들 때와 고칠 때 같은 창(사진·종류·이름). 과제방은 과제번호·사업구분·총괄PL·PL·개발PL·사업 연도도(선택).
  * PC는 가운데 창(dialog), 휴대폰은 아래에서 올라오는 창(sheet). 항목과 규칙은 같다.
  * 권한이 없는 칸은 잠기고, 아무것도 못 바꾸면 보기 전용으로 열린다.
  */
@@ -95,6 +105,20 @@ export function RoomInfoModal({
   // 저장된 값 그대로 — 방을 나간 PL 도 그대로 두어야 이름만 고칠 때 PL 을 지우지 않는다(후보에 '방에 없음'으로 보인다)
   const [pls, setPls] = useState<RoomPls>(() => plsOf(room ?? {}));
   const [bizYear, setBizYear] = useState(room?.bizYear ?? '');
+  const [projectNo, setProjectNo] = useState(room?.projectNo ?? '');
+  // 사업구분 — 큰 틀은 고르고(BIZ_PARTS), 부처협업이면 협업 분야를 적는다. 저장은 '부처협업/K방산'
+  const [bizTop, setBizTop] = useState(() => splitBizPart(room?.bizPart ?? '').top);
+  const [bizSub, setBizSub] = useState(() => splitBizPart(room?.bizPart ?? '').sub);
+  const bizPart = joinBizPart(bizTop, bizSub);
+  // 새 과제방 — 기업명과 사업구분으로 방 이름을 채운다(이름 칸을 직접 고치면 그때부터는 건드리지 않는다)
+  const [company, setCompany] = useState('');
+  const [nameTyped, setNameTyped] = useState(false);
+  // 협업 분야 추천 — 내가 보는 과제방에 이미 적힌 것(같은 분야를 다른 글자로 적지 않게)
+  const { user } = useAuth();
+  const { data: myRooms = [] } = useChatRooms(user?.id);
+  const bizSubHints = useMemo(() => bizSubChoices(myRooms, BIZ_PART_WITH_FIELD), [myRooms]);
+  // 예전에 적은 값이 목록에 없으면 그대로 보이게 고를 칸에 남긴다
+  const bizTops: string[] = bizTop && !(BIZ_PARTS as readonly string[]).includes(bizTop) ? [...BIZ_PARTS, bizTop] : [...BIZ_PARTS];
   const { data: users = [] } = useUsers();
   const { headIds, leadIds } = usePlCandidateRules();
   // 총괄PL 은 대상자 중에서만. 본부장은 언제나 본부장으로 보여 PL 로 고르지 않는다
@@ -104,6 +128,13 @@ export function RoomInfoModal({
   const isDept = room?.type === 'dept';
   // 과제방 칸(사업 연도·PL) — 새 방을 만들 때 지정할 수 없는 사람에게는 보이지 않는다
   const showProject = kind === 'project' && !isDept && (mode === 'edit' || access.pl);
+  // 과제번호·사업구분 — 과제방이면 만들 때도 고칠 때도 보인다(못 고치는 사람에게는 잠겨서)
+  const showProjectInfo = kind === 'project' && !isDept;
+  // 새 과제방을 만들 때만 기업명 칸을 두고 이름을 채운다
+  const autoName = mode === 'create' && showProjectInfo && access.info && access.name;
+  useEffect(() => {
+    if (autoName && !nameTyped) setName(company.trim() ? projectRoomName(company, bizPart) : '');
+  }, [autoName, nameTyped, company, bizPart]);
   const editable = canEditRoomInfo(access);
 
   // 고른 사진 미리보기 — 창을 닫거나 다른 사진을 고르면 주소를 돌려준다
@@ -175,11 +206,90 @@ export function RoomInfoModal({
     }
     submittedRef.current = true;
     // 일반 대화방이면 PL·사업 연도를 지우는 규칙은 roomInfoChangeOf 가 맡는다
-    onSubmit({ name: name.trim(), kind, photo, pls, bizYear });
+    onSubmit({ name: name.trim(), kind, photo, pls, bizYear, projectNo: projectNo.trim(), bizPart: bizPart.trim() });
   };
 
   const sheet = variant === 'sheet';
   const title = mode === 'create' ? (kind === 'project' ? '새 과제방' : '새 단체방') : '방 정보';
+
+  const nameField = (
+        <div className="mb-4">
+          <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">이름</div>
+          <input
+            value={name}
+            onChange={(e) => { setName(e.target.value); setNameTyped(!!e.target.value.trim()); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit(); }}
+            readOnly={!access.name}
+            placeholder={kind === 'project' ? '기업명_사업구분 (예: 다우텔레콤_K방산)' : namePlaceholder || '방 이름'}
+            className="w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none placeholder:text-ink3 read-only:bg-panel-alt read-only:text-ink2 focus:border-[#4ea8de]"
+          />
+          {isDept && <div className="mt-1 text-[0.6875rem] text-ink3">부서방 이름은 부서 이름을 따라갑니다.</div>}
+          {autoName && <div className="mt-1 text-[0.6875rem] text-ink3">기업명과 사업구분으로 채워집니다. 고쳐 써도 됩니다.</div>}
+        </div>
+  );
+  /* 과제번호·사업구분 — 목록에서 찾을 때 쓴다(검색창·상세 검색) */
+  const projectInfoField = (
+          <div className="mb-4">
+          {autoName && (
+            <label className="mb-2 block">
+              <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">기업명</div>
+              <input
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                readOnly={pending}
+                maxLength={40}
+                placeholder="예: 다우텔레콤"
+                aria-label="기업명"
+                className={INPUT_CLASS}
+              />
+            </label>
+          )}
+            <div className="grid grid-cols-2 gap-2">
+              <label className="min-w-0">
+                <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">과제번호 <span className="font-normal text-ink3">(선택)</span></div>
+                <input
+                  value={projectNo}
+                  onChange={(e) => setProjectNo(e.target.value)}
+                  readOnly={!access.info || pending}
+                  maxLength={PROJECT_NO_MAX}
+                  placeholder="정부 과제번호"
+                  className={INPUT_CLASS}
+                />
+              </label>
+              <label className="min-w-0">
+                <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">사업구분 <span className="font-normal text-ink3">(선택)</span></div>
+                <select
+                  value={bizTop}
+                  onChange={(e) => setBizTop(e.target.value)}
+                  disabled={!access.info || pending}
+                  aria-label="사업구분"
+                  className={INPUT_CLASS}
+                >
+                  <option value="">선택 안 함</option>
+                  {bizTops.map((p) => <option key={p} value={p}>{p}</option>)}
+                </select>
+              </label>
+            </div>
+            {access.info && <div className="mt-1 text-[0.6875rem] text-ink3">과제번호는 정부 과제번호를 그대로 적어 주세요.</div>}
+            {bizTop === BIZ_PART_WITH_FIELD && (
+              <label className="mt-2 block">
+                <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">협업 분야 <span className="font-normal text-ink3">(예: K방산, 조선해양)</span></div>
+                <input
+                  value={bizSub}
+                  onChange={(e) => setBizSub(e.target.value)}
+                  readOnly={!access.info || pending}
+                  maxLength={BIZ_PART_MAX - BIZ_PART_WITH_FIELD.length - 1}
+                  list="room-biz-sub-hints"
+                  placeholder="협업하는 분야"
+                  className={INPUT_CLASS}
+                />
+                <datalist id="room-biz-sub-hints">
+                  {bizSubHints.map((p) => <option key={p} value={p} />)}
+                </datalist>
+              </label>
+            )}
+          </div>
+  );
 
   return createPortal(
     <div
@@ -261,18 +371,8 @@ export function RoomInfoModal({
           </div>
         )}
 
-        <div className="mb-4">
-          <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">이름</div>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit(); }}
-            readOnly={!access.name}
-            placeholder={kind === 'project' ? '기업명_사업구분 (예: 다우텔레콤_K방산)' : namePlaceholder || '방 이름'}
-            className="w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none placeholder:text-ink3 read-only:bg-panel-alt read-only:text-ink2 focus:border-[#4ea8de]"
-          />
-          {isDept && <div className="mt-1 text-[0.6875rem] text-ink3">부서방 이름은 부서 이름을 따라갑니다.</div>}
-        </div>
+        {/* 새 과제방은 기업명·사업구분을 먼저 적고 그것으로 방 이름을 채운다. 그 밖에는 이름이 먼저 */}
+        {autoName ? <>{projectInfoField}{nameField}</> : <>{nameField}{showProjectInfo && projectInfoField}</>}
 
         {/* 사업 연도 — 목록에서 연도별로 골라 볼 때 쓴다 */}
         {showProject && (
@@ -317,6 +417,7 @@ export function RoomInfoModal({
         {showProject && !access.pl && <div className="mb-3 text-[0.71875rem] text-ink3">PL과 사업 연도는 본부장과 총괄PL만 지정할 수 있어요.</div>}
 
         {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">이름·종류·사진은 방장(만든 사람)과 관리자만 바꿀 수 있어요.</div>}
+        {editable && showProjectInfo && !access.info && <div className="mb-3 text-[0.71875rem] text-ink3">과제번호·사업구분은 방장·관리자와 본부장·총괄PL이 적을 수 있어요.</div>}
 
         <div className="flex justify-end gap-2">
           <button

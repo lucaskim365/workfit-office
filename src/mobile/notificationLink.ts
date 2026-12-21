@@ -12,6 +12,9 @@ export function mobileNotificationLink(link: string | null | undefined): string 
       return docId ? `/m/approval/${encodeURIComponent(docId)}` : '/m/approval';
     }
     if (isPmIssueLink(url)) return `${url.pathname}${url.search}${url.hash}`;
+    // 메신저 업무 알림(/?openChat=<방>) → 그 대화방
+    const chatRoom = url.pathname === '/' ? url.searchParams.get('openChat') : null;
+    if (chatRoom) return `/m/room/${encodeURIComponent(chatRoom)}`;
     const path = url.pathname.replace(/^\/gw(?=\/|$)/, '/m');
     const target = path === '/m/work-plan' ? '/m/task' : path;
     if (!/^\/m(?:\/|$)/.test(target)) return null;

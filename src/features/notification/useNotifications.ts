@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { notificationRepo } from '@/data/notification/notification.repo';
 import type { LiveNotification } from '@/domain/liveNotification/schema';
-import { NOTIFICATION_TYPE_META } from '@/domain/liveNotification/schema';
+import { NOTIFICATION_TYPE_META, notificationBody } from '@/domain/liveNotification/schema';
 import { allowsToast } from '@/domain/notificationPrefs/schema';
 import { useNotificationPrefs } from './useNotificationPrefs';
 
@@ -99,7 +99,7 @@ export function useToastNotificationsTrigger(userId: string | undefined) {
         const newest = unread[0];
         if (newest && allowsToast(prefsRef.current, newest.type)) {
           const meta = NOTIFICATION_TYPE_META[newest.type] || { icon: '📢', color: '#16b8cf' };
-          const displayText = newest.type === '메신저' ? '새로운 메시지가 도착했습니다.' : newest.text;
+          const displayText = notificationBody(newest);
           triggerToast(newest.type, newest.senderName, displayText, meta.icon, meta.color);
         }
       }

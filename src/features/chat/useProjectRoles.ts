@@ -6,6 +6,8 @@ import { LEAD_PL_KEY } from '@/domain/authz/permissions';
 import { divisionHeadIds, roomRoles, type RoomRole } from '@/domain/chatRoom/projectRoles';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 
+const NO_IDS: ReadonlySet<string> = new Set();
+
 /** 본부장(조직도)과 '과제방 총괄PL' 권한을 받았는지 보는 함수. 다 읽기 전에는 아무도 해당하지 않는다(ready=false) */
 function useRoleSource() {
   const { depts, users, positions, isLoading } = useOrgTree();
@@ -35,7 +37,9 @@ export function useProjectRoles(me: string) {
     (room: ChatRoom | undefined): Record<string, RoomRole> => (room && orgReady ? roomRoles(room, headIds) : {}),
     [headIds, orgReady],
   );
-  return { canAssignPl, rolesIn };
+  /** 본부장(users.id) — 조직도를 읽기 전에는 비어 있다 */
+  const shownHeadIds = orgReady ? headIds : NO_IDS;
+  return { canAssignPl, rolesIn, headIds: shownHeadIds };
 }
 
 /** PL 을 고르는 창에서만 — 본부장(PL 로 고르지 않는다)과 총괄PL 이 될 수 있는 사람(읽기 전에는 null) */

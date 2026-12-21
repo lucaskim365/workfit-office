@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from '@/features/notification/useNotifications';
-import { NOTIFICATION_TYPE_META, type LiveNotification } from '@/domain/liveNotification/schema';
+import { NOTIFICATION_TYPE_META, inNotificationCenter, type LiveNotification } from '@/domain/liveNotification/schema';
 import { notificationPermission } from '@/shared/lib/messaging';
 import MobileCommonHeader from './MobileCommonHeader';
 import { mobileNotificationLink } from './notificationLink';
@@ -12,7 +12,7 @@ import { pushUnavailableGuide } from './pushGuide';
 export default function MobileNotificationsScreen() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const rows = useNotifications(user?.id).filter((n) => n.type !== '메신저');
+  const rows = useNotifications(user?.id).filter(inNotificationCenter);
   const markOne = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
   const [notice, setNotice] = useState('');

@@ -1,8 +1,8 @@
 import { useAuthz } from '@/features/authz/useAuthz';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useParams, useNavigate } from 'react-router-dom';
-import { Search, FileSignature, X, Pencil } from 'lucide-react';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Search, FileSignature, X, Pencil, ClipboardCheck } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { CompositeMessageCard } from '@/features/chat/CompositeMessageCard';
@@ -30,6 +30,12 @@ import { RichMessageBody } from '@/features/chat/rich/RichMessageBody';
 import { RichEditBox } from '@/features/chat/rich/RichEditBox';
 import type { MentionCandidate } from '@/features/chat/rich/ChatRichEditor';
 import { ChatComposer } from '@/features/chat/ChatComposer';
+import { TicketMark } from '@/features/chat/tickets/TicketMark';
+import { TicketRegisterModal } from '@/features/chat/tickets/TicketRegisterModal';
+import { useChatTickets } from '@/features/chat/tickets/useChatTickets';
+import { registerBlock } from '@/domain/chatTicket/rules';
+import { ProjectInfoBar } from '@/features/chat/tickets/ProjectInfoBar';
+import { TicketBox, useOpenTicketCount } from '@/features/chat/tickets/TicketBox';
 import { OutboxBubbles } from '@/features/chat/OutboxBubbles';
 import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
 import { FileBoxSelectBar, FileBoxSelectToggle, SelectMark, useFileBoxSelection } from '@/features/chat/FileBoxSelect';
@@ -72,6 +78,9 @@ export default function MobileChatThread() {
   const isSuperAdmin = canAuthz('messenger.manage');
   const me = user!.id;
   const meName = user!.name;
+  /** 업무로 등록할 메시지 — 메시지를 길게 눌러 [업무로 등록] */
+  const [ticketFor, setTicketFor] = useState<ChatMessage | null>(null);
+  const { data: tickets = [] } = useChatTickets();
   const isAdmin = Boolean(isSuperAdmin);
 
   const { data: messages = [] } = useChatThread(roomId);
@@ -190,6 +199,22 @@ export default function MobileChatThread() {
     el.classList.add('chat-jump-highlight');
     window.setTimeout(() => el.classList.remove('chat-jump-highlight'), 1800);
   }, [reveal]);
+
+  /** 업무 창 — 머리줄 [업무] 단추로 연다(이 방부터) */
+  const [ticketBoxOpen, setTicketBoxOpen] = useState(false);
+  const ticketCount = useOpenTicketCount(me, roomId);
+  /** 업무 창의 [대화에서 보기]로 들어오면(?msg=) 메시지가 그려진 뒤 그 자리로 간다 */
+  const [params, setParams] = useSearchParams();
+  const msgParam = params.get('msg');
+  useEffect(() => {
+    if (!msgParam || messages.length === 0) return;
+    setParams((p) => { p.delete('msg'); return p; }, { replace: true });
+    void jumpToMessage(msgParam);
+  }, [msgParam, messages.length, jumpToMessage, setParams]);
+  const openTicketMessage = (targetRoom: string, messageId: string) => {
+    if (targetRoom === roomId) { if (messageId) void jumpToMessage(messageId); return; }
+    nav(`/m/room/${targetRoom}${messageId ? `?msg=${encodeURIComponent(messageId)}` : ''}`);
+  };
 
   /** 명함(프로필 사진·이름을 누르면)·참여자 목록(단체방 이름을 누르면) — 아래에서 올라오는 시트 */
   const [profileTarget, setProfileTarget] = useState<{ userId: string; name?: string } | null>(null);
@@ -398,6 +423,20 @@ export default function MobileChatThread() {
                 </div>
               ) : null}
             </div>
+            {!isSelf && (
+              <button
+                type="button"
+                onClick={() => setTicketBoxOpen(true)}
+                title="업무 모아보기"
+                aria-label={`업무 모아보기${ticketCount ? ` — 남은 업무 ${ticketCount}` : ''}`}
+                className="relative grid h-8 w-8 shrink-0 place-items-center rounded-lg hover:bg-white/10"
+              >
+                <ClipboardCheck size={16} />
+                {ticketCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#4ea8de] px-1 text-[0.5625rem] font-bold leading-none text-white">{ticketCount}</span>
+                )}
+              </button>
+            )}
             <button
               onClick={() => { setShowSearch((v) => !v); if (showSearch) setSearchQuery(''); }}
               title="대화 검색"
@@ -414,6 +453,9 @@ export default function MobileChatThread() {
           </header>
         );
       })()}
+
+      {room?.type === 'project' && <ProjectInfoBar room={room} me={me} mobile />}
+      {ticketBoxOpen && <TicketBox me={me} meName={meName} room={room} onClose={() => setTicketBoxOpen(false)} onOpenMessage={openTicketMessage} />}
 
       {showSearch && (
         <div className="shrink-0 border-b border-black/10 bg-white px-4 py-2 flex items-center gap-2">
@@ -571,6 +613,7 @@ export default function MobileChatThread() {
           onCancelReply={() => setReplyTo(null)}
         />
       )}
+      {ticketFor && room && <TicketRegisterModal message={ticketFor} room={room} me={me} meName={meName} variant="sheet" onClose={() => setTicketFor(null)} />}
 
       {viewer && <ImageViewer attachments={viewer.attachments} initialIdx={viewer.initialIdx} saveAll={viewer.saveAll} onClose={() => setViewer(null)} />}
       {menuOpen && <MobileActionSheet title={room?.name} actions={menuActions} onClose={() => setMenuOpen(false)} />}
@@ -679,6 +722,18 @@ export default function MobileChatThread() {
               >
                 텍스트 복사
               </button>
+              {/* 내가 보낸 메시지를 업무로 — 아직 업무가 아닐 때만(나와의 채팅은 없음) */}
+              {room?.type !== 'self' && !registerBlock(sheetMessage, me) && !tickets.some((t) => t.messageId === sheetMessage.id) && (
+                <button
+                  onClick={() => {
+                    setTicketFor(sheetMessage);
+                    setSheetMessage(null);
+                  }}
+                  className="w-full py-3.5 text-center text-[0.875rem] font-semibold border-b border-black/5 text-[#2279ac] active:bg-black/5"
+                >
+                  업무로 등록
+                </button>
+              )}
               {sheetMessage.senderId === me && sheetMessage.type === 'text' && (
                 <button
                   onClick={() => {
@@ -943,7 +998,7 @@ function CompositeMessageBubble({
             {bubbleMeta}
           </div>
           {reactions && Object.keys(reactions).length > 0 && (
-            <div className={`mt-1 flex flex-wrap gap-1 ${mine ? 'justify-end' : 'justify-start'}`}>
+            <div data-reactions className={`mt-1 flex flex-wrap gap-1 [[data-ticket-mark]+&]:mb-3 ${mine ? 'justify-end' : 'justify-start'}`}>
               {Object.entries(reactions).map(([emoji, uids]) => {
                 if (!uids || uids.length === 0) return null;
                 const active = uids.includes(me);
@@ -1071,6 +1126,7 @@ function MessageBubble({
         onPointerDown={handleTouchStart}
         onPointerMove={handleTouchMove}
         onPointerUp={handleTouchEnd}
+        data-ticket-frame
         className="block overflow-hidden rounded-2xl border border-black/10 select-none -webkit-touch-callout-none"
       >
         <img src={att.url} alt={att.name} className="max-h-52 max-w-full object-cover pointer-events-none" />
@@ -1088,6 +1144,7 @@ function MessageBubble({
         onPointerMove={handleTouchMove}
         onPointerUp={handleTouchEnd}
         className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left select-none -webkit-touch-callout-none"
+        data-bubble
         style={mine ? { background: '#bae0ff', color: '#1c2536' } : { background: '#fff', color: '#1a202c' }}
       >
         <FileKindIcon name={att.name} size={30} />
@@ -1113,6 +1170,7 @@ function MessageBubble({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         className="max-w-full min-w-0 rounded-2xl px-3 py-2 chat-text-[0.8125rem] select-none -webkit-touch-callout-none"
+        data-bubble
         style={mine ? { background: '#bae0ff', color: '#1c2536' } : { background: '#fff', color: '#1a202c' }}
       >
         <RichMessageBody body={m.body} attachments={m.attachments} mine={mine} onOpenImage={onOpenImage} onOpenFile={(a) => void openAttachment(a)} />
@@ -1129,6 +1187,7 @@ function MessageBubble({
         onPointerMove={handleTouchMove}
         onPointerUp={handleTouchEnd}
         className="whitespace-pre-wrap break-words [word-break:break-word] max-w-full min-w-0 rounded-2xl px-3 py-2 chat-text-[0.8125rem] leading-relaxed cursor-pointer select-none -webkit-touch-callout-none"
+        data-bubble
         style={mine ? { background: '#bae0ff', color: '#1c2536' } : { background: '#fff', color: '#1a202c' }}
       >
         {renderHighlightedText(m.text, searchQuery, isSearchActive)}
@@ -1181,6 +1240,7 @@ function MessageBubble({
               <b>{m.replyTo.senderName || '메시지'}</b> {m.replyTo.text}
             </button>
           )}
+          <TicketMark messageId={m.id} me={me} mine={mine}>
           <div className={`flex items-end gap-1 ${mine ? 'flex-row-reverse' : 'flex-row'}`}>
             {isEditing ? <div className="min-w-0 flex-1">{body}</div> : body}
             {(unreadCount > 0 || showTime || m.isEdited) && (
@@ -1202,9 +1262,10 @@ function MessageBubble({
               </div>
             )}
           </div>
+          </TicketMark>
           {/* 이모지 반응 배지 목록 */}
           {m.reactions && Object.keys(m.reactions as Record<string, string[]>).length > 0 && (
-            <div className={`mt-1 flex flex-wrap gap-1 ${mine ? 'justify-end' : 'justify-start'}`}>
+            <div data-reactions className={`mt-1 flex flex-wrap gap-1 [[data-ticket-mark]+&]:mb-3 ${mine ? 'justify-end' : 'justify-start'}`}>
               {Object.entries(m.reactions as Record<string, string[]>).map(([emoji, uids]) => {
                 if (!uids || uids.length === 0) return null;
                 const active = uids.includes(me);

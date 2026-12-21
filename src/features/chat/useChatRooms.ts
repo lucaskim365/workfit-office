@@ -8,6 +8,7 @@ import { postRoomNotice } from '@/data/chatRoom/roomNotice';
 import { describeRoomInfoChange, type RoomInfoChange } from '@/domain/chatRoom/roomKinds';
 import { describeRoomPlChange, type RoomPls } from '@/domain/chatRoom/projectRoles';
 import { CHAT_THREAD_KEY } from './useChatThread';
+import { chatTicketRepo } from '@/data/chatTicket/chatTicket.repo';
 import { chatPollInterval, useChatRealtime } from './chatRealtime';
 
 /**
@@ -85,11 +86,18 @@ async function uploadRoomPhoto(roomId: string, file: File): Promise<string> {
   return url;
 }
 
-/** 새 단체방·과제방 — 방을 만든 뒤 사진을 올리고 PL·사업 연도(과제방)를 지정한다. 둘이 실패해도 방은 남고, photoError·plError 로 알린다. */
+/** 새 단체방·과제방 — 방을 만든 뒤 사진을 올리고 PL·사업 연도·과제번호·사업구분(과제방)을 지정한다. 둘이 실패해도 방은 남고, photoError·plError 로 알린다. */
 export function useCreateGroupRoom() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ photo, pls, bizYear, ...input }: CreateRoomInput & { photo?: File | null; pls?: RoomPls; bizYear?: string }) => {
+    mutationFn: async ({
+      photo,
+      pls,
+      bizYear,
+      projectNo,
+      bizPart,
+      ...input
+    }: CreateRoomInput & { photo?: File | null; pls?: RoomPls; bizYear?: string; projectNo?: string; bizPart?: string }) => {
       const room = await chatRoomRepo.create(input);
       let photoError: string | null = null;
       if (photo) {
@@ -100,9 +108,9 @@ export function useCreateGroupRoom() {
         }
       }
       let plError: string | null = null;
-      if (input.type === 'project' && (bizYear || Object.values(pls ?? {}).some(Boolean))) {
+      if (input.type === 'project' && (bizYear || projectNo?.trim() || bizPart?.trim() || Object.values(pls ?? {}).some(Boolean))) {
         try {
-          await chatRoomRepo.updateInfo(room.id, { pls, bizYear });
+          await chatRoomRepo.updateInfo(room.id, { pls, bizYear, projectNo, bizPart });
         } catch (e) {
           plError = (e as Error)?.message || String(e);
         }
@@ -127,7 +135,7 @@ export interface SaveRoomInfoVars {
 }
 
 /**
- * 방 정보 저장(이름·종류·사진·PL·사업 연도) — 바뀐 것만 한 번에 저장한다. 이름·종류·PL 이 바뀌면 대화방에 한 줄씩 남기고, 사진·연도만 바꾸면 남기지 않는다.
+ * 방 정보 저장(이름·종류·사진·PL·사업 연도·과제번호·사업구분) — 바뀐 것만 한 번에 저장한다. 이름·종류·PL 이 바뀌면 대화방에 한 줄씩 남기고, 사진·연도·과제번호·사업구분만 바꾸면 남기지 않는다.
  */
 export function useSaveRoomInfo() {
   const qc = useQueryClient();
@@ -138,7 +146,15 @@ export function useSaveRoomInfo() {
         if (!photoFile) throw new Error('올릴 사진이 없습니다.');
         photoUrl = await uploadRoomPhoto(roomId, photoFile);
       } else if (change.photo === 'cleared') photoUrl = '';
-      await chatRoomRepo.updateInfo(roomId, { name: change.name, type: change.kind, photoUrl, pls: change.pls, bizYear: change.year });
+      await chatRoomRepo.updateInfo(roomId, {
+        name: change.name,
+        type: change.kind,
+        photoUrl,
+        pls: change.pls,
+        bizYear: change.year,
+        projectNo: change.projectNo,
+        bizPart: change.bizPart,
+      });
       // 방 정보는 이미 바뀌었다 — 안내 메시지가 실패해도 실패로 알리지 않는다
       for (const text of [describeRoomInfoChange(userName, change), ...describeRoomPlChange(userName, change, nameOf)]) {
         if (!text) continue;
@@ -186,6 +202,8 @@ export function useLeaveRoom() {
     mutationFn: async ({ roomId, userId, userName }: { roomId: string; userId: string; userName: string }) => {
       await postRoomNotice(roomId, `${userName}님이 나갔습니다`);
       await chatRoomRepo.leave(roomId, userId);
+      // 나간 사람이 받은 업무가 영영 끝나지 않는 일이 없게
+      await chatTicketRepo.dropMember(roomId, userId).catch((e) => console.warn('[chat] 나간 사람 업무 정리 실패', e));
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
@@ -203,6 +221,7 @@ export function useKickMember() {
   return useMutation({
     mutationFn: async ({ roomId, targetId, targetName, kicker }: { roomId: string; targetId: string; targetName: string; kicker: { id: string; name: string; isAdmin: boolean } }) => {
       await chatRoomRepo.kick(roomId, kicker, targetId);
+      await chatTicketRepo.dropMember(roomId, targetId).catch((e) => console.warn('[chat] 내보낸 사람 업무 정리 실패', e));
       // 이미 내보냈다 — 안내 한 줄이 실패해도 실패로 알리지 않는다
       await postRoomNotice(roomId, `${kicker.name}님이 ${targetName}님을 내보냈습니다`).catch((e) => console.warn('[chat] 내보내기 안내 실패', e));
     },

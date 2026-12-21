@@ -10,7 +10,7 @@ import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead 
 import { isGwAppReady } from '@/app/shell/gw-screens';
 import { useGwNewCounts } from '@/features/gw/useGwNewCounts';
 import { formatBadgeCount } from '@/domain/gwNew/gwNew';
-import { NOTIFICATION_TYPE_META } from '@/domain/liveNotification/schema';
+import { NOTIFICATION_TYPE_META, notificationBody } from '@/domain/liveNotification/schema';
 import { Pill } from '@/shared/ui/Pill';
 import { MenuGlyph } from '@/shared/ui/MenuGlyph';
 import { useQuickDockConfig, REQUIRED_MODULE_KEYS } from './useQuickDockConfig';
@@ -201,7 +201,7 @@ export function GroupwarePanel({ onClose, onNavigate }: { onClose: () => void; o
                       <span className="text-[0.59375rem] text-ink3">{n.senderName}</span>
                     </div>
                     <p className="mt-0.5 text-[0.6875rem] leading-normal text-ink2">
-                      {n.type === '메신저' ? '새로운 메시지가 도착했습니다.' : n.text}
+                      {notificationBody(n)}
                     </p>
                   </div>
                 </button>

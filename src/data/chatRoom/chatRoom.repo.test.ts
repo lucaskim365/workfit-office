@@ -181,6 +181,19 @@ test('과제방 PL·사업 연도 — 참여자 중에서 한 명씩, 다른 저
   assert.deepEqual(await plsIn(), ['L2', '', '', ''], '과제방으로 바꾸며 함께 지정');
 });
 
+test('과제방 과제번호·사업구분 — 앞뒤 빈칸을 빼고 저장, 다른 저장이 지우지 않으며, 일반 대화방이 되면 함께 지운다', async () => {
+  const infoIn = async () => { const r = await find('RM-NO1'); return [r.projectNo, r.bizPart]; };
+  await save({ id: 'RM-NO1', type: 'project', members: ['N1', 'N2', 'N3'], createdBy: 'N1' });
+  await chatRoomRepo.updateInfo('RM-NO1', { projectNo: ' RS-2027-00123414 ', bizPart: '정부일반' });
+  await chatRoomRepo.updateInfo('RM-NO1', { name: '해찬_정부일반' });
+  await chatRoomRepo.addMembers('RM-NO1', ['N4']);
+  assert.deepEqual(await infoIn(), ['RS-2027-00123414', '정부일반']);
+  await assert.rejects(chatRoomRepo.updateInfo('RM-NO1', { projectNo: 'x'.repeat(65) }));
+  await chatRoomRepo.updateInfo('RM-NO1', { type: 'group' });
+  assert.deepEqual(await infoIn(), ['', '']);
+  await assert.rejects(chatRoomRepo.updateInfo('RM-NO1', { bizPart: 'K방산' }), '일반 대화방에는 적지 않는다');
+});
+
 test('방 전체 저장(참여자 추가)은 옛 방 값으로 PL 을 덮지 않는다', async () => {
   await save({ id: 'RM-PL2', type: 'project', members: ['M1', 'M2', 'M3'], createdBy: 'M1' });
   await chatRoomRepo.updateInfo('RM-PL2', { pls: { lead: 'M2' } });

@@ -21,6 +21,10 @@ export const lastMessageSchema = z.object({
 });
 export type LastMessage = z.infer<typeof lastMessageSchema>;
 
+/** 과제번호·사업구분 글자 수 한도 — DB 칸 길이(64)와 같다 */
+export const PROJECT_NO_MAX = 64;
+export const BIZ_PART_MAX = 64;
+
 export const chatRoomSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1, '방 이름은 필수입니다'),
@@ -54,6 +58,10 @@ export const chatRoomSchema = z.object({
   devPlId: z.string().default(''),
   /** 과제방 사업 연도('2027'). 빈 문자열 = 지정 안 함. 방을 만든 해와 다를 수 있어 사람이 고른다. patch 로만 쓴다 */
   bizYear: z.string().default(''),
+  /** 과제방 과제번호(정부 과제번호를 그대로, 예: 'RS-2027-00123414'). 빈 문자열 = 없음. bizYear 처럼 patch 로만 쓴다 */
+  projectNo: z.string().default(''),
+  /** 과제방 사업구분('정부일반'·'K방산' 등, 회사마다 자유롭게). 빈 문자열 = 없음. bizYear 처럼 patch 로만 쓴다 */
+  bizPart: z.string().default(''),
   /**
    * 나중에 초대된 사람의 초대 시각(users.id → 메시지 at 과 같은 형식). 처음부터 있던 사람은 없다.
    * 초대 전 메시지를 안 읽음으로 세지 않는 데 쓴다. photoUrl 처럼 patch 로만 쓴다.

@@ -43,19 +43,23 @@ export interface RoomInfoAccess {
   photo: boolean;
   /** 과제방 총괄PL·PL·개발PL·사업 연도 지정 */
   pl: boolean;
+  /** 과제방 과제번호·사업구분 입력 */
+  info: boolean;
 }
 
 /**
  * 방 정보(이름·종류·사진·PL)를 누가 바꾸나 — 한 규칙으로 맞춘다.
  * 단체방·과제방: 이름·종류·사진은 방장(만든 사람)과 관리자.
  * 과제방 PL·사업 연도: 본부장과 총괄PL 대상자만(canAssignPl — features/chat/useProjectRoles). 방장·관리자라도 이것은 못 바꾼다.
+ * 과제방 과제번호·사업구분: 방장·관리자와 본부장·총괄PL 대상자 — 방을 만드는 사람이 바로 적을 수 있게(역할 지정이 아니라 방의 정보라서).
  * 부서방: 이름·종류는 부서 정보를 따라가서 잠그고, 사진만 관리자.
  * 1:1·나와의 채팅·공지방: 없음.
  */
 export function roomInfoAccess(room: Pick<ChatRoom, 'type' | 'createdBy'>, me: string, isAdmin: boolean, canAssignPl: boolean): RoomInfoAccess {
-  if (room.type === 'dept') return { name: false, kind: false, photo: isAdmin, pl: false };
+  if (room.type === 'dept') return { name: false, kind: false, photo: isAdmin, pl: false, info: false };
   const ok = isGroupLike(room.type) && (isAdmin || (!!room.createdBy && room.createdBy === me));
-  return { name: ok, kind: ok, photo: ok, pl: canAssignPl && (isProjectRoom(room) || ok) };
+  const pl = canAssignPl && (isProjectRoom(room) || ok);
+  return { name: ok, kind: ok, photo: ok, pl, info: ok || pl };
 }
 
 /**
@@ -70,10 +74,10 @@ export function canKickMembers(room: Pick<ChatRoom, 'type' | 'members' | 'plId' 
 /** 방 정보 창을 여는 방 — 단체방·과제방·부서방(권한이 없으면 보기만) */
 export const hasRoomInfo = (room: Pick<ChatRoom, 'type'>): boolean => isGroupLike(room.type) || room.type === 'dept';
 
-export const canEditRoomInfo = (a: RoomInfoAccess): boolean => a.name || a.kind || a.photo || a.pl;
+export const canEditRoomInfo = (a: RoomInfoAccess): boolean => a.name || a.kind || a.photo || a.pl || a.info;
 
-/** 새 방을 만들 때 — PL·사업 연도는 지정할 수 있는 사람만 */
-export const newRoomAccess = (canAssignPl: boolean): RoomInfoAccess => ({ name: true, kind: true, photo: true, pl: canAssignPl });
+/** 새 방을 만들 때 — PL·사업 연도는 지정할 수 있는 사람만, 과제번호·사업구분은 만드는 사람 누구나 */
+export const newRoomAccess = (canAssignPl: boolean): RoomInfoAccess => ({ name: true, kind: true, photo: true, pl: canAssignPl, info: true });
 
 /** 목록·방 머리에 그리는 기본 표시(사진이 없을 때) — 과제방은 기업명 첫 글자 + 사업구분 색, 다른 단체방은 👥 */
 export function roomAvatar(room: Pick<ChatRoom, 'type' | 'name' | 'color'>): { label: string; color: string } {
@@ -90,17 +94,21 @@ export interface RoomInfoChange {
   pls?: Partial<RoomPls>;
   /** 새 사업 연도. 빈 문자열 = 지정 해제 */
   year?: string;
+  /** 새 과제번호. 빈 문자열 = 지움 */
+  projectNo?: string;
+  /** 새 사업구분. 빈 문자열 = 지움 */
+  bizPart?: string;
 }
 
 /**
  * 방 정보 창에서 고친 값 중 바뀐 것만 — 권한 없는 칸과 안 바뀐 칸은 뺀다.
  * photo: keep=그대로, set=새 사진, clear=지움(사진이 있을 때만 바뀐 것)
- * pls·bizYear: 고른 값(비었으면 없음, 안 주면 그대로). 일반 대화방이 되면 지운다(과제방에만 있다).
+ * pls·bizYear·projectNo·bizPart: 고른 값(비었으면 없음, 안 주면 그대로). 일반 대화방이 되면 지운다(과제방에만 있다).
  */
 export function roomInfoChangeOf(
-  room: Pick<ChatRoom, 'type' | 'name' | 'photoUrl'> & Partial<Pick<ChatRoom, 'plId' | 'midPlId' | 'devPlId' | 'bizYear'>>,
+  room: Pick<ChatRoom, 'type' | 'name' | 'photoUrl'> & Partial<Pick<ChatRoom, 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'bizPart'>>,
   access: RoomInfoAccess,
-  v: { name: string; kind: 'group' | 'project'; photo: 'keep' | 'set' | 'clear'; pls?: RoomPls; bizYear?: string },
+  v: { name: string; kind: 'group' | 'project'; photo: 'keep' | 'set' | 'clear'; pls?: RoomPls; bizYear?: string; projectNo?: string; bizPart?: string },
 ): RoomInfoChange {
   const change: RoomInfoChange = {};
   const name = v.name.trim();
@@ -118,6 +126,12 @@ export function roomInfoChangeOf(
   const curYear = room.bizYear ?? '';
   const wantYear = project ? v.bizYear ?? curYear : '';
   if (access.pl && wantYear !== curYear) change.year = wantYear;
+  // 과제번호·사업구분 — 앞뒤 빈칸은 뺀다. 일반 대화방이 되면 권한과 상관없이 지운다(종류를 바꾼 사람이 지우는 것)
+  for (const key of ['projectNo', 'bizPart'] as const) {
+    const cur = room[key] ?? '';
+    const want = project ? (v[key] ?? cur).trim() : '';
+    if (want !== cur && (access.info || !project)) change[key] = want;
+  }
   return change;
 }
 

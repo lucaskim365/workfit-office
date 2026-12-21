@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Pin, MessageSquare } from 'lucide-react';
+import { Search, Pin, MessageSquare, ClipboardList } from 'lucide-react';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useOpenSelfRoom } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom as hideRoomFor, unhideRooms } from '@/features/chat/hiddenRooms';
@@ -22,10 +22,14 @@ import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { useAuthz } from '@/features/authz/useAuthz';
-import { ProjectFilterBar, projectEmptyText, useProjectFilter } from '@/features/chat/ProjectFilterBar';
+import { projectEmptyText, useProjectFilter } from '@/features/chat/ProjectFilterBar';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
 import { matchesProjectFilter } from '@/domain/chatRoom/projectFilter';
+import { DetailResultCount, PersonSummaries, ProjectFilterLine, ProjectPeopleLine, useProjectSearch } from '@/features/chat/ProjectSearch';
 import { RoomTag } from '@/features/chat/RoomTag';
+import { TicketBox } from '@/features/chat/tickets/TicketBox';
+import { useChatTickets } from '@/features/chat/tickets/useChatTickets';
+import { inBox, isPending } from '@/domain/chatTicket/rules';
 
 /** 모바일 채팅방 목록 — 검색·상대 이름·상단 고정·숨김·새 대화. */
 export default function MobileChatList() {
@@ -46,12 +50,34 @@ export default function MobileChatList() {
   const presenceMap = useAllUserPresences();
   const [q, setQ] = useState('');
   const [sheetRoom, setSheetRoom] = useState<{ id: string; type: string } | null>(null);
+  // 방을 길게 누르면(0.5초) 더보기 메뉴 — 손가락이 움직이면(스크롤) 취소. 메뉴를 띄운 누름은 방을 열지 않는다
+  const press = useRef<{ timer: ReturnType<typeof setTimeout> | null; x: number; y: number; fired: boolean }>({ timer: null, x: 0, y: 0, fired: false });
+  const pressEnd = () => {
+    if (press.current.timer) clearTimeout(press.current.timer);
+    press.current.timer = null;
+  };
+  const pressStart = (e: ReactPointerEvent, r: { id: string; type: string }) => {
+    pressEnd();
+    press.current = { ...press.current, x: e.clientX, y: e.clientY, fired: false };
+    press.current.timer = setTimeout(() => {
+      press.current.fired = true;
+      setSheetRoom({ id: r.id, type: r.type });
+    }, 500);
+  };
+  const pressMove = (e: ReactPointerEvent) => {
+    if (Math.abs(e.clientX - press.current.x) > 10 || Math.abs(e.clientY - press.current.y) > 10) pressEnd();
+  };
   /** 목록 위 거르기 칩 — 과제방이 하나라도 있을 때만 보인다 */
   const [roomFilter, setRoomFilter] = useState<RoomFilter>('all');
   const hiddenIds = useHiddenRooms(me);
   const shownRooms = rooms.filter((r) => !hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0);
   const { canAssignPl } = useProjectRoles(me);
   const { filter: projectFilter, setFilter: setProjectFilter, years: projectYears } = useProjectFilter(me, shownRooms);
+  const projectSearch = useProjectSearch(me, q, shownRooms);
+  /** 내 업무 창 — 받은 업무 중 끝나지 않은 수를 단추에 */
+  const [ticketBoxOpen, setTicketBoxOpen] = useState(false);
+  const { data: allTickets = [] } = useChatTickets();
+  const myOpenTickets = allTickets.filter((t) => inBox(t, 'received', me) && isPending(t, 'received', me)).length;
   // 숨긴 과제방만 있으면 칩을 보이지 않는다 / 마지막 과제방이 풀리면 [전체]로 돌아간다
   const hasProjectRooms = shownRooms.some(isProjectRoom);
   useEffect(() => {
@@ -100,20 +126,20 @@ export default function MobileChatList() {
 
   const kw = q.trim().toLowerCase();
 
-  const sortedRooms = useMemo(() => {
-    const visible = rooms
-      .filter((r) => !hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0)
-      .filter((r) => !hasProjectRooms || matchesRoomFilter(r, roomFilter))
-      .filter((r) => roomFilter !== 'project' || matchesProjectFilter(r, { roles: projectFilter.roles, year: projectFilter.year }, me));
-    const named = visible.map((r) => ({ ...r, displayName: getRoomDisplayName(r, me, users) }));
-    const filtered = kw ? named.filter((r) => r.displayName.toLowerCase().includes(kw)) : named;
-    const byRecent = [...filtered].sort((a, b) => {
-      const at = a.lastMessage?.at ? new Date(a.lastMessage.at).getTime() : 0;
-      const bt = b.lastMessage?.at ? new Date(b.lastMessage.at).getTime() : 0;
-      return bt - at;
-    });
-    return sortPinnedFirst(byRecent, pinnedIds);
-  }, [rooms, hiddenIds, unread, users, me, kw, pinnedIds, hasProjectRooms, roomFilter, projectFilter.roles, projectFilter.year]);
+  // 검색창 — 방 이름, 과제방은 참여자 이름·과제번호도(낱말마다 모두). [과제]에서는 필터 줄과 사람 카드에서 고른 역할로도 거른다
+  const projectTab = hasProjectRooms && roomFilter === 'project';
+  const searched = shownRooms
+    .filter((r) => !hasProjectRooms || matchesRoomFilter(r, roomFilter))
+    .filter((r) => !projectTab || (matchesProjectFilter(r, projectFilter, me) && projectSearch.matchesDetail(r)))
+    .map((r) => ({ ...r, displayName: getRoomDisplayName(r, me, users) }))
+    .filter((r) => projectSearch.matchesSearch(r, r.displayName));
+  const named = searched.filter((r) => !projectTab || projectSearch.matchesPerson(r));
+  const byRecent = [...named].sort((a, b) => {
+    const at = a.lastMessage?.at ? new Date(a.lastMessage.at).getTime() : 0;
+    const bt = b.lastMessage?.at ? new Date(b.lastMessage.at).getTime() : 0;
+    return bt - at;
+  });
+  const sortedRooms = sortPinnedFirst(byRecent, pinnedIds);
 
   const sheetFull = sheetRoom ? rooms.find((r) => r.id === sheetRoom.id) ?? null : null;
   const infoRoom = infoRoomId ? rooms.find((r) => r.id === infoRoomId) ?? null : null;
@@ -146,10 +172,23 @@ export default function MobileChatList() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="이름, 채팅방 검색"
+            placeholder="이름, 채팅방, 과제번호 검색"
             className="w-full bg-transparent text-[0.78125rem] text-ink outline-none placeholder:text-ink3"
           />
         </div>
+        <button
+          onClick={() => setTicketBoxOpen(true)}
+          title="내 업무"
+          aria-label="내 업무"
+          className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-black/5 text-ink2 active:bg-black/10"
+        >
+          <ClipboardList size={16} />
+          {myOpenTickets > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#4ea8de] px-1 text-[0.5625rem] font-extrabold text-white">
+              {myOpenTickets > 99 ? '99+' : myOpenTickets}
+            </span>
+          )}
+        </button>
         <button
           onClick={() => void openSelf()}
           disabled={openSelfRoom.isPending}
@@ -188,12 +227,14 @@ export default function MobileChatList() {
         </div>
       )}
       {hasProjectRooms && roomFilter === 'project' && (
-        <ProjectFilterBar mobile filter={projectFilter} years={projectYears} onChange={setProjectFilter} />
+        <ProjectFilterLine mobile state={{ filter: projectFilter, years: projectYears, onChange: setProjectFilter }} search={projectSearch} count={sortedRooms.length} />
       )}
 
       <div className="min-h-0 flex-1 overflow-y-auto">
+        <PersonSummaries mobile search={projectSearch} rooms={searched} onPick={() => setRoomFilter('project')} />
+        {projectTab && projectSearch.detailOn && <DetailResultCount mobile count={sortedRooms.length} />}
         {sortedRooms.length === 0 && (
-          <div className="py-16 text-center chat-text-[0.75rem] text-ink3">{kw ? '검색 결과가 없습니다.' : roomFilter === 'project' && hasProjectRooms ? projectEmptyText(projectFilter) : '대화방이 없습니다.'}</div>
+          <div className="py-16 text-center chat-text-[0.75rem] text-ink3">{kw ? '검색 결과가 없습니다.' : projectTab ? (projectSearch.detailOn ? '조건에 맞는 과제방이 없습니다.' : projectEmptyText(projectFilter)) : '대화방이 없습니다.'}</div>
         )}
         {sortedRooms.map((r) => {
           const n = unread[r.id] ?? 0;
@@ -205,6 +246,8 @@ export default function MobileChatList() {
           const thumb = roomThumbStyle(r, me);
           const otherId = isDirect ? r.members.find((m) => m !== me) : null;
           const otherPresence = otherId ? presenceMap[otherId] : null;
+          // 방을 찾는 중인 과제방 — 최근 메시지 대신 총괄PL·PL·개발PL
+          const people = projectSearch.peopleLineOf(r);
 
           return (
             <div
@@ -212,9 +255,14 @@ export default function MobileChatList() {
               className={`flex items-center border-b border-black/5 bg-white active:bg-black/5 ${isPinned ? 'bg-[#f2f8fc]' : ''}`}
             >
               <button
-                onPointerDown={() => prefetchThread(r.id)}
-                onClick={() => nav(`/m/room/${r.id}`)}
-                className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-left"
+                onPointerDown={(e) => { prefetchThread(r.id); pressStart(e, r); }}
+                onPointerMove={pressMove}
+                onPointerUp={pressEnd}
+                onPointerLeave={pressEnd}
+                onPointerCancel={pressEnd}
+                onContextMenu={(e) => { e.preventDefault(); pressEnd(); press.current.fired = true; setSheetRoom({ id: r.id, type: r.type }); }}
+                onClick={() => { if (press.current.fired) { press.current.fired = false; return; } nav(`/m/room/${r.id}`); }}
+                className="flex min-w-0 flex-1 select-none items-center gap-3 py-3 pl-4 text-left [-webkit-touch-callout:none]"
               >
                 <div className="relative shrink-0">
                   <span
@@ -242,6 +290,10 @@ export default function MobileChatList() {
                   </span>
                   <span className="mt-0.5 flex items-center justify-between gap-2">
                     <span className="truncate chat-text-[0.75rem] text-ink3">
+                      {people ? (
+                        <ProjectPeopleLine people={people} nameOf={projectSearch.nameOf} />
+                      ) : (
+                      <>
                       {isDirect && otherPresence?.message ? (
                         <span className="text-teal font-semibold mr-1">[{otherPresence.message}]</span>
                       ) : null}
@@ -253,6 +305,8 @@ export default function MobileChatList() {
                         </>
                       ) : (
                         r.lastMessage?.text ?? '대화를 시작하세요'
+                      )}
+                      </>
                       )}
                     </span>
                     {n > 0 && (
@@ -276,6 +330,9 @@ export default function MobileChatList() {
       {sheetRoom && <MobileActionSheet actions={sheetActions} onClose={() => setSheetRoom(null)} />}
       {infoRoom && (
         <EditRoomInfoModal room={infoRoom} me={me} meName={user!.name} isAdmin={isAdmin} variant="sheet" onClose={() => setInfoRoomId(null)} />
+      )}
+      {ticketBoxOpen && (
+        <TicketBox me={me} meName={user!.name} onClose={() => setTicketBoxOpen(false)} onOpenMessage={(id, messageId) => { unhideRooms(me, [id]); nav(`/m/room/${id}${messageId ? `?msg=${encodeURIComponent(messageId)}` : ''}`); }} />
       )}
     </div>
   );

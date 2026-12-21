@@ -33,16 +33,16 @@ test('과제방 표시 — 기업명 첫 글자, 정해 둔 사업구분은 정�
   assert.equal(projectAvatar('').label, '#');
 });
 
-const all = { name: true, kind: true, photo: true, pl: true };
-const none = { name: false, kind: false, photo: false, pl: false };
+const all = { name: true, kind: true, photo: true, pl: true, info: true };
+const none = { name: false, kind: false, photo: false, pl: false, info: false };
 
-test('방 정보 — 이름·종류·사진은 방장·관리자, PL·연도는 지정할 수 있는 사람만', () => {
+test('방 정보 — 이름·종류·사진은 방장·관리자, PL·연도는 지정할 수 있는 사람만, 과제번호·사업구분은 둘 다', () => {
   const basic = { ...all, pl: false };
   const group = { type: 'group' as const, createdBy: 'A' };
   const project = { type: 'project' as const, createdBy: 'A' };
   assert.deepEqual(roomInfoAccess(project, 'A', false, false), basic, '방장');
   assert.deepEqual(roomInfoAccess(project, 'B', true, false), basic, '관리자');
-  assert.deepEqual(roomInfoAccess(project, 'B', false, true), { ...none, pl: true }, '본부장·총괄PL 대상자');
+  assert.deepEqual(roomInfoAccess(project, 'B', false, true), { ...none, pl: true, info: true }, '본부장·총괄PL 대상자');
   assert.deepEqual(roomInfoAccess(project, 'B', false, false), none);
   assert.deepEqual(roomInfoAccess(group, 'A', false, true), all, '과제방으로 바꾸며 함께 지정');
   assert.deepEqual(roomInfoAccess(group, 'B', false, true), none, '과제방이 아니면 PL 도 없다');
@@ -79,7 +79,7 @@ test('방 정보 창 — 바뀐 칸만, 권한 없는 칸은 빼고 저장한다
   assert.deepEqual(roomInfoChangeOf({ ...room, photoUrl: 'u' }, all, { name: '기획', kind: 'group', photo: 'clear' }), { photo: 'cleared' });
   assert.deepEqual(roomInfoChangeOf(room, all, { name: '   ', kind: 'group', photo: 'keep' }), {}, '빈 이름은 바꾸지 않음');
   const dept = { type: 'dept' as const, name: '경영지원팀', photoUrl: '' };
-  const deptAdmin = { name: false, kind: false, photo: true, pl: false };
+  const deptAdmin = { ...none, photo: true };
   assert.deepEqual(roomInfoChangeOf(dept, deptAdmin, { name: '다른 이름', kind: 'project', photo: 'set' }), { photo: 'set' });
 });
 
@@ -94,6 +94,16 @@ test('방 정보 창 — PL 은 바뀐 역할만 저장하고, 일반 대화방�
   assert.deepEqual(roomInfoChangeOf({ ...room, type: 'group', plId: '', midPlId: '', bizYear: '' }, all, v), { kind: 'project', pls: { lead: 'A', mid: 'B' }, year: '2027' }, '과제방으로 바꾸며 함께 지정');
   assert.deepEqual(roomInfoChangeOf(room, { ...all, pl: false }, { ...v, pls: { lead: '', mid: '', dev: '' }, bizYear: '' }), {}, '권한이 없으면 뺀다');
   assert.deepEqual(roomInfoChangeOf({ ...room, plId: 'GONE' }, all, { ...v, name: '새 이름', pls: { ...pls, lead: 'GONE' } }), { name: '새 이름' }, '방을 나간 PL 도 그대로 둔다');
+});
+
+test('방 정보 창 — 과제번호·사업구분은 바뀐 것만, 일반 대화방이 되면 권한과 상관없이 지운다', () => {
+  const room = { type: 'project' as const, name: '해찬_정부일반', photoUrl: '', projectNo: 'RS-1', bizPart: '정부일반' };
+  const v = { name: room.name, kind: 'project' as const, photo: 'keep' as const, projectNo: ' RS-1 ', bizPart: '정부일반' };
+  assert.deepEqual(roomInfoChangeOf(room, all, v), {}, '앞뒤 빈칸만 다르면 그대로');
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, projectNo: 'RS-2', bizPart: '' }), { projectNo: 'RS-2', bizPart: '' });
+  assert.deepEqual(roomInfoChangeOf(room, { ...all, info: false }, { ...v, projectNo: 'RS-2' }), {}, '권한이 없으면 뺀다');
+  assert.deepEqual(roomInfoChangeOf(room, { ...none, kind: true }, { ...v, kind: 'group' }), { kind: 'group', projectNo: '', bizPart: '' });
+  assert.deepEqual(roomInfoChangeOf({ ...room, projectNo: '', bizPart: '' }, all, { ...v, name: room.name }), { projectNo: 'RS-1', bizPart: '정부일반' }, '처음 적기');
 });
 
 test('내보내기 권한 — 방장·과제방 PL·관리자만', () => {

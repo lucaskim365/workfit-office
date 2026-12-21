@@ -2,12 +2,13 @@ import { Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useNotifications } from '@/features/notification/useNotifications';
+import { inNotificationCenter } from '@/domain/liveNotification/schema';
 
 export default function MobileNotificationBell() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const notifications = useNotifications(user?.id);
-  const unread = notifications.filter((n) => n.type !== '메신저' && !n.read).length;
+  const unread = notifications.filter((n) => inNotificationCenter(n) && !n.read).length;
   return (
     <button type="button" onClick={() => navigate('/m/notifications')}
       title="알림센터" aria-label={`알림센터${unread ? `, 미읽음 ${unread}건` : ''}`}

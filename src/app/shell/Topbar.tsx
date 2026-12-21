@@ -14,7 +14,7 @@ import { ThemeCustomizerModal } from './ThemeCustomizerModal';
 
 import { useCompanyInfo } from '@/features/companyInfo/useCompanyInfo';
 import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from '@/features/notification/useNotifications';
-import { NOTIFICATION_TYPE_META } from '@/domain/liveNotification/schema';
+import { NOTIFICATION_TYPE_META, inNotificationCenter, notificationBody } from '@/domain/liveNotification/schema';
 import { enablePushForUser, isPushConfigured, notificationPermission } from '@/shared/lib/messaging';
 import { useChatRooms, useUnreadCounts } from '@/features/chat/useChatRooms';
 import { useGwNewCounts } from '@/features/gw/useGwNewCounts';
@@ -116,8 +116,8 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
   const rawNotifications = useNotifications(user?.id);
   const markAll = useMarkAllNotificationsRead();
   const markOne = useMarkNotificationRead();
-  // 메신저('메신저') 알림은 통합 알림 센터에서 노출하지 않도록 필터링 (결재 등은 보임)
-  const notifications = useMemo(() => rawNotifications.filter((n) => n.type !== '메신저'), [rawNotifications]);
+  // 새 메시지 알림('메신저')은 통합 알림 센터에 쌓지 않는다(결재 등은 보임). 메신저 업무 알림(요청·완료·취소)은 쌓는다
+  const notifications = useMemo(() => rawNotifications.filter(inNotificationCenter), [rawNotifications]);
   const unreadCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
 
   // 메신저 방별 미읽음 메시지 수 조회 및 합산 (참여 중인 방의 메시지만 집계)
@@ -428,7 +428,7 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
                         </div>
                         <p className="text-[0.71875rem] font-semibold text-ink2 truncate mt-0.5">{n.title}</p>
                         <p className="text-[0.65625rem] text-ink3 line-clamp-2 mt-0.5">
-                          {n.type === '메신저' ? '새로운 메시지가 도착했습니다.' : n.text}
+                          {notificationBody(n)}
                         </p>
                       </div>
                     </div>

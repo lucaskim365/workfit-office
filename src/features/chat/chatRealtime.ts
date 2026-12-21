@@ -27,6 +27,8 @@ import { fetchThreadWindow, threadWindowOf } from './threadWindow';
 const ROOMS_KEY = 'chatRooms';
 const UNREAD_KEY = 'chatUnread';
 const THREAD_KEY = 'chatThread';
+/** 업무(features/chat/tickets) — 업무 문서가 생기거나 바뀌면 다시 읽는다(말풍선 아래 업무 표시·업무 창) */
+const TICKETS_KEY = 'chatTickets';
 
 /** 실시간이 끊겼을 때의 주기 조회 간격 */
 export const CHAT_POLL_FALLBACK_MS = 4000;
@@ -69,13 +71,13 @@ function remember(change: LiveChange) {
 }
 
 function resync(qc: QueryClient) {
-  for (const key of [ROOMS_KEY, UNREAD_KEY, THREAD_KEY]) qc.invalidateQueries({ queryKey: [key] }, { cancelRefetch: false });
+  for (const key of [ROOMS_KEY, UNREAD_KEY, THREAD_KEY, TICKETS_KEY]) qc.invalidateQueries({ queryKey: [key] }, { cancelRefetch: false });
 }
 
 function flush(qc: QueryClient) {
   timer = null;
   for (const key of pending) {
-    const queryKey = key === ROOMS_KEY || key === UNREAD_KEY ? [key] : [THREAD_KEY, key];
+    const queryKey = key === ROOMS_KEY || key === UNREAD_KEY || key === TICKETS_KEY ? [key] : [THREAD_KEY, key];
     qc.invalidateQueries({ queryKey }, { cancelRefetch: false });
   }
   pending.clear();
@@ -99,6 +101,7 @@ function onEvent(qc: QueryClient, response: RealtimeResponseEvent<Record<string,
     }
     pending.add(UNREAD_KEY);
   }
+  if (events.some((e) => e.includes('.chatTickets.'))) pending.add(TICKETS_KEY);
   if (events.some((e) => e.includes('.chatRooms.'))) pending.add(ROOMS_KEY);
   if (pending.size > 0 && !timer) timer = setTimeout(() => flush(qc), BATCH_MS);
 }
@@ -130,6 +133,8 @@ function start(qc: QueryClient) {
       `databases.${db}.collections.chatRooms.documents`,
       `databases.${db}.tables.chatMessages.rows`,
       `databases.${db}.tables.chatRooms.rows`,
+      `databases.${db}.collections.chatTickets.documents`,
+      `databases.${db}.tables.chatTickets.rows`,
     ],
     (response) => onEvent(qc, response),
   ).catch((e) => console.warn('[chat] 실시간 연결 실패 — 4초 조회로 받습니다', e));

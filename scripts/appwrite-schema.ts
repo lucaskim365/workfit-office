@@ -173,9 +173,38 @@ const COLLECTIONS: CollectionDef[] = [
       S('midPlId', 64), // 과제방 PL(users.id) — 선택 지정
       S('devPlId', 64), // 과제방 개발PL(users.id) — 선택 지정
       S('bizYear', 4), // 과제방 사업 연도('2027') — 선택 지정
+      S('projectNo', 64), // 과제방 과제번호(정부 과제번호 그대로) — 선택 입력
+      S('bizPart', 64), // 과제방 사업구분('정부일반'·'K방산' 등) — 선택 입력
       S('joinedAt', 20000), // 나중에 초대된 사람의 초대 시각 JSON — 초대 전 메시지를 안 읽음으로 세지 않게
     ],
     indexes: [IX('type', ['type'])],
+  },
+  {
+    id: 'chatTickets',
+    name: '메신저 업무 티켓',
+    /* 대화방 메시지를 업무로 등록한 것. 메시지는 그대로 두고 messageId 로 가리킨다 — domain/chatTicket */
+    attributes: [
+      S('id', 64, true),
+      S('roomId', 64, true),
+      S('messageId', 64),
+      S('title', 200, true),
+      S('body', 4000),
+      S('issuerId', 64, true),
+      SA('assigneeIds', 64),
+      BOOL('toAll'),
+      SA('doneIds', 64), // 완료를 누른 받는 사람들
+      SA('doneAts', 120), // 사람마다 완료를 누른 시각 — '사람번호|시각'
+      S('due', 10),
+      S('prio', 16),
+      S('status', 16),
+      S('createdAt', 40),
+      S('updatedAt', 40),
+      S('updatedBy', 64),
+      S('doneAt', 40),
+      S('doneBy', 64),
+      S('linkRef', 64), // 나중에 다른 업무 기능(프로젝트 관리 티켓 등)과 이을 때의 번호
+    ],
+    indexes: [IX('roomId', ['roomId']), IX('issuerId', ['issuerId']), IX('messageId', ['messageId']), IX('id', ['id'])],
   },
   // ── 실시간 알림 (PoC) ──
   {
