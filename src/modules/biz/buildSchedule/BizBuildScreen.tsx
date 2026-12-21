@@ -6,6 +6,7 @@ import { SelectField } from '@/shared/ui/form/SelectField';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useAuthz } from '@/features/authz/useAuthz';
 import { useBizCategories, useCompanies } from '@/features/company/useCompanies';
+import { masterOptions } from '@/domain/company/masters';
 import { useBuildSchedules, useRemoveBuildSchedule, useSaveBuildSchedule } from '@/features/buildSchedule/useBuildSchedules';
 import {
   BUILD_STATUSES,
@@ -59,7 +60,10 @@ export default function BizBuildScreen() {
   const { canManage } = useAuthz();
   const canEdit = canManage('biz.build.manage');
   const { data: rows = [], isLoading, isError } = useBuildSchedules();
-  const { data: categories = [] } = useBizCategories();
+  const { data: rawCategories } = useBizCategories();
+  // 두 단계 사업구분 — 펼친 순서로, 하위는 '부처협업 › K방산'
+  const categories = useMemo(() => masterOptions(rawCategories ?? []), [rawCategories]);
+  const catParent = useMemo(() => new Map(categories.map((c) => [c.id, c.parentId])), [categories]);
   const { data: companies = [] } = useCompanies();
   const saveM = useSaveBuildSchedule();
   const removeM = useRemoveBuildSchedule();
@@ -93,7 +97,7 @@ export default function BizBuildScreen() {
       (r) =>
         added.has(r.id) ||
         (visible.has(r.id) &&
-          (cat === ALL || r.bizCategoryId === cat) &&
+          (cat === ALL || r.bizCategoryId === cat || catParent.get(r.bizCategoryId) === cat) &&
           (status === ALL || r.status === status) &&
           (!kw || [nameOf(coName, r.clientCompanyId), nameOf(coName, r.vendorCompanyId), r.content, r.note].some((s) => s.toLowerCase().includes(kw)))),
     );

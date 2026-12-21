@@ -6,7 +6,7 @@ import { Pill } from '@/shared/ui/Pill';
 import { Field } from '@/shared/ui/form/Field';
 import { TextField } from '@/shared/ui/form/TextField';
 import { SelectField } from '@/shared/ui/form/SelectField';
-import { moveMaster, nextOrder, sortMasters, validateMasterName } from '@/domain/company/masters';
+import { masterTree, moveMaster, nextOrder, siblingsOf, sortMasters, validateMasterName } from '@/domain/company/masters';
 import { BizEmptyRow, BizListCard, bizTd, bizTh } from '../_biz';
 
 export interface MasterRow {
@@ -16,7 +16,7 @@ export interface MasterRow {
   use: boolean;
   note: string;
   singlePerProject?: boolean;
-  withField?: boolean;
+  parentId?: string;
   createdBy: string;
   createdAt: string;
   updatedBy: string;
@@ -27,7 +27,7 @@ export interface MasterRow {
  * 기준정보 목록(기업분류·사업구분 공용) — 목록 + 추가·수정 창. 지우지 않고 '사용 안 함'.
  * 순서는 숫자를 직접 적지 않고 목록의 ▲▼ 로 옮긴다(10, 20, 30… 으로 다시 매김 — 겹치거나 틀린 값이 생기지 않게).
  * `withSingle` 이면 '프로젝트당' 칸(한 곳만 / 여러 곳)을 함께 다룬다(기업분류).
- * `withFieldFlag` 이면 '분야' 칸(함께 적음 / 적지 않음)을 함께 다룬다(사업구분 — 메신저 과제방이 협업 분야를 적는다).
+ * `withChildren` 이면 두 단계로 다룬다(사업구분 — 부처협업 아래 K방산처럼). 맨 위 줄에 [하위 추가], 순서는 같은 상위 안에서 옮긴다.
  */
 export function MasterListView<T extends MasterRow>({
   head,
@@ -36,7 +36,7 @@ export function MasterListView<T extends MasterRow>({
   isLoading,
   canEdit,
   withSingle = false,
-  withFieldFlag = false,
+  withChildren = false,
   newRow,
   onSave,
 }: {
@@ -46,19 +46,22 @@ export function MasterListView<T extends MasterRow>({
   isLoading: boolean;
   canEdit: boolean;
   withSingle?: boolean;
-  withFieldFlag?: boolean;
-  newRow: (order: number) => T;
+  withChildren?: boolean;
+  newRow: (order: number, parentId: string) => T;
   onSave: (input: { item: T; isNew: boolean }) => Promise<unknown>;
 }) {
   const [editing, setEditing] = useState<{ item: T; isNew: boolean } | null>(null);
   const [moving, setMoving] = useState(false);
   const [moveError, setMoveError] = useState('');
-  const list = sortMasters(rows);
-  const cols = ['No.', `${label} 이름`, ...(withSingle ? ['프로젝트당'] : []), ...(withFieldFlag ? ['분야'] : []), ...(canEdit ? ['순서'] : []), '메모', '사용', ...(canEdit ? ['관리'] : [])];
+  const list = withChildren ? masterTree(rows) : sortMasters(rows);
+  /** 순서 옮기기·새 순서 번호는 같은 상위 안에서 */
+  const peers = (r: Pick<T, 'parentId'>) => (withChildren ? siblingsOf(rows, r.parentId ?? '') : rows);
+  const cols = ['No.', `${label} 이름`, ...(withSingle ? ['프로젝트당'] : []), ...(canEdit ? ['순서'] : []), '메모', '사용', ...(canEdit ? ['관리'] : [])];
 
   /** ▲▼ — 이웃과 자리를 바꾸고 순서가 바뀐 항목만 저장 */
   const move = async (id: string, dir: -1 | 1) => {
-    const changes = moveMaster(rows, id, dir);
+    const me = rows.find((r) => r.id === id);
+    const changes = me ? moveMaster(peers(me), id, dir) : [];
     if (!changes.length) return;
     setMoving(true);
     setMoveError('');
@@ -80,12 +83,12 @@ export function MasterListView<T extends MasterRow>({
       <BizListCard
         title={`${label} 목록`}
         count={`사용 ${rows.filter((r) => r.use).length} · 사용 안 함 ${rows.filter((r) => !r.use).length}`}
-        actions={canEdit && <Button size="sm" variant="accent" onClick={() => setEditing({ item: newRow(nextOrder(rows)), isNew: true })}><Plus size={12} /> {label} 추가</Button>}
+        actions={canEdit && <Button size="sm" variant="accent" onClick={() => setEditing({ item: newRow(nextOrder(peers({ parentId: '' } as Pick<T, 'parentId'>)), ''), isNew: true })}><Plus size={12} /> {label} 추가</Button>}
       >
         {moveError && <p className="border-t border-border bg-danger/10 px-3 py-2 text-[0.75rem] font-semibold text-danger">{moveError}</p>}
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr>{cols.map((h, i) => <th key={h} className={`${bizTh} ${i === 0 || ['프로젝트당', '분야', '순서', '사용', '관리'].includes(h) ? 'text-center' : ''}`}>{h}</th>)}</tr>
+            <tr>{cols.map((h, i) => <th key={h} className={`${bizTh} ${i === 0 || ['프로젝트당', '순서', '사용', '관리'].includes(h) ? 'text-center' : ''}`}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {isLoading && <BizEmptyRow colSpan={cols.length}>불러오는 중…</BizEmptyRow>}
@@ -93,24 +96,21 @@ export function MasterListView<T extends MasterRow>({
             {list.map((r, i) => (
               <tr key={r.id} className={r.use ? '' : '[&_td]:opacity-60'}>
                 <td className={`${bizTd} text-center text-ink3`}>{i + 1}</td>
-                <td className={`${bizTd} font-medium text-ink`}>{r.name}</td>
+                <td className={`${bizTd} font-medium text-ink`}>
+                  {withChildren && r.parentId ? <span className="pl-5 font-normal text-ink2"><span className="mr-1.5 text-ink3" aria-hidden>└</span>{r.name}</span> : r.name}
+                </td>
                 {withSingle && (
                   <td className={`${bizTd} text-center`}>
                     <Pill tone={r.singlePerProject ? 'info' : 'mute'}>{r.singlePerProject ? '한 곳만' : '여러 곳'}</Pill>
                   </td>
                 )}
-                {withFieldFlag && (
-                  <td className={`${bizTd} text-center`}>
-                    {r.withField ? <Pill tone="info">함께 적음</Pill> : <span className="text-ink3">-</span>}
-                  </td>
-                )}
                 {canEdit && (
                   <td className={`${bizTd} text-center`}>
                     <span className="inline-flex gap-0.5">
-                      <button type="button" title="위로" aria-label={`${r.name} 위로`} disabled={moving || !moveMaster(rows, r.id, -1).length} onClick={() => move(r.id, -1)} className="grid h-6 w-6 place-items-center rounded border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30">
+                      <button type="button" title="위로" aria-label={`${r.name} 위로`} disabled={moving || !moveMaster(peers(r), r.id, -1).length} onClick={() => move(r.id, -1)} className="grid h-6 w-6 place-items-center rounded border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30">
                         <ChevronUp size={13} />
                       </button>
-                      <button type="button" title="아래로" aria-label={`${r.name} 아래로`} disabled={moving || !moveMaster(rows, r.id, 1).length} onClick={() => move(r.id, 1)} className="grid h-6 w-6 place-items-center rounded border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30">
+                      <button type="button" title="아래로" aria-label={`${r.name} 아래로`} disabled={moving || !moveMaster(peers(r), r.id, 1).length} onClick={() => move(r.id, 1)} className="grid h-6 w-6 place-items-center rounded border border-border text-ink2 hover:bg-panel-alt disabled:opacity-30">
                         <ChevronDown size={13} />
                       </button>
                     </span>
@@ -120,7 +120,14 @@ export function MasterListView<T extends MasterRow>({
                 <td className={`${bizTd} text-center`}><Pill tone={r.use ? 'ok' : 'mute'}>{r.use ? '사용' : '사용 안 함'}</Pill></td>
                 {canEdit && (
                   <td className={`${bizTd} text-center`}>
-                    <Button size="sm" onClick={() => setEditing({ item: r, isNew: false })}>수정</Button>
+                    <span className="inline-flex gap-1">
+                      <Button size="sm" onClick={() => setEditing({ item: r, isNew: false })}>수정</Button>
+                      {withChildren && !r.parentId && (
+                        <Button size="sm" title={`${r.name} 아래에 하위 ${label} 추가`} onClick={() => setEditing({ item: newRow(nextOrder(siblingsOf(rows, r.id)), r.id), isNew: true })}>
+                          <Plus size={12} /> 하위
+                        </Button>
+                      )}
+                    </span>
                   </td>
                 )}
               </tr>
@@ -137,7 +144,6 @@ export function MasterListView<T extends MasterRow>({
           isNew={editing.isNew}
           all={rows}
           withSingle={withSingle}
-          withFieldFlag={withFieldFlag}
           onClose={() => setEditing(null)}
           onSave={async (item) => { await onSave({ item, isNew: editing.isNew }); setEditing(null); }}
         />
@@ -152,7 +158,6 @@ function MasterForm<T extends MasterRow>({
   isNew,
   all,
   withSingle,
-  withFieldFlag,
   onClose,
   onSave,
 }: {
@@ -161,7 +166,6 @@ function MasterForm<T extends MasterRow>({
   isNew: boolean;
   all: T[];
   withSingle: boolean;
-  withFieldFlag: boolean;
   onClose: () => void;
   onSave: (item: T) => Promise<void>;
 }) {
@@ -188,7 +192,7 @@ function MasterForm<T extends MasterRow>({
     <Modal
       open
       onClose={onClose}
-      title={isNew ? `${label} 추가` : `${label} 수정`}
+      title={`${form.parentId ? '하위 ' : ''}${label} ${isNew ? '추가' : '수정'}`}
       width={520}
       footer={
         <>
@@ -214,14 +218,10 @@ function MasterForm<T extends MasterRow>({
             </Field>
           </div>
         )}
-        {withFieldFlag && (
+        {form.parentId && (
           <div className="col-span-2">
-            <Field label="분야">
-              <SelectField
-                value={form.withField ? 'Y' : 'N'}
-                onChange={(e) => set('withField', (e.target.value === 'Y') as T['withField'])}
-                options={[{ value: 'N', label: '적지 않음' }, { value: 'Y', label: '함께 적음 — 과제방에서 협업 분야(예: K방산)를 적는다' }]}
-              />
+            <Field label={`상위 ${label}`}>
+              <TextField value={all.find((r) => r.id === form.parentId)?.name ?? ''} readOnly className="w-full" />
             </Field>
           </div>
         )}

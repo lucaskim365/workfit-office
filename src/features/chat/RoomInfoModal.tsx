@@ -2,17 +2,16 @@ import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
-import { useChatRooms, useSaveRoomInfo } from '@/features/chat/useChatRooms';
+import { useSaveRoomInfo } from '@/features/chat/useChatRooms';
 import { canEditRoomInfo, roomAvatar, roomInfoAccess, roomInfoChangeOf, type RoomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { bizYearChoices } from '@/domain/chatRoom/projectFilter';
 import { PL_ROLES, ROOM_ROLE_LABEL, mergePls, plsOf, type PlRole, type RoomPls } from '@/domain/chatRoom/projectRoles';
 import { usePlCandidateRules, useProjectRoles } from '@/features/chat/useProjectRoles';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { useUsers } from '@/features/user/useUsers';
-import { useAuth } from '@/app/auth/AuthProvider';
-import { bizCatChoices, bizCatName, bizHasField, bizSubChoices, joinBizPart, projectRoomName, splitBizPart } from '@/domain/chatRoom/projectSearch';
+import { bizCatChoices, bizCatName, bizTopOf, projectRoomName } from '@/domain/chatRoom/projectSearch';
 import { useBizCats } from './useBizCats';
-import { BIZ_PART_MAX, PROJECT_NO_MAX } from '@/domain/chatRoom/schema';
+import { PROJECT_NO_MAX } from '@/domain/chatRoom/schema';
 
 /** 방 정보 창에서 고른 값 — photo: undefined=그대로, File=새 사진, null=지움 */
 export interface RoomInfoValues {
@@ -107,21 +106,20 @@ export function RoomInfoModal({
   const [pls, setPls] = useState<RoomPls>(() => plsOf(room ?? {}));
   const [bizYear, setBizYear] = useState(room?.bizYear ?? '');
   const [projectNo, setProjectNo] = useState(room?.projectNo ?? '');
-  // 사업구분 — 사업관리 기준정보에서 고르고, 분야를 함께 적는 사업구분(부처협업)이면 협업 분야를 적는다. 저장은 '사업구분 번호/K방산'
+  // 사업구분 — 기준정보에서 고른다. 두 단계라(부처협업 › K방산) 상위를 고르면 그 아래 하위를 한 번 더 고른다.
+  // 저장은 번호 하나: 하위를 골랐으면 하위, 아직 모르면 상위
   const cats = useBizCats();
-  const [bizTop, setBizTop] = useState(() => splitBizPart(room?.bizPart ?? '').top);
-  const [bizSub, setBizSub] = useState(() => splitBizPart(room?.bizPart ?? '').sub);
-  const bizPart = joinBizPart(bizTop, bizSub, cats);
-  const bizWithField = bizHasField(cats, bizTop);
+  const [bizPart, setBizPart] = useState(room?.bizPart ?? '');
+  const bizTop = bizTopOf(cats, bizPart);
+  const bizSub = bizTop === bizPart ? '' : bizPart;
+  // 기준정보에 없는 번호 — 아직 읽는 중이거나, 읽었는데도 없으면 알 수 없는 값
+  const bizName = (id: string) => bizCatName(cats, id) || (cats.length ? '알 수 없는 사업구분' : '불러오는 중…');
+  // 지금 값이 고를 목록에 없으면(사용 안 함·예전 값) 그대로 보이게 끝에 남긴다
+  const bizTops = bizCatChoices(cats, '', bizTop);
+  const bizSubs = bizTop ? bizCatChoices(cats, bizTop, bizSub) : [];
   // 새 과제방 — 기업명과 사업구분으로 방 이름을 채운다(이름 칸을 직접 고치면 그때부터는 건드리지 않는다)
   const [company, setCompany] = useState('');
   const [nameTyped, setNameTyped] = useState(false);
-  // 협업 분야 추천 — 내가 보는 과제방에 이미 적힌 것(같은 분야를 다른 글자로 적지 않게)
-  const { user } = useAuth();
-  const { data: myRooms = [] } = useChatRooms(user?.id);
-  const bizSubHints = useMemo(() => bizSubChoices(myRooms, bizTop), [myRooms, bizTop]);
-  // 지금 값이 고를 목록에 없으면(사용 안 함·예전 값) 그대로 보이게 끝에 남긴다
-  const bizTops = bizCatChoices(cats, bizTop);
   const { data: users = [] } = useUsers();
   const { headIds, leadIds } = usePlCandidateRules();
   // 총괄PL 은 대상자 중에서만. 본부장은 언제나 본부장으로 보여 PL 로 고르지 않는다
@@ -263,32 +261,30 @@ export function RoomInfoModal({
                 <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">사업구분 <span className="font-normal text-ink3">(선택)</span></div>
                 <select
                   value={bizTop}
-                  onChange={(e) => setBizTop(e.target.value)}
+                  onChange={(e) => setBizPart(e.target.value)}
                   disabled={!access.info || pending}
                   aria-label="사업구분"
                   className={INPUT_CLASS}
                 >
                   <option value="">선택 안 함</option>
-                  {bizTops.map((p) => <option key={p} value={p}>{bizCatName(cats, p) || '불러오는 중…'}</option>)}
+                  {bizTops.map((p) => <option key={p} value={p}>{bizName(p)}</option>)}
                 </select>
               </label>
             </div>
             {access.info && <div className="mt-1 text-[0.6875rem] text-ink3">과제번호는 정부 과제번호를 그대로 적어 주세요.</div>}
-            {bizWithField && (
+            {bizSubs.length > 0 && (
               <label className="mt-2 block">
-                <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">협업 분야 <span className="font-normal text-ink3">(예: K방산, 조선해양)</span></div>
-                <input
+                <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">세부 구분 <span className="font-normal text-ink3">({bizCatName(cats, bizTop)} 아래 · 아직 모르면 비워 둡니다)</span></div>
+                <select
                   value={bizSub}
-                  onChange={(e) => setBizSub(e.target.value)}
-                  readOnly={!access.info || pending}
-                  maxLength={BIZ_PART_MAX - bizTop.length - 1}
-                  list="room-biz-sub-hints"
-                  placeholder="협업하는 분야"
+                  onChange={(e) => setBizPart(e.target.value || bizTop)}
+                  disabled={!access.info || pending}
+                  aria-label="세부 구분"
                   className={INPUT_CLASS}
-                />
-                <datalist id="room-biz-sub-hints">
-                  {bizSubHints.map((p) => <option key={p} value={p} />)}
-                </datalist>
+                >
+                  <option value="">선택 안 함</option>
+                  {bizSubs.map((p) => <option key={p} value={p}>{bizName(p)}</option>)}
+                </select>
               </label>
             )}
           </div>

@@ -47,7 +47,7 @@ export function matchedMemberIds(room: Pick<ChatRoom, 'members'>, tokens: string
 
 /** 상세 검색 — 비운 칸은 따지지 않는다 */
 export interface ProjectDetail {
-  /** '' = 전체, NO_BIZ_PART = 사업구분을 안 적은 방, 그 밖은 사업구분 */
+  /** '' = 전체, NO_BIZ_PART = 사업구분을 안 적은 방, 그 밖은 사업구분 번호(상위면 그 하위까지) */
   bizPart: string;
   /** 총괄PL·PL·개발PL 중 하나라도 비어 있는 방만 */
   plMissing: boolean;
@@ -68,10 +68,10 @@ export function missingPlRoles(room: Pick<ChatRoom, 'members' | 'plId' | 'midPlI
   return PL_ROLES.filter((r) => !pls[r] || !room.members.includes(pls[r]));
 }
 
-/** headIds: 본부장(역할을 볼 때). 과제방이 아니면 맞지 않는다 */
-export function matchesProjectDetail(room: DetailRoom, d: ProjectDetail, headIds: ReadonlySet<string> = new Set()): boolean {
+/** headIds: 본부장(역할을 볼 때). cats: 사업구분 기준정보(상위로 거를 때 하위까지 맞추려고). 과제방이 아니면 맞지 않는다 */
+export function matchesProjectDetail(room: DetailRoom, d: ProjectDetail, headIds: ReadonlySet<string> = new Set(), cats: readonly BizCat[] = []): boolean {
   if (!isProjectRoom(room)) return false;
-  if (d.bizPart && !matchesBizPart(room.bizPart, d.bizPart)) return false;
+  if (d.bizPart && !matchesBizPart(room.bizPart, d.bizPart, cats)) return false;
   if (d.plMissing && missingPlRoles(room).length === 0) return false;
   if (d.person) {
     if (!room.members.includes(d.person)) return false;
@@ -83,68 +83,53 @@ export function matchesProjectDetail(room: DetailRoom, d: ProjectDetail, headIds
 const byKo = (a: string, b: string) => a.localeCompare(b, 'ko');
 
 /**
- * 사업구분 — 사업관리 기준정보(bizCategories)를 쓴다. 방의 bizPart 한 칸에 사업구분 번호를 적고,
- * '분야를 함께 적는' 사업구분(부처협업)이면 뒤에 협업 분야(K방산·조선해양처럼 사업마다 바뀐다)를 붙인다: 'BCT-…/K방산'.
+ * 사업구분 — 기준정보(bizCategories)를 쓴다. 방의 bizPart 한 칸에 사업구분 번호 하나를 적는다.
+ * 사업구분은 두 단계라(부처협업 › K방산) 하위가 있으면 하위 번호를, 하위를 아직 모르면 상위 번호를 적는다.
  * 이름은 기준정보에서 읽으므로 기준정보에서 이름을 고치면 방에도 바로 반영된다.
  */
-export type BizCat = Pick<BizCategory, 'id' | 'name' | 'use' | 'order' | 'withField'>;
-export const BIZ_SUB_SEP = '/';
-/** top = 사업구분 번호, sub = 협업 분야 */
-export function splitBizPart(v: string): { top: string; sub: string } {
-  const i = v.indexOf(BIZ_SUB_SEP);
-  return i < 0 ? { top: v.trim(), sub: '' } : { top: v.slice(0, i).trim(), sub: v.slice(i + 1).trim() };
-}
+export type BizCat = Pick<BizCategory, 'id' | 'name' | 'use' | 'order' | 'parentId'>;
 const catOf = (cats: readonly BizCat[], id: string) => cats.find((c) => c.id === id);
-/** 분야를 함께 적는 사업구분인가 */
-export const bizHasField = (cats: readonly BizCat[], top: string): boolean => !!catOf(cats, top)?.withField;
 /** 사업구분 이름 — 기준정보에 없으면: 번호 모양이면 빈 글자(아직 못 읽음), 아니면 적힌 글자 그대로(예전에 글자로 적은 값) */
-export const bizCatName = (cats: readonly BizCat[], top: string): string => catOf(cats, top)?.name ?? (isBizCategoryId(top) ? '' : top);
-/**
- * 사업구분 번호 + 협업 분야 → 저장 값. 분야를 적지 않는 사업구분이면 협업 분야를 뗀다.
- * 기준정보에서 못 찾은 사업구분(아직 못 읽었거나 예전 값)은 적힌 분야를 그대로 둔다 — 읽기 전에 저장해도 분야가 지워지지 않게
- */
-export function joinBizPart(top: string, sub: string, cats: readonly BizCat[]): string {
-  const t = top.trim();
-  const cat = catOf(cats, t);
-  const s = cat && !cat.withField ? '' : sub.trim().replaceAll(BIZ_SUB_SEP, ' ');
-  return t ? (s ? `${t}${BIZ_SUB_SEP}${s}` : t) : '';
-}
-/** 화면 글 — '부처협업 · K방산' */
-export const bizPartLabel = (v: string, cats: readonly BizCat[]): string => {
-  const { top, sub } = splitBizPart(v);
-  return [bizCatName(cats, top), sub].filter(Boolean).join(' · ');
+export const bizCatName = (cats: readonly BizCat[], id: string): string => catOf(cats, id)?.name ?? (isBizCategoryId(id) ? '' : id);
+/** 맨 위 사업구분 번호 — 하위면 그 상위, 아니면 자기 */
+export const bizTopOf = (cats: readonly BizCat[], id: string): string => catOf(cats, id)?.parentId || id;
+/** 화면 글 — '부처협업 · K방산'(하위), '정부일반'(상위) */
+export const bizPartLabel = (id: string, cats: readonly BizCat[]): string => {
+  const top = bizTopOf(cats, id);
+  return (top === id ? [bizCatName(cats, id)] : [bizCatName(cats, top), bizCatName(cats, id)]).filter(Boolean).join(' · ');
 };
-/** 필터 값과 맞는지 — 사업구분만 고르면 그 아래 협업 분야 모두, 분야까지 고르면 그것만. NO_BIZ_PART 는 안 적은 방 */
-export function matchesBizPart(roomValue: string, want: string): boolean {
+/** 필터 값과 맞는지 — 상위를 고르면 그 하위 모두, 하위를 고르면 그것만. NO_BIZ_PART 는 안 적은 방 */
+export function matchesBizPart(roomValue: string, want: string, cats: readonly BizCat[]): boolean {
   if (want === NO_BIZ_PART) return !roomValue;
-  const r = splitBizPart(roomValue);
-  const w = splitBizPart(want);
-  return r.top === w.top && (!w.sub || r.sub === w.sub);
+  return roomValue === want || (!!roomValue && bizTopOf(cats, roomValue) === want);
 }
 
-/** 그 사업구분 아래 쓰인 협업 분야(가나다 순) — 방 정보 창 추천·필터 */
-export function bizSubChoices(rooms: Pick<ChatRoom, 'type' | 'bizPart'>[], top: string): string[] {
-  const subs = rooms.filter(isProjectRoom).map((r) => splitBizPart(r.bizPart)).filter((x) => x.top === top && x.sub).map((x) => x.sub);
-  return [...new Set(subs)].sort(byKo);
-}
-
-/** 고를 수 있는 사업구분(번호) — 사용 중인 것을 기준정보 순서로. keep: 지금 값이 그 안에 없어도(사용 안 함·예전 값) 끝에 남긴다 */
-export function bizCatChoices(cats: readonly BizCat[], keep = ''): string[] {
-  const ids = sortMasters(cats.filter((c) => c.use)).map((c) => c.id);
+/** 고를 수 있는 번호들 — 그 상위 아래(parentId, '' = 맨 위) 사용 중인 것을 기준정보 순서로. keep: 지금 값이 그 안에 없어도(사용 안 함·예전 값) 끝에 남긴다 */
+export function bizCatChoices(cats: readonly BizCat[], parentId = '', keep = ''): string[] {
+  const ids = sortMasters(cats.filter((c) => c.use && c.parentId === parentId)).map((c) => c.id);
   return keep && !ids.includes(keep) ? [...ids, keep] : ids;
 }
 
+const usedBizParts = (rooms: Pick<ChatRoom, 'type' | 'bizPart'>[]) => [...new Set(rooms.filter(isProjectRoom).map((r) => r.bizPart).filter(Boolean))];
+
 /**
- * 필터에서 고를 사업구분 — 사용 중인 것(기준정보 순서) 다음에, 그 밖에 방에 쓰인 것(사용 안 함·예전 값, 이름 순).
+ * 필터에서 고를 맨 위 사업구분 — 사용 중인 것(기준정보 순서) 다음에, 그 밖에 방에 쓰인 것(사용 안 함·예전 값, 이름 순).
  * 안 적은 방이 있으면 NO_BIZ_PART 를 끝에
  */
 export function bizPartChoices(rooms: Pick<ChatRoom, 'type' | 'bizPart'>[], cats: readonly BizCat[]): string[] {
   const base = bizCatChoices(cats);
-  const used = [...new Set(rooms.filter(isProjectRoom).map((r) => splitBizPart(r.bizPart).top).filter(Boolean))];
+  const used = [...new Set(usedBizParts(rooms).map((v) => bizTopOf(cats, v)))];
   const rest = used.filter((u) => !base.includes(u)).sort((x, y) => byKo(bizCatName(cats, x), bizCatName(cats, y)));
   const parts = [...base, ...rest];
   if (rooms.some((r) => isProjectRoom(r) && !r.bizPart)) parts.push(NO_BIZ_PART);
   return parts;
+}
+
+/** 필터에서 고를 하위 사업구분 — 그 상위 아래 사용 중인 것 다음에, 사용 안 함이지만 방에 쓰인 것 */
+export function bizSubChoices(rooms: Pick<ChatRoom, 'type' | 'bizPart'>[], cats: readonly BizCat[], top: string): string[] {
+  const base = bizCatChoices(cats, top);
+  const rest = usedBizParts(rooms).filter((v) => v !== top && bizTopOf(cats, v) === top && !base.includes(v));
+  return [...base, ...rest];
 }
 
 /** 상세 검색에서 고를 사람 — 과제방 참여자(users.id), 이름 순. 이름을 모르는 사람은 뺀다 */
@@ -197,10 +182,9 @@ export function personRoleCounts(
 }
 
 /**
- * 과제방 이름 채우기 — '기업명_사업구분'. 분야를 함께 적는 사업구분은 협업 분야를 붙인다('코닉스_K방산', 분야를 아직 안 적었으면 '코닉스_부처협업').
+ * 과제방 이름 채우기 — '기업명_사업구분'. 하위 사업구분을 골랐으면 그 이름으로('코닉스_K방산'), 상위까지만 골랐으면 상위 이름으로('코닉스_부처협업').
  * 사업구분을 안 골랐으면 기업명만.
  */
 export function projectRoomName(company: string, bizPart: string, cats: readonly BizCat[]): string {
-  const { top, sub } = splitBizPart(bizPart);
-  return [company.trim(), sub || bizCatName(cats, top)].filter(Boolean).join('_');
+  return [company.trim(), bizCatName(cats, bizPart)].filter(Boolean).join('_');
 }

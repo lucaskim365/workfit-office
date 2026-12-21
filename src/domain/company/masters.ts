@@ -23,13 +23,15 @@ export const companyClassSchema = z.object({
 });
 export type CompanyClass = z.infer<typeof companyClassSchema>;
 
-/** 사업구분 — 정부사업 종류(부처협업형·제조AI…). */
+/**
+ * 사업구분 — 사업 종류(정부일반·부처협업·제조AI…). 두 단계까지: 부처협업 아래 K방산·조선해양처럼 하위 사업구분을 둔다.
+ * 구축 일정·메신저 과제방(나중에는 프로젝트)이 번호 하나로 가리킨다 — 상위든 하위든.
+ */
 export const bizCategorySchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  /** 분야를 함께 적는 사업구분(부처협업 — K방산·조선해양…). 메신저 과제방이 사업구분 뒤에 협업 분야를 적게 한다 */
-  // 이 칸이 생기기 전에 만든 항목은 DB 가 null 로 준다 — 그 항목이 목록에서 빠지지 않게 false 로 읽는다
-  withField: z.boolean().nullish().transform((v) => !!v),
+  // 상위 사업구분 번호('' = 맨 위). 이 칸이 생기기 전에 만든 항목은 DB 가 null 로 준다 — 목록에서 빠지지 않게 '' 로 읽는다
+  parentId: z.string().nullish().transform((v) => v ?? ''),
   order: z.number().int().default(0),
   use: z.boolean().default(true),
   note: z.string().default(''),
@@ -42,13 +44,15 @@ export const INITIAL_COMPANY_CLASSES: ReadonlyArray<{ id: string; name: string; 
   { id: 'CCL-BUY', name: '매입기업', singlePerProject: false, order: 20 },
 ];
 
-/** 사업구분 초기값 — '자체구축' = 정부 사업 없이 회사가 스스로 구축하는 과제 */
-export const INITIAL_BIZ_CATEGORIES: ReadonlyArray<{ id: string; name: string; withField: boolean; order: number }> = [
-  { id: 'BCT-GOV', name: '정부일반', withField: false, order: 10 },
-  { id: 'BCT-MINISTRY', name: '부처협업', withField: true, order: 20 },
-  { id: 'BCT-PURCHASE', name: '구매조건부', withField: false, order: 30 },
-  { id: 'BCT-MFGAI', name: '제조AI', withField: false, order: 40 },
-  { id: 'BCT-SELF', name: '자체구축', withField: false, order: 50 },
+/** 사업구분 초기값 — '자체구축' = 도입기업이 정부 지원 없이 스스로 구축하는 과제. K방산·조선해양은 부처협업 아래 */
+export const INITIAL_BIZ_CATEGORIES: ReadonlyArray<{ id: string; name: string; parentId: string; order: number }> = [
+  { id: 'BCT-GOV', name: '정부일반', parentId: '', order: 10 },
+  { id: 'BCT-MINISTRY', name: '부처협업', parentId: '', order: 20 },
+  { id: 'BCT-MINISTRY-KDEFENSE', name: 'K방산', parentId: 'BCT-MINISTRY', order: 10 },
+  { id: 'BCT-MINISTRY-SHIP', name: '조선해양', parentId: 'BCT-MINISTRY', order: 20 },
+  { id: 'BCT-PURCHASE', name: '구매조건부', parentId: '', order: 30 },
+  { id: 'BCT-MFGAI', name: '제조AI', parentId: '', order: 40 },
+  { id: 'BCT-SELF', name: '자체구축', parentId: '', order: 50 },
 ];
 const BIZ_CATEGORY_PREFIX = 'BCT';
 /** 사업구분 번호 모양인가 — 번호와 예전에 글자로 적은 값을 가릴 때 */
@@ -58,7 +62,7 @@ const rid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toStr
 export const newCompanyClassId = () => rid('CCL');
 export const newBizCategoryId = () => rid(BIZ_CATEGORY_PREFIX);
 
-interface MasterLike { id: string; name: string; use: boolean; order: number }
+interface MasterLike { id: string; name: string; use: boolean; order: number; parentId?: string }
 
 const norm = (s: string) => s.replace(/\s+/g, '').toLowerCase();
 
@@ -93,4 +97,32 @@ export function moveMaster(rows: MasterLike[], id: string, dir: -1 | 1): { id: s
 
 export function nextOrder(rows: MasterLike[]): number {
   return rows.reduce((m, r) => Math.max(m, r.order), 0) + 10;
+}
+
+const parentOf = (r: MasterLike) => r.parentId ?? '';
+
+/** 같은 상위 아래 항목들 — 순서 옮기기·새 순서 번호는 이 안에서 한다 */
+export function siblingsOf<T extends MasterLike>(rows: T[], parentId: string): T[] {
+  return rows.filter((r) => parentOf(r) === parentId);
+}
+
+/** 두 단계로 펼친 화면 순서 — 맨 위 항목(사용 먼저·순서·이름)마다 바로 아래에 그 하위. 상위를 못 찾는 하위는 끝에 */
+export function masterTree<T extends MasterLike>(rows: T[]): T[] {
+  const tops = sortMasters(siblingsOf(rows, ''));
+  const topIds = new Set(tops.map((t) => t.id));
+  const orphans = sortMasters(rows.filter((r) => parentOf(r) && !topIds.has(parentOf(r))));
+  return [...tops.flatMap((t) => [t, ...sortMasters(siblingsOf(rows, t.id))]), ...orphans];
+}
+
+/** 화면 이름 — 하위는 '부처협업 › K방산' */
+export function masterPath(rows: MasterLike[], id: string, sep = ' › '): string {
+  const me = rows.find((r) => r.id === id);
+  if (!me) return '';
+  const parent = parentOf(me) ? rows.find((r) => r.id === parentOf(me)) : undefined;
+  return parent ? `${parent.name}${sep}${me.name}` : me.name;
+}
+
+/** 고르는 칸에 넣을 목록 — 펼친 순서 그대로, 이름은 '부처협업 › K방산', 순서는 펼친 차례 */
+export function masterOptions<T extends MasterLike>(rows: T[]): T[] {
+  return masterTree(rows).map((r, i) => ({ ...r, name: masterPath(rows, r.id), order: (i + 1) * 10 }));
 }

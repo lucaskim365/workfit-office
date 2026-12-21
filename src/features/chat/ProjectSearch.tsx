@@ -16,10 +16,8 @@ import {
   personChoices,
   bizSubChoices,
   bizPartLabel,
-  splitBizPart,
-  BIZ_SUB_SEP,
+  bizTopOf,
   bizCatName,
-  bizHasField,
   personRoleCounts,
   projectPeopleLine,
   searchTokens,
@@ -55,14 +53,14 @@ export function useProjectSearch(me: string, q: string, shownRooms: ChatRoom[]) 
   const cats = useBizCats();
   const bizParts = useMemo(() => bizPartChoices(shownRooms, cats), [shownRooms, cats]);
   const people = useMemo(() => personChoices(shownRooms, nameOf), [shownRooms, nameOf]);
-  /** 고른 사업구분 아래 쓰인 협업 분야 — 필터 창에서 분야를 함께 적는 사업구분(부처협업)을 고르면 보인다 */
-  const bizTop = splitBizPart(detail.bizPart).top;
-  const bizSubs = useMemo(() => (bizHasField(cats, bizTop) ? bizSubChoices(shownRooms, bizTop) : []), [shownRooms, cats, bizTop]);
+  /** 고른 사업구분 아래 하위 사업구분 — 필터 창에서 하위가 있는 사업구분(부처협업)을 고르면 보인다 */
+  const bizTop = detail.bizPart && detail.bizPart !== NO_BIZ_PART ? bizTopOf(cats, detail.bizPart) : '';
+  const bizSubs = useMemo(() => (bizTop ? bizSubChoices(shownRooms, cats, bizTop) : []), [shownRooms, cats, bizTop]);
   const detailOn = isDetailActive(listDetail) || personOn;
 
   const matchesSearch = (room: ChatRoom, displayName: string) => matchesRoomSearch(room, tokens, displayName, nameOf);
   /** 필터 줄의 사업구분·PL 미지정 */
-  const matchesDetail = (room: ChatRoom) => !isDetailActive(listDetail) || matchesProjectDetail(room, listDetail, headIds);
+  const matchesDetail = (room: ChatRoom) => !isDetailActive(listDetail) || matchesProjectDetail(room, listDetail, headIds, cats);
   /** 사람 요약 카드에서 고른 사람·역할 */
   const matchesPerson = (room: ChatRoom) => !personOn || matchesProjectDetail(room, { ...PROJECT_DETAIL_ALL, person: detail.person, personRole: detail.personRole }, headIds);
   /** 이 방은 최근 메시지 대신 담당자 줄 — 방을 찾는 중인 과제방 */
@@ -170,7 +168,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function ProjectFilterPanel({ state, search, count, mobile, onClose }: { state: FilterState; search: ProjectSearch; count: number; mobile: boolean; onClose: () => void }) {
   const { filter, years, onChange } = state;
   const { detail, setDetail, cats, bizParts, bizSubs, people, nameOf, deptOf } = search;
-  const biz = splitBizPart(detail.bizPart);
+  // 고른 값이 하위면 top 은 그 상위, sub 는 그 하위
+  const bizTop = detail.bizPart === NO_BIZ_PART ? NO_BIZ_PART : bizTopOf(cats, detail.bizPart);
+  const biz = { top: bizTop, sub: bizTop === detail.bizPart ? '' : detail.bizPart };
   const role = filter.roles[0] ?? '';
   return createPortal(
     <div
@@ -230,13 +230,13 @@ function ProjectFilterPanel({ state, search, count, mobile, onClose }: { state: 
               {bizParts.map((p) => (
                 <Pick key={p} on={biz.top === p} onClick={() => setDetail({ ...detail, bizPart: p })}>{p === NO_BIZ_PART ? '미입력' : bizCatName(cats, p) || '…'}</Pick>
               ))}
-              {/* 분야를 함께 적는 사업구분(부처협업)을 고르면 그 아래 협업 분야로 한 번 더 — 고르지 않으면 그 사업구분 전부 */}
+              {/* 하위가 있는 사업구분(부처협업)을 고르면 그 아래로 한 번 더 — 고르지 않으면 그 사업구분 전부 */}
               {bizSubs.length > 0 && (
                 <div className="mt-1 flex w-full flex-wrap items-center gap-1.5 rounded-lg bg-panel-alt px-2.5 py-2">
-                  <span className="mr-0.5 text-[0.71875rem] font-semibold text-ink3">협업 분야</span>
+                  <span className="mr-0.5 text-[0.71875rem] font-semibold text-ink3">세부 구분</span>
                   <Pick on={!biz.sub} onClick={() => setDetail({ ...detail, bizPart: biz.top })}>전체</Pick>
                   {bizSubs.map((sub) => (
-                    <Pick key={sub} on={biz.sub === sub} onClick={() => setDetail({ ...detail, bizPart: `${biz.top}${BIZ_SUB_SEP}${sub}` })}>{sub}</Pick>
+                    <Pick key={sub} on={biz.sub === sub} onClick={() => setDetail({ ...detail, bizPart: sub })}>{bizCatName(cats, sub) || '…'}</Pick>
                   ))}
                 </div>
               )}

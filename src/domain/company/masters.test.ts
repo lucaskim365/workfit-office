@@ -5,6 +5,10 @@ import {
   INITIAL_COMPANY_CLASSES,
   bizCategorySchema,
   isBizCategoryId,
+  masterOptions,
+  masterPath,
+  masterTree,
+  siblingsOf,
   newBizCategoryId,
   newCompanyClassId,
   moveMaster,
@@ -57,11 +61,29 @@ test('ID 머리 — CCL·BCT', () => {
   assert.match(newBizCategoryId(), /^BCT-[a-z0-9]+$/);
 });
 
-test('사업구분 — 분야 칸이 없던 옛 항목(null)도 읽는다 · 초기값은 번호 모양', () => {
-  assert.equal(bizCategorySchema.parse({ id: 'BCT-1', name: '옛 항목', withField: null }).withField, false);
-  assert.equal(bizCategorySchema.parse({ id: 'BCT-1', name: '옛 항목' }).withField, false);
-  assert.equal(bizCategorySchema.parse({ id: 'BCT-1', name: '부처협업', withField: true }).withField, true);
+test('사업구분 — 상위 칸이 없던 옛 항목(null)도 읽는다 · 초기값은 번호 모양, 하위는 부처협업 아래', () => {
+  assert.equal(bizCategorySchema.parse({ id: 'BCT-1', name: '옛 항목', parentId: null }).parentId, '');
+  assert.equal(bizCategorySchema.parse({ id: 'BCT-1', name: '옛 항목' }).parentId, '');
+  assert.equal(bizCategorySchema.parse({ id: 'BCT-2', name: 'K방산', parentId: 'BCT-1' }).parentId, 'BCT-1');
   assert.ok(INITIAL_BIZ_CATEGORIES.every((c) => isBizCategoryId(c.id)));
-  assert.deepEqual(INITIAL_BIZ_CATEGORIES.filter((c) => c.withField).map((c) => c.name), ['부처협업']);
+  assert.deepEqual(INITIAL_BIZ_CATEGORIES.filter((c) => c.parentId).map((c) => `${c.parentId}>${c.name}`), ['BCT-MINISTRY>K방산', 'BCT-MINISTRY>조선해양']);
+  assert.ok(INITIAL_BIZ_CATEGORIES.filter((c) => c.parentId).every((c) => INITIAL_BIZ_CATEGORIES.some((p) => p.id === c.parentId && !p.parentId)), '두 단계까지만');
   assert.ok(!isBizCategoryId('부처협업'));
+});
+
+test('두 단계로 펼치기 — 상위 바로 아래 그 하위, 순서는 같은 상위 안에서', () => {
+  const rows = [
+    { ...row('k', 'K방산', true, 10), parentId: 'm' },
+    row('g', '정부일반', true, 10),
+    { ...row('s', '조선해양', true, 20), parentId: 'm' },
+    row('m', '부처협업', true, 20),
+    { ...row('x', '떠돌이', true, 10), parentId: '없는상위' },
+  ];
+  assert.deepEqual(masterTree(rows).map((r) => r.id), ['g', 'm', 'k', 's', 'x']);
+  assert.equal(masterPath(rows, 'k'), '부처협업 › K방산');
+  assert.equal(masterPath(rows, 'g'), '정부일반');
+  assert.deepEqual(masterOptions(rows).map((r) => r.name), ['정부일반', '부처협업', '부처협업 › K방산', '부처협업 › 조선해양', '떠돌이']);
+  assert.deepEqual(siblingsOf(rows, 'm').map((r) => r.id), ['k', 's']);
+  assert.deepEqual(moveMaster(siblingsOf(rows, 'm'), 's', -1), [{ id: 's', order: 10 }, { id: 'k', order: 20 }], '하위끼리만 자리를 바꾼다');
+  assert.equal(nextOrder(siblingsOf(rows, 'm')), 30);
 });

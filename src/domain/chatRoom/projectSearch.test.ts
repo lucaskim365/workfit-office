@@ -3,16 +3,14 @@ import assert from 'node:assert/strict';
 import {
   bizCatChoices,
   bizCatName,
-  bizHasField,
+  bizTopOf,
   NO_BIZ_PART,
   projectRoomName,
   PROJECT_DETAIL_ALL,
   bizPartChoices,
   bizPartLabel,
   bizSubChoices,
-  joinBizPart,
   matchesBizPart,
-  splitBizPart,
   matchedMemberIds,
   matchesProjectDetail,
   matchesRoomSearch,
@@ -24,9 +22,12 @@ import {
 } from './projectSearch';
 
 const CATS = [
-  { id: 'BCT-MIN', name: '부처협업', use: true, order: 20, withField: true },
-  { id: 'BCT-GOV', name: '정부일반', use: true, order: 10, withField: false },
-  { id: 'BCT-OFF', name: '옛사업', use: false, order: 5, withField: false },
+  { id: 'BCT-MIN', name: '부처협업', use: true, order: 20, parentId: '' },
+  { id: 'BCT-GOV', name: '정부일반', use: true, order: 10, parentId: '' },
+  { id: 'BCT-OFF', name: '옛사업', use: false, order: 5, parentId: '' },
+  { id: 'BCT-SHIP', name: '조선해양', use: true, order: 20, parentId: 'BCT-MIN' },
+  { id: 'BCT-KD', name: 'K방산', use: true, order: 10, parentId: 'BCT-MIN' },
+  { id: 'BCT-OLDSUB', name: '옛하위', use: false, order: 30, parentId: 'BCT-MIN' },
 ];
 const names: Record<string, string> = { H: '홍길동', K: '김철수', P: '박준호', L: '이민수', B: '봉본부' };
 const nameOf = (id: string) => names[id] ?? '';
@@ -85,13 +86,16 @@ test('상세 검색 — 사업구분·PL 미지정을 함께', () => {
   assert.ok(!matchesProjectDetail({ ...r, type: 'group' }, PROJECT_DETAIL_ALL), '과제방만');
 });
 
-test('고를 사업구분 — 사용 중인 것을 기준정보 순서로, 그 밖에 방에 쓰인 것은 뒤에', () => {
-  const rooms = [project(), project({ bizPart: 'B-OLD' }), project({ bizPart: '' }), { ...project({ bizPart: '기타' }), type: 'group' as const }];
-  assert.deepEqual(bizPartChoices(rooms, CATS), ['BCT-GOV', 'BCT-MIN', 'BCT-OFF', 'B-OLD', NO_BIZ_PART].filter((x) => x !== 'BCT-OFF'), '사용 안 함은 방에 쓰였을 때만');
+test('고를 사업구분 — 맨 위 것만, 사용 중인 것을 기준정보 순서로. 그 밖에 방에 쓰인 것은 뒤에', () => {
+  const rooms = [project(), project({ bizPart: '옛글자' }), project({ bizPart: '' }), { ...project({ bizPart: '기타' }), type: 'group' as const }];
+  assert.deepEqual(bizPartChoices(rooms, CATS), ['BCT-GOV', 'BCT-MIN', '옛글자', NO_BIZ_PART], '사용 안 함은 방에 쓰였을 때만');
   assert.deepEqual(bizPartChoices([project({ bizPart: 'BCT-OFF' })], CATS), ['BCT-GOV', 'BCT-MIN', 'BCT-OFF'], '사용 안 함이어도 쓰인 방이 있으면 고를 수 있다');
+  assert.deepEqual(bizPartChoices([project({ bizPart: 'BCT-KD' })], CATS), ['BCT-GOV', 'BCT-MIN'], '하위를 적은 방은 그 상위로 센다');
   assert.deepEqual(bizPartChoices([project({ bizPart: '' })], CATS), ['BCT-GOV', 'BCT-MIN', NO_BIZ_PART], '적은 방이 없어도 사용 중인 것은 고를 수 있다');
   assert.deepEqual(bizCatChoices(CATS), ['BCT-GOV', 'BCT-MIN']);
-  assert.deepEqual(bizCatChoices(CATS, 'BCT-OFF'), ['BCT-GOV', 'BCT-MIN', 'BCT-OFF'], '지금 값은 사용 안 함이어도 남긴다');
+  assert.deepEqual(bizCatChoices(CATS, '', 'BCT-OFF'), ['BCT-GOV', 'BCT-MIN', 'BCT-OFF'], '지금 값은 사용 안 함이어도 남긴다');
+  assert.deepEqual(bizCatChoices(CATS, 'BCT-MIN'), ['BCT-KD', 'BCT-SHIP'], '하위는 그 상위 아래에서 순서대로');
+  assert.deepEqual(bizCatChoices(CATS, 'BCT-GOV'), [], '하위가 없는 사업구분');
 });
 
 test('담당자 줄 — PL 셋은 늘, 검색에 걸린 팀원·본부장은 끝에', () => {
@@ -126,28 +130,30 @@ test('상세 검색 — 특정 사람이 특정 역할인 방(예: 박준호가 
   assert.deepEqual(personChoices([project({ members: ['P', 'H', 'X'] })], nameOf), ['P', 'H'], '이름 순, 모르는 사람 빼고');
 });
 
-test('사업구분 — 번호/협업 분야. 사업구분으로 거르면 분야 모두, 분야까지 고르면 그것만', () => {
-  assert.deepEqual(splitBizPart('BCT-MIN/K방산'), { top: 'BCT-MIN', sub: 'K방산' });
-  assert.equal(joinBizPart('BCT-MIN', ' 조선/해양 ', CATS), 'BCT-MIN/조선 해양', '구분자는 분야에 못 들어간다');
-  assert.equal(joinBizPart('BCT-GOV', 'K방산', CATS), 'BCT-GOV', '협업 분야는 분야를 함께 적는 사업구분에만');
-  assert.equal(joinBizPart('BCT-MIN', 'K방산', []), 'BCT-MIN/K방산', '기준정보를 아직 못 읽었으면 적힌 분야를 지우지 않는다');
-  assert.equal(joinBizPart('', 'K방산', CATS), '');
-  assert.equal(bizPartLabel('BCT-MIN/K방산', CATS), '부처협업 · K방산');
-  assert.equal(bizPartLabel('BCT-MIN/K방산', []), 'K방산', '못 읽은 동안 번호를 보이지 않는다');
+test('사업구분 두 단계 — 상위로 거르면 하위 모두, 하위를 고르면 그것만', () => {
+  assert.equal(bizTopOf(CATS, 'BCT-KD'), 'BCT-MIN');
+  assert.equal(bizTopOf(CATS, 'BCT-MIN'), 'BCT-MIN');
+  assert.equal(bizTopOf([], 'BCT-KD'), 'BCT-KD', '기준정보를 못 읽은 동안은 자기 번호');
+  assert.equal(bizPartLabel('BCT-KD', CATS), '부처협업 · K방산');
+  assert.equal(bizPartLabel('BCT-MIN', CATS), '부처협업');
+  assert.equal(bizPartLabel('BCT-KD', []), '', '못 읽은 동안 번호를 보이지 않는다');
   assert.equal(bizCatName(CATS, '옛구분'), '옛구분', '예전에 글자로 적은 값은 그대로');
-  assert.ok(bizHasField(CATS, 'BCT-MIN') && !bizHasField(CATS, 'BCT-GOV'));
-  assert.ok(matchesBizPart('BCT-MIN/K방산', 'BCT-MIN'));
-  assert.ok(matchesBizPart('BCT-MIN/K방산', 'BCT-MIN/K방산'));
-  assert.ok(!matchesBizPart('BCT-MIN/조선해양', 'BCT-MIN/K방산'));
-  assert.ok(!matchesBizPart('BCT-GOV', 'BCT-MIN'));
-  const rooms = [project({ bizPart: 'BCT-MIN/K방산' }), project({ bizPart: 'BCT-MIN/조선해양' }), project({ bizPart: '옛구분' }), project({ bizPart: '' })];
-  assert.deepEqual(bizSubChoices(rooms, 'BCT-MIN'), ['조선해양', 'K방산'], '가나다 순(한글 먼저)');
-  assert.deepEqual(bizPartChoices(rooms, CATS), ['BCT-GOV', 'BCT-MIN', '옛구분', NO_BIZ_PART]);
+  assert.ok(matchesBizPart('BCT-KD', 'BCT-MIN', CATS));
+  assert.ok(matchesBizPart('BCT-MIN', 'BCT-MIN', CATS), '상위까지만 적은 방');
+  assert.ok(matchesBizPart('BCT-KD', 'BCT-KD', CATS));
+  assert.ok(!matchesBizPart('BCT-SHIP', 'BCT-KD', CATS));
+  assert.ok(!matchesBizPart('BCT-MIN', 'BCT-KD', CATS), '상위까지만 적은 방은 하위 필터에 안 걸린다');
+  assert.ok(!matchesBizPart('BCT-GOV', 'BCT-MIN', CATS));
+  assert.ok(!matchesBizPart('', 'BCT-MIN', CATS));
+  assert.ok(matchesProjectDetail(project({ bizPart: 'BCT-KD' }), { ...PROJECT_DETAIL_ALL, bizPart: 'BCT-MIN' }, new Set(), CATS));
+  const rooms = [project({ bizPart: 'BCT-KD' }), project({ bizPart: 'BCT-OLDSUB' }), project({ bizPart: 'BCT-MIN' }), project({ bizPart: '' })];
+  assert.deepEqual(bizSubChoices(rooms, CATS, 'BCT-MIN'), ['BCT-KD', 'BCT-SHIP', 'BCT-OLDSUB'], '사용 중인 하위 다음에, 사용 안 함이지만 방에 쓰인 하위');
+  assert.deepEqual(bizSubChoices(rooms, CATS, 'BCT-GOV'), []);
 });
 
-test('과제방 이름 채우기 — 기업명_사업구분 이름, 분야를 함께 적으면 협업 분야로', () => {
+test('과제방 이름 채우기 — 기업명_사업구분 이름. 하위를 골랐으면 하위 이름으로', () => {
   assert.equal(projectRoomName(' 해찬 ', 'BCT-GOV', CATS), '해찬_정부일반');
-  assert.equal(projectRoomName('코닉스', 'BCT-MIN/K방산', CATS), '코닉스_K방산');
+  assert.equal(projectRoomName('코닉스', 'BCT-KD', CATS), '코닉스_K방산');
   assert.equal(projectRoomName('코닉스', 'BCT-MIN', CATS), '코닉스_부처협업');
   assert.equal(projectRoomName('영보공업', '', CATS), '영보공업', '사업구분을 모르면 기업명만');
   assert.equal(projectRoomName('', 'BCT-GOV', CATS), '정부일반');

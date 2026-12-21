@@ -1,5 +1,5 @@
 /**
- * 사업구분 초기값(정부일반·부처협업·구매조건부·제조AI·자체구축)을 넣는다. 부처협업만 '분야를 함께 적음'.
+ * 사업구분 초기값(정부일반·부처협업·구매조건부·제조AI·자체구축, 부처협업 아래 K방산·조선해양)을 넣는다.
  * 없는 것만 만든다 — 같은 번호나 같은 이름이 이미 있으면 건너뛴다(관리자가 바꾼 이름·사용 여부 보존).
  *
  *   npx tsx scripts/seed-biz-categories.ts --dry-run          (개발, 출력만)
@@ -44,7 +44,7 @@ async function main() {
   for (const c of INITIAL_BIZ_CATEGORIES) {
     const same = have.find((h) => h.id === c.id || norm(h.name) === norm(c.name));
     if (same) { console.log(`  = ${c.name} — 이미 있음(${same.id}), 건너뜀`); continue; }
-    console.log(`  + ${c.name}${c.withField ? ' (분야를 함께 적음)' : ''}`);
+    console.log(`  + ${c.parentId ? `${INITIAL_BIZ_CATEGORIES.find((p) => p.id === c.parentId)?.name} › ` : ''}${c.name}`);
     if (dryRun) continue;
     await dbs.createDocument(dbId, 'bizCategories', c.id, { ...c, use: true, note: '', createdBy: '시스템', createdAt: now, updatedBy: '시스템', updatedAt: now });
   }
