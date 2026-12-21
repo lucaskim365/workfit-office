@@ -4,7 +4,9 @@ import {
   INITIAL_BIZ_CATEGORIES,
   INITIAL_COMPANY_CLASSES,
   bizCategorySchema,
+  childByName,
   isBizCategoryId,
+  similarMasters,
   masterOptions,
   masterPath,
   masterTree,
@@ -86,4 +88,24 @@ test('두 단계로 펼치기 — 상위 바로 아래 그 하위, 순서는 같
   assert.deepEqual(siblingsOf(rows, 'm').map((r) => r.id), ['k', 's']);
   assert.deepEqual(moveMaster(siblingsOf(rows, 'm'), 's', -1), [{ id: 's', order: 10 }, { id: 'k', order: 20 }], '하위끼리만 자리를 바꾼다');
   assert.equal(nextOrder(siblingsOf(rows, 'm')), 30);
+});
+
+test('하위 이름을 직접 적었을 때 — 같은 것은 다시 만들지 않는다', () => {
+  const rows = [
+    row('g', '정부일반', true, 10),
+    row('m', '부처협업', true, 20),
+    { ...row('k', 'K방산', true, 10), parentId: 'm' },
+    { ...row('o', '옛분야', false, 20), parentId: 'm' },
+    { ...row('z', '광주TP', true, 10), parentId: 'g' },
+  ];
+  assert.deepEqual(childByName(rows, 'm', ' k 방산 '), { kind: 'use', row: rows[2] }, '띄어쓰기·대소문자');
+  assert.deepEqual(childByName(rows, 'm', 'K-방산'), { kind: 'use', row: rows[2] }, '기호만 다른 것');
+  assert.deepEqual(childByName(rows, 'm', '옛분야'), { kind: 'use', row: rows[3] }, '사용 안 함이어도 그것을 쓴다');
+  assert.deepEqual(childByName(rows, 'm', '정부일반'), { kind: 'taken', row: rows[0] }, '맨 위에 있는 이름');
+  assert.deepEqual(childByName(rows, 'm', '광주TP'), { kind: 'taken', row: rows[4] }, '다른 상위 아래에 있는 이름');
+  assert.deepEqual(childByName(rows, 'm', ' 식품의약품 안전원 '), { kind: 'create', name: '식품의약품 안전원', order: 30 });
+  assert.deepEqual(similarMasters(siblingsOf(rows, 'm'), '방산').map((r) => r.id), ['k']);
+  assert.deepEqual(similarMasters(siblingsOf(rows, 'm'), 'K방산업체').map((r) => r.id), ['k'], '적은 글이 더 길어도');
+  assert.deepEqual(similarMasters(siblingsOf(rows, 'm'), '방'), [], '한 글자로는 찾지 않는다');
+  assert.deepEqual(similarMasters(siblingsOf(rows, 'm'), '조선'), []);
 });

@@ -10,8 +10,14 @@ import { usePlCandidateRules, useProjectRoles } from '@/features/chat/useProject
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { useUsers } from '@/features/user/useUsers';
 import { bizCatChoices, bizCatName, bizTopOf, projectRoomName } from '@/domain/chatRoom/projectSearch';
+import { childByName, MASTER_NAME_MAX, newBizCategoryId, similarMasters, siblingsOf } from '@/domain/company/masters';
+import { useSaveBizCategory } from '@/features/company/useCompanies';
+import { useAuth } from '@/app/auth/AuthProvider';
 import { useBizCats } from './useBizCats';
 import { PROJECT_NO_MAX } from '@/domain/chatRoom/schema';
+
+/** 세부 구분 고르는 칸의 '직접 입력' 값 */
+const SUB_TYPING = '__typing';
 
 /** 방 정보 창에서 고른 값 — photo: undefined=그대로, File=새 사진, null=지움 */
 export interface RoomInfoValues {
@@ -117,6 +123,18 @@ export function RoomInfoModal({
   // 지금 값이 고를 목록에 없으면(사용 안 함·예전 값) 그대로 보이게 끝에 남긴다
   const bizTops = bizCatChoices(cats, '', bizTop);
   const bizSubs = bizTop ? bizCatChoices(cats, bizTop, bizSub) : [];
+  // 세부 구분이 목록에 없을 때 — '직접 입력'을 골라 이름을 적으면 저장할 때 기준정보에 하위로 등록된다(누구나).
+  // 목록을 먼저 보고 고르게 하려고 고르는 칸의 맨 끝에 둔다. 맨 위 사업구분은 관리자만 추가한다
+  const [subTyping, setSubTyping] = useState(false);
+  const [subText, setSubText] = useState('');
+  const [adding, setAdding] = useState(false);
+  const { user } = useAuth();
+  const saveCat = useSaveBizCategory();
+  const subPeers = useMemo(() => siblingsOf([...cats], bizTop), [cats, bizTop]);
+  const subSimilar = subTyping ? similarMasters(subPeers, subText) : [];
+  /** 사업구분을 고른다 — 적던 새 이름은 버린다. id: 상위나 하위 번호('' = 선택 안 함) */
+  const pickBiz = (id: string) => { setSubTyping(false); setSubText(''); setBizPart(id); };
+  const pickSub = (id: string) => pickBiz(id || bizTop);
   // 새 과제방 — 기업명과 사업구분으로 방 이름을 채운다(이름 칸을 직접 고치면 그때부터는 건드리지 않는다)
   const [company, setCompany] = useState('');
   const [nameTyped, setNameTyped] = useState(false);
@@ -134,8 +152,11 @@ export function RoomInfoModal({
   // 새 과제방을 만들 때만 기업명 칸을 두고 이름을 채운다
   const autoName = mode === 'create' && showProjectInfo && access.info && access.name;
   useEffect(() => {
-    if (autoName && !nameTyped) setName(company.trim() ? projectRoomName(company, bizPart, cats) : '');
-  }, [autoName, nameTyped, company, bizPart, cats]);
+    if (!autoName || nameTyped) return;
+    // 세부 구분을 직접 적는 중이면 그 이름으로('기업명_새 세부 구분')
+    const typed = subTyping ? subText.trim() : '';
+    setName(!company.trim() ? '' : typed ? `${company.trim()}_${typed}` : projectRoomName(company, bizPart, cats));
+  }, [autoName, nameTyped, company, bizPart, cats, subTyping, subText]);
   const editable = canEditRoomInfo(access);
 
   // 고른 사진 미리보기 — 창을 닫거나 다른 사진을 고르면 주소를 돌려준다
@@ -195,8 +216,31 @@ export function RoomInfoModal({
   const submittedRef = useRef(false);
   useEffect(() => { if (!pending) submittedRef.current = false; }, [pending]);
 
-  const submit = () => {
-    if (pending || submittedRef.current) return;
+  /** 직접 적은 세부 구분의 번호 — 있는 것이면 그것, 없으면 기준정보에 새로 등록. null = 멈춤(알림을 띄움) */
+  const typedSubId = async (): Promise<string | null> => {
+    const typed = subTyping ? subText.trim() : '';
+    if (!typed) return bizPart.trim();
+    const hit = childByName([...cats], bizTop, typed);
+    if (hit.kind === 'use') return hit.row.id;
+    if (hit.kind === 'taken') {
+      window.alert(`'${hit.row.name}'은(는) 이미 다른 사업구분으로 있습니다. 목록에서 골라 주세요.`);
+      return null;
+    }
+    try {
+      const made = await saveCat.mutateAsync({
+        item: { id: newBizCategoryId(), name: hit.name, parentId: bizTop, order: hit.order, use: true, note: '', createdBy: '', createdAt: '', updatedBy: '', updatedAt: '' },
+        isNew: true,
+        actorId: user?.id ?? '',
+      });
+      return made.id;
+    } catch {
+      window.alert('세부 구분을 등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      return null;
+    }
+  };
+
+  const submit = async () => {
+    if (pending || adding || submittedRef.current) return;
     if (kind === 'project' && !name.trim() && access.kind) {
       window.alert('과제방 이름을 적어 주세요. (예: 기업명_사업구분)');
       return;
@@ -206,8 +250,16 @@ export function RoomInfoModal({
       return;
     }
     submittedRef.current = true;
+    setAdding(true);
+    const part = kind === 'project' ? await typedSubId() : bizPart.trim();
+    setAdding(false);
+    if (part === null) {
+      submittedRef.current = false;
+      return;
+    }
+    if (subTyping) pickSub(part === bizTop ? '' : part);
     // 일반 대화방이면 PL·사업 연도를 지우는 규칙은 roomInfoChangeOf 가 맡는다
-    onSubmit({ name: name.trim(), kind, photo, pls, bizYear, projectNo: projectNo.trim(), bizPart: bizPart.trim() });
+    onSubmit({ name: name.trim(), kind, photo, pls, bizYear, projectNo: projectNo.trim(), bizPart: part });
   };
 
   const sheet = variant === 'sheet';
@@ -261,8 +313,8 @@ export function RoomInfoModal({
                 <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">사업구분 <span className="font-normal text-ink3">(선택)</span></div>
                 <select
                   value={bizTop}
-                  onChange={(e) => setBizPart(e.target.value)}
-                  disabled={!access.info || pending}
+                  onChange={(e) => pickBiz(e.target.value)}
+                  disabled={!access.info || pending || adding}
                   aria-label="사업구분"
                   className={INPUT_CLASS}
                 >
@@ -273,19 +325,50 @@ export function RoomInfoModal({
             </div>
             {access.info && <div className="mt-1 text-[0.6875rem] text-ink3">과제번호는 정부 과제번호를 그대로 적어 주세요.</div>}
             {bizSubs.length > 0 && (
-              <label className="mt-2 block">
+              <div className="mt-2">
                 <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">세부 구분 <span className="font-normal text-ink3">({bizCatName(cats, bizTop)} 아래 · 아직 모르면 비워 둡니다)</span></div>
                 <select
-                  value={bizSub}
-                  onChange={(e) => setBizPart(e.target.value || bizTop)}
-                  disabled={!access.info || pending}
+                  value={subTyping ? SUB_TYPING : bizSub}
+                  onChange={(e) => {
+                    if (e.target.value !== SUB_TYPING) return pickSub(e.target.value);
+                    setSubTyping(true);
+                    setBizPart(bizTop);
+                  }}
+                  disabled={!access.info || pending || adding}
                   aria-label="세부 구분"
                   className={INPUT_CLASS}
                 >
                   <option value="">선택 안 함</option>
                   {bizSubs.map((p) => <option key={p} value={p}>{bizName(p)}</option>)}
+                  {access.info && <option value={SUB_TYPING}>목록에 없음 — 직접 입력…</option>}
                 </select>
-              </label>
+                {subTyping && (
+                  <div className="mt-1.5">
+                    <input
+                      value={subText}
+                      onChange={(e) => setSubText(e.target.value)}
+                      readOnly={pending || adding}
+                      maxLength={MASTER_NAME_MAX}
+                      autoFocus
+                      aria-label="새 세부 구분 이름"
+                      placeholder="새 세부 구분 이름"
+                      className={INPUT_CLASS}
+                    />
+                    {subSimilar.length > 0 ? (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-ink2">
+                        <span>비슷한 것이 이미 있습니다:</span>
+                        {subSimilar.map((r) => (
+                          <button key={r.id} type="button" onClick={() => pickSub(r.id)} className="rounded-full border border-line bg-panel px-2 py-0.5 font-semibold text-ink hover:bg-panel-alt">
+                            {r.name}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="mt-1 text-[0.6875rem] text-ink3">저장하면 {bizCatName(cats, bizTop)} 아래에 등록되어, 다른 사람도 목록에서 고를 수 있습니다.</div>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
           </div>
   );
@@ -430,7 +513,7 @@ export function RoomInfoModal({
           {editable && (
             <button
               type="button"
-              disabled={pending}
+              disabled={pending || adding}
               onClick={submit}
               className="rounded-lg px-3.5 py-2 text-[0.78125rem] font-bold text-white disabled:opacity-50"
               style={{ background: '#4ea8de' }}

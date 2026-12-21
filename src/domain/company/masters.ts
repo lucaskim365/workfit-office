@@ -127,3 +127,33 @@ export function masterPath(rows: MasterLike[], id: string, sep = ' › '): strin
 export function masterOptions<T extends MasterLike>(rows: T[]): T[] {
   return masterTree(rows).map((r, i) => ({ ...r, name: masterPath(rows, r.id), order: (i + 1) * 10 }));
 }
+
+/** 느슨한 비교 — 띄어쓰기·대소문자에 더해 기호(K-방산, K.방산)도 빼고 본다 */
+const loose = (s: string) => norm(s).replace(/[-_·.,/()[\]]/g, '');
+
+/** 적는 동안 보여 줄 비슷한 이름 — 한쪽이 다른 쪽을 품으면 비슷하다고 본다(두 글자부터) */
+export function similarMasters<T extends MasterLike>(rows: T[], name: string): T[] {
+  const want = loose(name);
+  if (want.length < 2) return [];
+  return rows.filter((r) => { const have = loose(r.name); return have.includes(want) || want.includes(have); });
+}
+
+/** 하위 이름 길이 제한 */
+export const MASTER_NAME_MAX = 30;
+
+/**
+ * 고르는 화면에서 하위 이름을 직접 적었을 때 — 새로 만들지, 있는 것을 쓸지.
+ * 같은 상위 아래 같은 이름(띄어쓰기·대소문자·기호 무시)이 있으면 그것을 쓴다(사용 안 함이어도 — 같은 것을 둘 만들지 않는다).
+ * 다른 곳(맨 위나 다른 상위 아래)에 같은 이름이 있으면 만들지 않고 알린다.
+ */
+export function childByName<T extends MasterLike>(rows: T[], parentId: string, name: string):
+  | { kind: 'use'; row: T }
+  | { kind: 'taken'; row: T }
+  | { kind: 'create'; name: string; order: number } {
+  const peers = siblingsOf(rows, parentId);
+  const same = peers.find((r) => loose(r.name) === loose(name));
+  if (same) return { kind: 'use', row: same };
+  const other = rows.find((r) => norm(r.name) === norm(name));
+  if (other) return { kind: 'taken', row: other };
+  return { kind: 'create', name: name.trim(), order: nextOrder(peers) };
+}
