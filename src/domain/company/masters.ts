@@ -123,9 +123,11 @@ export function masterPath(rows: MasterLike[], id: string, sep = ' › '): strin
   return parent ? `${parent.name}${sep}${me.name}` : me.name;
 }
 
-/** 고르는 칸에 넣을 목록 — 펼친 순서 그대로, 이름은 '부처협업 › K방산', 순서는 펼친 차례 */
+/** 고르는 칸에 넣을 목록 — 펼친 순서 그대로, 이름은 '부처협업 › K방산', 순서는 펼친 차례. 상위가 사용 안 함이면 하위도 사용 안 함으로 */
 export function masterOptions<T extends MasterLike>(rows: T[]): T[] {
-  return masterTree(rows).map((r, i) => ({ ...r, name: masterPath(rows, r.id), order: (i + 1) * 10 }));
+  const off = new Set(rows.filter((r) => !r.use).map((r) => r.id));
+  // 상위가 '사용 안 함'이면 그 하위도 고를 수 없다(과제방과 같게)
+  return masterTree(rows).map((r, i) => ({ ...r, name: masterPath(rows, r.id), order: (i + 1) * 10, use: r.use && !off.has(parentOf(r)) }));
 }
 
 /** 느슨한 비교 — 띄어쓰기·대소문자에 더해 기호(K-방산, K.방산)도 빼고 본다 */

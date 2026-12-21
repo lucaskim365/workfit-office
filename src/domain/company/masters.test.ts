@@ -86,6 +86,8 @@ test('두 단계로 펼치기 — 상위 바로 아래 그 하위, 순서는 같
   assert.equal(masterPath(rows, 'g'), '정부일반');
   assert.deepEqual(masterOptions(rows).map((r) => r.name), ['정부일반', '부처협업', '부처협업 › K방산', '부처협업 › 조선해양', '떠돌이']);
   assert.deepEqual(siblingsOf(rows, 'm').map((r) => r.id), ['k', 's']);
+  const offTop = rows.map((r) => (r.id === 'm' ? { ...r, use: false } : r));
+  assert.deepEqual(masterOptions(offTop).filter((r) => !r.use).map((r) => r.id), ['m', 'k', 's'], '상위가 사용 안 함이면 하위도 고를 수 없다');
   assert.deepEqual(moveMaster(siblingsOf(rows, 'm'), 's', -1), [{ id: 's', order: 10 }, { id: 'k', order: 20 }], '하위끼리만 자리를 바꾼다');
   assert.equal(nextOrder(siblingsOf(rows, 'm')), 30);
 });

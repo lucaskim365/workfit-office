@@ -10,8 +10,8 @@ import { usePlCandidateRules, useProjectRoles } from '@/features/chat/useProject
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { useUsers } from '@/features/user/useUsers';
 import { bizCatChoices, bizCatName, bizTopOf, projectRoomName } from '@/domain/chatRoom/projectSearch';
-import { childByName, MASTER_NAME_MAX, newBizCategoryId, similarMasters, siblingsOf } from '@/domain/company/masters';
-import { useSaveBizCategory } from '@/features/company/useCompanies';
+import { MASTER_NAME_MAX, similarMasters, siblingsOf } from '@/domain/company/masters';
+import { useAddBizSubCategory } from '@/features/company/useCompanies';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useBizCats } from './useBizCats';
 import { PROJECT_NO_MAX } from '@/domain/chatRoom/schema';
@@ -129,7 +129,7 @@ export function RoomInfoModal({
   const [subText, setSubText] = useState('');
   const [adding, setAdding] = useState(false);
   const { user } = useAuth();
-  const saveCat = useSaveBizCategory();
+  const addSub = useAddBizSubCategory();
   const subPeers = useMemo(() => siblingsOf([...cats], bizTop), [cats, bizTop]);
   const subSimilar = subTyping ? similarMasters(subPeers, subText) : [];
   /** 사업구분을 고른다 — 적던 새 이름은 버린다. id: 상위나 하위 번호('' = 선택 안 함) */
@@ -207,10 +207,10 @@ export function RoomInfoModal({
 
   useEffect(() => {
     // 한글 입력 중 Esc 는 글자 조합만 끝낸다 — 창을 닫아 입력을 잃지 않게
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !pending) onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !pending && !adding) onClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  }, [onClose, pending, adding]);
 
   /** 빠르게 두 번 눌러도 한 번만 — pending 은 다음 그리기 때에야 바뀐다 */
   const submittedRef = useRef(false);
@@ -220,19 +220,11 @@ export function RoomInfoModal({
   const typedSubId = async (): Promise<string | null> => {
     const typed = subTyping ? subText.trim() : '';
     if (!typed) return bizPart.trim();
-    const hit = childByName([...cats], bizTop, typed);
-    if (hit.kind === 'use') return hit.row.id;
-    if (hit.kind === 'taken') {
-      window.alert(`'${hit.row.name}'은(는) 이미 다른 사업구분으로 있습니다. 목록에서 골라 주세요.`);
-      return null;
-    }
     try {
-      const made = await saveCat.mutateAsync({
-        item: { id: newBizCategoryId(), name: hit.name, parentId: bizTop, order: hit.order, use: true, note: '', createdBy: '', createdAt: '', updatedBy: '', updatedAt: '' },
-        isNew: true,
-        actorId: user?.id ?? '',
-      });
-      return made.id;
+      const got = await addSub(bizTop, typed, user?.id ?? '');
+      if ('id' in got) return got.id;
+      window.alert(`'${typed}'은(는) 이미 '${got.taken}'(으)로 있습니다. 세부 구분으로는 등록할 수 없습니다.`);
+      return null;
     } catch {
       window.alert('세부 구분을 등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
       return null;
@@ -376,7 +368,7 @@ export function RoomInfoModal({
   return createPortal(
     <div
       className={`fixed inset-0 z-[999999] flex bg-black/40 ${sheet ? 'flex-col justify-end' : 'items-center justify-center p-4'}`}
-      onMouseDown={(e) => { if (e.target === e.currentTarget && !pending) onClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !pending && !adding) onClose(); }}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
@@ -504,7 +496,7 @@ export function RoomInfoModal({
         <div className="flex justify-end gap-2">
           <button
             type="button"
-            disabled={pending}
+            disabled={pending || adding}
             onClick={onClose}
             className="rounded-lg px-3.5 py-2 text-[0.78125rem] font-semibold text-ink2 hover:bg-panel-alt disabled:opacity-50"
           >
