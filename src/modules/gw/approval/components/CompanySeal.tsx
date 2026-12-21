@@ -61,11 +61,14 @@ export function SealFieldRow({ label, stamped, onLabelChange }: { label: string;
  */
 export function CellSealSlot({ stamped, children }: { stamped: boolean; children: ReactNode }) {
   return (
-    <div className="relative">
+    // span — 앱 인쇄 CSS 가 모든 div 의 position 을 static 으로 바꾼다(index.css @media print).
+    // div 로 두면 인쇄할 때 직인이 이 칸이 아니라 문서 전체를 기준으로 놓여, 문서 오른쪽 끝 한가운데에 찍힌다
+    <span className="relative block">
       {children}
-      <span className="pointer-events-none absolute right-0 top-1/2 z-10 -translate-y-1/2" style={{ width: '3.5rem', height: '3.5rem' }}>
+      {/* 가운데 맞춤 — 안 찍힌 '(직인)' 글자도 찍힐 자리 한가운데에(안 그러면 상자 맨 위에 붙어 칸보다 위로 떠 보인다) */}
+      <span className="pointer-events-none absolute right-0 top-1/2 z-10 flex -translate-y-1/2 items-center justify-center" style={{ width: '3.5rem', height: '3.5rem' }}>
         <SealImage stamped={stamped} size={56} />
       </span>
-    </div>
+    </span>
   );
 }
