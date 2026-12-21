@@ -22,9 +22,12 @@ export function registerBlock(m: SourceMessage, me: string): string | null {
 }
 
 /** 메시지에서 업무 글을 뽑는다 — 제목은 글 앞 200자(글이 없으면 파일 이름), 더 길면 전체 글을 내용에 */
-export function ticketTextOf(m: Pick<ChatMessage, 'type' | 'text' | 'attachment'>): { title: string; body: string } {
-  const text = (m.text ?? '').trim();
-  if (!text) return { title: m.type === 'image' ? '사진' : `파일: ${m.attachment?.name ?? '첨부'}`.slice(0, TICKET_TITLE_MAX), body: '' };
+export function ticketTextOf(m: Pick<ChatMessage, 'type' | 'text' | 'attachment' | 'attachments'>): { title: string; body: string } {
+  const typed = (m.text ?? '').trim();
+  if (!typed) return { title: m.type === 'image' ? '사진' : `파일: ${m.attachment?.name ?? '첨부'}`.slice(0, TICKET_TITLE_MAX), body: '' };
+  // 글과 함께 붙인 파일은 글 끝에 이름을 덧붙인다 — 업무 창에서 첨부가 있는 줄 알 수 있게(사진은 글 속 [사진]으로 이미 보인다)
+  const files = typed.startsWith('📎') ? [] : (m.attachments ?? []).filter((a) => !a.mime.startsWith('image/')).map((a) => a.name);
+  const text = files.length ? `${typed}\n📎 ${files.join(', ')}` : typed;
   const oneLine = text.replace(/\s+/g, ' ');
   if (oneLine.length <= TICKET_TITLE_MAX && !text.includes('\n')) return { title: oneLine, body: '' };
   return { title: oneLine.slice(0, TICKET_TITLE_MAX), body: text.slice(0, TICKET_BODY_MAX) };

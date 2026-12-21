@@ -126,3 +126,12 @@ test('사람마다 완료한 시각 — 적힌 사람만, 없으면 빈 글자',
   assert.equal(doneAtOf({ doneAts }, 'AB'), '2026-12-17T10:00:00', '번호가 앞부분만 같은 사람과 섞이지 않는다');
   assert.equal(doneAtOf({ doneAts }, 'B'), '');
 });
+
+test('글과 함께 붙인 파일은 업무 글 끝에 이름을 덧붙인다 — 사진은 덧붙이지 않는다', () => {
+  const att = (name: string, mime: string) => ({ name, mime }) as NonNullable<Parameters<typeof ticketTextOf>[0]['attachments']>[number];
+  const got = ticketTextOf({ type: 'text', text: '견적서 검토해 주세요', attachment: null, attachments: [att('견적서.pdf', 'application/pdf'), att('a.png', 'image/png')] });
+  assert.equal(got.body, '견적서 검토해 주세요\n📎 견적서.pdf');
+  assert.equal(got.title, '견적서 검토해 주세요 📎 견적서.pdf');
+  const only = ticketTextOf({ type: 'text', text: '📎 견적서.pdf', attachment: null, attachments: [att('견적서.pdf', 'application/pdf')] });
+  assert.deepEqual(only, { title: '📎 견적서.pdf', body: '' }, '파일만 보낸 글은 그대로');
+});

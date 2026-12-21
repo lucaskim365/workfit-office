@@ -332,6 +332,8 @@ function TicketRow({
 }) {
   const { run, busy, can } = useTicketAction(t, me, meName);
   const [menu, setMenu] = useState(false);
+  /** PC — 내용을 누르면 긴 글을 다 펼치고 [대화에서 보기]를 보인다(휴대폰은 고르는 창에서 다 보인다) */
+  const [expanded, setExpanded] = useState(false);
   const menuItems: SheetItem[] = [];
   if (onOpenMessage) menuItems.push({ label: '대화에서 보기', onClick: onOpenMessage });
   if (can('done')) menuItems.push({ label: '완료', onClick: () => void run('done') });
@@ -363,10 +365,11 @@ function TicketRow({
         <div className="flex items-start gap-2">
           <button
             type="button"
-            disabled={tapMenu ? menuItems.length === 0 : !onOpenMessage}
-            onClick={tapMenu ? undefined : onOpenMessage}
-            title={tapMenu ? undefined : onOpenMessage ? '대화에서 보기' : undefined}
-            className={`min-w-0 flex-1 text-left text-[0.78125rem] leading-snug line-clamp-2 whitespace-pre-wrap break-words ${pending ? 'font-semibold text-ink' : 'text-ink3'} ${t.status === 'canceled' ? 'line-through' : ''} ${onOpenMessage ? 'cursor-pointer hover:text-[#2279ac]' : 'cursor-default'}`}
+            disabled={tapMenu && menuItems.length === 0}
+            onClick={tapMenu ? undefined : () => setExpanded((v) => !v)}
+            aria-expanded={tapMenu ? undefined : expanded}
+            title={tapMenu ? undefined : expanded ? '접기' : '전체 내용 보기'}
+            className={`min-w-0 flex-1 text-left text-[0.78125rem] leading-snug whitespace-pre-wrap break-words ${expanded ? '' : 'line-clamp-2'} ${pending ? 'font-semibold text-ink' : 'text-ink3'} ${t.status === 'canceled' ? 'line-through' : ''} ${tapMenu ? '' : 'cursor-pointer hover:text-[#2279ac]'}`}
           >
             {t.body || t.title}
           </button>
@@ -385,8 +388,20 @@ function TicketRow({
             </button>
           )}
         </div>
+        {expanded && !tapMenu && (
+          <div className="mt-1.5 flex items-center gap-2 border-t border-[#e3e8ef] pt-1.5 text-[0.6875rem]">
+            {onOpenMessage ? (
+              <button type="button" onClick={onOpenMessage} className="rounded-md border border-border bg-white px-2 py-0.5 font-semibold text-[#2279ac] hover:border-[#4ea8de]">
+                대화에서 보기
+              </button>
+            ) : (
+              <span className="text-ink3">나간 방의 업무라 대화로 갈 수 없습니다</span>
+            )}
+            <button type="button" onClick={() => setExpanded(false)} className="ml-auto font-semibold text-ink3 hover:underline">접기</button>
+          </div>
+        )}
       </div>
-      {menu && <TapSheet title={t.title} items={menuItems} onClose={() => setMenu(false)} />}
+      {menu && <TapSheet title={t.body || t.title} items={menuItems} onClose={() => setMenu(false)} />}
     </li>
   );
 }
@@ -402,7 +417,8 @@ function TapSheet({ title, items, onClose }: { title: string; items: SheetItem[]
         className={`w-[calc(100%-1rem)] overflow-hidden rounded-2xl bg-panel shadow-xl ${MOBILE_FRAME}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="line-clamp-2 border-b border-border px-4 py-2.5 text-center text-[0.75rem] text-ink3">{title}</div>
+        {/* 업무 글 전체 — 길면 이 안에서만 스크롤 */}
+        <div className="max-h-[45dvh] overflow-y-auto whitespace-pre-wrap break-words border-b border-border px-4 py-3 text-[0.8125rem] leading-relaxed text-ink">{title}</div>
         {items.map((a) => (
           <button
             key={a.label}

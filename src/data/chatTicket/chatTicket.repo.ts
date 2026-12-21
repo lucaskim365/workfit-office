@@ -118,6 +118,21 @@ export const chatTicketRepo = {
   },
 
   /**
+   * 메시지를 고친 뒤 — 그 메시지로 등록한 업무가 있으면 업무 글도 고친 글로 맞춘다(업무 창은 등록할 때 옮겨 둔 글을 보인다).
+   * 업무가 없거나 글이 같으면 아무것도 하지 않는다. 고쳤으면 true.
+   */
+  async syncText(messageId: string): Promise<boolean> {
+    const message = await chatMessageRepo.get(messageId);
+    if (!message) return false;
+    const ticket = (await backend.loadWithQueries([Query.equal('messageId', messageId)])).find((t) => t.messageId === messageId);
+    if (!ticket) return false;
+    const text = ticketTextOf(message);
+    if (text.title === ticket.title && text.body === ticket.body) return false;
+    await backend.patch(ticket.id, text);
+    return true;
+  },
+
+  /**
    * 재촉 — 등록한 사람이 아직 완료하지 않은 받는 사람에게만 알림을 다시 보낸다(대화방에는 아무것도 올리지 않는다).
    * 알림을 받은 사람 수를 돌려준다.
    */

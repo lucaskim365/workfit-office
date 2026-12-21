@@ -80,3 +80,15 @@ test('방을 나간 사람 — 남은 업무에서 빠지고, 남은 사람이 �
   assert.equal(after(one.id).status, 'canceled', '받는 사람이 아무도 안 남았다');
   assert.deepEqual(await chatTicketRepo.listForRooms(['RM-OTHER']), [], '남의 방 업무는 받아 오지 않는다');
 });
+
+test('메시지를 고치면 업무 글도 맞춘다 — 업무가 없는 메시지는 그대로', async () => {
+  await chatRoomRepo.save(chatRoomSchema.parse({ id: 'RM-TK1', name: '과제', type: 'project', members: ['TB', 'TA', 'TC'] }));
+  await say('m-8', '보고서 초안 보내 주세요');
+  const t = await chatTicketRepo.register({ ...base, messageId: 'm-8' });
+  await chatMessageRepo.updateText('m-8', '보고서 최종본 보내 주세요');
+  assert.equal(await chatTicketRepo.syncText('m-8'), true);
+  assert.equal((await chatTicketRepo.listForRooms(['RM-TK1'])).find((x) => x.id === t.id)?.title, '보고서 최종본 보내 주세요');
+  assert.equal(await chatTicketRepo.syncText('m-8'), false, '글이 같으면 다시 쓰지 않는다');
+  await say('m-9', '업무 아님');
+  assert.equal(await chatTicketRepo.syncText('m-9'), false);
+});

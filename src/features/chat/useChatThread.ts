@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { chatTicketRepo } from '@/data/chatTicket/chatTicket.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import type { Attachment, ChatMessage, ReplyPreview } from '@/domain/chatMessage/schema';
@@ -103,12 +104,22 @@ export async function sendTextMessage(roomId: string, { text, senderId, senderNa
   return message;
 }
 
+/** 고친 메시지가 업무로 등록돼 있으면 업무 글도 맞춘다 — 실패해도 메시지 수정은 된 것으로 둔다 */
+async function syncTicketText(qc: QueryClient, messageId: string) {
+  try {
+    if (await chatTicketRepo.syncText(messageId)) qc.invalidateQueries({ queryKey: ['chatTickets'] });
+  } catch (e) {
+    console.warn('[chat] 업무 글 맞추기 실패', e);
+  }
+}
+
 /** 메시지 수정 */
 export function useEditMessage(roomId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ messageId, text }: { messageId: string; text: string }) => {
       await chatMessageRepo.updateText(messageId, text);
+      await syncTicketText(qc, messageId);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
@@ -335,6 +346,7 @@ export function useEditRich(roomId: string) {
       });
       const before = new Set(message.mentions ?? []);
       await notifyMentions(roomId, prepared.mentions.filter((id) => !before.has(id)), message.senderId, actorName, prepared.text);
+      await syncTicketText(qc, message.id);
       return updated;
     },
     onSettled: () => {
