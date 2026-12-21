@@ -1,3 +1,4 @@
+import { MOBILE_FRAME } from '@/shared/ui/mobileFrame';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { SlidersHorizontal, X } from 'lucide-react';
@@ -175,7 +176,7 @@ function ProjectFilterPanel({ state, search, count, mobile, onClose }: { state: 
         role="dialog"
         aria-modal="true"
         aria-label="과제방 필터"
-        className={`flex max-h-[88dvh] w-full flex-col bg-panel shadow-xl ${mobile ? 'max-w-[30rem] rounded-t-2xl' : 'max-w-sm rounded-xl'}`}
+        className={`flex max-h-[88dvh] w-full flex-col bg-panel shadow-xl ${mobile ? `${MOBILE_FRAME} rounded-t-2xl` : 'max-w-sm rounded-xl'}`}
         style={{ paddingBottom: mobile ? 'env(safe-area-inset-bottom)' : undefined }}
       >
         <div className="flex items-center px-5 pb-2 pt-4">

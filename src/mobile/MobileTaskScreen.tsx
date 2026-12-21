@@ -1,3 +1,4 @@
+import { MOBILE_FRAME } from '@/shared/ui/mobileFrame';
 import { useAuthz } from '@/features/authz/useAuthz';
 import { OUTSIDE_DIRECT_KEY } from '@/domain/authz/permissions';
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -709,7 +710,7 @@ function FullSheet({ title, onClose, children }: { title: string; onClose: () =>
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="flex h-full w-full max-w-[30rem] flex-col bg-panel"
+        className={`flex h-full w-full flex-col bg-panel ${MOBILE_FRAME}`}
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
         <header className="flex shrink-0 items-center gap-1 border-b border-border px-2 py-2">

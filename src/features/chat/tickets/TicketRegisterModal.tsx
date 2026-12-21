@@ -1,3 +1,4 @@
+import { MOBILE_FRAME } from '@/shared/ui/mobileFrame';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ChatMessage } from '@/domain/chatMessage/schema';
@@ -101,7 +102,7 @@ export function TicketRegisterModal({
         role="dialog"
         aria-modal="true"
         aria-label="업무로 등록"
-        className={`max-h-[92dvh] w-full overflow-y-auto bg-panel px-5 pt-4 shadow-xl ${sheet ? 'max-w-[30rem] rounded-t-2xl' : 'max-w-md rounded-xl'}`}
+        className={`max-h-[92dvh] w-full overflow-y-auto bg-panel px-5 pt-4 shadow-xl ${sheet ? `${MOBILE_FRAME} rounded-t-2xl` : 'max-w-md rounded-xl'}`}
         style={{ paddingBottom: sheet ? 'calc(1rem + env(safe-area-inset-bottom))' : '1rem' }}
       >
         <div className="mb-3 text-[0.9375rem] font-bold text-ink">업무로 등록</div>

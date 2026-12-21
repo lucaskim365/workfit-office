@@ -1,3 +1,4 @@
+import { MOBILE_FRAME } from '@/shared/ui/mobileFrame';
 import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, X } from 'lucide-react';
@@ -28,8 +29,6 @@ const PICK = 'min-w-0 max-w-[11rem] rounded-lg border px-2 py-1 text-[0.71875rem
 const PICK_ON = 'border-[#4ea8de] bg-[#eaf5fc] text-[#2279ac]';
 const PICK_OFF = 'border-border bg-white text-ink2';
 
-/** 휴대폰 화면 틀과 같은 최대 너비(MobileApp) — 폴드처럼 넓은 화면에서 창만 혼자 넓어지지 않게 */
-export const MOBILE_FRAME = 'max-w-[30rem]';
 
 /** 모아보기 범위 — 내가 받은 업무 / 내가 보낸 업무 */
 export type TicketScope = Box;

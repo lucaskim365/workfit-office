@@ -1149,7 +1149,7 @@ function MessageBubble({
       >
         <FileKindIcon name={att.name} size={30} />
         <span className="min-w-0 pointer-events-none">
-          <span className="block max-w-[11.875rem] truncate chat-text-[0.78125rem] font-semibold">{att.name}</span>
+          <span className="block max-w-[max(11.875rem,min(40vw,22.5rem))] truncate chat-text-[0.78125rem] font-semibold">{att.name}</span>
           <ChatFileStatusText url={att.url} name={att.name} size={att.size} className={`block chat-text-[0.625rem] ${mine ? 'opacity-85' : 'text-ink3'}`} />
         </span>
       </button>
@@ -1169,7 +1169,7 @@ function MessageBubble({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="max-w-full min-w-0 rounded-2xl px-3 py-2 chat-text-[0.8125rem] select-none -webkit-touch-callout-none"
+        className="max-w-full min-w-0 rounded-2xl px-3 py-2 chat-text-[0.8125rem] select-none -webkit-touch-callout-none sm:[--chat-img-max:50vw]"
         data-bubble
         style={mine ? { background: '#bae0ff', color: '#1c2536' } : { background: '#fff', color: '#1a202c' }}
       >
