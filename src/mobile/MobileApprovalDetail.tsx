@@ -25,6 +25,7 @@ import { staleDocKeys } from '@/domain/approvalDoc/staleValues';
 import { fieldText, type OrgLite } from '@/modules/gw/approval/formFields';
 import { ScheduleChangeNotice } from '@/modules/gw/approval/components/ScheduleChangeNotice';
 import { SheetView, hasSealCell, resolveViewSheet } from '@/modules/gw/approval/formFields/SheetView';
+import { approvedDateText, withOrderConfirmDate } from '@/modules/gw/approval/formFields/orderConfirm';
 import { SealFieldRow, SealMarkProvider } from '@/modules/gw/approval/components/CompanySeal';
 import { sealMarkIdOf } from '@/domain/approvalForm/seal';
 import { sealTextOf } from '@/domain/approvalForm/headerItems';
@@ -839,7 +840,7 @@ function ApprovalBody({
       }
 
       if (f.type === '표') {
-        const tbl = renderTable(f, values, isMaskingActive, maskValue, doc.status === '완료');
+        const tbl = renderTable(f, values, isMaskingActive, maskValue, doc.status === '완료', approvedDateText(doc));
         if (!tbl) continue;
         pushSection();
         rows.push(
@@ -903,12 +904,14 @@ function renderTable(
   values: Record<string, FieldValue>,
   isMaskingActive: boolean,
   maskValue: (rawVal: string, isSecret?: boolean) => string,
-  sealStamped = false
+  sealStamped = false,
+  /** 결재가 끝난 날 — 발주서 확인란 날짜에 쓴다 */
+  approvedDate = ''
 ): React.ReactNode | null {
   const raw = values[f.key];
   if (typeof raw !== 'string' || !raw) return null;
 
-  const sheet = resolveViewSheet(f.placeholder, raw, f.options);
+  const sheet = withOrderConfirmDate(resolveViewSheet(f.placeholder, raw, f.options), approvedDate);
   if (sheet.cols.length === 0) return null;
 
   return (

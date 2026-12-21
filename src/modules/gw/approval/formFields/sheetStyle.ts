@@ -67,7 +67,7 @@ export function displayCellValue(sheet: SheetPayload, r: number, col: string): s
   if (n !== null && style?.numFmt === 'percent') return `${raw}%`;
   const isLegacyBody = sheet.legacyHeaderRow && r > 0;
   if (isLegacyBody && n !== null && !raw.endsWith('%') && LEGACY_NUM_COL.test(col)) return n.toLocaleString('ko-KR');
-  if (raw === '' && isLegacyBody) return '—';
+  if (raw === '' && isLegacyBody && !sheet.blankRows?.includes(r)) return '—';
   return raw;
 }
 

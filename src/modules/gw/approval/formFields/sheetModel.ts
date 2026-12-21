@@ -42,6 +42,7 @@ export interface SheetPayload {
   sumCell?: { rIdx: number; col: string } | null; // 예전 표에만
   amountCells?: Array<{ rIdx: number; col: string }>; // 예전 표에만
   baseSig?: string;
+  blankRows?: number[]; // 보기에서만(저장하지 않음) — 빈 칸에 줄표(—)를 그리지 않는 행. orderConfirm.ts
 }
 
 const DEFAULT_COLS = ['구분', '항목', '내용'];
