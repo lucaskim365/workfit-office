@@ -38,3 +38,11 @@ test('결재가 끝난 날 — 완료 문서만', () => {
   assert.equal(approvedDateText({ status: '진행', completedAt: null }), '');
   assert.equal(approvedDateText({ status: '완료', completedAt: '' }), '');
 });
+
+test('예전 문서처럼 글자 사이를 띄운 확인란도 알아본다', () => {
+  const old = normalizeTablePayload({ version: 2, cols: ['구분', 'a', '내용', 'b'], rows: [{ 구분: '발주자', a: '', 내용: '수주자', b: '' }, { 구분: '날  짜', a: '2026-10-21', 내용: '수주 확인일', b: '' }], legacyHeaderRow: true });
+  const out = withOrderConfirmDate(old, '2026년 10월 24일');
+  assert.equal(displayCellValue(out, 1, 'a'), '2026년 10월 24일');
+  assert.equal(displayCellValue(out, 1, 'b'), '');
+  assert.equal(displayCellValue(out, 1, '구분'), '날  짜', '적힌 글자는 그대로');
+});
