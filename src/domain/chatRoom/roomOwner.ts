@@ -4,7 +4,7 @@ import { PL_ROLES, plsOf, roomPlRoles } from './projectRoles';
 /**
  * 방장 — 단체방·과제방을 정리하는 사람(방 이름·사진·사업구분·내보내기). 한 방에 한 명.
  * 방을 만든 사람이 방장이 되고, 넘겨줄 수 있다(ownerId). 방장이 방에 없으면 정해진 순서로 이어받는다.
- * PL 지정·사업 연도는 방장의 일이 아니다(본부장·총괄PL — roomInfoAccess).
+ * 윗선에서 정한 PL·사업 연도를 방에 적는 것도 방장이 한다(본부장·총괄PL 대상자도 — roomInfoAccess).
  * 부서방·1:1·나와의 채팅·공지방에는 방장이 없다.
  */
 type OwnerRoom = Pick<ChatRoom, 'type' | 'members' | 'createdBy' | 'ownerId' | 'joinedAt' | 'plId' | 'midPlId' | 'devPlId'>;

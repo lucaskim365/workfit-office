@@ -6,7 +6,6 @@ import { useUsers } from '@/features/user/useUsers';
 import { MobileMemberPicker } from './MobileMemberPicker';
 import { useMobileBack } from './useMobileBack';
 import { RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
-import { useProjectRoles } from '@/features/chat/useProjectRoles';
 import { newRoomAccess } from '@/domain/chatRoom/roomKinds';
 
 /**
@@ -21,7 +20,6 @@ export default function MobileNewRoom() {
   const { data: users = [] } = useUsers();
   const create = useCreateRoom();
   const createGroup = useCreateGroupRoom();
-  const { canAssignPl } = useProjectRoles(me);
   const [selected, setSelected] = useState<string[]>([]);
   /** 여럿을 고르면 방 정보 창(종류·사진·이름)을 띄운다 — 1:1은 바로 시작 */
   const [infoOpen, setInfoOpen] = useState(false);
@@ -81,7 +79,7 @@ export default function MobileNewRoom() {
         <RoomInfoModal
           variant="sheet"
           mode="create"
-          access={newRoomAccess(canAssignPl)}
+          access={newRoomAccess()}
           namePlaceholder={pickedNames.join(', ')}
           memberIds={[me, ...selected]}
           pending={createGroup.isPending}

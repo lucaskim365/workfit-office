@@ -51,7 +51,8 @@ export interface RoomInfoAccess {
 /**
  * 방 정보(이름·종류·사진·PL)를 누가 바꾸나 — 한 규칙으로 맞춘다.
  * 단체방·과제방: 이름·종류·사진은 방장(roomOwner.ownerOf)과 관리자. 과제방은 그 방의 PL(총괄PL·PL·개발PL)도 이름·사진을 바꾼다(종류는 아님).
- * 과제방 PL·사업 연도: 본부장과 총괄PL 대상자만(canAssignPl — features/chat/useProjectRoles). 방장·관리자라도 이것은 못 바꾼다.
+ * 과제방 PL·사업 연도: 방장과, 본부장·총괄PL 대상자(canAssignPl — features/chat/useProjectRoles). 방장이 아닌 관리자는 못 바꾼다.
+ *   (누가 PL 인지는 윗선에서 정하고, 방장은 그것을 방에 적는 사람이다. 총괄PL 로 고를 수 있는 사람은 그대로 총괄PL 대상자뿐 — plCandidatesOf)
  * 과제방 과제번호·사업구분: 방장·관리자와 본부장·총괄PL 대상자 — 방을 만드는 사람이 바로 적을 수 있게(역할 지정이 아니라 방의 정보라서).
  * 부서방: 이름·종류는 부서 정보를 따라가서 잠그고, 사진만 관리자.
  * 1:1·나와의 채팅·공지방: 없음.
@@ -59,9 +60,10 @@ export interface RoomInfoAccess {
 type AccessRoom = Parameters<typeof ownerOf>[0];
 export function roomInfoAccess(room: AccessRoom, me: string, isAdmin: boolean, canAssignPl: boolean): RoomInfoAccess {
   if (room.type === 'dept') return { name: false, kind: false, photo: isAdmin, pl: false, info: false };
-  const ok = isGroupLike(room.type) && (isAdmin || (!!me && ownerOf(room) === me));
+  const owner = isGroupLike(room.type) && !!me && ownerOf(room) === me;
+  const ok = owner || (isGroupLike(room.type) && isAdmin);
   const tidy = ok || !!roomPlRoles(room)[me];
-  const pl = canAssignPl && (isProjectRoom(room) || ok);
+  const pl = owner || (canAssignPl && (isProjectRoom(room) || ok));
   return { name: tidy, kind: ok, photo: tidy, pl, info: ok || pl };
 }
 
@@ -70,8 +72,8 @@ export const hasRoomInfo = (room: Pick<ChatRoom, 'type'>): boolean => isGroupLik
 
 export const canEditRoomInfo = (a: RoomInfoAccess): boolean => a.name || a.kind || a.photo || a.pl || a.info;
 
-/** 새 방을 만들 때 — PL·사업 연도는 지정할 수 있는 사람만, 과제번호·사업구분은 만드는 사람 누구나 */
-export const newRoomAccess = (canAssignPl: boolean): RoomInfoAccess => ({ name: true, kind: true, photo: true, pl: canAssignPl, info: true });
+/** 새 방을 만들 때 — 만드는 사람이 방장이라 다 정할 수 있다 */
+export const newRoomAccess = (): RoomInfoAccess => ({ name: true, kind: true, photo: true, pl: true, info: true });
 
 /** 목록·방 머리에 그리는 기본 표시(사진이 없을 때) — 과제방은 기업명 첫 글자 + 사업구분 색, 다른 단체방은 👥 */
 export function roomAvatar(room: Pick<ChatRoom, 'type' | 'name' | 'color'>): { label: string; color: string } {

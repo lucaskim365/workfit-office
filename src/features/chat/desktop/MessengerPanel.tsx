@@ -2550,7 +2550,6 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
   const { data: users = [] } = useUsers();
   const create = useCreateRoom();
   const createGroup = useCreateGroupRoom();
-  const { canAssignPl } = useProjectRoles(me);
   const [selected, setSelected] = useState<string[]>([]);
   /** 여럿을 고르면 방 정보 창(종류·사진·이름)을 띄운다 — 1:1은 바로 시작 */
   const [infoOpen, setInfoOpen] = useState(false);
@@ -2608,7 +2607,7 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
         <RoomInfoModal
           variant="dialog"
           mode="create"
-          access={newRoomAccess(canAssignPl)}
+          access={newRoomAccess()}
           namePlaceholder={pickedNames.join(', ')}
           memberIds={[me, ...selected]}
           pending={createGroup.isPending}

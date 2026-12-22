@@ -37,19 +37,20 @@ test('과제방 표시 — 기업명 첫 글자, 정해 둔 사업구분은 정�
 const all = { name: true, kind: true, photo: true, pl: true, info: true };
 const none = { name: false, kind: false, photo: false, pl: false, info: false };
 
-test('방 정보 — 이름·종류·사진은 방장·관리자, PL·연도는 지정할 수 있는 사람만, 과제번호·사업구분은 둘 다', () => {
+test('방 정보 — 방장은 다, 관리자는 PL·연도 빼고, 본부장·총괄PL 대상자는 PL·연도·과제번호·사업구분', () => {
   const basic = { ...all, pl: false };
   const R = (over: Record<string, unknown>) => chatRoomSchema.parse({ id: 'r', name: '방', members: ['A', 'B', 'C'], createdBy: 'A', ...over });
   const group = R({ type: 'group' });
   const project = R({ type: 'project' });
-  assert.deepEqual(roomInfoAccess(project, 'A', false, false), basic, '방장');
-  assert.deepEqual(roomInfoAccess(project, 'B', true, false), basic, '관리자');
+  assert.deepEqual(roomInfoAccess(project, 'A', false, false), all, '방장 — PL·연도도 적는다');
+  assert.deepEqual(roomInfoAccess(project, 'B', true, false), basic, '관리자는 PL·연도를 못 정한다');
   assert.deepEqual(roomInfoAccess(project, 'B', false, true), { ...none, pl: true, info: true }, '본부장·총괄PL 대상자');
   assert.deepEqual(roomInfoAccess(project, 'B', false, false), none);
-  assert.deepEqual(roomInfoAccess(group, 'A', false, true), all, '과제방으로 바꾸며 함께 지정');
+  assert.deepEqual(roomInfoAccess(group, 'A', false, false), all, '방장은 과제방으로 바꾸며 함께 지정');
+  assert.deepEqual(roomInfoAccess(group, 'B', true, true), all, '관리자이면서 지정할 수 있는 사람');
   assert.deepEqual(roomInfoAccess(group, 'B', false, true), none, '과제방이 아니면 PL 도 없다');
   assert.deepEqual(roomInfoAccess(R({ type: 'project', ownerId: 'C' }), 'A', false, false), none, '방장을 넘겨준 사람은 더 못 바꾼다');
-  assert.deepEqual(roomInfoAccess(R({ type: 'project', ownerId: 'C' }), 'C', false, false), basic, '넘겨받은 방장');
+  assert.deepEqual(roomInfoAccess(R({ type: 'project', ownerId: 'C' }), 'C', false, false), all, '넘겨받은 방장');
   assert.deepEqual(roomInfoAccess(R({ type: 'project', midPlId: 'B' }), 'B', false, false), { ...none, name: true, photo: true }, '과제방 PL 은 이름·사진만');
   assert.deepEqual(roomInfoAccess(R({ type: 'group', midPlId: 'B' }), 'B', false, false), none, '일반 대화방에는 PL 이 없다');
   assert.deepEqual(roomInfoAccess(R({ type: 'group', createdBy: '' }), '', false, false), none);

@@ -488,7 +488,7 @@ export function RoomInfoModal({
             </div>
           );
         })}
-        {showProject && !access.pl && <div className="mb-3 text-[0.71875rem] text-ink3">PL과 사업 연도는 본부장과 총괄PL만 지정할 수 있어요.</div>}
+        {showProject && !access.pl && <div className="mb-3 text-[0.71875rem] text-ink3">PL과 사업 연도는 방장과 본부장·총괄PL이 지정할 수 있어요.</div>}
 
         {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">이름·종류·사진은 방장과 관리자만 바꿀 수 있어요.</div>}
         {editable && showProjectInfo && !access.info && <div className="mb-3 text-[0.71875rem] text-ink3">과제번호·사업구분은 방장·관리자와 본부장·총괄PL이 적을 수 있어요.</div>}

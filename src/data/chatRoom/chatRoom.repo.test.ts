@@ -288,8 +288,9 @@ test('방 정보 저장 — 저장하는 사람을 주면 최신 방으로 권�
   await chatRoomRepo.transferOwner('RM-ACC', { id: 'A1', isAdmin: false }, 'A2');
   await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { name: '옛 방장이 바꿈' }, by('A1')), /권한이 없습니다/);
   await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { bizPart: 'BCT-GOV' }, by('A3')), /권한이 없습니다/);
-  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { pls: { mid: 'A3' } }, by('A2')), /권한이 없습니다/, '방장은 PL 을 지정하지 못한다');
-  await chatRoomRepo.updateInfo('RM-ACC', { pls: { mid: 'A3' }, bizYear: '2027' }, by('A1', true));
+  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { pls: { mid: 'A3' } }, by('A1')), /권한이 없습니다/, '방장도 지정할 수 있는 사람도 아니면 PL 을 못 정한다');
+  await chatRoomRepo.updateInfo('RM-ACC', { pls: { mid: 'A3' } }, by('A2'));
+  await chatRoomRepo.updateInfo('RM-ACC', { bizYear: '2027' }, by('A1', true));
   await chatRoomRepo.updateInfo('RM-ACC', { name: 'PL 이 바꾼 이름' }, by('A3'));
   await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { type: 'group' }, by('A3')), /권한이 없습니다/, 'PL 은 종류를 못 바꾼다');
   assert.equal((await find('RM-ACC')).name, 'PL 이 바꾼 이름');
