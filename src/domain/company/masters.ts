@@ -51,6 +51,7 @@ export const INITIAL_BIZ_CATEGORIES: ReadonlyArray<{ id: string; name: string; p
   { id: 'BCT-MINISTRY-KDEFENSE', name: 'K방산', parentId: 'BCT-MINISTRY', order: 10 },
   { id: 'BCT-MINISTRY-SHIP', name: '조선해양', parentId: 'BCT-MINISTRY', order: 20 },
   { id: 'BCT-MINISTRY-FOODDRUG', name: '식품의약품 안전원', parentId: 'BCT-MINISTRY', order: 30 },
+  { id: 'BCT-MINISTRY-DEFENSEENTRY', name: '방위산업진입', parentId: 'BCT-MINISTRY', order: 40 },
   { id: 'BCT-PURCHASE', name: '구매조건부', parentId: '', order: 30 },
   { id: 'BCT-MFGAI', name: '제조AI', parentId: '', order: 40 },
   { id: 'BCT-SELF', name: '자체구축', parentId: '', order: 50 },
