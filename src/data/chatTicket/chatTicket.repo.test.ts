@@ -185,3 +185,20 @@ test('퇴사한 사람 — 받은 업무에서 빠지고(남은 사람이 다 �
   assert.equal(after(did.id).status, 'open');
   assert.equal(await chatTicketRepo.dropRetired('TR', '퇴사자'), 0, '다시 불러도 더 바꾸지 않는다');
 });
+
+test('지운 방의 업무도 끝낼 수 있다 · 받는 사람을 고치는 사이 완료가 겹쳐도 모두 했으면 완료로 맞춘다', async () => {
+  await chatRoomRepo.save(chatRoomSchema.parse({ id: 'RM-TK1', name: '과제', type: 'project', members: ['TB', 'TA', 'TC'] }));
+  await say('m-50', '지워질 방의 일');
+  const t = await chatTicketRepo.register({ ...base, messageId: 'm-50' });
+  await chatRoomRepo.save(chatRoomSchema.parse({ id: 'RM-TK1', name: '과제', type: 'project', members: ['TB', 'TA', 'TC'], deletedAt: '2026-12-22T10:00:00', deletedBy: 'TB' }));
+  assert.equal((await chatTicketRepo.changeStatus(t.id, 'done', { id: 'TA', name: '받은 사람' })).status, 'done', '지운 방이어도 영영 남지 않게');
+
+  // 받는 사람 고치기 — 기한만 바꿔도, 완료한 사람만 남아 있으면 완료로 맞춘다
+  await chatRoomRepo.save(chatRoomSchema.parse({ id: 'RM-TK1', name: '과제', type: 'project', members: ['TB', 'TA', 'TC'] }));
+  await say('m-51', '겹친 일');
+  const two = await chatTicketRepo.register({ ...base, messageId: 'm-51', assigneeIds: ['TA', 'TC'] });
+  await chatTicketRepo.changeStatus(two.id, 'done', { id: 'TA', name: '받은 사람' });
+  const after = await chatTicketRepo.edit(two.id, { assigneeIds: ['TA'], due: '2026-12-31', prio: 'high' }, boss);
+  assert.equal(after.status, 'done');
+  assert.equal(after.due, '2026-12-31');
+});

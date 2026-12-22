@@ -139,14 +139,19 @@ export function useDeleteMessage(roomId: string) {
     /** 한 말풍선의 메시지들을 함께 지운다(사진 여러 장 등). 하나만 지울 때도 배열로 넘긴다. */
     mutationFn: async ({ messageIds, actor }: { messageIds: string[]; actor: { id: string; name: string } }) => {
       let lastDeleted: ChatMessage | null = null;
-      for (const messageId of messageIds) {
-        lastDeleted = await chatMessageRepo.deleteMessage(messageId, actor);
-      }
-      // 지운 메시지로 등록한 업무는 취소한다 — 실패해도 메시지 삭제는 된 것으로 둔다
+      const deleted: string[] = [];
       try {
-        if (await chatTicketRepo.cancelForMessages(messageIds, actor)) qc.invalidateQueries({ queryKey: ['chatTickets'] });
-      } catch (e) {
-        console.warn('[chat] 지운 메시지의 업무 취소 실패', e);
+        for (const messageId of messageIds) {
+          lastDeleted = await chatMessageRepo.deleteMessage(messageId, actor);
+          deleted.push(messageId);
+        }
+      } finally {
+        // 지운 메시지로 등록한 업무는 취소한다 — 뒤쪽 메시지 삭제가 실패해도 앞에서 지운 것의 업무는 취소. 실패해도 메시지 삭제는 된 것으로 둔다
+        try {
+          if (await chatTicketRepo.cancelForMessages(deleted, actor)) qc.invalidateQueries({ queryKey: ['chatTickets'] });
+        } catch (e) {
+          console.warn('[chat] 지운 메시지의 업무 취소 실패', e);
+        }
       }
       if (!lastDeleted) return;
       const room = await chatRoomRepo.get(roomId);

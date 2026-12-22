@@ -15,6 +15,8 @@ export function mobileNotificationLink(link: string | null | undefined): string 
     // 메신저 업무 알림(/?openChat=<방>) → 그 대화방
     const chatRoom = url.pathname === '/' ? url.searchParams.get('openChat') : null;
     if (chatRoom) return `/m/room/${encodeURIComponent(chatRoom)}`;
+    // 방 없이 메신저만 여는 알림(/?view=messenger — 나간 방의 업무 알림) → 대화 목록
+    if (url.pathname === '/' && url.searchParams.get('view') === 'messenger') return '/m/chat';
     const path = url.pathname.replace(/^\/gw(?=\/|$)/, '/m');
     const target = path === '/m/work-plan' ? '/m/task' : path;
     if (!/^\/m(?:\/|$)/.test(target)) return null;

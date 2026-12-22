@@ -35,11 +35,18 @@ export interface RegisterTicketInput {
   issuer: { id: string; name: string };
 }
 
+/** 그 방에 지금 있는 사람들 — 지운 방이거나 없는 방이면 아무도 없는 것으로 본다 */
+async function membersOf(roomId: string): Promise<readonly string[]> {
+  const room = await chatRoomRepo.get(roomId).catch(() => undefined);
+  return room && !room.deletedAt ? room.members : [];
+}
+
 /**
  * 업무 알림 한 건 — 메신저 알림으로 보내되(누르면 그 대화방이 열린다) 머리말을 붙여 내용이 그대로 보이게 한다.
  * what: '업무를 요청했습니다' 같은 한마디. 실패해도 업무 처리는 이어 간다.
+ * members: 그 방에 지금 있는 사람들 — 받는 사람이 방을 나갔으면 방이 아니라 메신저를 연다(나간 방의 대화를 열지 않게).
  */
-async function notify(userId: string, what: string, taskTitle: string, senderName: string, roomId: string) {
+async function notify(userId: string, what: string, taskTitle: string, senderName: string, roomId: string, members: readonly string[]) {
   try {
     await notificationRepo.create({
       userId,
@@ -47,11 +54,23 @@ async function notify(userId: string, what: string, taskTitle: string, senderNam
       title: `${senderName}님이 ${what}`,
       text: `${TICKET_NOTICE_PREFIX}${what} · ${taskTitle}`.slice(0, 160),
       senderName,
-      linkUrl: `/?openChat=${encodeURIComponent(roomId)}`,
+      linkUrl: members.includes(userId) ? `/?openChat=${encodeURIComponent(roomId)}` : '/?view=messenger',
     });
   } catch (e) {
     console.warn('[chat] 업무 알림 실패', e);
   }
+}
+
+/**
+ * 쓴 뒤 맞추기 — 받는 사람이 모두 완료했는데 열려 있으면 완료로 바꾼다.
+ * 완료 누르기와 받는 사람 고치기가 같은 순간에 겹치면 서로 옛 값으로 상태를 계산해 이렇게 남을 수 있다.
+ */
+async function settle(id: string, at: string, by: string): Promise<ChatTicket | undefined> {
+  const now = await fresh(id);
+  if (!now || now.status !== 'open' || !now.assigneeIds.length || !now.assigneeIds.every((x) => now.doneIds.includes(x))) return now;
+  const fields = { status: 'done' as const, doneAt: at, updatedAt: at, updatedBy: by };
+  await backend.patch(id, fields);
+  return { ...now, ...fields };
 }
 
 /** 한 건을 새로 읽는다 — 목록 캐시(몇 초 나눠 쓰는 것)를 거치지 않아 방금 바뀐 것까지 본다 */
@@ -120,7 +139,7 @@ export const chatTicketRepo = {
       }
     }
     for (const userId of assigneeIds) {
-      if (userId !== input.issuer.id) await notify(userId, '업무를 요청했습니다', ticket.title, input.issuer.name, ticket.roomId);
+      if (userId !== input.issuer.id) await notify(userId, '업무를 요청했습니다', ticket.title, input.issuer.name, ticket.roomId, room.members);
     }
     return ticket;
   },
@@ -149,7 +168,8 @@ export const chatTicketRepo = {
     if (!cur) throw new Error('업무를 찾을 수 없습니다.');
     if (cur.issuerId !== actor.id) throw new Error('내가 보낸 업무만 재촉할 수 있습니다.');
     const targets = pendingAssignees(cur);
-    for (const userId of targets) await notify(userId, '업무 처리를 기다리고 있습니다', cur.title, actor.name, cur.roomId);
+    const members = await membersOf(cur.roomId);
+    for (const userId of targets) await notify(userId, '업무 처리를 기다리고 있습니다', cur.title, actor.name, cur.roomId, members);
     return targets.length;
   },
 
@@ -157,7 +177,7 @@ export const chatTicketRepo = {
    * 완료·취소 — 최신 업무로 다시 확인한다(그사이 다른 사람이 눌렀을 수 있다).
    * 완료는 누른 사람을 doneIds 에 넣고, 받는 사람이 모두 들어오면 업무를 완료로 바꾼다. 취소는 등록한 사람만.
    * 대화방에는 말을 남기지 않고, 완료는 등록한 사람에게·취소는 아직 안 한 받는 사람에게 알린다.
-   * 방을 나간 사람도 자기 업무는 누를 수 있다(대화방에 말을 올리지 않으니 나간 방에 남는 것이 없다). 지운 방의 업무는 막는다.
+   * 방을 나간 사람도, 지운 방의 업무도 누를 수 있다(대화방에 말을 올리지 않으니 막을 까닭이 없고, 막으면 영영 남은 업무가 된다).
    * 취소는 상태 칸만 고쳐, 그사이 완료한 사람 기록을 옛 값으로 덮지 않는다.
    * (두 사람이 같은 순간에 누르면 한쪽 기록이 덮일 수 있다 — 그 사람 화면에 단추가 다시 보여 한 번 더 누르면 된다)
    */
@@ -165,8 +185,7 @@ export const chatTicketRepo = {
     const cur = await fresh(id);
     if (!cur) throw new Error('업무를 찾을 수 없습니다.');
     if (!ticketActions(cur, actor.id).includes(to)) throw new Error('지금은 누를 수 없는 업무입니다. 화면을 새로 고쳐 주세요.');
-    const room = await chatRoomRepo.get(cur.roomId);
-    if (!room || room.deletedAt) throw new Error('지운 대화방의 업무입니다.');
+    const members = await membersOf(cur.roomId);
     const at = serverNowLocalIso();
     let fields: Partial<ChatTicket>;
     if (to === 'canceled') {
@@ -180,10 +199,12 @@ export const chatTicketRepo = {
     // 대화방에는 아무것도 올리지 않는다(방이 완료·취소 말로 어지러워진다) — 말풍선 색·아래 줄과 알림으로 알린다.
     // 취소는 아직 안 한 받는 사람에게 알린다(말풍선이 없으니 알림이 없으면 취소된 줄 모른다)
     if (to === 'canceled') {
-      for (const userId of pendingAssignees(cur)) await notify(userId, '업무를 취소했습니다', cur.title, actor.name, cur.roomId);
+      for (const userId of pendingAssignees(cur)) await notify(userId, '업무를 취소했습니다', cur.title, actor.name, cur.roomId, members);
     }
-    if (to === 'done' && cur.issuerId !== actor.id) await notify(cur.issuerId, '업무를 완료했습니다', cur.title, actor.name, cur.roomId);
-    return { ...cur, ...fields };
+    if (to === 'done' && cur.issuerId !== actor.id) await notify(cur.issuerId, '업무를 완료했습니다', cur.title, actor.name, cur.roomId, members);
+    // 그사이 받는 사람이 바뀌었으면(보낸 사람이 고침) 지금 받는 사람 기준으로 다시 본다
+    const settled = to === 'done' ? await settle(id, at, actor.id) : undefined;
+    return settled ?? { ...cur, ...fields };
   },
 
   /**
@@ -197,7 +218,8 @@ export const chatTicketRepo = {
     const at = serverNowLocalIso();
     for (const t of open) {
       await backend.patch(t.id, { status: 'canceled', updatedAt: at, updatedBy: actor.id });
-      for (const userId of pendingAssignees(t)) await notify(userId, '업무를 취소했습니다', t.title, actor.name, t.roomId);
+      const members = await membersOf(t.roomId);
+      for (const userId of pendingAssignees(t)) await notify(userId, '업무를 취소했습니다', t.title, actor.name, t.roomId, members);
     }
     return open.length;
   },
@@ -211,18 +233,19 @@ export const chatTicketRepo = {
     const cur = await fresh(id);
     if (!cur) throw new Error('업무를 찾을 수 없습니다.');
     if (cur.issuerId !== actor.id) throw new Error('내가 보낸 업무만 고칠 수 있습니다.');
-    const room = await chatRoomRepo.get(cur.roomId);
-    const got = editTicket(cur, change, room && !room.deletedAt ? room.members : []);
+    const members = await membersOf(cur.roomId);
+    const got = editTicket(cur, change, members);
     if ('error' in got) throw new Error(got.error);
     if (!Object.keys(got.fields).length) return cur;
     const at = serverNowLocalIso();
     const fields: Partial<ChatTicket> = { ...got.fields, updatedAt: at, updatedBy: actor.id, ...(got.fields.status === 'done' ? { doneAt: at } : {}) };
     await backend.patch(id, fields);
-    const next = { ...cur, ...fields };
-    for (const userId of got.added) await notify(userId, '업무를 요청했습니다', cur.title, actor.name, cur.roomId);
-    for (const userId of got.removed) await notify(userId, '업무를 취소했습니다', cur.title, actor.name, cur.roomId);
+    // 그사이 누가 완료를 눌렀으면(받는 사람을 고치는 순간) 지금 기록으로 다시 본다
+    const next = (await settle(id, at, actor.id)) ?? { ...cur, ...fields };
+    for (const userId of got.added) await notify(userId, '업무를 요청했습니다', cur.title, actor.name, cur.roomId, members);
+    for (const userId of got.removed) await notify(userId, '업무를 취소했습니다', cur.title, actor.name, cur.roomId, members);
     if (got.dueChanged) {
-      for (const userId of pendingAssignees(next)) if (!got.added.includes(userId)) await notify(userId, '업무 기한을 바꿨습니다', cur.title, actor.name, cur.roomId);
+      for (const userId of pendingAssignees(next)) if (!got.added.includes(userId)) await notify(userId, '업무 기한을 바꿨습니다', cur.title, actor.name, cur.roomId, members);
     }
     return next;
   },
@@ -237,22 +260,31 @@ export const chatTicketRepo = {
     const at = serverNowLocalIso();
     let n = 0;
     for (const t of open) {
-      if (t.issuerId === userId) {
-        await backend.patch(t.id, { status: 'canceled', updatedAt: at, updatedBy: userId });
-        for (const to of pendingAssignees(t)) if (to !== userId) await notify(to, '퇴사해 보낸 업무가 취소되었습니다', t.title, userName, t.roomId);
+      const sent = t.issuerId === userId;
+      if (!sent && !(t.assigneeIds.includes(userId) && !t.doneIds.includes(userId))) continue;
+      // 한 건이 실패해도 나머지는 이어서 정리한다
+      try {
+        const members = await membersOf(t.roomId);
+        if (sent) {
+          await backend.patch(t.id, { status: 'canceled', updatedAt: at, updatedBy: userId });
+          for (const to of pendingAssignees(t)) if (to !== userId) await notify(to, '퇴사해 보낸 업무가 취소되었습니다', t.title, userName, t.roomId, members);
+        } else {
+          const assigneeIds = t.assigneeIds.filter((x) => x !== userId);
+          const allDone = assigneeIds.length > 0 && assigneeIds.every((x) => t.doneIds.includes(x));
+          await backend.patch(t.id, {
+            assigneeIds: assigneeIds.length ? assigneeIds : t.assigneeIds,
+            status: !assigneeIds.length ? 'canceled' : allDone ? 'done' : 'open',
+            ...(t.toAll ? { toAll: false } : {}),
+            updatedAt: at,
+            updatedBy: userId,
+            ...(allDone ? { doneAt: at } : {}),
+          });
+          // 보낸 사람이 모르고 기다리지 않게
+          await notify(t.issuerId, '퇴사해 받은 업무에서 빠졌습니다', t.title, userName, t.roomId, members);
+        }
         n++;
-      } else if (t.assigneeIds.includes(userId) && !t.doneIds.includes(userId)) {
-        const assigneeIds = t.assigneeIds.filter((x) => x !== userId);
-        const allDone = assigneeIds.length > 0 && assigneeIds.every((x) => t.doneIds.includes(x));
-        await backend.patch(t.id, {
-          assigneeIds: assigneeIds.length ? assigneeIds : t.assigneeIds,
-          status: !assigneeIds.length ? 'canceled' : allDone ? 'done' : 'open',
-          ...(t.toAll ? { toAll: false } : {}),
-          updatedAt: at,
-          updatedBy: userId,
-          ...(allDone ? { doneAt: at } : {}),
-        });
-        n++;
+      } catch (e) {
+        console.warn('[chat] 퇴사자 업무 정리 실패', t.id, e);
       }
     }
     return n;

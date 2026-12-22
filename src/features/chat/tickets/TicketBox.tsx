@@ -37,6 +37,9 @@ export type TicketScope = Box;
 const SCOPE_LABEL: Record<TicketScope, string> = { received: '받은 업무', issued: '보낸 업무' };
 
 /** 방 이름 — 1:1 방은 상대 이름 */
+/** 방 거르기에서 '나간 방'들을 한데 묶는 값 */
+const LEFT_ROOMS = '__left';
+
 function roomLabel(room: ChatRoom | undefined, me: string, nameOf: (id: string) => string): string {
   if (!room) return '나간 방';
   if (room.type === 'direct') return `${nameOf(room.members.find((m) => m !== me) ?? '') || room.name}님과의 대화`;
@@ -103,15 +106,17 @@ function TicketList({
   const [editing, setEditing] = useState<ChatTicket | null>(null);
 
   // 방으로 거르기 — 이 탭에 업무가 있는 방만 고를 수 있다(수는 남은 업무). 고른 방에 업무가 없어져도 그 방은 남긴다
+  // 나간 방(지운 방 포함)의 업무는 방마다 나누지 않고 '나간 방' 한 줄로 모은다(이름을 알 수 없어 구분이 안 된다)
+  const roomKey = (t: ChatTicket) => (roomById.has(t.roomId) ? t.roomId : LEFT_ROOMS);
   const roomChoices = useMemo(() => {
     const left = new Map<string, number>();
-    for (const t of tickets) if (inBox(t, scope, me)) left.set(t.roomId, (left.get(t.roomId) ?? 0) + (isPending(t, scope, me) ? 1 : 0));
+    for (const t of tickets) if (inBox(t, scope, me)) left.set(roomKey(t), (left.get(roomKey(t)) ?? 0) + (isPending(t, scope, me) ? 1 : 0));
     if (roomId && !left.has(roomId)) left.set(roomId, 0);
     const label = (id: string) => roomLabel(rooms.find((r) => r.id === id), me, (u) => users.find((x) => x.id === u)?.name ?? '');
     return [...left].map(([id, n]) => ({ id, n, name: label(id) })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  }, [tickets, rooms, users, me, scope, roomId]);
+  }, [tickets, rooms, users, me, scope, roomId]); // eslint-disable-line react-hooks/exhaustive-deps -- roomKey 는 rooms 에서 나온다
   const onlyHere = !!roomId;
-  const inScope = (s: TicketScope) => tickets.filter((t) => inBox(t, s, me) && (!onlyHere || t.roomId === roomId));
+  const inScope = (s: TicketScope) => tickets.filter((t) => inBox(t, s, me) && (!onlyHere || roomKey(t) === roomId));
   // 사람으로 거르기 — 보낸 업무는 받는 사람, 받은 업무는 보낸 사람. 수는 남은 업무
   // (보낸 업무: 그 사람이 아직 안 한 것 / 받은 업무: 그 사람이 보낸 것 중 내가 아직 안 한 것)
   const [person, setPerson] = useState('');
@@ -119,12 +124,12 @@ function TicketList({
     const left = new Map<string, number>();
     const add = (id: string, n: number) => left.set(id, (left.get(id) ?? 0) + n);
     for (const t of tickets) {
-      if (!inBox(t, scope, me) || (onlyHere && t.roomId !== roomId)) continue;
+      if (!inBox(t, scope, me) || (onlyHere && roomKey(t) !== roomId)) continue;
       if (scope === 'received') add(t.issuerId, isPending(t, 'received', me) ? 1 : 0);
       else for (const id of t.assigneeIds) add(id, t.status === 'open' && !t.doneIds.includes(id) ? 1 : 0);
     }
     return [...left].map(([id, n]) => ({ id, n, name: users.find((u) => u.id === id)?.name || '알 수 없음' })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  }, [tickets, users, me, scope, onlyHere, roomId]);
+  }, [tickets, users, me, scope, onlyHere, roomId, roomById]); // eslint-disable-line react-hooks/exhaustive-deps -- roomKey 는 roomById 에서 나온다
   const who = people.some((p) => p.id === person) ? person : '';
   const withWho = (t: ChatTicket) => !who || (scope === 'received' ? t.issuerId === who : t.assigneeIds.includes(who));
   const pending = (t: ChatTicket) => (who && scope === 'issued' ? t.status === 'open' && !t.doneIds.includes(who) : isPending(t, scope, me));

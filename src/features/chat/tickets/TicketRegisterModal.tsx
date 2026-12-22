@@ -82,7 +82,9 @@ export function TicketRegisterModal({
   }, [members, ticket, users, me]);
 
   // 미리 고른 사람 중 후보에 없는 사람(퇴사 등)은 뺀다 — 화면에 안 보이는 사람이 받는 사람으로 들어가지 않게
-  const picked = useMemo(() => assignees.filter((id) => people.some((u) => u.id === id)), [assignees, people]);
+  // 수정 창에서는 지금 받는 사람을 명단에 없어도(숨긴 계정 등) 그대로 둔다 — 기한만 고쳤는데 사람이 빠지지 않게
+  const hidden = useMemo(() => (ticket?.assigneeIds ?? []).filter((id) => !people.some((u) => u.id === id)), [ticket, people]);
+  const picked = useMemo(() => [...hidden, ...assignees.filter((id) => people.some((u) => u.id === id))], [assignees, people, hidden]);
   const [important, setImportant] = useState(() => !!ticket && isImportant(ticket));
   const toggle = (id: string) => { if (!locked.has(id)) setAssignees((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id])); };
   // 전체 — 모두 골라져 있으면 전체에게 보낸 업무로 등록한다(한 명이라도 빼면 고른 사람에게만)
