@@ -94,7 +94,7 @@ export default function MobileChatList() {
   const handleLeaveRoom = async (roomId: string) => {
     const room = rooms.find((r) => r.id === roomId);
     if (!room) return;
-    if (!window.confirm(`'${room.name || '채팅방'}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`)) return;
+    if (!window.confirm(`'${room.name || '대화방'}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`)) return;
     try {
       await leave.mutateAsync({ roomId, userId: me, userName: user?.name || '' });
       setSheetRoom(null);
@@ -105,7 +105,10 @@ export default function MobileChatList() {
 
   const togglePin = (roomId: string) => togglePinnedRoom(me, roomId);
 
-  const hideRoom = (roomId: string) => hideRoomFor(me, roomId);
+  // PC 와 같이 묻는다 — 지워지는 것이 아니라 숨기는 것임을 알린다
+  const hideRoom = (roomId: string) => {
+    if (window.confirm('이 대화방을 목록에서 숨길까요?\n(새 메시지가 오면 다시 보입니다.)')) hideRoomFor(me, roomId);
+  };
 
   // 나와의 채팅 — 처음 누를 때 방을 만들고, 목록이 그 방을 받은 뒤 연다
   const openSelfRoom = useOpenSelfRoom();
@@ -155,7 +158,7 @@ export default function MobileChatList() {
           ? [{ label: canEditRoomInfo(roomInfoAccess(sheetFull, me, isAdmin)) ? '방 정보 수정' : '방 정보', onClick: () => setInfoRoomId(sheetFull.id) }]
           : []),
         ...(sheetRoom.type === 'direct'
-          ? [{ label: '채팅방 삭제', danger: true, onClick: () => hideRoom(sheetRoom.id) }]
+          ? [{ label: '대화방 숨기기', danger: true, onClick: () => hideRoom(sheetRoom.id) }]
           : []),
         ...(isGroupLike(sheetRoom.type) || sheetRoom.type === 'dept'
           ? [{ label: '방 나가기', danger: true, onClick: () => handleLeaveRoom(sheetRoom.id) }]
@@ -173,7 +176,7 @@ export default function MobileChatList() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             {...nameSuggest.inputProps}
-            placeholder="이름, 채팅방, 과제번호 검색"
+            placeholder="이름, 대화방, 과제번호 검색"
             className="w-full bg-transparent text-[0.78125rem] text-ink outline-none placeholder:text-ink3"
           />
           <RoomFilterButton mobile lf={lf} />

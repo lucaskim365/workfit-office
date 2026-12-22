@@ -1,33 +1,15 @@
 import { useState } from 'react';
-import { MY_ROLES, PROJECT_FILTER_ALL, projectYearsOf, type ProjectFilter } from '@/domain/chatRoom/projectFilter';
+import { PROJECT_FILTER_ALL, projectYearsOf, type ProjectFilter } from '@/domain/chatRoom/projectFilter';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 
-const keyOf = (me: string) => `workfit.chat.projectFilter.${me}`;
-
-function readSaved(me: string): ProjectFilter {
-  try {
-    const v = JSON.parse(localStorage.getItem(keyOf(me)) ?? 'null') as { roles?: unknown; year?: unknown } | null;
-    const saved = Array.isArray(v?.roles) ? v.roles : [];
-    // 내 역할은 하나만 고른다(예전에 여럿 골라 둔 것은 첫째만)
-    return { roles: MY_ROLES.filter((r) => saved.includes(r)).slice(0, 1), year: typeof v?.year === 'string' ? v.year : '' };
-  } catch {
-    return PROJECT_FILTER_ALL;
-  }
-}
-
-/** [과제] 보기 조건 — rooms 는 목록에 보이는 방(숨긴 방 제외). 마지막에 고른 값을 이 기기에 기억한다. 없어진 연도를 기억하고 있으면 전체 연도로 본다 */
-export function useProjectFilter(me: string, rooms: ChatRoom[]) {
-  const [saved, setSaved] = useState(() => readSaved(me));
+/**
+ * 과제 구역 조건(사업 연도·내 역할) — rooms 는 목록에 보이는 방(숨긴 방 제외). 없어진 연도는 전체 연도로 본다.
+ * 기억하지 않는다(화면을 연 동안만) — 다른 필터도 기억하지 않고, 어제 고른 조건이 걸린 채 열리면 대화방이 사라진 것처럼 보인다.
+ */
+export function useProjectFilter(rooms: ChatRoom[]) {
+  const [picked, setFilter] = useState<ProjectFilter>(PROJECT_FILTER_ALL);
   const years = projectYearsOf(rooms);
-  const filter: ProjectFilter = { roles: saved.roles, year: years.includes(saved.year) ? saved.year : '' };
-  const setFilter = (next: ProjectFilter) => {
-    setSaved(next);
-    try {
-      localStorage.setItem(keyOf(me), JSON.stringify(next));
-    } catch {
-      // 저장이 막힌 브라우저 — 이번 화면에서만 쓴다
-    }
-  };
+  const filter: ProjectFilter = { roles: picked.roles, year: years.includes(picked.year) ? picked.year : '' };
   return { filter, setFilter, years };
 }
 

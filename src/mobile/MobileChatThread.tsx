@@ -259,7 +259,7 @@ export default function MobileChatThread() {
         .map((u) => ({ id: u.id, name: u.name, position: u.position, dept: u.dept })),
     [room?.members, users, me],
   );
-  const displayName = room ? getRoomDisplayName(room, me, users) : '채팅방';
+  const displayName = room ? getRoomDisplayName(room, me, users) : '대화방';
 
   // 검색 시 전체 대화를 유지하면서 위치 탐색만 하도록 변경
   const filteredMessages = messages;
@@ -340,7 +340,7 @@ export default function MobileChatThread() {
   };
   const onDeleteDirect = () => {
     if (!room) return;
-    if (!window.confirm('채팅방을 목록에서 삭제하시겠어요?\n(새로운 대화를 시작하면 이전 대화가 다시 표시됩니다.)')) return;
+    if (!window.confirm('이 대화방을 목록에서 숨길까요?\n(새 메시지가 오면 다시 보입니다.)')) return;
     hideRoom(me, room.id);
     back();
   };
@@ -355,7 +355,7 @@ export default function MobileChatThread() {
         ...(hasRoomInfo(room) ? [{ label: canEditInfo ? '방 정보 수정' : '방 정보', onClick: () => setInfoOpen(true) }] : []),
         ...(isGroupLike(room.type) || room.type === 'dept' ? [{ label: '방 나가기', danger: true, onClick: onLeave }] : []),
         ...(isAdmin && room.type !== 'dept' && room.type !== 'self' ? [{ label: '방 삭제 (관리자)', danger: true, onClick: onDelete }] : []),
-        ...(room.type === 'direct' ? [{ label: '채팅방 삭제', danger: true, onClick: onDeleteDirect }] : []),
+        ...(room.type === 'direct' ? [{ label: '대화방 숨기기', danger: true, onClick: onDeleteDirect }] : []),
       ]
     : [];
 
@@ -451,7 +451,7 @@ export default function MobileChatThread() {
               <Search size={16} />
             </button>
             {(isGroupLike(room?.type) || room?.type === 'dept') && (
-              <button onClick={() => setInviting(true)} title="멤버 초대" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[1.1875rem] leading-none hover:bg-white/10">＋</button>
+              <button onClick={() => setInviting(true)} title="참여자 초대" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[1.1875rem] leading-none hover:bg-white/10">＋</button>
             )}
             {menuActions.length > 0 && (
               <button onClick={() => setMenuOpen(true)} title="더보기" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[1.0625rem] leading-none hover:bg-white/10">⋮</button>
@@ -726,7 +726,7 @@ export default function MobileChatThread() {
                 }}
                 className="w-full py-3.5 text-center text-[0.875rem] font-semibold border-b border-black/5 text-ink active:bg-black/5"
               >
-                텍스트 복사
+                메시지 복사
               </button>
               {/* 내가 보낸 메시지를 업무로 — 아직 업무가 아닐 때만(나와의 채팅은 없음) */}
               {room?.type !== 'self' && !registerBlock(sheetMessage, me) && !tickets.some((t) => t.messageId === sheetMessage.id) && (
@@ -1620,7 +1620,7 @@ function InviteOverlay({ room, meName, onDone }: { room: ChatRoom; meName: strin
       <header className="m-header flex shrink-0 items-center gap-2 px-2 py-3 text-white">
         <button onClick={onDone} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[1.125rem] hover:bg-white/10">←</button>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[0.9375rem] font-bold">멤버 초대</div>
+          <div className="truncate text-[0.9375rem] font-bold">참여자 초대</div>
           <div className="text-[0.625rem] text-white/60">{room.name}</div>
         </div>
         <button

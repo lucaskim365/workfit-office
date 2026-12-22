@@ -243,7 +243,7 @@ function TicketList({
           <>
             {open.length === 0 && (
               <div className="px-6 py-10 text-center">
-                <p className="text-[0.8125rem] font-semibold text-ink2">{onlyHere ? '이 방에는 ' : ''}{scope === 'received' ? (who ? `${nameOf(who)}님이 보낸 할 일이 없습니다` : '할 일이 없습니다') : who ? `${nameOf(who)}님이 남긴 업무가 없습니다` : '기다리는 업무가 없습니다'}</p>
+                <p className="text-[0.8125rem] font-semibold text-ink2">{onlyHere ? '이 방에는 ' : ''}{scope === 'received' ? (who ? `${nameOf(who)}님이 보낸 남은 업무가 없습니다` : '남은 업무가 없습니다') : who ? `${nameOf(who)}님에게 보낸 남은 업무가 없습니다` : '끝나지 않은 업무가 없습니다'}</p>
                 <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-ink3">{howTo}</p>
               </div>
             )}
@@ -359,7 +359,7 @@ function TicketRow({
   const menuItems: SheetItem[] = [];
   if (onOpenMessage) menuItems.push({ label: '대화에서 보기', onClick: onOpenMessage });
   if (can('done')) menuItems.push({ label: '완료', onClick: () => void run('done') });
-  if (canEdit) menuItems.push({ label: '기한·받는 사람 수정', onClick: onEdit });
+  if (canEdit) menuItems.push({ label: '업무 수정', onClick: onEdit });
   if (can('canceled')) menuItems.push({ label: '업무 취소', danger: true, onClick: () => void run('canceled') });
   const who = (id: string) => (id === me ? '나' : nameOf(id) || '알 수 없음');
   // 중요 업무 — 줄 바탕을 옅은 빨강으로(남은 것만)
@@ -407,12 +407,12 @@ function TicketRow({
           </span>
           {!tapMenu && scope === 'issued' && pending && canEdit && (
             <button type="button" disabled={busy} onClick={onEdit} className={`${small} text-[#2279ac]`}>
-              수정
+              업무 수정
             </button>
           )}
           {!tapMenu && scope === 'issued' && pending && can('canceled') && (
             <button type="button" disabled={busy} onClick={() => void run('canceled')} className={`${small} text-ink3`}>
-              취소
+              업무 취소
             </button>
           )}
         </div>

@@ -281,7 +281,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   };
 
   const handleHideRoom = (roomId: string) => {
-    if (!window.confirm('이 채팅방을 대화 목록에서 숨기시겠습니까?\n(새로운 메시지가 오면 다시 표시됩니다.)')) return;
+    if (!window.confirm('이 대화방을 목록에서 숨길까요?\n(새 메시지가 오면 다시 보입니다.)')) return;
     hideRoom(me, roomId);
   };
 
@@ -393,7 +393,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             {...nameSuggest.inputProps}
-            placeholder="이름, 채팅방, 과제번호 검색"
+            placeholder="이름, 대화방, 과제번호 검색"
             className="w-full bg-transparent text-[0.75rem] text-ink outline-none placeholder:text-ink3"
           />
           {q && (
@@ -441,7 +441,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
         <PersonSummaries search={projectSearch} rooms={searchedRooms} onPick={() => { if (lf.tab === 'talk') lf.setTab('all'); }} />
         {lf.conds.length > 0 && <DetailResultCount count={visibleRooms.length} />}
         {visibleRooms.length === 0 ? (
-          <div className="py-12 text-center text-[0.78125rem] text-ink3">{q.trim() ? '검색 결과가 없습니다.' : lf.conds.length ? '조건에 맞는 방이 없습니다.' : roomFilter === 'project' ? projectEmptyText(lf.filter.project) : '개설된 대화방이 없습니다.'}</div>
+          <div className="py-12 text-center text-[0.78125rem] text-ink3">{q.trim() ? '검색 결과가 없습니다.' : lf.conds.length ? '조건에 맞는 방이 없습니다.' : roomFilter === 'project' ? projectEmptyText(lf.filter.project) : '대화방이 없습니다.'}</div>
         ) : (
           visibleRooms.map((r) => {
             const display = getRoomDisplayName(r, me, users);
@@ -934,7 +934,7 @@ function MessengerThread({
     onBack();
   };
   const onDeleteDirect = () => {
-    if (!window.confirm('채팅방을 목록에서 삭제하시겠어요?\n(새로운 대화를 시작하면 이전 대화가 다시 표시됩니다.)')) return;
+    if (!window.confirm('이 대화방을 목록에서 숨길까요?\n(새 메시지가 오면 다시 보입니다.)')) return;
     hideRoom(me, room.id);
     onBack();
   };
@@ -1230,7 +1230,7 @@ function MessengerThread({
               📁
             </button>
             {(isGroupLike(room.type) || room.type === 'dept') && (
-              <button onClick={() => setInviting(true)} title="멤버 초대" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[1.0625rem] leading-none text-ink2 hover:bg-panel-alt">＋</button>
+              <button onClick={() => setInviting(true)} title="참여자 초대" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[1.0625rem] leading-none text-ink2 hover:bg-panel-alt">＋</button>
             )}
             {(canLeave || canDelete || showRoomInfo || room.type === 'direct') && (
               <div className="relative shrink-0">
@@ -1251,7 +1251,7 @@ function MessengerThread({
                         <button onClick={() => { setMenuOpen(false); onDelete(); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-danger hover:bg-panel-alt">방 삭제</button>
                       )}
                       {room.type === 'direct' && (
-                        <button onClick={() => { setMenuOpen(false); onDeleteDirect(); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-danger hover:bg-panel-alt">채팅방 삭제</button>
+                        <button onClick={() => { setMenuOpen(false); onDeleteDirect(); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-danger hover:bg-panel-alt">대화방 숨기기</button>
                       )}
                     </div>
                   </>
@@ -2628,7 +2628,7 @@ function InviteView({ room, meName, onCancel, onDone }: { room: ChatRoom; meName
       <div className="flex shrink-0 items-center gap-2.5 border-b border-border bg-panel px-3 py-2.5">
         <button onClick={onCancel} title="취소" className="grid h-7 w-7 place-items-center rounded-lg text-[1rem] text-ink2 hover:bg-panel-alt">←</button>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[0.78125rem] font-bold text-ink">멤버 초대</div>
+          <div className="truncate text-[0.78125rem] font-bold text-ink">참여자 초대</div>
           <div className="text-[0.625rem] text-ink3">{room.name}</div>
         </div>
         <button

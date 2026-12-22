@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LIST_FILTER_ALL, matchesListBase, matchesListPerson, memberChoices, projectConditionsOn, withTab, type ListFilter } from './listFilter';
+import { LIST_FILTER_ALL, matchesListBase, matchesListPerson, memberChoices, kindAfterProject, projectConditionsOn, withKind, withTab, type ListFilter } from './listFilter';
 
 const base = { members: ['ME', 'KIM'], plId: '', midPlId: '', devPlId: '', bizYear: '', bizPart: '' };
 const rooms = {
@@ -55,4 +55,20 @@ test('보기를 바꾸면 못 쓰는 구역은 지운다 — 사람은 둔다', 
 test('사람 고르기 — 내 방들의 다른 참여자, 이름순, 이름 모르는 사람 빼고', () => {
   const nameOf = (id: string) => ({ KIM: '김', LEE: '이', ME: '나' })[id] ?? '';
   assert.deepEqual(memberChoices([{ members: ['ME', 'LEE', 'X'] }, { members: ['ME', 'KIM', 'LEE'] }], 'ME', nameOf), ['KIM', 'LEE']);
+});
+
+test('종류와 과제 조건은 같이 걸지 않는다 — 나중에 고른 쪽이 남는다', () => {
+  // 과제 조건을 켜 둔 채 종류를 고르면 과제 조건이 지워진다(사람은 남는다)
+  const picked = withKind(f({ project: { roles: ['mid'], year: '2027' }, detail: { ...LIST_FILTER_ALL.detail, person: 'KIM', personRole: 'lead', bizPart: 'B1', plMissing: true } }), 'direct');
+  assert.equal(picked.kind, 'direct');
+  assert.equal(projectConditionsOn(picked), false);
+  assert.equal(picked.detail.person, 'KIM');
+  assert.equal(names(picked, true), 'dm');
+  // 과제 조건이 없으면 그대로 두고, 종류를 끌 때(전체)는 과제 조건을 건드리지 않는다
+  const plain = f({ detail: { ...LIST_FILTER_ALL.detail, person: 'KIM' } });
+  assert.equal(withKind(plain, 'group').detail, plain.detail);
+  assert.equal(withKind(f({ project: { roles: [], year: '2027' } }), '').project.year, '2027');
+  // 종류를 켜 둔 채 과제 조건을 고르면 종류가 지워진다
+  assert.equal(kindAfterProject(f({ kind: 'direct', project: { roles: [], year: '2027' } })), '');
+  assert.equal(kindAfterProject(f({ kind: 'direct', detail: { ...LIST_FILTER_ALL.detail, person: 'KIM' } })), 'direct');
 });

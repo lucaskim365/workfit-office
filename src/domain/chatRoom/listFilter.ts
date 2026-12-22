@@ -7,6 +7,7 @@ import { PROJECT_DETAIL_ALL, matchesProjectDetail, type BizCat, type ProjectDeta
  * 메신저 목록 필터 — 보기(전체·대화·과제 탭과 같은 값) · 사람(모든 방) · 대화 구역(종류) · 과제 구역(연도·내 역할·그 사람의 역할·사업구분·PL 미지정).
  * [대화]를 보면 과제 구역을, [과제]를 보면 대화 구역을 쓸 수 없다(고른 값은 지운다).
  * [전체]에서는 둘 다 쓰고, 고른 구역의 조건에 맞는 방만 남는다(예: 2027년을 고르면 과제방만).
+ * 종류와 과제 조건은 같이 걸지 않는다 — 1:1 이면서 과제방인 방은 없어 늘 0개가 된다. 나중에 고른 쪽이 남는다(withKind, kindAfterProject).
  */
 export const TALK_KINDS = [
   { key: 'direct', label: '1:1' },
@@ -45,6 +46,15 @@ export function withTab(f: ListFilter, tab: RoomFilter): ListFilter {
   }
   return next;
 }
+
+/** 종류를 고른다 — 과제 구역에 고른 것은 지운다(사람은 둔다) */
+export function withKind(f: ListFilter, kind: TalkKind | ''): ListFilter {
+  if (!kind || !projectConditionsOn(f)) return { ...f, kind };
+  return { ...f, kind, project: PROJECT_FILTER_ALL, detail: { ...PROJECT_DETAIL_ALL, person: f.detail.person } };
+}
+
+/** 과제 구역에서 고른 뒤의 종류 — 과제 조건이 켜졌으면 종류는 지운다 */
+export const kindAfterProject = (f: ListFilter): TalkKind | '' => (projectConditionsOn(f) ? '' : f.kind);
 
 type ListRoom = Pick<ChatRoom, 'type' | 'members' | 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'bizPart'>;
 

@@ -66,7 +66,8 @@ type EditBoxProps = {
 
 /**
  * 내가 보낸, 끝나지 않은 업무의 메시지면 편집기 아래에 업무 칸(받는 사람·기한·중요)을 붙여 [저장] 한 번에 같이 고친다.
- * 업무를 늦게 읽어 와도 처음 값에서 시작하도록 업무가 정해지면 다시 연다(key).
+ * 업무를 늦게 읽어 와도 처음 값에서 시작하도록 업무가 정해지면 한 번 다시 연다(key).
+ * 고치는 중에 업무가 끝나면(받는 사람이 완료·취소) 다시 열지 않는다 — 치던 글을 지키고 업무 칸만 접는다.
  */
 export function RichEditBox(props: EditBoxProps) {
   const { user } = useAuth();
@@ -75,7 +76,9 @@ export function RichEditBox(props: EditBoxProps) {
   const ticket = found && found.issuerId === me && isOpenTicket(found) ? found : undefined;
   const { data: rooms = [] } = useChatRooms(me || undefined);
   const room = rooms.find((r) => r.id === props.message.roomId);
-  return <EditBox key={ticket?.id ?? 'plain'} {...props} ticket={ticket} room={room} me={me} meName={user?.name ?? ''} />;
+  const [heldId, setHeldId] = useState('');
+  if (ticket && !heldId) setHeldId(ticket.id);
+  return <EditBox key={heldId || 'plain'} {...props} ticket={ticket} ticketEnded={!!heldId && !ticket} room={room} me={me} meName={user?.name ?? ''} />;
 }
 
 function EditBox({
@@ -86,10 +89,11 @@ function EditBox({
   members,
   attachRef,
   ticket,
+  ticketEnded,
   room,
   me,
   meName,
-}: EditBoxProps & { ticket?: ChatTicket; room?: ChatRoom; me: string; meName: string }) {
+}: EditBoxProps & { ticket?: ChatTicket; /** 고치는 중에 업무가 끝났다 */ ticketEnded: boolean; room?: ChatRoom; me: string; meName: string }) {
   const editorRef = useRef<ChatRichEditorHandle>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -189,8 +193,8 @@ function EditBox({
         try {
           await editTicket.mutateAsync({ id: ticket.id, change: tf.editChange(), actor: { id: me, name: meName } });
         } catch (e) {
-          window.alert(`메시지는 고쳤지만 업무를 고치지 못했습니다: ${e instanceof Error ? e.message : e}`);
-          return;
+          // 메시지는 이미 저장됐다 — 편집기를 남기면 [저장]을 다시 눌러 파일이 한 번 더 붙는다. 닫고 다시 할 곳을 알린다
+          window.alert(`메시지는 고쳤습니다. 받는 사람·기한은 고치지 못했습니다(${e instanceof Error ? e.message : e}).\n메시지 메뉴의 [업무 수정]에서 다시 해 주세요.`);
         }
       }
       onDone();
@@ -246,6 +250,7 @@ function EditBox({
           <TicketFieldsView f={tf} compact />
         </div>
       )}
+      {ticketEnded && <p className="border-t border-[#bae0ff]/60 px-0.5 pt-1.5 text-[0.6875rem] text-ink3">업무가 끝나 받는 사람·기한은 고칠 수 없습니다. 메시지 글은 그대로 고칠 수 있습니다.</p>}
       <div className="flex items-center justify-between gap-1 text-[0.59375rem]">
         <span className="flex min-w-0 items-center gap-1 text-ink3">
           <input ref={fileRef} type="file" multiple className="hidden" onChange={onPickFile} />

@@ -40,7 +40,7 @@ export function RoomLogView({ roomId, users, cats, onBack }: { roomId: string; u
         ) : isError ? (
           <div className="py-6 text-center text-[0.75rem] text-danger">기록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>
         ) : logs.length === 0 ? (
-          <div className="py-6 text-center text-[0.75rem] text-ink3">아직 바꾼 기록이 없어요.</div>
+          <div className="py-6 text-center text-[0.75rem] text-ink3">아직 바꾼 기록이 없습니다.</div>
         ) : (
           <ul className="space-y-2">
             {logs.map((l) => (

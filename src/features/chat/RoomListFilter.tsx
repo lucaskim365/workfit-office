@@ -9,11 +9,13 @@ import { MY_ROLES, NO_YEAR, PROJECT_FILTER_ALL } from '@/domain/chatRoom/project
 import { NO_BIZ_PART, PROJECT_DETAIL_ALL, bizCatName, bizPartLabel, bizTopOf } from '@/domain/chatRoom/projectSearch';
 import {
   TALK_KINDS,
+  kindAfterProject,
   matchesListBase,
   matchesListPerson,
   memberChoices,
   projectSectionOn,
   talkSectionOn,
+  withKind,
   withTab,
   type ListFilter,
   type TalkKind,
@@ -29,8 +31,8 @@ import type { ProjectSearch } from '@/features/chat/ProjectSearch';
  */
 export function useRoomListFilter(me: string, shownRooms: ChatRoom[], search: ProjectSearch, hasProjectRooms: boolean) {
   const [tab, setTabState] = useState<RoomFilter>('all');
-  const [kind, setKind] = useState<TalkKind | ''>('');
-  const { filter: project, setFilter: setProject, years } = useProjectFilter(me, shownRooms);
+  const [kind, setKindState] = useState<TalkKind | ''>('');
+  const { filter: project, setFilter: setProject, years } = useProjectFilter(shownRooms);
   const { detail, setDetail, nameOf, cats } = search;
   const { headIds } = useProjectRoles();
   const [panelOpen, setPanelOpen] = useState(false);
@@ -40,11 +42,23 @@ export function useRoomListFilter(me: string, shownRooms: ChatRoom[], search: Pr
   const setTab = (t: RoomFilter) => {
     const next = withTab(filter, t);
     setTabState(t);
-    setKind(next.kind);
+    setKindState(next.kind);
     if (next.project !== project) setProject(next.project);
     // 사람 카드에서 역할을 고르는 것과 같이 불릴 수 있어 사람 칸은 그때 값을 둔다
     if (!projectSectionOn(t)) setDetail((d) => ({ ...PROJECT_DETAIL_ALL, person: d.person }));
   };
+  /** 종류 고르기 — 과제 구역에 고른 것은 지운다(같이 걸면 늘 0개) */
+  const setKind = (k: TalkKind | '') => {
+    const next = withKind(filter, k);
+    setKindState(k);
+    if (next.project !== project) setProject(next.project);
+    if (next.detail !== detail) setDetail((d) => ({ ...PROJECT_DETAIL_ALL, person: d.person }));
+  };
+  // 반대로 과제 구역에서 고르면(창·사람 카드 어디서든) 종류를 지운다
+  const kindLeft = kindAfterProject(filter);
+  useEffect(() => {
+    if (kindLeft !== kind) setKindState(kindLeft);
+  }, [kindLeft, kind]);
   // 과제방이 하나도 없으면 [전체]로 — 탭과 과제 구역이 보이지 않는다
   useEffect(() => {
     if (!hasProjectRooms) setTabState('all');
@@ -56,16 +70,16 @@ export function useRoomListFilter(me: string, shownRooms: ChatRoom[], search: Pr
   const conds: { key: string; label: string; clear: () => void }[] = [];
   if (detail.person) {
     const who = nameOf(detail.person) || '알 수 없음';
-    conds.push({ key: 'person', label: detail.personRole ? `${who} · ${ROOM_ROLE_LABEL[detail.personRole]}` : `${who} 있는 방`, clear: () => setDetail((d) => ({ ...d, person: '', personRole: '' })) });
+    conds.push({ key: 'person', label: detail.personRole ? `${who} · ${ROOM_ROLE_LABEL[detail.personRole]}` : `${who} 님이 있는 방`, clear: () => setDetail((d) => ({ ...d, person: '', personRole: '' })) });
   }
   if (kind) conds.push({ key: 'kind', label: `${TALK_KINDS.find((k) => k.key === kind)?.label}만`, clear: () => setKind('') });
   if (project.year) conds.push({ key: 'year', label: project.year === NO_YEAR ? '연도 미지정' : `${project.year}년`, clear: () => setProject({ ...project, year: '' }) });
   if (project.roles[0]) conds.push({ key: 'role', label: `내가 ${ROOM_ROLE_LABEL[project.roles[0]]}`, clear: () => setProject({ ...project, roles: [] }) });
   if (detail.bizPart) conds.push({ key: 'biz', label: detail.bizPart === NO_BIZ_PART ? '사업구분 미입력' : bizPartLabel(detail.bizPart, cats), clear: () => setDetail((d) => ({ ...d, bizPart: '' })) });
-  if (detail.plMissing) conds.push({ key: 'pl', label: 'PL 미지정', clear: () => setDetail((d) => ({ ...d, plMissing: false })) });
+  if (detail.plMissing) conds.push({ key: 'pl', label: 'PL이 없는 방', clear: () => setDetail((d) => ({ ...d, plMissing: false })) });
 
   const clearAll = () => {
-    setKind('');
+    setKindState('');
     setProject(PROJECT_FILTER_ALL);
     setDetail(PROJECT_DETAIL_ALL);
   };
@@ -128,7 +142,7 @@ export function ActiveFilterLine({ lf, count, mobile = false }: { lf: RoomListFi
       <div className="flex shrink-0 items-center gap-2 border-b border-black/5 bg-[#f2f8fc] px-4 py-1.5 chat-text-[0.75rem]">
         <span className="font-bold text-[#2279ac]">필터 {n}개{count !== undefined && <span className="font-semibold text-ink3"> · 방 {count}개</span>}</span>
         <button type="button" onClick={() => setDetailOpen(true)} className="rounded-full border border-[#4ea8de]/40 bg-white px-2.5 py-1 font-semibold text-[#2279ac] active:bg-[#e6f3fb]">자세히 보기</button>
-        <button type="button" onClick={clearAll} className="ml-auto font-semibold text-ink3 active:text-ink2">지우기</button>
+        <button type="button" onClick={clearAll} className="ml-auto font-semibold text-ink3 active:text-ink2">모두 지우기</button>
         {detailOpen && (
           <Sheet mobile label="켠 필터" onClose={() => setDetailOpen(false)}>
             <ul className="px-5 pb-2">
@@ -225,7 +239,7 @@ function Group({ title, on, children }: { title: string; on: boolean; children: 
 }
 
 /**
- * 필터 창 — 보기 · 사람(모든 방) · 대화 구역(종류) · 과제 구역(연도·내 역할·그 사람의 역할·사업구분·담당자).
+ * 필터 창 — 보기 · 사람(모든 방) · 대화 구역(종류) · 과제 구역(연도·내 역할·그 사람의 역할·사업구분·PL).
  * 고르는 즉시 목록에 걸리고, 아래 [N개 보기]로 닫는다. count: 지금 목록에 남은 방 수
  */
 export function RoomFilterPanel({ lf, search, count, mobile = false }: { lf: RoomListFilter; search: ProjectSearch; count: number; mobile?: boolean }) {
@@ -312,15 +326,15 @@ export function RoomFilterPanel({ lf, search, count, mobile = false }: { lf: Roo
                 )}
               </Row>
             )}
-            <Row title="담당자">
-              <Pick on={detail.plMissing} onClick={() => setDetail({ ...detail, plMissing: !detail.plMissing })}>PL 미지정 방만</Pick>
+            <Row title="PL">
+              <Pick on={detail.plMissing} onClick={() => setDetail({ ...detail, plMissing: !detail.plMissing })}>PL이 없는 방만</Pick>
             </Row>
           </Group>
         )}
       </div>
       <div className="flex gap-2 border-t border-border px-5 py-3">
         <button type="button" onClick={clearAll} className="rounded-lg px-3.5 py-2 text-[0.8125rem] font-semibold text-ink2 hover:bg-panel-alt">
-          초기화
+          모두 지우기
         </button>
         <button type="button" onClick={close} className="flex-1 rounded-lg py-2 text-[0.8125rem] font-bold text-white" style={{ background: '#4ea8de' }}>
           대화방 {count}개 보기

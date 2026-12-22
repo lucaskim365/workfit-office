@@ -415,7 +415,7 @@ export const chatRoomRepo = {
     pick?: PlPick,
   ): Promise<void> {
     const room = await this.get(id);
-    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
+    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
     if (by) {
       const can = roomInfoAccess(room, by.id, by.isAdmin);
       const denied =
@@ -486,7 +486,7 @@ export const chatRoomRepo = {
   /** 그룹초대 — 기존 방 members 에 userIds 추가(중복 제거). */
   async addMembers(id: string, userIds: string[]): Promise<void> {
     const room = await this.get(id);
-    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
+    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
     const merged = Array.from(new Set([...room.members, ...userIds]));
     await recordJoin(room, userIds);
     await this.save({ ...room, members: merged });
@@ -495,7 +495,7 @@ export const chatRoomRepo = {
   /** 내보내기 — 단체방·과제방은 참여자 누구나, 부서방은 관리자(canKickMember). 최신 방으로 다시 확인한다. */
   async kick(id: string, actor: { id: string; isAdmin: boolean }, targetId: string): Promise<void> {
     const room = await this.get(id);
-    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
+    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
     if (!canKickMember(room, actor.id, actor.isAdmin, targetId)) throw new Error('이 사람을 내보낼 수 없습니다. 내가 방에서 나갔거나 그 사람이 이미 나갔을 수 있으니 창을 닫고 다시 열어 주세요.');
     await this.leave(id, targetId);
   },
@@ -503,7 +503,7 @@ export const chatRoomRepo = {
   /** 방 나가기(탈퇴) — members 에서 userId 제거. 대화 내용은 보존. */
   async leave(id: string, userId: string): Promise<void> {
     const room = await this.get(id);
-    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
+    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
     await this.save({ ...room, members: room.members.filter((m) => m !== userId) });
   },
 
@@ -513,7 +513,7 @@ export const chatRoomRepo = {
    */
   async softDelete(id: string, adminId: string): Promise<void> {
     const room = await this.get(id);
-    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
+    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
     await this.save({ ...room, deletedAt: nowLocalIso(), deletedBy: adminId });
   },
 
@@ -575,7 +575,7 @@ export const chatRoomRepo = {
   /** 새 메시지 전송 시 목록 표시용 lastMessage 갱신. */
   async updateLastMessage(id: string, last: LastMessage): Promise<void> {
     const room = await this.get(id);
-    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
+    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
     // 마지막 메시지 칸만 저장 — 그사이 바뀐 종류(과제방 지정)·참여자를 옛 값으로 덮지 않게
     await backend.patch(id, { lastMessage: last });
   },
