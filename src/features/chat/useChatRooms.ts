@@ -8,7 +8,6 @@ import { postRoomNotice } from '@/data/chatRoom/roomNotice';
 import { describeRoomInfoChange, type RoomInfoChange } from '@/domain/chatRoom/roomKinds';
 import { describeRoomPlChange, type RoomPls } from '@/domain/chatRoom/projectRoles';
 import { CHAT_THREAD_KEY } from './useChatThread';
-import { chatTicketRepo } from '@/data/chatTicket/chatTicket.repo';
 import { chatPollInterval, useChatRealtime } from './chatRealtime';
 
 /**
@@ -202,8 +201,7 @@ export function useLeaveRoom() {
     mutationFn: async ({ roomId, userId, userName }: { roomId: string; userId: string; userName: string }) => {
       await postRoomNotice(roomId, `${userName}님이 나갔습니다`);
       await chatRoomRepo.leave(roomId, userId);
-      // 나간 사람이 받은 업무가 영영 끝나지 않는 일이 없게
-      await chatTicketRepo.dropMember(roomId, userId).catch((e) => console.warn('[chat] 나간 사람 업무 정리 실패', e));
+      // 업무는 그대로 둔다 — 방을 나가도 보낸 업무·받은 업무는 남는다
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
@@ -221,7 +219,7 @@ export function useKickMember() {
   return useMutation({
     mutationFn: async ({ roomId, targetId, targetName, kicker }: { roomId: string; targetId: string; targetName: string; kicker: { id: string; name: string; isAdmin: boolean } }) => {
       await chatRoomRepo.kick(roomId, kicker, targetId);
-      await chatTicketRepo.dropMember(roomId, targetId).catch((e) => console.warn('[chat] 내보낸 사람 업무 정리 실패', e));
+      // 내보내진 사람의 업무도 그대로 둔다(방을 나가도 업무는 남는다)
       // 이미 내보냈다 — 안내 한 줄이 실패해도 실패로 알리지 않는다
       await postRoomNotice(roomId, `${kicker.name}님이 ${targetName}님을 내보냈습니다`).catch((e) => console.warn('[chat] 내보내기 안내 실패', e));
     },

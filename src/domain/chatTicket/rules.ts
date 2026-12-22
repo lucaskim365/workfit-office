@@ -1,10 +1,11 @@
 import type { ChatMessage } from '@/domain/chatMessage/schema';
-import { TICKET_BODY_MAX, TICKET_TITLE_MAX, type ChatTicket } from './schema';
+import { TICKET_BODY_MAX, TICKET_TITLE_MAX, type ChatTicket, type TicketPrio } from './schema';
 
 /**
  * 메신저 업무 규칙 — 누가 등록하고 무엇을 누를 수 있나, 모아보기에서 어떻게 거르고 늘어놓나.
  * 받는 사람: 저마다 완료를 누른다. 모두 누르면 업무가 완료된다.
- * 등록한 사람: 끝나지 않은 업무를 취소.
+ * 등록한 사람: 끝나지 않은 업무를 취소하거나 고친다(기한·받는 사람·중요).
+ * 업무는 사람 사이의 약속이라 방을 나가도 남는다 — 나간 사람도 자기 업무를 보고 완료·취소한다. 퇴사하면 정리한다.
  * 완료·취소는 되돌리지 않는다(다시 열기 없음) — 그래서 화면이 누르기 전에 한 번 묻는다.
  */
 
@@ -64,6 +65,47 @@ export function ticketActions(t: Pick<ChatTicket, 'status' | 'issuerId' | 'assig
   if (t.assigneeIds.includes(me) && !t.doneIds.includes(me)) out.push('done');
   if (t.issuerId === me) out.push('canceled');
   return out;
+}
+
+/** 업무에서 고칠 수 있는 것 — 글은 메시지를 고치면 따라온다 */
+export interface TicketEdit {
+  assigneeIds: string[];
+  due: string;
+  prio: TicketPrio;
+}
+
+/**
+ * 업무 고치기 — 끝나지 않은 업무만. 무엇을 저장하고 누구에게 알릴지 돌려준다(고칠 수 없으면 error).
+ * 받는 사람: 한 명 이상, 나는 안 된다. 이미 완료한 사람은 뺄 수 없다(한 일이 사라지지 않게).
+ * 새로 넣는 사람은 지금 그 방 참여자여야 한다(members) — 이미 받는 사람인 사람은 방을 나갔어도 그대로 둘 수 있다.
+ * 빼고 남은 사람이 모두 완료했으면 업무는 완료가 된다. 받는 사람이 바뀌면 '전체에게' 표시는 뗀다.
+ */
+export function editTicket(
+  cur: Pick<ChatTicket, 'status' | 'issuerId' | 'assigneeIds' | 'doneIds' | 'due' | 'prio' | 'toAll'>,
+  change: TicketEdit,
+  members: readonly string[],
+): { error: string } | { fields: Partial<ChatTicket>; added: string[]; removed: string[]; dueChanged: boolean } {
+  if (!isOpenTicket(cur)) return { error: '끝난 업무는 고칠 수 없습니다.' };
+  if (!/^(\d{4}-\d{2}-\d{2})?$/.test(change.due)) return { error: '기한 날짜가 올바르지 않습니다.' };
+  const want = [...new Set(change.assigneeIds)];
+  if (!want.length) return { error: '받는 사람을 한 명 이상 골라 주세요.' };
+  if (want.includes(cur.issuerId)) return { error: '나에게는 업무를 보낼 수 없습니다.' };
+  const removed = cur.assigneeIds.filter((id) => !want.includes(id));
+  if (removed.some((id) => cur.doneIds.includes(id))) return { error: '이미 완료한 사람은 뺄 수 없습니다.' };
+  const added = want.filter((id) => !cur.assigneeIds.includes(id));
+  if (added.some((id) => !members.includes(id))) return { error: '새로 받는 사람은 이 방 참여자 중에서 골라 주세요.' };
+  // 원래 순서를 지키고 새 사람은 뒤에
+  const assigneeIds = [...cur.assigneeIds.filter((id) => want.includes(id)), ...added];
+  const fields: Partial<ChatTicket> = {};
+  if (added.length || removed.length) {
+    fields.assigneeIds = assigneeIds;
+    if (cur.toAll) fields.toAll = false;
+    if (assigneeIds.every((id) => cur.doneIds.includes(id))) fields.status = 'done';
+  }
+  const dueChanged = change.due !== cur.due;
+  if (dueChanged) fields.due = change.due;
+  if (change.prio !== cur.prio) fields.prio = change.prio;
+  return { fields, added, removed, dueChanged };
 }
 
 /** 모아보기 탭 — 받은 업무 / 보낸 업무 */

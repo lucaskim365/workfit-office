@@ -6,11 +6,12 @@ import { notificationRepo } from '@/data/notification/notification.repo';
 import { TICKET_NOTICE_PREFIX } from '@/domain/liveNotification/schema';
 import { serverNowLocalIso, serverNowMs } from '@/shared/lib/serverClock';
 import { chatTicketSchema, type ChatTicket, type TicketPrio } from '@/domain/chatTicket/schema';
-import { doneStamp, pendingAssignees, registerBlock, ticketActions, ticketTextOf, type TicketAction } from '@/domain/chatTicket/rules';
+import { doneStamp, editTicket, pendingAssignees, registerBlock, ticketActions, ticketTextOf, type TicketAction, type TicketEdit } from '@/domain/chatTicket/rules';
 
 /**
  * 메신저 업무 저장소 — `chatTickets`. 등록은 업무 문서 한 건(메시지는 그대로 두고 messageId 로 가리킨다),
  * 완료·취소는 업무 문서의 상태 칸만 고친다(대화방에 말을 올리지 않고 알림으로 알린다).
+ * 업무는 방을 나가도 남는다 — 내가 보냈거나 받은 업무는 나간 방 것도 읽고 누를 수 있다. 퇴사하면 정리한다(dropRetired).
  */
 const backend = createCrudBackend<ChatTicket>({
   coll: 'chatTickets',
@@ -59,15 +60,22 @@ async function fresh(id: string): Promise<ChatTicket | undefined> {
 }
 
 export const chatTicketRepo = {
-  /** 내가 들어 있는 방들의 업무만 — 남의 방 업무(메시지 글)는 받아 오지 않는다 */
-  async listForRooms(roomIds: readonly string[]): Promise<ChatTicket[]> {
+  /**
+   * 내가 볼 업무 — 내가 들어 있는 방들의 업무(말풍선 아래 표시에 쓴다)에 더해, 내가 보냈거나 받은 업무는 나간 방 것까지.
+   * 남의 방의 남의 업무(메시지 글)는 받아 오지 않는다.
+   */
+  async listMine(userId: string, roomIds: readonly string[]): Promise<ChatTicket[]> {
     const ids = [...new Set(roomIds)];
-    const out: ChatTicket[] = [];
+    const out = new Map<string, ChatTicket>();
     for (let i = 0; i < ids.length; i += 100) {
       const chunk = ids.slice(i, i + 100);
-      out.push(...(await backend.loadWithQueries([Query.equal('roomId', chunk)])).filter((t) => chunk.includes(t.roomId)));
+      for (const t of await backend.loadWithQueries([Query.equal('roomId', chunk)])) if (chunk.includes(t.roomId)) out.set(t.id, t);
     }
-    return out;
+    if (userId) {
+      for (const t of await backend.loadWithQueries([Query.equal('issuerId', userId)])) if (t.issuerId === userId) out.set(t.id, t);
+      for (const t of await backend.loadWithQueries([Query.contains('assigneeIds', [userId])])) if (t.assigneeIds.includes(userId)) out.set(t.id, t);
+    }
+    return [...out.values()];
   },
 
   /**
@@ -149,7 +157,7 @@ export const chatTicketRepo = {
    * 완료·취소 — 최신 업무로 다시 확인한다(그사이 다른 사람이 눌렀을 수 있다).
    * 완료는 누른 사람을 doneIds 에 넣고, 받는 사람이 모두 들어오면 업무를 완료로 바꾼다. 취소는 등록한 사람만.
    * 대화방에는 말을 남기지 않고, 완료는 등록한 사람에게·취소는 아직 안 한 받는 사람에게 알린다.
-   * 지운 방이거나 누른 사람이 그 방을 나갔으면 막는다(나간 방에 말이 남지 않게).
+   * 방을 나간 사람도 자기 업무는 누를 수 있다(대화방에 말을 올리지 않으니 나간 방에 남는 것이 없다). 지운 방의 업무는 막는다.
    * 취소는 상태 칸만 고쳐, 그사이 완료한 사람 기록을 옛 값으로 덮지 않는다.
    * (두 사람이 같은 순간에 누르면 한쪽 기록이 덮일 수 있다 — 그 사람 화면에 단추가 다시 보여 한 번 더 누르면 된다)
    */
@@ -159,7 +167,6 @@ export const chatTicketRepo = {
     if (!ticketActions(cur, actor.id).includes(to)) throw new Error('지금은 누를 수 없는 업무입니다. 화면을 새로 고쳐 주세요.');
     const room = await chatRoomRepo.get(cur.roomId);
     if (!room || room.deletedAt) throw new Error('지운 대화방의 업무입니다.');
-    if (!room.members.includes(actor.id)) throw new Error('나간 대화방의 업무는 처리할 수 없습니다.');
     const at = serverNowLocalIso();
     let fields: Partial<ChatTicket>;
     if (to === 'canceled') {
@@ -196,24 +203,58 @@ export const chatTicketRepo = {
   },
 
   /**
-   * 방을 나가거나 내보내진 사람 — 그 방의 끝나지 않은 업무에서 받는 사람으로 빼고, 아직 안 한 사람이 없으면 업무를 끝낸다
-   * (모두 완료했으면 완료, 받는 사람이 하나도 안 남으면 취소). 대화방에는 아무것도 올리지 않는다.
+   * 업무 고치기 — 등록한 사람이 끝나지 않은 업무의 기한·받는 사람·중요 표시를 바꾼다. 최신 업무로 다시 확인한다.
+   * 새로 받는 사람에게는 요청 알림, 빠진 사람에게는 취소 알림, 기한이 바뀌면 아직 안 한 사람에게 알린다.
+   * 바뀐 것이 없으면 아무것도 쓰지 않는다.
    */
-  async dropMember(roomId: string, userId: string): Promise<void> {
-    const open = (await backend.loadWithQueries([Query.equal('roomId', roomId), Query.equal('status', 'open')])).filter(
-      (t) => t.roomId === roomId && t.status === 'open' && t.assigneeIds.includes(userId) && !t.doneIds.includes(userId),
-    );
+  async edit(id: string, change: TicketEdit, actor: { id: string; name: string }): Promise<ChatTicket> {
+    const cur = await fresh(id);
+    if (!cur) throw new Error('업무를 찾을 수 없습니다.');
+    if (cur.issuerId !== actor.id) throw new Error('내가 보낸 업무만 고칠 수 있습니다.');
+    const room = await chatRoomRepo.get(cur.roomId);
+    const got = editTicket(cur, change, room && !room.deletedAt ? room.members : []);
+    if ('error' in got) throw new Error(got.error);
+    if (!Object.keys(got.fields).length) return cur;
     const at = serverNowLocalIso();
-    for (const t of open) {
-      const assigneeIds = t.assigneeIds.filter((x) => x !== userId);
-      const allDone = assigneeIds.length > 0 && assigneeIds.every((x) => t.doneIds.includes(x));
-      await backend.patch(t.id, {
-        assigneeIds: assigneeIds.length ? assigneeIds : t.assigneeIds,
-        status: !assigneeIds.length ? 'canceled' : allDone ? 'done' : 'open',
-        updatedAt: at,
-        updatedBy: userId,
-        ...(allDone ? { doneAt: at } : {}),
-      });
+    const fields: Partial<ChatTicket> = { ...got.fields, updatedAt: at, updatedBy: actor.id, ...(got.fields.status === 'done' ? { doneAt: at } : {}) };
+    await backend.patch(id, fields);
+    const next = { ...cur, ...fields };
+    for (const userId of got.added) await notify(userId, '업무를 요청했습니다', cur.title, actor.name, cur.roomId);
+    for (const userId of got.removed) await notify(userId, '업무를 취소했습니다', cur.title, actor.name, cur.roomId);
+    if (got.dueChanged) {
+      for (const userId of pendingAssignees(next)) if (!got.added.includes(userId)) await notify(userId, '업무 기한을 바꿨습니다', cur.title, actor.name, cur.roomId);
     }
+    return next;
+  },
+
+  /**
+   * 퇴사한 사람의 업무 정리 — 방을 나가도 업무는 남지만, 퇴사한 사람은 업무를 할 수 없다.
+   * 받은 업무(아직 안 한 것): 받는 사람에서 빼고, 남은 사람이 모두 했으면 완료·아무도 안 남으면 취소.
+   * 보낸 업무(끝나지 않은 것): 취소하고 아직 안 한 받는 사람에게 알린다. 정리한 건수를 돌려준다.
+   */
+  async dropRetired(userId: string, userName: string): Promise<number> {
+    const open = (await backend.loadWithQueries([Query.equal('status', 'open')])).filter((t) => t.status === 'open');
+    const at = serverNowLocalIso();
+    let n = 0;
+    for (const t of open) {
+      if (t.issuerId === userId) {
+        await backend.patch(t.id, { status: 'canceled', updatedAt: at, updatedBy: userId });
+        for (const to of pendingAssignees(t)) if (to !== userId) await notify(to, '퇴사해 보낸 업무가 취소되었습니다', t.title, userName, t.roomId);
+        n++;
+      } else if (t.assigneeIds.includes(userId) && !t.doneIds.includes(userId)) {
+        const assigneeIds = t.assigneeIds.filter((x) => x !== userId);
+        const allDone = assigneeIds.length > 0 && assigneeIds.every((x) => t.doneIds.includes(x));
+        await backend.patch(t.id, {
+          assigneeIds: assigneeIds.length ? assigneeIds : t.assigneeIds,
+          status: !assigneeIds.length ? 'canceled' : allDone ? 'done' : 'open',
+          ...(t.toAll ? { toAll: false } : {}),
+          updatedAt: at,
+          updatedBy: userId,
+          ...(allDone ? { doneAt: at } : {}),
+        });
+        n++;
+      }
+    }
+    return n;
   },
 };

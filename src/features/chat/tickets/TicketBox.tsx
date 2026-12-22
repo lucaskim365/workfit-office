@@ -20,6 +20,7 @@ import {
 import { useChatRooms } from '@/features/chat/useChatRooms';
 import { useUsers } from '@/features/user/useUsers';
 import { DueText, ImportantMark, PeopleStatus, monthDay, useTicketAction } from './TicketParts';
+import { TicketRegisterModal } from './TicketRegisterModal';
 import { ticketToday, useChatTickets } from './useChatTickets';
 
 /** 끝난 업무를 한 번에 보이는 수 */
@@ -98,6 +99,8 @@ function TicketList({
   const today = ticketToday();
   const nameOf = (id: string) => users.find((u) => u.id === id)?.name ?? '';
   const roomById = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms]);
+  /** 고치는 중인 업무(보낸 업무의 기한·받는 사람) */
+  const [editing, setEditing] = useState<ChatTicket | null>(null);
 
   // 방으로 거르기 — 이 탭에 업무가 있는 방만 고를 수 있다(수는 남은 업무). 고른 방에 업무가 없어져도 그 방은 남긴다
   const roomChoices = useMemo(() => {
@@ -141,6 +144,7 @@ function TicketList({
       roomName={onlyHere ? '' : roomLabel(roomById.get(t.roomId), me, nameOf)}
       nameOf={nameOf}
       onOpenMessage={roomById.has(t.roomId) ? () => onOpenMessage(t.roomId, t.messageId) : undefined}
+      onEdit={() => setEditing(t)}
       tapMenu={tapMenu}
     />
   );
@@ -247,6 +251,16 @@ function TicketList({
           </>
         )}
       </div>
+      {editing && (
+        <TicketRegisterModal
+          ticket={editing}
+          room={roomById.get(editing.roomId)}
+          me={me}
+          meName={meName}
+          variant={tapMenu ? 'sheet' : 'dialog'}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </>
   );
 }
@@ -316,6 +330,7 @@ function TicketRow({
   roomName,
   nameOf,
   onOpenMessage,
+  onEdit,
   tapMenu = false,
 }: {
   ticket: ChatTicket;
@@ -327,15 +342,19 @@ function TicketRow({
   roomName: string;
   nameOf: (id: string) => string;
   onOpenMessage?: () => void;
+  /** 기한·받는 사람 고치기 — 내가 보낸 끝나지 않은 업무에만 단추가 보인다 */
+  onEdit: () => void;
   tapMenu?: boolean;
 }) {
   const { run, busy, can } = useTicketAction(t, me, meName);
+  const canEdit = t.issuerId === me && t.status === 'open';
   const [menu, setMenu] = useState(false);
   /** PC — 내용을 누르면 긴 글을 다 펼치고 [대화에서 보기]를 보인다(휴대폰은 고르는 창에서 다 보인다) */
   const [expanded, setExpanded] = useState(false);
   const menuItems: SheetItem[] = [];
   if (onOpenMessage) menuItems.push({ label: '대화에서 보기', onClick: onOpenMessage });
   if (can('done')) menuItems.push({ label: '완료', onClick: () => void run('done') });
+  if (canEdit) menuItems.push({ label: '기한·받는 사람 수정', onClick: onEdit });
   if (can('canceled')) menuItems.push({ label: '업무 취소', danger: true, onClick: () => void run('canceled') });
   const who = (id: string) => (id === me ? '나' : nameOf(id) || '알 수 없음');
   // 중요 업무 — 줄 바탕을 옅은 빨강으로(남은 것만)
@@ -381,6 +400,11 @@ function TicketRow({
           <span className="min-w-0 flex-1 truncate">
             {[scope === 'received' ? who(t.issuerId) : pending ? '' : t.toAll ? `전체 ${t.assigneeIds.length}명` : t.assigneeIds.map(who).join(', '), roomName, sentAt.trim().includes(' ') ? sentAt : ''].filter(Boolean).join(' · ')}
           </span>
+          {!tapMenu && scope === 'issued' && pending && canEdit && (
+            <button type="button" disabled={busy} onClick={onEdit} className={`${small} text-[#2279ac]`}>
+              수정
+            </button>
+          )}
           {!tapMenu && scope === 'issued' && pending && can('canceled') && (
             <button type="button" disabled={busy} onClick={() => void run('canceled')} className={`${small} text-ink3`}>
               취소

@@ -3,7 +3,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatTicketRepo, type RegisterTicketInput } from '@/data/chatTicket/chatTicket.repo';
 import type { ChatTicket } from '@/domain/chatTicket/schema';
-import type { TicketAction } from '@/domain/chatTicket/rules';
+import type { TicketAction, TicketEdit } from '@/domain/chatTicket/rules';
 import { serverNowLocalIso } from '@/shared/lib/serverClock';
 import { chatPollInterval, useChatRealtime } from '../chatRealtime';
 import { CHAT_ROOMS_KEY } from '../useChatRooms';
@@ -11,13 +11,13 @@ import { CHAT_ROOMS_KEY } from '../useChatRooms';
 /** chatRealtime 의 TICKETS_KEY 와 같다 — 업무 문서가 바뀌면 다시 읽는다 */
 export const CHAT_TICKETS_KEY = 'chatTickets';
 
-/** 업무를 받아 오는 방법 — 내가 들어 있는 방들의 업무만(방 목록은 같은 화면이 받아 둔 캐시를 쓴다) */
+/** 업무를 받아 오는 방법 — 내가 들어 있는 방들의 업무와, 나간 방이라도 내가 보냈거나 받은 업무(방 목록은 같은 화면이 받아 둔 캐시를 쓴다) */
 function ticketsQuery(qc: QueryClient, me: string) {
   return {
     queryKey: [CHAT_TICKETS_KEY, me],
     queryFn: async () => {
       const rooms = await qc.ensureQueryData({ queryKey: [CHAT_ROOMS_KEY, me], queryFn: () => chatRoomRepo.list(me) });
-      return chatTicketRepo.listForRooms(rooms.map((r) => r.id));
+      return chatTicketRepo.listMine(me, rooms.map((r) => r.id));
     },
     enabled: !!me,
   };
@@ -88,6 +88,15 @@ export function useRegisterTicket() {
   return useMutation({
     mutationFn: (input: RegisterTicketInput) => chatTicketRepo.register(input),
     onSuccess: () => refresh(qc),
+  });
+}
+
+/** 업무 고치기 — 등록한 사람이 기한·받는 사람·중요 표시를 바꾼다 */
+export function useEditTicket() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, change, actor }: { id: string; change: TicketEdit; actor: { id: string; name: string } }) => chatTicketRepo.edit(id, change, actor),
+    onSettled: () => refresh(qc),
   });
 }
 

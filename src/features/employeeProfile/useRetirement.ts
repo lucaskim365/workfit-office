@@ -6,6 +6,7 @@ import { isActiveApprover } from '@/domain/approvalDoc/engine';
 import type { ApprovalDoc } from '@/domain/approvalDoc/schema';
 import { employeeProfileSchema } from '@/domain/employeeProfile/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
+import { chatTicketRepo } from '@/data/chatTicket/chatTicket.repo';
 import { CHAT_ROOMS_KEY } from '@/features/chat/useChatRooms';
 
 /**
@@ -75,6 +76,12 @@ export async function retireEmployee(
   } catch (e) {
     console.warn('퇴직자 대화방 제외 실패:', (e as Error)?.message || e);
   }
+  // 업무 — 방을 나가도 업무는 남으므로 퇴직자의 것은 여기서 정리한다(받은 업무에서 빼고, 보낸 업무는 취소). 실패해도 퇴직 처리는 끝난 것으로 둔다
+  try {
+    await chatTicketRepo.dropRetired(userId, user?.name || '퇴사자');
+  } catch (e) {
+    console.warn('퇴직자 업무 정리 실패:', (e as Error)?.message || e);
+  }
   return { ...result, leftChatRooms };
 }
 
@@ -89,6 +96,7 @@ export function useRetireEmployee() {
       qc.invalidateQueries({ queryKey: ['blockingApprovals'] });
       qc.invalidateQueries({ queryKey: ['retireeChatRooms'] });
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
+      qc.invalidateQueries({ queryKey: ['chatTickets'] });
     },
   });
 }
