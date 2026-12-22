@@ -214,82 +214,30 @@ test('초대하면 새로 들어온 사람만 초대 시각이 적히고, 다시
   assert.deepEqual(Object.keys((await find('RM-JOIN')).joinedAt), ['M4']); // 나간 사람 기록은 치운다
 });
 
-test('내보내기 — 방장과 관리자만, 다른 참여자·PL 은 저장 단계에서도 거부된다', async () => {
-  await save({ id: 'RM-KICK', type: 'project', members: ['M1', 'M2', 'M3', 'M4', 'M5'], createdBy: 'M1' });
+test('내보내기 — 단체방·과제방은 참여자 누구나, 부서방은 관리자. 방에 없는 사람은 저장 단계에서도 거부된다', async () => {
+  await save({ id: 'RM-KICK', type: 'project', members: ['M1', 'M2', 'M3', 'M4'], createdBy: 'M1' });
   await chatRoomRepo.updateInfo('RM-KICK', { pls: { lead: 'M2' } });
-  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M3', isAdmin: false }, 'M4'), /방장과 관리자만/);
-  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M2', isAdmin: false }, 'M4'), /방장과 관리자만/, 'PL 은 못 내보낸다');
-  assert.deepEqual(await chatRoomRepo.kick('RM-KICK', { id: 'M1', isAdmin: false }, 'M2'), { newOwner: '' }, '방장은 PL 도 내보낸다');
-  await chatRoomRepo.kick('RM-KICK', { id: 'MA', isAdmin: true }, 'M5');
-  assert.deepEqual((await find('RM-KICK')).members, ['M1', 'M3', 'M4']);
-  // 관리자가 방장을 내보내면 방장을 이어받는다(가장 오래 있던 사람)
-  assert.deepEqual(await chatRoomRepo.kick('RM-KICK', { id: 'MA', isAdmin: true }, 'M1'), { newOwner: 'M3' });
-  assert.equal((await find('RM-KICK')).ownerId, 'M3');
-});
-
-test('방장이 나가면 다음 사람이 이어받고, 방장이 아닌 사람이 나가면 그대로', async () => {
-  await save({ id: 'RM-OWN', type: 'group', members: ['O1', 'O2', 'O3'], createdBy: 'O1' });
-  assert.deepEqual(await chatRoomRepo.leave('RM-OWN', 'O3'), { newOwner: '' });
-  assert.equal((await find('RM-OWN')).ownerId, '');
-  assert.deepEqual(await chatRoomRepo.leave('RM-OWN', 'O1'), { newOwner: 'O2' });
-  assert.equal((await find('RM-OWN')).ownerId, 'O2');
-  assert.deepEqual(await chatRoomRepo.leave('RM-OWN', 'O2'), { newOwner: '' }, '남는 사람이 없으면 비워 둔다');
-  // 부서방에는 방장이 없다
-  await save({ id: 'RM-DEPT-OWN', type: 'dept', members: ['O1', 'O2'] });
-  assert.deepEqual(await chatRoomRepo.leave('RM-DEPT-OWN', 'O1'), { newOwner: '' });
-});
-
-test('방장 넘기기 — 방장 본인과 관리자만, 방에 있는 사람에게', async () => {
-  await save({ id: 'RM-PASS', type: 'project', members: ['P1', 'P2', 'P3'], createdBy: 'P1' });
-  await assert.rejects(chatRoomRepo.transferOwner('RM-PASS', { id: 'P2', isAdmin: false }, 'P3'), /방장을 넘길 수 없습니다/);
-  await assert.rejects(chatRoomRepo.transferOwner('RM-PASS', { id: 'P1', isAdmin: false }, 'PX'), /방장을 넘길 수 없습니다/);
-  await chatRoomRepo.transferOwner('RM-PASS', { id: 'P1', isAdmin: false }, 'P2');
-  assert.equal((await find('RM-PASS')).ownerId, 'P2');
-  await assert.rejects(chatRoomRepo.transferOwner('RM-PASS', { id: 'P1', isAdmin: false }, 'P3'), /방장을 넘길 수 없습니다/, '넘겨준 사람은 더 못 넘긴다');
-  await chatRoomRepo.transferOwner('RM-PASS', { id: 'PA', isAdmin: true }, 'P3');
-  assert.equal((await find('RM-PASS')).ownerId, 'P3');
-  assert.equal((await find('RM-PASS')).createdBy, 'P1', '만든 사람 기록은 그대로');
-});
-
-test('퇴사한 방장의 방은 다음 사람이 이어받는다', async () => {
-  await save({ id: 'RM-RET', type: 'group', members: ['X1', 'X2', 'X3'], createdBy: 'X1' });
-  await save({ id: 'RM-RET2', type: 'group', members: ['X1', 'X2', 'X3'], createdBy: 'X2' });
-  await chatRoomRepo.removeMembersFromSharedRooms(['X1']);
-  assert.equal((await find('RM-RET')).ownerId, 'X2');
-  assert.equal((await find('RM-RET2')).ownerId, '', '방장이 남아 있으면 그대로');
-});
-
-test('방장을 넘긴 뒤 초대·나가기를 해도 방장은 그대로 남는다(방 전체 저장이 덮지 않는다)', async () => {
-  await save({ id: 'RM-KEEP', type: 'group', members: ['K1', 'K2', 'K3'], createdBy: 'K1' });
-  await chatRoomRepo.transferOwner('RM-KEEP', { id: 'K1', isAdmin: false }, 'K2');
-  await chatRoomRepo.addMembers('RM-KEEP', ['K4']);
-  assert.deepEqual(await chatRoomRepo.leave('RM-KEEP', 'K3'), { newOwner: '' });
-  assert.equal((await find('RM-KEEP')).ownerId, 'K2');
-  // 넘겨준 만든 사람이 나가도 방장은 그대로
-  assert.deepEqual(await chatRoomRepo.leave('RM-KEEP', 'K1'), { newOwner: '' });
-  assert.equal((await find('RM-KEEP')).ownerId, 'K2');
-});
-
-test('퇴사 정리 — 방장과 다음 차례가 함께 빠지면 그다음 사람, 과제방은 PL 이 이어받는다', async () => {
-  await save({ id: 'RM-RET3', type: 'group', members: ['Y1', 'Y2', 'Y3'], createdBy: 'Y1' });
-  await save({ id: 'RM-RET4', type: 'project', members: ['Y1', 'Y2', 'Y3', 'Y4'], createdBy: 'Y1' });
-  await chatRoomRepo.updateInfo('RM-RET4', { pls: { dev: 'Y4' } });
-  await chatRoomRepo.removeMembersFromSharedRooms(['Y1', 'Y2']);
-  assert.equal((await find('RM-RET3')).ownerId, 'Y3');
-  assert.equal((await find('RM-RET4')).ownerId, 'Y4');
+  await chatRoomRepo.kick('RM-KICK', { id: 'M3', isAdmin: false }, 'M2');
+  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'MX', isAdmin: false }, 'M4'), /내보낼 수 없습니다/, '방에 없는 사람');
+  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M3', isAdmin: false }, 'M2'), /내보낼 수 없습니다/, '이미 나간 사람');
+  await chatRoomRepo.kick('RM-KICK', { id: 'MA', isAdmin: true }, 'M1');
+  assert.deepEqual((await find('RM-KICK')).members, ['M3', 'M4']);
+  await save({ id: 'RM-KICKD', type: 'dept', members: ['D1', 'D2'], createdBy: '' });
+  await assert.rejects(chatRoomRepo.kick('RM-KICKD', { id: 'D1', isAdmin: false }, 'D2'), /내보낼 수 없습니다/, '부서방은 관리자만');
 });
 
 test('방 정보 저장 — 저장하는 사람을 주면 최신 방으로 권한을 다시 본다', async () => {
   await save({ id: 'RM-ACC', type: 'project', members: ['A1', 'A2', 'A3'], createdBy: 'A1' });
   const by = (id: string, isAdmin = false) => ({ id, isAdmin });
   await chatRoomRepo.updateInfo('RM-ACC', { name: '참여자가 바꾼 이름', bizPart: 'BCT-GOV', bizYear: '2027', pls: { mid: 'A3' } }, by('A2'));
-  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { type: 'group' }, by('A2')), /권한이 없습니다/, '참여자는 종류를 못 바꾼다');
   await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { name: '나간 사람' }, by('AX')), /권한이 없습니다/, '방에 없는 사람');
-  await chatRoomRepo.transferOwner('RM-ACC', { id: 'A1', isAdmin: false }, 'A2');
-  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { type: 'group' }, by('A1')), /권한이 없습니다/, '방장을 넘겨준 사람');
+  await chatRoomRepo.leave('RM-ACC', 'A1');
+  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { type: 'group' }, by('A1')), /권한이 없습니다/, '나간 사람(만든 사람이라도)');
   await chatRoomRepo.updateInfo('RM-ACC', { photoUrl: '' }, by('AX', true));
   const r = await find('RM-ACC');
   assert.deepEqual([r.name, r.bizPart, r.bizYear, r.midPlId, r.type], ['참여자가 바꾼 이름', 'BCT-GOV', '2027', 'A3', 'project']);
+  await chatRoomRepo.updateInfo('RM-ACC', { type: 'group' }, by('A3'));
+  assert.equal((await find('RM-ACC')).type, 'group', '참여자도 종류를 바꾼다');
 });
 
 test('방 정보 저장 — pick 을 주면 새로 정한 본부장·총괄PL 비대상자를 거절, 있던 담당은 그대로 둔다', async () => {

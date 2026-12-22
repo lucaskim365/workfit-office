@@ -490,7 +490,6 @@ export function RoomInfoModal({
         })}
 
         {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">이 방의 참여자만 방 정보를 바꿀 수 있어요.</div>}
-        {editable && !isDept && !access.kind && <div className="mb-3 text-[0.71875rem] text-ink3">방 종류는 방장과 관리자만 바꿀 수 있어요.</div>}
 
         <div className="flex justify-end gap-2">
           <button
@@ -545,6 +544,9 @@ export function EditRoomInfoModal({
       onClose();
       return;
     }
+    // 과제방 → 일반 대화방: 적어 둔 PL·연도·과제번호·사업구분이 지워진다 — 실수로 누르지 않게 한 번 더
+    const filled = opened.plId || opened.midPlId || opened.devPlId || opened.bizYear || opened.projectNo || opened.bizPart;
+    if (change.kind === 'group' && opened.type === 'project' && filled && !window.confirm('일반 대화방으로 바꾸면 적어 둔 PL·사업 연도·과제번호·사업구분이 지워집니다.\n바꿀까요?')) return;
     try {
       await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, by: { id: me, isAdmin, pick: leadIds ? { headIds, leadIds } : undefined } });
       onClose();

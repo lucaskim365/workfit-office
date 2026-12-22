@@ -1,6 +1,5 @@
 import type { ChatRoom, ChatRoomType } from './schema';
 import { NO_PLS, PL_ROLES, mergePls, plsOf, type RoomPls } from './projectRoles';
-import { ownerOf } from './roomOwner';
 
 /**
  * 대화방 종류 묶음 — 과제방('project')은 단체방과 똑같이 쓰고(초대·나가기·내보내기·이름 변경),
@@ -49,22 +48,28 @@ export interface RoomInfoAccess {
 }
 
 /**
- * 방 정보(이름·종류·사진·PL)를 누가 바꾸나 — 한 규칙으로 맞춘다.
- * 단체방·과제방: 이름·사진, 과제방의 PL·사업 연도·과제번호·사업구분은 그 방 참여자 누구나와 관리자.
- *   총괄PL 로 고를 수 있는 사람은 그대로 총괄PL 대상자뿐(plCandidatesOf). 바꿔도 대화방에 알리지 않는다.
- * 방 종류(단체방 ↔ 과제방)는 방장(roomOwner.ownerOf)과 관리자 — 일반 대화방으로 바꾸면 PL·연도·사업구분이 지워져서.
+ * 방 정보(이름·종류·사진·PL)를 누가 바꾸나 — 한 규칙으로 맞춘다(방장은 따로 두지 않는다).
+ * 단체방·과제방: 그 방 참여자 누구나와 관리자가 모두(이름·종류·사진, 과제방의 PL·사업 연도·과제번호·사업구분).
+ *   총괄PL 로 고를 수 있는 사람은 총괄PL 대상자뿐(plCandidatesOf). 바꾼 것은 방의 변경 기록에 남고 대화방에는 알리지 않는다.
  * 부서방: 이름·종류는 부서 정보를 따라가서 잠그고, 사진은 그 방 참여자 누구나와 관리자.
  * 1:1·나와의 채팅·공지방: 없음.
  */
-type AccessRoom = Parameters<typeof ownerOf>[0];
+type AccessRoom = Pick<ChatRoom, 'type' | 'members'>;
 export function roomInfoAccess(room: AccessRoom, me: string, isAdmin: boolean): RoomInfoAccess {
-  if (room.type === 'dept') return { name: false, kind: false, photo: isAdmin || (!!me && room.members.includes(me)), pl: false, info: false };
-  if (!isGroupLike(room.type)) return { name: false, kind: false, photo: false, pl: false, info: false };
   const anyone = isAdmin || (!!me && room.members.includes(me));
-  const ok = isAdmin || (!!me && ownerOf(room) === me);
-  // 단체방에서는 과제방으로 바꾸는 사람(방장·관리자)이 PL·사업구분도 함께 적는다
-  const project = isProjectRoom(room) ? anyone : ok;
-  return { name: anyone, kind: ok, photo: anyone, pl: project, info: project };
+  if (room.type === 'dept') return { name: false, kind: false, photo: anyone, pl: false, info: false };
+  if (!isGroupLike(room.type)) return { name: false, kind: false, photo: false, pl: false, info: false };
+  return { name: anyone, kind: anyone, photo: anyone, pl: anyone, info: anyone };
+}
+
+/**
+ * 그 사람을 내보낼 수 있는지 — 단체방·과제방은 참여자 누구나와 관리자, 부서방은 관리자(참여자가 조직도를 따라가서).
+ * 나 자신과 방에 없는 사람은 아니다. 내보내면 대화방에 남는다(누가 누구를).
+ */
+export function canKickMember(room: AccessRoom, me: string, isAdmin: boolean, targetId: string): boolean {
+  if (!me || targetId === me || !room.members.includes(targetId)) return false;
+  if (room.type === 'dept') return isAdmin;
+  return isGroupLike(room.type) && (isAdmin || room.members.includes(me));
 }
 
 /** 방 정보 창을 여는 방 — 단체방·과제방·부서방(권한이 없으면 보기만) */
@@ -72,7 +77,7 @@ export const hasRoomInfo = (room: Pick<ChatRoom, 'type'>): boolean => isGroupLik
 
 export const canEditRoomInfo = (a: RoomInfoAccess): boolean => a.name || a.kind || a.photo || a.pl || a.info;
 
-/** 새 방을 만들 때 — 만드는 사람이 방장이라 다 정할 수 있다 */
+/** 새 방을 만들 때 — 만드는 사람이 다 정할 수 있다 */
 export const newRoomAccess = (): RoomInfoAccess => ({ name: true, kind: true, photo: true, pl: true, info: true });
 
 /** 목록·방 머리에 그리는 기본 표시(사진이 없을 때) — 과제방은 기업명 첫 글자 + 사업구분 색, 다른 단체방은 👥 */

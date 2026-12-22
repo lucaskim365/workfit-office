@@ -175,7 +175,6 @@ const COLLECTIONS: CollectionDef[] = [
       S('bizYear', 4), // 과제방 사업 연도('2027') — 선택 지정
       S('projectNo', 64), // 과제방 과제번호(정부 과제번호 그대로) — 선택 입력
       S('bizPart', 64), // 과제방 사업구분 — 사업구분 번호(bizCategories, 상위든 하위든). 선택 입력
-      S('ownerId', 64), // 방장(users.id) — 넘겨받았거나 이어받은 사람. 비어 있으면 만든 사람
       S('joinedAt', 20000), // 나중에 초대된 사람의 초대 시각 JSON — 초대 전 메시지를 안 읽음으로 세지 않게
     ],
     indexes: [IX('type', ['type'])],

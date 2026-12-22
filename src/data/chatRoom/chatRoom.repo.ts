@@ -11,8 +11,7 @@ import { userRepo } from '@/data/user/user.repo';
 import { deptIdOfRoom, isDeptRoomSyncDue, planDeptRoomSync } from '@/domain/chatRoom/deptRoom';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
 import { SELF_ROOM_NAME, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
-import { canKickMember, canTransferOwner, nextOwner, ownerOf } from '@/domain/chatRoom/roomOwner';
-import { roomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import { canKickMember, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { NO_PLS, PL_ROLES, changedPlFields, mergePls, plsOf, type RoomPls } from '@/domain/chatRoom/projectRoles';
 
 /**
@@ -50,26 +49,7 @@ interface ChatRoomBackend {
 }
 
 /** 부분 저장할 수 있는 칸 */
-type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'bizPart' | 'joinedAt' | 'ownerId'>>;
-
-/**
- * 이어받은 방장을 적는다. 참여자는 이미 뺐으므로 여기서 실패해도 나가기를 실패로 만들지 않는다
- * — 적지 못해도 방장은 같은 순서로 읽힌다(ownerOf).
- */
-async function passOwner(roomId: string, ownerId: string): Promise<void> {
-  if (!ownerId) return;
-  try {
-    await backend.patch(roomId, { ownerId });
-  } catch (e) {
-    console.warn('[chat] 방장 이어받기를 적지 못했습니다', e);
-  }
-}
-
-/** 적어 둔 방장(넘겨받은 사람, 없으면 만든 사람)이 아직 방에 있는지 */
-const keptOwner = (room: ChatRoom): boolean => {
-  const stored = room.ownerId || room.createdBy;
-  return !!stored && room.members.includes(stored);
-};
+type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'bizPart' | 'joinedAt'>>;
 
 const roomExists = (id: string) => new Error(`이미 있는 방 번호입니다: ${id}`);
 
@@ -81,10 +61,10 @@ class MemoryBackend implements ChatRoomBackend {
   }
   async save(room: ChatRoom) {
     const i = this.rows.findIndex((x) => x.id === room.id);
-    // 방 사진·PL·사업 연도·초대 시각·방장은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(다른 백엔드와 같게)
+    // 방 사진·PL·사업 연도·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(다른 백엔드와 같게)
     if (i >= 0) {
-      const { photoUrl, plId, midPlId, devPlId, bizYear, projectNo, bizPart, joinedAt, ownerId } = this.rows[i];
-      this.rows[i] = { ...room, photoUrl, plId, midPlId, devPlId, bizYear, projectNo, bizPart, joinedAt, ownerId };
+      const { photoUrl, plId, midPlId, devPlId, bizYear, projectNo, bizPart, joinedAt } = this.rows[i];
+      this.rows[i] = { ...room, photoUrl, plId, midPlId, devPlId, bizYear, projectNo, bizPart, joinedAt };
     }
     else this.rows = [...this.rows, room];
   }
@@ -112,8 +92,8 @@ class FirestoreBackend implements ChatRoomBackend {
     return out;
   }
   async save(room: ChatRoom) {
-    // 방 사진·PL·사업 연도·초대 시각·방장은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(merge 라 빠진 칸은 남는다)
-    const { photoUrl: _photo, plId: _pl, midPlId: _midPl, devPlId: _devPl, bizYear: _year, projectNo: _no, bizPart: _part, joinedAt: _joined, ownerId: _owner, ...rest } = room;
+    // 방 사진·PL·사업 연도·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(merge 라 빠진 칸은 남는다)
+    const { photoUrl: _photo, plId: _pl, midPlId: _midPl, devPlId: _devPl, bizYear: _year, projectNo: _no, bizPart: _part, joinedAt: _joined, ...rest } = room;
     await setDoc(doc(db!, COLL, room.id), rest, { merge: true });
   }
   async createIfAbsent(room: ChatRoom) {
@@ -149,7 +129,7 @@ class AppwriteBackend implements ChatRoomBackend {
       deletedAt: r.deletedAt,
       deletedBy: r.deletedBy,
       lastMessage: r.lastMessage ? JSON.stringify(r.lastMessage) : null,
-      // photoUrl·plId·midPlId·devPlId·bizYear·projectNo·bizPart·joinedAt·ownerId 는 싣지 않는다 — patch 로만 쓴다(방 전체 저장이 옛 값으로 덮지 않게, 칸이 아직 없는 DB 에서도 저장되게)
+      // photoUrl·plId·midPlId·devPlId·bizYear·projectNo·bizPart·joinedAt 은 싣지 않는다 — patch 로만 쓴다(방 전체 저장이 옛 값으로 덮지 않게, 칸이 아직 없는 DB 에서도 저장되게)
     };
   }
   private fromRow(row: AppwriteRow): ChatRoom | null {
@@ -173,7 +153,6 @@ class AppwriteBackend implements ChatRoomBackend {
       projectNo: typeof row.projectNo === 'string' ? row.projectNo : '',
       bizPart: typeof row.bizPart === 'string' ? row.bizPart : '',
       joinedAt: parseJson(row.joinedAt) ?? {},
-      ownerId: typeof row.ownerId === 'string' ? row.ownerId : '',
     });
   }
   async loadAll() {
@@ -233,7 +212,6 @@ class AppwriteBackend implements ChatRoomBackend {
     if (fields.projectNo !== undefined) attrs.projectNo = fields.projectNo;
     if (fields.bizPart !== undefined) attrs.bizPart = fields.bizPart;
     if (fields.joinedAt !== undefined) attrs.joinedAt = JSON.stringify(fields.joinedAt);
-    if (fields.ownerId !== undefined) attrs.ownerId = fields.ownerId;
     await this.dbs.updateDocument(APPWRITE_DATABASE_ID, COLL, assertAppwriteId(id), attrs);
   }
 }
@@ -418,7 +396,7 @@ export const chatRoomRepo = {
    * 종류는 단체방 ↔ 과제방만, 사진은 1:1·나와의 채팅에 넣지 않는다. 사진 지우기는 빈 문자열.
    * PL(총괄PL·PL·개발PL)은 과제방에서 참여자 중에 한 명씩(비우면 해제), 한 사람은 한 역할만. 일반 대화방으로 바꾸면 PL·사업 연도·과제번호·사업구분도 지운다.
    * 예전 사진 파일은 지우지 않는다. 누가 바꿀 수 있는지는 화면이 roomInfoAccess 로 가리고,
-   * by 를 주면 최신 방으로 한 번 더 본다(창을 열어 둔 사이 방장이 바뀌었을 수 있다). 방을 새로 만들 때는 by 없이 쓴다.
+   * by 를 주면 최신 방으로 한 번 더 본다(창을 열어 둔 사이 방에서 나갔을 수 있다). 방을 새로 만들 때는 by 없이 쓴다.
    * by.pick 을 주면 새로 정한 PL 이 본부장이 아닌지, 총괄PL 이 총괄PL 대상자인지도 본다(화면의 plCandidatesOf 와 같은 규칙).
    */
   async updateInfo(
@@ -436,7 +414,7 @@ export const chatRoomRepo = {
         (info.photoUrl !== undefined && !can.photo) ||
         ((info.pls !== undefined || info.bizYear !== undefined) && !can.pl) ||
         ((info.projectNo !== undefined || info.bizPart !== undefined) && !can.info);
-      if (denied) throw new Error('이 방 정보를 바꿀 권한이 없습니다. 방에서 나갔거나 방장이 바뀌었을 수 있으니 창을 닫고 다시 열어 주세요.');
+      if (denied) throw new Error('이 방 정보를 바꿀 권한이 없습니다. 방에서 나갔을 수 있으니 창을 닫고 다시 열어 주세요.');
     }
     const fields: RoomPatch = {};
     if (info.name !== undefined) {
@@ -501,41 +479,19 @@ export const chatRoomRepo = {
     await this.save({ ...room, members: merged });
   },
 
-  /**
-   * 내보내기 — 방장과 관리자(canKickMember). 화면을 연 뒤 방장이 바뀌었을 수 있어 최신 방으로 다시 확인한다.
-   * 내보낸 사람이 방장이었으면(관리자가 내보냄) 새 방장을 돌려준다.
-   */
-  async kick(id: string, actor: { id: string; isAdmin: boolean }, targetId: string): Promise<{ newOwner: string }> {
+  /** 내보내기 — 단체방·과제방은 참여자 누구나, 부서방은 관리자(canKickMember). 최신 방으로 다시 확인한다. */
+  async kick(id: string, actor: { id: string; isAdmin: boolean }, targetId: string): Promise<void> {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
-    if (!canKickMember(room, actor.id, actor.isAdmin, targetId)) throw new Error('방장과 관리자만 내보낼 수 있습니다.');
-    return this.leave(id, targetId);
+    if (!canKickMember(room, actor.id, actor.isAdmin, targetId)) throw new Error('이 사람을 내보낼 수 없습니다. 방에서 나갔거나 이미 나간 사람일 수 있으니 창을 닫고 다시 열어 주세요.');
+    await this.leave(id, targetId);
   },
 
-  /**
-   * 방 나가기(탈퇴) — members 에서 userId 제거. 대화 내용은 보존.
-   * 나간 사람이 방장이었으면 다음 사람이 이어받는다(nextOwner) — 이어받은 사람을 돌려준다(없으면 빈 문자열).
-   */
-  async leave(id: string, userId: string): Promise<{ newOwner: string }> {
+  /** 방 나가기(탈퇴) — members 에서 userId 제거. 대화 내용은 보존. */
+  async leave(id: string, userId: string): Promise<void> {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
-    const wasOwner = ownerOf(room) === userId;
     await this.save({ ...room, members: room.members.filter((m) => m !== userId) });
-    if (!wasOwner) return { newOwner: '' };
-    // 그사이 방장을 넘겼거나 다른 사람도 나갔을 수 있다 — 뺀 뒤의 방으로 정한다
-    const after = await this.get(id);
-    if (!after || keptOwner(after)) return { newOwner: '' };
-    const newOwner = nextOwner(after);
-    await passOwner(id, newOwner);
-    return { newOwner };
-  },
-
-  /** 방장 넘기기 — 방장 본인과 관리자가, 방에 있는 다른 사람에게(canTransferOwner). 최신 방으로 다시 확인한다. */
-  async transferOwner(id: string, actor: { id: string; isAdmin: boolean }, targetId: string): Promise<void> {
-    const room = await this.get(id);
-    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
-    if (!canTransferOwner(room, actor.id, actor.isAdmin, targetId)) throw new Error('방장을 넘길 수 없습니다. 방장만 넘길 수 있고, 받는 사람은 이 방에 있어야 합니다.');
-    await backend.patch(id, { ownerId: targetId });
   },
 
   /**
@@ -576,13 +532,7 @@ export const chatRoomRepo = {
       if (r.type === 'direct' || r.type === 'self' || r.deletedAt) continue;
       const removed = r.members.filter((m) => targets.has(m));
       if (removed.length === 0) continue;
-      if (!opts.dryRun) {
-        const members = r.members.filter((m) => !targets.has(m));
-        const owner = ownerOf(r);
-        await this.save({ ...r, members });
-        // 방장이 퇴사했으면 다음 사람이 이어받는다(안내는 남기지 않는다)
-        if (targets.has(owner)) await passOwner(r.id, nextOwner({ ...r, members }));
-      }
+      if (!opts.dryRun) await this.save({ ...r, members: r.members.filter((m) => !targets.has(m)) });
       result.push({ roomId: r.id, removed });
     }
     return result;

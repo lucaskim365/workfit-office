@@ -6,13 +6,12 @@ import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
-import { canEditRoomInfo, roomAvatar, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import { canEditRoomInfo, isGroupLike, roomAvatar, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { orderMembers } from '@/domain/chatRoom/projectRoles';
 import { useStartDirect } from './useStartDirect';
 import { MeTag } from '@/features/chat/MeTag';
 import { RoleTag } from '@/features/chat/RoleTag';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
-import { ownerOf } from '@/domain/chatRoom/roomOwner';
 import { RoomTag } from '@/features/chat/RoomTag';
 
 const KIND_LABEL: Record<string, string> = { project: '과제방', dept: '부서방', group: '단체방' };
@@ -60,8 +59,8 @@ export function RoomCardContent({
     me,
     roles,
   );
-  // 부서방은 방장이 없다(조직에서 만든 방)
-  const owner = ownerOf(room);
+  // 부서방은 만든 사람이 없다(조직에서 만든 방)
+  const creator = isGroupLike(room.type) ? room.createdBy : '';
   const canEdit = canEditRoomInfo(roomInfoAccess(room, me, isAdmin));
 
   return (
@@ -118,8 +117,6 @@ export function RoomCardContent({
                   <RoleTag role={roles[id]} />
                 </span>
                 {sub && <span className="shrink-0 text-[0.65625rem] text-ink3">{sub}</span>}
-                {/* 방장은 역할 표식(둥근 테두리)과 헷갈리지 않게 테두리·배경 없이 작은 회색 글씨로 */}
-                {id === owner && <span className="-ml-1.5 shrink-0 text-[0.625rem] text-ink3">· 방장</span>}
               </button>
               {id !== me && u && active && (
                 <button
@@ -139,9 +136,9 @@ export function RoomCardContent({
       </ul>
 
       {/* 방을 만든 사람이 나갔으면 줄에 없으니 따로 적는다 */}
-      {owner && !room.members.includes(owner) && (
+      {creator && !room.members.includes(creator) && (
         <div className="border-t border-border px-4 py-2 text-[0.6875rem] text-ink3">
-          만든 사람 <span className="font-semibold text-ink2">{userOf(owner)?.name ?? '알 수 없음'}</span> (나감)
+          만든 사람 <span className="font-semibold text-ink2">{userOf(creator)?.name ?? '알 수 없음'}</span> (나감)
         </div>
       )}
 

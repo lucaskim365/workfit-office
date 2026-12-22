@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chatRoomSchema } from './schema';
-import { matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, unreadByFilter } from './roomKinds';
+import { canKickMember, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -37,25 +37,32 @@ test('과제방 표시 — 기업명 첫 글자, 정해 둔 사업구분은 정�
 const all = { name: true, kind: true, photo: true, pl: true, info: true };
 const none = { name: false, kind: false, photo: false, pl: false, info: false };
 
-test('방 정보 — 참여자 누구나 이름·사진, 과제방은 PL·연도·과제번호·사업구분도. 방 종류는 방장·관리자', () => {
+test('방 정보 — 단체방·과제방은 참여자 누구나와 관리자가 모두, 부서방은 사진만', () => {
   const R = (over: Record<string, unknown>) => chatRoomSchema.parse({ id: 'r', name: '방', members: ['A', 'B', 'C'], createdBy: 'A', ...over });
-  const project = R({ type: 'project' });
-  const group = R({ type: 'group' });
-  const member = { ...all, kind: false };
-  assert.deepEqual(roomInfoAccess(project, 'A', false), all, '방장');
-  assert.deepEqual(roomInfoAccess(project, 'B', false), member, '참여자 — 종류만 못 바꾼다');
-  assert.deepEqual(roomInfoAccess(project, 'Z', true), all, '방에 없는 관리자');
-  assert.deepEqual(roomInfoAccess(project, 'Z', false), none, '방에 없는 사람');
-  assert.deepEqual(roomInfoAccess(project, '', false), none);
-  assert.deepEqual(roomInfoAccess(group, 'A', false), all, '방장은 과제방으로 바꾸며 PL·사업구분도 함께 적는다');
-  assert.deepEqual(roomInfoAccess(group, 'B', false), { ...none, name: true, photo: true }, '단체방 참여자는 이름·사진만');
-  assert.deepEqual(roomInfoAccess(R({ type: 'project', ownerId: 'C' }), 'A', false), member, '방장을 넘겨준 사람은 참여자');
-  assert.deepEqual(roomInfoAccess(R({ type: 'project', ownerId: 'C' }), 'C', false), all, '넘겨받은 방장');
-  assert.deepEqual(roomInfoAccess(R({ type: 'group', createdBy: '' }), 'A', false), all, '만든 사람 기록이 없는 옛 방은 정해진 순서의 방장');
+  for (const type of ['project', 'group'] as const) {
+    assert.deepEqual(roomInfoAccess(R({ type }), 'B', false), all, `${type} 참여자`);
+    assert.deepEqual(roomInfoAccess(R({ type }), 'Z', true), all, `${type} 방에 없는 관리자`);
+    assert.deepEqual(roomInfoAccess(R({ type }), 'Z', false), none, `${type} 방에 없는 사람`);
+    assert.deepEqual(roomInfoAccess(R({ type }), '', false), none);
+  }
   assert.deepEqual(roomInfoAccess(R({ type: 'dept' }), 'B', false), { ...none, photo: true }, '부서방 참여자는 사진만');
   assert.deepEqual(roomInfoAccess(R({ type: 'dept' }), 'Z', false), none, '부서방에 없는 사람');
-  assert.deepEqual(roomInfoAccess(R({ type: 'dept', createdBy: '' }), 'B', true), { ...none, photo: true });
+  assert.deepEqual(roomInfoAccess(R({ type: 'dept', createdBy: '' }), 'Z', true), { ...none, photo: true });
   for (const type of ['direct', 'self', 'notice'] as const) assert.deepEqual(roomInfoAccess(R({ type }), 'A', true), none);
+});
+
+test('내보내기 — 단체방·과제방은 참여자 누구나와 관리자, 부서방은 관리자만', () => {
+  const R = (over: Record<string, unknown>) => chatRoomSchema.parse({ id: 'r', name: '방', members: ['A', 'B', 'C'], createdBy: 'A', ...over });
+  const project = R({ type: 'project', plId: 'B' });
+  assert.equal(canKickMember(project, 'C', false, 'B'), true, '참여자가 PL 도');
+  assert.equal(canKickMember(project, 'C', false, 'A'), true, '만든 사람도');
+  assert.equal(canKickMember(project, 'Z', true, 'A'), true, '방에 없는 관리자');
+  assert.equal(canKickMember(project, 'Z', false, 'A'), false, '방에 없는 사람');
+  assert.equal(canKickMember(project, 'A', false, 'A'), false, '나 자신');
+  assert.equal(canKickMember(project, 'A', false, 'Z'), false, '방에 없는 사람을');
+  assert.equal(canKickMember(R({ type: 'dept' }), 'A', false, 'B'), false, '부서방 참여자');
+  assert.equal(canKickMember(R({ type: 'dept' }), 'Z', true, 'B'), true, '부서방 관리자');
+  assert.equal(canKickMember(R({ type: 'direct' }), 'Z', true, 'B'), false);
 });
 
 test('기본 표시 — 과제방은 기업명 글자, 다른 단체방은 👥 와 방 색', () => {

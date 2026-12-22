@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { Search, X, Pencil, Download, MoreVertical, MessageSquare, ClipboardList } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
-import { useChatRooms, useUnreadCounts, useCreateRoom, useCreateGroupRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useKickMember, useTransferOwner, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
+import { useChatRooms, useUnreadCounts, useCreateRoom, useCreateGroupRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useKickMember, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { usePinnedRooms, togglePinnedRoom, movePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
@@ -40,7 +40,7 @@ import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal, RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
-import { ROOM_FILTERS, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, roomAvatar, newRoomAccess, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, canEditRoomInfo, canKickMember, hasRoomInfo, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, roomAvatar, newRoomAccess, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
@@ -146,7 +146,6 @@ import { RoomTag } from '@/features/chat/RoomTag';
 import { MeTag } from '@/features/chat/MeTag';
 import { RoleTag } from '@/features/chat/RoleTag';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
-import { canKickMember, canTransferOwner, ownerOf } from '@/domain/chatRoom/roomOwner';
 import { orderMembers, type RoomRole } from '@/domain/chatRoom/projectRoles';
 import { projectEmptyText, useProjectFilter } from '@/features/chat/ProjectFilterBar';
 import { matchesProjectFilter } from '@/domain/chatRoom/projectFilter';
@@ -686,7 +685,6 @@ function MessengerThread({
   const remove = useDeleteRoom();
   // 방 정보(이름·종류·사진) — 방 목록 우클릭 메뉴와 같은 창·같은 규칙
   const { rolesIn } = useProjectRoles();
-  const nameOf = (id: string) => users.find((u) => u.id === id)?.name ?? '알 수 없음';
   const infoAccess = roomInfoAccess(room, me, isAdmin);
   const [infoOpen, setInfoOpen] = useState(false);
   const updateReactions = useUpdateMessageReactions(room.id);
@@ -829,22 +827,17 @@ function MessengerThread({
   const [showMemberList, setShowMemberList] = useState(false);
   /** 참여자 목록에서 케밥 메뉴가 열린 사람, 내보내기 확인 단계 */
   const [memberMenu, setMemberMenu] = useState<MemberMenuAnchor | null>(null);
-  /** 케밥 메뉴에서 한 번 더 확인받는 일 — 내보내기·방장 넘기기 */
-  const [confirming, setConfirming] = useState<'kick' | 'owner' | null>(null);
+  /** 케밥 메뉴에서 내보내기를 한 번 더 확인받는 중 */
+  const [confirming, setConfirming] = useState<'kick' | null>(null);
   const closeMemberList = () => {
     setShowMemberList(false);
     setMemberMenu(null);
     setConfirming(null);
   };
   const kick = useKickMember();
-  const transfer = useTransferOwner();
   const roles = rolesIn(room);
-  const ownerId = ownerOf(room);
-  /** 그 사람에게 할 수 있는 일 — 내보내기·방장 넘기기(방장·관리자). 방 안 시스템 메시지로 기록된다. */
-  const memberActions = (targetId: string) => ({
-    kick: canKickMember(room, me, isAdmin, targetId),
-    owner: canTransferOwner(room, me, isAdmin, targetId),
-  });
+  /** 그 사람을 내보낼 수 있는지 — 대화방에 "○○님이 △△님을 내보냈습니다" 로 남는다 */
+  const canKick = (targetId: string) => canKickMember(room, me, isAdmin, targetId);
   const closeMemberMenu = () => {
     setMemberMenu(null);
     setConfirming(null);
@@ -853,19 +846,10 @@ function MessengerThread({
     if (kick.isPending) return;
     // 확인은 케밥 메뉴 안에서 한 번 더 받는다
     try {
-      await kick.mutateAsync({ roomId: room.id, targetId, targetName, kicker: { id: me, name: meName, isAdmin }, nameOf });
+      await kick.mutateAsync({ roomId: room.id, targetId, targetName, kicker: { id: me, name: meName, isAdmin } });
       closeMemberMenu();
     } catch (e) {
       window.alert(`내보내지 못했습니다: ${(e as Error)?.message || e}`);
-    }
-  };
-  const onTransferOwner = async (targetId: string, targetName: string) => {
-    if (transfer.isPending) return;
-    try {
-      await transfer.mutateAsync({ roomId: room.id, targetId, targetName, actor: { id: me, name: meName, isAdmin } });
-      closeMemberMenu();
-    } catch (e) {
-      window.alert(`방장을 넘기지 못했습니다: ${(e as Error)?.message || e}`);
     }
   };
   /** @멘션 후보 — 이 방 참여자(나 제외) */
@@ -920,7 +904,7 @@ function MessengerThread({
   const onLeave = async () => {
     if (leave.isPending) return;
     if (!window.confirm(`'${room.name}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`)) return;
-    await leave.mutateAsync({ roomId: room.id, userId: me, userName: meName, nameOf });
+    await leave.mutateAsync({ roomId: room.id, userId: me, userName: meName });
     onBack();
   };
   const onDelete = async () => {
@@ -1074,7 +1058,7 @@ function MessengerThread({
                   {memberDetails.map((m) => {
                     const p = presenceMap[m.id];
                     const menuOpenHere = memberMenu?.id === m.id;
-                    const can = memberActions(m.id);
+                    const kickable = canKick(m.id);
                     return (
                       <div key={m.id} className="relative flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-[0.71875rem] hover:bg-panel-alt/60">
                         <button
@@ -1098,12 +1082,10 @@ function MessengerThread({
                           </span>
                           <BirthdayMark userId={m.id} />
                           <span className="truncate text-[0.625rem] text-ink3">{m.position ?? ''}{m.dept ? ` · ${m.dept}` : ''}</span>
-                          {/* 방장 — 역할 표식과 헷갈리지 않게 테두리 없이 작은 회색 글씨(부서방에는 방장이 없다) */}
-                          {ownerId === m.id && <span className="-ml-1.5 shrink-0 text-[0.625rem] text-ink3">· 방장</span>}
                         </button>
                         <div className="flex shrink-0 items-center gap-1">
                           {p && <PresenceBadge presence={p} showMessage={false} size="xs" />}
-                          {(can.kick || can.owner) && (
+                          {kickable && (
                             <button
                               type="button"
                               onClick={(e) => {
@@ -1118,48 +1100,28 @@ function MessengerThread({
                             </button>
                           )}
                         </div>
-                        {/* 케밥 메뉴 — 방장 넘기기·내보내기는 한 번 더 확인 */}
+                        {/* 케밥 메뉴 — 내보내기는 한 번 더 확인 */}
                         {menuOpenHere && memberMenu && (
                           <MemberMenuLayer anchor={memberMenu}>
                             {!confirming ? (
-                              <>
-                                {can.owner && (
-                                  <button type="button" onClick={() => setConfirming('owner')} className="block w-full rounded-md px-2.5 py-1.5 text-left text-[0.75rem] text-ink hover:bg-panel-alt">
-                                    {m.id === me ? '방장 맡기' : '방장 넘기기'}
-                                  </button>
-                                )}
-                                {can.kick && (
-                                  <button type="button" onClick={() => setConfirming('kick')} className="block w-full rounded-md px-2.5 py-1.5 text-left text-[0.75rem] text-danger hover:bg-panel-alt">
-                                    내보내기
-                                  </button>
-                                )}
-                              </>
+                              <button type="button" onClick={() => setConfirming('kick')} className="block w-full rounded-md px-2.5 py-1.5 text-left text-[0.75rem] text-danger hover:bg-panel-alt">
+                                내보내기
+                              </button>
                             ) : (
                               <div className="px-2 py-1.5">
-                                <div className="text-[0.71875rem] text-ink">{confirming === 'kick' ? `${m.name}님을 내보낼까요?` : m.id === me ? '이 방의 방장을 맡을까요?' : `${m.name}님에게 방장을 넘길까요?`}</div>
+                                <div className="text-[0.71875rem] text-ink">{`${m.name}님을 내보낼까요?`}</div>
                                 <div className="mt-1.5 flex justify-end gap-1">
                                   <button type="button" onClick={closeMemberMenu} className="rounded-md px-2 py-1 text-[0.6875rem] text-ink2 hover:bg-panel-alt">
                                     취소
                                   </button>
-                                  {confirming === 'kick' ? (
-                                    <button
-                                      type="button"
-                                      disabled={kick.isPending}
-                                      onClick={() => void onKick(m.id, m.name)}
-                                      className="rounded-md bg-danger px-2 py-1 text-[0.6875rem] font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                                    >
-                                      내보내기
-                                    </button>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      disabled={transfer.isPending}
-                                      onClick={() => void onTransferOwner(m.id, m.name)}
-                                      className="rounded-md bg-teal px-2 py-1 text-[0.6875rem] font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                                    >
-                                      {m.id === me ? '맡기' : '넘기기'}
-                                    </button>
-                                  )}
+                                  <button
+                                    type="button"
+                                    disabled={kick.isPending}
+                                    onClick={() => void onKick(m.id, m.name)}
+                                    className="rounded-md bg-danger px-2 py-1 text-[0.6875rem] font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                  >
+                                    내보내기
+                                  </button>
                                 </div>
                               </div>
                             )}

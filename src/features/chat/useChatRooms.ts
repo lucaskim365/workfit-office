@@ -7,7 +7,6 @@ import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
 import { postRoomNotice } from '@/data/chatRoom/roomNotice';
 import type { RoomInfoChange } from '@/domain/chatRoom/roomKinds';
 import type { RoomPls } from '@/domain/chatRoom/projectRoles';
-import { ownerNotice } from '@/domain/chatRoom/roomOwner';
 import { CHAT_THREAD_KEY } from './useChatThread';
 import { chatPollInterval, useChatRealtime } from './chatRealtime';
 
@@ -190,10 +189,9 @@ export function useInviteMembers() {
 export function useLeaveRoom() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, userId, userName, nameOf }: { roomId: string; userId: string; userName: string; nameOf: (id: string) => string }) => {
+    mutationFn: async ({ roomId, userId, userName }: { roomId: string; userId: string; userName: string }) => {
       await postRoomNotice(roomId, `${userName}님이 나갔습니다`);
-      const { newOwner } = await chatRoomRepo.leave(roomId, userId);
-      await noteNewOwner(roomId, newOwner, nameOf);
+      await chatRoomRepo.leave(roomId, userId);
       // 업무는 그대로 둔다 — 방을 나가도 보낸 업무·받은 업무는 남는다
     },
     onSuccess: () => {
@@ -204,44 +202,22 @@ export function useLeaveRoom() {
 }
 
 /**
- * 단체방 내보내기 — 방장과 관리자(canKickMember).
+ * 단체방 내보내기 — 참여자 누구나와 관리자, 부서방은 관리자(canKickMember).
  * 초대·이름 변경과 같이 "○○님이 △△님을 내보냈습니다" 시스템 메시지를 남긴다. 대화는 보존.
  */
 export function useKickMember() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, targetId, targetName, kicker, nameOf }: { roomId: string; targetId: string; targetName: string; kicker: { id: string; name: string; isAdmin: boolean }; nameOf: (id: string) => string }) => {
-      const { newOwner } = await chatRoomRepo.kick(roomId, kicker, targetId);
+    mutationFn: async ({ roomId, targetId, targetName, kicker }: { roomId: string; targetId: string; targetName: string; kicker: { id: string; name: string; isAdmin: boolean } }) => {
+      await chatRoomRepo.kick(roomId, kicker, targetId);
       // 내보내진 사람의 업무도 그대로 둔다(방을 나가도 업무는 남는다)
       // 이미 내보냈다 — 안내 한 줄이 실패해도 실패로 알리지 않는다
       await postRoomNotice(roomId, `${kicker.name}님이 ${targetName}님을 내보냈습니다`).catch((e) => console.warn('[chat] 내보내기 안내 실패', e));
-      await noteNewOwner(roomId, newOwner, nameOf);
     },
     onSuccess: (_data, { roomId }) => {
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
       qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
       qc.invalidateQueries({ queryKey: [CHAT_UNREAD_KEY] });
-    },
-  });
-}
-
-/** 방장이 이어받았으면 대화방에 한 줄 남긴다 — 이미 바뀌었으니 안내가 실패해도 실패로 알리지 않는다 */
-async function noteNewOwner(roomId: string, newOwner: string, nameOf: (id: string) => string): Promise<void> {
-  if (!newOwner) return;
-  await postRoomNotice(roomId, ownerNotice.succeeded(nameOf(newOwner))).catch((e) => console.warn('[chat] 방장 안내 실패', e));
-}
-
-/** 방장 넘기기 — 방장 본인과 관리자(canTransferOwner). "○○님이 방장을 △△님에게 넘겼습니다" 를 남긴다. */
-export function useTransferOwner() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ roomId, targetId, targetName, actor }: { roomId: string; targetId: string; targetName: string; actor: { id: string; name: string; isAdmin: boolean } }) => {
-      await chatRoomRepo.transferOwner(roomId, actor, targetId);
-      await postRoomNotice(roomId, targetId === actor.id ? ownerNotice.taken(actor.name) : ownerNotice.passed(actor.name, targetName)).catch((e) => console.warn('[chat] 방장 안내 실패', e));
-    },
-    onSuccess: (_data, { roomId }) => {
-      qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
-      qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
     },
   });
 }
