@@ -396,8 +396,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
               <X size={13} />
             </button>
           )}
+          <RoomFilterButton lf={lf} />
         </div>
-        <RoomFilterButton lf={lf} />
         <TicketsButton
           count={ticketCount}
           on={ticketScope !== null}

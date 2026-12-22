@@ -1,7 +1,7 @@
 import { MOBILE_FRAME } from '@/shared/ui/mobileFrame';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { Funnel, X } from 'lucide-react';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { ROOM_FILTERS, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { ROOM_ROLES, ROOM_ROLE_LABEL } from '@/domain/chatRoom/projectRoles';
@@ -23,7 +23,7 @@ import { useProjectRoles } from '@/features/chat/useProjectRoles';
 import type { ProjectSearch } from '@/features/chat/ProjectSearch';
 
 /**
- * 메신저 목록 필터 — 검색창 오른쪽 [필터] 단추로 여는 창, 켠 조건은 목록 위 한 줄(PC 는 ✕ 칩, 휴대폰은 'N개 [자세히 보기]').
+ * 메신저 목록 필터 — 검색창 안 깔때기 단추로 여는 창, 켠 조건은 목록 위 한 줄(PC 는 ✕ 칩, 휴대폰은 'N개 [자세히 보기]').
  * 보기(전체·대화·과제)는 목록 위 탭과 같은 값이다. 규칙은 domain/chatRoom/listFilter.
  * PC(MessengerPanel)·휴대폰(MobileChatList) 공용.
  */
@@ -92,7 +92,7 @@ export function useRoomListFilter(me: string, shownRooms: ChatRoom[], search: Pr
 
 export type RoomListFilter = ReturnType<typeof useRoomListFilter>;
 
-/** 검색창 오른쪽 [필터] 단추 — 켠 조건 수를 붙인다 */
+/** 검색창 안 오른쪽 끝 깔때기 단추 — 켜면 파랗게, 켠 조건 수를 붙인다 */
 export function RoomFilterButton({ lf, mobile = false }: { lf: RoomListFilter; mobile?: boolean }) {
   const n = lf.conds.length;
   return (
@@ -101,12 +101,12 @@ export function RoomFilterButton({ lf, mobile = false }: { lf: RoomListFilter; m
       onClick={() => lf.setPanelOpen(true)}
       title="필터"
       aria-label={n ? `필터 ${n}개 켜짐` : '필터'}
-      className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-full ${n ? 'bg-[#4ea8de] text-white' : `bg-black/5 text-ink2 ${mobile ? 'active:bg-black/10' : 'hover:bg-black/10'}`}`}
+      className={`relative -my-1 -mr-1.5 grid h-7 shrink-0 place-items-center rounded-full ${n ? 'min-w-7 gap-0.5 bg-[#4ea8de] px-2 text-white' : `w-7 text-ink3 ${mobile ? 'active:bg-black/10' : 'hover:bg-black/10 hover:text-ink2'}`}`}
     >
-      <SlidersHorizontal size={15} />
-      {n > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full border border-white bg-[#e0483b] px-1 text-[0.5625rem] font-extrabold text-white">{n}</span>
-      )}
+      <span className="flex items-center gap-0.5">
+        <Funnel size={14} />
+        {n > 0 && <b className="text-[0.6875rem] font-extrabold">{n}</b>}
+      </span>
     </button>
   );
 }

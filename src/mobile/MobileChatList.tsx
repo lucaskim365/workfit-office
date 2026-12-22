@@ -172,8 +172,8 @@ export default function MobileChatList() {
             placeholder="이름, 채팅방, 과제번호 검색"
             className="w-full bg-transparent text-[0.78125rem] text-ink outline-none placeholder:text-ink3"
           />
+          <RoomFilterButton mobile lf={lf} />
         </div>
-        <RoomFilterButton mobile lf={lf} />
         <button
           onClick={() => setTicketBoxOpen(true)}
           title="내 업무"
