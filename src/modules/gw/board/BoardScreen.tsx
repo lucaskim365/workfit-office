@@ -43,6 +43,7 @@ function getBoardIcon(boardId: string, size = 16, className = '') {
     case 'event':
       return <PartyPopper size={size} className={className} />;
     case 'rule':
+    case 'rule-lumifab':
       return <ScrollText size={size} className={className} />;
     case 'archive':
       return <FolderArchive size={size} className={className} />;
@@ -296,7 +297,7 @@ export default function BoardScreen() {
             desc="공식 정보 및 사내 공지를 열람합니다."
             items={BOARDS.map((b) => ({
               id: b.id,
-              icon: b.id === 'notice' ? '📢' : b.id === 'event' ? '🎉' : b.id === 'rule' ? '📜' : '📁',
+              icon: b.id === 'notice' ? '📢' : b.id === 'event' ? '🎉' : b.id === 'rule' || b.id === 'rule-lumifab' ? '📜' : '📁',
               label: b.name,
               badge: b.id === 'notice' ? '필독' : undefined,
               badgeTone: 'amber' as const,

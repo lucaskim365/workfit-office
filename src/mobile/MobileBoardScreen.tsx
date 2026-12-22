@@ -25,7 +25,7 @@ import { usePermission } from '@/features/auth/usePermission';
 import { downloadFile } from '@/shared/lib/download';
 import MobileCommonHeader from './MobileCommonHeader';
 
-type BoardCategory = 'ALL' | 'notice' | 'event' | 'rule' | 'archive';
+type BoardCategory = 'ALL' | 'notice' | 'event' | 'rule' | 'rule-lumifab' | 'archive';
 type SelectedFile = { id: string; file: File };
 
 const CATEGORIES: { id: BoardCategory; label: string; icon: string }[] = [
@@ -33,6 +33,7 @@ const CATEGORIES: { id: BoardCategory; label: string; icon: string }[] = [
   { id: 'notice', label: '공지사항', icon: '📢' },
   { id: 'event', label: '경조사', icon: '🎉' },
   { id: 'rule', label: '사내규정', icon: '📜' },
+  { id: 'rule-lumifab', label: '사내규정(루미팹)', icon: '📜' },
   { id: 'archive', label: '자료실', icon: '📁' },
 ];
 
@@ -217,6 +218,8 @@ export default function MobileBoardScreen() {
         return { label: '경조사', icon: <PartyPopper size={12} className="text-amber-500" />, badge: 'bg-amber-500/10 text-amber-600' };
       case 'rule':
         return { label: '사내규정', icon: <ScrollText size={12} className="text-blue-500" />, badge: 'bg-blue-500/10 text-blue-600' };
+      case 'rule-lumifab':
+        return { label: '사내규정(루미팹)', icon: <ScrollText size={12} className="text-indigo-500" />, badge: 'bg-indigo-500/10 text-indigo-600' };
       case 'archive':
         return { label: '자료실', icon: <FileText size={12} className="text-teal" />, badge: 'bg-teal/10 text-teal' };
       default:
@@ -385,6 +388,7 @@ export default function MobileBoardScreen() {
                     { id: 'notice' as const, label: '📢 공지사항' },
                     { id: 'event' as const, label: '🎉 경조사' },
                     { id: 'rule' as const, label: '📜 사내규정' },
+                    { id: 'rule-lumifab' as const, label: '📜 사내규정(루미팹)' },
                     { id: 'archive' as const, label: '📁 자료실' },
                   ].map((cat) => (
                     <button
