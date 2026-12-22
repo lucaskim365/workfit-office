@@ -210,13 +210,12 @@ function Row({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** 구역 — '대화 ───' / '과제 ───'. 지금 보기에서 못 쓰면 흐리게, 누를 수 없게 */
-function Group({ title, on, offText, children }: { title: string; on: boolean; offText: string; children: ReactNode }) {
+function Group({ title, on, children }: { title: string; on: boolean; children: ReactNode }) {
   return (
     <div className="mb-1">
       <div className="mb-2 mt-1 flex items-center gap-2">
         <span className="text-[0.75rem] font-extrabold text-ink2">{title}</span>
         <span className="h-px flex-1 bg-border" />
-        {!on && <span className="text-[0.6875rem] text-ink3">{offText}</span>}
       </div>
       <div aria-disabled={!on} inert={!on} className={on ? '' : 'pointer-events-none opacity-40'}>
         {children}
@@ -262,7 +261,7 @@ export function RoomFilterPanel({ lf, search, count, mobile = false }: { lf: Roo
           </select>
         </section>
 
-        <Group title="대화" on={talkSectionOn(tab)} offText="[과제]를 보는 중에는 쓸 수 없어요">
+        <Group title="대화" on={talkSectionOn(tab)}>
           <Row title="종류">
             <Pick on={!kind} onClick={() => setKind('')}>전체</Pick>
             {TALK_KINDS.map((k) => (
@@ -272,7 +271,7 @@ export function RoomFilterPanel({ lf, search, count, mobile = false }: { lf: Roo
         </Group>
 
         {hasProjectRooms && (
-          <Group title="과제" on={projectSectionOn(tab)} offText="[대화]를 보는 중에는 쓸 수 없어요">
+          <Group title="과제" on={projectSectionOn(tab)}>
             {years.length > 0 && (
               <Row title="사업 연도">
                 <Pick on={!project.year} onClick={() => setProject({ ...project, year: '' })}>전체</Pick>
@@ -290,7 +289,7 @@ export function RoomFilterPanel({ lf, search, count, mobile = false }: { lf: Roo
             {detail.person && (
               <Row title={`${who} 님의 역할`}>
                 <Pick on={!detail.personRole} onClick={() => setDetail({ ...detail, personRole: '' })}>전체</Pick>
-                {ROOM_ROLES.map((r) => (
+                {ROOM_ROLES.filter((r) => r !== 'head').map((r) => ( // 본부장은 어느 방에서나 본부장이라 고를 것이 없다
                   <Pick key={r} on={detail.personRole === r} onClick={() => setDetail({ ...detail, personRole: r })}>{ROOM_ROLE_LABEL[r]}</Pick>
                 ))}
               </Row>

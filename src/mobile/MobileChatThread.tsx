@@ -33,7 +33,8 @@ import { ChatComposer } from '@/features/chat/ChatComposer';
 import { TicketMark } from '@/features/chat/tickets/TicketMark';
 import { TicketRegisterModal } from '@/features/chat/tickets/TicketRegisterModal';
 import { useChatTickets, useDeleteMessageConfirm } from '@/features/chat/tickets/useChatTickets';
-import { registerBlock } from '@/domain/chatTicket/rules';
+import { isOpenTicket, registerBlock } from '@/domain/chatTicket/rules';
+import type { ChatTicket } from '@/domain/chatTicket/schema';
 import { ProjectInfoBar } from '@/features/chat/tickets/ProjectInfoBar';
 import { TicketBox, useOpenTicketCount } from '@/features/chat/tickets/TicketBox';
 import { OutboxBubbles } from '@/features/chat/OutboxBubbles';
@@ -80,6 +81,8 @@ export default function MobileChatThread() {
   const meName = user!.name;
   /** 업무로 등록할 메시지 — 메시지를 길게 눌러 [업무로 등록] */
   const [ticketFor, setTicketFor] = useState<ChatMessage | null>(null);
+  /** 고칠 업무 — 내가 보낸 업무 메시지를 길게 눌러 [업무 수정](업무 창의 수정과 같은 창) */
+  const [ticketEdit, setTicketEdit] = useState<ChatTicket | null>(null);
   const { data: tickets = [] } = useChatTickets();
   const isAdmin = Boolean(isSuperAdmin);
 
@@ -617,6 +620,7 @@ export default function MobileChatThread() {
         />
       )}
       {ticketFor && room && <TicketRegisterModal message={ticketFor} room={room} me={me} meName={meName} variant="sheet" onClose={() => setTicketFor(null)} />}
+      {ticketEdit && room && <TicketRegisterModal ticket={ticketEdit} room={room} me={me} meName={meName} variant="sheet" onClose={() => setTicketEdit(null)} />}
 
       {viewer && <ImageViewer attachments={viewer.attachments} initialIdx={viewer.initialIdx} saveAll={viewer.saveAll} onClose={() => setViewer(null)} />}
       {menuOpen && <MobileActionSheet title={room?.name} actions={menuActions} onClose={() => setMenuOpen(false)} />}
@@ -736,6 +740,21 @@ export default function MobileChatThread() {
                   업무로 등록
                 </button>
               )}
+              {/* 내가 보낸 업무 — 끝나기 전이면 받는 사람·기한·중요 표시를 고친다 */}
+              {(() => {
+                const t = tickets.find((x) => x.messageId === sheetMessage.id);
+                return t && t.issuerId === me && isOpenTicket(t) ? (
+                  <button
+                    onClick={() => {
+                      setTicketEdit(t);
+                      setSheetMessage(null);
+                    }}
+                    className="w-full py-3.5 text-center text-[0.875rem] font-semibold border-b border-black/5 text-[#2279ac] active:bg-black/5"
+                  >
+                    업무 수정
+                  </button>
+                ) : null;
+              })()}
               {sheetMessage.senderId === me && sheetMessage.type === 'text' && (
                 <button
                   onClick={() => {

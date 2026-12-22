@@ -25,7 +25,8 @@ import { TicketMark } from '@/features/chat/tickets/TicketMark';
 import { RegisterTicketButton } from '@/features/chat/tickets/RegisterTicketButton';
 import { TicketRegisterModal } from '@/features/chat/tickets/TicketRegisterModal';
 import { useDeleteMessageConfirm, useTicketOfMessage } from '@/features/chat/tickets/useChatTickets';
-import { registerBlock } from '@/domain/chatTicket/rules';
+import { isOpenTicket, registerBlock } from '@/domain/chatTicket/rules';
+import type { ChatTicket } from '@/domain/chatTicket/schema';
 import { TicketSidePanel, useDefaultTicketScope, useOpenTicketCount, type TicketScope } from '@/features/chat/tickets/TicketBox';
 import { ProjectInfoBar } from '@/features/chat/tickets/ProjectInfoBar';
 import { OutboxBubbles } from '@/features/chat/OutboxBubbles';
@@ -830,6 +831,8 @@ function MessengerThread({
   const [showFileBox, setShowFileBox] = useState(false);
   /** 업무로 등록할 메시지 — 메시지 메뉴의 [업무로 등록] */
   const [ticketFor, setTicketFor] = useState<ChatMessage | null>(null);
+  /** 고칠 업무 — 내가 보낸 업무 메시지 메뉴의 [업무 수정](업무 창의 수정과 같은 창) */
+  const [ticketEdit, setTicketEdit] = useState<ChatTicket | null>(null);
   /** 파일함 — 안 받은 옛 메시지의 파일까지(열었을 때 서버에서 받는다. 받기 전엔 받아 둔 것으로) */
   const { data: fileMessages } = useRoomFiles(room.id, showFileBox);
 
@@ -1467,6 +1470,7 @@ function MessengerThread({
       {/* 사진 크게 보기 — 대화 화면 바깥에 둔다(안에 두면 파일함을 연 동안엔 그려지지 않아, 파일함을 닫아야 사진이 떴다) */}
       {viewer && <ImageViewer attachments={viewer.attachments} initialIdx={viewer.initialIdx} saveAll={viewer.saveAll} onClose={() => setViewer(null)} />}
       {ticketFor && <TicketRegisterModal message={ticketFor} room={room} me={me} meName={meName} variant="dialog" onClose={() => setTicketFor(null)} />}
+      {ticketEdit && <TicketRegisterModal ticket={ticketEdit} room={room} me={me} meName={meName} variant="dialog" onClose={() => setTicketEdit(null)} />}
       {activeMenu && (
         <MessageContextMenuPortal
           activeMenu={activeMenu}
@@ -1477,6 +1481,7 @@ function MessengerThread({
           onForward={(msg) => setForwardMessage(msg)}
           onStartEdit={(msgId) => setEditingMsgId(msgId)}
           onRegisterTicket={isSelfRoom(room) ? undefined : setTicketFor}
+          onEditTicket={setTicketEdit}
           onDownload={(att) => downloadAttachment(att)}
           onDelete={(msg) => void handleDeleteMessage(msg)}
           onShowReadStatus={(msg) => setReadStatusMsgId(msg.id)}
@@ -1574,6 +1579,7 @@ function MessageContextMenuPortal({
   onForward,
   onStartEdit,
   onRegisterTicket,
+  onEditTicket,
   onDownload,
   onDelete,
   onShowReadStatus,
@@ -1587,19 +1593,28 @@ function MessageContextMenuPortal({
   onStartEdit: (msgId: string) => void;
   /** [업무로 등록] — 내가 보낸 메시지에만, 아직 업무가 아닐 때만 보인다. 없으면(나와의 채팅) 메뉴에 두지 않는다 */
   onRegisterTicket?: (m: ChatMessage) => void;
+  /** [업무 수정] — 내가 보낸, 끝나지 않은 업무의 메시지에만 */
+  onEditTicket: (t: ChatTicket) => void;
   onDownload: (att: Attachment) => void;
   onDelete: (m: ChatMessage) => void;
   onShowReadStatus: (m: ChatMessage) => void;
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
-  const hasTicket = !!useTicketOfMessage(activeMenu.m.id);
+  const ticket = useTicketOfMessage(activeMenu.m.id);
   const ticketButton =
-    onRegisterTicket && !hasTicket && !registerBlock(activeMenu.m, me) ? (
+    onRegisterTicket && !ticket && !registerBlock(activeMenu.m, me) ? (
       <button
         onClick={() => { onClose(); onRegisterTicket(activeMenu.m); }}
         className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors text-[#2279ac] cursor-pointer"
       >
         업무로 등록
+      </button>
+    ) : ticket && ticket.issuerId === me && isOpenTicket(ticket) ? (
+      <button
+        onClick={() => { onClose(); onEditTicket(ticket); }}
+        className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors text-[#2279ac] cursor-pointer"
+      >
+        업무 수정
       </button>
     ) : null;
   const readStatusButton = (
