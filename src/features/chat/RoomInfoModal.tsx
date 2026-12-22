@@ -176,7 +176,7 @@ export function RoomInfoModal({
 
   // 사진 끌어 넣기 — 창 어디에 놓아도 된다. 사진을 못 바꾸는 사람이 놓아도 여기서 막는다
   // (안 막으면 뒤의 대화창 입력칸으로 들어가거나, 브라우저가 그 파일을 열어 버린다)
-  const canDropPhoto = access.photo && !pending;
+  const canDropPhoto = access.photo && !pending && !showLog; // 변경 기록을 보는 중에는 받지 않는다
   const [dragging, setDragging] = useState(false);
   const onDragOver = (e: DragEvent) => {
     e.stopPropagation();
@@ -244,6 +244,9 @@ export function RoomInfoModal({
       window.alert('방 이름을 적어 주세요.');
       return;
     }
+    // 과제방 → 일반 대화방: 적어 둔 PL·연도·과제번호·사업구분이 지워진다 — 실수로 누르지 않게 한 번 더
+    const filled = !!room && !!(room.plId || room.midPlId || room.devPlId || room.bizYear || room.projectNo || room.bizPart);
+    if (mode === 'edit' && room?.type === 'project' && kind === 'group' && filled && !window.confirm('일반 대화방으로 바꾸면 적어 둔 PL·사업 연도·과제번호·사업구분이 지워집니다.\n바꿀까요?')) return;
     submittedRef.current = true;
     setAdding(true);
     const part = kind === 'project' ? await typedSubId() : bizPart.trim();
@@ -559,9 +562,6 @@ export function EditRoomInfoModal({
       onClose();
       return;
     }
-    // 과제방 → 일반 대화방: 적어 둔 PL·연도·과제번호·사업구분이 지워진다 — 실수로 누르지 않게 한 번 더
-    const filled = opened.plId || opened.midPlId || opened.devPlId || opened.bizYear || opened.projectNo || opened.bizPart;
-    if (change.kind === 'group' && opened.type === 'project' && filled && !window.confirm('일반 대화방으로 바꾸면 적어 둔 PL·사업 연도·과제번호·사업구분이 지워집니다.\n바꿀까요?')) return;
     try {
       await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, by: { id: me, isAdmin, pick: leadIds ? { headIds, leadIds } : undefined } });
       onClose();
