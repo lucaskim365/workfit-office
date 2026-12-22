@@ -41,7 +41,7 @@ import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal, RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
-import { ROOM_FILTERS, canEditRoomInfo, canKickMember, hasRoomInfo, isGroupLike, isProjectRoom, matchesRoomFilter, projectAvatar, roomAvatar, newRoomAccess, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, canEditRoomInfo, canKickMember, hasRoomInfo, isGroupLike, isProjectRoom, projectAvatar, roomAvatar, newRoomAccess, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
@@ -163,9 +163,9 @@ import { MeTag } from '@/features/chat/MeTag';
 import { RoleTag } from '@/features/chat/RoleTag';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
 import { orderMembers, type RoomRole } from '@/domain/chatRoom/projectRoles';
-import { projectEmptyText, useProjectFilter } from '@/features/chat/ProjectFilterBar';
-import { matchesProjectFilter } from '@/domain/chatRoom/projectFilter';
-import { DetailResultCount, PersonSummaries, ProjectFilterLine, ProjectPeopleLine, useProjectSearch } from '@/features/chat/ProjectSearch';
+import { projectEmptyText } from '@/features/chat/ProjectFilterBar';
+import { ActiveFilterLine, RoomFilterButton, RoomFilterPanel, useRoomListFilter } from '@/features/chat/RoomListFilter';
+import { DetailResultCount, PersonSummaries, ProjectPeopleLine, useProjectSearch } from '@/features/chat/ProjectSearch';
 import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
 
 /** 메신저 패널 — 방 목록 ↔ 대화 뷰 2-state 전환. */
@@ -187,11 +187,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   const { data: users = [] } = useUsers();
   const presenceMap = useAllUserPresences();
   const [q, setQ] = useState('');
-  /** 목록 위 거르기 칩 — 과제방이 하나라도 있을 때만 보인다 */
-  const [roomFilter, setRoomFilter] = useState<RoomFilter>('all');
   const hiddenIds = useHiddenRooms(me);
   const shownRooms = rooms.filter((r) => !hiddenIds.includes(r.id) || (unreadMap[r.id] ?? 0) > 0);
-  const { filter: projectFilter, setFilter: setProjectFilter, years: projectYears } = useProjectFilter(me, shownRooms);
   const projectSearch = useProjectSearch(q, shownRooms);
   /**
    * 업무 창 — 메신저 왼쪽에 붙는 별도 창(목록·대화방 어디서 열어도 같은 창). 범위가 없으면 닫힘.
@@ -207,9 +204,9 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   }, []);
   // 숨긴 과제방만 있으면 칩을 보이지 않는다 / 마지막 과제방이 풀리면 [전체]로 돌아간다
   const hasProjectRooms = shownRooms.some(isProjectRoom);
-  useEffect(() => {
-    if (!hasProjectRooms) setRoomFilter('all');
-  }, [hasProjectRooms]);
+  /** 목록 필터 — 보기(전체·대화·과제 탭) · 사람 · 종류 · 과제 조건. 검색창 오른쪽 [필터]로 연다 */
+  const lf = useRoomListFilter(me, shownRooms, projectSearch, hasProjectRooms);
+  const roomFilter = lf.tab;
   const filterUnread = useMemo(() => unreadByFilter(rooms, unreadMap), [rooms, unreadMap]);
   const openRoom = rooms.find((r) => r.id === openRoomId) ?? null;
 
@@ -295,15 +292,13 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     if (arrived.length > 0) unhideRooms(me, arrived);
   }, [hiddenIds, unreadMap, me]);
 
-  // 검색창 — 방 이름, 과제방은 참여자 이름·과제번호도(낱말마다 모두). [과제]에서는 필터 줄과 사람 카드에서 고른 역할로도 거른다
-  const projectTab = hasProjectRooms && roomFilter === 'project';
+  // 검색창 — 방 이름, 과제방은 참여자 이름·과제번호도(낱말마다 모두). 필터(보기·종류·과제 조건)로 거르고, 고른 사람은 그다음에
+  // (사람 카드는 사람으로 거르기 전의 방에서 센다)
   const searchedRooms = shownRooms
-    .filter((r) => !hasProjectRooms || matchesRoomFilter(r, roomFilter))
-    .filter((r) => !projectTab || (matchesProjectFilter(r, projectFilter, me) && projectSearch.matchesDetail(r)))
+    .filter(lf.matchesBase)
     .filter((r) => projectSearch.matchesSearch(r, getRoomDisplayName(r, me, users)));
-  // 고정한 방을 맨 위로(고정한 순서), 나머지는 최근 대화순 그대로
-  // 사람·역할 조건은 [과제] 탭에서만 건다(다른 탭의 일반 대화방까지 사라지지 않게)
-  const visibleRooms = sortPinnedFirst(sortRooms(searchedRooms.filter((r) => !projectTab || projectSearch.matchesPerson(r)), roomSort, unreadMap), pinnedIds);
+  // 고정한 방을 맨 위로(고정한 순서), 나머지는 고른 정렬(최신순·안읽은순)
+  const visibleRooms = sortPinnedFirst(sortRooms(searchedRooms.filter(lf.matchesPerson), roomSort, unreadMap), pinnedIds);
 
   // 우클릭 메뉴는 바깥을 누르거나 Esc·스크롤하면 닫는다
   useEffect(() => {
@@ -402,6 +397,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             </button>
           )}
         </div>
+        <RoomFilterButton lf={lf} />
         <TicketsButton
           count={ticketCount}
           on={ticketScope !== null}
@@ -430,16 +426,16 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
         </button>
       </div>
 
-      <RoomFilterChips value={roomFilter} onChange={setRoomFilter} unread={filterUnread} chips={hasProjectRooms} sort={roomSort} onSort={(v) => setRoomSort(me, v)} />
-      {hasProjectRooms && roomFilter === 'project' && (
-        <ProjectFilterLine state={{ filter: projectFilter, years: projectYears, onChange: setProjectFilter }} search={projectSearch} count={visibleRooms.length} />
-      )}
+      <RoomFilterChips value={roomFilter} onChange={lf.setTab} unread={filterUnread} chips={hasProjectRooms} sort={roomSort} onSort={(v) => setRoomSort(me, v)} />
+      <ActiveFilterLine lf={lf} />
+      <RoomFilterPanel lf={lf} search={projectSearch} count={visibleRooms.length} />
 
       <div className="menu-scroll flex-1 overflow-y-auto">
-        <PersonSummaries search={projectSearch} rooms={searchedRooms} onPick={() => setRoomFilter('project')} />
-        {projectTab && projectSearch.detailOn && <DetailResultCount count={visibleRooms.length} />}
+        {/* 역할 숫자는 과제 조건 — [대화]를 보고 있었으면 [전체]로 */}
+        <PersonSummaries search={projectSearch} rooms={searchedRooms} onPick={() => { if (lf.tab === 'talk') lf.setTab('all'); }} />
+        {lf.conds.length > 0 && <DetailResultCount count={visibleRooms.length} />}
         {visibleRooms.length === 0 ? (
-          <div className="py-12 text-center text-[0.78125rem] text-ink3">{q.trim() ? '검색 결과가 없습니다.' : roomFilter === 'project' ? (projectSearch.detailOn ? '조건에 맞는 과제방이 없습니다.' : projectEmptyText(projectFilter)) : '개설된 대화방이 없습니다.'}</div>
+          <div className="py-12 text-center text-[0.78125rem] text-ink3">{q.trim() ? '검색 결과가 없습니다.' : lf.conds.length ? '조건에 맞는 방이 없습니다.' : roomFilter === 'project' ? projectEmptyText(lf.filter.project) : '개설된 대화방이 없습니다.'}</div>
         ) : (
           visibleRooms.map((r) => {
             const display = getRoomDisplayName(r, me, users);

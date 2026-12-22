@@ -7,7 +7,7 @@ import { useHiddenRooms, hideRoom as hideRoomFor, unhideRooms } from '@/features
 import { usePinnedRooms, togglePinnedRoom, shiftPinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort } from '@/features/chat/roomSort';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
-import { ROOM_FILTERS, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, roomInfoAccess, matchesRoomFilter, projectAvatar, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, roomInfoAccess, projectAvatar, unreadByFilter } from '@/domain/chatRoom/roomKinds';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { useFailedOutboxRooms } from '@/features/chat/chatOutbox';
 import { usePrefetchChatThread } from '@/features/chat/useChatThread';
@@ -23,9 +23,9 @@ import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { useAuthz } from '@/features/authz/useAuthz';
-import { projectEmptyText, useProjectFilter } from '@/features/chat/ProjectFilterBar';
-import { matchesProjectFilter } from '@/domain/chatRoom/projectFilter';
-import { DetailResultCount, PersonSummaries, ProjectFilterLine, ProjectPeopleLine, useProjectSearch } from '@/features/chat/ProjectSearch';
+import { projectEmptyText } from '@/features/chat/ProjectFilterBar';
+import { ActiveFilterLine, RoomFilterButton, RoomFilterPanel, useRoomListFilter } from '@/features/chat/RoomListFilter';
+import { PersonSummaries, ProjectPeopleLine, useProjectSearch } from '@/features/chat/ProjectSearch';
 import { RoomTag } from '@/features/chat/RoomTag';
 import { TicketBox } from '@/features/chat/tickets/TicketBox';
 import { useChatTickets } from '@/features/chat/tickets/useChatTickets';
@@ -67,11 +67,8 @@ export default function MobileChatList() {
   const pressMove = (e: ReactPointerEvent) => {
     if (Math.abs(e.clientX - press.current.x) > 10 || Math.abs(e.clientY - press.current.y) > 10) pressEnd();
   };
-  /** 목록 위 거르기 칩 — 과제방이 하나라도 있을 때만 보인다 */
-  const [roomFilter, setRoomFilter] = useState<RoomFilter>('all');
   const hiddenIds = useHiddenRooms(me);
   const shownRooms = rooms.filter((r) => !hiddenIds.includes(r.id) || (unread[r.id] ?? 0) > 0);
-  const { filter: projectFilter, setFilter: setProjectFilter, years: projectYears } = useProjectFilter(me, shownRooms);
   const projectSearch = useProjectSearch(q, shownRooms);
   /** 내 업무 창 — 받은 업무 중 끝나지 않은 수를 단추에 */
   const [ticketBoxOpen, setTicketBoxOpen] = useState(false);
@@ -79,9 +76,9 @@ export default function MobileChatList() {
   const myOpenTickets = allTickets.filter((t) => inBox(t, 'received', me) && isPending(t, 'received', me)).length;
   // 숨긴 과제방만 있으면 칩을 보이지 않는다 / 마지막 과제방이 풀리면 [전체]로 돌아간다
   const hasProjectRooms = shownRooms.some(isProjectRoom);
-  useEffect(() => {
-    if (!hasProjectRooms) setRoomFilter('all');
-  }, [hasProjectRooms]);
+  /** 목록 필터 — 보기(전체·대화·과제 탭) · 사람 · 종류 · 과제 조건. 검색창 오른쪽 [필터]로 연다(PC 와 같은 규칙) */
+  const lf = useRoomListFilter(me, shownRooms, projectSearch, hasProjectRooms);
+  const roomFilter = lf.tab;
   const filterUnread = useMemo(() => unreadByFilter(rooms, unread), [rooms, unread]);
 
   // 상단 고정 — 웹 메신저와 같은 저장소(features/chat/pinnedRooms)
@@ -127,14 +124,13 @@ export default function MobileChatList() {
 
   const kw = q.trim().toLowerCase();
 
-  // 검색창 — 방 이름, 과제방은 참여자 이름·과제번호도(낱말마다 모두). [과제]에서는 필터 줄과 사람 카드에서 고른 역할로도 거른다
-  const projectTab = hasProjectRooms && roomFilter === 'project';
+  // 검색창 — 방 이름, 과제방은 참여자 이름·과제번호도(낱말마다 모두). 필터(보기·종류·과제 조건)로 거르고, 고른 사람은 그다음에
+  // (사람 카드는 사람으로 거르기 전의 방에서 센다)
   const searched = shownRooms
-    .filter((r) => !hasProjectRooms || matchesRoomFilter(r, roomFilter))
-    .filter((r) => !projectTab || (matchesProjectFilter(r, projectFilter, me) && projectSearch.matchesDetail(r)))
+    .filter(lf.matchesBase)
     .map((r) => ({ ...r, displayName: getRoomDisplayName(r, me, users) }))
     .filter((r) => projectSearch.matchesSearch(r, r.displayName));
-  const named = searched.filter((r) => !projectTab || projectSearch.matchesPerson(r));
+  const named = searched.filter(lf.matchesPerson);
   const byRecent = [...named].sort((a, b) => {
     const at = a.lastMessage?.at ? new Date(a.lastMessage.at).getTime() : 0;
     const bt = b.lastMessage?.at ? new Date(b.lastMessage.at).getTime() : 0;
@@ -177,6 +173,7 @@ export default function MobileChatList() {
             className="w-full bg-transparent text-[0.78125rem] text-ink outline-none placeholder:text-ink3"
           />
         </div>
+        <RoomFilterButton mobile lf={lf} />
         <button
           onClick={() => setTicketBoxOpen(true)}
           title="내 업무"
@@ -214,7 +211,7 @@ export default function MobileChatList() {
                 type="button"
                 role="tab"
                 aria-selected={on}
-                onClick={() => setRoomFilter(f.key)}
+                onClick={() => lf.setTab(f.key)}
                 className={`flex items-center gap-1 rounded-full border px-3.5 py-1.5 chat-text-[0.75rem] font-semibold ${on ? 'border-[#4ea8de] bg-[#4ea8de] text-white' : 'border-black/10 bg-white text-ink2 active:bg-black/5'}`}
               >
                 {f.label}
@@ -242,15 +239,14 @@ export default function MobileChatList() {
           ))}
         </div>
       </div>
-      {hasProjectRooms && roomFilter === 'project' && (
-        <ProjectFilterLine mobile state={{ filter: projectFilter, years: projectYears, onChange: setProjectFilter }} search={projectSearch} count={sortedRooms.length} />
-      )}
+      <ActiveFilterLine mobile lf={lf} count={sortedRooms.length} />
+      <RoomFilterPanel mobile lf={lf} search={projectSearch} count={sortedRooms.length} />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <PersonSummaries mobile search={projectSearch} rooms={searched} onPick={() => setRoomFilter('project')} />
-        {projectTab && projectSearch.detailOn && <DetailResultCount mobile count={sortedRooms.length} />}
+        {/* 역할 숫자는 과제 조건 — [대화]를 보고 있었으면 [전체]로 */}
+        <PersonSummaries mobile search={projectSearch} rooms={searched} onPick={() => { if (lf.tab === 'talk') lf.setTab('all'); }} />
         {sortedRooms.length === 0 && (
-          <div className="py-16 text-center chat-text-[0.75rem] text-ink3">{kw ? '검색 결과가 없습니다.' : projectTab ? (projectSearch.detailOn ? '조건에 맞는 과제방이 없습니다.' : projectEmptyText(projectFilter)) : '대화방이 없습니다.'}</div>
+          <div className="py-16 text-center chat-text-[0.75rem] text-ink3">{kw ? '검색 결과가 없습니다.' : lf.conds.length ? '조건에 맞는 방이 없습니다.' : roomFilter === 'project' ? projectEmptyText(lf.filter.project) : '대화방이 없습니다.'}</div>
         )}
         {sortedRooms.map((r) => {
           const n = unread[r.id] ?? 0;

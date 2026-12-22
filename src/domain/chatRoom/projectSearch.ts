@@ -132,12 +132,6 @@ export function bizSubChoices(rooms: Pick<ChatRoom, 'type' | 'bizPart'>[], cats:
   return [...base, ...rest];
 }
 
-/** 상세 검색에서 고를 사람 — 과제방 참여자(users.id), 이름 순. 이름을 모르는 사람은 뺀다 */
-export function personChoices(rooms: Pick<ChatRoom, 'type' | 'members'>[], nameOf: (id: string) => string): string[] {
-  const ids = new Set<string>();
-  for (const r of rooms) if (isProjectRoom(r)) for (const id of r.members) if (nameOf(id)) ids.add(id);
-  return [...ids].sort((a, b) => byKo(nameOf(a), nameOf(b)));
-}
 
 /** 목록 방 이름 아래 담당자 줄의 한 칸 — id 가 비면 '미지정' */
 export interface PeopleEntry {

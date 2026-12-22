@@ -15,7 +15,6 @@ import {
   matchesProjectDetail,
   matchesRoomSearch,
   missingPlRoles,
-  personChoices,
   personRoleCounts,
   projectPeopleLine,
   searchTokens,
@@ -127,7 +126,6 @@ test('상세 검색 — 특정 사람이 특정 역할인 방(예: 박준호가 
   assert.ok(matchesProjectDetail(project({ devPlId: 'L' }), { ...asDev, personRole: '' }, heads), '역할을 안 고르면 있기만 하면');
   assert.ok(!matchesProjectDetail(project({ members: ['H'] }), { ...asDev, personRole: '' }, heads), '없는 방');
   assert.ok(matchesProjectDetail(project({ members: ['H', 'B'] }), { ...PROJECT_DETAIL_ALL, person: 'B', personRole: 'head' }, heads), '본부장');
-  assert.deepEqual(personChoices([project({ members: ['P', 'H', 'X'] })], nameOf), ['P', 'H'], '이름 순, 모르는 사람 빼고');
 });
 
 test('사업구분 두 단계 — 상위로 거르면 하위 모두, 하위를 고르면 그것만', () => {
