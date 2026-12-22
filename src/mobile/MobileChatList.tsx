@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Pin, MessageSquare, ClipboardList } from 'lucide-react';
+import { Search, Pin, MessageSquare, ClipboardList, X } from 'lucide-react';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useOpenSelfRoom } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom as hideRoomFor, unhideRooms } from '@/features/chat/hiddenRooms';
@@ -179,6 +179,11 @@ export default function MobileChatList() {
             placeholder="이름, 대화방, 과제번호 검색"
             className="w-full bg-transparent text-[0.78125rem] text-ink outline-none placeholder:text-ink3"
           />
+          {q && (
+            <button type="button" onClick={() => setQ('')} aria-label="검색어 지우기" className="-my-1.5 grid h-8 w-6 shrink-0 place-items-center text-ink3 active:text-ink">
+              <X size={15} />
+            </button>
+          )}
           <RoomFilterButton mobile lf={lf} />
           <NameSuggestMenu mobile s={nameSuggest} />
         </div>

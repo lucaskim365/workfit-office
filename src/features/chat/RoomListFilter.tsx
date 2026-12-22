@@ -1,5 +1,5 @@
 import { MOBILE_FRAME } from '@/shared/ui/mobileFrame';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Funnel, X } from 'lucide-react';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
@@ -23,6 +23,7 @@ import {
 import { useProjectFilter } from '@/features/chat/ProjectFilterBar';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
 import type { ProjectSearch } from '@/features/chat/ProjectSearch';
+import { modalStack } from '@/shared/ui/modalStack';
 
 /**
  * 메신저 목록 필터 — 검색창 안 깔때기 단추로 여는 창, 켠 조건은 목록 위 한 줄(PC 는 ✕ 칩, 휴대폰은 'N개 [자세히 보기]').
@@ -115,10 +116,10 @@ export function RoomFilterButton({ lf, mobile = false }: { lf: RoomListFilter; m
       onClick={() => lf.setPanelOpen(true)}
       title="필터"
       aria-label={n ? `필터 ${n}개 켜짐` : '필터'}
-      className={`relative -my-1 -mr-1.5 grid h-7 shrink-0 place-items-center rounded-full ${n ? 'min-w-7 gap-0.5 bg-[#4ea8de] px-2 text-white' : `w-7 text-ink3 ${mobile ? 'active:bg-black/10' : 'hover:bg-black/10 hover:text-ink2'}`}`}
+      className={`relative -mr-1.5 grid shrink-0 place-items-center rounded-full ${mobile ? '-my-1.5 h-8' : '-my-1 h-7'} ${n ? `${mobile ? 'min-w-8' : 'min-w-7'} gap-0.5 bg-[#4ea8de] px-2 text-white` : `text-ink3 ${mobile ? 'w-8 active:bg-black/10' : 'w-7 hover:bg-black/10 hover:text-ink2'}`}`}
     >
       <span className="flex items-center gap-0.5">
-        <Funnel size={14} />
+        <Funnel size={mobile ? 16 : 14} />
         {n > 0 && <b className="text-[0.6875rem] font-extrabold">{n}</b>}
       </span>
     </button>
@@ -177,6 +178,18 @@ export function ActiveFilterLine({ lf, count, mobile = false }: { lf: RoomListFi
 
 /** PC 는 가운데 창, 휴대폰은 아래에서 올라오는 창 */
 function Sheet({ mobile, label, onClose, children }: { mobile: boolean; label: string; onClose: () => void; children: ReactNode }) {
+  // Esc 로 닫는다 — 다른 창이 위에 겹쳐 있으면 맨 위 창만(글자 조합 중에는 닫지 않는다)
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const id = modalStack.push();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && modalStack.isTop(id)) onCloseRef.current(); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      modalStack.remove(id);
+    };
+  }, []);
   return createPortal(
     <div
       className={`fixed inset-0 z-[999999] flex bg-black/40 ${mobile ? 'flex-col items-center justify-end' : 'items-center justify-center p-4'}`}
