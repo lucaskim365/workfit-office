@@ -280,6 +280,12 @@ export interface CreateRoomInput {
 // 부서방 동기화 마지막 실행 시각 — 접속 때 한 번, 그 뒤 30분마다(isDeptRoomSyncDue)
 let lastDeptSyncAt = 0;
 
+/** 총괄PL·PL 을 고를 때의 규칙 — 본부장(PL 로 고르지 않음)과 총괄PL 대상자(아직 못 읽었으면 null) */
+export interface PlPick {
+  headIds: ReadonlySet<string>;
+  leadIds: ReadonlySet<string> | null;
+}
+
 export const chatRoomRepo = {
   /**
    * 방 목록. memberId 지정 시 그 사용자가 참여한 방만.
@@ -399,12 +405,14 @@ export const chatRoomRepo = {
    * PL(총괄PL·PL·개발PL)은 과제방에서 참여자 중에 한 명씩(비우면 해제), 한 사람은 한 역할만. 일반 대화방으로 바꾸면 PL·사업 연도·과제번호·사업구분도 지운다.
    * 예전 사진 파일은 지우지 않는다. 누가 바꿀 수 있는지는 화면이 roomInfoAccess 로 가리고,
    * by 를 주면 최신 방으로 한 번 더 본다(창을 열어 둔 사이 방에서 나갔을 수 있다). 방을 새로 만들 때는 by 없이 쓴다.
-   * by.pick 을 주면 새로 정한 PL 이 본부장이 아닌지, 총괄PL 이 총괄PL 대상자인지도 본다(화면의 plCandidatesOf 와 같은 규칙).
+   * pick 을 주면 새로 정한 PL 이 본부장이 아닌지, 총괄PL 이 총괄PL 대상자인지도 본다(화면의 plCandidatesOf 와 같은 규칙).
+   * 총괄PL 대상자 목록을 아직 못 읽었으면(leadIds=null) 새 총괄PL 지정은 거절한다. 방을 만들 때도 pick 을 준다.
    */
   async updateInfo(
     id: string,
     info: { name?: string; type?: 'group' | 'project'; photoUrl?: string; pls?: Partial<RoomPls>; bizYear?: string; projectNo?: string; bizPart?: string },
-    by?: { id: string; isAdmin: boolean; pick?: { headIds: ReadonlySet<string>; leadIds: ReadonlySet<string> } },
+    by?: { id: string; isAdmin: boolean },
+    pick?: PlPick,
   ): Promise<void> {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
@@ -445,12 +453,12 @@ export const chatRoomRepo = {
       if (room.bizPart) fields.bizPart = '';
     } else {
       if (assigned.some((m) => !room.members.includes(m))) throw new Error('PL은 이 방 참여자 중에서 지정해 주세요.');
-      const pick = by?.pick;
       if (pick) {
         // 이미 있던 담당은 그대로 두고, 이번에 새로 정한 사람만 본다
         const fresh = PL_ROLES.filter((r) => info.pls?.[r] && info.pls[r] !== pls[r]);
         if (fresh.some((r) => pick.headIds.has(info.pls![r]!))) throw new Error('본부장은 PL로 지정하지 않습니다.');
-        if (fresh.includes('lead') && !pick.leadIds.has(info.pls!.lead!)) throw new Error('총괄PL은 과제방 총괄PL 권한이 있는 사람만 지정할 수 있습니다.');
+        if (fresh.includes('lead') && !pick.leadIds) throw new Error('총괄PL을 고를 수 있는 사람 목록을 아직 읽지 못했습니다. 잠시 뒤 다시 저장해 주세요.');
+        if (fresh.includes('lead') && !pick.leadIds?.has(info.pls!.lead!)) throw new Error('총괄PL은 과제방 총괄PL 권한이 있는 사람만 지정할 수 있습니다.');
       }
       Object.assign(fields, changedPlFields(pls, mergePls(pls, info.pls ?? {})));
       if (info.bizYear !== undefined && info.bizYear !== room.bizYear) {

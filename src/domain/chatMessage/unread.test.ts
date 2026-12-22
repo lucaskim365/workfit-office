@@ -10,7 +10,7 @@ test('남이 보냈고 내가 안 읽은 메시지만 안 읽음으로 센다', 
   assert.equal(isUnreadFor(m({ readBy: ['A', 'B'] }), 'B'), false);
 });
 
-test('안내 한 줄(초대·내보내기·방 정보 변경)은 세지 않는다', () => {
+test('안내 한 줄(초대·나감·내보냄 등 system)은 세지 않는다', () => {
   assert.equal(isUnreadFor(m({ type: 'system', senderId: '', readBy: [] }), 'B'), false);
 });
 

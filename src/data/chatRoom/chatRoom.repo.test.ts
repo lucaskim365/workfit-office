@@ -244,11 +244,14 @@ test('방 정보 저장 — 저장하는 사람을 주면 최신 방으로 권�
 test('방 정보 저장 — pick 을 주면 새로 정한 본부장·총괄PL 비대상자를 거절, 있던 담당은 그대로 둔다', async () => {
   await save({ id: 'RM-PICK', type: 'project', members: ['P1', 'P2', 'P3', 'PH'], createdBy: 'P1' });
   await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P3' } });
-  const by = { id: 'P2', isAdmin: false, pick: { headIds: new Set(['PH']), leadIds: new Set(['P1']) } };
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { mid: 'PH' } }, by), /본부장은/);
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P2' } }, by), /총괄PL 권한/);
-  await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P3', mid: 'P2' } }, by);
-  await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P1' } }, by);
+  const by = { id: 'P2', isAdmin: false };
+  const pick = { headIds: new Set(['PH']), leadIds: new Set(['P1']) };
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { mid: 'PH' } }, by, pick), /본부장은/);
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P2' } }, by, pick), /총괄PL 권한/);
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P1' } }, undefined, { headIds: pick.headIds, leadIds: null }), /아직 읽지 못했습니다/, '대상자 목록을 못 읽었으면 새 총괄PL 은 거절');
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { dev: 'PH' } }, undefined, { headIds: pick.headIds, leadIds: null }), /본부장은/, '방을 만들 때(by 없음)도 본다');
+  await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P3', mid: 'P2' } }, by, { headIds: pick.headIds, leadIds: null });
+  await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P1' } }, by, pick);
   const r = await find('RM-PICK');
   assert.deepEqual([r.plId, r.midPlId], ['P1', 'P2']);
 });

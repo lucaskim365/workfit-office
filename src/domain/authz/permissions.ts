@@ -45,7 +45,7 @@ export const ADMIN_CONSOLE_KEY = 'admin.console';
  * 전 직원에게 주면 누구나 직접 올리는 회사, 몇 사람에게만 주면 결재가 원칙인 회사가 된다.
  */
 export const OUTSIDE_DIRECT_KEY = 'outside.direct';
-/** 과제방의 총괄PL 이 될 수 있는 사람 — 과제방의 PL·사업 연도도 지정한다. 최고 관리자도 따로 받아야 한다(grantedByRole) */
+/** 과제방의 총괄PL 로 고를 수 있는 사람(지정은 그 방 참여자 누구나). 최고 관리자도 따로 받아야 한다(grantedByRole) */
 export const LEAD_PL_KEY = 'messenger.leadPl';
 /** 보기·관리 짝 — 관리는 보기를 포함한다 */
 const pair = (base: string, name: string, area: AuthzAreaId, viewDesc: string, manageDesc: string, extra: Partial<PermissionDef> = {}): PermissionDef[] => [
@@ -77,7 +77,7 @@ export const PERMISSIONS: PermissionDef[] = [
   P({ key: 'survey.use', name: '설문 응답', desc: '사내 설문에 응답한다', area: 'comm' }),
   P({ key: 'survey.manage', name: '설문 만들기', desc: '설문을 만들고 결과를 본다', area: 'comm', implies: ['survey.use'] }),
   P({ key: 'gallery.use', name: '회사 갤러리', desc: '사진을 보고 올린다', area: 'comm' }),
-  P({ key: 'messenger.manage', name: '메신저 관리', desc: '다른 사람이 만든 대화방도 삭제한다', area: 'comm' }),
+  P({ key: 'messenger.manage', name: '메신저 관리', desc: '모든 대화방의 방 정보를 바꾸고 참여자를 내보내며(부서방 포함), 대화방을 삭제한다', area: 'comm' }),
   P({ key: LEAD_PL_KEY, name: '과제방 총괄PL', desc: '메신저 과제방의 총괄PL로 지정될 수 있다(PL 지정은 그 방 참여자 누구나)', area: 'comm' }),
 
   // 일정·자원

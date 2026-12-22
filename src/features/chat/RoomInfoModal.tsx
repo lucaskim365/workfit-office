@@ -563,7 +563,7 @@ export function EditRoomInfoModal({
       return;
     }
     try {
-      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, by: { id: me, isAdmin, pick: leadIds ? { headIds, leadIds } : undefined } });
+      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, by: { id: me, isAdmin }, pick: { headIds, leadIds } });
       onClose();
     } catch (e) {
       window.alert(`방 정보를 저장하지 못했습니다: ${(e as Error)?.message || e}`);

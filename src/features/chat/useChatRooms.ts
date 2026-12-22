@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ROOM_LOG_KEY } from './useRoomLog';
-import { chatRoomRepo, type CreateRoomInput } from '@/data/chatRoom/chatRoom.repo';
+import { chatRoomRepo, type CreateRoomInput, type PlPick } from '@/data/chatRoom/chatRoom.repo';
+import { usePlCandidateRules } from './useProjectRoles';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
 import { fileStorage } from '@/shared/lib/storage';
 import { dataUrlToBlob, resizeImage } from '@/features/user/useUploadAvatar';
@@ -89,6 +90,7 @@ async function uploadRoomPhoto(roomId: string, file: File): Promise<string> {
 /** 새 단체방·과제방 — 방을 만든 뒤 사진을 올리고 PL·사업 연도·과제번호·사업구분(과제방)을 지정한다. 둘이 실패해도 방은 남고, photoError·plError 로 알린다. */
 export function useCreateGroupRoom() {
   const qc = useQueryClient();
+  const { headIds, leadIds } = usePlCandidateRules();
   return useMutation({
     mutationFn: async ({
       photo,
@@ -110,7 +112,7 @@ export function useCreateGroupRoom() {
       let plError: string | null = null;
       if (input.type === 'project' && (bizYear || projectNo?.trim() || bizPart?.trim() || Object.values(pls ?? {}).some(Boolean))) {
         try {
-          await chatRoomRepo.updateInfo(room.id, { pls, bizYear, projectNo, bizPart });
+          await chatRoomRepo.updateInfo(room.id, { pls, bizYear, projectNo, bizPart }, undefined, { headIds, leadIds });
         } catch (e) {
           plError = (e as Error)?.message || String(e);
         }
@@ -130,7 +132,9 @@ export interface SaveRoomInfoVars {
   /** change.photo === 'set' 일 때 올릴 사진 */
   photoFile?: File | null;
   /** 저장하는 사람 — 저장 직전에 최신 방으로 권한을 다시 본다 */
-  by: { id: string; isAdmin: boolean; pick?: { headIds: ReadonlySet<string>; leadIds: ReadonlySet<string> } };
+  by: { id: string; isAdmin: boolean };
+  /** 총괄PL·PL 고르는 규칙 — 저장소에서도 한 번 더 본다 */
+  pick: PlPick;
 }
 
 /**
@@ -139,7 +143,7 @@ export interface SaveRoomInfoVars {
 export function useSaveRoomInfo() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, change, photoFile, by }: SaveRoomInfoVars) => {
+    mutationFn: async ({ roomId, change, photoFile, by, pick }: SaveRoomInfoVars) => {
       let photoUrl: string | undefined;
       if (change.photo === 'set') {
         if (!photoFile) throw new Error('올릴 사진이 없습니다.');
@@ -153,13 +157,13 @@ export function useSaveRoomInfo() {
         bizYear: change.year,
         projectNo: change.projectNo,
         bizPart: change.bizPart,
-      }, by);
+      }, by, pick);
       // 방 정보를 바꿔도 대화방에는 알리지 않는다(사람이 들고 나는 일만 남긴다)
     },
     onSuccess: (_data, { roomId }) => {
+      // 대화방에는 글을 남기지 않으므로 대화는 다시 읽지 않는다
       qc.invalidateQueries({ queryKey: [ROOM_LOG_KEY, roomId] });
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
-      qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
     },
   });
 }
@@ -205,7 +209,7 @@ export function useLeaveRoom() {
 
 /**
  * 단체방 내보내기 — 참여자 누구나와 관리자, 부서방은 관리자(canKickMember).
- * 초대·이름 변경과 같이 "○○님이 △△님을 내보냈습니다" 시스템 메시지를 남긴다. 대화는 보존.
+ * 초대·나가기와 같이 "○○님이 △△님을 내보냈습니다" 시스템 메시지를 남긴다. 대화는 보존.
  */
 export function useKickMember() {
   const qc = useQueryClient();
