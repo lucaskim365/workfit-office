@@ -166,6 +166,7 @@ import { useProjectRoles } from '@/features/chat/useProjectRoles';
 import { orderMembers, type RoomRole } from '@/domain/chatRoom/projectRoles';
 import { projectEmptyText } from '@/features/chat/ProjectFilterBar';
 import { ActiveFilterLine, RoomFilterButton, RoomFilterPanel, useRoomListFilter } from '@/features/chat/RoomListFilter';
+import { NameSuggestMenu, useNameSuggest } from '@/features/chat/NameSuggest';
 import { DetailResultCount, PersonSummaries, ProjectPeopleLine, useProjectSearch } from '@/features/chat/ProjectSearch';
 import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
 
@@ -207,6 +208,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   const hasProjectRooms = shownRooms.some(isProjectRoom);
   /** 목록 필터 — 보기(전체·대화·과제 탭) · 사람 · 종류 · 과제 조건. 검색창 오른쪽 [필터]로 연다 */
   const lf = useRoomListFilter(me, shownRooms, projectSearch, hasProjectRooms);
+  /** 검색창 이름 자동완성 — 초성·앞글자로 내 대화방의 사람 추천 */
+  const nameSuggest = useNameSuggest(q, setQ, shownRooms, me);
   const roomFilter = lf.tab;
   const filterUnread = useMemo(() => unreadByFilter(rooms, unreadMap), [rooms, unreadMap]);
   const openRoom = rooms.find((r) => r.id === openRoomId) ?? null;
@@ -384,11 +387,12 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     <div className="flex h-full flex-col">
       {/* 검색 + 새 대화 (PWA와 완벽히 동일화) */}
       <div className="flex items-center gap-2 border-b border-border bg-white px-4 py-2.5 select-none">
-        <div className="flex flex-1 items-center gap-2 rounded-full bg-black/5 px-3.5 py-2">
+        <div className="relative flex flex-1 items-center gap-2 rounded-full bg-black/5 px-3.5 py-2">
           <Search size={14} className="shrink-0 text-ink3" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            {...nameSuggest.inputProps}
             placeholder="이름, 채팅방, 과제번호 검색"
             className="w-full bg-transparent text-[0.75rem] text-ink outline-none placeholder:text-ink3"
           />
@@ -398,6 +402,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             </button>
           )}
           <RoomFilterButton lf={lf} />
+          <NameSuggestMenu s={nameSuggest} />
         </div>
         <TicketsButton
           count={ticketCount}

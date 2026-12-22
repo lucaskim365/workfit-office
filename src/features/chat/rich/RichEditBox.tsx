@@ -14,6 +14,13 @@ import {
 } from '@/domain/chatMessage/richBody';
 import { MAX_ATTACHMENT_BYTES, type Attachment, type ChatMessage } from '@/domain/chatMessage/schema';
 import { fmtSize } from '@/mobile/chatUtils';
+import { useAuth } from '@/app/auth/AuthProvider';
+import { isOpenTicket } from '@/domain/chatTicket/rules';
+import type { ChatTicket } from '@/domain/chatTicket/schema';
+import type { ChatRoom } from '@/domain/chatRoom/schema';
+import { useChatRooms } from '@/features/chat/useChatRooms';
+import { useEditTicket, useTicketOfMessage } from '@/features/chat/tickets/useChatTickets';
+import { TicketFieldsView, useTicketFields } from '@/features/chat/tickets/TicketRegisterModal';
 
 /** 수정 창 크기를 맞출 말풍선 크기(px) */
 export interface EditBoxSize {
@@ -47,14 +54,7 @@ interface StagedFile {
  * - fitTo — 수정을 누른 말풍선의 크기. 수정 창을 그 크기로 연다(너무 좁으면 MIN_EDIT_WIDTH).
  * - attachRef — 열려 있는 동안 파일 넣는 함수를 걸어 둔다. 대화 화면 어디에 끌어놓아도 입력창이 아니라 이 수정 창에 들어가게.
  */
-export function RichEditBox({
-  message,
-  onDone,
-  variant = 'desktop',
-  fitTo,
-  members,
-  attachRef,
-}: {
+type EditBoxProps = {
   message: ChatMessage;
   onDone: () => void;
   variant?: 'desktop' | 'mobile';
@@ -62,7 +62,34 @@ export function RichEditBox({
   /** @멘션 후보 — 입력창과 같게 */
   members?: MentionCandidate[];
   attachRef?: MutableRefObject<EditAttach | null>;
-}) {
+};
+
+/**
+ * 내가 보낸, 끝나지 않은 업무의 메시지면 편집기 아래에 업무 칸(받는 사람·기한·중요)을 붙여 [저장] 한 번에 같이 고친다.
+ * 업무를 늦게 읽어 와도 처음 값에서 시작하도록 업무가 정해지면 다시 연다(key).
+ */
+export function RichEditBox(props: EditBoxProps) {
+  const { user } = useAuth();
+  const me = user?.id ?? '';
+  const found = useTicketOfMessage(props.message.id);
+  const ticket = found && found.issuerId === me && isOpenTicket(found) ? found : undefined;
+  const { data: rooms = [] } = useChatRooms(me || undefined);
+  const room = rooms.find((r) => r.id === props.message.roomId);
+  return <EditBox key={ticket?.id ?? 'plain'} {...props} ticket={ticket} room={room} me={me} meName={user?.name ?? ''} />;
+}
+
+function EditBox({
+  message,
+  onDone,
+  variant = 'desktop',
+  fitTo,
+  members,
+  attachRef,
+  ticket,
+  room,
+  me,
+  meName,
+}: EditBoxProps & { ticket?: ChatTicket; room?: ChatRoom; me: string; meName: string }) {
   const editorRef = useRef<ChatRichEditorHandle>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -80,7 +107,9 @@ export function RichEditBox({
   /** 이미 올라가 있는 파일(본문 밖, 사진 아닌 것) 중 남길 것 — 목록에서 X 로 뺀다. 본문 사진은 본문에서 지운다 */
   const [keptFiles, setKeptFiles] = useState<Attachment[]>(() => existing.filter((a) => !isInline(a) && !a.mime.startsWith('image/')));
   const [staged, setStaged] = useState<StagedFile[]>([]);
-  const pending = editRich.isPending || editText.isPending;
+  const tf = useTicketFields({ ticket, room, me });
+  const editTicket = useEditTicket();
+  const pending = editRich.isPending || editText.isPending || editTicket.isPending;
   /** 저장 중 — Ctrl+Enter 를 연달아 눌러도 한 번만(편집기가 잠기기 전에 두 번 들어올 수 있다) */
   const saving = useRef(false);
 
@@ -135,6 +164,10 @@ export function RichEditBox({
       window.alert('메시지가 너무 깁니다. 나누어 보내 주세요.');
       return;
     }
+    if (ticket && !tf.picked.length) {
+      window.alert('받는 사람을 한 명 이상 골라 주세요.');
+      return;
+    }
     saving.current = true;
     try {
       if (plainEdit) {
@@ -150,6 +183,15 @@ export function RichEditBox({
           draft: { doc: draft.doc, pendingImages: draft.pendingImages, files: staged.map((s) => s.file) },
           actorName: message.senderName,
         });
+      }
+      // 업무 칸 — 바뀌었을 때만(메시지 글은 업무 글로 따라간다)
+      if (ticket && tf.changed) {
+        try {
+          await editTicket.mutateAsync({ id: ticket.id, change: tf.editChange(), actor: { id: me, name: meName } });
+        } catch (e) {
+          window.alert(`메시지는 고쳤지만 업무를 고치지 못했습니다: ${e instanceof Error ? e.message : e}`);
+          return;
+        }
       }
       onDone();
     } catch (e) {
@@ -196,6 +238,12 @@ export function RichEditBox({
         <div className="flex flex-wrap gap-1 border-t border-[#bae0ff]/60 pt-1">
           {keptFiles.map((a, i) => fileChip(`k-${a.path ?? a.url}-${i}`, a.name, a.size, () => setKeptFiles((prev) => prev.filter((x) => x !== a))))}
           {staged.map((s) => fileChip(s.id, s.file.name, s.file.size, () => setStaged((prev) => prev.filter((x) => x.id !== s.id))))}
+        </div>
+      )}
+      {ticket && (
+        <div className="border-t border-[#bae0ff]/60 px-0.5 pt-1.5">
+          <div className="mb-1 text-[0.6875rem] font-bold text-[#2279ac]">업무</div>
+          <TicketFieldsView f={tf} compact />
         </div>
       )}
       <div className="flex items-center justify-between gap-1 text-[0.59375rem]">

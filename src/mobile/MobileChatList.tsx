@@ -25,6 +25,7 @@ import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { useAuthz } from '@/features/authz/useAuthz';
 import { projectEmptyText } from '@/features/chat/ProjectFilterBar';
 import { ActiveFilterLine, RoomFilterButton, RoomFilterPanel, useRoomListFilter } from '@/features/chat/RoomListFilter';
+import { NameSuggestMenu, useNameSuggest } from '@/features/chat/NameSuggest';
 import { PersonSummaries, ProjectPeopleLine, useProjectSearch } from '@/features/chat/ProjectSearch';
 import { RoomTag } from '@/features/chat/RoomTag';
 import { TicketBox } from '@/features/chat/tickets/TicketBox';
@@ -78,6 +79,8 @@ export default function MobileChatList() {
   const hasProjectRooms = shownRooms.some(isProjectRoom);
   /** 목록 필터 — 보기(전체·대화·과제 탭) · 사람 · 종류 · 과제 조건. 검색창 오른쪽 [필터]로 연다(PC 와 같은 규칙) */
   const lf = useRoomListFilter(me, shownRooms, projectSearch, hasProjectRooms);
+  /** 검색창 이름 자동완성 — 초성·앞글자로 내 대화방의 사람 추천 */
+  const nameSuggest = useNameSuggest(q, setQ, shownRooms, me);
   const roomFilter = lf.tab;
   const filterUnread = useMemo(() => unreadByFilter(rooms, unread), [rooms, unread]);
 
@@ -164,15 +167,17 @@ export default function MobileChatList() {
     <div className="flex h-full flex-col" style={{ background: '#f2f8fc', ...chatTextScaleStyle(textSize) }}>
       {/* 검색 + 새 대화 */}
       <div className="flex items-center gap-2 border-b border-black/5 bg-white px-4 py-2.5">
-        <div className="flex flex-1 items-center gap-2 rounded-full bg-black/5 px-3.5 py-2">
+        <div className="relative flex flex-1 items-center gap-2 rounded-full bg-black/5 px-3.5 py-2">
           <Search size={14} className="shrink-0 text-ink3" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            {...nameSuggest.inputProps}
             placeholder="이름, 채팅방, 과제번호 검색"
             className="w-full bg-transparent text-[0.78125rem] text-ink outline-none placeholder:text-ink3"
           />
           <RoomFilterButton mobile lf={lf} />
+          <NameSuggestMenu mobile s={nameSuggest} />
         </div>
         <button
           onClick={() => setTicketBoxOpen(true)}
