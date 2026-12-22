@@ -128,7 +128,8 @@ export function useEditMessage(roomId: string) {
 }
 
 /**
- * 메시지 삭제(모두에게서) — 웹·PWA 공용. 규칙(본인·24시간·일반/사진/파일)은 repo 가
+ * 메시지 삭제(모두에게서) — 웹·PWA 공용. 그 메시지로 등록한 끝나지 않은 업무도 함께 취소한다.
+ * 규칙(본인·24시간·일반/사진/파일)은 repo 가
  * domain/chatMessage/deletion 으로 다시 검사한다. 지운 메시지가 방의 마지막 메시지면
  * 방 목록 미리보기 문구도 바꾼다.
  */
@@ -140,6 +141,12 @@ export function useDeleteMessage(roomId: string) {
       let lastDeleted: ChatMessage | null = null;
       for (const messageId of messageIds) {
         lastDeleted = await chatMessageRepo.deleteMessage(messageId, actor);
+      }
+      // 지운 메시지로 등록한 업무는 취소한다 — 실패해도 메시지 삭제는 된 것으로 둔다
+      try {
+        if (await chatTicketRepo.cancelForMessages(messageIds, actor)) qc.invalidateQueries({ queryKey: ['chatTickets'] });
+      } catch (e) {
+        console.warn('[chat] 지운 메시지의 업무 취소 실패', e);
       }
       if (!lastDeleted) return;
       const room = await chatRoomRepo.get(roomId);

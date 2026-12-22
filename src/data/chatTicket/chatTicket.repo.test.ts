@@ -92,3 +92,25 @@ test('메시지를 고치면 업무 글도 맞춘다 — 업무가 없는 메시
   await say('m-9', '업무 아님');
   assert.equal(await chatTicketRepo.syncText('m-9'), false);
 });
+
+test('메시지를 지우면 그 메시지의 끝나지 않은 업무를 취소한다 — 끝난 업무와 다른 메시지의 업무는 그대로', async () => {
+  await chatRoomRepo.save(chatRoomSchema.parse({ id: 'RM-TK1', name: '과제', type: 'project', members: ['TB', 'TA', 'TC'] }));
+  await say('m-20', '지울 요청');
+  await say('m-21', '이미 끝난 요청');
+  await say('m-22', '남길 요청');
+  const open = await chatTicketRepo.register({ ...base, messageId: 'm-20', assigneeIds: ['TA', 'TC'] });
+  const done = await chatTicketRepo.register({ ...base, messageId: 'm-21' });
+  const keep = await chatTicketRepo.register({ ...base, messageId: 'm-22' });
+  await chatTicketRepo.changeStatus(open.id, 'done', { id: 'TA', name: '사원' });
+  await chatTicketRepo.changeStatus(done.id, 'done', { id: 'TA', name: '사원' });
+
+  assert.equal(await chatTicketRepo.cancelForMessages(['m-20', 'm-21', '없는 메시지'], boss), 1);
+  const all = await chatTicketRepo.listForRooms(['RM-TK1']);
+  const after = (id: string) => all.find((t) => t.id === id)!;
+  assert.equal(after(open.id).status, 'canceled');
+  assert.deepEqual(after(open.id).doneIds, ['TA'], '그사이 완료한 사람 기록은 남긴다');
+  assert.equal(after(done.id).status, 'done', '이미 완료한 업무는 그대로');
+  assert.equal(after(keep.id).status, 'open', '다른 메시지의 업무는 그대로');
+  assert.equal(await chatTicketRepo.cancelForMessages(['m-20'], boss), 0, '다시 불러도 또 취소하지 않는다');
+  assert.equal(await chatTicketRepo.cancelForMessages([], boss), 0);
+});

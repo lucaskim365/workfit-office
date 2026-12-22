@@ -23,7 +23,7 @@ import { ChatComposer, type ChatComposerHandle } from '@/features/chat/ChatCompo
 import { TicketMark } from '@/features/chat/tickets/TicketMark';
 import { RegisterTicketButton } from '@/features/chat/tickets/RegisterTicketButton';
 import { TicketRegisterModal } from '@/features/chat/tickets/TicketRegisterModal';
-import { useTicketOfMessage } from '@/features/chat/tickets/useChatTickets';
+import { useDeleteMessageConfirm, useTicketOfMessage } from '@/features/chat/tickets/useChatTickets';
 import { registerBlock } from '@/domain/chatTicket/rules';
 import { TicketSidePanel, useDefaultTicketScope, useOpenTicketCount, type TicketScope } from '@/features/chat/tickets/TicketBox';
 import { ProjectInfoBar } from '@/features/chat/tickets/ProjectInfoBar';
@@ -690,15 +690,18 @@ function MessengerThread({
   const [infoOpen, setInfoOpen] = useState(false);
   const updateReactions = useUpdateMessageReactions(room.id);
   const deleteMessage = useDeleteMessage(room.id);
+  const deleteConfirm = useDeleteMessageConfirm();
   const handleDeleteMessage = async (msg: ChatMessage) => {
-    if (!window.confirm('이 메시지를 모든 참여자의 화면에서 삭제할까요?\n삭제하면 되돌릴 수 없습니다.')) return;
+    // 한 말풍선에 든 것(사진 여러 장·글+사진)은 함께 지운다
+    const now = new Date();
+    const own = bubbleMessagesOf(processedItems, msg)
+      .filter((m) => canDeleteMessage(m, me, now).allowed)
+      .map((m) => m.id);
+    const messageIds = own.length ? own : [msg.id];
+    // 업무로 등록된 메시지면 업무도 취소된다고 알린다
+    if (!window.confirm(deleteConfirm(messageIds))) return;
     try {
-      // 한 말풍선에 든 것(사진 여러 장·글+사진)은 함께 지운다
-      const now = new Date();
-      const ids = bubbleMessagesOf(processedItems, msg)
-        .filter((m) => canDeleteMessage(m, me, now).allowed)
-        .map((m) => m.id);
-      await deleteMessage.mutateAsync({ messageIds: ids.length ? ids : [msg.id], actor: { id: me, name: meName } });
+      await deleteMessage.mutateAsync({ messageIds, actor: { id: me, name: meName } });
     } catch (err) {
       window.alert(err instanceof Error ? err.message : '삭제에 실패했습니다.');
     }

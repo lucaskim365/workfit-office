@@ -56,6 +56,23 @@ export function useTicketOfMessage(messageId: string): ChatTicket | undefined {
   return data ? byMessage(data).get(messageId) : undefined;
 }
 
+/**
+ * 메시지를 지우기 전에 물어볼 글 — 지울 메시지 중에 끝나지 않은 업무로 등록된 것이 있으면 업무도 취소된다고 알린다.
+ * 캐시만 읽는다(대화방 화면이 이미 업무를 읽고 있다).
+ */
+export function useDeleteMessageConfirm(): (messageIds: readonly string[]) => string {
+  const qc = useQueryClient();
+  const me = useAuth().user?.id ?? '';
+  const { data } = useQuery({ ...ticketsQuery(qc, me), staleTime: Infinity });
+  return (messageIds) => {
+    const map = data ? byMessage(data) : undefined;
+    const open = messageIds.some((id) => map?.get(id)?.status === 'open');
+    return open
+      ? '업무로 등록된 메시지입니다.\n삭제하면 이 업무도 함께 취소되고, 받는 사람에게 취소 알림이 갑니다.\n\n모든 참여자의 화면에서 삭제할까요? 삭제하면 되돌릴 수 없습니다.'
+      : '이 메시지를 모든 참여자의 화면에서 삭제할까요?\n삭제하면 되돌릴 수 없습니다.';
+  };
+}
+
 /** 오늘('YYYY-MM-DD') — 서버 시각 기준(기한 지남 판단) */
 export const ticketToday = (): string => serverNowLocalIso().slice(0, 10);
 

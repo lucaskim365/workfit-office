@@ -180,6 +180,22 @@ export const chatTicketRepo = {
   },
 
   /**
+   * 메시지를 지운 뒤 — 그 메시지로 등록한 끝나지 않은 업무를 취소한다(말을 거뒀으니 요청도 거둔다).
+   * 이미 끝난 업무(완료·취소)는 그대로 둔다. 아직 안 한 받는 사람에게 알린다. 취소한 건수를 돌려준다.
+   */
+  async cancelForMessages(messageIds: readonly string[], actor: { id: string; name: string }): Promise<number> {
+    const ids = [...new Set(messageIds)].filter(Boolean);
+    if (!ids.length) return 0;
+    const open = (await backend.loadWithQueries([Query.equal('messageId', ids)])).filter((t) => ids.includes(t.messageId) && t.status === 'open');
+    const at = serverNowLocalIso();
+    for (const t of open) {
+      await backend.patch(t.id, { status: 'canceled', updatedAt: at, updatedBy: actor.id });
+      for (const userId of pendingAssignees(t)) await notify(userId, '업무를 취소했습니다', t.title, actor.name, t.roomId);
+    }
+    return open.length;
+  },
+
+  /**
    * 방을 나가거나 내보내진 사람 — 그 방의 끝나지 않은 업무에서 받는 사람으로 빼고, 아직 안 한 사람이 없으면 업무를 끝낸다
    * (모두 완료했으면 완료, 받는 사람이 하나도 안 남으면 취소). 대화방에는 아무것도 올리지 않는다.
    */
