@@ -5,6 +5,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useOpenSelfRoom } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom as hideRoomFor, unhideRooms } from '@/features/chat/hiddenRooms';
 import { usePinnedRooms, togglePinnedRoom, shiftPinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
+import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort } from '@/features/chat/roomSort';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
 import { ROOM_FILTERS, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, roomInfoAccess, matchesRoomFilter, projectAvatar, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
@@ -85,6 +86,8 @@ export default function MobileChatList() {
 
   // 상단 고정 — 웹 메신저와 같은 저장소(features/chat/pinnedRooms)
   const pinnedIds = usePinnedRooms(me);
+  /** 목록 정렬 — 최신순·안읽은순(고정한 방은 언제나 맨 위). PC 와 같은 저장 키 */
+  const roomSort = useRoomSort(me);
 
   const leave = useLeaveRoom();
 
@@ -137,7 +140,7 @@ export default function MobileChatList() {
     const bt = b.lastMessage?.at ? new Date(b.lastMessage.at).getTime() : 0;
     return bt - at;
   });
-  const sortedRooms = sortPinnedFirst(byRecent, pinnedIds);
+  const sortedRooms = sortPinnedFirst(sortRooms(byRecent, roomSort, unread), pinnedIds);
 
   const sheetFull = sheetRoom ? rooms.find((r) => r.id === sheetRoom.id) ?? null : null;
   const infoRoom = infoRoomId ? rooms.find((r) => r.id === infoRoomId) ?? null : null;
@@ -199,8 +202,9 @@ export default function MobileChatList() {
         <button onClick={() => nav('/m/new')} title="새 대화" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[1.25rem] leading-none text-white" style={{ background: '#4ea8de' }}>＋</button>
       </div>
 
-      {hasProjectRooms && (
-        <div role="tablist" aria-label="대화방 거르기" className="flex shrink-0 items-center gap-1.5 border-b border-black/5 bg-white px-4 py-2">
+      <div className="flex shrink-0 items-center gap-1.5 border-b border-black/5 bg-white px-4 py-2">
+        {hasProjectRooms && (
+        <div role="tablist" aria-label="대화방 거르기" className="flex items-center gap-1.5">
           {ROOM_FILTERS.map((f) => {
             const on = roomFilter === f.key;
             const n = filterUnread[f.key];
@@ -223,7 +227,21 @@ export default function MobileChatList() {
             );
           })}
         </div>
-      )}
+        )}
+        <div role="group" aria-label="대화방 정렬" className="ml-auto flex items-center rounded-full bg-black/5 p-0.5">
+          {ROOM_SORTS.map((o) => (
+            <button
+              key={o.key}
+              type="button"
+              aria-pressed={roomSort === o.key}
+              onClick={() => setRoomSort(me, o.key)}
+              className={`rounded-full px-2.5 py-1 chat-text-[0.6875rem] font-semibold ${roomSort === o.key ? 'bg-white text-ink shadow-sm' : 'text-ink3 active:text-ink2'}`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      </div>
       {hasProjectRooms && roomFilter === 'project' && (
         <ProjectFilterLine mobile state={{ filter: projectFilter, years: projectYears, onChange: setProjectFilter }} search={projectSearch} count={sortedRooms.length} />
       )}

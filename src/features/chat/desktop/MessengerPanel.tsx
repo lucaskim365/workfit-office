@@ -9,6 +9,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useCreateRoom, useCreateGroupRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useKickMember, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { usePinnedRooms, togglePinnedRoom, movePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
+import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort, type RoomSort } from '@/features/chat/roomSort';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
 import { FileBoxSelectBar, FileBoxSelectToggle, SelectMark, useFileBoxSelection } from '@/features/chat/FileBoxSelect';
@@ -92,10 +93,11 @@ function getRoomDisplayName(room: ChatRoom, me: string, users: any[]): string {
   return u ? `${u.name} ${u.position}` : room.name;
 }
 
-/** 목록 위 거르기 칩 — [전체] [대화] [과제]. 칩마다 안 읽은 메시지 수를 붙인다. */
-function RoomFilterChips({ value, onChange, unread }: { value: RoomFilter; onChange: (v: RoomFilter) => void; unread: Record<RoomFilter, number> }) {
+/** 목록 위 줄 — 거르기 칩 [전체] [대화] [과제](과제방이 있을 때, 칩마다 안 읽은 수)과 오른쪽 끝 정렬 [최신순|안읽은순]. */
+function RoomFilterChips({ value, onChange, unread, chips, sort, onSort }: { value: RoomFilter; onChange: (v: RoomFilter) => void; unread: Record<RoomFilter, number>; chips: boolean; sort: RoomSort; onSort: (v: RoomSort) => void }) {
   return (
-    <div role="tablist" aria-label="대화방 거르기" className="flex shrink-0 items-center gap-1.5 border-b border-border bg-white px-4 py-2 select-none">
+    <div className="flex shrink-0 items-center gap-1.5 border-b border-border bg-white px-4 py-2 select-none">
+      {chips && <div role="tablist" aria-label="대화방 거르기" className="flex items-center gap-1.5">
       {ROOM_FILTERS.map((f) => {
         const on = value === f.key;
         const n = unread[f.key];
@@ -119,6 +121,20 @@ function RoomFilterChips({ value, onChange, unread }: { value: RoomFilter; onCha
           </button>
         );
       })}
+      </div>}
+      <div role="group" aria-label="대화방 정렬" className="ml-auto flex items-center rounded-full bg-black/5 p-0.5">
+        {ROOM_SORTS.map((o) => (
+          <button
+            key={o.key}
+            type="button"
+            aria-pressed={sort === o.key}
+            onClick={() => onSort(o.key)}
+            className={`rounded-full px-2.5 py-0.5 text-[0.65625rem] font-semibold transition-colors ${sort === o.key ? 'bg-white text-ink shadow-sm' : 'text-ink3 hover:text-ink2'}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -236,6 +252,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
 
   /** 상단 고정한 방 — PWA 와 같은 저장 키(같은 브라우저면 함께 보인다) */
   const pinnedIds = usePinnedRooms(me);
+  /** 목록 정렬 — 최신순·안읽은순(고정한 방은 언제나 맨 위) */
+  const roomSort = useRoomSort(me);
   /** 고정한 방 끌어 놓기 — 끄는 방과 놓을 자리(그 방 위·아래 줄 표시) */
   const [dragPinId, setDragPinId] = useState<string | null>(null);
   const [dropPinId, setDropPinId] = useState<string | null>(null);
@@ -285,7 +303,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     .filter((r) => projectSearch.matchesSearch(r, getRoomDisplayName(r, me, users)));
   // 고정한 방을 맨 위로(고정한 순서), 나머지는 최근 대화순 그대로
   // 사람·역할 조건은 [과제] 탭에서만 건다(다른 탭의 일반 대화방까지 사라지지 않게)
-  const visibleRooms = sortPinnedFirst(searchedRooms.filter((r) => !projectTab || projectSearch.matchesPerson(r)), pinnedIds);
+  const visibleRooms = sortPinnedFirst(sortRooms(searchedRooms.filter((r) => !projectTab || projectSearch.matchesPerson(r)), roomSort, unreadMap), pinnedIds);
 
   // 우클릭 메뉴는 바깥을 누르거나 Esc·스크롤하면 닫는다
   useEffect(() => {
@@ -412,9 +430,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
         </button>
       </div>
 
-      {hasProjectRooms && (
-        <RoomFilterChips value={roomFilter} onChange={setRoomFilter} unread={filterUnread} />
-      )}
+      <RoomFilterChips value={roomFilter} onChange={setRoomFilter} unread={filterUnread} chips={hasProjectRooms} sort={roomSort} onSort={(v) => setRoomSort(me, v)} />
       {hasProjectRooms && roomFilter === 'project' && (
         <ProjectFilterLine state={{ filter: projectFilter, years: projectYears, onChange: setProjectFilter }} search={projectSearch} count={visibleRooms.length} />
       )}
