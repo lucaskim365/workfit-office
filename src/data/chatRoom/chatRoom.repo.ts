@@ -488,7 +488,7 @@ export const chatRoomRepo = {
   async kick(id: string, actor: { id: string; isAdmin: boolean }, targetId: string): Promise<void> {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
-    if (!canKickMember(room, actor.id, actor.isAdmin, targetId)) throw new Error('이 사람을 내보낼 수 없습니다. 방에서 나갔거나 이미 나간 사람일 수 있으니 창을 닫고 다시 열어 주세요.');
+    if (!canKickMember(room, actor.id, actor.isAdmin, targetId)) throw new Error('이 사람을 내보낼 수 없습니다. 내가 방에서 나갔거나 그 사람이 이미 나갔을 수 있으니 창을 닫고 다시 열어 주세요.');
     await this.leave(id, targetId);
   },
 

@@ -148,7 +148,7 @@ export function RoomInfoModal({
     plCandidatesOf(memberIds, (id) => !headIds.has(id) && (role !== 'lead' || !!leadIds?.has(id)), users, room ? plsOf(room)[role] : '');
   const fileRef = useRef<HTMLInputElement>(null);
   const isDept = room?.type === 'dept';
-  // 과제방 칸(사업 연도·PL) — 새 방을 만들 때 지정할 수 없는 사람에게는 보이지 않는다
+  // 과제방 칸(사업 연도·PL) — 고칠 때는 언제나, 만들 때는 지정할 수 있으면(새 방은 만드는 사람이 다 정한다) 보인다
   const showProject = kind === 'project' && !isDept && (mode === 'edit' || access.pl);
   // 과제번호·사업구분 — 과제방이면 만들 때도 고칠 때도 보인다(못 고치는 사람에게는 잠겨서)
   const showProjectInfo = kind === 'project' && !isDept;

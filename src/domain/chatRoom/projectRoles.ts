@@ -2,7 +2,8 @@ import type { ChatRoom } from './schema';
 
 /**
  * 과제방에서 맡은 일 — 본부장(조직도에서 자동) · 총괄PL · PL · 개발PL(과제마다 한 명씩 지정) · 팀원(나머지).
- * 한 사람은 한 역할만 맡는다. 지정은 본부장과 '과제방 총괄PL' 권한을 받은 사람이 한다(features/chat/useProjectRoles).
+ * 한 사람은 한 역할만 맡는다. 지정은 그 방 참여자 누구나 한다(roomKinds.roomInfoAccess).
+ * 총괄PL 은 '과제방 총괄PL' 권한을 받은 사람 중에서 고르고, 본부장은 PL 로 고르지 않는다(features/chat/useProjectRoles).
  */
 
 /** 지정하는 역할 — lead=총괄PL, mid=PL, dev=개발PL. 보여 주는 순서 */

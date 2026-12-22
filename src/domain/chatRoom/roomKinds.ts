@@ -3,7 +3,7 @@ import { NO_PLS, PL_ROLES, mergePls, plsOf, type RoomPls } from './projectRoles'
 
 /**
  * 대화방 종류 묶음 — 과제방('project')은 단체방과 똑같이 쓰고(초대·나가기·내보내기·이름 변경),
- * 목록에서만 따로 걸러 본다. 과제방은 제목이 아니라 방에 붙은 종류로 가린다(관리자·만든 사람이 지정).
+ * 목록에서만 따로 걸러 본다. 과제방은 제목이 아니라 방에 붙은 종류로 가린다(그 방 참여자 누구나 바꾼다).
  */
 export const isProjectRoom = (room: Pick<ChatRoom, 'type'>): boolean => room.type === 'project';
 

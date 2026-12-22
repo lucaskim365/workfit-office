@@ -164,11 +164,11 @@ const COLLECTIONS: CollectionDef[] = [
       SA('members', 64),
       S('color', 16),
       S('createdAt', 40),
-      S('createdBy', 64), // 방 생성자(팀 기능 — 생성자만 이름변경)
+      S('createdBy', 64), // 방 만든 사람(방 명함에 '만든 사람 (나감)' 표시)
       S('deletedAt', 40),
       S('deletedBy', 64),
       J('lastMessage', 8000), // text/at/senderId
-      S('photoUrl', 1000), // 방 사진(목록용 작은 사진 주소) — 방장·관리자가 바꿈
+      S('photoUrl', 1000), // 방 사진(목록용 작은 사진 주소) — 그 방 참여자·관리자가 바꿈
       S('plId', 64), // 과제방 총괄PL(users.id) — 선택 지정
       S('midPlId', 64), // 과제방 PL(users.id) — 선택 지정
       S('devPlId', 64), // 과제방 개발PL(users.id) — 선택 지정
