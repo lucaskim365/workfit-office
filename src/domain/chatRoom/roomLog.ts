@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ChatRoom } from './schema';
-import { ROOM_ROLE_LABEL } from './projectRoles';
+import { ROOM_ROLE_LABEL, mergePls, plsOf } from './projectRoles';
+import type { RoomInfoChange } from './roomKinds';
 
 /**
  * 방 변경 기록(`chatRoomLogs`) — 방 정보를 누가 언제 무엇을 바꿨는지 방마다 모아 둔다.
@@ -98,3 +99,28 @@ export function describeRoomLogChange(c: RoomLogChange, names: RoomLogNames): st
 /** 한 건(한 번 저장)을 한 줄로 */
 export const describeRoomLog = (log: Pick<ChatRoomLog, 'changes'>, names: RoomLogNames): string =>
   log.changes.map((c) => describeRoomLogChange(c, names)).join(' · ');
+
+/**
+ * 저장하기 전에 보여 줄 '이렇게 바꿉니다' — 방 정보 창에서 고른 것(roomInfoChangeOf)을 저장소가 실제로 쓸 칸으로 옮겨
+ * 변경 기록과 같은 말로 보인다. 일반 대화방이 되면 PL·연도·과제번호·사업구분이 모두 지워지는 것까지.
+ * 새 사진은 아직 주소가 없어 NEW_PHOTO 로 둔다(넣음·바꿈만 가리면 된다).
+ */
+export const NEW_PHOTO = '(새 사진)';
+export function plannedRoomLogChanges(room: LogRoom, change: RoomInfoChange): RoomLogChange[] {
+  const fields: Partial<LogRoom> = {};
+  if (change.name !== undefined) fields.name = change.name;
+  if (change.kind) fields.type = change.kind;
+  if (change.photo) fields.photoUrl = change.photo === 'set' ? NEW_PHOTO : '';
+  if ((change.kind ?? room.type) !== 'project') {
+    Object.assign(fields, { plId: '', midPlId: '', devPlId: '', bizYear: '', projectNo: '', bizPart: '' });
+  } else {
+    if (change.pls) {
+      const next = mergePls(plsOf(room), change.pls);
+      Object.assign(fields, { plId: next.lead, midPlId: next.mid, devPlId: next.dev });
+    }
+    if (change.year !== undefined) fields.bizYear = change.year;
+    if (change.projectNo !== undefined) fields.projectNo = change.projectNo;
+    if (change.bizPart !== undefined) fields.bizPart = change.bizPart;
+  }
+  return roomLogChanges(room, fields);
+}

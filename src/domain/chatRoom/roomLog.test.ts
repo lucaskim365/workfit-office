@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { describeRoomLog, roomLogChanges } from './roomLog';
+import { describeRoomLog, plannedRoomLogChanges, roomLogChanges } from './roomLog';
 
-const room = { name: '가나_K방산', type: 'project' as const, photoUrl: '', bizPart: 'BCT-KD', projectNo: '', bizYear: '2026', plId: 'U1', midPlId: '', devPlId: 'U3' };
+const room: Parameters<typeof roomLogChanges>[0] = { name: '가나_K방산', type: 'project', photoUrl: '', bizPart: 'BCT-KD', projectNo: '', bizYear: '2026', plId: 'U1', midPlId: '', devPlId: 'U3' };
 const names = { person: (id: string) => ({ U1: '홍길동', U2: '김철수', U3: '이영희' })[id] ?? '알 수 없음', bizPart: (id: string) => ({ 'BCT-KD': '부처협업 · K방산', 'BCT-GOV': '정부일반' })[id] ?? '' };
 
 test('변경 기록 — 실제로 바뀐 칸만, 정해 둔 순서로', () => {
@@ -26,4 +26,16 @@ test('변경 기록 — 한 줄로 읽기', () => {
   assert.equal(describeRoomLog({ changes: roomLogChanges({ ...room, photoUrl: 'a.jpg' }, { photoUrl: 'b.jpg' }) }, names), '방 사진 바꿈');
   assert.equal(describeRoomLog({ changes: roomLogChanges({ ...room, photoUrl: 'a.jpg' }, { photoUrl: '' }) }, names), '방 사진 지움');
   assert.equal(describeRoomLog({ changes: roomLogChanges(room, { plId: 'GONE' }) }, names), '총괄PL 홍길동 → 알 수 없음', '퇴사 등으로 못 찾는 사람');
+});
+
+test('저장 전 확인 — 고른 것을 실제로 바뀔 칸으로, 일반 대화방이 되면 과제 정보가 다 지워지는 것까지', () => {
+  const planned = (change: Parameters<typeof plannedRoomLogChanges>[1], r = room) => describeRoomLog({ changes: plannedRoomLogChanges(r, change) }, names) || '(없음)';
+  assert.equal(planned({}), '(없음)');
+  assert.equal(planned({ pls: { mid: 'U2' }, year: '2027' }), '사업 연도 2026 → 2027 · PL 김철수 지정');
+  assert.equal(planned({ pls: { mid: 'U1' } }), '총괄PL 홍길동 해제 · PL 홍길동 지정', '다른 역할로 옮기면 앞 역할은 비운다');
+  assert.equal(planned({ kind: 'group' }), '일반 대화방으로 바꿈 · 사업구분 지움 · 사업 연도 지움 · 총괄PL 홍길동 해제 · 개발PL 이영희 해제');
+  assert.equal(planned({ photo: 'set' }), '방 사진 넣음');
+  assert.equal(planned({ photo: 'set' }, { ...room, photoUrl: 'a.jpg' }), '방 사진 바꿈');
+  assert.equal(planned({ photo: 'cleared' }, { ...room, photoUrl: 'a.jpg' }), '방 사진 지움');
+  assert.equal(planned({ kind: 'project', bizPart: 'BCT-GOV' }, { ...room, type: 'group', bizPart: '', bizYear: '', plId: '', devPlId: '' }), '과제방으로 바꿈 · 사업구분 정부일반');
 });

@@ -15,6 +15,8 @@ import { useAddBizSubCategory } from '@/features/company/useCompanies';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useBizCats } from './useBizCats';
 import { RoomLogView } from './RoomLogView';
+import { describeRoomLogChange, plannedRoomLogChanges } from '@/domain/chatRoom/roomLog';
+import { bizPartLabel } from '@/domain/chatRoom/projectSearch';
 import { PROJECT_NO_MAX } from '@/domain/chatRoom/schema';
 
 /** 세부 구분 고르는 칸의 '직접 입력' 값 */
@@ -142,6 +144,8 @@ export function RoomInfoModal({
   const { data: users = [] } = useUsers();
   /** 변경 기록을 보는 중 — 적던 값은 그대로 두고 창 안의 내용만 바꾼다 */
   const [showLog, setShowLog] = useState(false);
+  /** 저장 전 확인 — 바뀌는 것(변경 기록과 같은 말)과, 일반 대화방이 되어 과제 정보가 지워지는지 */
+  const [confirming, setConfirming] = useState<{ lines: string[]; wipes: boolean } | null>(null);
   const { headIds, leadIds } = usePlCandidateRules();
   // 총괄PL 은 대상자 중에서만. 본부장은 언제나 본부장으로 보여 PL 로 고르지 않는다
   const candidatesOf = (role: PlRole) =>
@@ -176,7 +180,7 @@ export function RoomInfoModal({
 
   // 사진 끌어 넣기 — 창 어디에 놓아도 된다. 사진을 못 바꾸는 사람이 놓아도 여기서 막는다
   // (안 막으면 뒤의 대화창 입력칸으로 들어가거나, 브라우저가 그 파일을 열어 버린다)
-  const canDropPhoto = access.photo && !pending && !showLog; // 변경 기록을 보는 중에는 받지 않는다
+  const canDropPhoto = access.photo && !pending && !showLog && !confirming; // 변경 기록·저장 확인 중에는 받지 않는다
   const [dragging, setDragging] = useState(false);
   const onDragOver = (e: DragEvent) => {
     e.stopPropagation();
@@ -210,10 +214,11 @@ export function RoomInfoModal({
 
   useEffect(() => {
     // 한글 입력 중 Esc 는 글자 조합만 끝낸다 — 창을 닫아 입력을 잃지 않게
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !pending && !adding) onClose(); };
+    // 확인 중이면 Esc 는 확인만 닫는다(고르던 값은 그대로)
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !pending && !adding) { if (confirming) setConfirming(null); else onClose(); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, pending, adding]);
+  }, [onClose, pending, adding, confirming]);
 
   /** 빠르게 두 번 눌러도 한 번만 — pending 은 다음 그리기 때에야 바뀐다 */
   const submittedRef = useRef(false);
@@ -244,9 +249,44 @@ export function RoomInfoModal({
       window.alert('방 이름을 적어 주세요.');
       return;
     }
-    // 과제방 → 일반 대화방: 적어 둔 PL·연도·과제번호·사업구분이 지워진다 — 실수로 누르지 않게 한 번 더
-    const filled = !!room && !!(room.plId || room.midPlId || room.devPlId || room.bizYear || room.projectNo || room.bizPart);
-    if (mode === 'edit' && room?.type === 'project' && kind === 'group' && filled && !window.confirm('일반 대화방으로 바꾸면 적어 둔 PL·사업 연도·과제번호·사업구분이 지워집니다.\n바꿀까요?')) return;
+    // 고칠 때는 무엇이 바뀌는지 먼저 보여 주고 한 번 더 묻는다 — 모두에게 보이고 변경 기록에 남으므로
+    if (mode === 'edit' && room) {
+      const lines = plannedLines();
+      if (lines.length) {
+        const project = room.type === 'project' && kind === 'group';
+        const filled = !!(room.plId || room.midPlId || room.devPlId || room.bizYear || room.projectNo || room.bizPart);
+        setConfirming({ lines, wipes: project && filled });
+        return;
+      }
+    }
+    await save();
+  };
+
+  /** 지금 고른 것을 저장할 때 바뀌는 것 — 변경 기록과 같은 말 */
+  const plannedLines = (): string[] => {
+    if (!room) return [];
+    // 세부 구분을 새로 적는 중이면 아직 번호가 없다 — 이름으로 보인다
+    const NEW_SUB = '__new_sub';
+    const typed = kind === 'project' && subTyping && subText.trim();
+    const change = roomInfoChangeOf(room, access, {
+      name,
+      kind,
+      photo: photo ? 'set' : photo === null ? 'clear' : 'keep',
+      pls,
+      bizYear,
+      projectNo,
+      bizPart: typed ? NEW_SUB : bizPart,
+    });
+    const names = {
+      person: (id: string) => users.find((u) => u.id === id)?.name ?? '알 수 없음',
+      bizPart: (id: string) => (id === NEW_SUB ? `${bizName(bizTop)} · ${subText.trim()} (새로 추가)` : bizPartLabel(id, cats)),
+    };
+    return plannedRoomLogChanges(room, change).map((c) => describeRoomLogChange(c, names));
+  };
+
+  const save = async () => {
+    if (pending || adding || submittedRef.current) return;
+    setConfirming(null);
     submittedRef.current = true;
     setAdding(true);
     const part = kind === 'project' ? await typedSubId() : bizPart.trim();
@@ -391,7 +431,40 @@ export function RoomInfoModal({
             여기에 사진을 놓아 방 사진으로 넣기
           </div>
         )}
-        {showLog && room ? (
+        {confirming ? (
+          <div>
+            <div className="mb-2 text-[0.875rem] font-bold text-ink">이렇게 바꿉니다</div>
+            <ul className="mb-3 space-y-1 rounded-lg border border-border bg-panel-alt/40 px-3 py-2">
+              {confirming.lines.map((l, i) => (
+                <li key={i} className="break-words text-[0.78125rem] text-ink">· {l}</li>
+              ))}
+            </ul>
+            {confirming.wipes && (
+              <div className="mb-2 text-[0.75rem] font-semibold text-danger">일반 대화방으로 바꾸면 적어 둔 PL·사업 연도·과제번호·사업구분이 지워집니다.</div>
+            )}
+            <div className="mb-4 text-[0.75rem] text-ink2">이 방의 모든 사람에게 바로 보이고, [변경 기록]에 내 이름으로 남습니다.</div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={pending || adding}
+                onClick={() => setConfirming(null)}
+                className="rounded-lg px-3.5 py-2 text-[0.78125rem] font-semibold text-ink2 hover:bg-panel-alt disabled:opacity-50"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                autoFocus
+                disabled={pending || adding}
+                onClick={() => void save()}
+                className={`rounded-lg px-3.5 py-2 text-[0.78125rem] font-bold text-white disabled:opacity-50 ${confirming.wipes ? 'bg-danger' : ''}`}
+                style={confirming.wipes ? undefined : { background: '#4ea8de' }}
+              >
+                {pending || adding ? '저장 중…' : '바꾸기'}
+              </button>
+            </div>
+          </div>
+        ) : showLog && room ? (
           <RoomLogView roomId={room.id} users={users} cats={cats} onBack={() => setShowLog(false)} />
         ) : (
         <>
