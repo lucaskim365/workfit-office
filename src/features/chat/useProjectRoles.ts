@@ -39,7 +39,7 @@ export function useProjectRoles(me: string) {
   );
   /** 본부장(users.id) — 조직도를 읽기 전에는 비어 있다 */
   const shownHeadIds = orgReady ? headIds : NO_IDS;
-  return { canAssignPl, rolesIn, headIds: shownHeadIds };
+  return { canAssignPl, rolesIn, headIds: shownHeadIds, orgReady };
 }
 
 /** PL 을 고르는 창에서만 — 본부장(PL 로 고르지 않는다)과 총괄PL 이 될 수 있는 사람(읽기 전에는 null) */

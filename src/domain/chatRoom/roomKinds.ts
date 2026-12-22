@@ -1,5 +1,6 @@
 import type { ChatRoom, ChatRoomType } from './schema';
 import { NO_PLS, PL_ROLES, mergePls, plsOf, roomPlRoles, type RoomPls } from './projectRoles';
+import { ownerOf } from './roomOwner';
 
 /**
  * 대화방 종류 묶음 — 과제방('project')은 단체방과 똑같이 쓰고(초대·나가기·내보내기·이름 변경),
@@ -49,26 +50,19 @@ export interface RoomInfoAccess {
 
 /**
  * 방 정보(이름·종류·사진·PL)를 누가 바꾸나 — 한 규칙으로 맞춘다.
- * 단체방·과제방: 이름·종류·사진은 방장(만든 사람)과 관리자.
+ * 단체방·과제방: 이름·종류·사진은 방장(roomOwner.ownerOf)과 관리자. 과제방은 그 방의 PL(총괄PL·PL·개발PL)도 이름·사진을 바꾼다(종류는 아님).
  * 과제방 PL·사업 연도: 본부장과 총괄PL 대상자만(canAssignPl — features/chat/useProjectRoles). 방장·관리자라도 이것은 못 바꾼다.
  * 과제방 과제번호·사업구분: 방장·관리자와 본부장·총괄PL 대상자 — 방을 만드는 사람이 바로 적을 수 있게(역할 지정이 아니라 방의 정보라서).
  * 부서방: 이름·종류는 부서 정보를 따라가서 잠그고, 사진만 관리자.
  * 1:1·나와의 채팅·공지방: 없음.
  */
-export function roomInfoAccess(room: Pick<ChatRoom, 'type' | 'createdBy'>, me: string, isAdmin: boolean, canAssignPl: boolean): RoomInfoAccess {
+type AccessRoom = Parameters<typeof ownerOf>[0];
+export function roomInfoAccess(room: AccessRoom, me: string, isAdmin: boolean, canAssignPl: boolean): RoomInfoAccess {
   if (room.type === 'dept') return { name: false, kind: false, photo: isAdmin, pl: false, info: false };
-  const ok = isGroupLike(room.type) && (isAdmin || (!!room.createdBy && room.createdBy === me));
+  const ok = isGroupLike(room.type) && (isAdmin || (!!me && ownerOf(room) === me));
+  const tidy = ok || !!roomPlRoles(room)[me];
   const pl = canAssignPl && (isProjectRoom(room) || ok);
-  return { name: ok, kind: ok, photo: ok, pl, info: ok || pl };
-}
-
-/**
- * 다른 참여자를 내보낼 수 있는지 — 방장(만든 사람)·과제방 PL(총괄PL·PL·개발PL)·관리자. 단체방·과제방·부서방에서.
- * 부서방과 옛 방은 만든 사람 기록이 없어 관리자만 할 수 있다.
- */
-export function canKickMembers(room: Pick<ChatRoom, 'type' | 'members' | 'plId' | 'midPlId' | 'devPlId' | 'createdBy'>, me: string, isAdmin: boolean): boolean {
-  if (!me || !(isGroupLike(room.type) || room.type === 'dept')) return false;
-  return isAdmin || room.createdBy === me || !!roomPlRoles(room)[me];
+  return { name: tidy, kind: ok, photo: tidy, pl, info: ok || pl };
 }
 
 /** 방 정보 창을 여는 방 — 단체방·과제방·부서방(권한이 없으면 보기만) */

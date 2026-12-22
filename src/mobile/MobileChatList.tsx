@@ -95,7 +95,7 @@ export default function MobileChatList() {
     if (!room) return;
     if (!window.confirm(`'${room.name || '채팅방'}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`)) return;
     try {
-      await leave.mutateAsync({ roomId, userId: me, userName: user?.name || '' });
+      await leave.mutateAsync({ roomId, userId: me, userName: user?.name || '', nameOf: (id) => users.find((u) => u.id === id)?.name ?? '알 수 없음' });
       setSheetRoom(null);
     } catch (e) {
       window.alert('방을 나가는 도중 오류가 발생했습니다.');

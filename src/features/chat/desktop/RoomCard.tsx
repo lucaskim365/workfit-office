@@ -12,6 +12,7 @@ import { useStartDirect } from './useStartDirect';
 import { MeTag } from '@/features/chat/MeTag';
 import { RoleTag } from '@/features/chat/RoleTag';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
+import { ownerOf } from '@/domain/chatRoom/roomOwner';
 import { RoomTag } from '@/features/chat/RoomTag';
 
 const KIND_LABEL: Record<string, string> = { project: '과제방', dept: '부서방', group: '단체방' };
@@ -60,7 +61,7 @@ export function RoomCardContent({
     roles,
   );
   // 부서방은 방장이 없다(조직에서 만든 방)
-  const owner = room.type !== 'dept' ? room.createdBy : '';
+  const owner = ownerOf(room);
   const canEdit = canEditRoomInfo(roomInfoAccess(room, me, isAdmin, canAssignPl));
 
   return (

@@ -10,11 +10,12 @@ import { isSameMinute, processMessageBundles, isGroupedWithPrevious, bubbleMessa
 import { useChatThread, useMarkRead, useUpdateMessageReactions, useDeleteMessage, useRoomFiles } from '@/features/chat/useChatThread';
 import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { canDeleteMessage, DELETED_MESSAGE_TEXT, isDeletedMessage } from '@/domain/chatMessage/deletion';
-import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
+import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, useTransferOwner, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { canEditRoomInfo, hasRoomInfo, isGroupLike, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
 import { RoleTag } from '@/features/chat/RoleTag';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
+import { canTransferOwner, ownerOf } from '@/domain/chatRoom/roomOwner';
 import type { RoomRole } from '@/domain/chatRoom/projectRoles';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
@@ -96,6 +97,8 @@ export default function MobileChatThread() {
   }, [room?.id]);
   const markRead = useMarkRead();
   const leave = useLeaveRoom();
+  const transfer = useTransferOwner();
+  const [passingOwner, setPassingOwner] = useState(false);
   /** 방 정보(이름·종류·사진) 창 — PC와 같은 항목·규칙 */
   const [infoOpen, setInfoOpen] = useState(false);
   const remove = useDeleteRoom();
@@ -326,7 +329,7 @@ export default function MobileChatThread() {
   const onLeave = async () => {
     if (!room || leave.isPending) return;
     if (!window.confirm(`'${room.name}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`)) return;
-    await leave.mutateAsync({ roomId: room.id, userId: me, userName: meName });
+    await leave.mutateAsync({ roomId: room.id, userId: me, userName: meName, nameOf: (id) => users.find((u) => u.id === id)?.name ?? '알 수 없음' });
     back();
   };
   const onDelete = async () => {
@@ -342,6 +345,24 @@ export default function MobileChatThread() {
     back();
   };
 
+  // 방장 넘기기 — 방장 본인과 관리자. 참여자 창에서 받을 사람을 고른다
+  const ownerId = room ? ownerOf(room) : '';
+  const canPassOwner = !!room && room.members.some((id) => canTransferOwner(room, me, isAdmin, id));
+  const onPassOwner = async (targetId: string, targetName: string) => {
+    if (!room || transfer.isPending) return;
+    if (!canTransferOwner(room, me, isAdmin, targetId)) {
+      window.alert('이 사람에게는 넘길 수 없습니다.');
+      return;
+    }
+    if (!window.confirm(targetId === me ? '이 방의 방장을 맡을까요?' : `${targetName}님에게 방장을 넘길까요?`)) return;
+    try {
+      await transfer.mutateAsync({ roomId: room.id, targetId, targetName, actor: { id: me, name: meName, isAdmin } });
+      setPassingOwner(false);
+    } catch (e) {
+      window.alert(`방장을 넘기지 못했습니다: ${(e as Error)?.message || e}`);
+    }
+  };
+
   const infoAccess = room ? roomInfoAccess(room, me, isAdmin, canAssignPl) : null;
   const canEditInfo = !!infoAccess && canEditRoomInfo(infoAccess);
 
@@ -350,6 +371,7 @@ export default function MobileChatThread() {
         { label: '파일함 모아보기 (📁)', onClick: () => { setMenuOpen(false); setShowFileBox(true); } },
         { label: '글자 크기', onClick: () => setTextSizeOpen(true) },
         ...(hasRoomInfo(room) ? [{ label: canEditInfo ? '방 정보 수정' : '방 정보', onClick: () => setInfoOpen(true) }] : []),
+        ...(canPassOwner ? [{ label: '방장 넘기기', onClick: () => { setMenuOpen(false); setPassingOwner(true); } }] : []),
         ...(isGroupLike(room.type) || room.type === 'dept' ? [{ label: '방 나가기', danger: true, onClick: onLeave }] : []),
         ...(isAdmin && room.type !== 'dept' && room.type !== 'self' ? [{ label: '방 삭제 (관리자)', danger: true, onClick: onDelete }] : []),
         ...(room.type === 'direct' ? [{ label: '채팅방 삭제', danger: true, onClick: onDeleteDirect }] : []),
@@ -628,12 +650,22 @@ export default function MobileChatThread() {
           memberIds={room.members}
           me={me}
           roles={roles}
-          ownerId={room.type === 'dept' ? undefined : room.createdBy}
+          ownerId={ownerId || undefined}
           onClose={() => setShowMembers(false)}
           onPick={(userId, name) => {
             setShowMembers(false);
             openProfile(userId, name);
           }}
+        />
+      )}
+      {passingOwner && room && (
+        <MobileMemberSheet
+          memberIds={room.members.filter((id) => id !== ownerId)}
+          me={me}
+          roles={roles}
+          title="방장을 넘겨받을 사람"
+          onClose={() => setPassingOwner(false)}
+          onPick={(userId, name) => void onPassOwner(userId, name)}
         />
       )}
       {profileTarget && (

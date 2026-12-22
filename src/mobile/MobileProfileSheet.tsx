@@ -54,12 +54,15 @@ export function MobileMemberSheet({
   me,
   roles = {},
   ownerId,
+  title,
   onPick,
   onClose,
 }: {
   memberIds: string[];
-  /** 방장(만든 사람) users.id — 직급 뒤에 작은 회색 '· 방장'. 부서방·옛 방은 없다 */
+  /** 방장 users.id — 직급 뒤에 작은 회색 '· 방장'. 부서방은 없다 */
   ownerId?: string;
+  /** 창 제목 — 사람을 고르게 할 때(예: 방장 넘기기). 없으면 '대화방 참여자 (N)' */
+  title?: string;
   /** 내 users.id — 이름 왼쪽에 [나] */
   me: string;
   /** 과제방 역할(users.id → 역할) — 이름 옆 표식 */
@@ -86,7 +89,7 @@ export function MobileMemberSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-          <span className="text-[0.8125rem] font-bold text-ink">대화방 참여자 ({members.length})</span>
+          <span className="text-[0.8125rem] font-bold text-ink">{title ?? `대화방 참여자 (${members.length})`}</span>
           <button type="button" onClick={onClose} className="text-[0.75rem] font-semibold text-ink3">닫기</button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">

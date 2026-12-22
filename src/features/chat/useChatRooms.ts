@@ -7,6 +7,7 @@ import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
 import { postRoomNotice } from '@/data/chatRoom/roomNotice';
 import { describeRoomInfoChange, type RoomInfoChange } from '@/domain/chatRoom/roomKinds';
 import { describeRoomPlChange, type RoomPls } from '@/domain/chatRoom/projectRoles';
+import { ownerNotice } from '@/domain/chatRoom/roomOwner';
 import { CHAT_THREAD_KEY } from './useChatThread';
 import { chatPollInterval, useChatRealtime } from './chatRealtime';
 
@@ -131,6 +132,8 @@ export interface SaveRoomInfoVars {
   userName: string;
   /** users.id → 이름(PL 지정 안내에 쓴다) */
   nameOf: (id: string) => string;
+  /** 저장하는 사람 — 저장 직전에 최신 방으로 권한을 다시 본다 */
+  by: { id: string; isAdmin: boolean; canAssignPl: boolean };
 }
 
 /**
@@ -139,7 +142,7 @@ export interface SaveRoomInfoVars {
 export function useSaveRoomInfo() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, change, photoFile, userName, nameOf }: SaveRoomInfoVars) => {
+    mutationFn: async ({ roomId, change, photoFile, userName, nameOf, by }: SaveRoomInfoVars) => {
       let photoUrl: string | undefined;
       if (change.photo === 'set') {
         if (!photoFile) throw new Error('올릴 사진이 없습니다.');
@@ -153,7 +156,7 @@ export function useSaveRoomInfo() {
         bizYear: change.year,
         projectNo: change.projectNo,
         bizPart: change.bizPart,
-      });
+      }, by);
       // 방 정보는 이미 바뀌었다 — 안내 메시지가 실패해도 실패로 알리지 않는다
       for (const text of [describeRoomInfoChange(userName, change), ...describeRoomPlChange(userName, change, nameOf)]) {
         if (!text) continue;
@@ -198,9 +201,10 @@ export function useInviteMembers() {
 export function useLeaveRoom() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, userId, userName }: { roomId: string; userId: string; userName: string }) => {
+    mutationFn: async ({ roomId, userId, userName, nameOf }: { roomId: string; userId: string; userName: string; nameOf: (id: string) => string }) => {
       await postRoomNotice(roomId, `${userName}님이 나갔습니다`);
-      await chatRoomRepo.leave(roomId, userId);
+      const { newOwner } = await chatRoomRepo.leave(roomId, userId);
+      await noteNewOwner(roomId, newOwner, nameOf);
       // 업무는 그대로 둔다 — 방을 나가도 보낸 업무·받은 업무는 남는다
     },
     onSuccess: () => {
@@ -211,22 +215,44 @@ export function useLeaveRoom() {
 }
 
 /**
- * 단체방 내보내기 — 방장·과제방 담당 PL·관리자만(canKickMembers).
+ * 단체방 내보내기 — 관리자·과제방 PL 은 누구든, 방장은 본부장·PL 이 아닌 사람만(canKickMember). headIds = 본부장.
  * 초대·이름 변경과 같이 "○○님이 △△님을 내보냈습니다" 시스템 메시지를 남긴다. 대화는 보존.
  */
 export function useKickMember() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, targetId, targetName, kicker }: { roomId: string; targetId: string; targetName: string; kicker: { id: string; name: string; isAdmin: boolean } }) => {
-      await chatRoomRepo.kick(roomId, kicker, targetId);
+    mutationFn: async ({ roomId, targetId, targetName, kicker, headIds, nameOf }: { roomId: string; targetId: string; targetName: string; kicker: { id: string; name: string; isAdmin: boolean }; headIds: ReadonlySet<string> | null; nameOf: (id: string) => string }) => {
+      const { newOwner } = await chatRoomRepo.kick(roomId, kicker, targetId, headIds);
       // 내보내진 사람의 업무도 그대로 둔다(방을 나가도 업무는 남는다)
       // 이미 내보냈다 — 안내 한 줄이 실패해도 실패로 알리지 않는다
       await postRoomNotice(roomId, `${kicker.name}님이 ${targetName}님을 내보냈습니다`).catch((e) => console.warn('[chat] 내보내기 안내 실패', e));
+      await noteNewOwner(roomId, newOwner, nameOf);
     },
     onSuccess: (_data, { roomId }) => {
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
       qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
       qc.invalidateQueries({ queryKey: [CHAT_UNREAD_KEY] });
+    },
+  });
+}
+
+/** 방장이 이어받았으면 대화방에 한 줄 남긴다 — 이미 바뀌었으니 안내가 실패해도 실패로 알리지 않는다 */
+async function noteNewOwner(roomId: string, newOwner: string, nameOf: (id: string) => string): Promise<void> {
+  if (!newOwner) return;
+  await postRoomNotice(roomId, ownerNotice.succeeded(nameOf(newOwner))).catch((e) => console.warn('[chat] 방장 안내 실패', e));
+}
+
+/** 방장 넘기기 — 방장 본인과 관리자(canTransferOwner). "○○님이 방장을 △△님에게 넘겼습니다" 를 남긴다. */
+export function useTransferOwner() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ roomId, targetId, targetName, actor }: { roomId: string; targetId: string; targetName: string; actor: { id: string; name: string; isAdmin: boolean } }) => {
+      await chatRoomRepo.transferOwner(roomId, actor, targetId);
+      await postRoomNotice(roomId, targetId === actor.id ? ownerNotice.taken(actor.name) : ownerNotice.passed(actor.name, targetName)).catch((e) => console.warn('[chat] 방장 안내 실패', e));
+    },
+    onSuccess: (_data, { roomId }) => {
+      qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
+      qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
     },
   });
 }

@@ -490,7 +490,7 @@ export function RoomInfoModal({
         })}
         {showProject && !access.pl && <div className="mb-3 text-[0.71875rem] text-ink3">PL과 사업 연도는 본부장과 총괄PL만 지정할 수 있어요.</div>}
 
-        {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">이름·종류·사진은 방장(만든 사람)과 관리자만 바꿀 수 있어요.</div>}
+        {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">이름·종류·사진은 방장과 관리자만 바꿀 수 있어요.</div>}
         {editable && showProjectInfo && !access.info && <div className="mb-3 text-[0.71875rem] text-ink3">과제번호·사업구분은 방장·관리자와 본부장·총괄PL이 적을 수 있어요.</div>}
 
         <div className="flex justify-end gap-2">
@@ -551,7 +551,7 @@ export function EditRoomInfoModal({
     }
     try {
       const nameOf = (id: string) => users.find((u) => u.id === id)?.name ?? '';
-      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, userName: meName, nameOf });
+      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, userName: meName, nameOf, by: { id: me, isAdmin, canAssignPl } });
       onClose();
     } catch (e) {
       window.alert(`방 정보를 저장하지 못했습니다: ${(e as Error)?.message || e}`);

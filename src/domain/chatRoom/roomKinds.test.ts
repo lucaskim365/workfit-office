@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canKickMembers, describeRoomInfoChange, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, unreadByFilter } from './roomKinds';
+import { chatRoomSchema } from './schema';
+import { describeRoomInfoChange, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -38,18 +39,23 @@ const none = { name: false, kind: false, photo: false, pl: false, info: false };
 
 test('방 정보 — 이름·종류·사진은 방장·관리자, PL·연도는 지정할 수 있는 사람만, 과제번호·사업구분은 둘 다', () => {
   const basic = { ...all, pl: false };
-  const group = { type: 'group' as const, createdBy: 'A' };
-  const project = { type: 'project' as const, createdBy: 'A' };
+  const R = (over: Record<string, unknown>) => chatRoomSchema.parse({ id: 'r', name: '방', members: ['A', 'B', 'C'], createdBy: 'A', ...over });
+  const group = R({ type: 'group' });
+  const project = R({ type: 'project' });
   assert.deepEqual(roomInfoAccess(project, 'A', false, false), basic, '방장');
   assert.deepEqual(roomInfoAccess(project, 'B', true, false), basic, '관리자');
   assert.deepEqual(roomInfoAccess(project, 'B', false, true), { ...none, pl: true, info: true }, '본부장·총괄PL 대상자');
   assert.deepEqual(roomInfoAccess(project, 'B', false, false), none);
   assert.deepEqual(roomInfoAccess(group, 'A', false, true), all, '과제방으로 바꾸며 함께 지정');
   assert.deepEqual(roomInfoAccess(group, 'B', false, true), none, '과제방이 아니면 PL 도 없다');
-  assert.deepEqual(roomInfoAccess({ type: 'group', createdBy: '' }, '', false, false), none, '만든 사람이 비어 있으면 관리자만');
-  assert.deepEqual(roomInfoAccess({ type: 'dept', createdBy: 'A' }, 'A', false, true), none);
-  assert.deepEqual(roomInfoAccess({ type: 'dept', createdBy: '' }, 'B', true, true), { ...none, photo: true });
-  for (const type of ['direct', 'self', 'notice'] as const) assert.deepEqual(roomInfoAccess({ type, createdBy: 'A' }, 'A', true, true), none);
+  assert.deepEqual(roomInfoAccess(R({ type: 'project', ownerId: 'C' }), 'A', false, false), none, '방장을 넘겨준 사람은 더 못 바꾼다');
+  assert.deepEqual(roomInfoAccess(R({ type: 'project', ownerId: 'C' }), 'C', false, false), basic, '넘겨받은 방장');
+  assert.deepEqual(roomInfoAccess(R({ type: 'project', midPlId: 'B' }), 'B', false, false), { ...none, name: true, photo: true }, '과제방 PL 은 이름·사진만');
+  assert.deepEqual(roomInfoAccess(R({ type: 'group', midPlId: 'B' }), 'B', false, false), none, '일반 대화방에는 PL 이 없다');
+  assert.deepEqual(roomInfoAccess(R({ type: 'group', createdBy: '' }), '', false, false), none);
+  assert.deepEqual(roomInfoAccess(R({ type: 'dept' }), 'A', false, true), none);
+  assert.deepEqual(roomInfoAccess(R({ type: 'dept', createdBy: '' }), 'B', true, true), { ...none, photo: true });
+  for (const type of ['direct', 'self', 'notice'] as const) assert.deepEqual(roomInfoAccess(R({ type }), 'A', true, true), none);
 });
 
 test('기본 표시 — 과제방은 기업명 글자, 다른 단체방은 👥 와 방 색', () => {
@@ -104,15 +110,4 @@ test('방 정보 창 — 과제번호·사업구분은 바뀐 것만, 일반 대
   assert.deepEqual(roomInfoChangeOf(room, { ...all, info: false }, { ...v, projectNo: 'RS-2' }), {}, '권한이 없으면 뺀다');
   assert.deepEqual(roomInfoChangeOf(room, { ...none, kind: true }, { ...v, kind: 'group' }), { kind: 'group', projectNo: '', bizPart: '' });
   assert.deepEqual(roomInfoChangeOf({ ...room, projectNo: '', bizPart: '' }, all, { ...v, name: room.name }), { projectNo: 'RS-1', bizPart: '정부일반' }, '처음 적기');
-});
-
-test('내보내기 권한 — 방장·과제방 PL·관리자만', () => {
-  const room = { type: 'project' as const, members: ['A', 'B', 'C', 'D', 'E'], plId: 'B', midPlId: 'E', devPlId: 'D', createdBy: 'A' };
-  assert.deepEqual(['A', 'B', 'C', 'D', 'E'].map((id) => canKickMembers(room, id, false)), [true, true, false, true, true]);
-  assert.equal(canKickMembers({ ...room, type: 'group' }, 'B', false), false); // 일반 대화방에는 PL 이 없다
-  assert.equal(canKickMembers({ ...room, members: ['A', 'C'] }, 'B', false), false); // 방을 나간 PL
-  assert.equal(canKickMembers({ ...room, plId: '', createdBy: '' }, '', false), false);
-  assert.equal(canKickMembers({ ...room, type: 'direct' }, 'A', false), false);
-  assert.equal(canKickMembers({ ...room, type: 'dept', createdBy: '' }, 'C', true), true); // 만든 사람이 없는 방은 관리자가
-  assert.equal(canKickMembers({ ...room, type: 'direct' }, 'C', true), false);
 });

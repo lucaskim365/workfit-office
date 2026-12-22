@@ -36,6 +36,11 @@ export const chatRoomSchema = z.object({
   createdAt: z.string().default(''),
   createdBy: z.string().default(''),
   /**
+   * 방장(users.id) — 넘겨받았거나 이어받은 사람. 빈 문자열 = 만든 사람(createdBy)이 방장.
+   * 지금 방장은 roomOwner.ownerOf 로 읽는다(방장이 방에 없으면 이어받을 사람). photoUrl 처럼 patch 로만 쓴다.
+   */
+  ownerId: z.string().default(''),
+  /**
    * 소프트 삭제(아카이브) 표시. 빈 문자열 = 활성. 값이 있으면 삭제 시각(관리자 삭제).
    * ⚠ 삭제해도 chatMessages(대화 내용)는 보존 — 어드민 감사/조회용. 목록에서만 숨김.
    */
