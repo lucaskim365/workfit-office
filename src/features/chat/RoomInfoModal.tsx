@@ -14,6 +14,7 @@ import { MASTER_NAME_MAX, similarMasters, siblingsOf } from '@/domain/company/ma
 import { useAddBizSubCategory } from '@/features/company/useCompanies';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useBizCats } from './useBizCats';
+import { RoomLogView } from './RoomLogView';
 import { PROJECT_NO_MAX } from '@/domain/chatRoom/schema';
 
 /** 세부 구분 고르는 칸의 '직접 입력' 값 */
@@ -139,6 +140,8 @@ export function RoomInfoModal({
   const [company, setCompany] = useState('');
   const [nameTyped, setNameTyped] = useState(false);
   const { data: users = [] } = useUsers();
+  /** 변경 기록을 보는 중 — 적던 값은 그대로 두고 창 안의 내용만 바꾼다 */
+  const [showLog, setShowLog] = useState(false);
   const { headIds, leadIds } = usePlCandidateRules();
   // 총괄PL 은 대상자 중에서만. 본부장은 언제나 본부장으로 보여 PL 로 고르지 않는다
   const candidatesOf = (role: PlRole) =>
@@ -385,6 +388,10 @@ export function RoomInfoModal({
             여기에 사진을 놓아 방 사진으로 넣기
           </div>
         )}
+        {showLog && room ? (
+          <RoomLogView roomId={room.id} users={users} cats={cats} onBack={() => setShowLog(false)} />
+        ) : (
+        <>
         <div className="mb-3 text-[0.875rem] font-bold text-ink">{title}</div>
 
         {/* 사진 — 없으면 목록에 보일 기본 표시 */}
@@ -491,7 +498,13 @@ export function RoomInfoModal({
 
         {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">이 방의 참여자만 방 정보를 바꿀 수 있어요.</div>}
 
-        <div className="flex justify-end gap-2">
+        <div className="flex items-center justify-end gap-2">
+          {/* 변경 기록 — 누가 언제 무엇을 바꿨는지(대화방에는 알리지 않는다). 보고 싶은 사람만 누른다 */}
+          {mode === 'edit' && room && (
+            <button type="button" onClick={() => setShowLog(true)} className="mr-auto rounded-md px-1.5 py-1 text-[0.6875rem] text-ink3 underline-offset-2 hover:text-ink2 hover:underline">
+              변경 기록
+            </button>
+          )}
           <button
             type="button"
             disabled={pending || adding}
@@ -512,6 +525,8 @@ export function RoomInfoModal({
             </button>
           )}
         </div>
+        </>
+        )}
       </div>
     </div>,
     document.body,

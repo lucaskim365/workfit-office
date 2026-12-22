@@ -206,6 +206,19 @@ const COLLECTIONS: CollectionDef[] = [
     ],
     indexes: [IX('roomId', ['roomId']), IX('issuerId', ['issuerId']), IX('messageId', ['messageId']), IX('id', ['id'])],
   },
+  {
+    id: 'chatRoomLogs',
+    name: '메신저 방 변경 기록',
+    /* 방 정보(이름·종류·사진·사업구분·과제번호·연도·PL)를 누가 언제 무엇을 바꿨는지 — domain/chatRoom/roomLog */
+    attributes: [
+      S('id', 64, true),
+      S('roomId', 64, true),
+      S('at', 40, true),
+      S('by', 64, true),
+      S('changes', 8000, true), // JSON — [{ field, from, to }]
+    ],
+    indexes: [IX('roomId', ['roomId']), IX('id', ['id'])],
+  },
   // ── 실시간 알림 (PoC) ──
   {
     id: 'notifications',

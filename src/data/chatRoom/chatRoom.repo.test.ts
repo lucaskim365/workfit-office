@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chatRoomSchema } from '@/domain/chatRoom/schema';
 import { chatRoomRepo } from './chatRoom.repo';
+import { chatRoomLogRepo } from './chatRoomLog.repo';
 
 const save = (over: Record<string, unknown>) => chatRoomRepo.save(chatRoomSchema.parse({ name: '방', ...over }));
 const find = async (id: string) => (await chatRoomRepo.list(undefined, { includeDeleted: true })).find((r) => r.id === id)!;
@@ -250,4 +251,19 @@ test('방 정보 저장 — pick 을 주면 새로 정한 본부장·총괄PL �
   await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P1' } }, by);
   const r = await find('RM-PICK');
   assert.deepEqual([r.plId, r.midPlId], ['P1', 'P2']);
+});
+
+test('방 정보 저장 — 사람이 바꾸면 변경 기록이 남고(옛 것부터), 방을 만들 때·일괄 작업(by 없음)은 남지 않는다', async () => {
+  await save({ id: 'RM-LOG', type: 'group', members: ['L1', 'L2'], createdBy: 'L1' });
+  await chatRoomRepo.updateInfo('RM-LOG', { type: 'project', bizPart: 'BCT-GOV' });
+  assert.deepEqual(await chatRoomLogRepo.listByRoom('RM-LOG'), [], 'by 없음');
+  await chatRoomRepo.updateInfo('RM-LOG', { name: '가나_정부일반', bizYear: '2027' }, { id: 'L2', isAdmin: false });
+  await chatRoomRepo.updateInfo('RM-LOG', { name: '가나_정부일반', pls: { lead: 'L1' } }, { id: 'L1', isAdmin: false });
+  await chatRoomRepo.updateInfo('RM-LOG', { name: '가나_정부일반' }, { id: 'L1', isAdmin: false });
+  const logs = await chatRoomLogRepo.listByRoom('RM-LOG');
+  assert.deepEqual(logs.map((l) => [l.by, l.changes]), [
+    ['L2', [{ field: 'name', from: '방', to: '가나_정부일반' }, { field: 'bizYear', from: '', to: '2027' }]],
+    ['L1', [{ field: 'lead', from: '', to: 'L1' }]],
+  ], '같은 값만 다시 저장하면 남지 않는다');
+  assert.deepEqual(await chatRoomLogRepo.listByRoom('RM-OTHER'), [], '다른 방 기록은 섞이지 않는다');
 });

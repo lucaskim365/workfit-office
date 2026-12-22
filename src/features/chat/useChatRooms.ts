@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ROOM_LOG_KEY } from './useRoomLog';
 import { chatRoomRepo, type CreateRoomInput } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
 import { fileStorage } from '@/shared/lib/storage';
@@ -156,6 +157,7 @@ export function useSaveRoomInfo() {
       // 방 정보를 바꿔도 대화방에는 알리지 않는다(사람이 들고 나는 일만 남긴다)
     },
     onSuccess: (_data, { roomId }) => {
+      qc.invalidateQueries({ queryKey: [ROOM_LOG_KEY, roomId] });
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
       qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
     },

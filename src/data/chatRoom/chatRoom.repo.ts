@@ -12,6 +12,8 @@ import { deptIdOfRoom, isDeptRoomSyncDue, planDeptRoomSync } from '@/domain/chat
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
 import { SELF_ROOM_NAME, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { canKickMember, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import { roomLogChanges } from '@/domain/chatRoom/roomLog';
+import { chatRoomLogRepo } from './chatRoomLog.repo';
 import { NO_PLS, PL_ROLES, changedPlFields, mergePls, plsOf, type RoomPls } from '@/domain/chatRoom/projectRoles';
 
 /**
@@ -468,6 +470,9 @@ export const chatRoomRepo = {
     }
     if (Object.keys(fields).length === 0) return;
     await backend.patch(id, fields);
+    // 사람이 바꾼 것은 방의 변경 기록에 남긴다(방을 새로 만들 때·관리자 일괄 작업은 by 가 없어 남기지 않는다).
+    // 방 정보는 이미 바뀌었으니 기록이 실패해도 저장을 실패로 만들지 않는다
+    if (by) await chatRoomLogRepo.add(id, by.id, roomLogChanges(room, fields)).catch((e) => console.warn('[chat] 변경 기록 실패', e));
   },
 
   /** 그룹초대 — 기존 방 members 에 userIds 추가(중복 제거). */
