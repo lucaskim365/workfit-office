@@ -489,7 +489,7 @@ export function RoomInfoModal({
           );
         })}
 
-        {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">이 방의 참여자만 방 정보를 바꿀 수 있어요.</div>}
+        {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">{isDept ? '부서방은 관리자만 바꿀 수 있어요.' : '이 방의 참여자만 방 정보를 바꿀 수 있어요.'}</div>}
         {editable && !isDept && !access.kind && <div className="mb-3 text-[0.71875rem] text-ink3">방 종류는 방장과 관리자만 바꿀 수 있어요.</div>}
 
         <div className="flex justify-end gap-2">
@@ -534,6 +534,7 @@ export function EditRoomInfoModal({
   onClose: () => void;
 }) {
   const save = useSaveRoomInfo();
+  const { headIds, leadIds } = usePlCandidateRules();
   // 연 때의 방과 비교한다 — 창을 연 사이 다른 사람이 바꾼 이름·종류를, 내가 안 건드렸으면 되돌리지 않게
   const [opened] = useState(room);
   const access = roomInfoAccess(opened, me, isAdmin);
@@ -545,7 +546,7 @@ export function EditRoomInfoModal({
       return;
     }
     try {
-      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, by: { id: me, isAdmin } });
+      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, by: { id: me, isAdmin, pick: leadIds ? { headIds, leadIds } : undefined } });
       onClose();
     } catch (e) {
       window.alert(`방 정보를 저장하지 못했습니다: ${(e as Error)?.message || e}`);

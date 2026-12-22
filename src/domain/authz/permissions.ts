@@ -78,7 +78,7 @@ export const PERMISSIONS: PermissionDef[] = [
   P({ key: 'survey.manage', name: '설문 만들기', desc: '설문을 만들고 결과를 본다', area: 'comm', implies: ['survey.use'] }),
   P({ key: 'gallery.use', name: '회사 갤러리', desc: '사진을 보고 올린다', area: 'comm' }),
   P({ key: 'messenger.manage', name: '메신저 관리', desc: '다른 사람이 만든 대화방도 삭제한다', area: 'comm' }),
-  P({ key: LEAD_PL_KEY, name: '과제방 총괄PL', desc: '메신저 과제방의 총괄PL로 지정될 수 있고, 과제방의 PL과 사업 연도를 지정한다(본부장은 이 권한이 없어도 지정)', area: 'comm' }),
+  P({ key: LEAD_PL_KEY, name: '과제방 총괄PL', desc: '메신저 과제방의 총괄PL로 지정될 수 있다(PL 지정은 그 방 참여자 누구나)', area: 'comm' }),
 
   // 일정·자원
   P({ key: 'calendar.use', name: '캘린더', desc: '개인·부서 일정을 쓰고 본다', area: 'schedule' }),

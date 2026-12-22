@@ -291,3 +291,15 @@ test('방 정보 저장 — 저장하는 사람을 주면 최신 방으로 권�
   const r = await find('RM-ACC');
   assert.deepEqual([r.name, r.bizPart, r.bizYear, r.midPlId, r.type], ['참여자가 바꾼 이름', 'BCT-GOV', '2027', 'A3', 'project']);
 });
+
+test('방 정보 저장 — pick 을 주면 새로 정한 본부장·총괄PL 비대상자를 거절, 있던 담당은 그대로 둔다', async () => {
+  await save({ id: 'RM-PICK', type: 'project', members: ['P1', 'P2', 'P3', 'PH'], createdBy: 'P1' });
+  await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P3' } });
+  const by = { id: 'P2', isAdmin: false, pick: { headIds: new Set(['PH']), leadIds: new Set(['P1']) } };
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { mid: 'PH' } }, by), /본부장은/);
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P2' } }, by), /총괄PL 권한/);
+  await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P3', mid: 'P2' } }, by);
+  await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P1' } }, by);
+  const r = await find('RM-PICK');
+  assert.deepEqual([r.plId, r.midPlId], ['P1', 'P2']);
+});

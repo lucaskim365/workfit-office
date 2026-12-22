@@ -130,7 +130,7 @@ export interface SaveRoomInfoVars {
   /** change.photo === 'set' 일 때 올릴 사진 */
   photoFile?: File | null;
   /** 저장하는 사람 — 저장 직전에 최신 방으로 권한을 다시 본다 */
-  by: { id: string; isAdmin: boolean };
+  by: { id: string; isAdmin: boolean; pick?: { headIds: ReadonlySet<string>; leadIds: ReadonlySet<string> } };
 }
 
 /**
