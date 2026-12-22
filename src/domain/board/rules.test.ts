@@ -46,10 +46,13 @@ test('목록 번호는 고정 글을 빼고 작성 순서로, 검색과 무관�
   assert.equal(numbers.has('d'), false);
 });
 
-test('수정·삭제는 작성자 본인이면서 해당 권한이 있을 때만', () => {
+test('수정·삭제 — 내 글은 언제나, 남의 글은 게시판 관리 권한이 있을 때', () => {
   const mine = post({ authorId: 'U007' });
+  const others = post({ authorId: 'U099' });
+  assert.equal(canModifyPost(mine, me, false), true, '관리 권한이 없어도 내 글');
   assert.equal(canModifyPost(mine, me, true), true);
-  assert.equal(canModifyPost(mine, me, false), false);
-  assert.equal(canModifyPost(post({ authorId: 'U099' }), me, true), false);
-  assert.equal(canModifyPost(mine, null, true), false);
+  assert.equal(canModifyPost(others, me, false), false, '남의 글은 관리 권한이 없으면 못 한다');
+  assert.equal(canModifyPost(others, me, true), true, '게시판 관리 권한자는 남의 글도');
+  assert.equal(canModifyPost(post({ authorId: null, author: '모 란 대리' }), me, false), true, '작성자 ID 가 없는 예전 내 글');
+  assert.equal(canModifyPost(mine, null, true), false, '로그인 정보가 없으면 못 한다');
 });
