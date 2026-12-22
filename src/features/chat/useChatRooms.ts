@@ -5,8 +5,8 @@ import { fileStorage } from '@/shared/lib/storage';
 import { dataUrlToBlob, resizeImage } from '@/features/user/useUploadAvatar';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
 import { postRoomNotice } from '@/data/chatRoom/roomNotice';
-import { describeRoomInfoChange, type RoomInfoChange } from '@/domain/chatRoom/roomKinds';
-import { describeRoomPlChange, type RoomPls } from '@/domain/chatRoom/projectRoles';
+import type { RoomInfoChange } from '@/domain/chatRoom/roomKinds';
+import type { RoomPls } from '@/domain/chatRoom/projectRoles';
 import { ownerNotice } from '@/domain/chatRoom/roomOwner';
 import { CHAT_THREAD_KEY } from './useChatThread';
 import { chatPollInterval, useChatRealtime } from './chatRealtime';
@@ -129,20 +129,17 @@ export interface SaveRoomInfoVars {
   change: RoomInfoChange;
   /** change.photo === 'set' 일 때 올릴 사진 */
   photoFile?: File | null;
-  userName: string;
-  /** users.id → 이름(PL 지정 안내에 쓴다) */
-  nameOf: (id: string) => string;
   /** 저장하는 사람 — 저장 직전에 최신 방으로 권한을 다시 본다 */
-  by: { id: string; isAdmin: boolean; canAssignPl: boolean };
+  by: { id: string; isAdmin: boolean };
 }
 
 /**
- * 방 정보 저장(이름·종류·사진·PL·사업 연도·과제번호·사업구분) — 바뀐 것만 한 번에 저장한다. 이름·종류·PL 이 바뀌면 대화방에 한 줄씩 남기고, 사진·연도·과제번호·사업구분만 바꾸면 남기지 않는다.
+ * 방 정보 저장(이름·종류·사진·PL·사업 연도·과제번호·사업구분) — 바뀐 것만 한 번에 저장한다. 대화방에는 알리지 않는다.
  */
 export function useSaveRoomInfo() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, change, photoFile, userName, nameOf, by }: SaveRoomInfoVars) => {
+    mutationFn: async ({ roomId, change, photoFile, by }: SaveRoomInfoVars) => {
       let photoUrl: string | undefined;
       if (change.photo === 'set') {
         if (!photoFile) throw new Error('올릴 사진이 없습니다.');
@@ -157,15 +154,7 @@ export function useSaveRoomInfo() {
         projectNo: change.projectNo,
         bizPart: change.bizPart,
       }, by);
-      // 방 정보는 이미 바뀌었다 — 안내 메시지가 실패해도 실패로 알리지 않는다
-      for (const text of [describeRoomInfoChange(userName, change), ...describeRoomPlChange(userName, change, nameOf)]) {
-        if (!text) continue;
-        try {
-          await postRoomNotice(roomId, text);
-        } catch (e) {
-          console.warn('Room info system message skipped:', (e as Error)?.message || e);
-        }
-      }
+      // 방 정보를 바꿔도 대화방에는 알리지 않는다(사람이 들고 나는 일만 남긴다)
     },
     onSuccess: (_data, { roomId }) => {
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
@@ -215,14 +204,14 @@ export function useLeaveRoom() {
 }
 
 /**
- * 단체방 내보내기 — 관리자·과제방 PL 은 누구든, 방장은 본부장·PL 이 아닌 사람만(canKickMember). headIds = 본부장.
+ * 단체방 내보내기 — 방장과 관리자(canKickMember).
  * 초대·이름 변경과 같이 "○○님이 △△님을 내보냈습니다" 시스템 메시지를 남긴다. 대화는 보존.
  */
 export function useKickMember() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, targetId, targetName, kicker, headIds, nameOf }: { roomId: string; targetId: string; targetName: string; kicker: { id: string; name: string; isAdmin: boolean }; headIds: ReadonlySet<string> | null; nameOf: (id: string) => string }) => {
-      const { newOwner } = await chatRoomRepo.kick(roomId, kicker, targetId, headIds);
+    mutationFn: async ({ roomId, targetId, targetName, kicker, nameOf }: { roomId: string; targetId: string; targetName: string; kicker: { id: string; name: string; isAdmin: boolean }; nameOf: (id: string) => string }) => {
+      const { newOwner } = await chatRoomRepo.kick(roomId, kicker, targetId);
       // 내보내진 사람의 업무도 그대로 둔다(방을 나가도 업무는 남는다)
       // 이미 내보냈다 — 안내 한 줄이 실패해도 실패로 알리지 않는다
       await postRoomNotice(roomId, `${kicker.name}님이 ${targetName}님을 내보냈습니다`).catch((e) => console.warn('[chat] 내보내기 안내 실패', e));

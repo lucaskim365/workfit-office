@@ -1,5 +1,5 @@
 import type { ChatRoom, ChatRoomType } from './schema';
-import { NO_PLS, PL_ROLES, mergePls, plsOf, roomPlRoles, type RoomPls } from './projectRoles';
+import { NO_PLS, PL_ROLES, mergePls, plsOf, type RoomPls } from './projectRoles';
 import { ownerOf } from './roomOwner';
 
 /**
@@ -50,21 +50,21 @@ export interface RoomInfoAccess {
 
 /**
  * 방 정보(이름·종류·사진·PL)를 누가 바꾸나 — 한 규칙으로 맞춘다.
- * 단체방·과제방: 이름·종류·사진은 방장(roomOwner.ownerOf)과 관리자. 과제방은 그 방의 PL(총괄PL·PL·개발PL)도 이름·사진을 바꾼다(종류는 아님).
- * 과제방 PL·사업 연도: 방장과, 본부장·총괄PL 대상자(canAssignPl — features/chat/useProjectRoles). 방장이 아닌 관리자는 못 바꾼다.
- *   (누가 PL 인지는 윗선에서 정하고, 방장은 그것을 방에 적는 사람이다. 총괄PL 로 고를 수 있는 사람은 그대로 총괄PL 대상자뿐 — plCandidatesOf)
- * 과제방 과제번호·사업구분: 방장·관리자와 본부장·총괄PL 대상자 — 방을 만드는 사람이 바로 적을 수 있게(역할 지정이 아니라 방의 정보라서).
+ * 단체방·과제방: 이름·사진, 과제방의 PL·사업 연도·과제번호·사업구분은 그 방 참여자 누구나와 관리자.
+ *   총괄PL 로 고를 수 있는 사람은 그대로 총괄PL 대상자뿐(plCandidatesOf). 바꿔도 대화방에 알리지 않는다.
+ * 방 종류(단체방 ↔ 과제방)는 방장(roomOwner.ownerOf)과 관리자 — 일반 대화방으로 바꾸면 PL·연도·사업구분이 지워져서.
  * 부서방: 이름·종류는 부서 정보를 따라가서 잠그고, 사진만 관리자.
  * 1:1·나와의 채팅·공지방: 없음.
  */
 type AccessRoom = Parameters<typeof ownerOf>[0];
-export function roomInfoAccess(room: AccessRoom, me: string, isAdmin: boolean, canAssignPl: boolean): RoomInfoAccess {
+export function roomInfoAccess(room: AccessRoom, me: string, isAdmin: boolean): RoomInfoAccess {
   if (room.type === 'dept') return { name: false, kind: false, photo: isAdmin, pl: false, info: false };
-  const owner = isGroupLike(room.type) && !!me && ownerOf(room) === me;
-  const ok = owner || (isGroupLike(room.type) && isAdmin);
-  const tidy = ok || !!roomPlRoles(room)[me];
-  const pl = owner || (canAssignPl && (isProjectRoom(room) || ok));
-  return { name: tidy, kind: ok, photo: tidy, pl, info: ok || pl };
+  if (!isGroupLike(room.type)) return { name: false, kind: false, photo: false, pl: false, info: false };
+  const anyone = isAdmin || (!!me && room.members.includes(me));
+  const ok = isAdmin || (!!me && ownerOf(room) === me);
+  // 단체방에서는 과제방으로 바꾸는 사람(방장·관리자)이 PL·사업구분도 함께 적는다
+  const project = isProjectRoom(room) ? anyone : ok;
+  return { name: anyone, kind: ok, photo: anyone, pl: project, info: project };
 }
 
 /** 방 정보 창을 여는 방 — 단체방·과제방·부서방(권한이 없으면 보기만) */
@@ -129,18 +129,6 @@ export function roomInfoChangeOf(
     if (want !== cur && (access.info || !project)) change[key] = want;
   }
   return change;
-}
-
-/**
- * 방 정보 저장 뒤 대화방에 남기는 한 줄 — 이름·종류만 알린다(다른 참여자가 헷갈리는 것).
- * 사진은 목록에서 바로 보여 남기지 않는다. 알릴 게 없으면 null.
- */
-export function describeRoomInfoChange(userName: string, c: RoomInfoChange): string | null {
-  const kindText = c.kind ? (c.kind === 'project' ? '과제방으로' : '일반 대화방으로') : '';
-  if (c.name !== undefined && kindText) return `${userName}님이 방 정보를 바꿨습니다 (이름 '${c.name}' · ${kindText})`;
-  if (c.name !== undefined) return `${userName}님이 대화방 이름을 '${c.name}'(으)로 변경했습니다`;
-  if (kindText) return `${userName}님이 이 방을 ${kindText} 바꿨습니다`;
-  return null;
 }
 
 /**

@@ -214,19 +214,17 @@ test('초대하면 새로 들어온 사람만 초대 시각이 적히고, 다시
   assert.deepEqual(Object.keys((await find('RM-JOIN')).joinedAt), ['M4']); // 나간 사람 기록은 치운다
 });
 
-test('내보내기 — 방장·PL·관리자만, 다른 참여자는 저장 단계에서도 거부된다', async () => {
-  const NONE = new Set<string>();
+test('내보내기 — 방장과 관리자만, 다른 참여자·PL 은 저장 단계에서도 거부된다', async () => {
   await save({ id: 'RM-KICK', type: 'project', members: ['M1', 'M2', 'M3', 'M4', 'M5'], createdBy: 'M1' });
   await chatRoomRepo.updateInfo('RM-KICK', { pls: { lead: 'M2' } });
-  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M3', isAdmin: false }, 'M4', NONE), /내보낼 수 없습니다/);
-  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M1', isAdmin: false }, 'M2', NONE), /내보낼 수 없습니다/, '방장은 PL 을 못 내보낸다');
-  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M1', isAdmin: false }, 'M3', new Set(['M3'])), /내보낼 수 없습니다/, '방장은 본부장을 못 내보낸다');
-  assert.deepEqual(await chatRoomRepo.kick('RM-KICK', { id: 'M1', isAdmin: false }, 'M4', NONE), { newOwner: '' });
-  await chatRoomRepo.kick('RM-KICK', { id: 'M2', isAdmin: false }, 'M5', NONE);
-  assert.deepEqual((await find('RM-KICK')).members, ['M1', 'M2', 'M3']);
-  // PL 이 방장을 내보내면 방장을 이어받는다
-  assert.deepEqual(await chatRoomRepo.kick('RM-KICK', { id: 'M2', isAdmin: false }, 'M1', NONE), { newOwner: 'M2' });
-  assert.equal((await find('RM-KICK')).ownerId, 'M2');
+  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M3', isAdmin: false }, 'M4'), /방장과 관리자만/);
+  await assert.rejects(chatRoomRepo.kick('RM-KICK', { id: 'M2', isAdmin: false }, 'M4'), /방장과 관리자만/, 'PL 은 못 내보낸다');
+  assert.deepEqual(await chatRoomRepo.kick('RM-KICK', { id: 'M1', isAdmin: false }, 'M2'), { newOwner: '' }, '방장은 PL 도 내보낸다');
+  await chatRoomRepo.kick('RM-KICK', { id: 'MA', isAdmin: true }, 'M5');
+  assert.deepEqual((await find('RM-KICK')).members, ['M1', 'M3', 'M4']);
+  // 관리자가 방장을 내보내면 방장을 이어받는다(가장 오래 있던 사람)
+  assert.deepEqual(await chatRoomRepo.kick('RM-KICK', { id: 'MA', isAdmin: true }, 'M1'), { newOwner: 'M3' });
+  assert.equal((await find('RM-KICK')).ownerId, 'M3');
 });
 
 test('방장이 나가면 다음 사람이 이어받고, 방장이 아닌 사람이 나가면 그대로', async () => {
@@ -283,15 +281,13 @@ test('퇴사 정리 — 방장과 다음 차례가 함께 빠지면 그다음 �
 
 test('방 정보 저장 — 저장하는 사람을 주면 최신 방으로 권한을 다시 본다', async () => {
   await save({ id: 'RM-ACC', type: 'project', members: ['A1', 'A2', 'A3'], createdBy: 'A1' });
-  const by = (id: string, canAssignPl = false) => ({ id, isAdmin: false, canAssignPl });
-  await chatRoomRepo.updateInfo('RM-ACC', { name: '새 이름' }, by('A1'));
+  const by = (id: string, isAdmin = false) => ({ id, isAdmin });
+  await chatRoomRepo.updateInfo('RM-ACC', { name: '참여자가 바꾼 이름', bizPart: 'BCT-GOV', bizYear: '2027', pls: { mid: 'A3' } }, by('A2'));
+  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { type: 'group' }, by('A2')), /권한이 없습니다/, '참여자는 종류를 못 바꾼다');
+  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { name: '나간 사람' }, by('AX')), /권한이 없습니다/, '방에 없는 사람');
   await chatRoomRepo.transferOwner('RM-ACC', { id: 'A1', isAdmin: false }, 'A2');
-  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { name: '옛 방장이 바꿈' }, by('A1')), /권한이 없습니다/);
-  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { bizPart: 'BCT-GOV' }, by('A3')), /권한이 없습니다/);
-  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { pls: { mid: 'A3' } }, by('A1')), /권한이 없습니다/, '방장도 지정할 수 있는 사람도 아니면 PL 을 못 정한다');
-  await chatRoomRepo.updateInfo('RM-ACC', { pls: { mid: 'A3' } }, by('A2'));
-  await chatRoomRepo.updateInfo('RM-ACC', { bizYear: '2027' }, by('A1', true));
-  await chatRoomRepo.updateInfo('RM-ACC', { name: 'PL 이 바꾼 이름' }, by('A3'));
-  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { type: 'group' }, by('A3')), /권한이 없습니다/, 'PL 은 종류를 못 바꾼다');
-  assert.equal((await find('RM-ACC')).name, 'PL 이 바꾼 이름');
+  await assert.rejects(chatRoomRepo.updateInfo('RM-ACC', { type: 'group' }, by('A1')), /권한이 없습니다/, '방장을 넘겨준 사람');
+  await chatRoomRepo.updateInfo('RM-ACC', { photoUrl: '' }, by('AX', true));
+  const r = await find('RM-ACC');
+  assert.deepEqual([r.name, r.bizPart, r.bizYear, r.midPlId, r.type], ['참여자가 바꾼 이름', 'BCT-GOV', '2027', 'A3', 'project']);
 });

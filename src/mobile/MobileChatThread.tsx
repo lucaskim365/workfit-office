@@ -89,7 +89,7 @@ export default function MobileChatThread() {
   const { data: users = [] } = useUsers();
   const presenceMap = useAllUserPresences();
   const room = rooms.find((r) => r.id === roomId);
-  const { canAssignPl, rolesIn } = useProjectRoles(me);
+  const { rolesIn } = useProjectRoles();
   const roles = rolesIn(room);
   useLayoutEffect(() => {
     if (!room) return;
@@ -363,7 +363,7 @@ export default function MobileChatThread() {
     }
   };
 
-  const infoAccess = room ? roomInfoAccess(room, me, isAdmin, canAssignPl) : null;
+  const infoAccess = room ? roomInfoAccess(room, me, isAdmin) : null;
   const canEditInfo = !!infoAccess && canEditRoomInfo(infoAccess);
 
   const menuActions: SheetAction[] = room
@@ -643,7 +643,7 @@ export default function MobileChatThread() {
       {viewer && <ImageViewer attachments={viewer.attachments} initialIdx={viewer.initialIdx} saveAll={viewer.saveAll} onClose={() => setViewer(null)} />}
       {menuOpen && <MobileActionSheet title={room?.name} actions={menuActions} onClose={() => setMenuOpen(false)} />}
       {infoOpen && room && (
-        <EditRoomInfoModal room={room} me={me} meName={meName} isAdmin={isAdmin} variant="sheet" onClose={() => setInfoOpen(false)} />
+        <EditRoomInfoModal room={room} me={me} isAdmin={isAdmin} variant="sheet" onClose={() => setInfoOpen(false)} />
       )}
       {showMembers && room && (
         <MobileMemberSheet

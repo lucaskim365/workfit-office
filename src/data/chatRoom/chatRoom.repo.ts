@@ -423,19 +423,19 @@ export const chatRoomRepo = {
   async updateInfo(
     id: string,
     info: { name?: string; type?: 'group' | 'project'; photoUrl?: string; pls?: Partial<RoomPls>; bizYear?: string; projectNo?: string; bizPart?: string },
-    by?: { id: string; isAdmin: boolean; canAssignPl: boolean },
+    by?: { id: string; isAdmin: boolean },
   ): Promise<void> {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
     if (by) {
-      const can = roomInfoAccess(room, by.id, by.isAdmin, by.canAssignPl);
+      const can = roomInfoAccess(room, by.id, by.isAdmin);
       const denied =
         (info.name !== undefined && !can.name) ||
         (info.type !== undefined && !can.kind) ||
         (info.photoUrl !== undefined && !can.photo) ||
         ((info.pls !== undefined || info.bizYear !== undefined) && !can.pl) ||
         ((info.projectNo !== undefined || info.bizPart !== undefined) && !can.info);
-      if (denied) throw new Error('이 방 정보를 바꿀 권한이 없습니다. 방장이나 담당이 바뀌었을 수 있으니 창을 닫고 다시 열어 주세요.');
+      if (denied) throw new Error('이 방 정보를 바꿀 권한이 없습니다. 방에서 나갔거나 방장이 바뀌었을 수 있으니 창을 닫고 다시 열어 주세요.');
     }
     const fields: RoomPatch = {};
     if (info.name !== undefined) {
@@ -494,13 +494,13 @@ export const chatRoomRepo = {
   },
 
   /**
-   * 내보내기 — 관리자·PL 은 누구든, 방장은 본부장·PL 이 아닌 사람만(canKickMember). headIds = 본부장(아직 모르면 null).
-   * 화면을 연 뒤 방장·PL 이 바뀌었을 수 있어 최신 방으로 다시 확인한다. 방장이 바뀌었으면 새 방장을 돌려준다.
+   * 내보내기 — 방장과 관리자(canKickMember). 화면을 연 뒤 방장이 바뀌었을 수 있어 최신 방으로 다시 확인한다.
+   * 내보낸 사람이 방장이었으면(관리자가 내보냄) 새 방장을 돌려준다.
    */
-  async kick(id: string, actor: { id: string; isAdmin: boolean }, targetId: string, headIds: ReadonlySet<string> | null): Promise<{ newOwner: string }> {
+  async kick(id: string, actor: { id: string; isAdmin: boolean }, targetId: string): Promise<{ newOwner: string }> {
     const room = await this.get(id);
     if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
-    if (!canKickMember(room, actor.id, actor.isAdmin, targetId, headIds)) throw new Error('이 사람을 내보낼 수 없습니다. 방장은 본부장·PL을 내보낼 수 없습니다.');
+    if (!canKickMember(room, actor.id, actor.isAdmin, targetId)) throw new Error('방장과 관리자만 내보낼 수 있습니다.');
     return this.leave(id, targetId);
   },
 

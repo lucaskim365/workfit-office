@@ -6,7 +6,7 @@ import { useSaveRoomInfo } from '@/features/chat/useChatRooms';
 import { canEditRoomInfo, roomAvatar, roomInfoAccess, roomInfoChangeOf, type RoomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { bizYearChoices } from '@/domain/chatRoom/projectFilter';
 import { PL_ROLES, ROOM_ROLE_LABEL, mergePls, plsOf, type PlRole, type RoomPls } from '@/domain/chatRoom/projectRoles';
-import { usePlCandidateRules, useProjectRoles } from '@/features/chat/useProjectRoles';
+import { usePlCandidateRules } from '@/features/chat/useProjectRoles';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { useUsers } from '@/features/user/useUsers';
 import { bizCatChoices, bizCatName, bizTopOf, projectRoomName } from '@/domain/chatRoom/projectSearch';
@@ -488,10 +488,9 @@ export function RoomInfoModal({
             </div>
           );
         })}
-        {showProject && !access.pl && <div className="mb-3 text-[0.71875rem] text-ink3">PL과 사업 연도는 방장과 본부장·총괄PL이 지정할 수 있어요.</div>}
 
-        {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">이름·종류·사진은 방장과 관리자만 바꿀 수 있어요.</div>}
-        {editable && showProjectInfo && !access.info && <div className="mb-3 text-[0.71875rem] text-ink3">과제번호·사업구분은 방장·관리자와 본부장·총괄PL이 적을 수 있어요.</div>}
+        {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">이 방의 참여자만 방 정보를 바꿀 수 있어요.</div>}
+        {editable && !isDept && !access.kind && <div className="mb-3 text-[0.71875rem] text-ink3">방 종류는 방장과 관리자만 바꿀 수 있어요.</div>}
 
         <div className="flex justify-end gap-2">
           <button
@@ -524,24 +523,20 @@ export function RoomInfoModal({
 export function EditRoomInfoModal({
   room,
   me,
-  meName,
   isAdmin,
   variant,
   onClose,
 }: {
   room: ChatRoom;
   me: string;
-  meName: string;
   isAdmin: boolean;
   variant: 'dialog' | 'sheet';
   onClose: () => void;
 }) {
   const save = useSaveRoomInfo();
-  const { data: users = [] } = useUsers();
-  const { canAssignPl } = useProjectRoles(me);
   // 연 때의 방과 비교한다 — 창을 연 사이 다른 사람이 바꾼 이름·종류를, 내가 안 건드렸으면 되돌리지 않게
   const [opened] = useState(room);
-  const access = roomInfoAccess(opened, me, isAdmin, canAssignPl);
+  const access = roomInfoAccess(opened, me, isAdmin);
 
   const onSubmit = async (v: RoomInfoValues) => {
     const change = roomInfoChangeOf(opened, access, { ...v, photo: v.photo ? 'set' : v.photo === null ? 'clear' : 'keep' });
@@ -550,8 +545,7 @@ export function EditRoomInfoModal({
       return;
     }
     try {
-      const nameOf = (id: string) => users.find((u) => u.id === id)?.name ?? '';
-      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, userName: meName, nameOf, by: { id: me, isAdmin, canAssignPl } });
+      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, by: { id: me, isAdmin } });
       onClose();
     } catch (e) {
       window.alert(`방 정보를 저장하지 못했습니다: ${(e as Error)?.message || e}`);

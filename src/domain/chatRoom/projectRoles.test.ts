@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describeRoomPlChange, divisionHeadIds, mergePls, orderMembers, roomPlRoles, roomRoles } from './projectRoles';
+import { divisionHeadIds, mergePls, orderMembers, roomPlRoles, roomRoles } from './projectRoles';
 
 const room = { type: 'project' as const, members: ['H', 'A', 'B', 'C'], plId: 'A', midPlId: 'GONE', devPlId: 'B' };
 
@@ -27,16 +27,6 @@ test('본부장 — 본부의 부서장이거나 직책이 본부장', () => {
     { id: 'dept:옛본부', name: '옛본부', deptType: '본부', headUserId: 'GUESS' },
   ];
   assert.deepEqual([...divisionHeadIds(depts, [{ id: 'J', jobTitle: '본부장' }, { id: 'X', jobTitle: '팀장' }])].sort(), ['H1', 'H2', 'J']);
-});
-
-test('PL 안내 — 역할마다 한 줄, 일반 대화방으로 바꾸며 지워진 것은 알리지 않는다', () => {
-  const nameOf = (id: string) => ({ B: '김철수' })[id] ?? '';
-  assert.deepEqual(describeRoomPlChange('홍길동', {}, nameOf), []);
-  assert.deepEqual(describeRoomPlChange('홍길동', { pls: { lead: '', mid: 'B' } }, nameOf), [
-    '홍길동님이 총괄PL 지정을 해제했습니다',
-    '홍길동님이 김철수님을 PL로 지정했습니다',
-  ]);
-  assert.deepEqual(describeRoomPlChange('홍길동', { kind: 'group', pls: { lead: '' } }, nameOf), []);
 });
 
 test('참여자 순서 — 나 → 본부장·총괄PL·PL·개발PL → 이름 순, 일반 방은 나 → 이름 순', () => {

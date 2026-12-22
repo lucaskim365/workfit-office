@@ -47,7 +47,7 @@ export function RoomCardContent({
   const { data: users = [] } = useUsers();
   const [photoOpen, setPhotoOpen] = useState(false);
   const direct = useStartDirect(me, meName, onOpenRoom);
-  const { canAssignPl, rolesIn } = useProjectRoles(me);
+  const { rolesIn } = useProjectRoles();
   const room = rooms.find((r) => r.id === roomId);
   if (!room) return <div className="px-4 py-6 text-center text-[0.75rem] text-ink3">방 정보를 찾을 수 없습니다.</div>;
 
@@ -62,7 +62,7 @@ export function RoomCardContent({
   );
   // 부서방은 방장이 없다(조직에서 만든 방)
   const owner = ownerOf(room);
-  const canEdit = canEditRoomInfo(roomInfoAccess(room, me, isAdmin, canAssignPl));
+  const canEdit = canEditRoomInfo(roomInfoAccess(room, me, isAdmin));
 
   return (
     <>

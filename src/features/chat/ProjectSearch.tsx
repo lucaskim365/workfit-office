@@ -34,10 +34,10 @@ import { MY_ROLES, NO_YEAR, type ProjectFilter } from '@/domain/chatRoom/project
  * 방을 찾는 중(검색어가 있거나 상세 검색을 켰을 때)에는 과제방 이름 아래에 최근 메시지 대신 담당자 줄을 보인다.
  * PC(MessengerPanel)·휴대폰(MobileChatList) 공용. 규칙은 domain/chatRoom/projectSearch.
  */
-export function useProjectSearch(me: string, q: string, shownRooms: ChatRoom[]) {
+export function useProjectSearch(q: string, shownRooms: ChatRoom[]) {
   const { data: users = [] } = useUsers();
   const org = useOrgTree();
-  const { headIds } = useProjectRoles(me);
+  const { headIds } = useProjectRoles();
   const nameById = useMemo(() => new Map(users.map((u) => [u.id, u.name])), [users]);
   // 부서는 인사정보 기준(조직도가 employeeProfiles 로 맞춘 값)
   const deptById = useMemo(() => new Map(org.users.map((u) => [u.id, u.dept])), [org.users]);

@@ -120,7 +120,7 @@ export function ProfileCardHost({
           </FloatingCard>
         )}
         {editRoom && (
-          <EditRoomInfoModal room={editRoom} me={me} meName={meName} isAdmin={isAdmin} variant="dialog" onClose={() => setEditRoomId(null)} />
+          <EditRoomInfoModal room={editRoom} me={me} isAdmin={isAdmin} variant="dialog" onClose={() => setEditRoomId(null)} />
         )}
       </RoomCardContext.Provider>
     </ProfileCardContext.Provider>

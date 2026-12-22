@@ -4,7 +4,6 @@ import { chatRoomSchema } from './schema';
 import { canKickMember, canTransferOwner, nextOwner, ownerOf } from './roomOwner';
 
 const R = (over: Record<string, unknown> = {}) => chatRoomSchema.parse({ id: 'r', name: '방', type: 'group', members: ['A', 'B', 'C', 'D'], createdBy: 'A', ...over });
-const NO_HEADS = new Set<string>();
 
 test('방장 — 넘겨받은 사람, 없으면 만든 사람. 방장이 없는 방 종류는 빈 값', () => {
   assert.equal(ownerOf(R()), 'A');
@@ -46,34 +45,23 @@ test('방장 넘기기 — 방장 본인과 관리자가, 방에 있는 다른 �
   assert.equal(canTransferOwner(R(), '', false, 'B'), false);
 });
 
-test('내보내기 — 관리자·PL 은 누구든, 방장은 본부장·PL 이 아닌 사람만', () => {
+test('내보내기 — 방장과 관리자가 누구든, 부서방은 관리자만', () => {
   const room = R({ type: 'project', members: ['A', 'B', 'C', 'D', 'E'], plId: 'B', midPlId: 'E', devPlId: 'D' });
-  const heads = new Set(['C']);
-  const can = (me: string, target: string, isAdmin = false) => canKickMember(room, me, isAdmin, target, heads);
-  assert.deepEqual(['B', 'C', 'D', 'E'].map((t) => can('A', t)), [false, false, false, false], '방장은 본부장·PL 을 못 내보낸다');
-  assert.equal(canKickMember(R(), 'A', false, 'B', NO_HEADS), true, '방장은 팀원을 내보낸다');
-  assert.equal(canKickMember(R(), 'A', false, 'B', new Set(['B'])), false, '일반 대화방에서도 본부장은 못 내보낸다');
-  assert.deepEqual(['A', 'C', 'D', 'E'].map((t) => can('B', t)), [true, true, true, true], 'PL 은 누구든');
-  assert.equal(can('C', 'A'), false, '본부장이라도 방장·PL·관리자가 아니면');
-  assert.equal(can('Z', 'A', true), true, '관리자');
+  const can = (me: string, target: string, isAdmin = false) => canKickMember(room, me, isAdmin, target);
+  assert.deepEqual(['B', 'C', 'D', 'E'].map((t) => can('A', t)), [true, true, true, true], '방장은 PL 도 내보낸다');
+  assert.deepEqual(['A', 'C'].map((t) => can('B', t)), [false, false], 'PL 은 못 내보낸다');
+  assert.equal(can('C', 'D'), false, '참여자');
+  assert.equal(can('Z', 'A', true), true, '관리자는 방장도');
   assert.equal(can('A', 'A', true), false, '나 자신');
-  assert.equal(can('B', 'Z'), false, '방에 없는 사람');
-  assert.equal(canKickMember({ ...room, type: 'group' }, 'B', false, 'C', NO_HEADS), false, '일반 대화방에는 PL 이 없다');
-  assert.equal(canKickMember({ ...room, members: ['A', 'C'] }, 'B', false, 'C', NO_HEADS), false, '방을 나간 PL');
-  assert.equal(canKickMember(R({ type: 'dept', createdBy: '' }), 'C', true, 'A', NO_HEADS), true, '부서방은 관리자가');
-  assert.equal(canKickMember(R({ type: 'dept' }), 'A', false, 'B', NO_HEADS), false);
-  assert.equal(canKickMember(R({ type: 'direct' }), 'C', true, 'A', NO_HEADS), false);
-  assert.equal(canKickMember(R(), '', false, 'B', NO_HEADS), false);
-  // 조직도를 읽기 전(본부장을 모름) — 방장은 못 내보내고, 관리자·PL 은 그대로
-  assert.equal(canKickMember(R(), 'A', false, 'B', null), false);
-  assert.equal(canKickMember(R(), 'Z', true, 'B', null), true);
-  assert.equal(canKickMember(room, 'B', false, 'C', null), true);
+  assert.equal(can('A', 'Z'), false, '방에 없는 사람');
+  assert.equal(canKickMember(R({ createdBy: '' }), 'A', false, 'B'), true, '만든 사람 기록이 없는 옛 방은 정해진 순서의 방장');
+  assert.equal(canKickMember(R({ type: 'dept', createdBy: '' }), 'C', true, 'A'), true, '부서방은 관리자가');
+  assert.equal(canKickMember(R({ type: 'dept' }), 'A', false, 'B'), false, '부서방은 만든 사람이라도');
+  assert.equal(canKickMember(R({ type: 'direct' }), 'C', true, 'A'), false);
+  assert.equal(canKickMember(R(), '', false, 'B'), false);
 });
 
-test('만든 사람 기록이 없는 옛 방 — 정해진 순서의 사람이 방장으로 내보내고, 나갔던 방장이 돌아오면 다시 방장', () => {
-  const old = R({ createdBy: '' });
-  assert.equal(canKickMember(old, 'A', false, 'B', NO_HEADS), true);
-  assert.equal(canKickMember(old, 'B', false, 'C', NO_HEADS), false);
+test('나갔던 방장이 다시 들어오면 다시 방장', () => {
   assert.equal(ownerOf(R({ members: ['B', 'C'] })), 'B');
   assert.equal(ownerOf(R({ members: ['B', 'C', 'A'] })), 'A');
 });

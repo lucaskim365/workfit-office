@@ -1,10 +1,9 @@
 import type { ChatRoom } from './schema';
-import { PL_ROLES, plsOf, roomPlRoles } from './projectRoles';
+import { PL_ROLES, plsOf } from './projectRoles';
 
 /**
- * 방장 — 단체방·과제방을 정리하는 사람(방 이름·사진·사업구분·내보내기). 한 방에 한 명.
+ * 방장 — 단체방·과제방에서 방 종류를 바꾸고 참여자를 내보내고 방장을 넘기는 사람. 한 방에 한 명.
  * 방을 만든 사람이 방장이 되고, 넘겨줄 수 있다(ownerId). 방장이 방에 없으면 정해진 순서로 이어받는다.
- * 윗선에서 정한 PL·사업 연도를 방에 적는 것도 방장이 한다(본부장·총괄PL 대상자도 — roomInfoAccess).
  * 부서방·1:1·나와의 채팅·공지방에는 방장이 없다.
  */
 type OwnerRoom = Pick<ChatRoom, 'type' | 'members' | 'createdBy' | 'ownerId' | 'joinedAt' | 'plId' | 'midPlId' | 'devPlId'>;
@@ -45,18 +44,11 @@ export function canTransferOwner(room: OwnerRoom, me: string, isAdmin: boolean, 
   return targetId !== owner && (isAdmin || (!!me && owner === me));
 }
 
-/**
- * 그 사람을 내보낼 수 있는지 — 관리자·과제방 PL 은 누구든, 방장은 본부장과 PL 이 아닌 사람만.
- * (방장은 방을 정리하는 사람이라 윗사람·과제 책임자를 내보내지 못한다.) 부서방은 관리자만.
- * headIds = 본부장. 조직도를 아직 못 읽었으면 null — 그동안 방장은 아무도 내보내지 못한다(본부장인지 모르므로).
- */
-export function canKickMember(room: OwnerRoom, me: string, isAdmin: boolean, targetId: string, headIds: ReadonlySet<string> | null): boolean {
+/** 그 사람을 내보낼 수 있는지 — 단체방·과제방은 방장과 관리자, 부서방은 관리자. 나 자신과 방에 없는 사람은 아니다 */
+export function canKickMember(room: OwnerRoom, me: string, isAdmin: boolean, targetId: string): boolean {
   if (!me || targetId === me || !room.members.includes(targetId)) return false;
-  if (!(hasOwner(room) || room.type === 'dept')) return false;
-  if (isAdmin) return true;
-  const pls = roomPlRoles(room);
-  if (pls[me]) return true;
-  return ownerOf(room) === me && !!headIds && !headIds.has(targetId) && !pls[targetId];
+  if (room.type === 'dept') return isAdmin;
+  return hasOwner(room) && (isAdmin || ownerOf(room) === me);
 }
 
 /** 방장이 바뀌었을 때 대화방에 남기는 글 */

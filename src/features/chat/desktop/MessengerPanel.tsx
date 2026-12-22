@@ -176,9 +176,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   const [roomFilter, setRoomFilter] = useState<RoomFilter>('all');
   const hiddenIds = useHiddenRooms(me);
   const shownRooms = rooms.filter((r) => !hiddenIds.includes(r.id) || (unreadMap[r.id] ?? 0) > 0);
-  const { canAssignPl } = useProjectRoles(me);
   const { filter: projectFilter, setFilter: setProjectFilter, years: projectYears } = useProjectFilter(me, shownRooms);
-  const projectSearch = useProjectSearch(me, q, shownRooms);
+  const projectSearch = useProjectSearch(q, shownRooms);
   /**
    * 업무 창 — 메신저 왼쪽에 붙는 별도 창(목록·대화방 어디서 열어도 같은 창). 범위가 없으면 닫힘.
    * 창 위치는 메신저 패널(aside)을 따라간다 — 숨은 표식(span)으로 패널을 찾는다.
@@ -596,7 +595,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
               className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
             >
               <span>⚙️</span>
-              {canEditRoomInfo(roomInfoAccess(menuRoom, me, isAdmin, canAssignPl)) ? '방 정보 수정' : '방 정보'}
+              {canEditRoomInfo(roomInfoAccess(menuRoom, me, isAdmin)) ? '방 정보 수정' : '방 정보'}
             </button>
           )}
           <button
@@ -616,7 +615,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
         document.body,
       )}
       {infoRoom && (
-        <EditRoomInfoModal room={infoRoom} me={me} meName={meName} isAdmin={isAdmin} variant="dialog" onClose={() => setInfoRoomId(null)} />
+        <EditRoomInfoModal room={infoRoom} me={me} isAdmin={isAdmin} variant="dialog" onClose={() => setInfoRoomId(null)} />
       )}
       {ticketPane}
     </div>
@@ -686,11 +685,9 @@ function MessengerThread({
   const leave = useLeaveRoom();
   const remove = useDeleteRoom();
   // 방 정보(이름·종류·사진) — 방 목록 우클릭 메뉴와 같은 창·같은 규칙
-  const { canAssignPl, rolesIn, headIds: knownHeads, orgReady } = useProjectRoles(me);
-  /** 본부장 — 조직도를 읽기 전에는 모른다(null). 그동안 방장은 내보내기를 못 한다 */
-  const headIds = orgReady ? knownHeads : null;
+  const { rolesIn } = useProjectRoles();
   const nameOf = (id: string) => users.find((u) => u.id === id)?.name ?? '알 수 없음';
-  const infoAccess = roomInfoAccess(room, me, isAdmin, canAssignPl);
+  const infoAccess = roomInfoAccess(room, me, isAdmin);
   const [infoOpen, setInfoOpen] = useState(false);
   const updateReactions = useUpdateMessageReactions(room.id);
   const deleteMessage = useDeleteMessage(room.id);
@@ -843,9 +840,9 @@ function MessengerThread({
   const transfer = useTransferOwner();
   const roles = rolesIn(room);
   const ownerId = ownerOf(room);
-  /** 그 사람에게 할 수 있는 일 — 내보내기(관리자·PL, 방장은 본부장·PL 제외)·방장 넘기기(방장·관리자). 방 안 시스템 메시지로 기록된다. */
+  /** 그 사람에게 할 수 있는 일 — 내보내기·방장 넘기기(방장·관리자). 방 안 시스템 메시지로 기록된다. */
   const memberActions = (targetId: string) => ({
-    kick: canKickMember(room, me, isAdmin, targetId, headIds),
+    kick: canKickMember(room, me, isAdmin, targetId),
     owner: canTransferOwner(room, me, isAdmin, targetId),
   });
   const closeMemberMenu = () => {
@@ -856,7 +853,7 @@ function MessengerThread({
     if (kick.isPending) return;
     // 확인은 케밥 메뉴 안에서 한 번 더 받는다
     try {
-      await kick.mutateAsync({ roomId: room.id, targetId, targetName, kicker: { id: me, name: meName, isAdmin }, headIds, nameOf });
+      await kick.mutateAsync({ roomId: room.id, targetId, targetName, kicker: { id: me, name: meName, isAdmin }, nameOf });
       closeMemberMenu();
     } catch (e) {
       window.alert(`내보내지 못했습니다: ${(e as Error)?.message || e}`);
@@ -1540,7 +1537,7 @@ function MessengerThread({
         document.body
       )}
       {infoOpen && (
-        <EditRoomInfoModal room={room} me={me} meName={meName} isAdmin={isAdmin} variant="dialog" onClose={() => setInfoOpen(false)} />
+        <EditRoomInfoModal room={room} me={me} isAdmin={isAdmin} variant="dialog" onClose={() => setInfoOpen(false)} />
       )}
     </div>
   );

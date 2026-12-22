@@ -1,5 +1,4 @@
 import type { ChatRoom } from './schema';
-import type { RoomInfoChange } from './roomKinds';
 
 /**
  * 과제방에서 맡은 일 — 본부장(조직도에서 자동) · 총괄PL · PL · 개발PL(과제마다 한 명씩 지정) · 팀원(나머지).
@@ -83,17 +82,3 @@ export function divisionHeadIds(
   return out;
 }
 
-/**
- * PL 을 바꿨을 때 대화방에 남기는 글(역할마다 한 줄씩) — 방 종류를 일반 대화방으로 바꿔 함께 지워진 PL 은 따로 알리지 않는다.
- * nameOf: users.id → 이름
- */
-export function describeRoomPlChange(userName: string, c: RoomInfoChange, nameOf: (id: string) => string): string[] {
-  if (c.kind === 'group' || !c.pls) return [];
-  const out: string[] = [];
-  for (const r of PL_ROLES) {
-    const id = c.pls[r];
-    if (id) out.push(`${userName}님이 ${nameOf(id) || '담당자'}님을 ${ROOM_ROLE_LABEL[r]}로 지정했습니다`);
-    else if (id === '') out.push(`${userName}님이 ${ROOM_ROLE_LABEL[r]} 지정을 해제했습니다`);
-  }
-  return out;
-}
