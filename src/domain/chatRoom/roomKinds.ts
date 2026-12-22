@@ -53,12 +53,12 @@ export interface RoomInfoAccess {
  * 단체방·과제방: 이름·사진, 과제방의 PL·사업 연도·과제번호·사업구분은 그 방 참여자 누구나와 관리자.
  *   총괄PL 로 고를 수 있는 사람은 그대로 총괄PL 대상자뿐(plCandidatesOf). 바꿔도 대화방에 알리지 않는다.
  * 방 종류(단체방 ↔ 과제방)는 방장(roomOwner.ownerOf)과 관리자 — 일반 대화방으로 바꾸면 PL·연도·사업구분이 지워져서.
- * 부서방: 이름·종류는 부서 정보를 따라가서 잠그고, 사진만 관리자.
+ * 부서방: 이름·종류는 부서 정보를 따라가서 잠그고, 사진은 그 방 참여자 누구나와 관리자.
  * 1:1·나와의 채팅·공지방: 없음.
  */
 type AccessRoom = Parameters<typeof ownerOf>[0];
 export function roomInfoAccess(room: AccessRoom, me: string, isAdmin: boolean): RoomInfoAccess {
-  if (room.type === 'dept') return { name: false, kind: false, photo: isAdmin, pl: false, info: false };
+  if (room.type === 'dept') return { name: false, kind: false, photo: isAdmin || (!!me && room.members.includes(me)), pl: false, info: false };
   if (!isGroupLike(room.type)) return { name: false, kind: false, photo: false, pl: false, info: false };
   const anyone = isAdmin || (!!me && room.members.includes(me));
   const ok = isAdmin || (!!me && ownerOf(room) === me);

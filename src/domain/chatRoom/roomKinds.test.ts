@@ -52,7 +52,8 @@ test('방 정보 — 참여자 누구나 이름·사진, 과제방은 PL·연도
   assert.deepEqual(roomInfoAccess(R({ type: 'project', ownerId: 'C' }), 'A', false), member, '방장을 넘겨준 사람은 참여자');
   assert.deepEqual(roomInfoAccess(R({ type: 'project', ownerId: 'C' }), 'C', false), all, '넘겨받은 방장');
   assert.deepEqual(roomInfoAccess(R({ type: 'group', createdBy: '' }), 'A', false), all, '만든 사람 기록이 없는 옛 방은 정해진 순서의 방장');
-  assert.deepEqual(roomInfoAccess(R({ type: 'dept' }), 'A', false), none);
+  assert.deepEqual(roomInfoAccess(R({ type: 'dept' }), 'B', false), { ...none, photo: true }, '부서방 참여자는 사진만');
+  assert.deepEqual(roomInfoAccess(R({ type: 'dept' }), 'Z', false), none, '부서방에 없는 사람');
   assert.deepEqual(roomInfoAccess(R({ type: 'dept', createdBy: '' }), 'B', true), { ...none, photo: true });
   for (const type of ['direct', 'self', 'notice'] as const) assert.deepEqual(roomInfoAccess(R({ type }), 'A', true), none);
 });

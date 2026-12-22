@@ -431,7 +431,7 @@ export function RoomInfoModal({
               {!sheet && <div className="w-full text-[0.6875rem] text-ink3">사진 파일을 이 창에 끌어다 놓아도 돼요.</div>}
             </div>
           ) : (
-            <div className="text-[0.71875rem] text-ink3">{isDept ? '부서방 사진은 관리자가 바꿀 수 있어요.' : ''}</div>
+            <div className="text-[0.71875rem] text-ink3">{isDept ? '부서방 사진은 이 방 참여자가 바꿀 수 있어요.' : ''}</div>
           )}
         </div>
 
@@ -489,7 +489,7 @@ export function RoomInfoModal({
           );
         })}
 
-        {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">{isDept ? '부서방은 관리자만 바꿀 수 있어요.' : '이 방의 참여자만 방 정보를 바꿀 수 있어요.'}</div>}
+        {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">이 방의 참여자만 방 정보를 바꿀 수 있어요.</div>}
         {editable && !isDept && !access.kind && <div className="mb-3 text-[0.71875rem] text-ink3">방 종류는 방장과 관리자만 바꿀 수 있어요.</div>}
 
         <div className="flex justify-end gap-2">
