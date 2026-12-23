@@ -552,6 +552,11 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
   const { state, set, readOnly } = form;
   const { policy = DEFAULT_COMMUTE_POLICY } = useCommutePolicy();
   const work = { start: toMinutes(policy.workStartTime), end: toMinutes(policy.workEndTime) };
+  // 오전·오후 — 근태 정책의 출근~점심 시작, 점심 끝~퇴근. 정책이 이상해 구간이 안 나오면 그 단추는 내지 않는다
+  const lunch = { start: toMinutes(policy.breakStartTime), end: toMinutes(policy.breakEndTime) };
+  const am = { start: work.start, end: lunch.start };
+  const pm = { start: lunch.end, end: work.end };
+  const halves = lunch.end > lunch.start && am.end > am.start && pm.end > pm.start;
   const isOutside = state.kind === 'OUTSIDE' || state.kind === 'TRIP';
   const isMeeting = state.kind === 'MEETING';
   const isItem = state.kind === 'ITEM';
@@ -560,8 +565,10 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
   // 업무만 — 종료 미정(시작만)
   const openEnd = isItem && state.openEnd;
   // 시간 정하기 상태 — 업무 종일은 근무시간 전체를 차지하는 일(시각이 출근~퇴근과 같으면)
-  const workDay = isItem && !state.allDay && !openEnd && range?.start === work.start && range?.end === work.end;
-  const timeMode: 'time' | 'work' | 'none' = state.allDay ? (isItem ? 'none' : 'work') : workDay ? 'work' : 'time';
+  const rangeIs = (r: { start: number; end: number }) => isItem && !state.allDay && !openEnd && range?.start === r.start && range?.end === r.end;
+  const workDay = rangeIs(work);
+  type TimeMode = 'time' | 'am' | 'pm' | 'work' | 'none';
+  const timeMode: TimeMode = state.allDay ? (isItem ? 'none' : 'work') : workDay ? 'work' : halves && rangeIs(am) ? 'am' : halves && rangeIs(pm) ? 'pm' : 'time';
 
   // 시각 = 입력 + 10분 간격 목록(TimeCombo). 시작을 바꾸면 길이를 유지하고, 종료는 시작보다 늦어야 한다
   const onStart = (start: number) => {
@@ -610,7 +617,7 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
       )}
     </>
   );
-  const times = showTimes && timeMode === 'time' && (
+  const times = showTimes && timeMode !== 'work' && timeMode !== 'none' && (
     <>
       <TimeCombo
         aria-label="시작 시각"
@@ -640,27 +647,34 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
     </>
   );
   // 시간 정하기 — 한 줄 선택(상단 보기 전환과 같은 모양). 셋은 동시에 고를 수 없다
-  //  업무: 시간 지정 / 종일(근무시간 전체, 근태 정책 출근~퇴근) / 미정(날짜만)
+  //  업무: 시간 지정 / 오전(출근~점심) / 오후(점심 뒤~퇴근) / 종일(근무시간 전체) / 미정(날짜만) — 시각은 근태 정책을 따른다
   //  외근·출장: 시간 지정 / 종일(근태와 이어지는 종일). 회의는 시간이 꼭 있어 없음
-  const chooseMode = (mode: 'time' | 'work' | 'none') => {
+  const chooseMode = (mode: TimeMode) => {
     if (readOnly || mode === timeMode) return;
     if (mode === 'none' || (!isItem && mode === 'work')) {
       form.setAllDay(true);
       return;
     }
     if (state.allDay) form.setAllDay(false);
-    if (mode === 'work') {
-      form.setRange({ start: work.start, end: work.end });
+    if (mode === 'work' || mode === 'am' || mode === 'pm') {
+      form.setRange({ ...(mode === 'am' ? am : mode === 'pm' ? pm : work) });
+      if (openEnd) set('openEnd', false);
       return;
     }
-    // 시간 지정으로 — 남아 있던 시각이 쓸 만하면 그대로, 아니면(없거나 근무시간 전체) 09:00부터 기본 길이
+    // 시간 지정으로 — 남아 있던 시각이 쓸 만하면 그대로, 아니면(없거나 근무시간 전체) 09:00부터 기본 길이.
+    // 오전·오후에서 온 것은 시각이 그대로 남는다(그 시각을 고치면 저절로 시간 지정이 된다)
     const keep = range && !(range.start === work.start && range.end === work.end) && range.end > range.start;
     form.setRange(keep ? range : { start: 9 * 60, end: Math.min(9 * 60 + DEFAULT_LENGTH, DAY_END) });
   };
-  const modeOptions: { id: 'time' | 'work' | 'none'; label: string }[] = isMeeting
+  const modeOptions: { id: TimeMode; label: string }[] = isMeeting
     ? []
     : isItem
-      ? [{ id: 'time', label: '시간 지정' }, ...(work.end > work.start ? [{ id: 'work' as const, label: '종일' }] : []), { id: 'none', label: '미정' }]
+      ? [
+          { id: 'time', label: '시간 지정' },
+          ...(halves ? [{ id: 'am' as const, label: '오전' }, { id: 'pm' as const, label: '오후' }] : []),
+          ...(work.end > work.start ? [{ id: 'work' as const, label: '종일' }] : []),
+          { id: 'none', label: '미정' },
+        ]
       : [{ id: 'time', label: '시간 지정' }, { id: 'work', label: '종일' }];
   const modeSwitch = modeOptions.length > 0 && (
     <div className="inline-flex rounded-lg bg-panel-alt p-0.5" role="radiogroup" aria-label="시간">
