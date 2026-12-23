@@ -45,6 +45,8 @@ const nativeAlert = typeof window !== 'undefined' ? window.alert.bind(window) : 
 const nativeConfirm = typeof window !== 'undefined' ? window.confirm.bind(window) : () => false;
 
 function open(kind: DialogItem['kind'], message: string, opts: DialogOptions): Promise<boolean> {
+  // 같은 알림이 이미 기다리고 있으면 한 장만 — 알림은 뒤 코드를 멈추지 않아, 되풀이해 부르는 곳에서 여러 장 쌓일 수 있다
+  if (kind === 'alert' && queue.some((q) => q.kind === 'alert' && q.message === message)) return Promise.resolve(true);
   return new Promise((resolve) => {
     queue = [...queue, { id: nextId++, kind, message, okLabel: opts.okLabel ?? '확인', cancelLabel: opts.cancelLabel ?? '취소', danger: !!opts.danger, resolve }];
     emit();
@@ -73,7 +75,16 @@ export function installAlertBridge(): void {
   };
 }
 
+/**
+ * 창이 뜬 바로 뒤에는 누름을 받지 않는다 — 브라우저 기본 창도 그랬다.
+ * Enter 를 눌러 뜬 창이 그 Enter 로 바로 닫히거나(초점이 [확인]으로 옮겨 가서), 두 번 누르기의 둘째 누름이 창에 떨어지는 것을 막는다
+ */
+const SETTLE_MS = 350;
+let shownAt = 0;
+const settling = () => performance.now() - shownAt < SETTLE_MS;
+
 function close(item: DialogItem, ok: boolean) {
+  if (settling()) return;
   queue = queue.filter((q) => q.id !== item.id);
   item.resolve(ok);
   emit();
@@ -93,11 +104,18 @@ export function DialogHost() {
   useEffect(() => {
     if (id === undefined) return;
     const before = document.activeElement as HTMLElement | null;
+    shownAt = performance.now();
     okRef.current?.focus();
     // 이 창이 떠 있는 동안 Esc·Enter 는 이 창의 것 — 뒤에 깔린 창(방 정보 등)이 같이 닫히지 않게 먼저 받아 멈춘다
     const onKey = (e: KeyboardEvent) => {
       const top = queue[0];
       if (!top || e.isComposing) return;
+      // 창을 띄운 키를 누른 채 있는 동안(키 되풀이)·뜬 바로 뒤의 Enter·스페이스는 단추로 가지 않게
+      if ((e.key === 'Enter' || e.key === ' ') && (e.repeat || settling())) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();

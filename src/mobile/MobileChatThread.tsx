@@ -593,7 +593,7 @@ export default function MobileChatThread() {
             </div>
           );
         })}
-        {!searchQuery && <OutboxBubbles roomId={roomId} me={me} />}
+        {!searchQuery && <OutboxBubbles roomId={roomId} me={me} noRetry={ended} />}
       </div>
       {/* 높이 0 기준점 — 입력창이 길어져도 버튼이 항상 입력창 바로 위에 뜬다 */}
       <div className="relative h-0 shrink-0">
@@ -1714,6 +1714,7 @@ function MobileForwardModal({
     // 1. 방 검색 (direct 방인 경우 상대방 이름 검색 지원)
     const filteredRooms: ForwardTarget[] = rooms
       .filter((r) => {
+        if (isEndedProject(r)) return false; // 종료된 과제방에는 보낼 수 없다
         const displayName = getRoomDisplayName(r, me, users);
         return displayName.toLowerCase().includes(q);
       })

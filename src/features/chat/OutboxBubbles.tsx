@@ -11,9 +11,9 @@ const JUST_SENT_MS = 15_000;
 
 /**
  * 보내는 중·전송 실패 말풍선 — 대화 목록 맨 아래에 둔다(PC·모바일 공용).
- * 실패한 것은 [재전송]·[삭제]를 고른다.
+ * 실패한 것은 [재전송]·[삭제]를 고른다. noRetry: 보낼 수 없는 방(종료된 과제) — [삭제]만 둔다
  */
-export function OutboxBubbles({ roomId, me }: { roomId: string; me: string }) {
+export function OutboxBubbles({ roomId, me, noRetry = false }: { roomId: string; me: string; noRetry?: boolean }) {
   // 보내는 중인 글 메시지는 뺀다 — 대화창에 진짜 말풍선 모양으로 이미 붙어 있다(outboxRunner)
   const items = useChatOutbox(roomId, me).filter((x) => !(x.payload.kind === 'text' && x.status === 'sending'));
   const sender = useOutboxSender(roomId);
@@ -60,9 +60,11 @@ export function OutboxBubbles({ roomId, me }: { roomId: string; me: string }) {
                 <span className="flex items-center gap-1 font-bold text-[#e5484d]">
                   <AlertCircle size={12} /> 전송 실패
                 </span>
-                <button type="button" onMouseDown={keepFocus} onClick={() => sender.retry(item)} className="rounded-full bg-amber px-2.5 py-1 font-bold text-white hover:bg-amber-dark">
-                  재전송
-                </button>
+                {!noRetry && (
+                  <button type="button" onMouseDown={keepFocus} onClick={() => sender.retry(item)} className="rounded-full bg-amber px-2.5 py-1 font-bold text-white hover:bg-amber-dark">
+                    재전송
+                  </button>
+                )}
                 <button
                   type="button"
                   onMouseDown={keepFocus}

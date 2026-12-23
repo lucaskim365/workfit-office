@@ -945,17 +945,21 @@ function MessengerThread({
   /** 수정 창이 열려 있으면 그 창의 파일 넣기 — 끌어놓은 파일을 입력창이 아니라 수정 중인 메시지에 넣는다 */
   const editAttachRef = useRef<EditAttach | null>(null);
   const handleDragOver = (e: React.DragEvent) => {
-    if (readonly) return;
     e.preventDefault();
     e.stopPropagation();
+    // 읽기만 하는 방(공지·종료된 과제) — 받지 않는다고 알려 둔다. 안 그러면 놓은 파일을 브라우저가 열어 화면을 떠난다
+    if (readonly) {
+      e.dataTransfer.dropEffect = 'none';
+      return;
+    }
     setIsDragging(true);
   };
 
   const handleDrop = async (e: React.DragEvent) => {
-    if (readonly) return;
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
+    if (readonly) return;
 
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       if (editAttachRef.current) editAttachRef.current(e.dataTransfer.files);
@@ -1489,7 +1493,7 @@ function MessengerThread({
             </div>
           );
         })}
-        {!searchQuery && <OutboxBubbles roomId={room.id} me={me} />}
+        {!searchQuery && <OutboxBubbles roomId={room.id} me={me} noRetry={ended} />}
         {filteredMessages.length === 0 && searchQuery && (
           <div className="py-12 text-center text-[0.71875rem] text-ink3">검색된 메시지가 없습니다</div>
         )}
@@ -2757,6 +2761,7 @@ function DesktopForwardModal({
     // 1. 방 검색
     const filteredRooms: DesktopForwardTarget[] = rooms
       .filter((r) => {
+        if (isEndedProject(r)) return false; // 종료된 과제방에는 보낼 수 없다
         const displayName = getRoomDisplayName(r, me, users);
         return displayName.toLowerCase().includes(q);
       })

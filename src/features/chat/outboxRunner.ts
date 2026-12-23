@@ -1,6 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
 import type { ChatMessage } from '@/domain/chatMessage/schema';
+import type { ChatRoom } from '@/domain/chatRoom/schema';
+import { isEndedProject } from '@/domain/chatRoom/roomKinds';
 import { serverNowLocalIso } from '@/shared/lib/serverClock';
 import { chatOutbox, shouldResume, type OutboxItem } from '@/features/chat/chatOutbox';
 import { applyLiveChange } from '@/features/chat/threadCache';
@@ -9,6 +11,14 @@ import { CHAT_THREAD_KEY, sendRichMessage, sendTextMessage } from '@/features/ch
 
 /** 지금 보내고 있는 것 — 같은 메시지를 동시에 두 번 보내지 않는다(재전송을 연달아 누르는 경우 등) */
 const running = new Set<string>();
+
+/**
+ * 종료된 과제방인가 — 받아 둔 방 목록으로 본다(보낼 때마다 서버에 묻지 않게).
+ * 입력창은 화면이 가리지만, 종료 전에 실패한 메시지의 재전송·이어 보내기는 여기서 걸린다.
+ */
+export function isRoomEnded(qc: QueryClient, roomId: string): boolean {
+  return qc.getQueriesData<ChatRoom[]>({ queryKey: [CHAT_ROOMS_KEY] }).some(([, rooms]) => Array.isArray(rooms) && rooms.some((r) => r.id === roomId && isEndedProject(r)));
+}
 
 /**
  * 보관함의 메시지 1건을 보낸다 — 화면과 상관없이 끝까지 간다(방을 나가도, 입력창이 사라져도).
@@ -34,6 +44,7 @@ export function runOutboxItem(qc: QueryClient, item: OutboxItem, again = false):
       const saved = await chatMessageRepo.get(item.messageId);
       if (saved) return saved;
     }
+    if (isRoomEnded(qc, roomId)) throw new Error('종료된 과제방입니다.');
     if (payload.kind === 'rich') return sendRichMessage(roomId, { draft: payload.draft, ...who });
     // 받는 중이던 목록이 방금 붙인 말풍선을 덮어쓰지 않게 — 아직 한 번도 못 받은 방은 그대로 받게 둔다
     if (qc.getQueryData(key)) await qc.cancelQueries({ queryKey: key });
