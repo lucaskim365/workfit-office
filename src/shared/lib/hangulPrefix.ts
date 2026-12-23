@@ -1,6 +1,7 @@
 /**
  * 한글 이름 앞부분 맞추기 — 자동완성용.
  * 'ㅅ' → ㅅ으로 시작하는 이름, '신' → 신으로 시작, '시'(신을 치는 중) → 신·시로 시작, 'ㅅㅈ' → 신지웅처럼 초성끼리도.
+ * 'ㄳㄱ'(ㄱㅅㄱ이 합쳐진 것) → 김승기.
  */
 const BASE = 0xac00;
 const LAST = 0xd7a3;
@@ -22,8 +23,14 @@ function charMatches(typed: string, target: string, last: boolean): boolean {
   return typed.toLowerCase() === target.toLowerCase();
 }
 
+/**
+ * 겹자음을 낱자음 둘로 — 초성만 이어 치면 키보드가 'ㄱㅅ'을 'ㄳ', 'ㅂㅅ'을 'ㅄ'으로 합친다.
+ * 이름의 첫소리로는 올 수 없는 글자라 풀어서 맞춘다
+ */
+const DOUBLE: Record<string, string> = { ㄳ: 'ㄱㅅ', ㄵ: 'ㄴㅈ', ㄶ: 'ㄴㅎ', ㄺ: 'ㄹㄱ', ㄻ: 'ㄹㅁ', ㄼ: 'ㄹㅂ', ㄽ: 'ㄹㅅ', ㄾ: 'ㄹㅌ', ㄿ: 'ㄹㅍ', ㅀ: 'ㄹㅎ', ㅄ: 'ㅂㅅ' };
+
 export function hangulStartsWith(name: string, typed: string): boolean {
-  const t = [...typed.trim()];
+  const t = [...typed.trim()].flatMap((c) => [...(DOUBLE[c] ?? c)]);
   const n = [...name];
   if (!t.length || t.length > n.length) return false;
   return t.every((c, i) => charMatches(c, n[i], i === t.length - 1));

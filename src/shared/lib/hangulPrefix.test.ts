@@ -16,3 +16,13 @@ test('초성·글자·치는 중인 글자로 이름 앞부분 맞추기', () =>
   assert.ok(hangulStartsWith('Kim', 'ki'));
   assert.ok(!hangulStartsWith('신', ''));
 });
+
+test('초성을 이어 쳐 겹자음으로 합쳐진 것도 풀어서 맞춘다', () => {
+  assert.ok(hangulStartsWith('김승기', 'ㄳㄱ'), 'ㄱㅅㄱ');
+  assert.ok(hangulStartsWith('김승기', 'ㄳ'));
+  assert.ok(hangulStartsWith('봉선종', 'ㅄㅈ'), 'ㅂㅅㅈ');
+  assert.ok(hangulStartsWith('이범석', 'ㅇㅄ'));
+  assert.ok(hangulStartsWith('나지현', 'ㄵㅎ'));
+  assert.ok(!hangulStartsWith('김기승', 'ㄳ'));
+  assert.ok(!hangulStartsWith('김승', 'ㄳㄱ'), '친 글이 이름보다 길면 아니다');
+});
