@@ -99,6 +99,40 @@ export function describeRoomLogChange(c: RoomLogChange, names: RoomLogNames): st
   }
 }
 
+/**
+ * 한 칸의 바뀜을 화면이 꾸밀 수 있게 나눈 것 — 무엇(label)이 예전 값(from)에서 새 값(to)으로.
+ * 값이 따로 없는 것(사진·과제 종료)은 note 한 마디만. 한 줄 글(describeRoomLogChange)과 같은 뜻이다.
+ */
+export interface RoomLogParts {
+  label: string;
+  from: string;
+  to: string;
+  note: string;
+}
+const KIND_LABEL = (type: string) => (type === 'project' ? '과제방' : type ? '일반 대화방' : '');
+export function roomLogChangeParts(c: RoomLogChange, names: RoomLogNames): RoomLogParts {
+  const { from, to } = c;
+  switch (c.field) {
+    case 'name':
+      return { label: '방 이름', from, to, note: '' };
+    case 'type':
+      return { label: '종류', from: KIND_LABEL(from), to: KIND_LABEL(to), note: '' };
+    case 'ended':
+      return { label: '과제', from: '', to: '', note: to ? '종료' : '다시 진행 중으로' };
+    case 'photo':
+      return { label: '방 사진', from: '', to: '', note: !from ? '넣음' : !to ? '지움' : '바꿈' };
+    case 'lead':
+    case 'mid':
+    case 'dev':
+      return { label: ROOM_ROLE_LABEL[c.field], from: from ? names.person(from) : '', to: to ? names.person(to) : '', note: to ? '' : '해제' };
+    default: {
+      const label = c.field === 'bizPart' ? '사업구분' : c.field === 'projectNo' ? '과제번호' : '사업 연도';
+      const show = (v: string) => (v && c.field === 'bizPart' ? names.bizPart(v) || v : v);
+      return { label, from: show(from), to: show(to), note: to ? '' : '지움' };
+    }
+  }
+}
+
 /** 한 건(한 번 저장)을 한 줄로 */
 export const describeRoomLog = (log: Pick<ChatRoomLog, 'changes'>, names: RoomLogNames): string =>
   log.changes.map((c) => describeRoomLogChange(c, names)).join(' · ');

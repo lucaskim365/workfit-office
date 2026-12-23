@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { describeRoomLog, plannedRoomLogChanges, roomLogChanges } from './roomLog';
+import { describeRoomLog, plannedRoomLogChanges, roomLogChangeParts, roomLogChanges } from './roomLog';
 
 const room: Parameters<typeof roomLogChanges>[0] = { name: '가나_K방산', type: 'project', photoUrl: '', bizPart: 'BCT-KD', projectNo: '', bizYear: '2026', plId: 'U1', midPlId: '', devPlId: 'U3' };
 const names = { person: (id: string) => ({ U1: '홍길동', U2: '김철수', U3: '이영희' })[id] ?? '알 수 없음', bizPart: (id: string) => ({ 'BCT-KD': '부처협업 · K방산', 'BCT-GOV': '정부일반' })[id] ?? '' };
@@ -43,4 +43,18 @@ test('저장 전 확인 — 고른 것을 실제로 바뀔 칸으로, 일반 대
 test('변경 기록 — 과제 종료·다시 진행', () => {
   assert.equal(describeRoomLog({ changes: roomLogChanges(room, { endedAt: '2026-12-23T10:00:00' }) }, names), '과제 종료');
   assert.equal(describeRoomLog({ changes: roomLogChanges({ ...room, endedAt: '2026-12-23T10:00:00' }, { endedAt: '' }) }, names), '과제를 다시 진행 중으로 바꿈');
+});
+
+test('기록 한 칸을 무엇·예전 값·새 값으로 나눈다(화면용)', () => {
+  const parts = (field: Parameters<typeof roomLogChangeParts>[0]['field'], from: string, to: string) => roomLogChangeParts({ field, from, to }, names);
+  assert.deepEqual(parts('name', 'A', 'B'), { label: '방 이름', from: 'A', to: 'B', note: '' });
+  assert.deepEqual(parts('type', 'group', 'project'), { label: '종류', from: '일반 대화방', to: '과제방', note: '' });
+  assert.deepEqual(parts('lead', '', 'U1'), { label: '총괄PL', from: '', to: '홍길동', note: '' });
+  assert.deepEqual(parts('mid', 'U1', 'U2'), { label: 'PL', from: '홍길동', to: '김철수', note: '' });
+  assert.deepEqual(parts('dev', 'U3', ''), { label: '개발PL', from: '이영희', to: '', note: '해제' });
+  assert.deepEqual(parts('bizPart', 'BCT-GOV', 'BCT-KD'), { label: '사업구분', from: '정부일반', to: '부처협업 · K방산', note: '' });
+  assert.deepEqual(parts('bizYear', '2027', ''), { label: '사업 연도', from: '2027', to: '', note: '지움' });
+  assert.deepEqual(parts('photo', '', 'u'), { label: '방 사진', from: '', to: '', note: '넣음' });
+  assert.deepEqual(parts('ended', '', '2026-12-23T10:00:00'), { label: '과제', from: '', to: '', note: '종료' });
+  assert.deepEqual(parts('ended', '2026-12-23T10:00:00', ''), { label: '과제', from: '', to: '', note: '다시 진행 중으로' });
 });

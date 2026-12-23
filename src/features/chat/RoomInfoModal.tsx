@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { History } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
@@ -69,6 +70,31 @@ function plCandidatesOf(
 
 const INPUT_CLASS =
   'w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none placeholder:text-ink3 read-only:bg-panel-alt read-only:text-ink2 focus:border-[#4ea8de]';
+
+/** 칸 이름표 */
+const LABEL_CLASS = 'mb-1 text-[0.71875rem] font-semibold text-ink2';
+/** 과제방 칸 묶음 — 옅은 바탕의 상자 하나에 관련된 칸을 모은다 */
+const GROUP_CLASS = 'mb-3 rounded-xl border border-border bg-panel-alt/50 px-3.5 pb-3.5 pt-3';
+
+/** 묶음 제목 — 과제방 칸은 모두 비워 둘 수 있어, 칸마다 (선택)을 달지 않고 여기 한 번만 적는다 */
+function GroupTitle({ children }: { children: ReactNode }) {
+  return (
+    <div className="mb-2.5 flex items-baseline justify-between">
+      <span className="text-[0.75rem] font-bold text-ink">{children}</span>
+      <span className="text-[0.65625rem] text-ink3">비워 둘 수 있어요</span>
+    </div>
+  );
+}
+
+/** 이름표를 왼쪽에 둔 한 줄 — 고르는 칸이 여럿일 때 세로로 길어지지 않게 */
+function FieldRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-2.5">
+      <div className="w-[3.75rem] shrink-0 pt-2 text-[0.71875rem] font-semibold text-ink2">{label}</div>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
 
 const SELECT_CLASS =
   'w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none focus:border-[#4ea8de] disabled:bg-panel-alt disabled:text-ink2 disabled:opacity-100';
@@ -305,7 +331,7 @@ export function RoomInfoModal({
 
   const nameField = (
         <div className="mb-4">
-          <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">이름</div>
+          <div className={LABEL_CLASS}>이름</div>
           <input
             value={name}
             onChange={(e) => { setName(e.target.value); setNameTyped(!!e.target.value.trim()); }}
@@ -320,10 +346,11 @@ export function RoomInfoModal({
   );
   /* 과제번호·사업구분 — 목록에서 찾을 때 쓴다(검색창·상세 검색) */
   const projectInfoField = (
-          <div className="mb-4">
+          <div className={GROUP_CLASS}>
+            <GroupTitle>과제 정보</GroupTitle>
           {autoName && (
             <label className="mb-2 block">
-              <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">기업명</div>
+              <div className={LABEL_CLASS}>기업명</div>
               <input
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
@@ -337,7 +364,7 @@ export function RoomInfoModal({
           )}
             <div className="grid grid-cols-2 gap-2">
               <label className="min-w-0">
-                <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">과제번호 <span className="font-normal text-ink3">(선택)</span></div>
+                <div className={LABEL_CLASS}>과제번호</div>
                 <input
                   value={projectNo}
                   onChange={(e) => setProjectNo(e.target.value)}
@@ -348,23 +375,23 @@ export function RoomInfoModal({
                 />
               </label>
               <label className="min-w-0">
-                <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">사업구분 <span className="font-normal text-ink3">(선택)</span></div>
+                <div className={LABEL_CLASS}>사업구분</div>
                 <select
                   value={bizTop}
                   onChange={(e) => pickBiz(e.target.value)}
                   disabled={!access.info || pending || adding}
                   aria-label="사업구분"
-                  className={INPUT_CLASS}
+                  className={SELECT_CLASS}
                 >
                   <option value="">선택 안 함</option>
                   {bizTops.map((p) => <option key={p} value={p}>{bizName(p)}</option>)}
                 </select>
               </label>
             </div>
-            {access.info && <div className="mt-1 text-[0.6875rem] text-ink3">과제번호는 정부 과제번호를 그대로 적어 주세요.</div>}
+            {access.info && <div className="mt-1.5 text-[0.6875rem] text-ink3">과제번호는 정부 과제번호를 그대로 적어 주세요.</div>}
             {bizSubs.length > 0 && (
               <div className="mt-2">
-                <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">세부 구분 <span className="font-normal text-ink3">({bizCatName(cats, bizTop)} 아래 · 아직 모르면 비워 둡니다)</span></div>
+                <div className={LABEL_CLASS}>세부 구분 <span className="font-normal text-ink3">· {bizCatName(cats, bizTop)} 아래, 모르면 비워 둡니다</span></div>
                 <select
                   value={subTyping ? SUB_TYPING : bizSub}
                   onChange={(e) => {
@@ -374,7 +401,7 @@ export function RoomInfoModal({
                   }}
                   disabled={!access.info || pending || adding}
                   aria-label="세부 구분"
-                  className={INPUT_CLASS}
+                  className={SELECT_CLASS}
                 >
                   <option value="">선택 안 함</option>
                   {bizSubs.map((p) => <option key={p} value={p}>{bizName(p)}</option>)}
@@ -423,7 +450,7 @@ export function RoomInfoModal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative max-h-[92dvh] w-full overflow-y-auto bg-panel shadow-xl ${sheet ? 'rounded-t-2xl px-5 pt-4' : 'max-w-sm rounded-xl px-5 pt-4'}`}
+        className={`relative max-h-[92dvh] w-full overflow-y-auto bg-panel shadow-xl ${sheet ? 'rounded-t-2xl px-5 pt-4' : 'max-w-[26.5rem] rounded-2xl px-5 pt-5'}`}
         style={sheet ? { paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' } : { paddingBottom: '1rem' }}
       >
         {dragging && (
@@ -468,7 +495,7 @@ export function RoomInfoModal({
           <RoomLogView roomId={room.id} users={users} cats={cats} onBack={() => setShowLog(false)} />
         ) : (
         <>
-        <div className="mb-3 text-[0.875rem] font-bold text-ink">{title}</div>
+        <div className="mb-4 text-[0.9375rem] font-bold text-ink">{title}</div>
 
         {/* 사진 — 없으면 목록에 보일 기본 표시 */}
         <div className="mb-4 flex items-center gap-3">
@@ -521,7 +548,7 @@ export function RoomInfoModal({
         {/* 종류 — 부서방은 부서 정보를 따라가서 없다 */}
         {!isDept && (
           <div className="mb-3">
-            <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">종류</div>
+            <div className={LABEL_CLASS}>종류</div>
             <div className={access.kind ? '' : 'pointer-events-none opacity-60'}>
               <RoomKindPicker value={kind} onChange={setKind} />
             </div>
@@ -531,10 +558,12 @@ export function RoomInfoModal({
         {/* 새 과제방은 기업명·사업구분을 먼저 적고 그것으로 방 이름을 채운다. 그 밖에는 이름이 먼저 */}
         {autoName ? <>{projectInfoField}{nameField}</> : <>{nameField}{showProjectInfo && projectInfoField}</>}
 
-        {/* 사업 연도 — 목록에서 연도별로 골라 볼 때 쓴다 */}
+        {/* 사업 연도(목록에서 연도별로 골라 볼 때 쓴다)와 총괄PL·PL·개발PL — 이름표를 왼쪽에 둔 줄로 한 묶음 */}
         {showProject && (
-          <div className="mb-4">
-            <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">사업 연도 <span className="font-normal text-ink3">(선택)</span></div>
+          <div className={GROUP_CLASS}>
+            <GroupTitle>연도 · 담당</GroupTitle>
+            <div className="space-y-2">
+            <FieldRow label="사업 연도">
             <select
               value={bizYear}
               onChange={(e) => setBizYear(e.target.value)}
@@ -545,16 +574,13 @@ export function RoomInfoModal({
               <option value="">지정 안 함</option>
               {bizYearChoices(new Date().getFullYear(), room?.bizYear).map((y) => <option key={y} value={y}>{y}년</option>)}
             </select>
-          </div>
-        )}
-
+            </FieldRow>
         {/* 총괄PL·PL·개발PL — 한 명씩. 한 사람은 한 역할만이라, 다른 역할을 맡은 사람을 고르면 그 역할은 비워진다 */}
-        {showProject && PL_ROLES.map((role) => {
+        {PL_ROLES.map((role) => {
           const candidates = candidatesOf(role);
           const label = ROOM_ROLE_LABEL[role];
           return (
-            <div key={role} className="mb-4">
-              <div className="mb-1 text-[0.71875rem] font-semibold text-ink2">{label} <span className="font-normal text-ink3">(선택)</span></div>
+            <FieldRow key={role} label={label}>
               <select
                 value={pls[role]}
                 onChange={(e) => setPls(mergePls(pls, { [role]: e.target.value }))}
@@ -568,17 +594,20 @@ export function RoomInfoModal({
               {role === 'lead' && access.pl && leadIds && candidates.length === 0 && (
                 <div className="mt-1 text-[0.6875rem] text-ink3">총괄PL이 될 수 있는 사람이 이 방에 없어요. 먼저 초대해 주세요.</div>
               )}
-            </div>
+            </FieldRow>
           );
         })}
+            </div>
+          </div>
+        )}
 
         {!editable && <div className="mb-3 text-[0.71875rem] text-ink3">이 방의 참여자만 방 정보를 바꿀 수 있어요.</div>}
 
-        <div className="flex items-center justify-end gap-2">
+        <div className="mt-1 flex items-center justify-end gap-2 border-t border-border pt-3">
           {/* 변경 기록 — 누가 언제 무엇을 바꿨는지(대화방에는 알리지 않는다). 보고 싶은 사람만 누른다 */}
           {mode === 'edit' && room && (
-            <button type="button" onClick={() => setShowLog(true)} className="mr-auto rounded-md px-1.5 py-1 text-[0.6875rem] text-ink3 underline-offset-2 hover:text-ink2 hover:underline">
-              변경 기록
+            <button type="button" onClick={() => setShowLog(true)} className="mr-auto inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[0.71875rem] font-semibold text-ink2 hover:bg-panel-alt hover:text-ink">
+              <History size={13} aria-hidden /> 변경 기록
             </button>
           )}
           <button

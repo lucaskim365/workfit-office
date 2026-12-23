@@ -702,25 +702,17 @@ function TimeFields({ form, stacked = false, showEndDate = true }: { form: Event
     </span>
   );
 
-  if (stacked) {
-    return (
-      <div className="flex flex-col gap-1.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {dates}
-          {modeSwitch}
-        </div>
-        {(times || workLabel) && <div className="flex flex-wrap items-center gap-1.5">{times}{workLabel}</div>}
-      </div>
-    );
-  }
+  // 날짜·시간 정하기 한 줄, 시각은 그 아래 줄 — 한 줄에 두면 단추가 늘어 끝 시각만 아래로 밀린다(PC·휴대폰 같게).
+  // 시간 정하기 단추가 없는 회의는 날짜 옆에 시각을 그대로 둔다
+  const below = modeOptions.length > 0;
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
         {dates}
         {modeSwitch}
-        {times}
-        {workLabel}
+        {!below && times}
       </div>
+      {below && (times || workLabel) && <div className="flex flex-wrap items-center gap-1.5">{times}{workLabel}</div>}
     </div>
   );
 }
