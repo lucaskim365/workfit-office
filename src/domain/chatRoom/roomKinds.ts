@@ -91,7 +91,7 @@ export const canEditRoomInfo = (a: RoomInfoAccess): boolean => a.name || a.kind 
 /** 새 방을 만들 때 — 만드는 사람이 다 정할 수 있다 */
 export const newRoomAccess = (): RoomInfoAccess => ({ name: true, kind: true, photo: true, pl: true, info: true });
 
-/** 목록·방 머리에 그리는 기본 표시(사진이 없을 때) — 과제방은 기업명 첫 글자 + 사업구분 색, 다른 단체방은 👥 */
+/** 목록·방 머리에 그리는 기본 표시(사진이 없을 때) — 과제방은 기업명 첫 글자, 다른 단체방은 👥. 색은 roomAvatarPaint */
 export function roomAvatar(room: Pick<ChatRoom, 'type' | 'name' | 'color'>): { label: string; color: string } {
   return isProjectRoom(room) ? projectAvatar(room.name) : { label: '👥', color: room.color };
 }
@@ -150,34 +150,24 @@ export function roomInfoChangeOf(
 }
 
 /**
- * 과제방 표시 — 제목 '기업명_사업구분'에서 기업명 첫 글자를 보이고, 사업구분으로 색을 정한다.
- * 지금 쓰는 사업구분 3개만 색을 정해 두고, 나머지는 이름으로 자동(같은 이름은 늘 같은 색).
- * 사업 목록(사업관리)이 생기면 그 목록에서 색을 정한다.
- * '_'가 없거나 사업구분이 빈 제목은 제목 첫 글자 + 회색.
+ * 과제방 표시 — 제목 '기업명_사업구분'에서 기업명 첫 글자를 보인다. '_'가 없으면 제목 첫 글자.
+ * 색은 과제방 모두 하나다 — 사업구분이 늘면 색이 겹쳐서 색으로는 가리지 않고, 사업구분은 이름 앞 표식(RoomTag)의 글자로 알린다.
+ * 사람 얼굴(옅은 바탕)과 한눈에 갈리게 진한 바탕에 흰 글자로 그린다(roomAvatarPaint).
  */
-const BIZ_COLORS: Record<string, string> = {
-  정부일반: '#2e9e5b',
-  K방산: '#d64545',
-  조선해양: '#2f7fd1',
-};
-/** 자동 색 — 위 3색·회색과 겹치지 않는 색만(자리를 바꾸면 이미 있는 방 색이 바뀐다) */
-const AUTO_COLORS = ['#e6960c', '#8b5cf6', '#0d9488', '#db2777', '#a16207', '#4f46e5', '#0891b2', '#65a30d'];
-/** 제목이 '기업명_사업구분' 모양이 아닌 과제방 — 회색으로 보여 제목 규칙을 알린다 */
-export const PROJECT_NO_BIZ_COLOR = '#8a94a6';
-
-function autoColor(key: string): string {
-  let h = 0;
-  for (const ch of key) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
-  return AUTO_COLORS[h % AUTO_COLORS.length];
-}
+export const PROJECT_COLOR = '#2279ac';
 
 export function projectAvatar(name: string): { label: string; color: string } {
   const title = name.trim();
   const cut = title.indexOf('_');
   // 앞에 붙은 (주)·㈜·주식회사는 건너뛴다
   const company = (cut >= 0 ? title.slice(0, cut) : title).replace(/^(\(주\)|㈜|주식회사)\s*/, '').trim();
-  const biz = cut >= 0 ? title.slice(cut + 1).trim() : '';
   const label = [...(company || title.replace(/^[_\s]+/, ''))][0] ?? '#';
-  const color = biz ? (BIZ_COLORS[biz] ?? autoColor(biz)) : PROJECT_NO_BIZ_COLOR;
-  return { label, color };
+  return { label, color: PROJECT_COLOR };
+}
+
+/** 기본 표시의 바탕·글자색 — 과제방은 진한 바탕에 흰 글자, 다른 방은 방 색을 옅은 바탕에 */
+export function roomAvatarPaint(room: Pick<ChatRoom, 'type' | 'name' | 'color'>): { bg: string; text: string } {
+  if (isProjectRoom(room)) return { bg: PROJECT_COLOR, text: '#ffffff' };
+  const color = room.color || '#101830';
+  return { bg: color + '22', text: color };
 }

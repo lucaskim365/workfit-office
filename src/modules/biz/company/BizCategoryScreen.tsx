@@ -23,7 +23,8 @@ export default function BizCategoryScreen() {
       isLoading={isLoading}
       canEdit={canAction('S_ADM_BIZ_CATEGORY', 'update')}
       withChildren
-      newRow={(order, parentId) => ({ id: newBizCategoryId(), name: '', parentId, order, use: true, note: '', createdBy: '', createdAt: '', updatedBy: '', updatedAt: '' })}
+      withShort
+      newRow={(order, parentId) => ({ id: newBizCategoryId(), name: '', parentId, shortName: '', order, use: true, note: '', createdBy: '', createdAt: '', updatedBy: '', updatedAt: '' })}
       onSave={({ item, isNew }) => save.mutateAsync({ item, isNew, actorId: user?.id ?? '' })}
     />
   );

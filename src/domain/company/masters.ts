@@ -32,6 +32,8 @@ export const bizCategorySchema = z.object({
   name: z.string().min(1),
   // 상위 사업구분 번호('' = 맨 위). 이 칸이 생기기 전에 만든 항목은 DB 가 null 로 준다 — 목록에서 빠지지 않게 '' 로 읽는다
   parentId: z.string().nullish().transform((v) => v ?? ''),
+  // 짧은 이름(4글자까지) — 메신저 과제방 표식처럼 좁은 자리에 쓴다. 비면 이름 앞 4글자(bizShortName). 이 칸이 생기기 전 항목은 null
+  shortName: z.string().nullish().transform((v) => v ?? ''),
   order: z.number().int().default(0),
   use: z.boolean().default(true),
   note: z.string().default(''),
@@ -45,14 +47,14 @@ export const INITIAL_COMPANY_CLASSES: ReadonlyArray<{ id: string; name: string; 
 ];
 
 /** 사업구분 초기값 — '자체구축' = 도입기업이 정부 지원 없이 스스로 구축하는 과제. K방산·조선해양·식품의약품 안전원은 부처협업 아래 */
-export const INITIAL_BIZ_CATEGORIES: ReadonlyArray<{ id: string; name: string; parentId: string; order: number }> = [
+export const INITIAL_BIZ_CATEGORIES: ReadonlyArray<{ id: string; name: string; parentId: string; order: number; shortName?: string }> = [
   { id: 'BCT-GOV', name: '정부일반', parentId: '', order: 10 },
   { id: 'BCT-MINISTRY', name: '부처협업', parentId: '', order: 20 },
   { id: 'BCT-MINISTRY-KDEFENSE', name: 'K방산', parentId: 'BCT-MINISTRY', order: 10 },
   { id: 'BCT-MINISTRY-SHIP', name: '조선해양', parentId: 'BCT-MINISTRY', order: 20 },
-  { id: 'BCT-MINISTRY-FOODDRUG', name: '식품의약품 안전원', parentId: 'BCT-MINISTRY', order: 30 },
-  { id: 'BCT-MINISTRY-DEFENSEENTRY', name: '방위산업진입', parentId: 'BCT-MINISTRY', order: 40 },
-  { id: 'BCT-PURCHASE', name: '구매조건부', parentId: '', order: 30 },
+  { id: 'BCT-MINISTRY-FOODDRUG', name: '식품의약품 안전원', parentId: 'BCT-MINISTRY', order: 30, shortName: '식약안전' },
+  { id: 'BCT-MINISTRY-DEFENSEENTRY', name: '방위산업진입', parentId: 'BCT-MINISTRY', order: 40, shortName: '방산진입' },
+  { id: 'BCT-PURCHASE', name: '구매조건부', parentId: '', order: 30, shortName: '구매조건' },
   { id: 'BCT-MFGAI', name: '제조AI', parentId: '', order: 40 },
   { id: 'BCT-SELF', name: '자체구축', parentId: '', order: 50 },
 ];
@@ -74,6 +76,23 @@ export function validateMasterName(name: string, all: MasterLike[], label: strin
   const dup = all.find((r) => r.id !== excludeId && norm(r.name) === norm(name));
   if (!dup) return [];
   return [dup.use ? `이미 있는 ${label}입니다(${dup.name}).` : `이미 있는 ${label}입니다(${dup.name}, 사용 안 함). 그 항목을 다시 사용으로 바꾸세요.`];
+}
+
+/** 짧은 이름 글자 수 — 표식 너비를 하나로 맞추려고 4글자까지 */
+export const SHORT_NAME_MAX = 4;
+const chars = (s: string) => [...s];
+/** 화면에 쓰는 짧은 이름 — 적어 둔 것, 없으면 이름(공백 뺌) 앞 4글자 */
+export const bizShortName = (c: { name: string; shortName?: string }): string =>
+  c.shortName?.trim() || chars(c.name.replace(/\s+/g, '')).slice(0, SHORT_NAME_MAX).join('');
+
+/** 짧은 이름 검사 — 4글자까지, 다른 항목(사용 중)의 짧은 이름과 겹치면 오류. 비워 두어도 앞 4글자가 겹치면 적으라고 알린다 */
+export function validateShortName(item: { name: string; shortName?: string }, all: (MasterLike & { shortName?: string })[], excludeId?: string): string[] {
+  const typed = item.shortName?.trim() ?? '';
+  if (chars(typed).length > SHORT_NAME_MAX) return [`짧은 이름은 ${SHORT_NAME_MAX}글자까지 적을 수 있습니다.`];
+  const mine = bizShortName(item);
+  const dup = all.find((r) => r.use && r.id !== excludeId && norm(bizShortName(r)) === norm(mine));
+  if (!dup) return [];
+  return [typed ? `짧은 이름이 ${dup.name}와(과) 같습니다(${mine}). 다른 이름을 적어 주세요.` : `이름 앞 4글자(${mine})가 ${dup.name}의 짧은 이름과 같습니다. 짧은 이름을 따로 적어 주세요.`];
 }
 
 /** 사용 중 먼저, 순서, 이름. */

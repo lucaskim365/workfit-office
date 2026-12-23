@@ -6,7 +6,7 @@ import { Pill } from '@/shared/ui/Pill';
 import { Field } from '@/shared/ui/form/Field';
 import { TextField } from '@/shared/ui/form/TextField';
 import { SelectField } from '@/shared/ui/form/SelectField';
-import { masterTree, moveMaster, nextOrder, siblingsOf, sortMasters, validateMasterName } from '@/domain/company/masters';
+import { SHORT_NAME_MAX, bizShortName, masterTree, moveMaster, nextOrder, siblingsOf, sortMasters, validateMasterName, validateShortName } from '@/domain/company/masters';
 import { BizEmptyRow, BizListCard, bizTd, bizTh } from '../_biz';
 
 export interface MasterRow {
@@ -17,6 +17,7 @@ export interface MasterRow {
   note: string;
   singlePerProject?: boolean;
   parentId?: string;
+  shortName?: string;
   createdBy: string;
   createdAt: string;
   updatedBy: string;
@@ -27,6 +28,7 @@ export interface MasterRow {
  * 기준정보 목록(기업분류·사업구분 공용) — 목록 + 추가·수정 창. 지우지 않고 '사용 안 함'.
  * 순서는 숫자를 직접 적지 않고 목록의 ▲▼ 로 옮긴다(10, 20, 30… 으로 다시 매김 — 겹치거나 틀린 값이 생기지 않게).
  * `withSingle` 이면 '프로젝트당' 칸(한 곳만 / 여러 곳)을 함께 다룬다(기업분류).
+ * `withShort` 이면 '짧은 이름' 칸(4글자까지, 좁은 자리에 쓰는 이름)을 함께 다룬다(사업구분).
  * `withChildren` 이면 두 단계로 다룬다(사업구분 — 부처협업 아래 K방산처럼). 맨 위 줄에 [하위 추가], 순서는 같은 상위 안에서 옮긴다.
  */
 export function MasterListView<T extends MasterRow>({
@@ -37,6 +39,7 @@ export function MasterListView<T extends MasterRow>({
   canEdit,
   withSingle = false,
   withChildren = false,
+  withShort = false,
   newRow,
   onSave,
 }: {
@@ -47,6 +50,7 @@ export function MasterListView<T extends MasterRow>({
   canEdit: boolean;
   withSingle?: boolean;
   withChildren?: boolean;
+  withShort?: boolean;
   newRow: (order: number, parentId: string) => T;
   onSave: (input: { item: T; isNew: boolean }) => Promise<unknown>;
 }) {
@@ -56,7 +60,7 @@ export function MasterListView<T extends MasterRow>({
   const list = withChildren ? masterTree(rows) : sortMasters(rows);
   /** 순서 옮기기·새 순서 번호는 같은 상위 안에서 */
   const peers = (r: Pick<T, 'parentId'>) => (withChildren ? siblingsOf(rows, r.parentId ?? '') : rows);
-  const cols = ['No.', `${label} 이름`, ...(withSingle ? ['프로젝트당'] : []), ...(canEdit ? ['순서'] : []), '메모', '사용', ...(canEdit ? ['관리'] : [])];
+  const cols = ['No.', `${label} 이름`, ...(withShort ? ['짧은 이름'] : []), ...(withSingle ? ['프로젝트당'] : []), ...(canEdit ? ['순서'] : []), '메모', '사용', ...(canEdit ? ['관리'] : [])];
 
   /** ▲▼ — 이웃과 자리를 바꾸고 순서가 바뀐 항목만 저장 */
   const move = async (id: string, dir: -1 | 1) => {
@@ -99,6 +103,8 @@ export function MasterListView<T extends MasterRow>({
                 <td className={`${bizTd} font-medium text-ink`}>
                   {withChildren && r.parentId ? <span className="pl-5 font-normal text-ink2"><span className="mr-1.5 text-ink3" aria-hidden>└</span>{r.name}</span> : r.name}
                 </td>
+                {/* 짧은 이름 — 따로 적지 않은 것은 이름 앞 4글자(옅게) */}
+                {withShort && <td className={`${bizTd} ${r.shortName ? 'text-ink' : 'text-ink3'}`}>{bizShortName(r)}</td>}
                 {withSingle && (
                   <td className={`${bizTd} text-center`}>
                     <Pill tone={r.singlePerProject ? 'info' : 'mute'}>{r.singlePerProject ? '한 곳만' : '여러 곳'}</Pill>
@@ -144,6 +150,7 @@ export function MasterListView<T extends MasterRow>({
           isNew={editing.isNew}
           all={rows}
           withSingle={withSingle}
+          withShort={withShort}
           onClose={() => setEditing(null)}
           onSave={async (item) => { await onSave({ item, isNew: editing.isNew }); setEditing(null); }}
         />
@@ -158,6 +165,7 @@ function MasterForm<T extends MasterRow>({
   isNew,
   all,
   withSingle,
+  withShort,
   onClose,
   onSave,
 }: {
@@ -166,6 +174,7 @@ function MasterForm<T extends MasterRow>({
   isNew: boolean;
   all: T[];
   withSingle: boolean;
+  withShort: boolean;
   onClose: () => void;
   onSave: (item: T) => Promise<void>;
 }) {
@@ -176,11 +185,12 @@ function MasterForm<T extends MasterRow>({
 
   const submit = async () => {
     const errs = validateMasterName(form.name, all, label, isNew ? undefined : form.id);
+    if (!errs.length && withShort) errs.push(...validateShortName(form, all, form.id));
     setErrors(errs);
     if (errs.length) return;
     setSaving(true);
     try {
-      await onSave({ ...form, note: form.note.trim() });
+      await onSave({ ...form, note: form.note.trim(), ...(withShort ? { shortName: (form.shortName ?? '').trim() } : {}) });
     } catch {
       setErrors(['저장하지 못했습니다. 잠시 뒤 다시 시도하세요.']);
     } finally {
@@ -207,6 +217,14 @@ function MasterForm<T extends MasterRow>({
             <TextField value={form.name} onChange={(e) => set('name', e.target.value)} maxLength={64} className="w-full" autoFocus />
           </Field>
         </div>
+        {withShort && (
+          <div className="col-span-2">
+            <Field label="짧은 이름">
+              <TextField value={form.shortName ?? ''} onChange={(e) => set('shortName', e.target.value as T['shortName'])} maxLength={SHORT_NAME_MAX} placeholder={form.name.trim() ? `비우면 ${bizShortName({ name: form.name })}` : `${SHORT_NAME_MAX}글자까지`} className="w-full" />
+            </Field>
+            <p className="mt-1 text-[0.6875rem] text-ink3">메신저 과제방 이름 앞 표식처럼 좁은 자리에 쓰는 이름입니다. {SHORT_NAME_MAX}글자까지, 비우면 이름 앞 {SHORT_NAME_MAX}글자를 씁니다.</p>
+          </div>
+        )}
         {withSingle && (
           <div className="col-span-2">
             <Field label="프로젝트당">

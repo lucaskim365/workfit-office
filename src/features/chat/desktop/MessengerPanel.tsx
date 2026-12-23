@@ -467,7 +467,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             const n = unreadMap[r.id] ?? 0;
             const isDirect = r.type === 'direct';
             const isSelf = isSelfRoom(r);
-            // 과제방 — 기업명 첫 글자 + 사업구분 색
+            // 과제방 — 기업명 첫 글자(진한 바탕, 색은 과제방 모두 하나)
             const project = isProjectRoom(r) ? projectAvatar(r.name) : null;
             const thumb = roomThumbStyle(r, me);
             const otherId = isDirect ? r.members.find((m) => m !== me) : null;
@@ -1119,7 +1119,7 @@ function MessengerThread({
         const isSelf = isSelfRoom(room);
         const otherId = isDirect ? room.members.find((m) => m !== me) : null;
         const otherPresence = otherId ? presenceMap[otherId] : null;
-        // 과제방은 기업명 첫 글자 + 사업구분 색, 다른 단체방은 👥
+        // 과제방은 기업명 첫 글자, 다른 단체방은 👥
         const headerAvatar = roomAvatar(room);
         const headerThumb = roomThumbStyle(room, me);
 

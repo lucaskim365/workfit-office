@@ -286,7 +286,7 @@ export default function MobileChatList() {
           const isPinned = pinnedIds.includes(r.id);
           const isDirect = r.type === 'direct';
           const isSelf = isSelfRoom(r);
-          // 과제방 — 기업명 첫 글자 + 사업구분 색
+          // 과제방 — 기업명 첫 글자(진한 바탕, 색은 과제방 모두 하나)
           const project = isProjectRoom(r) ? projectAvatar(r.name) : null;
           const thumb = roomThumbStyle(r, me);
           const otherId = isDirect ? r.members.find((m) => m !== me) : null;

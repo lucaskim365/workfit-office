@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { History, Pencil, X } from 'lucide-react';
-import { isEndedProject, isProjectRoom, roomAvatar } from '@/domain/chatRoom/roomKinds';
+import { isEndedProject, isProjectRoom, roomAvatar, roomAvatarPaint } from '@/domain/chatRoom/roomKinds';
 import { PL_ROLES, ROOM_ROLE_LABEL, plsOf } from '@/domain/chatRoom/projectRoles';
 import { bizPartLabel } from '@/domain/chatRoom/projectSearch';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
@@ -33,6 +33,7 @@ export function RoomInfoView({ room, variant, canEdit, onEdit, onClose }: { room
   const [showLog, setShowLog] = useState(false);
   const sheet = variant === 'sheet';
   const avatar = roomAvatar(room);
+  const paint = roomAvatarPaint(room);
   const project = isProjectRoom(room);
   const pls = plsOf(room);
   const person = (id: string) => {
@@ -67,7 +68,7 @@ export function RoomInfoView({ room, variant, canEdit, onEdit, onClose }: { room
             <div className="mb-4 flex items-center gap-3.5 pr-8">
               <div
                 className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl text-[1.5rem] font-bold"
-                style={{ background: avatar.color + '22', color: avatar.color }}
+                style={{ background: paint.bg, color: paint.text }}
               >
                 {avatar.label}
                 <RoomAvatarPhoto url={room.photoUrl} />

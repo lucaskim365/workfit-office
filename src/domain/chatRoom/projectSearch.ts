@@ -1,6 +1,6 @@
 import type { ChatRoom } from './schema';
 import { isProjectRoom } from './roomKinds';
-import { isBizCategoryId, sortMasters, type BizCategory } from '../company/masters';
+import { bizShortName, isBizCategoryId, sortMasters, type BizCategory } from '../company/masters';
 import { PL_ROLES, ROOM_ROLES, plsOf, roomRoles, type RoomRole } from './projectRoles';
 
 /**
@@ -89,10 +89,16 @@ const byKo = (a: string, b: string) => a.localeCompare(b, 'ko');
  * 사업구분은 두 단계라(부처협업 › K방산) 하위가 있으면 하위 번호를, 하위를 아직 모르면 상위 번호를 적는다.
  * 이름은 기준정보에서 읽으므로 기준정보에서 이름을 고치면 방에도 바로 반영된다.
  */
-export type BizCat = Pick<BizCategory, 'id' | 'name' | 'use' | 'order' | 'parentId'>;
+export type BizCat = Pick<BizCategory, 'id' | 'name' | 'use' | 'order' | 'parentId'> & Partial<Pick<BizCategory, 'shortName'>>;
 const catOf = (cats: readonly BizCat[], id: string) => cats.find((c) => c.id === id);
 /** 사업구분 이름 — 기준정보에 없으면: 번호 모양이면 빈 글자(아직 못 읽음), 아니면 적힌 글자 그대로(예전에 글자로 적은 값) */
 export const bizCatName = (cats: readonly BizCat[], id: string): string => catOf(cats, id)?.name ?? (isBizCategoryId(id) ? '' : id);
+/** 좁은 자리에 쓰는 짧은 이름(4글자까지) — 하위면 하위 것(K방산), 아니면 자기 것. 기준정보에 없는 번호는 빈 글자, 예전에 글자로 적은 값은 앞 4글자 */
+export const bizPartShort = (id: string, cats: readonly BizCat[]): string => {
+  if (!id) return '';
+  const cat = catOf(cats, id);
+  return cat ? bizShortName(cat) : isBizCategoryId(id) ? '' : bizShortName({ name: id });
+};
 /** 맨 위 사업구분 번호 — 하위면 그 상위, 아니면 자기 */
 export const bizTopOf = (cats: readonly BizCat[], id: string): string => catOf(cats, id)?.parentId || id;
 /** 화면 글 — '부처협업 · K방산'(하위), '정부일반'(상위) */

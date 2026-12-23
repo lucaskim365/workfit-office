@@ -17,6 +17,8 @@ import {
   nextOrder,
   sortMasters,
   validateMasterName,
+  validateShortName,
+  bizShortName,
 } from './masters';
 
 const row = (id: string, name: string, use = true, order = 10) => ({ id, name, use, order });
@@ -110,4 +112,20 @@ test('하위 이름을 직접 적었을 때 — 같은 것은 다시 만들지 �
   assert.deepEqual(similarMasters(siblingsOf(rows, 'm'), 'K방산업체').map((r) => r.id), ['k'], '적은 글이 더 길어도');
   assert.deepEqual(similarMasters(siblingsOf(rows, 'm'), '방'), [], '한 글자로는 찾지 않는다');
   assert.deepEqual(similarMasters(siblingsOf(rows, 'm'), '조선'), []);
+});
+
+test('짧은 이름 — 적어 둔 것, 없으면 이름(공백 뺌) 앞 4글자', () => {
+  assert.equal(bizShortName({ name: '식품의약품 안전원', shortName: '식약안전' }), '식약안전');
+  assert.equal(bizShortName({ name: '방위산업 진입' }), '방위산업');
+  assert.equal(bizShortName({ name: 'K방산', shortName: '  ' }), 'K방산');
+});
+
+test('짧은 이름 검사 — 4글자까지, 사용 중인 다른 항목과 겹치면 오류(자기 자신·사용 안 함 제외)', () => {
+  const all = [{ ...row('A', 'AX공통솔루션'), shortName: 'AX공통' }, { ...row('B', '제조AI') }, { ...row('C', '옛 구분', false), shortName: '옛것' }];
+  assert.deepEqual(validateShortName({ name: '새 구분', shortName: '다섯글자임' }, all), ['짧은 이름은 4글자까지 적을 수 있습니다.']);
+  assert.equal(validateShortName({ name: 'AX단계별고도화', shortName: 'ax공통' }, all).length, 1, '적은 이름이 겹침');
+  assert.equal(validateShortName({ name: '제조AI 특화 물류' }, all).length, 1, '비워도 앞 4글자가 겹치면 알림');
+  assert.deepEqual(validateShortName({ name: '제조AI 특화 물류', shortName: 'AI물류' }, all), []);
+  assert.deepEqual(validateShortName({ name: 'AX공통솔루션', shortName: 'AX공통' }, all, 'A'), [], '자기 자신');
+  assert.deepEqual(validateShortName({ name: '다른 것', shortName: '옛것' }, all), [], '사용 안 함과는 겹쳐도 됨');
 });

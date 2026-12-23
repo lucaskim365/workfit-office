@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chatRoomSchema } from './schema';
-import { canKickMember, isEndedProject, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, splitEndedRooms, unreadByFilter } from './roomKinds';
+import { PROJECT_COLOR, canKickMember, isEndedProject, matchesRoomFilter, projectAvatar, roomAvatar, roomAvatarPaint, roomInfoAccess, roomInfoChangeOf, splitEndedRooms, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -20,16 +20,11 @@ test('칩마다 안 읽은 수를 나눠 센다', () => {
   assert.deepEqual(unreadByFilter(rooms, { a: 2, b: 1, d: 3 }), { all: 6, talk: 2, project: 4 });
 });
 
-test('과제방 표시 — 기업명 첫 글자, 정해 둔 사업구분은 정한 색, 나머지는 이름으로 늘 같은 자동 색', () => {
-  assert.deepEqual(projectAvatar('다우텔레콤_K방산'), { label: '다', color: '#d64545' });
-  assert.equal(projectAvatar('해찬_정부일반').color, '#2e9e5b');
-  assert.equal(projectAvatar('부흥_조선해양').color, '#2f7fd1');
+test('과제방 표시 — 기업명 첫 글자, 색은 과제방 모두 하나', () => {
+  assert.deepEqual(projectAvatar('다우텔레콤_K방산'), { label: '다', color: PROJECT_COLOR });
+  assert.equal(projectAvatar('해찬_정부일반').color, projectAvatar('가나_제조AI').color, '사업구분이 달라도 같은 색');
   assert.equal(projectAvatar('(주)미르특수강_정부일반').label, '미');
-  const a = projectAvatar('가나_제조AI');
-  assert.equal(a.color, projectAvatar('다라_제조AI').color, '같은 사업구분은 같은 색');
-  assert.ok(!['#2e9e5b', '#d64545', '#2f7fd1'].includes(a.color), '자동 색은 정해 둔 색과 겹치지 않음');
-  assert.deepEqual(projectAvatar('에너에버 사업계획서'), { label: '에', color: '#8a94a6' }, '사업구분이 없으면 회색');
-  assert.equal(projectAvatar('다우텔레콤_').color, '#8a94a6', '_ 뒤가 비어도 회색');
+  assert.equal(projectAvatar('에너에버 사업계획서').label, '에', "'_'가 없으면 제목 첫 글자");
   assert.equal(projectAvatar('_K방산').label, 'K', '기업명이 비면 _ 뒤 글자');
   assert.equal(projectAvatar('').label, '#');
 });
@@ -66,7 +61,9 @@ test('내보내기 — 단체방·과제방은 참여자 누구나와 관리자,
 });
 
 test('기본 표시 — 과제방은 기업명 글자, 다른 단체방은 👥 와 방 색', () => {
-  assert.deepEqual(roomAvatar({ type: 'project', name: '다우텔레콤_K방산', color: '#000' }), { label: '다', color: '#d64545' });
+  assert.deepEqual(roomAvatar({ type: 'project', name: '다우텔레콤_K방산', color: '#000' }), { label: '다', color: PROJECT_COLOR });
+  assert.deepEqual(roomAvatarPaint({ type: 'project', name: '다우텔레콤_K방산', color: '#000' }), { bg: PROJECT_COLOR, text: '#ffffff' }, '과제방은 진한 바탕에 흰 글자');
+  assert.deepEqual(roomAvatarPaint({ type: 'group', name: '모임', color: '#123456' }), { bg: '#12345622', text: '#123456' });
   assert.deepEqual(roomAvatar({ type: 'group', name: '다우텔레콤_K방산', color: '#123456' }), { label: '👥', color: '#123456' });
 });
 

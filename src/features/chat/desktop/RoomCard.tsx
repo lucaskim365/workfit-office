@@ -6,7 +6,7 @@ import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
-import { canEditRoomInfo, isGroupLike, roomAvatar, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import { canEditRoomInfo, isGroupLike, roomAvatar, roomAvatarPaint, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { orderMembers } from '@/domain/chatRoom/projectRoles';
 import { useStartDirect } from './useStartDirect';
 import { MeTag } from '@/features/chat/MeTag';
@@ -54,6 +54,7 @@ export function RoomCardContent({
   if (!room) return <div className="px-4 py-6 text-center text-[0.75rem] text-ink3">방 정보를 찾을 수 없습니다.</div>;
 
   const avatar = roomAvatar(room);
+  const paint = roomAvatarPaint(room);
   const userOf = (id: string) => users.find((u) => u.id === id);
   const roles = rolesIn(room);
   // 나를 맨 앞에, 그다음 본부장·총괄PL·PL·개발PL, 나머지는 이름 순 — 사람이 많아도 찾기 쉽게
@@ -74,7 +75,7 @@ export function RoomCardContent({
           disabled={!room.photoUrl}
           onClick={() => setPhotoOpen(true)}
           title={room.photoUrl ? '사진 크게 보기' : undefined}
-          style={{ background: avatar.color + '22', color: avatar.color }}
+          style={{ background: paint.bg, color: paint.text }}
           className="relative grid h-11 w-11 shrink-0 cursor-zoom-in place-items-center overflow-hidden rounded-[0.75rem] text-[1.0625rem] font-bold disabled:cursor-default"
         >
           {avatar.label}

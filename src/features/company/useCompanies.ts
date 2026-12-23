@@ -77,7 +77,7 @@ export function useAddBizSubCategory() {
     if (hit.kind === 'use') return { id: hit.row.id };
     if (hit.kind === 'taken') return { taken: masterPath(fresh, hit.row.id) };
     const made = await bizCategoryRepo.save({
-      item: { id: newBizCategoryId(), name: hit.name, parentId, order: hit.order, use: true, note: '', createdBy: '', createdAt: '', updatedBy: '', updatedAt: '' },
+      item: { id: newBizCategoryId(), name: hit.name, parentId, shortName: '', order: hit.order, use: true, note: '', createdBy: '', createdAt: '', updatedBy: '', updatedAt: '' },
       isNew: true,
       actorId,
     });

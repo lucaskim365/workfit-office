@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { useSaveRoomInfo } from '@/features/chat/useChatRooms';
-import { canEditRoomInfo, roomAvatar, roomInfoAccess, roomInfoChangeOf, type RoomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import { canEditRoomInfo, roomAvatar, roomAvatarPaint, roomInfoAccess, roomInfoChangeOf, type RoomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { bizYearChoices } from '@/domain/chatRoom/projectFilter';
 import { PL_ROLES, ROOM_ROLE_LABEL, mergePls, plsOf, type PlRole, type RoomPls } from '@/domain/chatRoom/projectRoles';
 import { usePlCandidateRules } from '@/features/chat/useProjectRoles';
@@ -245,7 +245,9 @@ export function RoomInfoModal({
     return () => clearTimeout(t);
   }, [name]);
   const shownName = settledName.trim() || namePlaceholder || '';
-  const avatar = isDept && room ? roomAvatar(room) : roomAvatar({ type: kind, name: shownName, color: room?.color ?? NEW_ROOM_COLOR });
+  const avatarOf = isDept && room ? room : { type: kind, name: shownName, color: room?.color ?? NEW_ROOM_COLOR };
+  const avatar = roomAvatar(avatarOf);
+  const paint = roomAvatarPaint(avatarOf);
 
   useEffect(() => {
     // 한글 입력 중 Esc 는 글자 조합만 끝낸다 — 창을 닫아 입력을 잃지 않게
@@ -543,7 +545,7 @@ export function RoomInfoModal({
         <div className="mb-4 flex items-center gap-3">
           <div
             className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[0.875rem] text-[1.375rem] font-bold"
-            style={{ background: avatar.color + '22', color: avatar.color }}
+            style={{ background: paint.bg, color: paint.text }}
           >
             {avatar.label}
             <RoomAvatarPhoto url={previewPhoto} />

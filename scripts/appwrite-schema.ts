@@ -895,6 +895,7 @@ const COLLECTIONS: CollectionDef[] = [
       S('id', 64, true),
       S('name', 64, true),
       S('parentId', 64), // 상위 사업구분 번호(비면 맨 위) — 부처협업 아래 K방산처럼 두 단계까지
+      S('shortName', 16), // 짧은 이름(4글자까지) — 메신저 과제방 표식. 비면 이름 앞 4글자
       INT('order', false, 0, 0, 100000),
       BOOL('use', true),
       S('note', 200),
