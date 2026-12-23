@@ -45,7 +45,7 @@ import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal, RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
-import { ROOM_FILTERS, canEditRoomInfo, canKickMember, hasRoomInfo, isEndedProject, isGroupLike, isProjectRoom, projectAvatar, roomAvatar, newRoomAccess, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, canEditRoomInfo, canKickMember, hasRoomInfo, kindSwitchLabel, isEndedProject, isGroupLike, isProjectRoom, projectAvatar, roomAvatar, newRoomAccess, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
@@ -273,6 +273,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   const markRoomRead = useMarkRead();
   /** 우클릭 [방 정보] 로 연 방 — 이름·종류·사진을 한 창에서 */
   const [infoRoomId, setInfoRoomId] = useState<string | null>(null);
+  /** 방 정보 창을 [과제방으로 전환]·[일반 대화방으로 전환]으로 열었는지 */
+  const [infoSwitch, setInfoSwitch] = useState(false);
   const infoRoom = infoRoomId ? rooms.find((r) => r.id === infoRoomId) ?? null : null;
 
   // [＋]로 숨긴 방을 다시 열면(1:1은 기존 방 재사용) 그 즉시 숨김을 푼다 — 메시지를 안 보내고 나와도 목록에 남게.
@@ -642,12 +644,29 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
               role="menuitem"
               onClick={() => {
                 setRoomMenu(null);
+                setInfoSwitch(false);
                 setInfoRoomId(menuRoom.id);
               }}
               className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
             >
               <span>⚙️</span>
               방 정보
+            </button>
+          )}
+          {/* 종류 전환 — 방 정보 수정 화면을 종류가 바뀐 채로 연다(기업명·사업구분을 적고 저장) */}
+          {menuRoom && kindSwitchLabel(menuRoom, me, isAdmin) && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setRoomMenu(null);
+                setInfoSwitch(true);
+                setInfoRoomId(menuRoom.id);
+              }}
+              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
+            >
+              <span>🔁</span>
+              {kindSwitchLabel(menuRoom, me, isAdmin)}
             </button>
           )}
           {menuRoom && isProjectRoom(menuRoom) && roomInfoAccess(menuRoom, me, isAdmin).info && (
@@ -681,7 +700,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
         document.body,
       )}
       {infoRoom && (
-        <EditRoomInfoModal room={infoRoom} me={me} isAdmin={isAdmin} variant="dialog" onClose={() => setInfoRoomId(null)} />
+        <EditRoomInfoModal key={`${infoRoom.id}:${infoSwitch}`} room={infoRoom} me={me} isAdmin={isAdmin} variant="dialog" switchKind={infoSwitch} onClose={() => setInfoRoomId(null)} />
       )}
       {ticketPane}
     </div>

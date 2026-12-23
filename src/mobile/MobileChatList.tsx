@@ -10,7 +10,7 @@ import { useKeepScroll } from '@/features/chat/useKeepScroll';
 import { usePinnedRooms, togglePinnedRoom, shiftPinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort } from '@/features/chat/roomSort';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
-import { ROOM_FILTERS, hasRoomInfo, isEndedProject, isGroupLike, isProjectRoom, roomInfoAccess, projectAvatar, unreadByFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, hasRoomInfo, kindSwitchLabel, isEndedProject, isGroupLike, isProjectRoom, roomInfoAccess, projectAvatar, unreadByFilter } from '@/domain/chatRoom/roomKinds';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { useFailedOutboxRooms } from '@/features/chat/chatOutbox';
 import { useMarkRead } from '@/features/chat/useChatThread';
@@ -46,6 +46,8 @@ export default function MobileChatList() {
   const isAdmin = Boolean(canAuthz('messenger.manage'));
   /** 길게 눌러 [방 정보] 로 연 방 */
   const [infoRoomId, setInfoRoomId] = useState<string | null>(null);
+  /** 방 정보 창을 [과제방으로 전환]·[일반 대화방으로 전환]으로 열었는지 */
+  const [infoSwitch, setInfoSwitch] = useState(false);
   const textSize = useChatTextSize(me);
   const { data: rooms = [] } = useChatRooms(me);
   const failedRooms = useFailedOutboxRooms(me);
@@ -172,7 +174,11 @@ export default function MobileChatList() {
           ? [{ label: '고정 순서 아래로', onClick: () => shiftPinnedRoom(me, sheetRoom.id, 1) }]
           : []),
         ...(sheetFull && hasRoomInfo(sheetFull)
-          ? [{ label: '방 정보', onClick: () => setInfoRoomId(sheetFull.id) }]
+          ? [{ label: '방 정보', onClick: () => { setInfoSwitch(false); setInfoRoomId(sheetFull.id); } }]
+          : []),
+        // 종류 전환 — 방 정보 수정 화면을 종류가 바뀐 채로 연다
+        ...(sheetFull && kindSwitchLabel(sheetFull, me, isAdmin)
+          ? [{ label: kindSwitchLabel(sheetFull, me, isAdmin)!, onClick: () => { setInfoSwitch(true); setInfoRoomId(sheetFull.id); } }]
           : []),
         ...(sheetFull && isProjectRoom(sheetFull) && roomInfoAccess(sheetFull, me, isAdmin).info
           ? [{ label: endProject.label(sheetFull), onClick: () => endProject.toggle(sheetFull) }]
@@ -378,7 +384,7 @@ export default function MobileChatList() {
 
       {sheetRoom && <MobileActionSheet actions={sheetActions} onClose={() => setSheetRoom(null)} />}
       {infoRoom && (
-        <EditRoomInfoModal room={infoRoom} me={me} isAdmin={isAdmin} variant="sheet" onClose={() => setInfoRoomId(null)} />
+        <EditRoomInfoModal key={`${infoRoom.id}:${infoSwitch}`} room={infoRoom} me={me} isAdmin={isAdmin} variant="sheet" switchKind={infoSwitch} onClose={() => setInfoRoomId(null)} />
       )}
       {ticketBoxOpen && (
         <TicketBox me={me} meName={user!.name} onClose={() => setTicketBoxOpen(false)} onOpenMessage={(id, messageId) => { unhideRooms(me, [id]); nav(`/m/room/${id}${messageId ? `?msg=${encodeURIComponent(messageId)}` : ''}`); }} />

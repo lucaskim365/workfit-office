@@ -124,9 +124,12 @@ export function RoomInfoModal({
   onSubmit,
   onClose,
   onCancel,
+  startKind,
 }: {
   variant: 'dialog' | 'sheet';
   mode: 'create' | 'edit';
+  /** 창을 열 때 골라 둘 종류 — 메뉴의 [과제방으로 전환]처럼 종류를 바꾸러 들어올 때. 없으면 지금 방의 종류 */
+  startKind?: 'group' | 'project';
   /** 고칠 때 지금 방 */
   room?: ChatRoom;
   /** 만들 때는 newRoomAccess */
@@ -143,7 +146,7 @@ export function RoomInfoModal({
   onCancel?: () => void;
 }) {
   const [name, setName] = useState(room?.name ?? '');
-  const [kind, setKind] = useState<'group' | 'project'>(room?.type === 'project' ? 'project' : 'group');
+  const [kind, setKind] = useState<'group' | 'project'>(startKind ?? (room?.type === 'project' ? 'project' : 'group'));
   const [photo, setPhoto] = useState<File | null | undefined>(undefined);
   // 저장된 값 그대로 — 방을 나간 PL 도 그대로 두어야 이름만 고칠 때 PL 을 지우지 않는다(후보에 '방에 없음'으로 보인다)
   const [pls, setPls] = useState<RoomPls>(() => plsOf(room ?? {}));
@@ -681,24 +684,27 @@ export function EditRoomInfoModal({
   me,
   isAdmin,
   variant,
+  switchKind = false,
   onClose,
 }: {
   room: ChatRoom;
   me: string;
   isAdmin: boolean;
   variant: 'dialog' | 'sheet';
+  /** 메뉴의 [과제방으로 전환]·[일반 대화방으로 전환]으로 열었다 — 보는 화면을 건너뛰고, 종류를 반대로 골라 둔 고치는 화면부터. 취소하면 닫는다 */
+  switchKind?: boolean;
   onClose: () => void;
 }) {
   const save = useSaveRoomInfo();
   const { headIds, leadIds } = usePlCandidateRules();
   // 고치기 시작한 때의 방과 비교한다 — 고치는 사이 다른 사람이 바꾼 이름·종류를, 내가 안 건드렸으면 되돌리지 않게.
   // null = 보는 화면
-  const [opened, setOpened] = useState<ChatRoom | null>(null);
+  const [opened, setOpened] = useState<ChatRoom | null>(switchKind ? room : null);
   if (!opened) {
     return <RoomInfoView room={room} variant={variant} canEdit={canEditRoomInfo(roomInfoAccess(room, me, isAdmin))} onEdit={() => setOpened(room)} onClose={onClose} />;
   }
   const access = roomInfoAccess(opened, me, isAdmin);
-  const back = () => setOpened(null);
+  const back = switchKind ? onClose : () => setOpened(null);
 
   const onSubmit = async (v: RoomInfoValues) => {
     const change = roomInfoChangeOf(opened, access, { ...v, photo: v.photo ? 'set' : v.photo === null ? 'clear' : 'keep' });
@@ -726,6 +732,7 @@ export function EditRoomInfoModal({
       onSubmit={(v) => void onSubmit(v)}
       onClose={onClose}
       onCancel={back}
+      startKind={switchKind ? (opened.type === 'project' ? 'group' : 'project') : undefined}
     />
   );
 }

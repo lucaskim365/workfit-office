@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chatRoomSchema } from './schema';
-import { PROJECT_COLOR, canKickMember, isEndedProject, matchesRoomFilter, projectAvatar, roomAvatar, roomAvatarPaint, roomInfoAccess, roomInfoChangeOf, splitEndedRooms, unreadByFilter } from './roomKinds';
+import { PROJECT_COLOR, canKickMember, kindSwitchLabel, isEndedProject, matchesRoomFilter, projectAvatar, roomAvatar, roomAvatarPaint, roomInfoAccess, roomInfoChangeOf, splitEndedRooms, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -124,4 +124,15 @@ test('기업명 — 바뀐 것만, 권한이 없으면 빼고, 일반 대화방�
   assert.deepEqual(roomInfoChangeOf(room, all, { ...v, companyName: '해찬산업' }), { companyName: '해찬산업' });
   assert.deepEqual(roomInfoChangeOf(room, { ...all, info: false }, { ...v, companyName: '해찬산업' }), {});
   assert.deepEqual(roomInfoChangeOf(room, all, { ...v, kind: 'group' }), { kind: 'group', companyName: '' });
+});
+
+test('메뉴의 종류 전환 — 단체방·과제방 참여자와 관리자만, 종료된 과제방·부서방·1:1은 없음', () => {
+  const room = (type: string, endedAt = '') => ({ type, members: ['A', 'B'], endedAt }) as Parameters<typeof kindSwitchLabel>[0];
+  assert.equal(kindSwitchLabel(room('group'), 'A', false), '과제방으로 전환');
+  assert.equal(kindSwitchLabel(room('project'), 'A', false), '일반 대화방으로 전환');
+  assert.equal(kindSwitchLabel(room('project', '2026-12-01T00:00:00.000Z'), 'A', false), null, '종료된 과제방');
+  assert.equal(kindSwitchLabel(room('group'), 'Z', false), null, '방에 없는 사람');
+  assert.equal(kindSwitchLabel(room('group'), 'Z', true), '과제방으로 전환', '관리자');
+  assert.equal(kindSwitchLabel(room('dept'), 'A', true), null);
+  assert.equal(kindSwitchLabel(room('direct'), 'A', true), null);
 });

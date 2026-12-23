@@ -83,6 +83,12 @@ export function canKickMember(room: AccessRoom, me: string, isAdmin: boolean, ta
   return isGroupLike(room.type) && (isAdmin || room.members.includes(me));
 }
 
+/** 메뉴의 종류 전환 글 — 종류를 바꿀 수 있는 방(단체방·과제방, 종료된 과제방은 빼고)만. 없으면 null */
+export function kindSwitchLabel(room: Pick<ChatRoom, 'type' | 'members' | 'endedAt'>, me: string, isAdmin: boolean): string | null {
+  if (!roomInfoAccess(room, me, isAdmin).kind || isEndedProject(room)) return null;
+  return isProjectRoom(room) ? '일반 대화방으로 전환' : '과제방으로 전환';
+}
+
 /** 방 정보 창을 여는 방 — 단체방·과제방·부서방(권한이 없으면 보기만) */
 export const hasRoomInfo = (room: Pick<ChatRoom, 'type'>): boolean => isGroupLike(room.type) || room.type === 'dept';
 
