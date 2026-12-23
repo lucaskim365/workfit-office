@@ -774,6 +774,7 @@ function MessengerThread({
   };
 
   const handleToggleEmoji = async (messageId: string, emoji: string) => {
+    if (isEndedProject(room)) return; // 종료된 과제방은 읽을 수만 있다
     const targetMsg = messages.find((m) => m.id === messageId);
     if (!targetMsg) return;
 
@@ -1443,6 +1444,7 @@ function MessengerThread({
                       roomMembers={audienceOf(room, m)}
                       role={roles[m.senderId ?? '']}
                       onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
+                      locked={ended}
                       onReply={setReplyTo}
                       onJumpToMessage={jumpToMessage}
                       onToggleEmoji={handleToggleEmoji}
@@ -1467,8 +1469,9 @@ function MessengerThread({
                     role={roles[m.senderId ?? '']}
                     // 서식 메시지는 본문 속 사진들을 함께 넘긴다 — 넘겨 보기·전체 저장(휴대폰과 같게)
                     onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
+                    locked={ended}
                     onReply={setReplyTo}
-                    onRegisterTicket={isSelfRoom(room) ? undefined : setTicketFor}
+                    onRegisterTicket={isSelfRoom(room) || ended ? undefined : setTicketFor}
                     onJumpToMessage={jumpToMessage}
                     isEditing={editingMsgId === m.id}
                     mentionMembers={mentionCandidates}
@@ -1541,6 +1544,7 @@ function MessengerThread({
         <MessageContextMenuPortal
           activeMenu={activeMenu}
           me={me}
+          locked={ended}
           onClose={() => setActiveMenu(null)}
           onToggleEmoji={handleToggleEmoji}
           onReply={(msg) => setReplyTo(msg)}
@@ -1639,6 +1643,7 @@ function ReadStatusDialog({
 function MessageContextMenuPortal({
   activeMenu,
   me,
+  locked = false,
   onClose,
   onToggleEmoji,
   onReply,
@@ -1652,6 +1657,8 @@ function MessageContextMenuPortal({
 }: {
   activeMenu: { m: ChatMessage; x: number; y: number; mine: boolean };
   me: string;
+  /** 읽을 수만 있는 방(종료된 과제) — 반응·답장·수정·업무·삭제를 빼고 복사·전달·읽음 확인·다운로드만 둔다 */
+  locked?: boolean;
   onClose: () => void;
   onToggleEmoji: (msgId: string, emoji: string) => void;
   onReply: (m: ChatMessage) => void;
@@ -1693,7 +1700,7 @@ function MessageContextMenuPortal({
   );
   // 삭제 가능 여부는 공용 규칙 하나로 판단(본인·24시간·일반/사진/파일)
   const canDelete = canDeleteMessage(activeMenu.m, me, new Date()).allowed;
-  const deleteButton = canDelete ? (
+  const deleteButton = canDelete && !locked ? (
     <button
       onClick={() => { onClose(); onDelete(activeMenu.m); }}
       className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors text-danger cursor-pointer"
@@ -1746,7 +1753,7 @@ function MessageContextMenuPortal({
       onClick={onClose}
     >
       {/* 이모지 리액션 단축 5종 */}
-      <div className="flex items-center justify-around border-b border-border/40 px-2 py-1 bg-panel-alt/30" onClick={(e) => e.stopPropagation()}>
+      <div className={`flex items-center justify-around border-b border-border/40 px-2 py-1 bg-panel-alt/30 ${locked ? 'hidden' : ''}`} onClick={(e) => e.stopPropagation()}>
         {['👍', '❤️', '😄', '😮', '😢'].map((emoji) => {
           const list = (activeMenu.m.reactions as Record<string, string[]> | undefined)?.[emoji] ?? [];
           const active = list.includes(me);
@@ -1776,12 +1783,14 @@ function MessageContextMenuPortal({
           >
             메시지 복사
           </button>
-          <button
-            onClick={() => onReply(activeMenu.m)}
-            className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
-          >
-            답장
-          </button>
+          {!locked && (
+            <button
+              onClick={() => onReply(activeMenu.m)}
+              className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
+            >
+              답장
+            </button>
+          )}
           <button
             onClick={() => onForward(activeMenu.m)}
             className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
@@ -1789,7 +1798,7 @@ function MessageContextMenuPortal({
             전달
           </button>
           {readStatusButton}
-          {activeMenu.mine && (
+          {activeMenu.mine && !locked && (
             <button
               onClick={() => onStartEdit(activeMenu.m.id)}
               className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors text-teal cursor-pointer"
@@ -1797,17 +1806,19 @@ function MessageContextMenuPortal({
               수정
             </button>
           )}
-          {ticketButton}
+          {!locked && ticketButton}
           {deleteButton}
         </>
       ) : (
         <>
-          <button
-            onClick={() => onReply(activeMenu.m)}
-            className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
-          >
-            답장
-          </button>
+          {!locked && (
+            <button
+              onClick={() => onReply(activeMenu.m)}
+              className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
+            >
+              답장
+            </button>
+          )}
           <button
             onClick={() => onForward(activeMenu.m)}
             className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
@@ -1823,7 +1834,7 @@ function MessageContextMenuPortal({
               다운로드
             </button>
           )}
-          {ticketButton}
+          {!locked && ticketButton}
           {deleteButton}
         </>
       )}
@@ -1839,6 +1850,7 @@ function CompositeMessageBubble({
   roomMembers,
   role,
   onOpenImage,
+  locked = false,
   onReply,
   onJumpToMessage,
   onContextMenu,
@@ -1854,6 +1866,8 @@ function CompositeMessageBubble({
   /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
   role: RoomRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
+  /** 읽을 수만 있는 방(종료된 과제) — 답장·업무·반응 단추를 숨긴다 */
+  locked?: boolean;
   onReply: (m: ChatMessage) => void;
   onJumpToMessage?: (messageId: string) => void;
   onContextMenu: (e: React.MouseEvent) => void;
@@ -1955,7 +1969,7 @@ function CompositeMessageBubble({
               onContextMenu={onContextMenu}
             />
             {bubbleMeta}
-            <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+            <div className={`flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 ${locked ? 'hidden' : ''}`}>
               <button
                 onClick={() => onReply(m)}
                 title="답글"
@@ -1973,6 +1987,7 @@ function CompositeMessageBubble({
                 return (
                   <button
                     key={emoji}
+                    disabled={locked}
                     onClick={() => onToggleEmoji?.(m.id, emoji)}
                     className="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[0.59375rem] font-bold shadow-3xs transition-all hover:scale-105"
                     style={active
@@ -2006,6 +2021,7 @@ function MessageBubble({
   roomMembers,
   role,
   onOpenImage,
+  locked = false,
   onReply,
   onRegisterTicket,
   onJumpToMessage,
@@ -2029,6 +2045,8 @@ function MessageBubble({
   /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
   role: RoomRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
+  /** 읽을 수만 있는 방(종료된 과제) — 답장·업무·반응 단추를 숨긴다 */
+  locked?: boolean;
   onReply: (m: ChatMessage) => void;
   /** 말풍선 옆 [업무로 등록] 단추 — 없으면(나와의 채팅) 두지 않는다 */
   onRegisterTicket?: (m: ChatMessage) => void;
@@ -2237,14 +2255,14 @@ function MessageBubble({
               <div className="truncate text-[0.65625rem] text-ink3">{m.replyTo.text}</div>
             </button>
           )}
-          <TicketMark messageId={m.id} me={me} mine={mine}>
+          <TicketMark messageId={m.id} me={me} mine={mine} locked={locked}>
           <div
             ref={rowRef}
             className={`flex items-end gap-1 ${mine ? 'flex-row-reverse' : 'flex-row'}`}
           >
             {body}
             {bubbleMeta}
-            <div className={`flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 ${isDeletedMessage(m) ? 'hidden' : ''}`}>
+            <div className={`flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 ${isDeletedMessage(m) || locked ? 'hidden' : ''}`}>
               <button
                 onClick={() => onReply(m)}
                 title="답글"
@@ -2264,6 +2282,7 @@ function MessageBubble({
                 return (
                   <button
                     key={emoji}
+                    disabled={locked}
                     onClick={() => onToggleEmoji?.(m.id, emoji)}
                     className="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[0.59375rem] font-bold shadow-3xs transition-all hover:scale-105"
                     style={active

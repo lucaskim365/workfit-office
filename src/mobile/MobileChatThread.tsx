@@ -156,6 +156,7 @@ export default function MobileChatThread() {
   };
 
   const handleToggleEmoji = async (messageId: string, emoji: string) => {
+    if (room && isEndedProject(room)) return; // 종료된 과제방은 읽을 수만 있다
     const targetMsg = messages.find((m) => m.id === messageId);
     if (!targetMsg) return;
 
@@ -581,6 +582,7 @@ export default function MobileChatThread() {
                   showProfile={!groupedWithPrev}
                   isEditing={editingMessageId === m.id}
                   onCancelEdit={() => setEditingMessageId(null)}
+                  locked={ended}
                   onLongPress={setSheetMessage}
                   onToggleEmoji={handleToggleEmoji}
                   onOpenProfile={openProfile}
@@ -680,7 +682,7 @@ export default function MobileChatThread() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* 이모지 리액션 단축 5종 */}
-            <div className="flex items-center justify-around py-2 border-b border-black/5">
+            <div className={`flex items-center justify-around py-2 border-b border-black/5 ${ended ? 'hidden' : ''}`}>
               {['👍', '❤️', '😄', '😮', '😢'].map((emoji) => {
                 const list = (sheetMessage.reactions as Record<string, string[]> | undefined)?.[emoji] ?? [];
                 const active = list.includes(me);
@@ -702,15 +704,17 @@ export default function MobileChatThread() {
 
             {/* 메시지 액션 목록 */}
             <div className="flex flex-col mt-2">
-              <button
-                onClick={() => {
-                  setReplyTo(sheetMessage);
-                  setSheetMessage(null);
-                }}
-                className="w-full py-3.5 text-center text-[0.875rem] font-semibold border-b border-black/5 text-ink active:bg-black/5"
-              >
-                답글 달기
-              </button>
+              {!ended && (
+                <button
+                  onClick={() => {
+                    setReplyTo(sheetMessage);
+                    setSheetMessage(null);
+                  }}
+                  className="w-full py-3.5 text-center text-[0.875rem] font-semibold border-b border-black/5 text-ink active:bg-black/5"
+                >
+                  답글 달기
+                </button>
+              )}
               <button
                 onClick={() => {
                   setForwardMessage(sheetMessage);
@@ -739,7 +743,7 @@ export default function MobileChatThread() {
                 메시지 복사
               </button>
               {/* 내가 보낸 메시지를 업무로 — 아직 업무가 아닐 때만(나와의 채팅은 없음) */}
-              {room?.type !== 'self' && !registerBlock(sheetMessage, me) && !tickets.some((t) => t.messageId === sheetMessage.id) && (
+              {!ended && room?.type !== 'self' && !registerBlock(sheetMessage, me) && !tickets.some((t) => t.messageId === sheetMessage.id) && (
                 <button
                   onClick={() => {
                     setTicketFor(sheetMessage);
@@ -753,7 +757,7 @@ export default function MobileChatThread() {
               {/* 내가 보낸 업무 — 끝나기 전이면 받는 사람·기한·중요 표시를 고친다 */}
               {(() => {
                 const t = tickets.find((x) => x.messageId === sheetMessage.id);
-                return t && t.issuerId === me && isOpenTicket(t) ? (
+                return !ended && t && t.issuerId === me && isOpenTicket(t) ? (
                   <button
                     onClick={() => {
                       setTicketEdit(t);
@@ -765,7 +769,7 @@ export default function MobileChatThread() {
                   </button>
                 ) : null;
               })()}
-              {sheetMessage.senderId === me && sheetMessage.type === 'text' && (
+              {!ended && sheetMessage.senderId === me && sheetMessage.type === 'text' && (
                 <button
                   onClick={() => {
                     setEditingMessageId(sheetMessage.id);
@@ -777,7 +781,7 @@ export default function MobileChatThread() {
                 </button>
               )}
               {/* 삭제 가능 여부는 공용 규칙 하나로 판단(본인·24시간·일반/사진/파일) */}
-              {canDeleteMessage(sheetMessage, me, new Date()).allowed && (
+              {!ended && canDeleteMessage(sheetMessage, me, new Date()).allowed && (
                 <button
                   onClick={() => {
                     const target = sheetMessage;
@@ -1067,6 +1071,7 @@ function MessageBubble({
   showProfile = true,
   isEditing,
   onCancelEdit,
+  locked = false,
   onLongPress,
   onToggleEmoji,
   searchQuery = '',
@@ -1087,6 +1092,8 @@ function MessageBubble({
   showProfile?: boolean;
   isEditing: boolean;
   onCancelEdit: () => void;
+  /** 읽을 수만 있는 방(종료된 과제) — 업무 [완료]·반응 누르기를 막는다 */
+  locked?: boolean;
   onLongPress: (msg: ChatMessage) => void;
   onToggleEmoji: (messageId: string, emoji: string) => void;
   searchQuery?: string;
@@ -1271,7 +1278,7 @@ function MessageBubble({
               <b>{m.replyTo.senderName || '메시지'}</b> {m.replyTo.text}
             </button>
           )}
-          <TicketMark messageId={m.id} me={me} mine={mine}>
+          <TicketMark messageId={m.id} me={me} mine={mine} locked={locked}>
           <div className={`flex items-end gap-1 ${mine ? 'flex-row-reverse' : 'flex-row'}`}>
             {isEditing ? <div className="min-w-0 flex-1">{body}</div> : body}
             {(unreadCount > 0 || showTime || m.isEdited) && (

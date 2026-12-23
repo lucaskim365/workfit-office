@@ -20,7 +20,7 @@ const BUBBLE: Record<TicketStatus, string> = {
  * 그 줄은 말풍선에 바짝 붙이고 다음 메시지와는 띄워서, 어느 메시지의 업무인지 한눈에 보이게 한다.
  * 취소는 업무 창에서 한다. 등록되지 않은 메시지는 그대로 그린다.
  */
-export function TicketMark({ messageId, me, mine, children }: { messageId: string; me: string; mine: boolean; children: ReactNode }) {
+export function TicketMark({ messageId, me, mine, locked = false, children }: { messageId: string; me: string; mine: boolean; /** 읽을 수만 있는 방 — [완료] 단추를 숨긴다 */ locked?: boolean; children: ReactNode }) {
   const ticket = useTicketOfMessage(messageId);
   const meName = useAuth().user?.name ?? '';
   const { data: users = [] } = useUsers();
@@ -38,7 +38,7 @@ export function TicketMark({ messageId, me, mine, children }: { messageId: strin
         <b style={{ color: STATUS_STYLE[ticket.status].fg }}>{statusText(ticket)}</b>
         <span className="max-w-[10rem] truncate" title="받는 사람">· {assigneesText(ticket, nameOf)}</span>
         {live && ticket.due && <>· <DueText ticket={ticket} today={ticketToday()} /></>}
-        {live && <span className="ml-1"><DoneButton ticket={ticket} me={me} meName={meName} /></span>}
+        {live && !locked && <span className="ml-1"><DoneButton ticket={ticket} me={me} meName={meName} /></span>}
       </div>
     </div>
   );
