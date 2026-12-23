@@ -5,6 +5,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useOpenSelfRoom } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useHideRoom } from '@/features/chat/useHideRoom';
+import { useKeepScroll } from '@/features/chat/useKeepScroll';
 import { usePinnedRooms, togglePinnedRoom, shiftPinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort } from '@/features/chat/roomSort';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
@@ -109,6 +110,8 @@ export default function MobileChatList() {
 
   // PC 와 같이 묻는다 — 지워지는 것이 아니라 숨기는 것임을 알린다. 안 읽은 방은 읽음으로 처리하고 숨긴다
   const hideRoomAsking = useHideRoom(me);
+  // 방에 들어갔다 나와도 목록은 보던 자리에서
+  const listScroll = useKeepScroll(`m-rooms-${me}`, rooms.length > 0);
   const hideRoom = (roomId: string) => {
     const room = rooms.find((r) => r.id === roomId);
     if (room) hideRoomAsking(room, unread[roomId] ?? 0);
@@ -264,7 +267,7 @@ export default function MobileChatList() {
       <ActiveFilterLine mobile lf={lf} count={sortedRooms.length} />
       <RoomFilterPanel mobile lf={lf} search={projectSearch} count={sortedRooms.length} />
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={listScroll.ref} onScroll={listScroll.onScroll} className="min-h-0 flex-1 overflow-y-auto">
         {/* 역할 숫자는 과제 조건 — [대화]를 보고 있었으면 [전체]로 */}
         <PersonSummaries mobile search={projectSearch} rooms={searched} onPick={() => { if (lf.tab === 'talk') lf.setTab('all'); }} />
         {sortedRooms.length === 0 && (

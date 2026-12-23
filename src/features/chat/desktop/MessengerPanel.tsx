@@ -9,6 +9,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useCreateRoom, useCreateGroupRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useKickMember, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useHideRoom } from '@/features/chat/useHideRoom';
+import { useKeepScroll } from '@/features/chat/useKeepScroll';
 import { usePinnedRooms, togglePinnedRoom, movePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort, type RoomSort } from '@/features/chat/roomSort';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
@@ -283,6 +284,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     setOpenRoomId(id);
   };
 
+  // 방에 들어갔다 나와도 목록은 보던 자리에서
+  const listScroll = useKeepScroll(`pc-rooms-${me}`, rooms.length > 0);
   const hideRoomAsking = useHideRoom(me);
   const handleHideRoom = (roomId: string) => {
     const room = rooms.find((r) => r.id === roomId);
@@ -440,7 +443,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
       <ActiveFilterLine lf={lf} />
       <RoomFilterPanel lf={lf} search={projectSearch} count={visibleRooms.length} />
 
-      <div className="content-scroll flex-1 overflow-y-auto">
+      <div ref={listScroll.ref} onScroll={listScroll.onScroll} className="content-scroll flex-1 overflow-y-auto">
         {/* 역할 숫자는 과제 조건 — [대화]를 보고 있었으면 [전체]로 */}
         <PersonSummaries search={projectSearch} rooms={searchedRooms} onPick={() => { if (lf.tab === 'talk') lf.setTab('all'); }} />
         {lf.conds.length > 0 && <DetailResultCount count={visibleRooms.length} />}
