@@ -1,5 +1,5 @@
 import { MOBILE_FRAME } from '@/shared/ui/mobileFrame';
-import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, X } from 'lucide-react';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
@@ -354,7 +354,7 @@ function TicketRow({
   const { run, busy, can } = useTicketAction(t, me, meName);
   const canEdit = t.issuerId === me && t.status === 'open';
   const [menu, setMenu] = useState(false);
-  /** PC — 내용을 누르면 긴 글을 다 펼치고 [대화에서 보기]를 보인다(휴대폰은 고르는 창에서 다 보인다) */
+  /** PC — 카드를 누르면 긴 글을 다 펼치고 [대화에서 보기]·[업무 수정]·[업무 취소]를 보인다(휴대폰은 고르는 창에서 다 보인다) */
   const [expanded, setExpanded] = useState(false);
   const menuItems: SheetItem[] = [];
   if (onOpenMessage) menuItems.push({ label: '대화에서 보기', onClick: onOpenMessage });
@@ -364,9 +364,14 @@ function TicketRow({
   const who = (id: string) => (id === me ? '나' : nameOf(id) || '알 수 없음');
   // 중요 업무 — 줄 바탕을 옅은 빨강으로(남은 것만)
   const important = pending && isImportant(t);
-  const small = 'text-[0.6875rem] font-semibold hover:underline disabled:no-underline disabled:opacity-60';
-  // 휴대폰 — 카드 어디를 눌러도 고르는 창(왼쪽 완료 동그라미만 따로 눌린다)
-  const openMenu = tapMenu && menuItems.length > 0 ? () => setMenu(true) : undefined;
+  // 카드 어디를 눌러도 — 휴대폰은 고르는 창, PC 는 제자리에서 펼친다(긴 글 전체 + 대화에서 보기·업무 수정·업무 취소).
+  // 왼쪽 완료 동그라미와 그 밖의 단추는 따로 눌리고, 글자를 끌어 고르는 중(복사)에는 펼치지 않는다
+  const openCard = (e: ReactMouseEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest('button:not([data-card-toggle]), a')) return;
+    if (tapMenu) setMenu(true);
+    else if (!window.getSelection()?.toString()) setExpanded((v) => !v);
+  };
+  const openMenu = tapMenu ? (menuItems.length > 0 ? openCard : undefined) : openCard;
   // 끝난 업무 — 언제 끝났는지(모두 완료한 날·취소한 날)와 언제 보냈는지/받았는지
   // 받은 업무는 내가 완료한 날(다른 사람이 아직이어도), 보낸 업무는 모두 완료한 날
   const myDone = scope === 'received' ? doneAtOf(t, me) : '';
@@ -375,7 +380,7 @@ function TicketRow({
   return (
     <li
       onClick={openMenu}
-      className={`mx-3 mb-1.5 flex gap-2.5 rounded-xl border px-3 py-2 shadow-[0_1px_2px_rgba(16,24,48,0.06)] ${openMenu ? 'cursor-pointer active:brightness-95' : ''} ${
+      className={`mx-3 mb-1.5 flex gap-2.5 rounded-xl border px-3 py-2 shadow-[0_1px_2px_rgba(16,24,48,0.06)] ${openMenu ? (tapMenu ? 'cursor-pointer active:brightness-95' : 'cursor-pointer hover:border-[#c9d3e0]') : ''} ${
         important ? 'border-[#f3c4bf] bg-[#fff1f0]' : pending ? 'border-[#e3e8ef] bg-white' : 'border-[#e3e8ef] bg-white/70'
       }`}
     >
@@ -388,8 +393,8 @@ function TicketRow({
         <div className="flex items-start gap-2">
           <button
             type="button"
+            data-card-toggle
             disabled={tapMenu && menuItems.length === 0}
-            onClick={tapMenu ? undefined : () => setExpanded((v) => !v)}
             aria-expanded={tapMenu ? undefined : expanded}
             title={tapMenu ? undefined : expanded ? '접기' : '전체 내용 보기'}
             className={`min-w-0 flex-1 text-left text-[0.78125rem] leading-snug whitespace-pre-wrap break-words ${expanded ? '' : 'line-clamp-2'} ${pending ? 'font-semibold text-ink' : 'text-ink3'} ${t.status === 'canceled' ? 'line-through' : ''} ${tapMenu ? '' : 'cursor-pointer hover:text-[#2279ac]'}`}
@@ -399,22 +404,12 @@ function TicketRow({
           {pending && t.due && <span className="mt-px shrink-0 text-[0.6875rem] text-ink3"><DueText ticket={t} today={today} /></span>}
           {closedAt.trim().includes(' ') && <span className="mt-px shrink-0 text-[0.6875rem] tabular-nums text-ink3">{closedAt}</span>}
         </div>
-        {/* 아랫줄 하나 — 보낸 업무(남은 것): 사람별 체크 · 방 … 취소 / 그 밖: 보낸 사람(받는 사람) · 방 */}
+        {/* 아랫줄 하나 — 보낸 업무(남은 것): 사람별 체크 · 방 / 그 밖: 보낸 사람(받는 사람) · 방 */}
         <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.6875rem] text-ink3">
           {scope === 'issued' && pending && <PeopleStatus ticket={t} nameOf={who} />}
           <span className="min-w-0 flex-1 truncate">
             {[scope === 'received' ? who(t.issuerId) : pending ? '' : t.toAll ? `전체 ${t.assigneeIds.length}명` : t.assigneeIds.map(who).join(', '), roomName, sentAt.trim().includes(' ') ? sentAt : ''].filter(Boolean).join(' · ')}
           </span>
-          {!tapMenu && scope === 'issued' && pending && canEdit && (
-            <button type="button" disabled={busy} onClick={onEdit} className={`${small} text-[#2279ac]`}>
-              업무 수정
-            </button>
-          )}
-          {!tapMenu && scope === 'issued' && pending && can('canceled') && (
-            <button type="button" disabled={busy} onClick={() => void run('canceled')} className={`${small} text-ink3`}>
-              업무 취소
-            </button>
-          )}
         </div>
         {expanded && !tapMenu && (
           <div className="mt-1.5 flex items-center gap-2 border-t border-[#e3e8ef] pt-1.5 text-[0.6875rem]">
@@ -424,6 +419,16 @@ function TicketRow({
               </button>
             ) : (
               <span className="text-ink3">나간 방의 업무라 대화로 갈 수 없습니다</span>
+            )}
+            {scope === 'issued' && pending && canEdit && (
+              <button type="button" disabled={busy} onClick={onEdit} className="rounded-md border border-border bg-white px-2 py-0.5 font-semibold text-[#2279ac] hover:border-[#4ea8de] disabled:opacity-60">
+                업무 수정
+              </button>
+            )}
+            {scope === 'issued' && pending && can('canceled') && (
+              <button type="button" disabled={busy} onClick={() => void run('canceled')} className="rounded-md border border-border bg-white px-2 py-0.5 font-semibold text-ink3 hover:border-danger/40 hover:text-danger disabled:opacity-60">
+                업무 취소
+              </button>
             )}
             <button type="button" onClick={() => setExpanded(false)} className="ml-auto font-semibold text-ink3 hover:underline">접기</button>
           </div>
