@@ -75,7 +75,7 @@ export function fmtTime(iso?: string): string {
 
 // 아바타 색 — 웹·모바일 공용(features/chat/avatarStyle)
 export { getAvatarStyle } from '@/features/chat/avatarStyle';
-import { getAvatarStyle, roomThumbStyle } from '@/features/chat/avatarStyle';
+import { getAvatarStyle, roomThumbStyle, thumbCss } from '@/features/chat/avatarStyle';
 
 // SW 알림 클릭(데스크톱) → 메신저 도크에서 열 방 ID 를 전달하는 브릿지.
 let pendingChatRoomId: string | null = null;
@@ -530,7 +530,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                 </button>
                 <ListThumb room={r} me={me} meName={meName} otherId={otherId ?? null} display={display}>
                   <span
-                    style={{ background: thumb.bg, color: thumb.text }}
+                    style={thumbCss(thumb)}
                     className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[0.625rem] text-[0.9375rem] font-bold"
                   >
                     {isSelf ? '나' : isDirect ? display[0] : project ? project.label : '👥'}
@@ -1223,7 +1223,7 @@ function MessengerThread({
                 }}
                 title={isSelf ? '내 프로필' : isDirect ? `${displayName} 프로필` : hasRoomInfo(room) ? '방 정보' : '참여자 목록 보기'}
                 className="relative overflow-hidden grid h-8 w-8 cursor-pointer place-items-center rounded-[0.625rem] text-[0.875rem] font-bold hover:ring-2 hover:ring-[#4ea8de]/50"
-                style={{ background: headerThumb.bg, color: headerThumb.text }}
+                style={thumbCss(headerThumb)}
               >
                 {isSelf ? '나' : isDirect ? displayName[0] : headerAvatar.label}
                 <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />

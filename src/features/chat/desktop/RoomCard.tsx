@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { MessageCircle, Settings } from 'lucide-react';
 import { useChatRooms } from '@/features/chat/useChatRooms';
 import { useUsers } from '@/features/user/useUsers';
-import { getAvatarStyle } from '@/features/chat/avatarStyle';
+import { getAvatarStyle, thumbCss } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
@@ -75,7 +75,7 @@ export function RoomCardContent({
           disabled={!room.photoUrl}
           onClick={() => setPhotoOpen(true)}
           title={room.photoUrl ? '사진 크게 보기' : undefined}
-          style={{ background: paint.bg, color: paint.text }}
+          style={thumbCss(paint)}
           className="relative grid h-11 w-11 shrink-0 cursor-zoom-in place-items-center overflow-hidden rounded-[0.75rem] text-[1.0625rem] font-bold disabled:cursor-default"
         >
           {avatar.label}

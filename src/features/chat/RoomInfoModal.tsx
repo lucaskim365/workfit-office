@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } 
 import { History, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
+import { thumbCss } from './avatarStyle';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { useSaveRoomInfo } from '@/features/chat/useChatRooms';
 import { canEditRoomInfo, roomAvatar, roomAvatarPaint, roomInfoAccess, roomInfoChangeOf, type RoomInfoAccess } from '@/domain/chatRoom/roomKinds';
@@ -545,7 +546,7 @@ export function RoomInfoModal({
         <div className="mb-4 flex items-center gap-3">
           <div
             className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[0.875rem] text-[1.375rem] font-bold"
-            style={{ background: paint.bg, color: paint.text }}
+            style={thumbCss(paint)}
           >
             {avatar.label}
             <RoomAvatarPhoto url={previewPhoto} />

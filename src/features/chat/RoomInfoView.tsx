@@ -6,6 +6,7 @@ import { PL_ROLES, ROOM_ROLE_LABEL, plsOf } from '@/domain/chatRoom/projectRoles
 import { bizPartLabel } from '@/domain/chatRoom/projectSearch';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { useUsers } from '@/features/user/useUsers';
+import { thumbCss } from './avatarStyle';
 import { RoomAvatarPhoto } from './RoomAvatarPhoto';
 import { RoomLogView } from './RoomLogView';
 import { RoomTag } from './RoomTag';
@@ -68,7 +69,7 @@ export function RoomInfoView({ room, variant, canEdit, onEdit, onClose }: { room
             <div className="mb-4 flex items-center gap-3.5 pr-8">
               <div
                 className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl text-[1.5rem] font-bold"
-                style={{ background: paint.bg, color: paint.text }}
+                style={thumbCss(paint)}
               >
                 {avatar.label}
                 <RoomAvatarPhoto url={room.photoUrl} />

@@ -62,7 +62,7 @@ test('내보내기 — 단체방·과제방은 참여자 누구나와 관리자,
 
 test('기본 표시 — 과제방은 기업명 글자, 다른 단체방은 👥 와 방 색', () => {
   assert.deepEqual(roomAvatar({ type: 'project', name: '다우텔레콤_K방산', color: '#000' }), { label: '다', color: PROJECT_COLOR });
-  assert.deepEqual(roomAvatarPaint({ type: 'project', name: '다우텔레콤_K방산', color: '#000' }), { bg: PROJECT_COLOR, text: '#ffffff' }, '과제방은 진한 바탕에 흰 글자');
+  assert.deepEqual(roomAvatarPaint({ type: 'project', name: '다우텔레콤_K방산', color: '#000' }), { bg: '#e9eef5', text: PROJECT_COLOR, ring: PROJECT_COLOR + '99' }, '과제방은 옅은 바탕에 테두리');
   assert.deepEqual(roomAvatarPaint({ type: 'group', name: '모임', color: '#123456' }), { bg: '#12345622', text: '#123456' });
   assert.deepEqual(roomAvatar({ type: 'group', name: '다우텔레콤_K방산', color: '#123456' }), { label: '👥', color: '#123456' });
 });

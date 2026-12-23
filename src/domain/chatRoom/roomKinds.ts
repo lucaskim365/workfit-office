@@ -152,9 +152,9 @@ export function roomInfoChangeOf(
 /**
  * 과제방 표시 — 제목 '기업명_사업구분'에서 기업명 첫 글자를 보인다. '_'가 없으면 제목 첫 글자.
  * 색은 과제방 모두 하나다 — 사업구분이 늘면 색이 겹쳐서 색으로는 가리지 않고, 사업구분은 이름 앞 표식(RoomTag)의 글자로 알린다.
- * 사람 얼굴(옅은 바탕)과 한눈에 갈리게 진한 바탕에 흰 글자로 그린다(roomAvatarPaint).
+ * 차분한 청회색 하나 — 사람 색(하늘·분홍·초록·노랑·보라·주황·남색 파스텔)에 없는 색이고, 사람 얼굴과 한눈에 갈리게 테두리를 두른다(roomAvatarPaint).
  */
-export const PROJECT_COLOR = '#2279ac';
+export const PROJECT_COLOR = '#3d5a80';
 
 export function projectAvatar(name: string): { label: string; color: string } {
   const title = name.trim();
@@ -165,9 +165,9 @@ export function projectAvatar(name: string): { label: string; color: string } {
   return { label, color: PROJECT_COLOR };
 }
 
-/** 기본 표시의 바탕·글자색 — 과제방은 진한 바탕에 흰 글자, 다른 방은 방 색을 옅은 바탕에 */
-export function roomAvatarPaint(room: Pick<ChatRoom, 'type' | 'name' | 'color'>): { bg: string; text: string } {
-  if (isProjectRoom(room)) return { bg: PROJECT_COLOR, text: '#ffffff' };
+/** 기본 표시의 바탕·글자색 — 과제방은 옅은 청회색 바탕에 테두리(ring), 다른 방은 방 색을 옅은 바탕에 */
+export function roomAvatarPaint(room: Pick<ChatRoom, 'type' | 'name' | 'color'>): { bg: string; text: string; ring?: string } {
+  if (isProjectRoom(room)) return { bg: '#e9eef5', text: PROJECT_COLOR, ring: PROJECT_COLOR + '99' };
   const color = room.color || '#101830';
   return { bg: color + '22', text: color };
 }

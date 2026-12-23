@@ -22,7 +22,7 @@ import { useAllUserPresences } from '@/features/userPresence/useUserPresence';
 import { PresenceDot, PresenceBadge } from '@/features/userPresence/PresenceIndicator';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { chatTextScaleStyle, useChatTextSize } from './chatTextSize';
-import { roomThumbStyle } from '@/features/chat/avatarStyle';
+import { roomThumbStyle, thumbCss } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
@@ -312,7 +312,7 @@ export default function MobileChatList() {
               >
                 <div className="relative shrink-0">
                   <span
-                    style={{ background: thumb.bg, color: thumb.text }}
+                    style={thumbCss(thumb)}
                     className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[0.625rem] text-[0.9375rem] font-bold"
                   >
                     {isSelf ? '나' : isDirect ? r.displayName[0] : r.type === 'dept' ? '🏢' : r.type === 'group' ? '👥' : project ? project.label : (r.displayName[0] ?? '#')}
