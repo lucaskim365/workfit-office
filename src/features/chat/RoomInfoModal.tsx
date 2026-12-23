@@ -377,7 +377,8 @@ export function RoomInfoModal({
               />
             </label>
           )}
-            <div className="grid grid-cols-2 gap-2">
+            {/* 과제번호 | 사업 연도(목록에서 연도별로 골라 볼 때 쓴다) */}
+            <div className={`grid gap-2 ${showProject ? 'grid-cols-[1fr_7.5rem]' : ''}`}>
               <label className="min-w-0">
                 <div className={LABEL_CLASS}>과제번호</div>
                 <input
@@ -389,6 +390,24 @@ export function RoomInfoModal({
                   className={INPUT_CLASS}
                 />
               </label>
+              {showProject && (
+              <label className="min-w-0">
+                <div className={LABEL_CLASS}>사업 연도</div>
+            <select
+              value={bizYear}
+              onChange={(e) => setBizYear(e.target.value)}
+              disabled={!access.pl || pending}
+              aria-label="사업 연도"
+              className={SELECT_CLASS}
+            >
+              <option value="">지정 안 함</option>
+              {bizYearChoices(new Date().getFullYear(), room?.bizYear).map((y) => <option key={y} value={y}>{y}년</option>)}
+            </select>
+              </label>
+              )}
+            </div>
+            {access.info && <div className="mt-1.5 text-[0.6875rem] text-ink3">과제번호는 정부 과제번호를 그대로 적어 주세요.</div>}
+            <div className="mt-2">
               <label className="min-w-0">
                 <div className={LABEL_CLASS}>사업구분</div>
                 <select
@@ -403,7 +422,6 @@ export function RoomInfoModal({
                 </select>
               </label>
             </div>
-            {access.info && <div className="mt-1.5 text-[0.6875rem] text-ink3">과제번호는 정부 과제번호를 그대로 적어 주세요.</div>}
             {bizSubs.length > 0 && (
               <div className="mt-2">
                 <div className={LABEL_CLASS}>세부 구분 <span className="font-normal text-ink3">· {bizCatName(cats, bizTop)} 아래, 모르면 비워 둡니다</span></div>
@@ -574,23 +592,11 @@ export function RoomInfoModal({
         {nameField}
         {showProjectInfo && projectInfoField}
 
-        {/* 사업 연도(목록에서 연도별로 골라 볼 때 쓴다)와 총괄PL·PL·개발PL — 이름표를 왼쪽에 둔 줄로 한 묶음 */}
+        {/* 총괄PL·PL·개발PL — 이름표를 왼쪽에 둔 줄로 한 묶음 */}
         {showProject && (
           <div className={GROUP_CLASS}>
-            <GroupTitle>연도 · 담당</GroupTitle>
+            <GroupTitle>담당</GroupTitle>
             <div className="space-y-2">
-            <FieldRow label="사업 연도">
-            <select
-              value={bizYear}
-              onChange={(e) => setBizYear(e.target.value)}
-              disabled={!access.pl || pending}
-              aria-label="사업 연도"
-              className={SELECT_CLASS}
-            >
-              <option value="">지정 안 함</option>
-              {bizYearChoices(new Date().getFullYear(), room?.bizYear).map((y) => <option key={y} value={y}>{y}년</option>)}
-            </select>
-            </FieldRow>
         {/* 총괄PL·PL·개발PL — 한 명씩. 한 사람은 한 역할만이라, 다른 역할을 맡은 사람을 고르면 그 역할은 비워진다 */}
         {PL_ROLES.map((role) => {
           const candidates = candidatesOf(role);
