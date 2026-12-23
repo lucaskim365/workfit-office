@@ -53,7 +53,6 @@ import {
   type Tier,
 } from './dashboard';
 import { rem, uiScale } from '@/shared/lib/uiScale';
-import { getAvatarStyle } from '@/features/user/avatarStyle';
 
 /**
  * 경영 현황 위젯들 — 각 위젯이 자기 데이터를 직접 읽는다(숨긴 위젯은 읽지 않는다).
@@ -940,7 +939,7 @@ export function TeamWidget() {
                   {u.photoThumbUrl || u.photoUrl ? (
                     <img src={u.photoThumbUrl || u.photoUrl} alt="" className="h-7 w-7 rounded-full object-cover" />
                   ) : (
-                    <span className="grid h-7 w-7 place-items-center rounded-full text-[0.6875rem] font-bold" style={{ backgroundColor: getAvatarStyle(u.id).bg, color: getAvatarStyle(u.id).text }}>{u.name.slice(0, 1)}</span>
+                    <span className="grid h-7 w-7 place-items-center rounded-full bg-panel-alt text-[0.6875rem] font-bold text-ink2">{u.name.slice(0, 1)}</span>
                   )}
                   <i className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-panel ${USER_PRESENCE_META[status].dotColor}`} />
                 </span>
@@ -1626,12 +1625,12 @@ export function AwayTodayWidget() {
 }
 
 /** 작은 얼굴 — 사진이 없으면 이름 첫 글자 */
-function MiniAvatar({ user, size = 20 }: { user: { id: string; name: string; photoUrl?: string | null; photoThumbUrl?: string | null }; size?: number }) {
+function MiniAvatar({ user, size = 20 }: { user: { name: string; photoUrl?: string | null; photoThumbUrl?: string | null }; size?: number }) {
   const src = user.photoThumbUrl || user.photoUrl;
   return src ? (
     <img src={src} alt="" className="shrink-0 rounded-full object-cover" style={{ width: rem(size), height: rem(size) }} />
   ) : (
-    <span className="grid shrink-0 place-items-center rounded-full font-bold" style={{ width: rem(size), height: rem(size), fontSize: rem(size * 0.48), backgroundColor: getAvatarStyle(user.id).bg, color: getAvatarStyle(user.id).text }}>
+    <span className="grid shrink-0 place-items-center rounded-full bg-panel-alt font-bold text-ink2" style={{ width: rem(size), height: rem(size), fontSize: rem(size * 0.48) }}>
       {user.name.slice(0, 1)}
     </span>
   );

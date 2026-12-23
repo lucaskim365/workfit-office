@@ -97,7 +97,7 @@ export function MeetView() {
             {mt && <> · <button type="button" className="text-blue hover:underline" onClick={() => setSel(mt.id)}>{trunc(mt.title, 22)}</button></>}
             {x.done && x.doneDate ? ` · 완료 ${x.doneDate}` : ''}</span>
         </div>
-        {x.whoId ? <span title={people.labelOf(x.whoId)}><Avatar name={people.nameOf(x.whoId) || '?'} userId={x.whoId} /></span> : <Tag tone="warn">담당 없음</Tag>}
+        {x.whoId ? <span title={people.labelOf(x.whoId)}><Avatar name={people.nameOf(x.whoId) || '?'} /></span> : <Tag tone="warn">담당 없음</Tag>}
         <span className={`w-[3.25rem] text-right leading-tight ${actOpen(x) && x.due && x.due < today ? 'text-danger' : 'text-ink2'}`}><b>{x.due ? monthDay(x.due) : '-'}</b>{actOpen(x) && x.due && <small className="block text-[0.65625rem]">{dday(x.due, today)}</small>}</span>
         <Button size="sm" variant="secondary" onClick={() => setPop({ kind: 'act', a: x, mt: null })}>수정</Button>
       </div>

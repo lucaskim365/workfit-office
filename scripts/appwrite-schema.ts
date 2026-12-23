@@ -164,62 +164,12 @@ const COLLECTIONS: CollectionDef[] = [
       SA('members', 64),
       S('color', 16),
       S('createdAt', 40),
-      S('createdBy', 64), // 방 만든 사람(방 명함에 '만든 사람 (나감)' 표시)
+      S('createdBy', 64), // 방 생성자(팀 기능 — 생성자만 이름변경)
       S('deletedAt', 40),
       S('deletedBy', 64),
       J('lastMessage', 8000), // text/at/senderId
-      S('photoUrl', 1000), // 방 사진(목록용 작은 사진 주소) — 그 방 참여자·관리자가 바꿈
-      S('plId', 64), // 과제방 총괄PL(users.id) — 선택 지정
-      S('midPlId', 64), // 과제방 PL(users.id) — 선택 지정
-      S('devPlId', 64), // 과제방 개발PL(users.id) — 선택 지정
-      S('bizYear', 4), // 과제방 사업 연도('2027') — 선택 지정
-      S('projectNo', 64), // 과제방 과제번호(정부 과제번호 그대로) — 선택 입력
-      S('companyName', 64), // 과제방 기업명(글자 그대로) — 선택 입력. 나중에 기업관리와 잇는다
-      S('bizPart', 64), // 과제방 사업구분 — 사업구분 번호(bizCategories, 상위든 하위든). 선택 입력
-      S('endedAt', 40), // 과제 종료 시각 — 비면 진행 중. 종료된 과제방은 읽을 수만 있다
-      S('joinedAt', 20000), // 나중에 초대된 사람의 초대 시각 JSON — 초대 전 메시지를 안 읽음으로 세지 않게
     ],
     indexes: [IX('type', ['type'])],
-  },
-  {
-    id: 'chatTickets',
-    name: '메신저 업무 티켓',
-    /* 대화방 메시지를 업무로 등록한 것. 메시지는 그대로 두고 messageId 로 가리킨다 — domain/chatTicket */
-    attributes: [
-      S('id', 64, true),
-      S('roomId', 64, true),
-      S('messageId', 64),
-      S('title', 200, true),
-      S('body', 4000),
-      S('issuerId', 64, true),
-      SA('assigneeIds', 64),
-      BOOL('toAll'),
-      SA('doneIds', 64), // 완료를 누른 받는 사람들
-      SA('doneAts', 120), // 사람마다 완료를 누른 시각 — '사람번호|시각'
-      S('due', 10),
-      S('prio', 16),
-      S('status', 16),
-      S('createdAt', 40),
-      S('updatedAt', 40),
-      S('updatedBy', 64),
-      S('doneAt', 40),
-      S('doneBy', 64),
-      S('linkRef', 64), // 나중에 다른 업무 기능(프로젝트 관리 티켓 등)과 이을 때의 번호
-    ],
-    indexes: [IX('roomId', ['roomId']), IX('issuerId', ['issuerId']), IX('messageId', ['messageId']), IX('id', ['id'])],
-  },
-  {
-    id: 'chatRoomLogs',
-    name: '메신저 방 변경 기록',
-    /* 방 정보(이름·종류·사진·사업구분·과제번호·연도·PL)를 누가 언제 무엇을 바꿨는지 — domain/chatRoom/roomLog */
-    attributes: [
-      S('id', 64, true),
-      S('roomId', 64, true),
-      S('at', 40, true),
-      S('by', 64, true),
-      S('changes', 8000, true), // JSON — [{ field, from, to }]
-    ],
-    indexes: [IX('roomId', ['roomId']), IX('id', ['id'])],
   },
   // ── 실시간 알림 (PoC) ──
   {
@@ -890,12 +840,10 @@ const COLLECTIONS: CollectionDef[] = [
   {
     id: 'bizCategories',
     name: '사업구분',
-    /* 업무 기준정보(사업관리). 정부사업 종류 — 부처협업·제조AI 등. 지우지 않고 use=false. 메신저 과제방의 사업구분도 이 목록을 쓴다. */
+    /* 업무 기준정보(사업관리). 정부사업 종류 — 부처협업형·제조AI 등. 지우지 않고 use=false. */
     attributes: [
       S('id', 64, true),
       S('name', 64, true),
-      S('parentId', 64), // 상위 사업구분 번호(비면 맨 위) — 부처협업 아래 K방산처럼 두 단계까지
-      S('shortName', 16), // 짧은 이름(4글자까지) — 메신저 과제방 표식. 비면 이름 앞 4글자
       INT('order', false, 0, 0, 100000),
       BOOL('use', true),
       S('note', 200),

@@ -6,9 +6,6 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { useUsers } from '@/features/user/useUsers';
 import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
-import { orderMembers, type RoomRole } from '@/domain/chatRoom/projectRoles';
-import { MeTag } from '@/features/chat/MeTag';
-import { RoleTag } from '@/features/chat/RoleTag';
 
 /**
  * 모바일 대화방 명함 — 프로필 사진·이름을 누르면 아래에서 올라온다. 내용은 웹 명함과 같다(ProfileCardContent).
@@ -51,27 +48,19 @@ export function MobileProfileSheet({
  */
 export function MobileMemberSheet({
   memberIds,
-  me,
-  roles = {},
   onPick,
   onClose,
 }: {
   memberIds: string[];
-  /** 내 users.id — 이름 왼쪽에 [나] */
-  me: string;
-  /** 과제방 역할(users.id → 역할) — 이름 옆 표식 */
-  roles?: Record<string, RoomRole>;
   onPick: (userId: string, name: string) => void;
   onClose: () => void;
 }) {
   const { data: users = [] } = useUsers();
   const presenceMap = useAllUserPresences();
-  // PC 방 명함·참여자 목록과 같은 순서 — 나 → 본부장·총괄PL·PL·개발PL → 이름 순
-  const members = orderMembers(
-    memberIds.map((id) => users.find((u) => u.id === id)).filter((u): u is NonNullable<typeof u> => Boolean(u)),
-    me,
-    roles,
-  );
+  const members = memberIds
+    .map((id) => users.find((u) => u.id === id))
+    .filter((u): u is NonNullable<typeof u> => Boolean(u))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex flex-col justify-end bg-black/40" onClick={onClose}>
@@ -83,7 +72,7 @@ export function MobileMemberSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-          <span className="text-[0.8125rem] font-bold text-ink">{`대화방 참여자 (${members.length})`}</span>
+          <span className="text-[0.8125rem] font-bold text-ink">대화방 참여자 ({members.length})</span>
           <button type="button" onClick={onClose} className="text-[0.75rem] font-semibold text-ink3">닫기</button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
@@ -106,11 +95,7 @@ export function MobileMemberSheet({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1">
-                    {m.id === me && <MeTag />}
-                    <span className="flex min-w-0 items-center">
-                      <span className="truncate text-[0.8125rem] font-semibold text-ink">{m.name}</span>
-                      <RoleTag role={roles[m.id]} />
-                    </span>
+                    <span className="truncate text-[0.8125rem] font-semibold text-ink">{m.name}</span>
                     <BirthdayMark userId={m.id} />
                     <span className="shrink-0 text-[0.6875rem] text-ink3">{m.position ?? ''}</span>
                   </span>

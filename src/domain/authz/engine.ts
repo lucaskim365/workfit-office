@@ -176,9 +176,6 @@ export function masterGrants(): AuthzResult {
 
 export const can = (r: AuthzResult, key: string) => r.grants.has(key);
 
-/** 이 권한이 든 역할을 실제로 받았나 — 최고 관리자·마스터 계정이라 저절로 생긴 것은 세지 않는다(사람을 골라 정하는 권한에 쓴다) */
-export const grantedByRole = (r: AuthzResult, key: string) => r.roles.some((m) => m.role.kind !== 'super' && effectiveRolePermissions(m.role).includes(key));
-
 export function canOnDept(r: AuthzResult, key: string, deptId: string): boolean {
   const g = r.grants.get(key);
   return Boolean(g && (g.all || g.deptIds.has(deptId)));

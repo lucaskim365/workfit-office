@@ -1,4 +1,3 @@
-import { MOBILE_FRAME } from '@/shared/ui/mobileFrame';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Bell, Check, ChevronDown, ChevronUp, MoreHorizontal, Repeat, X } from 'lucide-react';
@@ -73,7 +72,7 @@ export function MobileWorkPlanEventSheet({ target, actor, deptId, users, cellOf,
         role="dialog"
         aria-modal="true"
         aria-label={heading}
-        className={`flex h-full w-full flex-col bg-panel ${MOBILE_FRAME}`}
+        className="flex h-full w-full max-w-[30rem] flex-col bg-panel"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
         {/* 머리줄 — 닫기 · 제목 · ⋯(리마인드·루틴 자리) */}

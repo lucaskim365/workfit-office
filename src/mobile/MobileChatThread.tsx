@@ -1,42 +1,29 @@
 import { useAuthz } from '@/features/authz/useAuthz';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, FileSignature, X, Pencil, ClipboardCheck } from 'lucide-react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Search, FileSignature, X, Pencil } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { CompositeMessageCard } from '@/features/chat/CompositeMessageCard';
 import { isSameMinute, processMessageBundles, isGroupedWithPrevious, bubbleMessagesOf, type RenderMessageItem } from '@/features/chat/messageBundles';
-import { useChatThread, useMarkRead, useUpdateMessageReactions, useDeleteMessage, useRoomFiles } from '@/features/chat/useChatThread';
+import { useChatThread, useMarkRead, useEditMessage, useUpdateMessageReactions, useDeleteMessage, useRoomFiles } from '@/features/chat/useChatThread';
 import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { canDeleteMessage, DELETED_MESSAGE_TEXT, isDeletedMessage } from '@/domain/chatMessage/deletion';
-import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
-import { canEditRoomInfo, hasRoomInfo, isEndedProject, isGroupLike, isProjectRoom, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
-import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
-import { RoleTag } from '@/features/chat/RoleTag';
-import { useProjectRoles } from '@/features/chat/useProjectRoles';
-import type { RoomRole } from '@/domain/chatRoom/projectRoles';
-import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
+import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, useUpdateRoomName, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useUsers } from '@/features/user/useUsers';
 import { type ChatMessage, type Attachment, type ApprovalBotPayload } from '@/domain/chatMessage/schema';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
-import { serverNowLocalIso, serverNowMs } from '@/shared/lib/serverClock';
+import { nowLocalIso } from '@/shared/lib/datetime';
 import { CHAT_THREAD_KEY } from '@/features/chat/useChatThread';
 import { AutoLinkText } from '@/shared/ui/AutoLinkText';
 import { RichMessageBody } from '@/features/chat/rich/RichMessageBody';
 import { RichEditBox } from '@/features/chat/rich/RichEditBox';
 import type { MentionCandidate } from '@/features/chat/rich/ChatRichEditor';
 import { ChatComposer } from '@/features/chat/ChatComposer';
-import { TicketMark } from '@/features/chat/tickets/TicketMark';
-import { TicketRegisterModal } from '@/features/chat/tickets/TicketRegisterModal';
-import { useChatTickets, useDeleteMessageConfirm } from '@/features/chat/tickets/useChatTickets';
-import { isOpenTicket, registerBlock } from '@/domain/chatTicket/rules';
-import type { ChatTicket } from '@/domain/chatTicket/schema';
-import { ProjectInfoBar } from '@/features/chat/tickets/ProjectInfoBar';
-import { TicketBox, useOpenTicketCount } from '@/features/chat/tickets/TicketBox';
 import { OutboxBubbles } from '@/features/chat/OutboxBubbles';
 import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
 import { FileBoxSelectBar, FileBoxSelectToggle, SelectMark, useFileBoxSelection } from '@/features/chat/FileBoxSelect';
@@ -59,13 +46,9 @@ import { registerViewedChatRoom } from '@/shared/lib/viewedChatRoom';
 
 // 아바타 색 — 웹·모바일 공용(features/chat/avatarStyle)
 export { getAvatarStyle } from '@/features/chat/avatarStyle';
-import { getAvatarStyle, roomThumbStyle, thumbCss } from '@/features/chat/avatarStyle';
+import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { useMobileBack } from './useMobileBack';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
-import { RoomTag } from '@/features/chat/RoomTag';
-import { EndedComposerNotice, useEndProject } from '@/features/chat/EndedProjects';
-import { keepScrollForReturn } from '@/features/chat/useKeepScroll';
-import { confirmDialog } from '@/shared/ui/dialog';
 
 /** 방 진입 시 숨김(삭제) 해제 — 데스크톱과 동일 규칙. */
 function unhideRoom(me: string, roomId: string) {
@@ -82,11 +65,6 @@ export default function MobileChatThread() {
   const isSuperAdmin = canAuthz('messenger.manage');
   const me = user!.id;
   const meName = user!.name;
-  /** 업무로 등록할 메시지 — 메시지를 길게 눌러 [업무로 등록] */
-  const [ticketFor, setTicketFor] = useState<ChatMessage | null>(null);
-  /** 고칠 업무 — 내가 보낸 업무 메시지를 길게 눌러 [업무 수정](업무 창의 수정과 같은 창) */
-  const [ticketEdit, setTicketEdit] = useState<ChatTicket | null>(null);
-  const { data: tickets = [] } = useChatTickets();
   const isAdmin = Boolean(isSuperAdmin);
 
   const { data: messages = [] } = useChatThread(roomId);
@@ -94,31 +72,25 @@ export default function MobileChatThread() {
   const { data: users = [] } = useUsers();
   const presenceMap = useAllUserPresences();
   const room = rooms.find((r) => r.id === roomId);
-  const { rolesIn } = useProjectRoles();
-  const roles = rolesIn(room);
   useLayoutEffect(() => {
     if (!room) return;
     return registerViewedChatRoom(room.id);
   }, [room?.id]);
   const markRead = useMarkRead();
   const leave = useLeaveRoom();
-  /** 방 정보(이름·종류·사진) 창 — PC와 같은 항목·규칙 */
-  const [infoOpen, setInfoOpen] = useState(false);
   const remove = useDeleteRoom();
+  const updateRoomName = useUpdateRoomName();
   const updateReactions = useUpdateMessageReactions(roomId);
   const deleteMessage = useDeleteMessage(roomId);
-  const deleteConfirm = useDeleteMessageConfirm();
   const handleDeleteMessage = async (msg: ChatMessage) => {
-    // 한 말풍선에 든 것(사진 여러 장·글+사진)은 함께 지운다
-    const now = new Date();
-    const own = bubbleMessagesOf(processedItems, msg)
-      .filter((m) => canDeleteMessage(m, me, now).allowed)
-      .map((m) => m.id);
-    const messageIds = own.length ? own : [msg.id];
-    // 업무로 등록된 메시지면 업무도 취소된다고 알린다
-    if (!(await confirmDialog(deleteConfirm(messageIds)))) return;
+    if (!window.confirm("이 메시지를 모든 참여자의 화면에서 삭제할까요?\n삭제하면 되돌릴 수 없습니다.")) return;
     try {
-      await deleteMessage.mutateAsync({ messageIds, actor: { id: me, name: meName } });
+      // 한 말풍선에 든 것(사진 여러 장·글+사진)은 함께 지운다
+      const now = new Date();
+      const ids = bubbleMessagesOf(processedItems, msg)
+        .filter((m) => canDeleteMessage(m, me, now).allowed)
+        .map((m) => m.id);
+      await deleteMessage.mutateAsync({ messageIds: ids.length ? ids : [msg.id], actor: { id: me, name: meName } });
     } catch (err) {
       window.alert(err instanceof Error ? err.message : "삭제에 실패했습니다.");
     }
@@ -156,7 +128,6 @@ export default function MobileChatThread() {
   };
 
   const handleToggleEmoji = async (messageId: string, emoji: string) => {
-    if (room && isEndedProject(room)) return; // 종료된 과제방은 읽을 수만 있다
     const targetMsg = messages.find((m) => m.id === messageId);
     if (!targetMsg) return;
 
@@ -183,6 +154,16 @@ export default function MobileChatThread() {
     }
   };
 
+  const handleRenameRoom = async () => {
+    if (!room) return;
+    const newName = window.prompt("새로운 대화방 이름을 입력하세요:", room.name);
+    if (!newName || !newName.trim() || newName === room.name) return;
+    try {
+      await updateRoomName.mutateAsync({ roomId: room.id, name: newName.trim(), userName: meName });
+    } catch (e) {
+      window.alert("방 이름 변경에 실패했습니다.");
+    }
+  };
   /** saveAll: 메시지 하나의 사진들을 연 것 — 창에 '전체 저장'(방 전체 사진함에서 연 것은 아님) */
   const [viewer, setViewer] = useState<{ attachments: Attachment[]; initialIdx: number; saveAll?: boolean } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -210,22 +191,6 @@ export default function MobileChatThread() {
     window.setTimeout(() => el.classList.remove('chat-jump-highlight'), 1800);
   }, [reveal]);
 
-  /** 업무 창 — 머리줄 [업무] 단추로 연다(이 방부터) */
-  const [ticketBoxOpen, setTicketBoxOpen] = useState(false);
-  const ticketCount = useOpenTicketCount(me, roomId);
-  /** 업무 창의 [대화에서 보기]로 들어오면(?msg=) 메시지가 그려진 뒤 그 자리로 간다 */
-  const [params, setParams] = useSearchParams();
-  const msgParam = params.get('msg');
-  useEffect(() => {
-    if (!msgParam || messages.length === 0) return;
-    setParams((p) => { p.delete('msg'); return p; }, { replace: true });
-    void jumpToMessage(msgParam);
-  }, [msgParam, messages.length, jumpToMessage, setParams]);
-  const openTicketMessage = (targetRoom: string, messageId: string) => {
-    if (targetRoom === roomId) { if (messageId) void jumpToMessage(messageId); return; }
-    nav(`/m/room/${targetRoom}${messageId ? `?msg=${encodeURIComponent(messageId)}` : ''}`);
-  };
-
   /** 명함(프로필 사진·이름을 누르면)·참여자 목록(단체방 이름을 누르면) — 아래에서 올라오는 시트 */
   const [profileTarget, setProfileTarget] = useState<{ userId: string; name?: string } | null>(null);
   const [showMembers, setShowMembers] = useState(false);
@@ -252,10 +217,7 @@ export default function MobileChatThread() {
     }
   };
 
-  // 종료된 과제방은 읽을 수만 있다 — 입력창 자리에 안내와 [다시 진행 중으로]
-  const ended = !!room && isEndedProject(room);
-  const endProject = useEndProject({ id: me, name: meName, isAdmin });
-  const readonly = room?.type === 'notice' || ended;
+  const readonly = room?.type === 'notice';
   /** @멘션 후보 — 나를 뺀 방 참여자 */
   const mentionCandidates = useMemo<MentionCandidate[]>(
     () =>
@@ -266,7 +228,7 @@ export default function MobileChatThread() {
         .map((u) => ({ id: u.id, name: u.name, position: u.position, dept: u.dept })),
     [room?.members, users, me],
   );
-  const displayName = room ? getRoomDisplayName(room, me, users) : '대화방';
+  const displayName = room ? getRoomDisplayName(room, me, users) : '채팅방';
 
   // 검색 시 전체 대화를 유지하면서 위치 탐색만 하도록 변경
   const filteredMessages = messages;
@@ -275,21 +237,18 @@ export default function MobileChatThread() {
 
   useEffect(() => {
     unhideRoom(me, roomId);
-    keepScrollForReturn(`m-rooms-${me}`); // 목록으로 돌아가면 보던 자리에서
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId, me]);
 
   // 읽음 처리 — 들어올 때뿐 아니라 방을 열어 둔 동안 새로 온 메시지도(안 그러면 보낸 사람 쪽 숫자가 안 줄어든다)
-  const joinedSince = room?.joinedAt[me];
-  const myUnreadCount = useMemo(() => messages.filter((m) => isUnreadFor(m, me, joinedSince)).length, [messages, me, joinedSince]);
+  const myUnreadCount = useMemo(() => messages.filter((m) => m.senderId !== me && !m.readBy.includes(me)).length, [messages, me]);
   // 서버가 세는 이 방 안 읽음 — 불러온 최근 메시지 밖(오래된 메시지)에 안 읽은 게 남아 있어도 읽음 처리를 돌린다
   const { data: unreadMap = {} } = useUnreadCounts(me);
   const serverUnread = unreadMap[roomId] ?? 0;
   useEffect(() => {
-    if (!room) return; // 초대 시각을 모르는 채로 옛 메시지까지 읽음 처리하지 않게
-    if (myUnreadCount > 0 || serverUnread > 0) markRead.mutate({ roomId, userId: me, since: joinedSince });
+    if (myUnreadCount > 0 || serverUnread > 0) markRead.mutate({ roomId, userId: me });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [myUnreadCount, serverUnread, roomId, me, joinedSince, !room]);
+  }, [myUnreadCount, serverUnread, roomId, me]);
 
   useEffect(() => {
     if (prevRoomIdRef.current !== roomId) {
@@ -336,35 +295,31 @@ export default function MobileChatThread() {
 
   const onLeave = async () => {
     if (!room || leave.isPending) return;
-    if (!(await confirmDialog(`'${room.name}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`))) return;
+    if (!window.confirm(`'${room.name}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`)) return;
     await leave.mutateAsync({ roomId: room.id, userId: me, userName: meName });
     back();
   };
   const onDelete = async () => {
     if (!room || remove.isPending) return;
-    if (!(await confirmDialog(`'${room.name}' 방을 삭제하시겠어요?\n목록에서 숨겨지지만 대화 내용은 보존됩니다.`))) return;
+    if (!window.confirm(`'${room.name}' 방을 삭제하시겠어요?\n목록에서 숨겨지지만 대화 내용은 보존됩니다.`)) return;
     await remove.mutateAsync({ roomId: room.id, adminId: me, adminName: meName });
     back();
   };
-  const onDeleteDirect = async () => {
+  const onDeleteDirect = () => {
     if (!room) return;
-    if (!(await confirmDialog('이 대화방을 목록에서 숨길까요?\n(새 메시지가 오면 다시 보입니다.)'))) return;
+    if (!window.confirm('채팅방을 목록에서 삭제하시겠어요?\n(새로운 대화를 시작하면 이전 대화가 다시 표시됩니다.)')) return;
     hideRoom(me, room.id);
     back();
   };
-
-  const infoAccess = room ? roomInfoAccess(room, me, isAdmin) : null;
-  const canEditInfo = !!infoAccess && canEditRoomInfo(infoAccess);
 
   const menuActions: SheetAction[] = room
     ? [
         { label: '파일함 모아보기 (📁)', onClick: () => { setMenuOpen(false); setShowFileBox(true); } },
         { label: '글자 크기', onClick: () => setTextSizeOpen(true) },
-        ...(hasRoomInfo(room) ? [{ label: '방 정보', onClick: () => setInfoOpen(true) }] : []),
-        ...(isProjectRoom(room) && roomInfoAccess(room, me, isAdmin).info ? [{ label: endProject.label(room), onClick: () => { setMenuOpen(false); endProject.toggle(room); } }] : []),
-        ...(isGroupLike(room.type) || room.type === 'dept' ? [{ label: '방 나가기', danger: true, onClick: onLeave }] : []),
-        ...(isAdmin && room.type !== 'dept' && room.type !== 'self' ? [{ label: '방 삭제 (관리자)', danger: true, onClick: onDelete }] : []),
-        ...(room.type === 'direct' ? [{ label: '대화방 숨기기', danger: true, onClick: onDeleteDirect }] : []),
+        ...(room.type === 'group' && (room.createdBy === me || !room.createdBy) ? [{ label: '대화방 이름 변경', onClick: handleRenameRoom }] : []),
+        ...(room.type === 'group' || room.type === 'dept' ? [{ label: '방 나가기', danger: true, onClick: onLeave }] : []),
+        ...(isAdmin && room.type !== 'dept' ? [{ label: '방 삭제 (관리자)', danger: true, onClick: onDelete }] : []),
+        ...(room.type === 'direct' ? [{ label: '채팅방 삭제', danger: true, onClick: onDeleteDirect }] : []),
       ]
     : [];
 
@@ -376,38 +331,36 @@ export default function MobileChatThread() {
     <div className="flex h-full flex-col relative min-w-0" style={{ background: '#f2f8fc', ...chatTextScaleStyle(textSize) }}>
       {(() => {
         const isDirect = room?.type === 'direct';
-        const isSelf = room?.type === 'self';
         const otherId = isDirect ? room.members.find((m) => m !== me) : null;
         const otherPresence = otherId ? presenceMap[otherId] : null;
 
         return (
           <header className="m-header flex shrink-0 items-center gap-1.5 px-2 py-3 text-white">
             <button onClick={back} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[1.125rem] hover:bg-white/10">←</button>
-            {(isDirect || isSelf) && (
+            {isDirect && (
               <button
                 type="button"
-                onClick={() => (isSelf ? openProfile(me, meName) : otherId && openProfile(otherId, displayName))}
-                title={isSelf ? '내 프로필' : `${displayName} 프로필`}
+                onClick={() => otherId && openProfile(otherId, displayName)}
+                title={`${displayName} 프로필`}
                 className="relative shrink-0 mr-1"
               >
                 <span
-                  style={room ? thumbCss(roomThumbStyle(room, me)) : undefined}
+                  style={{ background: (room?.color || '#101830') + '33', color: '#fff' }}
                   className="relative overflow-hidden grid h-8 w-8 place-items-center rounded-[0.625rem] text-[0.8125rem] font-bold border border-white/20"
                 >
-                  {isSelf ? '나' : (displayName[0] ?? '?')}
-                  <ChatAvatarPhoto userId={isSelf ? me : otherId} />
+                  {displayName[0] ?? '?'}
+                  <ChatAvatarPhoto userId={otherId} />
                 </span>
-                {isDirect && <PresenceDot presence={otherPresence} size="sm" />}
+                <PresenceDot presence={otherPresence} size="sm" />
               </button>
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
-                <RoomTag room={room} onHeader />
                 {/* 1:1 방은 상대 명함, 단체방은 참여자 목록 */}
                 <button
                   type="button"
-                  onClick={() => (isSelf ? openProfile(me, meName) : isDirect ? otherId && openProfile(otherId, displayName) : room && setShowMembers(true))}
-                  title={isSelf ? '내 프로필' : isDirect ? `${displayName} 프로필` : '참여자 목록 보기'}
+                  onClick={() => (isDirect ? otherId && openProfile(otherId, displayName) : room && setShowMembers(true))}
+                  title={isDirect ? `${displayName} 프로필` : '참여자 목록 보기'}
                   className="min-w-0 truncate text-left text-[0.90625rem] font-bold text-white"
                 >
                   {displayName}
@@ -416,19 +369,17 @@ export default function MobileChatThread() {
                 {isDirect && otherPresence && (
                   <PresenceBadge presence={otherPresence} showMessage={false} size="xs" />
                 )}
-                {room && hasRoomInfo(room) && canEditInfo && (
+                {room && room.type === 'group' && (room.createdBy === me || !room.createdBy) && (
                   <button
-                    onClick={() => setInfoOpen(true)}
-                    title="방 정보"
+                    onClick={handleRenameRoom}
+                    title="방 이름 변경"
                     className="opacity-70 hover:opacity-100 transition-all shrink-0 cursor-pointer p-0.5"
                   >
                     <Pencil size={12} />
                   </button>
                 )}
               </div>
-              {isSelf ? (
-                <div className="text-[0.625rem] text-white/60">나만 보는 대화방</div>
-              ) : room && room.type !== 'direct' ? (
+              {room && room.type !== 'direct' ? (
                 <button type="button" onClick={() => setShowMembers(true)} title="참여자 목록 보기" className="block text-left text-[0.625rem] text-white/60">
                   {room.members.length}명 ▾
                 </button>
@@ -438,20 +389,6 @@ export default function MobileChatThread() {
                 </div>
               ) : null}
             </div>
-            {!isSelf && (
-              <button
-                type="button"
-                onClick={() => setTicketBoxOpen(true)}
-                title="업무 모아보기"
-                aria-label={`업무 모아보기${ticketCount ? ` — 남은 업무 ${ticketCount}` : ''}`}
-                className="relative grid h-8 w-8 shrink-0 place-items-center rounded-lg hover:bg-white/10"
-              >
-                <ClipboardCheck size={16} />
-                {ticketCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#4ea8de] px-1 text-[0.5625rem] font-bold leading-none text-white">{ticketCount}</span>
-                )}
-              </button>
-            )}
             <button
               onClick={() => { setShowSearch((v) => !v); if (showSearch) setSearchQuery(''); }}
               title="대화 검색"
@@ -459,8 +396,8 @@ export default function MobileChatThread() {
             >
               <Search size={16} />
             </button>
-            {(isGroupLike(room?.type) || room?.type === 'dept') && (
-              <button onClick={() => setInviting(true)} title="참여자 초대" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[1.1875rem] leading-none hover:bg-white/10">＋</button>
+            {(room?.type === 'group' || room?.type === 'dept') && (
+              <button onClick={() => setInviting(true)} title="멤버 초대" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[1.1875rem] leading-none hover:bg-white/10">＋</button>
             )}
             {menuActions.length > 0 && (
               <button onClick={() => setMenuOpen(true)} title="더보기" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[1.0625rem] leading-none hover:bg-white/10">⋮</button>
@@ -468,9 +405,6 @@ export default function MobileChatThread() {
           </header>
         );
       })()}
-
-      {room?.type === 'project' && <ProjectInfoBar room={room} me={me} mobile onOpenInfo={() => setInfoOpen(true)} />}
-      {ticketBoxOpen && <TicketBox me={me} meName={meName} room={room} onClose={() => setTicketBoxOpen(false)} onOpenMessage={openTicketMessage} />}
 
       {showSearch && (
         <div className="shrink-0 border-b border-black/10 bg-white px-4 py-2 flex items-center gap-2">
@@ -558,9 +492,8 @@ export default function MobileChatThread() {
                 <CompositeMessageBubble
                   item={item}
                   me={me}
-                  group={isGroupLike(room?.type)}
-                  roomMembers={audienceOf(room, m)}
-                  role={roles[m.senderId ?? '']}
+                  group={room?.type === 'group'}
+                  roomMembers={room?.members ?? []}
                   onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}
                   showProfile={!groupedWithPrev}
@@ -574,15 +507,13 @@ export default function MobileChatThread() {
                 <MessageBubble
                   m={m}
                   me={me}
-                  group={isGroupLike(room?.type)}
-                  roomMembers={audienceOf(room, m)}
-                  role={roles[m.senderId ?? '']}
+                  group={room?.type === 'group'}
+                  roomMembers={room?.members ?? []}
                   onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}
                   showProfile={!groupedWithPrev}
                   isEditing={editingMessageId === m.id}
                   onCancelEdit={() => setEditingMessageId(null)}
-                  locked={ended}
                   onLongPress={setSheetMessage}
                   onToggleEmoji={handleToggleEmoji}
                   onOpenProfile={openProfile}
@@ -595,7 +526,7 @@ export default function MobileChatThread() {
             </div>
           );
         })}
-        {!searchQuery && <OutboxBubbles roomId={roomId} me={me} noRetry={ended} />}
+        {!searchQuery && <OutboxBubbles roomId={roomId} me={me} />}
       </div>
       {/* 높이 0 기준점 — 입력창이 길어져도 버튼이 항상 입력창 바로 위에 뜬다 */}
       <div className="relative h-0 shrink-0">
@@ -613,11 +544,9 @@ export default function MobileChatThread() {
         )}
       </div>
 
-      {ended && room && roomInfoAccess(room, me, isAdmin).info ? (
-        <EndedComposerNotice mobile onReopen={() => endProject.toggle(room)} pending={endProject.pending} />
-      ) : readonly ? (
+      {readonly ? (
         <div className="shrink-0 border-t border-black/10 bg-black/[0.03] px-4 py-3 text-center text-[0.71875rem] text-ink3" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-          {ended ? '종료된 과제방입니다' : '공지 전용 방입니다'}
+          공지 전용 방입니다
         </div>
       ) : (
         <ChatComposer
@@ -631,19 +560,12 @@ export default function MobileChatThread() {
           onCancelReply={() => setReplyTo(null)}
         />
       )}
-      {ticketFor && room && <TicketRegisterModal message={ticketFor} room={room} me={me} meName={meName} variant="sheet" onClose={() => setTicketFor(null)} />}
-      {ticketEdit && room && <TicketRegisterModal ticket={ticketEdit} room={room} me={me} meName={meName} variant="sheet" onClose={() => setTicketEdit(null)} />}
 
       {viewer && <ImageViewer attachments={viewer.attachments} initialIdx={viewer.initialIdx} saveAll={viewer.saveAll} onClose={() => setViewer(null)} />}
       {menuOpen && <MobileActionSheet title={room?.name} actions={menuActions} onClose={() => setMenuOpen(false)} />}
-      {infoOpen && room && (
-        <EditRoomInfoModal room={room} me={me} isAdmin={isAdmin} variant="sheet" onClose={() => setInfoOpen(false)} />
-      )}
       {showMembers && room && (
         <MobileMemberSheet
           memberIds={room.members}
-          me={me}
-          roles={roles}
           onClose={() => setShowMembers(false)}
           onPick={(userId, name) => {
             setShowMembers(false);
@@ -682,7 +604,7 @@ export default function MobileChatThread() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* 이모지 리액션 단축 5종 */}
-            <div className={`flex items-center justify-around py-2 border-b border-black/5 ${ended ? 'hidden' : ''}`}>
+            <div className="flex items-center justify-around py-2 border-b border-black/5">
               {['👍', '❤️', '😄', '😮', '😢'].map((emoji) => {
                 const list = (sheetMessage.reactions as Record<string, string[]> | undefined)?.[emoji] ?? [];
                 const active = list.includes(me);
@@ -704,17 +626,15 @@ export default function MobileChatThread() {
 
             {/* 메시지 액션 목록 */}
             <div className="flex flex-col mt-2">
-              {!ended && (
-                <button
-                  onClick={() => {
-                    setReplyTo(sheetMessage);
-                    setSheetMessage(null);
-                  }}
-                  className="w-full py-3.5 text-center text-[0.875rem] font-semibold border-b border-black/5 text-ink active:bg-black/5"
-                >
-                  답글 달기
-                </button>
-              )}
+              <button
+                onClick={() => {
+                  setReplyTo(sheetMessage);
+                  setSheetMessage(null);
+                }}
+                className="w-full py-3.5 text-center text-[0.875rem] font-semibold border-b border-black/5 text-ink active:bg-black/5"
+              >
+                답글 달기
+              </button>
               <button
                 onClick={() => {
                   setForwardMessage(sheetMessage);
@@ -740,36 +660,9 @@ export default function MobileChatThread() {
                 }}
                 className="w-full py-3.5 text-center text-[0.875rem] font-semibold border-b border-black/5 text-ink active:bg-black/5"
               >
-                메시지 복사
+                텍스트 복사
               </button>
-              {/* 내가 보낸 메시지를 업무로 — 아직 업무가 아닐 때만(나와의 채팅은 없음) */}
-              {!ended && room?.type !== 'self' && !registerBlock(sheetMessage, me) && !tickets.some((t) => t.messageId === sheetMessage.id) && (
-                <button
-                  onClick={() => {
-                    setTicketFor(sheetMessage);
-                    setSheetMessage(null);
-                  }}
-                  className="w-full py-3.5 text-center text-[0.875rem] font-semibold border-b border-black/5 text-[#2279ac] active:bg-black/5"
-                >
-                  업무로 등록
-                </button>
-              )}
-              {/* 내가 보낸 업무 — 끝나기 전이면 받는 사람·기한·중요 표시를 고친다 */}
-              {(() => {
-                const t = tickets.find((x) => x.messageId === sheetMessage.id);
-                return !ended && t && t.issuerId === me && isOpenTicket(t) ? (
-                  <button
-                    onClick={() => {
-                      setTicketEdit(t);
-                      setSheetMessage(null);
-                    }}
-                    className="w-full py-3.5 text-center text-[0.875rem] font-semibold border-b border-black/5 text-[#2279ac] active:bg-black/5"
-                  >
-                    업무 수정
-                  </button>
-                ) : null;
-              })()}
-              {!ended && sheetMessage.senderId === me && sheetMessage.type === 'text' && (
+              {sheetMessage.senderId === me && sheetMessage.type === 'text' && (
                 <button
                   onClick={() => {
                     setEditingMessageId(sheetMessage.id);
@@ -781,7 +674,7 @@ export default function MobileChatThread() {
                 </button>
               )}
               {/* 삭제 가능 여부는 공용 규칙 하나로 판단(본인·24시간·일반/사진/파일) */}
-              {!ended && canDeleteMessage(sheetMessage, me, new Date()).allowed && (
+              {canDeleteMessage(sheetMessage, me, new Date()).allowed && (
                 <button
                   onClick={() => {
                     const target = sheetMessage;
@@ -808,7 +701,7 @@ export default function MobileChatThread() {
       {readStatusMsg && (
         <MobileReadStatusSheet
           message={readStatusMsg}
-          roomMembers={audienceOf(room, readStatusMsg)}
+          roomMembers={room?.members ?? []}
           me={me}
           meName={meName}
           onClose={() => setReadStatusMsgId(null)}
@@ -887,7 +780,6 @@ function CompositeMessageBubble({
   me,
   group,
   roomMembers,
-  role,
   onOpenImage,
   showTime,
   showProfile = true,
@@ -901,8 +793,6 @@ function CompositeMessageBubble({
   me: string;
   group?: boolean;
   roomMembers: string[];
-  /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
-  role: RoomRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   showTime: boolean;
   showProfile?: boolean;
@@ -997,7 +887,6 @@ function CompositeMessageBubble({
               className="mb-0.5 block text-left chat-text-[0.65625rem] text-ink3"
             >
               {m.senderName}
-              <RoleTag role={role} />
             </button>
           )}
           {m.replyTo && (
@@ -1033,7 +922,7 @@ function CompositeMessageBubble({
             {bubbleMeta}
           </div>
           {reactions && Object.keys(reactions).length > 0 && (
-            <div data-reactions className={`mt-1 flex flex-wrap gap-1 [[data-ticket-mark]+&]:mb-3 ${mine ? 'justify-end' : 'justify-start'}`}>
+            <div className={`mt-1 flex flex-wrap gap-1 ${mine ? 'justify-end' : 'justify-start'}`}>
               {Object.entries(reactions).map(([emoji, uids]) => {
                 if (!uids || uids.length === 0) return null;
                 const active = uids.includes(me);
@@ -1065,13 +954,11 @@ function MessageBubble({
   me,
   group,
   roomMembers,
-  role,
   onOpenImage,
   showTime,
   showProfile = true,
   isEditing,
   onCancelEdit,
-  locked = false,
   onLongPress,
   onToggleEmoji,
   searchQuery = '',
@@ -1084,16 +971,12 @@ function MessageBubble({
   me: string;
   group?: boolean;
   roomMembers: string[];
-  /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
-  role: RoomRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   showTime: boolean;
   /** 앞 말풍선과 이어지면 false — 프로필 사진·이름을 숨기고 자리만 둔다 */
   showProfile?: boolean;
   isEditing: boolean;
   onCancelEdit: () => void;
-  /** 읽을 수만 있는 방(종료된 과제) — 업무 [완료]·반응 누르기를 막는다 */
-  locked?: boolean;
   onLongPress: (msg: ChatMessage) => void;
   onToggleEmoji: (messageId: string, emoji: string) => void;
   searchQuery?: string;
@@ -1105,10 +988,16 @@ function MessageBubble({
   /** 안 읽은 수를 누르면 읽음 명단 */
   onShowReadStatus?: (messageId: string) => void;
 }) {
+  const [editVal, setEditVal] = useState(m.text);
+  const editMsg = useEditMessage(m.roomId);
   const presenceMap = useAllUserPresences();
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const isMoving = useRef(false);
+
+  useEffect(() => {
+    setEditVal(m.text);
+  }, [m.text]);
 
   const handleTouchStart = () => {
     isMoving.current = false;
@@ -1148,9 +1037,53 @@ function MessageBubble({
   const unreadCount = roomMembers.filter((uid) => uid !== m.senderId && !m.readBy.includes(uid)).length;
 
   let body;
-  if (isEditing) {
-    // 글·서식 메시지 모두 입력창과 같은 편집기로(PC와 같게) — 화면 폭을 다 쓰고, 사진·파일도 더하고 뺀다
+  if (isEditing && m.format === 'rich') {
     body = <RichEditBox message={m} onDone={onCancelEdit} variant="mobile" />;
+  } else if (isEditing) {
+    body = (
+      <div className="flex flex-col gap-1 w-full min-w-[11.25rem]">
+        <textarea
+          value={editVal}
+          onChange={(e) => setEditVal(e.target.value)}
+          className="w-full bg-[#f8fbfe] chat-text-[0.75rem] text-ink border border-[#bae0ff] rounded-lg px-2 py-1.5 outline-none resize-none"
+          rows={2}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              const val = editVal.trim();
+              if (val) {
+                editMsg.mutate({ messageId: m.id, text: val });
+                onCancelEdit();
+              }
+            }
+          }}
+        />
+        <div className="flex justify-end gap-1 chat-text-[0.625rem]">
+          <button
+            onClick={() => { onCancelEdit(); setEditVal(m.text); }}
+            className="px-2 py-0.5 bg-black/5 text-ink2 rounded"
+          >
+            취소
+          </button>
+          <button
+            onClick={async () => {
+              const val = editVal.trim();
+              if (!val) return;
+              try {
+                await editMsg.mutateAsync({ messageId: m.id, text: val });
+                onCancelEdit();
+              } catch (e) {
+                window.alert("수정에 실패했습니다.");
+              }
+            }}
+            disabled={editMsg.isPending}
+            className="px-2 py-0.5 bg-[#4ea8de] text-white rounded disabled:opacity-50"
+          >
+            저장
+          </button>
+        </div>
+      </div>
+    );
   } else if (m.type === 'approval_bot' && m.approvalPayload) {
     body = <ApprovalBotCard payload={m.approvalPayload} text={m.text} />;
   } else if (m.type === 'image' && att) {
@@ -1164,7 +1097,6 @@ function MessageBubble({
         onPointerDown={handleTouchStart}
         onPointerMove={handleTouchMove}
         onPointerUp={handleTouchEnd}
-        data-ticket-frame
         className="block overflow-hidden rounded-2xl border border-black/10 select-none -webkit-touch-callout-none"
       >
         <img src={att.url} alt={att.name} className="max-h-52 max-w-full object-cover pointer-events-none" />
@@ -1182,12 +1114,11 @@ function MessageBubble({
         onPointerMove={handleTouchMove}
         onPointerUp={handleTouchEnd}
         className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left select-none -webkit-touch-callout-none"
-        data-bubble
         style={mine ? { background: '#bae0ff', color: '#1c2536' } : { background: '#fff', color: '#1a202c' }}
       >
         <FileKindIcon name={att.name} size={30} />
         <span className="min-w-0 pointer-events-none">
-          <span className="block max-w-[max(11.875rem,min(40vw,22.5rem))] truncate chat-text-[0.78125rem] font-semibold">{att.name}</span>
+          <span className="block max-w-[11.875rem] truncate chat-text-[0.78125rem] font-semibold">{att.name}</span>
           <ChatFileStatusText url={att.url} name={att.name} size={att.size} className={`block chat-text-[0.625rem] ${mine ? 'opacity-85' : 'text-ink3'}`} />
         </span>
       </button>
@@ -1207,8 +1138,7 @@ function MessageBubble({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="max-w-full min-w-0 rounded-2xl px-3 py-2 chat-text-[0.8125rem] select-none -webkit-touch-callout-none sm:[--chat-img-max:50vw]"
-        data-bubble
+        className="max-w-full min-w-0 rounded-2xl px-3 py-2 chat-text-[0.8125rem] select-none -webkit-touch-callout-none"
         style={mine ? { background: '#bae0ff', color: '#1c2536' } : { background: '#fff', color: '#1a202c' }}
       >
         <RichMessageBody body={m.body} attachments={m.attachments} mine={mine} onOpenImage={onOpenImage} onOpenFile={(a) => void openAttachment(a)} />
@@ -1225,7 +1155,6 @@ function MessageBubble({
         onPointerMove={handleTouchMove}
         onPointerUp={handleTouchEnd}
         className="whitespace-pre-wrap break-words [word-break:break-word] max-w-full min-w-0 rounded-2xl px-3 py-2 chat-text-[0.8125rem] leading-relaxed cursor-pointer select-none -webkit-touch-callout-none"
-        data-bubble
         style={mine ? { background: '#bae0ff', color: '#1c2536' } : { background: '#fff', color: '#1a202c' }}
       >
         {renderHighlightedText(m.text, searchQuery, isSearchActive)}
@@ -1235,8 +1164,7 @@ function MessageBubble({
 
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-      {/* 수정 중에는 말풍선 폭 제한을 풀어 화면 폭을 다 쓴다 */}
-      <div className={`flex gap-2 ${isEditing ? 'w-full' : 'max-w-[82%]'} ${mine ? 'flex-row-reverse' : 'flex-row'}`}>
+      <div className={`flex max-w-[82%] gap-2 ${mine ? 'flex-row-reverse' : 'flex-row'}`}>
         {!mine && !showProfile && <div className="w-[1.625rem] shrink-0" />}
         {!mine && showProfile && (
           <button
@@ -1253,7 +1181,7 @@ function MessageBubble({
             <PresenceDot presence={presenceMap[m.senderId || '']} size="sm" />
           </button>
         )}
-        <div className={`min-w-0 ${isEditing ? 'flex-1' : ''}`}>
+        <div className="min-w-0">
           {!mine && group && showProfile && (
             <button
               type="button"
@@ -1262,7 +1190,6 @@ function MessageBubble({
               className="mb-0.5 block text-left chat-text-[0.625rem] text-ink3"
             >
               {m.senderName}
-              <RoleTag role={role} />
             </button>
           )}
           {m.replyTo && (
@@ -1278,9 +1205,8 @@ function MessageBubble({
               <b>{m.replyTo.senderName || '메시지'}</b> {m.replyTo.text}
             </button>
           )}
-          <TicketMark messageId={m.id} me={me} mine={mine} locked={locked}>
           <div className={`flex items-end gap-1 ${mine ? 'flex-row-reverse' : 'flex-row'}`}>
-            {isEditing ? <div className="min-w-0 flex-1">{body}</div> : body}
+            {body}
             {(unreadCount > 0 || showTime || m.isEdited) && (
               // 안읽음 수·시간은 말풍선 바로 옆(아래 맞춤)에
               <div className={`flex shrink-0 flex-col gap-0.5 pb-0.5 leading-none ${mine ? 'items-end' : 'items-start'}`}>
@@ -1300,10 +1226,9 @@ function MessageBubble({
               </div>
             )}
           </div>
-          </TicketMark>
           {/* 이모지 반응 배지 목록 */}
           {m.reactions && Object.keys(m.reactions as Record<string, string[]>).length > 0 && (
-            <div data-reactions className={`mt-1 flex flex-wrap gap-1 [[data-ticket-mark]+&]:mb-3 ${mine ? 'justify-end' : 'justify-start'}`}>
+            <div className={`mt-1 flex flex-wrap gap-1 ${mine ? 'justify-end' : 'justify-start'}`}>
               {Object.entries(m.reactions as Record<string, string[]>).map(([emoji, uids]) => {
                 if (!uids || uids.length === 0) return null;
                 const active = uids.includes(me);
@@ -1637,7 +1562,7 @@ function InviteOverlay({ room, meName, onDone }: { room: ChatRoom; meName: strin
       <header className="m-header flex shrink-0 items-center gap-2 px-2 py-3 text-white">
         <button onClick={onDone} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[1.125rem] hover:bg-white/10">←</button>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[0.9375rem] font-bold">참여자 초대</div>
+          <div className="truncate text-[0.9375rem] font-bold">멤버 초대</div>
           <div className="text-[0.625rem] text-white/60">{room.name}</div>
         </div>
         <button
@@ -1721,7 +1646,6 @@ function MobileForwardModal({
     // 1. 방 검색 (direct 방인 경우 상대방 이름 검색 지원)
     const filteredRooms: ForwardTarget[] = rooms
       .filter((r) => {
-        if (isEndedProject(r)) return false; // 종료된 과제방에는 보낼 수 없다
         const displayName = getRoomDisplayName(r, me, users);
         return displayName.toLowerCase().includes(q);
       })
@@ -1765,7 +1689,7 @@ function MobileForwardModal({
     }
     setSending(true);
     try {
-      const at = serverNowLocalIso();
+      const at = nowLocalIso();
       for (const target of selectedTargets) {
         let targetRoomId = '';
         
@@ -1794,7 +1718,7 @@ function MobileForwardModal({
         if (comment.trim()) {
           const forwardPreview = msg.text || (msg.type === 'image' ? '📷 사진' : `📎 ${msg.attachment?.name ?? '파일'}`);
           const newMsg: ChatMessage = {
-            id: `${targetRoomId}-${serverNowMs()}`,
+            id: `${targetRoomId}-${Date.now()}`,
             roomId: targetRoomId,
             senderId: me,
             senderName: meName,
@@ -1820,7 +1744,7 @@ function MobileForwardModal({
           });
         } else {
           const newMsg: ChatMessage = {
-            id: `${targetRoomId}-${serverNowMs()}`,
+            id: `${targetRoomId}-${Date.now()}`,
             roomId: targetRoomId,
             senderId: me,
             senderName: meName,

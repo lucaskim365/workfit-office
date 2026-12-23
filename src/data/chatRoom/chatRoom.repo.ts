@@ -1,20 +1,14 @@
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
+import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
 import { db } from '@/shared/lib/firebase';
 import { databases, APPWRITE_DATABASE_ID, Query, assertAppwriteId } from '@/shared/lib/appwrite';
 import { dbDriver } from '@/shared/lib/dbDriver';
 import { nowLocalIso } from '@/shared/lib/datetime';
-import { serverNowLocalIso } from '@/shared/lib/serverClock';
-import { BIZ_PART_MAX, COMPANY_NAME_MAX, PROJECT_NO_MAX, chatRoomSchema, type ChatRoom, type ChatRoomType, type LastMessage } from '@/domain/chatRoom/schema';
+import { chatRoomSchema, type ChatRoom, type ChatRoomType, type LastMessage } from '@/domain/chatRoom/schema';
 import { CHAT_ROOM_SEED } from '@/data/seeds/chatRoom.seed';
 import { departmentRepo } from '@/data/department/department.repo';
 import { userRepo } from '@/data/user/user.repo';
 import { deptIdOfRoom, isDeptRoomSyncDue, planDeptRoomSync } from '@/domain/chatRoom/deptRoom';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
-import { SELF_ROOM_NAME, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
-import { canKickMember, isProjectRoom, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
-import { roomLogChanges } from '@/domain/chatRoom/roomLog';
-import { chatRoomLogRepo } from './chatRoomLog.repo';
-import { NO_PLS, PL_ROLES, changedPlFields, mergePls, plsOf, type RoomPls } from '@/domain/chatRoom/projectRoles';
 
 /**
  * 채팅방 Repository — DB 접근을 캡슐화하는 유일한 계층.
@@ -42,18 +36,7 @@ interface ChatRoomBackend {
   loadAll(): Promise<ChatRoom[]>;
   /** id 기준 upsert(생성/갱신 공용). */
   save(room: ChatRoom): Promise<void>;
-  /** 없을 때만 만든다 — 이미 있으면 그대로 둔다(덮어쓰지 않음). */
-  createIfAbsent(room: ChatRoom): Promise<void>;
-  /** 새로 만든다 — 같은 ID가 이미 있으면 던진다(덮어쓰지 않음). */
-  createNew(room: ChatRoom): Promise<void>;
-  /** 일부 칸만 저장 — 다른 칸(참여자·마지막 메시지 등)을 옛 값으로 덮지 않게. */
-  patch(id: string, fields: RoomPatch): Promise<void>;
 }
-
-/** 부분 저장할 수 있는 칸 */
-type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'companyName' | 'bizPart' | 'endedAt' | 'joinedAt'>>;
-
-const roomExists = (id: string) => new Error(`이미 있는 방 번호입니다: ${id}`);
 
 // 1) In-memory (미설정 폴백)
 class MemoryBackend implements ChatRoomBackend {
@@ -63,22 +46,8 @@ class MemoryBackend implements ChatRoomBackend {
   }
   async save(room: ChatRoom) {
     const i = this.rows.findIndex((x) => x.id === room.id);
-    // 방 사진·PL·사업 연도·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(다른 백엔드와 같게)
-    if (i >= 0) {
-      const { photoUrl, plId, midPlId, devPlId, bizYear, projectNo, companyName, bizPart, endedAt, joinedAt } = this.rows[i];
-      this.rows[i] = { ...room, photoUrl, plId, midPlId, devPlId, bizYear, projectNo, companyName, bizPart, endedAt, joinedAt };
-    }
+    if (i >= 0) this.rows[i] = room;
     else this.rows = [...this.rows, room];
-  }
-  async createIfAbsent(room: ChatRoom) {
-    if (!this.rows.some((x) => x.id === room.id)) this.rows = [...this.rows, room];
-  }
-  async createNew(room: ChatRoom) {
-    if (this.rows.some((x) => x.id === room.id)) throw roomExists(room.id);
-    this.rows = [...this.rows, room];
-  }
-  async patch(id: string, fields: RoomPatch) {
-    this.rows = this.rows.map((x) => (x.id === id ? { ...x, ...fields } : x));
   }
 }
 
@@ -94,21 +63,7 @@ class FirestoreBackend implements ChatRoomBackend {
     return out;
   }
   async save(room: ChatRoom) {
-    // 방 사진·PL·사업 연도·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(merge 라 빠진 칸은 남는다)
-    const { photoUrl: _photo, plId: _pl, midPlId: _midPl, devPlId: _devPl, bizYear: _year, projectNo: _no, companyName: _company, bizPart: _part, endedAt: _ended, joinedAt: _joined, ...rest } = room;
-    await setDoc(doc(db!, COLL, room.id), rest, { merge: true });
-  }
-  async createIfAbsent(room: ChatRoom) {
-    const ref = doc(db!, COLL, room.id);
-    if (!(await getDoc(ref)).exists()) await setDoc(ref, room);
-  }
-  async createNew(room: ChatRoom) {
-    const ref = doc(db!, COLL, room.id);
-    if ((await getDoc(ref)).exists()) throw roomExists(room.id);
-    await setDoc(ref, room);
-  }
-  async patch(id: string, fields: RoomPatch) {
-    await updateDoc(doc(db!, COLL, id), fields);
+    await setDoc(doc(db!, COLL, room.id), room);
   }
 }
 
@@ -131,7 +86,6 @@ class AppwriteBackend implements ChatRoomBackend {
       deletedAt: r.deletedAt,
       deletedBy: r.deletedBy,
       lastMessage: r.lastMessage ? JSON.stringify(r.lastMessage) : null,
-      // photoUrl·plId·midPlId·devPlId·bizYear·projectNo·bizPart·endedAt·joinedAt 은 싣지 않는다 — patch 로만 쓴다(방 전체 저장이 옛 값으로 덮지 않게, 칸이 아직 없는 DB 에서도 저장되게)
     };
   }
   private fromRow(row: AppwriteRow): ChatRoom | null {
@@ -147,16 +101,6 @@ class AppwriteBackend implements ChatRoomBackend {
       deletedAt: row.deletedAt,
       deletedBy: row.deletedBy,
       lastMessage: parseJson(row.lastMessage),
-      photoUrl: typeof row.photoUrl === 'string' ? row.photoUrl : '',
-      plId: typeof row.plId === 'string' ? row.plId : '',
-      midPlId: typeof row.midPlId === 'string' ? row.midPlId : '',
-      devPlId: typeof row.devPlId === 'string' ? row.devPlId : '',
-      bizYear: typeof row.bizYear === 'string' ? row.bizYear : '',
-      projectNo: typeof row.projectNo === 'string' ? row.projectNo : '',
-      companyName: typeof row.companyName === 'string' ? row.companyName : '',
-      bizPart: typeof row.bizPart === 'string' ? row.bizPart : '',
-      endedAt: typeof row.endedAt === 'string' ? row.endedAt : '',
-      joinedAt: parseJson(row.joinedAt) ?? {},
     });
   }
   async loadAll() {
@@ -188,38 +132,6 @@ class AppwriteBackend implements ChatRoomBackend {
       }
     }
   }
-  async createIfAbsent(room: ChatRoom) {
-    try {
-      await this.dbs.createDocument(APPWRITE_DATABASE_ID, COLL, assertAppwriteId(room.id), this.toAttrs(room));
-    } catch (e) {
-      if ((e as { code?: number })?.code !== 409) throw e; // 이미 있음(다른 탭·기기가 먼저 만듦) — 그대로 둔다
-    }
-  }
-  async createNew(room: ChatRoom) {
-    try {
-      await this.dbs.createDocument(APPWRITE_DATABASE_ID, COLL, assertAppwriteId(room.id), this.toAttrs(room));
-    } catch (e) {
-      if ((e as { code?: number })?.code === 409) throw roomExists(room.id);
-      throw e;
-    }
-  }
-  async patch(id: string, fields: RoomPatch) {
-    const attrs: Record<string, unknown> = {};
-    if (fields.name !== undefined) attrs.name = fields.name;
-    if (fields.type !== undefined) attrs.type = fields.type;
-    if (fields.lastMessage !== undefined) attrs.lastMessage = fields.lastMessage ? JSON.stringify(fields.lastMessage) : null;
-    if (fields.photoUrl !== undefined) attrs.photoUrl = fields.photoUrl;
-    if (fields.plId !== undefined) attrs.plId = fields.plId;
-    if (fields.midPlId !== undefined) attrs.midPlId = fields.midPlId;
-    if (fields.devPlId !== undefined) attrs.devPlId = fields.devPlId;
-    if (fields.bizYear !== undefined) attrs.bizYear = fields.bizYear;
-    if (fields.projectNo !== undefined) attrs.projectNo = fields.projectNo;
-    if (fields.companyName !== undefined) attrs.companyName = fields.companyName;
-    if (fields.bizPart !== undefined) attrs.bizPart = fields.bizPart;
-    if (fields.endedAt !== undefined) attrs.endedAt = fields.endedAt;
-    if (fields.joinedAt !== undefined) attrs.joinedAt = JSON.stringify(fields.joinedAt);
-    await this.dbs.updateDocument(APPWRITE_DATABASE_ID, COLL, assertAppwriteId(id), attrs);
-  }
 }
 
 function selectBackend(): ChatRoomBackend {
@@ -233,22 +145,6 @@ function selectBackend(): ChatRoomBackend {
   }
 }
 const backend: ChatRoomBackend = selectBackend();
-
-/**
- * 초대 시각 적기 — 참여자에 넣기 전에 먼저 적는다(넣은 직후 옛 메시지가 안 읽음으로 잠깐 뜨지 않게).
- * 적지 못해도 초대는 그대로 한다. 이미 있던 사람은 건드리지 않고, 나간 사람의 옛 기록은 이때 치운다.
- */
-async function recordJoin(room: ChatRoom, userIds: string[]): Promise<void> {
-  const added = userIds.filter((uid) => !room.members.includes(uid));
-  if (added.length === 0) return;
-  const now = serverNowLocalIso();
-  const kept = Object.entries(room.joinedAt).filter(([uid]) => room.members.includes(uid));
-  try {
-    await backend.patch(room.id, { joinedAt: Object.fromEntries([...kept, ...added.map((uid) => [uid, now])]) });
-  } catch (e) {
-    console.warn('[chat] 초대 시각을 적지 못함 — 초대 전 메시지도 안 읽음으로 보일 수 있습니다', e);
-  }
-}
 
 /** 참여자 집합이 같은지(순서 무관) — 1:1 방 중복 판정용. */
 function sameMembers(a: string[], b: string[]): boolean {
@@ -283,12 +179,6 @@ export interface CreateRoomInput {
 
 // 부서방 동기화 마지막 실행 시각 — 접속 때 한 번, 그 뒤 30분마다(isDeptRoomSyncDue)
 let lastDeptSyncAt = 0;
-
-/** 총괄PL·PL 을 고를 때의 규칙 — 본부장(PL 로 고르지 않음)과 총괄PL 대상자(아직 못 읽었으면 null) */
-export interface PlPick {
-  headIds: ReadonlySet<string>;
-  leadIds: ReadonlySet<string> | null;
-}
 
 export const chatRoomRepo = {
   /**
@@ -341,25 +231,6 @@ export const chatRoomRepo = {
     return rows;
   },
 
-  /**
-   * 나와의 채팅방 열기 — [나와의 채팅]을 처음 누를 때 만든다(사람마다 하나, 방 번호가 정해져 있어 두 번 생기지 않는다).
-   * 이미 있으면(다른 탭·기기가 먼저 만든 방 포함) 그대로 두고 방 번호만 돌려준다.
-   */
-  async openSelfRoom(userId: string): Promise<string> {
-    const room = chatRoomSchema.parse({
-      id: selfRoomIdOf(userId),
-      name: SELF_ROOM_NAME,
-      type: 'self',
-      members: [userId],
-      color: ROOM_COLORS[1],
-      lastMessage: null,
-      createdAt: nowLocalIso(),
-      createdBy: userId,
-    });
-    await backend.createIfAbsent(room);
-    return room.id;
-  },
-
   async get(id: string): Promise<ChatRoom | null> {
     // 삭제방도 조회 가능해야 함(삭제 직후 시스템 메시지 append 등) → includeDeleted.
     const rows = await this.list(undefined, { includeDeleted: true });
@@ -396,142 +267,29 @@ export const chatRoomRepo = {
       createdAt: nowLocalIso(),
       createdBy: input.createdBy || input.members[0] || '',
     });
-    // 1:1 방은 정해진 번호라 지운 방이 있으면 그 자리에 다시 쓴다(예전 그대로).
-    // 번호를 매기는 방은 새로 만들기만 한다 — 이 화면이 못 읽은 방(예: 새 버전이 만든 종류)과 번호가 겹쳐도 덮어쓰지 않게
-    if (input.type === 'direct' && input.members.length === 2) await this.save(room);
-    else await backend.createNew(room);
+    await this.save(room);
     return room;
   },
 
-  /**
-   * 방 정보(이름·종류·사진·PL·사업 연도·과제번호·사업구분) 저장 — 준 칸만 저장한다. 그사이 바뀐 참여자·마지막 메시지를 옛 값으로 덮지 않게.
-   * 종류는 단체방 ↔ 과제방만, 사진은 1:1·나와의 채팅에 넣지 않는다. 사진 지우기는 빈 문자열.
-   * PL(총괄PL·PL·개발PL)은 과제방에서 참여자 중에 한 명씩(비우면 해제), 한 사람은 한 역할만. 일반 대화방으로 바꾸면 PL·사업 연도·과제번호·사업구분도 지운다.
-   * 예전 사진 파일은 지우지 않는다. 누가 바꿀 수 있는지는 화면이 roomInfoAccess 로 가리고,
-   * by 를 주면 최신 방으로 한 번 더 본다(창을 열어 둔 사이 방에서 나갔을 수 있다). 방을 새로 만들 때는 by 없이 쓴다.
-   * pick 을 주면 새로 정한 PL 이 본부장이 아닌지, 총괄PL 이 총괄PL 대상자인지도 본다(화면의 plCandidatesOf 와 같은 규칙).
-   * 총괄PL 대상자 목록을 아직 못 읽었으면(leadIds=null) 새 총괄PL 지정은 거절한다. 방을 만들 때도 pick 을 준다.
-   */
-  async updateInfo(
-    id: string,
-    info: { name?: string; type?: 'group' | 'project'; photoUrl?: string; pls?: Partial<RoomPls>; bizYear?: string; projectNo?: string; companyName?: string; bizPart?: string },
-    by?: { id: string; isAdmin: boolean },
-    pick?: PlPick,
-  ): Promise<void> {
+  /** 방 이름 변경 — 생성자 전용. */
+  async updateName(id: string, name: string): Promise<void> {
     const room = await this.get(id);
-    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
-    if (by) {
-      const can = roomInfoAccess(room, by.id, by.isAdmin);
-      const denied =
-        (info.name !== undefined && !can.name) ||
-        (info.type !== undefined && !can.kind) ||
-        (info.photoUrl !== undefined && !can.photo) ||
-        ((info.pls !== undefined || info.bizYear !== undefined) && !can.pl) ||
-        ((info.projectNo !== undefined || info.companyName !== undefined || info.bizPart !== undefined) && !can.info);
-      if (denied) throw new Error('이 방 정보를 바꿀 권한이 없습니다. 방에서 나갔을 수 있으니 창을 닫고 다시 열어 주세요.');
-    }
-    const fields: RoomPatch = {};
-    if (info.name !== undefined) {
-      const name = info.name.trim();
-      if (!name) throw new Error('방 이름을 비울 수 없습니다');
-      fields.name = name;
-    }
-    if (info.type !== undefined) {
-      if (room.type !== 'group' && room.type !== 'project') throw new Error('단체방만 과제방으로 바꿀 수 있습니다');
-      fields.type = info.type;
-    }
-    if (info.photoUrl !== undefined) {
-      if (room.type === 'direct' || room.type === 'self') throw new Error('1:1 방과 나와의 채팅에는 방 사진을 넣지 않습니다.');
-      fields.photoUrl = info.photoUrl;
-    }
-    const nextType = fields.type ?? room.type;
-    const pls = plsOf(room);
-    const assigned = Object.values(info.pls ?? {}).filter(Boolean);
-    if (nextType !== 'project') {
-      if (assigned.length || info.bizYear || info.projectNo?.trim() || info.companyName?.trim() || info.bizPart?.trim()) {
-        throw new Error('PL·사업 연도·기업명·과제번호·사업구분은 과제방에서만 지정할 수 있습니다.');
-      }
-      Object.assign(fields, changedPlFields(pls, NO_PLS));
-      if (room.bizYear) fields.bizYear = '';
-      if (room.projectNo) fields.projectNo = '';
-      if (room.companyName) fields.companyName = '';
-      if (room.bizPart) fields.bizPart = '';
-      if (room.endedAt) fields.endedAt = ''; // 종료도 과제방의 것
-    } else {
-      if (assigned.some((m) => !room.members.includes(m))) throw new Error('PL은 이 방 참여자 중에서 지정해 주세요.');
-      if (pick) {
-        // 이미 있던 담당은 그대로 두고, 이번에 새로 정한 사람만 본다
-        const fresh = PL_ROLES.filter((r) => info.pls?.[r] && info.pls[r] !== pls[r]);
-        if (fresh.some((r) => pick.headIds.has(info.pls![r]!))) throw new Error('본부장은 PL로 지정하지 않습니다.');
-        if (fresh.includes('lead') && !pick.leadIds) throw new Error('총괄PL을 고를 수 있는 사람 목록을 아직 읽지 못했습니다. 잠시 뒤 다시 저장해 주세요.');
-        if (fresh.includes('lead') && !pick.leadIds?.has(info.pls!.lead!)) throw new Error('총괄PL은 과제방 총괄PL 권한이 있는 사람만 지정할 수 있습니다.');
-      }
-      Object.assign(fields, changedPlFields(pls, mergePls(pls, info.pls ?? {})));
-      if (info.bizYear !== undefined && info.bizYear !== room.bizYear) {
-        if (info.bizYear && !/^\d{4}$/.test(info.bizYear)) throw new Error('사업 연도는 네 자리로 적어 주세요.');
-        fields.bizYear = info.bizYear;
-      }
-      const projectNo = info.projectNo?.trim();
-      if (projectNo !== undefined && projectNo !== room.projectNo) {
-        if (projectNo.length > PROJECT_NO_MAX) throw new Error(`과제번호는 ${PROJECT_NO_MAX}자까지 적을 수 있습니다.`);
-        fields.projectNo = projectNo;
-      }
-      const companyName = info.companyName?.trim();
-      if (companyName !== undefined && companyName !== room.companyName) {
-        if (companyName.length > COMPANY_NAME_MAX) throw new Error(`기업명은 ${COMPANY_NAME_MAX}자까지 적을 수 있습니다.`);
-        fields.companyName = companyName;
-      }
-      const bizPart = info.bizPart?.trim();
-      if (bizPart !== undefined && bizPart !== room.bizPart) {
-        if (bizPart.length > BIZ_PART_MAX) throw new Error(`사업구분은 ${BIZ_PART_MAX}자까지 적을 수 있습니다.`);
-        fields.bizPart = bizPart;
-      }
-    }
-    if (Object.keys(fields).length === 0) return;
-    await backend.patch(id, fields);
-    // 사람이 바꾼 것은 방의 변경 기록에 남긴다(방을 새로 만들 때·관리자 일괄 작업은 by 가 없어 남기지 않는다).
-    // 방 정보는 이미 바뀌었으니 기록이 실패해도 저장을 실패로 만들지 않는다
-    if (by) await chatRoomLogRepo.add(id, by.id, roomLogChanges(room, fields)).catch((e) => console.warn('[chat] 변경 기록 실패', e));
-  },
-
-  /**
-   * 과제 종료·다시 진행 — 과제방에서, 참여자 누구나와 관리자(방 정보와 같은 권한). 종료된 방은 읽을 수만 있다.
-   * 이미 그 상태면 아무것도 하지 않고 false 를 돌려준다(두 사람이 거의 같이 눌렀을 때 안내 글이 두 번 남지 않게).
-   * 변경 기록에 남긴다. 대화방 안내 글은 부르는 쪽(useSetProjectEnded)이 남긴다.
-   */
-  async setProjectEnded(id: string, ended: boolean, by: { id: string; isAdmin: boolean }): Promise<boolean> {
-    const room = await this.get(id);
-    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
-    if (!isProjectRoom(room)) throw new Error('과제방만 종료할 수 있습니다.');
-    if (!roomInfoAccess(room, by.id, by.isAdmin).info) throw new Error('이 방의 과제를 종료할 권한이 없습니다. 방에서 나갔을 수 있으니 창을 닫고 다시 열어 주세요.');
-    if (!!room.endedAt === ended) return false;
-    const fields: RoomPatch = { endedAt: ended ? serverNowLocalIso() : '' };
-    await backend.patch(id, fields);
-    await chatRoomLogRepo.add(id, by.id, roomLogChanges(room, fields)).catch((e) => console.warn('[chat] 변경 기록 실패', e));
-    return true;
+    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
+    await this.save({ ...room, name });
   },
 
   /** 그룹초대 — 기존 방 members 에 userIds 추가(중복 제거). */
   async addMembers(id: string, userIds: string[]): Promise<void> {
     const room = await this.get(id);
-    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
+    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
     const merged = Array.from(new Set([...room.members, ...userIds]));
-    await recordJoin(room, userIds);
     await this.save({ ...room, members: merged });
-  },
-
-  /** 내보내기 — 단체방·과제방은 참여자 누구나, 부서방은 관리자(canKickMember). 최신 방으로 다시 확인한다. */
-  async kick(id: string, actor: { id: string; isAdmin: boolean }, targetId: string): Promise<void> {
-    const room = await this.get(id);
-    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
-    if (!canKickMember(room, actor.id, actor.isAdmin, targetId)) throw new Error('이 사람을 내보낼 수 없습니다. 내가 방에서 나갔거나 그 사람이 이미 나갔을 수 있으니 창을 닫고 다시 열어 주세요.');
-    await this.leave(id, targetId);
   },
 
   /** 방 나가기(탈퇴) — members 에서 userId 제거. 대화 내용은 보존. */
   async leave(id: string, userId: string): Promise<void> {
     const room = await this.get(id);
-    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
+    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
     await this.save({ ...room, members: room.members.filter((m) => m !== userId) });
   },
 
@@ -541,7 +299,7 @@ export const chatRoomRepo = {
    */
   async softDelete(id: string, adminId: string): Promise<void> {
     const room = await this.get(id);
-    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
+    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
     await this.save({ ...room, deletedAt: nowLocalIso(), deletedBy: adminId });
   },
 
@@ -558,7 +316,7 @@ export const chatRoomRepo = {
 
   /**
    * 퇴사자 정리 — 살아있는 여럿이 쓰는 방(부서방·단체방·공지방)에서 그 사람들을 뺀다. 안내 메시지는 남기지 않는다.
-   * 1:1 방은 남은 사람이 지난 대화를 계속 볼 수 있게 그대로 두고, 나와의 채팅·지운 방(보관)도 건드리지 않는다.
+   * 1:1 방은 남은 사람이 지난 대화를 계속 볼 수 있게 그대로 두고, 지운 방(보관)도 건드리지 않는다.
    * 방마다 한 번만 저장하고, 실제로 뺀 방과 사람을 돌려준다. 대화 내용은 그대로 남는다.
    * dryRun 이면 저장하지 않고 뺄 방과 사람만 돌려준다(실행 전 확인용).
    */
@@ -570,7 +328,7 @@ export const chatRoomRepo = {
     if (targets.size === 0) return [];
     const result: { roomId: string; removed: string[] }[] = [];
     for (const r of await backend.loadAll()) {
-      if (r.type === 'direct' || r.type === 'self' || r.deletedAt) continue;
+      if (r.type === 'direct' || r.deletedAt) continue;
       const removed = r.members.filter((m) => targets.has(m));
       if (removed.length === 0) continue;
       if (!opts.dryRun) await this.save({ ...r, members: r.members.filter((m) => !targets.has(m)) });
@@ -587,7 +345,6 @@ export const chatRoomRepo = {
   async addMemberToDeptRoom(deptId: string, userId: string): Promise<string | null> {
     const room = (await backend.loadAll()).find((r) => !r.deletedAt && deptIdOfRoom(r) === deptId);
     if (!room || room.members.includes(userId)) return null;
-    await recordJoin(room, [userId]);
     await backend.save({ ...room, members: [...room.members, userId] });
     return room.id;
   },
@@ -603,8 +360,7 @@ export const chatRoomRepo = {
   /** 새 메시지 전송 시 목록 표시용 lastMessage 갱신. */
   async updateLastMessage(id: string, last: LastMessage): Promise<void> {
     const room = await this.get(id);
-    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
-    // 마지막 메시지 칸만 저장 — 그사이 바뀐 종류(과제방 지정)·참여자를 옛 값으로 덮지 않게
-    await backend.patch(id, { lastMessage: last });
+    if (!room) throw new Error(`채팅방을 찾을 수 없습니다: ${id}`);
+    await this.save({ ...room, lastMessage: last });
   },
 };

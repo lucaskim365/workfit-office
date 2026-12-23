@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import { CHAT_TEXT_SIZES, setChatTextSize, useChatTextSize } from './chatTextSize';
 import { smallPhotoOf } from '@/domain/user/schema';
-import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
 
 interface MobileUserMenuSheetProps {
   isOpen: boolean;
@@ -46,7 +45,7 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
   // 로그인 사용자 정보 (웹 Topbar/UserMenu와 동일한 변수 체계)
   const name = user?.name ?? '게스트';
   const email = user?.email ?? '-';
-  const initials = initialOf(user?.name);
+  const initials = user?.name ? user.name.slice(-2) : 'WF';
 
   // 본인 메시지가 바뀌면 입력 필드 동기화
   useEffect(() => {
@@ -128,8 +127,8 @@ export default function MobileUserMenuSheet({ isOpen, onClose }: MobileUserMenuS
               />
             ) : (
               <div
-                className="grid h-13 w-13 place-items-center rounded-full text-[1.0625rem] font-bold shadow-sm"
-                style={{ backgroundColor: getAvatarStyle(user.id).bg, color: getAvatarStyle(user.id).text }}
+                className="grid h-13 w-13 place-items-center rounded-full text-[1.0625rem] font-bold text-white shadow-sm"
+                style={{ background: '#17a89a' }}
               >
                 {initials}
               </div>

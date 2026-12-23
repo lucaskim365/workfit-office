@@ -29,11 +29,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { Department } from '@/domain/department/schema';
 import { isDeptHeadTitle, releaseDeptHeadOnLeave, syncDeptHeadFromTitle } from '@/data/orgSync/orgSync';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
-import { postRoomNotice } from '@/data/chatRoom/roomNotice';
+import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
 import { CHAT_ROOMS_KEY } from '@/features/chat/useChatRooms';
 import { DateInput } from '@/shared/ui/form/DateInput';
-import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
-import { UserPhoto } from '@/features/user/UserPhoto';
 
 /**
  * 인명관리 — 두 모드로 쓴다.
@@ -78,7 +76,7 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
     try {
       const roomId = await chatRoomRepo.addMemberToDeptRoom(dept.id, userId);
       if (!roomId) return;
-      await postRoomNotice(roomId, `부서 발령으로 ${users.find((u) => u.id === userId)?.name ?? userId}님이 초대되었습니다`);
+      await appendSystemMessage(roomId, `부서 발령으로 ${users.find((u) => u.id === userId)?.name ?? userId}님이 초대되었습니다`);
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
     } catch (e) {
       console.warn('부서방 초대 실패:', (e as Error)?.message || e);
@@ -919,9 +917,8 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
                           }`}
                         >
                           <td className="hidden @min-[64.375rem]:table-cell py-2 px-3 text-center">
-                            <span className="relative mx-auto grid h-6.5 w-6.5 place-items-center overflow-hidden rounded-full text-[0.65625rem] font-bold" style={{ backgroundColor: getAvatarStyle(e.userId).bg, color: getAvatarStyle(e.userId).text }}>
-                              {initialOf(e.name)}
-                              <UserPhoto userId={e.userId} />
+                            <span className="mx-auto grid h-6.5 w-6.5 place-items-center rounded-full bg-teal-soft text-[0.65625rem] font-bold text-teal">
+                              {e.name[0]}
                             </span>
                           </td>
                           <td className="py-2 px-3 font-mono text-[0.6875rem] text-ink2">{e.employeeNo}</td>
@@ -1023,9 +1020,8 @@ export default function EmployeeScreen({ mode = 'view' }: { mode?: 'view' | 'man
           <div className="fixed inset-0 z-50 m-auto flex h-fit max-h-[90vh] w-[45rem] max-w-[95vw] flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             {/* 머리 — 누구인지 한 줄로 */}
             <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3.5">
-              <div className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full text-[0.9375rem] font-semibold" style={{ backgroundColor: getAvatarStyle(selectedEmp.userId).bg, color: getAvatarStyle(selectedEmp.userId).text }}>
-                {initialOf(selectedEmp.name)}
-                <UserPhoto userId={selectedEmp.userId} />
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal text-[0.9375rem] font-semibold text-white">
+                {selectedEmp.name[0]}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">

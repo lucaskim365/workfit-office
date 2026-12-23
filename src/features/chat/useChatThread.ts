@@ -1,12 +1,11 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { chatTicketRepo } from '@/data/chatTicket/chatTicket.repo';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import type { Attachment, ChatMessage, ReplyPreview } from '@/domain/chatMessage/schema';
 import { RICH_BODY_MAX_CHARS, imageIdsOfRich, mentionIdsOfRich, plainTextOfRich, sanitizeRichDoc, type RichNode } from '@/domain/chatMessage/richBody';
 import { notificationRepo } from '@/data/notification/notification.repo';
-import { serverNowLocalIso, serverNowMs } from '@/shared/lib/serverClock';
+import { nowLocalIso } from '@/shared/lib/datetime';
 import { CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from './useChatRooms';
 import { buildAttachmentBatch } from './attachmentBatch';
 import { CHAT_POLL_FALLBACK_MS, chatPollInterval, fetchThread, useChatRealtime } from './chatRealtime';
@@ -83,9 +82,9 @@ async function touchRoom(roomId: string, last: { text: string; at: string; sende
 
 /** 글 메시지 1건 저장 — 보낼 메시지 보관함(outboxRunner)이 부른다 */
 export async function sendTextMessage(roomId: string, { text, senderId, senderName, replyTo, messageId }: SendVars): Promise<ChatMessage> {
-  const at = serverNowLocalIso();
+  const at = nowLocalIso();
   const message: ChatMessage = {
-    id: messageId ?? `${roomId}-${serverNowMs()}`,
+    id: messageId ?? `${roomId}-${Date.now()}`,
     roomId,
     senderId,
     senderName,
@@ -104,22 +103,12 @@ export async function sendTextMessage(roomId: string, { text, senderId, senderNa
   return message;
 }
 
-/** 고친 메시지가 업무로 등록돼 있으면 업무 글도 맞춘다 — 실패해도 메시지 수정은 된 것으로 둔다 */
-async function syncTicketText(qc: QueryClient, messageId: string) {
-  try {
-    if (await chatTicketRepo.syncText(messageId)) qc.invalidateQueries({ queryKey: ['chatTickets'] });
-  } catch (e) {
-    console.warn('[chat] 업무 글 맞추기 실패', e);
-  }
-}
-
 /** 메시지 수정 */
 export function useEditMessage(roomId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ messageId, text }: { messageId: string; text: string }) => {
       await chatMessageRepo.updateText(messageId, text);
-      await syncTicketText(qc, messageId);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
@@ -128,8 +117,7 @@ export function useEditMessage(roomId: string) {
 }
 
 /**
- * 메시지 삭제(모두에게서) — 웹·PWA 공용. 그 메시지로 등록한 끝나지 않은 업무도 함께 취소한다.
- * 규칙(본인·24시간·일반/사진/파일)은 repo 가
+ * 메시지 삭제(모두에게서) — 웹·PWA 공용. 규칙(본인·24시간·일반/사진/파일)은 repo 가
  * domain/chatMessage/deletion 으로 다시 검사한다. 지운 메시지가 방의 마지막 메시지면
  * 방 목록 미리보기 문구도 바꾼다.
  */
@@ -139,19 +127,8 @@ export function useDeleteMessage(roomId: string) {
     /** 한 말풍선의 메시지들을 함께 지운다(사진 여러 장 등). 하나만 지울 때도 배열로 넘긴다. */
     mutationFn: async ({ messageIds, actor }: { messageIds: string[]; actor: { id: string; name: string } }) => {
       let lastDeleted: ChatMessage | null = null;
-      const deleted: string[] = [];
-      try {
-        for (const messageId of messageIds) {
-          lastDeleted = await chatMessageRepo.deleteMessage(messageId, actor);
-          deleted.push(messageId);
-        }
-      } finally {
-        // 지운 메시지로 등록한 업무는 취소한다 — 뒤쪽 메시지 삭제가 실패해도 앞에서 지운 것의 업무는 취소. 실패해도 메시지 삭제는 된 것으로 둔다
-        try {
-          if (await chatTicketRepo.cancelForMessages(deleted, actor)) qc.invalidateQueries({ queryKey: ['chatTickets'] });
-        } catch (e) {
-          console.warn('[chat] 지운 메시지의 업무 취소 실패', e);
-        }
+      for (const messageId of messageIds) {
+        lastDeleted = await chatMessageRepo.deleteMessage(messageId, actor);
       }
       if (!lastDeleted) return;
       const room = await chatRoomRepo.get(roomId);
@@ -196,9 +173,8 @@ export function useRoomFiles(roomId: string, enabled: boolean) {
 export function useMarkRead() {
   const qc = useQueryClient();
   return useMutation({
-    /** since: 내가 이 방에 초대된 시각 — 그 전 메시지는 읽음 처리하지 않는다 */
-    mutationFn: ({ roomId, userId, since }: { roomId: string; userId: string; since?: string }) =>
-      chatMessageRepo.markRead(roomId, userId, since),
+    mutationFn: ({ roomId, userId }: { roomId: string; userId: string }) =>
+      chatMessageRepo.markRead(roomId, userId),
     onSuccess: (readUpTo, { roomId }) => {
       if (readUpTo) requestChatNotificationRecall(roomId, readUpTo);
       qc.invalidateQueries({ queryKey: [CHAT_UNREAD_KEY] });
@@ -216,8 +192,8 @@ export function useSendAttachments(roomId: string) {
   return useMutation({
     mutationFn: async ({ files, senderId, senderName, text = '', replyTo = null }: { files: File[]; senderId: string; senderName: string; text?: string; replyTo?: ReplyPreview | null }) => {
       const attachments = await Promise.all(files.map((file) => chatMessageRepo.uploadAttachment(roomId, file)));
-      const at = serverNowLocalIso();
-      const messages = buildAttachmentBatch({ roomId, senderId, senderName, attachments, text, replyTo, at, baseTime: serverNowMs() });
+      const at = nowLocalIso();
+      const messages = buildAttachmentBatch({ roomId, senderId, senderName, attachments, text, replyTo, at, baseTime: Date.now() });
       for (const message of messages) await chatMessageRepo.append(message);
 
       const last = messages[messages.length - 1];
@@ -318,9 +294,9 @@ export interface SendRichVars {
  */
 export async function sendRichMessage(roomId: string, { draft, senderId, senderName, replyTo = null, messageId }: SendRichVars): Promise<ChatMessage> {
   const prepared = await prepareRich(roomId, draft);
-  const at = serverNowLocalIso();
+  const at = nowLocalIso();
   const message: ChatMessage = {
-    id: messageId ?? `${roomId}-${serverNowMs()}`,
+    id: messageId ?? `${roomId}-${Date.now()}`,
     roomId,
     senderId,
     senderName,
@@ -358,7 +334,6 @@ export function useEditRich(roomId: string) {
       });
       const before = new Set(message.mentions ?? []);
       await notifyMentions(roomId, prepared.mentions.filter((id) => !before.has(id)), message.senderId, actorName, prepared.text);
-      await syncTicketText(qc, message.id);
       return updated;
     },
     onSettled: () => {

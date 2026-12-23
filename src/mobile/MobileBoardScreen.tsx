@@ -150,7 +150,7 @@ export default function MobileBoardScreen() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
-    if (!user || (editing ? !canModifyPost(editing, user, canUpdate) : !canCreate)) {
+    if (!user || (editing ? !canUpdate : !canCreate)) {
       setFormError(editing ? '게시글 수정 권한이 없습니다.' : '게시글 작성 권한이 없습니다.');
       return;
     }
@@ -601,7 +601,7 @@ export default function MobileBoardScreen() {
               )}
             </div>
 
-            {/* 수정·삭제 — PC와 같은 규칙(내 글은 언제나, 남의 글은 '게시판 관리' 권한자) */}
+            {/* 본인 글 수정·삭제 — PC와 같은 규칙(작성자 본인 + 권한그룹 수정·삭제 권한) */}
             {(canModifyPost(selectedPost, user, canUpdate) || canModifyPost(selectedPost, user, canDelete)) && (
               <div className="space-y-2">
                 {detailError && <ErrorNotice message={detailError} />}

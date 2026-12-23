@@ -25,7 +25,6 @@ import {
   safeDocId,
   Query,
 } from '@/shared/lib/appwrite';
-import { observeServerTime } from '@/shared/lib/serverClock';
 
 const COLLECTION_ID = 'user_presences';
 const CACHE_KEY = 'workfit:user_presence_stored';
@@ -70,13 +69,13 @@ function parseStored(doc: Record<string, unknown>): { userId: string; stored: St
 
 /** 문서가 없으면 만든다. updatedAt 을 비워 두어 '직접 설정'으로 오인되지 않게 한다. */
 async function writeMyDoc(userId: string, patch: Partial<StoredPresence>) {
-  if (!isAppwriteConfigured || !appwriteDatabases || !APPWRITE_DATABASE_ID) return undefined;
+  if (!isAppwriteConfigured || !appwriteDatabases || !APPWRITE_DATABASE_ID) return;
   const docId = safeDocId(userId);
   try {
-    return await appwriteDatabases.updateDocument(APPWRITE_DATABASE_ID, COLLECTION_ID, docId, patch);
+    await appwriteDatabases.updateDocument(APPWRITE_DATABASE_ID, COLLECTION_ID, docId, patch);
   } catch (err) {
     if ((err as { code?: number })?.code !== 404) throw err;
-    return await appwriteDatabases.createDocument(APPWRITE_DATABASE_ID, COLLECTION_ID, docId, {
+    await appwriteDatabases.createDocument(APPWRITE_DATABASE_ID, COLLECTION_ID, docId, {
       userId,
       status: 'ONLINE',
       message: '',
@@ -166,11 +165,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
         const mine = prev[myId] ?? { status: 'ONLINE', message: '', updatedAt: '' };
         return { ...prev, [myId]: { ...mine, ...patch } };
       });
-      // 접속 신호는 lastSeenAt 이 매번 달라 서버가 늘 새 시각을 찍는다 — 이 응답으로 기기 시계 차이를 잰다(메신저 메시지 순서용)
-      const sentAt = Date.now();
-      writeMyDoc(myId, patch)
-        .then((doc) => observeServerTime(doc?.$updatedAt, sentAt, Date.now()))
-        .catch((err) => console.warn('[userPresence] 접속 신호 저장 실패:', err));
+      writeMyDoc(myId, patch).catch((err) => console.warn('[userPresence] 접속 신호 저장 실패:', err));
     };
     const tracker = startActivityTracking((at) => {
       lastActive = Math.max(lastActive, at);

@@ -1,4 +1,3 @@
-import { MOBILE_FRAME } from '@/shared/ui/mobileFrame';
 import { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/auth/AuthProvider';
@@ -154,7 +153,7 @@ export default function MobileApp() {
       {/* 앱 안 파일 보기(채팅 첨부 PDF·엑셀·워드) — 휴대폰 뒤로가기로 닫힌다 */}
       <MobileFileViewerHost />
       <div
-        className={`flex h-full w-full flex-col overflow-hidden shadow-xl ${MOBILE_FRAME}`}
+        className="flex h-full w-full max-w-[30rem] flex-col overflow-hidden shadow-xl"
         style={{ background: 'var(--color-header-bg)', paddingTop: 'env(safe-area-inset-top)' }}
       >
         {loading ? (

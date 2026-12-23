@@ -5,12 +5,9 @@ import { useMyPresence } from '@/features/userPresence/useUserPresence';
 import { MANUAL_PRESENCE_STATUSES, USER_PRESENCE_META, type UserPresenceStatus } from '@/domain/userPresence/schema';
 import { User as UserIcon, Settings, MessageSquare } from 'lucide-react';
 import { smallPhotoOf } from '@/domain/user/schema';
-import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
 
 interface UserMenuProps {
   onClose: () => void;
-  /** 메신저에서 나와의 채팅을 연다 */
-  onOpenSelfChat?: () => void;
 }
 
 function Item({ icon, label, sub, onClick }: { icon: ReactNode; label: string; sub?: string; onClick?: () => void }) {
@@ -26,7 +23,7 @@ function Item({ icon, label, sub, onClick }: { icon: ReactNode; label: string; s
 }
 
 /** 계정 팝업 — 실시간 근무 상태(Teams/Discord 스타일) 및 프로필 메뉴. */
-export function UserMenu({ onClose, onOpenSelfChat }: UserMenuProps) {
+export function UserMenu({ onClose }: UserMenuProps) {
   const { signOutUser, user } = useAuth();
   const navigate = useNavigate();
   const { presence, ownMessage, meta, updatePresence } = useMyPresence();
@@ -37,7 +34,7 @@ export function UserMenu({ onClose, onOpenSelfChat }: UserMenuProps) {
   // 로그인 사용자 정보
   const name = user?.name ?? '게스트';
   const email = user?.email ?? '-';
-  const initials = initialOf(name);
+  const initials = name.slice(-2);
 
   const goProfile = () => {
     onClose();
@@ -77,7 +74,7 @@ export function UserMenu({ onClose, onOpenSelfChat }: UserMenuProps) {
                 <img src={smallPhotoOf(user)} alt="프로필 사진" className="h-full w-full object-cover" />
               </div>
             ) : (
-              <div className="grid h-16 w-16 place-items-center rounded-full text-[1.5rem] font-bold shadow-[0_0.125rem_0.5rem_rgba(16,24,48,0.15)]" style={{ backgroundColor: getAvatarStyle(user?.id ?? '').bg, color: getAvatarStyle(user?.id ?? '').text }}>
+              <div className="grid h-16 w-16 place-items-center rounded-full bg-teal text-[1.5rem] font-bold text-white shadow-[0_0.125rem_0.5rem_rgba(23,168,154,0.35)]">
                 {initials}
               </div>
             )}
@@ -179,17 +176,6 @@ export function UserMenu({ onClose, onOpenSelfChat }: UserMenuProps) {
             sub="프로필 사진 및 개인정보 설정"
             onClick={goProfile}
           />
-          {onOpenSelfChat && (
-            <Item
-              icon={<MessageSquare size={14} />}
-              label="나와의 채팅"
-              sub="내 PC·휴대폰 사이 파일·메모 옮기기"
-              onClick={() => {
-                onClose();
-                onOpenSelfChat();
-              }}
-            />
-          )}
           <Item
             icon={<Settings size={14} />}
             label="환경설정"

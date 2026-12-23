@@ -20,8 +20,6 @@ import type { User } from '@/domain/user/schema';
 import { displayEmpNo, emptyContactText, formatPhone, isPrivateContact, publicEmailOf } from '@/domain/user/publicContact';
 import MobileCommonHeader from './MobileCommonHeader';
 import MobileSeatLayoutView from './MobileSeatLayoutView';
-import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
-import { UserPhoto } from '@/features/user/UserPhoto';
 
 // 테스트 계정 숨김은 사람 목록 repo 가 접속자 기준으로 처리한다([[testAccountVisibility]]).
 
@@ -284,7 +282,7 @@ function VerticalVisualOrgChart({
             >
               <div className="flex items-center gap-2.5">
                 <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#FCE4D6] text-slate-800 text-[0.75rem] font-black border border-[#DFA89B]">
-                  {initialOf(ceoUser.name)}
+                  {ceoUser.name.slice(-2)}
                 </div>
                 <div>
                   <div className="text-[0.8125rem] font-extrabold text-slate-900">{ceoUser.name}</div>
@@ -664,9 +662,8 @@ function EmployeeDetailModal({
 
         {/* 프로필 카드 상단 */}
         <div className="mt-4 flex items-center gap-3.5 rounded-2xl bg-slate-50 p-4 border border-border/60">
-          <div className="relative grid h-14 w-14 place-items-center overflow-hidden rounded-2xl text-xl font-black shadow-sm shrink-0" style={{ backgroundColor: getAvatarStyle(user.id).bg, color: getAvatarStyle(user.id).text }}>
-            {initialOf(user.name)}
-            <UserPhoto userId={user.id} />
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-teal text-xl font-black text-white shadow-sm shrink-0">
+            {user.name.slice(-2)}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">

@@ -1,151 +1,94 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, Copy, Mail, MessageCircle, Phone } from 'lucide-react';
+import { Copy, Mail, MessageCircle, Phone } from 'lucide-react';
 import { useUsers } from '@/features/user/useUsers';
 import { useEmployeeProfiles } from '@/features/employeeProfile/useEmployeeProfiles';
 import { useAllUserPresences } from '@/features/userPresence/useUserPresence';
 import { PresenceBadge } from '@/features/userPresence/PresenceIndicator';
-import { useChatRooms } from '@/features/chat/useChatRooms';
-import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
-import { RoomCardContent } from './RoomCard';
-import { useStartDirect } from './useStartDirect';
+import { useCreateRoom } from '@/features/chat/useChatRooms';
 import { getAvatarStyle } from '@/features/chat/avatarStyle';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { ProfilePhotoViewer } from '@/features/chat/ProfilePhotoViewer';
-import { selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { rem, uiScale } from '@/shared/lib/uiScale';
 
 /**
- * 대화방 명함 — 사람 사진·이름을 누르면 사람 명함, 단체방 썸네일을 누르면 방 명함이 그 옆에 작게 뜬다(PC).
- * 사람 명함은 업무 정보(부서·직급·직책·업무 이메일·업무 연락처)만 보여 주고, 1:1 대화로 바로 갈 수 있다.
+ * 대화방 프로필 명함 — 프로필 사진·이름을 누르면 그 옆에 작게 뜬다.
+ * 업무 정보(부서·직급·직책·업무 이메일·업무 연락처)만 보여 주고, 1:1 대화로 바로 갈 수 있다.
  */
 type OpenProfileCard = (userId: string, anchor: HTMLElement, fallbackName?: string) => void;
-/** 방 명함 — inRoom: 그 방 안에서 열었다([대화하기]를 빼고 그린다) */
-type OpenRoomCard = (roomId: string, anchor: HTMLElement, opts?: { inRoom?: boolean }) => void;
 
 const ProfileCardContext = createContext<OpenProfileCard | null>(null);
-const RoomCardContext = createContext<OpenRoomCard | null>(null);
 
 /** 명함을 여는 함수. 명함을 띄울 곳(ProfileCardHost) 밖이면 null — 누를 수 없게 그린다. */
 export const useOpenProfileCard = () => useContext(ProfileCardContext);
-/** 단체방·과제방·부서방 명함을 여는 함수. ProfileCardHost 밖이면 null */
-export const useOpenRoomCard = () => useContext(RoomCardContext);
 
-/** 누른 자리 — 명함을 그 옆(메신저 패널 바깥)에 띄운다 */
-interface Anchor {
-  /** 누른 것 — 같은 것을 다시 누르면 닫히게(바깥 누름으로 치지 않는다) */
-  el: HTMLElement;
+interface Target {
+  userId: string;
+  fallbackName?: string;
   rect: DOMRect;
   /** 누른 자리를 담은 메신저 패널(.dock-panel) — 명함을 그 바깥에 띄운다. 전체 화면 메신저 등 패널이 없으면 null */
   panel: DOMRect | null;
 }
-type Target =
-  /** back — 방 명함의 참여자 줄에서 열었다. 위에 [← 방 정보]를 두어 그 방 명함으로 돌아간다 */
-  | ({ kind: 'user'; userId: string; fallbackName?: string; back?: { roomId: string; inRoom: boolean } } & Anchor)
-  | ({ kind: 'room'; roomId: string; inRoom: boolean } & Anchor);
-
-const anchorOf = (el: HTMLElement): Anchor => ({ el, rect: el.getBoundingClientRect(), panel: el.closest('.dock-panel')?.getBoundingClientRect() ?? null });
 
 export function ProfileCardHost({
   me,
   meName,
-  isAdmin,
   onOpenRoom,
   children,
 }: {
   me: string;
   meName: string;
-  /** 방 명함의 [방 정보 수정] 권한 */
-  isAdmin: boolean;
-  /** 1:1 대화방이 정해지면(또는 방 명함의 [대화하기]) 그 방을 연다 */
+  /** 1:1 대화방이 정해지면 그 방을 연다 */
   onOpenRoom: (roomId: string) => void;
   children: ReactNode;
 }) {
   const [target, setTarget] = useState<Target | null>(null);
-  /** 방 명함의 [방 정보 수정]으로 연 방 */
-  const [editRoomId, setEditRoomId] = useState<string | null>(null);
-  const { data: rooms = [] } = useChatRooms(me);
-  const editRoom = editRoomId ? rooms.find((r) => r.id === editRoomId) ?? null : null;
-
   const open: OpenProfileCard = (userId, anchor, fallbackName) => {
     if (!userId) return;
-    setTarget((cur) => (cur?.kind === 'user' && cur.userId === userId ? null : { kind: 'user', userId, fallbackName, ...anchorOf(anchor) }));
+    setTarget((cur) =>
+      cur?.userId === userId
+        ? null
+        : { userId, fallbackName, rect: anchor.getBoundingClientRect(), panel: anchor.closest('.dock-panel')?.getBoundingClientRect() ?? null },
+    );
   };
-  const openRoom: OpenRoomCard = (roomId, anchor, opts) => {
-    // 같은 방 썸네일을 다시 누르면 닫는다 — 그 방 명함에서 넘어간 참여자 명함이 떠 있어도
-    const same = (cur: Target | null) => (cur?.kind === 'room' ? cur.roomId === roomId : cur?.back?.roomId === roomId && cur.el === anchor);
-    setTarget((cur) => (same(cur) ? null : { kind: 'room', roomId, inRoom: !!opts?.inRoom, ...anchorOf(anchor) }));
-  };
-  const close = () => setTarget(null);
-  const goRoom = (id: string) => {
-    setTarget(null);
-    onOpenRoom(id);
-  };
-
   return (
     <ProfileCardContext.Provider value={open}>
-      <RoomCardContext.Provider value={openRoom}>
-        {children}
-        {target && (
-          <FloatingCard
-            anchor={target}
-            label={target.kind === 'user' ? '프로필' : '방 정보'}
-            onClose={close}
-          >
-            {target.kind === 'user' ? (
-              <>
-                {target.back && (
-                  <BackToRoom onClick={() => setTarget({ kind: 'room', roomId: target.back!.roomId, inRoom: target.back!.inRoom, el: target.el, rect: target.rect, panel: target.panel })} />
-                )}
-                <ProfileCardContent userId={target.userId} fallbackName={target.fallbackName} me={me} meName={meName} onOpenRoom={goRoom} />
-              </>
-            ) : (
-              <RoomCardContent
-                roomId={target.roomId}
-                me={me}
-                meName={meName}
-                isAdmin={isAdmin}
-                inRoom={target.inRoom}
-                onOpenRoom={goRoom}
-                // 참여자 줄 → 그 사람 명함(같은 자리에, [← 방 정보]로 돌아온다)
-                onOpenMember={(userId, name) =>
-                  setTarget({ kind: 'user', userId, fallbackName: name, back: { roomId: target.roomId, inRoom: target.inRoom }, el: target.el, rect: target.rect, panel: target.panel })
-                }
-                onEdit={() => {
-                  setTarget(null);
-                  setEditRoomId(target.roomId);
-                }}
-              />
-            )}
-          </FloatingCard>
-        )}
-        {editRoom && (
-          <EditRoomInfoModal room={editRoom} me={me} isAdmin={isAdmin} variant="dialog" onClose={() => setEditRoomId(null)} />
-        )}
-      </RoomCardContext.Provider>
+      {children}
+      {target && (
+        <ProfileCard
+          target={target}
+          me={me}
+          meName={meName}
+          onClose={() => setTarget(null)}
+          onOpenRoom={(id) => {
+            setTarget(null);
+            onOpenRoom(id);
+          }}
+        />
+      )}
     </ProfileCardContext.Provider>
   );
 }
 
 const CARD_W = 264;
 
-/** 방 명함에서 사람 명함으로 넘어왔을 때 맨 위 줄 — 누르면 그 방 명함으로 */
-function BackToRoom({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-full items-center gap-0.5 border-b border-border bg-white px-2 py-1.5 text-left text-[0.71875rem] font-semibold text-ink2 hover:bg-panel-alt hover:text-ink"
-    >
-      <ChevronLeft size={14} /> 방 정보
-    </button>
-  );
-}
-
-/** 명함 틀 — 누른 자리 옆에 띄우고, 바깥을 누르거나 Esc 면 닫는다(사람·방 명함 공용) */
-function FloatingCard({ anchor, label, onClose, children }: { anchor: Anchor; label: string; onClose: () => void; children: ReactNode }) {
+function ProfileCard({
+  target,
+  me,
+  meName,
+  onClose,
+  onOpenRoom,
+}: {
+  target: Target;
+  me: string;
+  meName: string;
+  onClose: () => void;
+  onOpenRoom: (roomId: string) => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const { data: users = [] } = useUsers();
+  const name = users.find((u) => u.id === target.userId)?.name ?? target.fallbackName ?? '알 수 없음';
 
   // 메신저 패널 바깥(왼쪽)에 — 패널 안에 뜨면 대화를 가린다. 바깥 자리가 모자라면 누른 자리 오른쪽(모자라면 왼쪽)에.
   // 화면 밖으로 나가지 않게. 계산은 디자인 단위(px 숫자)로 하고 rem 으로 그린다 — 화면 좌표는 글자 크기 배율로 나눈다.
@@ -153,21 +96,21 @@ function FloatingCard({ anchor, label, onClose, children }: { anchor: Anchor; la
     const zoom = uiScale();
     const vw = window.innerWidth / zoom;
     const vh = window.innerHeight / zoom;
-    const r = anchor.rect;
+    const r = target.rect;
     const h = (ref.current?.getBoundingClientRect().height ?? 220) / zoom;
-    const outside = anchor.panel ? anchor.panel.left / zoom - CARD_W - 8 : -1;
+    const outside = target.panel ? target.panel.left / zoom - CARD_W - 8 : -1;
     let x = r.right / zoom + 8;
     if (outside >= 8) x = outside;
     else if (x + CARD_W > vw - 8) x = r.left / zoom - CARD_W - 8;
     x = Math.min(Math.max(8, x), vw - CARD_W - 8);
     const y = Math.min(Math.max(8, r.top / zoom - 8), vh - h - 8);
     setPos({ x, y });
-  }, [anchor]);
+  }, [target]);
 
+  // 바깥을 누르거나 Esc 면 닫는다
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
-      const node = e.target as Node;
-      if (!ref.current?.contains(node) && !anchor.el.contains(node)) onClose();
+      if (!ref.current?.contains(e.target as Node)) onClose();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -178,17 +121,17 @@ function FloatingCard({ anchor, label, onClose, children }: { anchor: Anchor; la
       window.removeEventListener('mousedown', onDown);
       window.removeEventListener('keydown', onKey);
     };
-  }, [onClose, anchor]);
+  }, [onClose]);
 
   return createPortal(
     <div
       ref={ref}
       role="dialog"
-      aria-label={label}
+      aria-label={`${name} 프로필`}
       style={{ left: pos ? rem(pos.x) : -9999, top: pos ? rem(pos.y) : -9999, width: rem(CARD_W) }}
       className="fixed z-[99999] overflow-hidden rounded-xl border border-border bg-white text-ink shadow-[0_0.75rem_2rem_rgba(16,24,48,0.22)]"
     >
-      {children}
+      <ProfileCardContent userId={target.userId} fallbackName={target.fallbackName} me={me} meName={meName} onOpenRoom={onOpenRoom} />
     </div>,
     document.body,
   );
@@ -215,7 +158,7 @@ export function ProfileCardContent({
   const { data: users = [] } = useUsers();
   const { data: profiles = [] } = useEmployeeProfiles();
   const presenceMap = useAllUserPresences();
-  const direct = useStartDirect(me, meName, onOpenRoom);
+  const createRoom = useCreateRoom();
   const [copied, setCopied] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
 
@@ -226,7 +169,16 @@ export function ProfileCardContent({
   const title = [user?.position, user?.jobTitle && user.jobTitle !== user.position ? user.jobTitle : ''].filter(Boolean).join(' · ');
   const avatar = getAvatarStyle(userId);
 
-  const startDirect = () => user && direct.start(user);
+  const startDirect = async () => {
+    if (!user || createRoom.isPending) return;
+    try {
+      // 같은 두 사람의 1:1 방이 있으면 저장소가 그 방을 돌려준다
+      const room = await createRoom.mutateAsync({ name: `${meName}, ${user.name}`, type: 'direct', members: [me, user.id], createdBy: me });
+      onOpenRoom(room.id);
+    } catch (e) {
+      window.alert(`대화방을 열지 못했습니다: ${(e as Error)?.message || e}`);
+    }
+  };
 
   const copyEmail = async () => {
     if (!user?.email) return;
@@ -287,24 +239,11 @@ export function ProfileCardContent({
           <button
             type="button"
             onClick={startDirect}
-            disabled={direct.pending}
+            disabled={createRoom.isPending}
             className="flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[0.75rem] font-bold text-white transition-all hover:brightness-95 active:scale-[0.98] disabled:opacity-60"
             style={{ background: '#4ea8de' }}
           >
-            <MessageCircle size={14} /> {direct.pending ? '여는 중…' : '1:1 대화'}
-          </button>
-        </div>
-      )}
-      {/* 내 명함 — 나와의 채팅으로 바로 간다(아직 없으면 메신저가 만들어 연다) */}
-      {userId === me && (
-        <div className="border-t border-border p-2">
-          <button
-            type="button"
-            onClick={() => onOpenRoom(selfRoomIdOf(me))}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-[0.75rem] font-bold text-white transition-all hover:brightness-95 active:scale-[0.98]"
-            style={{ background: '#4ea8de' }}
-          >
-            <MessageCircle size={14} /> 나와의 채팅
+            <MessageCircle size={14} /> {createRoom.isPending ? '여는 중…' : '1:1 대화'}
           </button>
         </div>
       )}

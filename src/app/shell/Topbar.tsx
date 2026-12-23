@@ -14,20 +14,18 @@ import { ThemeCustomizerModal } from './ThemeCustomizerModal';
 
 import { useCompanyInfo } from '@/features/companyInfo/useCompanyInfo';
 import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from '@/features/notification/useNotifications';
-import { NOTIFICATION_TYPE_META, inNotificationCenter, notificationBody } from '@/domain/liveNotification/schema';
+import { NOTIFICATION_TYPE_META } from '@/domain/liveNotification/schema';
 import { enablePushForUser, isPushConfigured, notificationPermission } from '@/shared/lib/messaging';
 import { useChatRooms, useUnreadCounts } from '@/features/chat/useChatRooms';
 import { useGwNewCounts } from '@/features/gw/useGwNewCounts';
 import { useOutboxResume } from '@/features/chat/useOutboxSender';
 import { requestOpenChatRoom } from './QuickDock';
-import { selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { useMyPresence } from '@/features/userPresence/useUserPresence';
 import { setShowTestAccounts, useShowTestAccounts } from '@/features/auth/testAccountToggle';
 import { isTestAccount } from '@/domain/user/testAccount';
 import defaultLogo from '@/assets/logo.png';
 import { smallPhotoOf } from '@/domain/user/schema';
 import { rem } from '@/shared/lib/uiScale';
-import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
 
 interface TopbarProps {
   activeModuleId: string;
@@ -110,14 +108,14 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
   };
 
   // 로그인 사용자 이니셜(이름 뒤 2글자). 미로그인/데모 시 기본 표기.
-  const initials = initialOf(user?.name);
+  const initials = user?.name ? user.name.slice(-2) : 'WF';
   const { meta: presenceMeta, presence: myPresence } = useMyPresence();
   const [notiOpen, setNotiOpen] = useState(false);
   const rawNotifications = useNotifications(user?.id);
   const markAll = useMarkAllNotificationsRead();
   const markOne = useMarkNotificationRead();
-  // 새 메시지 알림('메신저')은 통합 알림 센터에 쌓지 않는다(결재 등은 보임). 메신저 업무 알림(요청·완료·취소)은 쌓는다
-  const notifications = useMemo(() => rawNotifications.filter(inNotificationCenter), [rawNotifications]);
+  // 메신저('메신저') 알림은 통합 알림 센터에서 노출하지 않도록 필터링 (결재 등은 보임)
+  const notifications = useMemo(() => rawNotifications.filter((n) => n.type !== '메신저'), [rawNotifications]);
   const unreadCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
 
   // 메신저 방별 미읽음 메시지 수 조회 및 합산 (참여 중인 방의 메시지만 집계)
@@ -428,7 +426,7 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
                         </div>
                         <p className="text-[0.71875rem] font-semibold text-ink2 truncate mt-0.5">{n.title}</p>
                         <p className="text-[0.65625rem] text-ink3 line-clamp-2 mt-0.5">
-                          {notificationBody(n)}
+                          {n.type === '메신저' ? '새로운 메시지가 도착했습니다.' : n.text}
                         </p>
                       </div>
                     </div>
@@ -446,7 +444,7 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
             title={user ? `${user.name} (${user.empNo}) · ${presenceMeta.label}${myPresence.message ? ` - ${myPresence.message}` : ''}` : '계정'}
             className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-all ${userOpen ? 'ring-2 ring-white/40' : 'hover:opacity-90'}`}
           >
-            <div className="grid h-full w-full place-items-center rounded-full text-[0.71875rem] font-bold overflow-hidden shadow-xs" style={{ backgroundColor: getAvatarStyle(user?.id ?? '').bg, color: getAvatarStyle(user?.id ?? '').text }}>
+            <div className="grid h-full w-full place-items-center rounded-full bg-teal text-[0.71875rem] font-bold text-white overflow-hidden shadow-xs">
               {user?.photoUrl ? (
                 <img src={smallPhotoOf(user)} alt="프로필 사진" className="h-full w-full object-cover" />
               ) : (
@@ -461,14 +459,6 @@ export function Topbar({ activeModuleId, activeUrl, openModule, setOpenModule, u
           {userOpen && (
             <UserMenu
               onClose={() => setUserOpen(false)}
-              onOpenSelfChat={
-                user
-                  ? () => {
-                      setDockOpen('msg');
-                      requestOpenChatRoom(selfRoomIdOf(user.id));
-                    }
-                  : undefined
-              }
             />
           )}
         </div>

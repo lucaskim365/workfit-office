@@ -9,7 +9,6 @@ import { routineLabel } from '@/domain/workPlan/routine';
 import { chipLook, entryDotClass } from '@/modules/gw/task/components/entryChipLook';
 import { Modal } from '@/shared/ui/Modal';
 import { minutesOf } from './dashboard';
-import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const DAY_FROM = 8 * 60;
@@ -131,13 +130,13 @@ function timeText(e: DayEntry): string {
 }
 
 /** 사람 한 명 — 사진(없으면 이름 첫 글자)과 이름·직급 */
-function Person({ id, name, position, photo, note }: { id: string; name: string; position?: string; photo?: string; note?: string }) {
+function Person({ name, position, photo, note }: { name: string; position?: string; photo?: string; note?: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-panel py-0.5 pr-2.5 pl-0.5">
       {photo ? (
         <img src={photo} alt="" className="h-5 w-5 rounded-full object-cover" />
       ) : (
-        <span className="grid h-5 w-5 place-items-center rounded-full text-[0.625rem] font-bold" style={{ backgroundColor: getAvatarStyle(id).bg, color: getAvatarStyle(id).text }}>{initialOf(name)}</span>
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-[#0876c8]/12 text-[0.625rem] font-bold text-[#0876c8]">{name.slice(0, 1)}</span>
       )}
       <span className="text-[0.75rem] font-semibold text-ink">{name}</span>
       {position && <span className="text-[0.6875rem] text-ink3">{position}</span>}
@@ -336,7 +335,7 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
           <Row icon={<Users size={13} />} label={`참석자 ${attendees.length}명`}>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {attendees.map(({ id, u }) => (
-                <Person key={id} id={id} name={u!.name} position={u!.position} photo={u!.photoThumbUrl || u!.photoUrl} note={ev?.ownerUserId === id ? '주최' : undefined} />
+                <Person key={id} name={u!.name} position={u!.position} photo={u!.photoThumbUrl || u!.photoUrl} note={ev?.ownerUserId === id ? '주최' : undefined} />
               ))}
             </div>
           </Row>
@@ -364,7 +363,7 @@ export function EntryDetailModal({ entry, date, all = [], onPick, onClose }: {
         {owner && (
           <Row icon={<UserRound size={13} />} label="함께 가는 일정 — 등록한 사람">
             <div className="mt-1">
-              <Person id={owner.id} name={owner.name} position={owner.position} photo={owner.photoThumbUrl || owner.photoUrl} />
+              <Person name={owner.name} position={owner.position} photo={owner.photoThumbUrl || owner.photoUrl} />
             </div>
           </Row>
         )}

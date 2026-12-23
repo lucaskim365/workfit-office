@@ -15,8 +15,6 @@ import { LINE_TONE_CLASS, LINE_TONE_FILL, lineTitleOf } from './EntryLine';
 import { ENTRY_KIND_LABEL, entryKindOf, isLeave, lineToneOf } from './entryKind';
 import { busyRangeOf, dayStatusOf, escClosesPopover, freeSlotsOfDay, nowLineOf, type DayStatus } from './dayDetail';
 import { timeOf } from './entryChipLook';
-import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
-import { UserPhoto } from '@/features/user/UserPhoto';
 
 /* 칸 옆 그날 상세 — 내 칸은 고치기, 남의 칸은 지금·빈 시간·회의 잡기·메시지. 스크롤해도 닫히지 않고 칸을 따라간다. */
 
@@ -28,6 +26,7 @@ const dayLabel = (date: string) => {
   const dow = new Date(`${date}T00:00:00Z`).getUTCDay();
   return `${Number(date.slice(5, 7))}월 ${Number(date.slice(8))}일 (${WEEKDAYS[dow]})`;
 };
+const initialsOf = (name: string) => (name.length > 2 ? name.slice(-2) : name);
 
 const STATUS_STYLE: Record<DayStatus['kind'], string> = {
   office: 'bg-panel-alt text-ink2',
@@ -184,15 +183,8 @@ export function WorkPlanCellPopover(props: WorkPlanCellPopoverProps) {
     >
       {/* 머리 */}
       <div className="flex items-start gap-2.5 border-b border-border px-3.5 py-3">
-        <div
-          className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.71875rem] font-bold"
-          style={{ backgroundColor: getAvatarStyle(member.id).bg, color: getAvatarStyle(member.id).text }}
-        >
-          {initialOf(member.name)}
-          {/* 사진 — 상태 점이 잘리지 않게 사진만 안쪽 동그라미에 */}
-          <span className="absolute inset-0 overflow-hidden rounded-full">
-            <UserPhoto userId={member.id} />
-          </span>
+        <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky-100 text-[0.71875rem] font-bold text-sky-800 dark:bg-sky-900/40 dark:text-sky-200">
+          {initialsOf(member.name)}
           {/* 현재 상태(접속·자리 비움 등) — 얼굴 오른쪽 아래 점 */}
           <PresenceDot presence={presence?.presence} size="md" />
         </div>

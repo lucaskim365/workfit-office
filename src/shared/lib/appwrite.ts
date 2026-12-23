@@ -1,5 +1,4 @@
 import { Client, Databases, ID, Query } from 'appwrite';
-import { observeServerTime } from './serverClock';
 
 /**
  * Appwrite 초기화 — Firestore→Appwrite 이관 PoC(Phase 1).
@@ -22,25 +21,6 @@ let databases: Databases | null = null;
 if (isAppwriteConfigured) {
   client = new Client().setEndpoint(endpoint as string).setProject(projectId as string);
   databases = new Databases(client);
-  watchServerClock(databases);
-}
-
-/**
- * 문서를 새로 만들 때마다 응답의 서버 시각($createdAt)으로 기기 시계 차이를 잰다(serverClock) — 따로 요청을
- * 보내지 않고 이미 오가는 쓰기(메시지 보내기 등)에 얹는다. 응답은 그대로 돌려준다.
- * ⚠ 고치기(updateDocument)는 재지 않는다 — 값이 안 바뀐 저장은 서버가 $updatedAt 을 그대로 두어,
- *   옛 시각을 '지금'으로 잘못 읽는다(실측: 81분 어긋남). 값이 늘 바뀌는 쓰기만 부르는 쪽에서 직접 잰다(접속 신호).
- */
-function watchServerClock(dbs: Databases): void {
-  type Create = (...args: unknown[]) => Promise<{ $createdAt?: string } | undefined>;
-  const target = dbs as unknown as { createDocument: Create };
-  const create = target.createDocument.bind(dbs);
-  target.createDocument = async (...args) => {
-    const sentAt = Date.now();
-    const doc = await create(...args);
-    observeServerTime(doc?.$createdAt, sentAt, Date.now());
-    return doc;
-  };
 }
 
 /** Console에서 생성한 Database id. 미설정 시 빈 문자열. */

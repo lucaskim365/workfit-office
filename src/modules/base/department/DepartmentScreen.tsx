@@ -9,7 +9,7 @@ import { DEPT_TYPES, type Department } from '@/domain/department/schema';
 import { moveSibling, orderOnSave, renumberSiblings, sameNameDept, saveOrdersAllOrNothing } from '@/domain/department/reorder';
 import { departmentRepo } from '@/data/department/department.repo';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
-import { postRoomNotice } from '@/data/chatRoom/roomNotice';
+import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
 import { rem } from '@/shared/lib/uiScale';
 
 /**
@@ -176,7 +176,7 @@ ${err instanceof Error ? err.message : ''}`);
 
     try {
       for (const roomId of await chatRoomRepo.detachDeptRoom(id)) {
-        await postRoomNotice(roomId, '부서 삭제로 일반 단체방으로 전환되었습니다');
+        await appendSystemMessage(roomId, '부서 삭제로 일반 단체방으로 전환되었습니다');
       }
     } catch (e) {
       console.warn('부서방 전환 실패:', (e as Error)?.message || e);

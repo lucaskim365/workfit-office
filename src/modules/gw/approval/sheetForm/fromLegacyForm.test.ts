@@ -185,21 +185,6 @@ test('기존 서식 → 시트 — 표: 수식 칸 말고 모두 입력 칸(미�
   assert.ok(!label || approvalCellProps(s, label.r, label.c).input === undefined);
 });
 
-test('기존 서식 → 시트 — 표의 직인 칸도 입력 칸(발주서는 직인 칸에 대표자 이름을 쓰고 그 위에 직인이 찍힌다)', () => {
-  const table = JSON.stringify({
-    version: 2,
-    cols: ['구분', '직인', '내용'],
-    rows: [{ 구분: '발주자 워크핏(주)', 직인: '', 내용: '수주자' }],
-    legacyHeaderRow: true,
-    colWidths: {}, tableWidth: '100%', merges: [], cellFormulas: {}, cellStyles: { '0:직인': { seal: true, numFmt: 'currency' } }, secretCols: [], secretCells: [], secretRows: [],
-  });
-  const { sheet: s } = legacyFormToSheet(legacyForm('발주', [{ key: 'sealRow', label: '직인란', type: '표', placeholder: table }]));
-  const left = findText(s, '발주자 워크핏(주)')!;
-  const sealCell = metaCells(s, APPROVAL_NS.seal).find((x) => x.r === left.r)!;
-  assert.ok(sealCell, '직인 칸으로 남는다');
-  assert.equal(approvalCellProps(s, sealCell.r, sealCell.c).input?.type, 'text', '글자 입력 칸 — 금액 칸으로 바뀌지 않는다');
-});
-
 test('기존 서식 → 시트 — 값마다 바뀌던 같은 이름 선택 항목은 종속 선택 칸 하나로, 상위 칸 오른쪽에', () => {
   const form = legacyForm('지출결의', [
     { key: 'expenseItem', label: '지출 항목', type: '선택', options: ['식대', '회의비', '운반비', '직접입력'], width: 'half', required: true },

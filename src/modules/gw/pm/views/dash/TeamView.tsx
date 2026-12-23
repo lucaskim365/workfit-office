@@ -16,8 +16,6 @@ import { PersonModal } from './PersonModal';
 import { usePmPlanCtx } from '@/features/pm/usePmPlan';
 import { isWeekend, pDone, planDay, planDaysOf, planH, planHourRows, planText, type PlanCtx } from '@/domain/pm/plan';
 import { TeamPdfModal } from '../plan/PlanModals';
-import { initialOf, getAvatarStyle } from '@/features/user/avatarStyle';
-import { UserPhoto } from '@/features/user/UserPhoto';
 
 /**
  * 대시보드 › 팀 현황 — 오늘 (pTeam 3579) · 앞으로 4주 (schedLoad 4164) · 투입 시간 (pHours 8299). 3-4단계.
@@ -73,14 +71,8 @@ function SitePick({ d, value, onChange }: { d: PmDerived; value: string; onChang
   );
 }
 
-const Initials = ({ name, userId }: { name: string; userId: string }) => (
-  <span
-    className="relative grid h-9 w-9 flex-none place-items-center overflow-hidden rounded-full text-[0.75rem] font-bold"
-    style={{ backgroundColor: getAvatarStyle(userId).bg, color: getAvatarStyle(userId).text }}
-  >
-    {initialOf(name)}
-    <UserPhoto userId={userId} />
-  </span>
+const Initials = ({ name }: { name: string }) => (
+  <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-navy text-[0.75rem] font-bold text-white">{name.slice(-2)}</span>
 );
 
 // ── 오늘 ─────────────────────────────────────────────
@@ -137,7 +129,7 @@ export function TeamTodayView() {
             return (
               <div key={r.id} className={`flex flex-col rounded-xl border bg-panel shadow-sm ${r.late ? 'border-danger/40' : 'border-border'} ${r.stale ? 'bg-panel-alt' : ''}`}>
                 <div className="flex items-center gap-2.5 px-3.5 pt-3">
-                  <Initials name={name} userId={r.id} />
+                  <Initials name={name} />
                   <div className="min-w-0 flex-1">
                     <b className="block truncate text-[0.8125rem] text-ink">{people.labelOf(r.id)}</b>
                     <small className="block truncate text-[0.6875rem] text-ink3">{deptOf(r.id) || '부서 없음'}</small>

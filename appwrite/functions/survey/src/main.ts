@@ -15,17 +15,8 @@
  * scopes: databases.read, documents.read, documents.write
  */
 import crypto from 'node:crypto';
-import { Agent, setGlobalDispatcher } from 'undici';
 import { dispatch } from '../../../../server/survey/dispatch';
 import { createAppwritePorts } from './appwriteStore';
-
-/**
- * 서버로 맺는 연결 수를 묶는다. 이 함수 안에서 새 연결을 한꺼번에 여러 개 맺으면 그중 일부가
- * 응답 없이 멈췄다(2026-12-15 실측: 작은 조회 11건 동시 → 1~2건이 4초 멈춤, 연결을 매번 새로 맺으면 더 나빠짐).
- * 몇 개의 연결을 계속 돌려 쓰게 하고, 남는 요청은 차례를 기다린다(조회 하나가 수십 ms 라 기다림은 짧다).
- */
-const MAX_CONNECTIONS = 4;
-setGlobalDispatcher(new Agent({ connections: MAX_CONNECTIONS }));
 
 interface FnContext {
   req: { bodyJson?: unknown; headers: Record<string, string | undefined> };

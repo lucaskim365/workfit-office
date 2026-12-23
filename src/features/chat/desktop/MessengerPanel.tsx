@@ -1,18 +1,14 @@
 import { useAuthz } from '@/features/authz/useAuthz';
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { useCanDesignate } from '@/features/auth/useCanDesignate';
-import type { MouseEvent, MutableRefObject, PointerEvent, ReactNode, WheelEvent } from 'react';
+import type { MouseEvent, PointerEvent, ReactNode, WheelEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, X, Pencil, Download, MoreVertical, MessageSquare, ClipboardList } from 'lucide-react';
+import { Search, X, Pencil, Download, MoreVertical } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
-import { useChatRooms, useUnreadCounts, useCreateRoom, useCreateGroupRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useKickMember, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
+import { useChatRooms, useUnreadCounts, useCreateRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useUpdateRoomName, useKickMember, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
-import { useHideRoom } from '@/features/chat/useHideRoom';
-import { EndedComposerNotice, EndedFoldRow, useEndProject, useEndedFold } from '@/features/chat/EndedProjects';
-import { keepScrollForReturn, useKeepScroll } from '@/features/chat/useKeepScroll';
-import { usePinnedRooms, togglePinnedRoom, movePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
-import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort, type RoomSort } from '@/features/chat/roomSort';
+import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { BundleSaveButton } from '@/features/chat/BundleSaveButton';
 import { FileBoxSelectBar, FileBoxSelectToggle, SelectMark, useFileBoxSelection } from '@/features/chat/FileBoxSelect';
@@ -22,16 +18,8 @@ import { isSameMinute, processMessageBundles, isGroupedWithPrevious, bubbleMessa
 import { useChatThread, useMarkRead, useUpdateMessageReactions, useDeleteMessage, usePrefetchChatThread, useRoomFiles, CHAT_THREAD_KEY } from '@/features/chat/useChatThread';
 import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { type MentionCandidate } from '@/features/chat/rich/ChatRichEditor';
-import { RichEditBox, type EditAttach, type EditBoxSize } from '@/features/chat/rich/RichEditBox';
+import { RichEditBox, type EditBoxSize } from '@/features/chat/rich/RichEditBox';
 import { ChatComposer, type ChatComposerHandle } from '@/features/chat/ChatComposer';
-import { TicketMark } from '@/features/chat/tickets/TicketMark';
-import { RegisterTicketButton } from '@/features/chat/tickets/RegisterTicketButton';
-import { TicketRegisterModal } from '@/features/chat/tickets/TicketRegisterModal';
-import { useDeleteMessageConfirm, useTicketOfMessage } from '@/features/chat/tickets/useChatTickets';
-import { isOpenTicket, registerBlock } from '@/domain/chatTicket/rules';
-import type { ChatTicket } from '@/domain/chatTicket/schema';
-import { TicketSidePanel, useDefaultTicketScope, useOpenTicketCount, type TicketScope } from '@/features/chat/tickets/TicketBox';
-import { ProjectInfoBar } from '@/features/chat/tickets/ProjectInfoBar';
 import { OutboxBubbles } from '@/features/chat/OutboxBubbles';
 import { useFailedOutboxRooms } from '@/features/chat/chatOutbox';
 import { RichMessageBody } from '@/features/chat/rich/RichMessageBody';
@@ -42,18 +30,14 @@ import { useAllUserPresences } from '@/features/userPresence/useUserPresence';
 import { PresenceDot, PresenceBadge } from '@/features/userPresence/PresenceIndicator';
 import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
-import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
-import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
-import { EditRoomInfoModal, RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
-import { ROOM_FILTERS, canEditRoomInfo, canKickMember, hasRoomInfo, kindSwitchLabel, isEndedProject, isGroupLike, isProjectRoom, projectAvatar, roomAvatar, newRoomAccess, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
-import { serverNowLocalIso, serverNowMs } from '@/shared/lib/serverClock';
+import { nowLocalIso } from '@/shared/lib/datetime';
 import { AutoLinkText } from '@/shared/ui/AutoLinkText';
 import { registerViewedChatRoom } from '@/shared/lib/viewedChatRoom';
 import { useWindowActive } from '@/shared/lib/useWindowActive';
-import { ProfileCardHost, useOpenProfileCard, useOpenRoomCard } from './ProfileCard';
+import { ProfileCardHost, useOpenProfileCard } from './ProfileCard';
 import { groupRoomFilesByDay, roomFilesOf, type RoomFile } from '@/domain/chatMessage/roomFiles';
 import { RoomPhotoGrid } from '@/features/chat/RoomPhotoGrid';
 import { FileKindIcon } from '@/features/chat/FileKindIcon';
@@ -75,7 +59,7 @@ export function fmtTime(iso?: string): string {
 
 // 아바타 색 — 웹·모바일 공용(features/chat/avatarStyle)
 export { getAvatarStyle } from '@/features/chat/avatarStyle';
-import { getAvatarStyle, roomThumbStyle, thumbCss } from '@/features/chat/avatarStyle';
+import { getAvatarStyle } from '@/features/chat/avatarStyle';
 
 // SW 알림 클릭(데스크톱) → 메신저 도크에서 열 방 ID 를 전달하는 브릿지.
 let pendingChatRoomId: string | null = null;
@@ -85,62 +69,11 @@ export function requestOpenChatRoom(roomId: string): void {
 }
 
 function getRoomDisplayName(room: ChatRoom, me: string, users: any[]): string {
-  // 나와의 채팅 — 내 이름으로(1:1 방이 상대 이름인 것과 같게). 이름 앞 [나] 표식이 붙는다(RoomTag)
-  if (room.type === 'self') {
-    const meUser = users.find((x) => x.id === me);
-    return meUser ? `${meUser.name} ${meUser.position}` : SELF_ROOM_NAME;
-  }
   if (room.type !== 'direct') return room.name;
   const otherId = room.members.find((m) => m !== me);
   if (!otherId) return room.name;
   const u = users.find((x) => x.id === otherId);
   return u ? `${u.name} ${u.position}` : room.name;
-}
-
-/** 목록 위 줄 — 거르기 칩 [전체] [대화] [과제](과제방이 있을 때, 칩마다 안 읽은 수)과 오른쪽 끝 정렬 [최신순|안읽은순]. */
-function RoomFilterChips({ value, onChange, unread, chips, sort, onSort }: { value: RoomFilter; onChange: (v: RoomFilter) => void; unread: Record<RoomFilter, number>; chips: boolean; sort: RoomSort; onSort: (v: RoomSort) => void }) {
-  return (
-    <div className="flex shrink-0 items-center gap-1.5 border-b border-border bg-white px-4 py-2 select-none">
-      {chips && <div role="tablist" aria-label="대화방 거르기" className="flex items-center gap-1.5">
-      {ROOM_FILTERS.map((f) => {
-        const on = value === f.key;
-        const n = unread[f.key];
-        return (
-          <button
-            key={f.key}
-            type="button"
-            role="tab"
-            aria-selected={on}
-            onClick={() => onChange(f.key)}
-            className={`flex items-center gap-1 rounded-full border px-3 py-1 text-[0.71875rem] font-semibold transition-colors ${
-              on ? 'border-[#4ea8de] bg-[#4ea8de] text-white' : 'border-border bg-white text-ink2 hover:bg-panel-alt'
-            }`}
-          >
-            {f.label}
-            {n > 0 && (
-              <span className={`grid h-[0.9375rem] min-w-[0.9375rem] place-items-center rounded-full px-1 text-[0.5625rem] font-extrabold ${on ? 'bg-white text-[#4ea8de]' : 'bg-[#ff4d4f] text-white'}`}>
-                {n > 99 ? '99+' : n}
-              </span>
-            )}
-          </button>
-        );
-      })}
-      </div>}
-      <div role="group" aria-label="대화방 정렬" className="ml-auto flex items-center rounded-full bg-black/5 p-0.5">
-        {ROOM_SORTS.map((o) => (
-          <button
-            key={o.key}
-            type="button"
-            aria-pressed={sort === o.key}
-            onClick={() => onSort(o.key)}
-            className={`rounded-full px-2.5 py-0.5 text-[0.65625rem] font-semibold transition-colors ${sort === o.key ? 'bg-white text-ink shadow-sm' : 'text-ink3 hover:text-ink2'}`}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 function fmtSize(bytes: number): string {
@@ -162,17 +95,6 @@ function downloadAttachment(att: Attachment) {
 }
 
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
-import { RoomTag } from '@/features/chat/RoomTag';
-import { MeTag } from '@/features/chat/MeTag';
-import { RoleTag } from '@/features/chat/RoleTag';
-import { useProjectRoles } from '@/features/chat/useProjectRoles';
-import { orderMembers, type RoomRole } from '@/domain/chatRoom/projectRoles';
-import { projectEmptyText } from '@/features/chat/ProjectFilterBar';
-import { ActiveFilterLine, RoomFilterButton, RoomFilterPanel, useRoomListFilter } from '@/features/chat/RoomListFilter';
-import { NameSuggestMenu, useNameSuggest } from '@/features/chat/NameSuggest';
-import { DetailResultCount, PersonSummaries, ProjectPeopleLine, useProjectSearch } from '@/features/chat/ProjectSearch';
-import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
-import { confirmDialog } from '@/shared/ui/dialog';
 
 /** 메신저 패널 — 방 목록 ↔ 대화 뷰 2-state 전환. */
 export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
@@ -193,29 +115,6 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   const { data: users = [] } = useUsers();
   const presenceMap = useAllUserPresences();
   const [q, setQ] = useState('');
-  const hiddenIds = useHiddenRooms(me);
-  const shownRooms = rooms.filter((r) => !hiddenIds.includes(r.id) || (unreadMap[r.id] ?? 0) > 0);
-  const projectSearch = useProjectSearch(q, shownRooms);
-  /**
-   * 업무 창 — 메신저 왼쪽에 붙는 별도 창(목록·대화방 어디서 열어도 같은 창). 범위가 없으면 닫힘.
-   * 창 위치는 메신저 패널(aside)을 따라간다 — 숨은 표식(span)으로 패널을 찾는다.
-   */
-  const [ticketScope, setTicketScope] = useState<TicketScope | null>(null);
-  /** 업무 창에서 지금 방의 업무만 볼지 — 대화방 안의 업무 단추로 열면 이 방부터 */
-  /** 업무 창에서 고른 대화방('' = 모든 방) — 대화방 머리줄 단추로 열면 그 방부터 */
-  const [ticketRoomId, setTicketRoomId] = useState('');
-  const [dockEl, setDockEl] = useState<HTMLElement | null>(null);
-  const dockAnchorRef = useCallback((el: HTMLSpanElement | null) => {
-    if (el) setDockEl((el.closest('aside') as HTMLElement | null) ?? el.parentElement);
-  }, []);
-  // 숨긴 과제방만 있으면 칩을 보이지 않는다 / 마지막 과제방이 풀리면 [전체]로 돌아간다
-  const hasProjectRooms = shownRooms.some(isProjectRoom);
-  /** 목록 필터 — 보기(전체·대화·과제 탭) · 사람 · 종류 · 과제 조건. 검색창 오른쪽 [필터]로 연다 */
-  const lf = useRoomListFilter(me, shownRooms, projectSearch, hasProjectRooms);
-  /** 검색창 이름 자동완성 — 초성·앞글자로 내 대화방의 사람 추천 */
-  const nameSuggest = useNameSuggest(q, setQ, shownRooms, me);
-  const roomFilter = lf.tab;
-  const filterUnread = useMemo(() => unreadByFilter(rooms, unreadMap), [rooms, unreadMap]);
   const openRoom = rooms.find((r) => r.id === openRoomId) ?? null;
 
   useLayoutEffect(() => {
@@ -223,80 +122,36 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     return registerViewedChatRoom(openRoom.id);
   }, [isVisible, composing, openRoom?.id]);
 
-  // 나와의 채팅 — 처음 누를 때 방을 만들고, 목록이 그 방을 받은 뒤 연다
-  const openSelfRoom = useOpenSelfRoom();
-  const openSelf = async () => {
-    setComposing(false);
-    try {
-      setOpenRoomId(await openSelfRoom.mutateAsync(me));
-    } catch {
-      window.alert('나와의 채팅을 열지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
-    }
-  };
-  const openSelfRef = useRef(openSelf);
-  openSelfRef.current = openSelf;
-
-  // 알림 클릭(데스크톱)·바로가기 → 지정된 방 열기. 마운트 직후 대기값 소비 + 이후 이벤트 수신.
+  // 알림 클릭(데스크톱) → 지정된 방 열기. 마운트 직후 대기값 소비 + 이후 이벤트 수신.
   useEffect(() => {
     const consume = () => {
       if (pendingChatRoomId) {
-        const id = pendingChatRoomId;
-        pendingChatRoomId = null;
-        if (id === selfRoomIdOf(me)) {
-          void openSelfRef.current();
-          return;
-        }
         setComposing(false);
-        setOpenRoomId(id);
+        setOpenRoomId(pendingChatRoomId);
+        pendingChatRoomId = null;
       }
     };
     consume();
     window.addEventListener('workfit-open-chat-room', consume);
     return () => window.removeEventListener('workfit-open-chat-room', consume);
-  }, [me]);
+  }, []);
 
+  const hiddenIds = useHiddenRooms(me);
   /** 상단 고정한 방 — PWA 와 같은 저장 키(같은 브라우저면 함께 보인다) */
   const pinnedIds = usePinnedRooms(me);
-  /** 목록 정렬 — 최신순·안읽은순(고정한 방은 언제나 맨 위) */
-  const roomSort = useRoomSort(me);
-  /** 고정한 방 끌어 놓기 — 끄는 방과 놓을 자리(그 방 위·아래 줄 표시) */
-  const [dragPinId, setDragPinId] = useState<string | null>(null);
-  const [dropPinId, setDropPinId] = useState<string | null>(null);
-  const endPinDrag = () => {
-    setDragPinId(null);
-    setDropPinId(null);
-  };
   /** 방 우클릭 메뉴 */
   const [roomMenu, setRoomMenu] = useState<{ roomId: string; x: number; y: number } | null>(null);
-  const menuRoom = roomMenu ? rooms.find((r) => r.id === roomMenu.roomId) ?? null : null;
-  // 방을 열지 않고 읽음 처리(우클릭 메뉴) — 안 읽은 메시지가 있는 방에만 보인다
-  const markRoomRead = useMarkRead();
-  /** 우클릭 [방 정보] 로 연 방 — 이름·종류·사진을 한 창에서 */
-  const [infoRoomId, setInfoRoomId] = useState<string | null>(null);
-  /** 방 정보 창을 [과제방으로 전환]·[일반 대화방으로 전환]으로 열었는지 */
-  const [infoSwitch, setInfoSwitch] = useState(false);
-  const infoRoom = infoRoomId ? rooms.find((r) => r.id === infoRoomId) ?? null : null;
 
   // [＋]로 숨긴 방을 다시 열면(1:1은 기존 방 재사용) 그 즉시 숨김을 푼다 — 메시지를 안 보내고 나와도 목록에 남게.
   const handleCreated = (id: string) => {
-    if (id === selfRoomIdOf(me)) {
-      void openSelf(); // 내 명함의 [나와의 채팅] — 아직 없으면 만든다
-      return;
-    }
     unhideRooms(me, [id]);
     setComposing(false);
     setOpenRoomId(id);
   };
 
-  // 방에 들어갔다 나와도 목록은 보던 자리에서(메신저를 닫았다 열면 맨 위)
-  const listScroll = useKeepScroll(`pc-rooms-${me}`, rooms.length > 0);
-  useEffect(() => {
-    if (openRoomId) keepScrollForReturn(`pc-rooms-${me}`);
-  }, [openRoomId, me]);
-  const hideRoomAsking = useHideRoom(me);
   const handleHideRoom = (roomId: string) => {
-    const room = rooms.find((r) => r.id === roomId);
-    if (room) hideRoomAsking(room, unreadMap[roomId] ?? 0);
+    if (!window.confirm('이 채팅방을 대화 목록에서 숨기시겠습니까?\n(새로운 메시지가 오면 다시 표시됩니다.)')) return;
+    hideRoom(me, roomId);
   };
 
   // 방에 들어가면(알림 클릭 포함) 숨김 해제
@@ -310,16 +165,13 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     if (arrived.length > 0) unhideRooms(me, arrived);
   }, [hiddenIds, unreadMap, me]);
 
-  // 검색창 — 방 이름, 과제방은 참여자 이름·과제번호도(낱말마다 모두). 필터(보기·종류·과제 조건)로 거르고, 고른 사람은 그다음에
-  // (사람 카드는 사람으로 거르기 전의 방에서 센다)
-  const searchedRooms = shownRooms
-    .filter(lf.matchesBase)
-    .filter((r) => projectSearch.matchesSearch(r, getRoomDisplayName(r, me, users)));
-  // 고정한 방을 맨 위로(고정한 순서), 나머지는 고른 정렬(최신순·안읽은순)
-  const visibleRooms = sortPinnedFirst(sortRooms(searchedRooms.filter(lf.matchesPerson), roomSort, unreadMap), pinnedIds);
-  // 종료된 과제방은 맨 아래 접는 줄에 — 찾는 중(검색어·필터)에는 결과에 섞는다
-  const endedFold = useEndedFold(me, visibleRooms, !!q.trim() || lf.conds.length > 0, unreadMap);
-  const endProject = useEndProject({ id: me, name: meName, isAdmin });
+  const visibleRooms = useMemo(() => {
+    const list = rooms.filter((r) => !hiddenIds.includes(r.id) || (unreadMap[r.id] ?? 0) > 0);
+    const kw = q.trim().toLowerCase();
+    const filtered = kw ? list.filter((r) => getRoomDisplayName(r, me, users).toLowerCase().includes(kw)) : list;
+    // 고정한 방을 맨 위로(고정한 순서), 나머지는 최근 대화순 그대로
+    return sortPinnedFirst(filtered, pinnedIds);
+  }, [rooms, hiddenIds, me, q, users, unreadMap, pinnedIds]);
 
   // 우클릭 메뉴는 바깥을 누르거나 Esc·스크롤하면 닫는다
   useEffect(() => {
@@ -336,42 +188,13 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     };
   }, [roomMenu]);
 
-  const ticketCount = useOpenTicketCount(me);
-  /** 대화방 머리줄 단추는 이 방 것만 — 누르면 [이 방]으로 열리므로 수도 맞춘다 */
-  const roomTicketCount = useOpenTicketCount(me, openRoomId ?? undefined);
-  const firstTicketScope = useDefaultTicketScope(me);
-  /** 업무 창의 [대화에서 보기] — 그 방을 열고 업무로 등록된 메시지 자리로 간다 */
-  const [jumpRequest, setJumpRequest] = useState<{ roomId: string; messageId: string } | null>(null);
-  const openTicketMessage = (roomId: string, messageId: string) => {
-    handleCreated(roomId);
-    if (messageId) setJumpRequest({ roomId, messageId });
-  };
-  const ticketPane = (
-    <>
-      <span ref={dockAnchorRef} hidden />
-      {ticketScope && isVisible && (
-        <TicketSidePanel
-          anchor={dockEl}
-          me={me}
-          meName={meName}
-          scope={ticketScope}
-          onScope={setTicketScope}
-          onOpenMessage={openTicketMessage}
-          onClose={() => setTicketScope(null)}
-          roomId={ticketRoomId}
-          onRoomId={setTicketRoomId}
-        />
-      )}
-    </>
-  );
-
   if (composing) {
     return <NewRoomView me={me} onCancel={() => setComposing(false)} onCreated={handleCreated} />;
   }
 
   if (openRoom) {
     return (
-      <ProfileCardHost key={`thread-${openRoom.id}`} me={me} meName={meName} isAdmin={isAdmin} onOpenRoom={handleCreated}>
+      <ProfileCardHost me={me} meName={meName} onOpenRoom={handleCreated}>
         <MessengerThread
           room={openRoom}
           me={me}
@@ -379,66 +202,24 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
           isAdmin={isAdmin}
           users={users}
           onBack={() => setOpenRoomId(null)}
-          jumpTo={jumpRequest?.roomId === openRoom.id ? jumpRequest.messageId : null}
-          onJumped={() => setJumpRequest(null)}
-          ticketsButton={
-            <TicketsButton
-              count={roomTicketCount}
-              on={ticketScope !== null}
-              small
-              title="업무 모아보기 — 받은 업무·보낸 업무"
-              onClick={() => {
-                if (!ticketScope) setTicketRoomId(openRoom.id);
-                setTicketScope((cur) => (cur ? null : firstTicketScope));
-              }}
-            />
-          }
         />
-        {ticketPane}
       </ProfileCardHost>
     );
   }
 
   return (
-    <ProfileCardHost key="list" me={me} meName={meName} isAdmin={isAdmin} onOpenRoom={handleCreated}>
     <div className="flex h-full flex-col">
       {/* 검색 + 새 대화 (PWA와 완벽히 동일화) */}
       <div className="flex items-center gap-2 border-b border-border bg-white px-4 py-2.5 select-none">
-        <div className="relative flex flex-1 items-center gap-2 rounded-full bg-black/5 px-3.5 py-2">
+        <div className="flex flex-1 items-center gap-2 rounded-full bg-black/5 px-3.5 py-2">
           <Search size={14} className="shrink-0 text-ink3" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            {...nameSuggest.inputProps}
-            placeholder="이름, 대화방, 과제번호 검색"
+            placeholder="이름, 채팅방 검색"
             className="w-full bg-transparent text-[0.75rem] text-ink outline-none placeholder:text-ink3"
           />
-          {q && (
-            <button type="button" onClick={() => setQ('')} title="검색어 지우기" aria-label="검색어 지우기" className="shrink-0 text-ink3 hover:text-ink">
-              <X size={13} />
-            </button>
-          )}
-          <RoomFilterButton lf={lf} />
-          <NameSuggestMenu s={nameSuggest} />
         </div>
-        <TicketsButton
-          count={ticketCount}
-          on={ticketScope !== null}
-          title="업무 모아보기 — 받은 업무·보낸 업무"
-          onClick={() => {
-            if (!ticketScope) setTicketRoomId('');
-            setTicketScope((cur) => (cur ? null : firstTicketScope));
-          }}
-        />
-        <button
-          onClick={() => void openSelf()}
-          disabled={openSelfRoom.isPending}
-          title="나와의 채팅"
-          aria-label="나와의 채팅"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-black/5 text-ink2 transition-all hover:bg-black/10 active:scale-95 disabled:opacity-50"
-        >
-          <MessageSquare size={16} />
-        </button>
         <button
           onClick={() => setComposing(true)}
           title="새 대화"
@@ -449,71 +230,29 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
         </button>
       </div>
 
-      <RoomFilterChips value={roomFilter} onChange={lf.setTab} unread={filterUnread} chips={hasProjectRooms} sort={roomSort} onSort={(v) => setRoomSort(me, v)} />
-      <ActiveFilterLine lf={lf} />
-      <RoomFilterPanel lf={lf} search={projectSearch} count={visibleRooms.length} />
-
-      <div ref={listScroll.ref} onScroll={listScroll.onScroll} className="content-scroll flex-1 overflow-y-auto">
-        {/* 역할 숫자는 과제 조건 — [대화]를 보고 있었으면 [전체]로 */}
-        <PersonSummaries search={projectSearch} rooms={searchedRooms} onPick={() => { if (lf.tab === 'talk') lf.setTab('all'); }} />
-        {lf.conds.length > 0 && <DetailResultCount count={visibleRooms.length} />}
+      <div className="menu-scroll flex-1 overflow-y-auto">
         {visibleRooms.length === 0 ? (
-          <div className="py-12 text-center text-[0.78125rem] text-ink3">{q.trim() ? '검색 결과가 없습니다.' : lf.conds.length ? '조건에 맞는 방이 없습니다.' : roomFilter === 'project' ? projectEmptyText(lf.filter.project) : '대화방이 없습니다.'}</div>
+          <div className="py-12 text-center text-[0.78125rem] text-ink3">개설된 대화방이 없습니다.</div>
         ) : (
-          <>
-          {endedFold.rows.map((r, i) => {
+          visibleRooms.map((r) => {
             const display = getRoomDisplayName(r, me, users);
-            // 방을 찾는 중인 과제방 — 최근 메시지 대신 총괄PL·PL·개발PL
-            const people = projectSearch.peopleLineOf(r);
             // 내 미읽음 수
             const n = unreadMap[r.id] ?? 0;
             const isDirect = r.type === 'direct';
-            const isSelf = isSelfRoom(r);
-            // 과제방 — 기업명 첫 글자(진한 바탕, 색은 과제방 모두 하나)
-            const project = isProjectRoom(r) ? projectAvatar(r.name) : null;
-            const thumb = roomThumbStyle(r, me);
             const otherId = isDirect ? r.members.find((m) => m !== me) : null;
             const otherPresence = otherId ? presenceMap[otherId] : null;
             const pinned = pinnedIds.includes(r.id);
-            // 끌어 놓을 자리 표시 — 아래로 옮기면 그 방 아래, 위로 옮기면 위에 줄
-            const dropHere = dropPinId === r.id && dragPinId !== null && dragPinId !== r.id;
-            const dropBelow = dropHere && pinnedIds.indexOf(dragPinId!) < pinnedIds.indexOf(r.id);
             return (
-              <Fragment key={r.id}>
-              {i === endedFold.foldAt && <EndedFoldRow fold={endedFold} />}
               <div
-                draggable={pinned}
-                title={pinned ? '끌어서 고정 순서 바꾸기' : undefined}
-                onDragStart={(e) => {
-                  if (!pinned) return;
-                  e.dataTransfer.effectAllowed = 'move';
-                  e.dataTransfer.setData('text/plain', r.id);
-                  setDragPinId(r.id);
-                }}
-                onDragOver={(e) => {
-                  if (!dragPinId || !pinned) return;
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = 'move';
-                  if (dropPinId !== r.id) setDropPinId(r.id);
-                }}
-                onDrop={(e) => {
-                  if (!dragPinId || !pinned) return;
-                  e.preventDefault();
-                  movePinnedRoom(me, dragPinId, r.id);
-                  endPinDrag();
-                }}
-                onDragEnd={endPinDrag}
+                key={r.id}
                 onMouseEnter={() => prefetchThread(r.id)}
                 onClick={() => setOpenRoomId(r.id)}
                 onContextMenu={(e) => {
                   e.preventDefault();
                   setRoomMenu({ roomId: r.id, x: e.clientX, y: e.clientY });
                 }}
-                className={`group relative flex items-center gap-3 border-b border-border px-4 py-3 hover:bg-panel-alt cursor-pointer ${dragPinId === r.id ? 'opacity-40' : isEndedProject(r) ? 'opacity-60' : ''}`}
+                className={`group relative flex items-center gap-3 border-b border-border px-4 py-3 hover:bg-panel-alt cursor-pointer ${pinned ? 'bg-amber-50/60 dark:bg-amber-500/5' : ''}`}
               >
-                {dropHere && (
-                  <div className={`pointer-events-none absolute inset-x-0 h-0.5 bg-[#4ea8de] ${dropBelow ? 'bottom-0' : 'top-0'}`} />
-                )}
                 {/* 왼쪽 위 📌 — 누르면 상단 고정/해제. 고정한 방은 늘 보이고, 아니면 마우스를 올렸을 때만 */}
                 <button
                   type="button"
@@ -530,21 +269,19 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                 >
                   📌
                 </button>
-                <ListThumb room={r} me={me} meName={meName} otherId={otherId ?? null} display={display}>
+                <div className="relative shrink-0">
                   <span
-                    style={thumbCss(thumb)}
+                    style={{ background: r.color + '22', color: r.color }}
                     className="relative overflow-hidden grid h-9 w-9 place-items-center rounded-[0.625rem] text-[0.9375rem] font-bold"
                   >
-                    {isSelf ? '나' : isDirect ? display[0] : project ? project.label : '👥'}
-                    <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
-                    {!isDirect && !isSelf && <RoomAvatarPhoto url={r.photoUrl} />}
+                    {isDirect ? display[0] : '👥'}
+                    <ChatAvatarPhoto userId={isDirect ? otherId : null} />
                   </span>
                   {isDirect && <PresenceDot presence={otherPresence} size="sm" />}
-                </ListThumb>
+                </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <RoomTag room={r} />
                       <span className="truncate text-[0.78125rem] font-bold text-ink">{display}</span>
                       {isDirect && <BirthdayMark userId={otherId} />}
                       {isDirect && otherPresence && otherPresence.status !== 'OFFLINE' && (
@@ -555,10 +292,6 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                   </div>
                   <div className="mt-0.5 flex items-center justify-between gap-2">
                     <span className="truncate text-[0.71875rem] text-ink3">
-                      {people ? (
-                        <ProjectPeopleLine people={people} nameOf={projectSearch.nameOf} />
-                      ) : (
-                      <>
                       {isDirect && otherPresence?.message ? (
                         <span className="text-teal font-semibold mr-1">[{otherPresence.message}]</span>
                       ) : null}
@@ -573,8 +306,6 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                       ) : (
                         '대화 내용이 없습니다.'
                       )}
-                      </>
-                      )}
                     </span>
                     {n > 0 && (
                       <span className="grid h-[1rem] min-w-[1rem] shrink-0 place-items-center rounded-full bg-[#ff4d4f] px-1.5 text-[0.53125rem] font-extrabold text-white shadow-[0_0.125rem_0.375rem_rgba(255,77,79,0.3)] select-none">
@@ -583,26 +314,20 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                     )}
                   </div>
                 </div>
-                {!isSelf && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleHideRoom(r.id);
-                    }}
-                    title="대화방 숨기기"
-                    className="absolute right-2 top-2 hidden h-5 w-5 place-items-center rounded bg-black/5 text-ink3 hover:bg-black/10 group-hover:grid"
-                  >
-                    <X size={11} />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleHideRoom(r.id);
+                  }}
+                  title="대화방 숨기기"
+                  className="absolute right-2 top-2 hidden h-5 w-5 place-items-center rounded bg-black/5 text-ink3 hover:bg-black/10 group-hover:grid"
+                >
+                  <X size={11} />
+                </button>
               </div>
-              </Fragment>
             );
-          })}
-          {/* 접혀 있으면 맨 끝에 접는 줄만 */}
-          {endedFold.foldAt === endedFold.rows.length && <EndedFoldRow fold={endedFold} />}
-          </>
+          })
         )}
       </div>
       {roomMenu && createPortal(
@@ -624,65 +349,6 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             <span>📌</span>
             {pinnedIds.includes(roomMenu.roomId) ? '고정 해제' : '상단 고정'}
           </button>
-          {menuRoom && (unreadMap[menuRoom.id] ?? 0) > 0 && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                markRoomRead.mutate({ roomId: menuRoom.id, userId: me, since: menuRoom.joinedAt[me] });
-                setRoomMenu(null);
-              }}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
-            >
-              <span>✓</span>
-              읽음 처리
-            </button>
-          )}
-          {menuRoom && hasRoomInfo(menuRoom) && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setRoomMenu(null);
-                setInfoSwitch(false);
-                setInfoRoomId(menuRoom.id);
-              }}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
-            >
-              <span>⚙️</span>
-              방 정보
-            </button>
-          )}
-          {/* 종류 전환 — 방 정보 수정 화면을 종류가 바뀐 채로 연다(기업명·사업구분을 적고 저장) */}
-          {menuRoom && kindSwitchLabel(menuRoom, me, isAdmin) && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setRoomMenu(null);
-                setInfoSwitch(true);
-                setInfoRoomId(menuRoom.id);
-              }}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
-            >
-              <span>🔁</span>
-              {kindSwitchLabel(menuRoom, me, isAdmin)}
-            </button>
-          )}
-          {menuRoom && isProjectRoom(menuRoom) && roomInfoAccess(menuRoom, me, isAdmin).info && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setRoomMenu(null);
-                endProject.toggle(menuRoom);
-              }}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
-            >
-              <span>🏁</span>
-              {endProject.label(menuRoom)}
-            </button>
-          )}
           <button
             type="button"
             role="menuitem"
@@ -699,41 +365,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
         </div>,
         document.body,
       )}
-      {infoRoom && (
-        <EditRoomInfoModal key={`${infoRoom.id}:${infoSwitch}`} room={infoRoom} me={me} isAdmin={isAdmin} variant="dialog" switchKind={infoSwitch} onClose={() => setInfoRoomId(null)} />
-      )}
-      {ticketPane}
     </div>
-    </ProfileCardHost>
-  );
-}
-
-/**
- * 목록 썸네일 — 누르면 방을 여는 대신 명함을 띄운다(PC). 1:1은 상대, 나와의 채팅은 나, 단체방은 방 명함.
- * 명함 틀(ProfileCardHost) 안에서 그려야 해서 따로 둔다.
- */
-function ListThumb({ room, me, meName, otherId, display, children }: { room: ChatRoom; me: string; meName: string; otherId: string | null; display: string; children: ReactNode }) {
-  const openProfile = useOpenProfileCard();
-  const openRoomCard = useOpenRoomCard();
-  const isSelf = isSelfRoom(room);
-  const isDirect = room.type === 'direct';
-  const canOpen = isSelf || (isDirect ? !!otherId : hasRoomInfo(room));
-  // 명함이 없는 방(공지방 등)은 썸네일도 줄처럼 — 누르면 방이 열린다
-  if (!canOpen) return <div className="relative shrink-0">{children}</div>;
-  return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        if (isSelf) openProfile?.(me, e.currentTarget, meName);
-        else if (isDirect) { if (otherId) openProfile?.(otherId, e.currentTarget, display); }
-        else openRoomCard?.(room.id, e.currentTarget);
-      }}
-      title={isSelf ? '내 프로필' : isDirect ? `${display} 프로필` : '방 정보'}
-      className="relative shrink-0 cursor-pointer rounded-[0.625rem] hover:ring-2 hover:ring-[#4ea8de]/50"
-    >
-      {children}
-    </button>
   );
 }
 
@@ -744,9 +376,6 @@ function MessengerThread({
   isAdmin,
   users,
   onBack,
-  jumpTo,
-  onJumped,
-  ticketsButton,
 }: {
   room: ChatRoom;
   me: string;
@@ -754,46 +383,33 @@ function MessengerThread({
   isAdmin: boolean;
   users: any[];
   onBack: () => void;
-  /** 열자마자 이 메시지 자리로 간다(업무 창의 [대화에서 보기]) — 가고 나면 onJumped 로 알린다 */
-  jumpTo?: string | null;
-  onJumped?: () => void;
-  /** 머리의 [업무] 단추 — 창은 MessengerPanel 이 연다 */
-  ticketsButton?: ReactNode;
 }) {
   const displayName = getRoomDisplayName(room, me, users);
   const presenceMap = useAllUserPresences();
   const openProfile = useOpenProfileCard();
-  const openRoomCard = useOpenRoomCard();
   const { data: messages = [] } = useChatThread(room.id);
   const { data: rooms = [] } = useChatRooms(me);
   const markRead = useMarkRead();
   const leave = useLeaveRoom();
   const remove = useDeleteRoom();
-  // 방 정보(이름·종류·사진) — 방 목록 우클릭 메뉴와 같은 창·같은 규칙
-  const { rolesIn } = useProjectRoles();
-  const infoAccess = roomInfoAccess(room, me, isAdmin);
-  const [infoOpen, setInfoOpen] = useState(false);
+  const updateRoomName = useUpdateRoomName();
   const updateReactions = useUpdateMessageReactions(room.id);
   const deleteMessage = useDeleteMessage(room.id);
-  const deleteConfirm = useDeleteMessageConfirm();
   const handleDeleteMessage = async (msg: ChatMessage) => {
-    // 한 말풍선에 든 것(사진 여러 장·글+사진)은 함께 지운다
-    const now = new Date();
-    const own = bubbleMessagesOf(processedItems, msg)
-      .filter((m) => canDeleteMessage(m, me, now).allowed)
-      .map((m) => m.id);
-    const messageIds = own.length ? own : [msg.id];
-    // 업무로 등록된 메시지면 업무도 취소된다고 알린다
-    if (!(await confirmDialog(deleteConfirm(messageIds)))) return;
+    if (!window.confirm('이 메시지를 모든 참여자의 화면에서 삭제할까요?\n삭제하면 되돌릴 수 없습니다.')) return;
     try {
-      await deleteMessage.mutateAsync({ messageIds, actor: { id: me, name: meName } });
+      // 한 말풍선에 든 것(사진 여러 장·글+사진)은 함께 지운다
+      const now = new Date();
+      const ids = bubbleMessagesOf(processedItems, msg)
+        .filter((m) => canDeleteMessage(m, me, now).allowed)
+        .map((m) => m.id);
+      await deleteMessage.mutateAsync({ messageIds: ids.length ? ids : [msg.id], actor: { id: me, name: meName } });
     } catch (err) {
       window.alert(err instanceof Error ? err.message : '삭제에 실패했습니다.');
     }
   };
 
   const handleToggleEmoji = async (messageId: string, emoji: string) => {
-    if (isEndedProject(room)) return; // 종료된 과제방은 읽을 수만 있다
     const targetMsg = messages.find((m) => m.id === messageId);
     if (!targetMsg) return;
 
@@ -851,16 +467,27 @@ function MessengerThread({
     };
   }, [activeMenu]);
 
+  const handleRenameRoom = async () => {
+    if (room.createdBy !== me) {
+      window.alert("채팅방을 생성한 사람만 이름을 변경할 수 있습니다.");
+      return;
+    }
+    const newName = window.prompt("새로운 대화방 이름을 입력하세요:", room.name);
+    if (!newName || !newName.trim() || newName === room.name) return;
+    try {
+      await updateRoomName.mutateAsync({ roomId: room.id, name: newName.trim(), userName: meName });
+    } catch (e) {
+      window.alert("방 이름 변경에 실패했습니다.");
+    }
+  };
+
   /** saveAll: 메시지 하나의 사진들을 연 것 — 창에 '전체 저장'(방 전체 사진함에서 연 것은 아님) */
   const [viewer, setViewer] = useState<{ attachments: Attachment[]; initialIdx: number; saveAll?: boolean } | null>(null);
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   /** 입력창(PC·모바일 공용) — 끌어놓기·붙여넣기 파일을 넘긴다 */
   const composerRef = useRef<ChatComposerHandle>(null);
-  // 종료된 과제방은 읽을 수만 있다 — 입력창 자리에 안내와 [다시 진행 중으로]
-  const ended = isEndedProject(room);
-  const endProject = useEndProject({ id: me, name: meName, isAdmin });
-  const readonly = room.type === 'notice' || ended;
+  const readonly = room.type === 'notice';
 
   const handleScroll = () => {
     const el = scrollRef.current;
@@ -899,17 +526,8 @@ function MessengerThread({
     el.classList.add('chat-jump-highlight');
     window.setTimeout(() => el.classList.remove('chat-jump-highlight'), 1800);
   }, [reveal]);
-  useEffect(() => {
-    if (!jumpTo) return;
-    onJumped?.();
-    void jumpToMessage(jumpTo);
-  }, [jumpTo, onJumped, jumpToMessage]);
 
   const [showFileBox, setShowFileBox] = useState(false);
-  /** 업무로 등록할 메시지 — 메시지 메뉴의 [업무로 등록] */
-  const [ticketFor, setTicketFor] = useState<ChatMessage | null>(null);
-  /** 고칠 업무 — 내가 보낸 업무 메시지 메뉴의 [업무 수정](업무 창의 수정과 같은 창) */
-  const [ticketEdit, setTicketEdit] = useState<ChatTicket | null>(null);
   /** 파일함 — 안 받은 옛 메시지의 파일까지(열었을 때 서버에서 받는다. 받기 전엔 받아 둔 것으로) */
   const { data: fileMessages } = useRoomFiles(room.id, showFileBox);
 
@@ -918,30 +536,25 @@ function MessengerThread({
 
   const [showMemberList, setShowMemberList] = useState(false);
   /** 참여자 목록에서 케밥 메뉴가 열린 사람, 내보내기 확인 단계 */
-  const [memberMenu, setMemberMenu] = useState<MemberMenuAnchor | null>(null);
-  /** 케밥 메뉴에서 내보내기를 한 번 더 확인받는 중 */
-  const [confirming, setConfirming] = useState<'kick' | null>(null);
+  const [memberMenu, setMemberMenu] = useState<string | null>(null);
+  const [confirmKick, setConfirmKick] = useState(false);
   const closeMemberList = () => {
     setShowMemberList(false);
     setMemberMenu(null);
-    setConfirming(null);
+    setConfirmKick(false);
   };
   const kick = useKickMember();
-  const roles = rolesIn(room);
-  /** 그 사람을 내보낼 수 있는지 — 대화방에 "○○님이 △△님을 내보냈습니다" 로 남는다 */
-  const canKick = (targetId: string) => canKickMember(room, me, isAdmin, targetId);
-  const closeMemberMenu = () => {
-    setMemberMenu(null);
-    setConfirming(null);
-  };
+  /** 단체방·부서방에서 내보내기 — 참여자 누구나. 방 안 시스템 메시지로 기록된다. */
+  const canKick = room.type === 'group' || room.type === 'dept';
   const onKick = async (targetId: string, targetName: string) => {
     if (kick.isPending) return;
     // 확인은 케밥 메뉴 안에서 한 번 더 받는다
     try {
-      await kick.mutateAsync({ roomId: room.id, targetId, targetName, kicker: { id: me, name: meName, isAdmin } });
-      closeMemberMenu();
-    } catch (e) {
-      window.alert(`내보내지 못했습니다: ${(e as Error)?.message || e}`);
+      await kick.mutateAsync({ roomId: room.id, targetId, targetName, kickerName: meName });
+      setMemberMenu(null);
+      setConfirmKick(false);
+    } catch {
+      window.alert('내보내는 중 오류가 발생했습니다.');
     }
   };
   /** @멘션 후보 — 이 방 참여자(나 제외) */
@@ -954,36 +567,29 @@ function MessengerThread({
         .map((u) => ({ id: u.id, name: u.name, position: u.position, dept: u.dept })),
     [room.members, users, me],
   );
-  // 방 명함과 같은 순서 — 나 → 본부장·총괄PL·PL·개발PL → 이름 순
-  const memberDetails = orderMembers(
-    room.members.map((mId) => users.find((u) => u.id === mId)).filter((u): u is NonNullable<typeof u> => Boolean(u)),
-    me,
-    roles,
-  );
+  const memberDetails = useMemo(() => {
+    return room.members
+      .map((mId) => users.find((u) => u.id === mId))
+      .filter(Boolean)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [room.members, users]);
 
   const [isDragging, setIsDragging] = useState(false);
-  /** 수정 창이 열려 있으면 그 창의 파일 넣기 — 끌어놓은 파일을 입력창이 아니라 수정 중인 메시지에 넣는다 */
-  const editAttachRef = useRef<EditAttach | null>(null);
   const handleDragOver = (e: React.DragEvent) => {
+    if (readonly) return;
     e.preventDefault();
     e.stopPropagation();
-    // 읽기만 하는 방(공지·종료된 과제) — 받지 않는다고 알려 둔다. 안 그러면 놓은 파일을 브라우저가 열어 화면을 떠난다
-    if (readonly) {
-      e.dataTransfer.dropEffect = 'none';
-      return;
-    }
     setIsDragging(true);
   };
 
   const handleDrop = async (e: React.DragEvent) => {
+    if (readonly) return;
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
-    if (readonly) return;
 
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      if (editAttachRef.current) editAttachRef.current(e.dataTransfer.files);
-      else composerRef.current?.attachFiles(e.dataTransfer.files);
+      composerRef.current?.attachFiles(e.dataTransfer.files);
     }
   };
 
@@ -992,25 +598,24 @@ function MessengerThread({
 
   const processedItems = useMemo(() => processMessageBundles(filteredMessages), [filteredMessages]);
 
-  const canLeave = isGroupLike(room.type) || room.type === 'dept';
-  const showRoomInfo = hasRoomInfo(room);
+  const canLeave = room.type === 'group' || room.type === 'dept';
   // 부서방은 부서가 있는 한 유지 — 관리자도 삭제하지 않는다(부서 삭제 시 일반 단체방으로 전환).
-  const canDelete = isAdmin && room.type !== 'dept' && !isSelfRoom(room);
+  const canDelete = isAdmin && room.type !== 'dept';
 
   const onLeave = async () => {
     if (leave.isPending) return;
-    if (!(await confirmDialog(`'${room.name}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`))) return;
+    if (!window.confirm(`'${room.name}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`)) return;
     await leave.mutateAsync({ roomId: room.id, userId: me, userName: meName });
     onBack();
   };
   const onDelete = async () => {
     if (remove.isPending) return;
-    if (!(await confirmDialog(`'${room.name}' 방을 삭제하시겠어요?\n목록에서 숨겨지지만 대화 내용은 보존되어 관리자가 조회할 수 있습니다.`))) return;
+    if (!window.confirm(`'${room.name}' 방을 삭제하시겠어요?\n목록에서 숨겨지지만 대화 내용은 보존되어 관리자가 조회할 수 있습니다.`)) return;
     await remove.mutateAsync({ roomId: room.id, adminId: me, adminName: meName });
     onBack();
   };
-  const onDeleteDirect = async () => {
-    if (!(await confirmDialog('이 대화방을 목록에서 숨길까요?\n(새 메시지가 오면 다시 보입니다.)'))) return;
+  const onDeleteDirect = () => {
+    if (!window.confirm('채팅방을 목록에서 삭제하시겠어요?\n(새로운 대화를 시작하면 이전 대화가 다시 표시됩니다.)')) return;
     hideRoom(me, room.id);
     onBack();
   };
@@ -1018,16 +623,15 @@ function MessengerThread({
   // 읽음 처리 — 들어올 때뿐 아니라 방을 열어 둔 동안 새로 온 메시지도(안 그러면 보낸 사람 쪽 숫자가 안 줄어든다)
   // 다른 창·탭을 보는 동안은 읽음으로 치지 않는다 — 돌아오면 그때 읽음 처리(windowActive 가 바뀌며 다시 돈다)
   const windowActive = useWindowActive();
-  const joinedSince = room.joinedAt[me];
-  const myUnreadCount = useMemo(() => messages.filter((m) => isUnreadFor(m, me, joinedSince)).length, [messages, me, joinedSince]);
+  const myUnreadCount = useMemo(() => messages.filter((m) => m.senderId !== me && !m.readBy.includes(me)).length, [messages, me]);
   // 서버가 세는 이 방 안 읽음 — 불러온 최근 메시지 밖(오래된 메시지)에 안 읽은 게 남아 있어도 읽음 처리를 돌린다.
   // (화면에 불러온 메시지만 보면, 오래된 안 읽음은 들어가도 영영 안 사라졌다)
   const { data: unreadMap = {} } = useUnreadCounts(me);
   const serverUnread = unreadMap[room.id] ?? 0;
   useEffect(() => {
-    if (windowActive && (myUnreadCount > 0 || serverUnread > 0)) markRead.mutate({ roomId: room.id, userId: me, since: joinedSince });
+    if (windowActive && (myUnreadCount > 0 || serverUnread > 0)) markRead.mutate({ roomId: room.id, userId: me });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [myUnreadCount, serverUnread, room.id, me, windowActive, joinedSince]);
+  }, [myUnreadCount, serverUnread, room.id, me, windowActive]);
 
   useEffect(() => {
     if (prevRoomIdRef.current !== room.id) {
@@ -1097,8 +701,7 @@ function MessengerThread({
     if (imageFiles.length > 0) {
       e.preventDefault();
       e.stopPropagation();
-      if (editAttachRef.current) editAttachRef.current(imageFiles);
-      else composerRef.current?.attachFiles(imageFiles);
+      composerRef.current?.attachFiles(imageFiles);
     }
   };
 
@@ -1128,33 +731,27 @@ function MessengerThread({
           className="absolute inset-0 z-[60] flex flex-col items-center justify-center bg-[#f2f8fc]/95 backdrop-blur-xs border-2 border-dashed border-amber m-2 rounded-2xl"
         >
           <Download size={32} className="text-amber mb-2" />
-          <div className="text-[0.8125rem] font-extrabold text-[#1c2536]">{editingMsgId ? '여기에 파일을 놓아 수정 중인 메시지에 넣기' : '여기에 파일을 놓아 전송'}</div>
+          <div className="text-[0.8125rem] font-extrabold text-[#1c2536]">여기에 파일을 놓아 전송</div>
           <div className="text-[0.65625rem] text-ink3 mt-1">최대 {Math.floor(MAX_ATTACHMENT_BYTES / 1024 / 1024)}MB</div>
         </div>
       )}
 
       {(() => {
         const isDirect = room.type === 'direct';
-        const isSelf = isSelfRoom(room);
         const otherId = isDirect ? room.members.find((m) => m !== me) : null;
         const otherPresence = otherId ? presenceMap[otherId] : null;
-        // 과제방은 기업명 첫 글자, 다른 단체방은 👥
-        const headerAvatar = roomAvatar(room);
-        const headerThumb = roomThumbStyle(room, me);
 
         return (
           <div className="relative flex shrink-0 items-center gap-2.5 border-b border-border bg-panel px-2.5 py-2.5">
             {/* 참여자 목록 — 머리 아래에 가볍게 뜨는 창. 바깥을 누르면 닫힌다 */}
-            {showMemberList && !isDirect && !isSelf && (
+            {showMemberList && !isDirect && (
               <>
                 <div className="fixed inset-0 z-20" onClick={closeMemberList} />
-                {/* 목록을 굴리면 메뉴는 닫는다 — 메뉴는 목록 밖(화면 기준)에 떠 있어 따라 움직이지 않는다 */}
-                <div onScroll={() => setMemberMenu(null)} className="absolute left-2 right-2 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-border bg-panel p-2 shadow-lg">
+                <div className="absolute left-2 right-2 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-border bg-panel p-2 shadow-lg">
                   <div className="px-1.5 pb-1.5 text-[0.6875rem] font-bold text-ink2">참여자 {memberDetails.length}</div>
                   {memberDetails.map((m) => {
                     const p = presenceMap[m.id];
-                    const menuOpenHere = memberMenu?.id === m.id;
-                    const kickable = canKick(m.id);
+                    const menuOpenHere = memberMenu === m.id;
                     return (
                       <div key={m.id} className="relative flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-[0.71875rem] hover:bg-panel-alt/60">
                         <button
@@ -1171,23 +768,18 @@ function MessengerThread({
                             </span>
                             <PresenceDot presence={p} size="sm" />
                           </div>
-                          {m.id === me && <MeTag />}
-                          <span className="flex min-w-0 items-center">
-                            <span className="font-semibold text-ink truncate">{m.name}</span>
-                            <RoleTag role={roles[m.id]} />
-                          </span>
+                          <span className="font-semibold text-ink truncate">{m.name}</span>
                           <BirthdayMark userId={m.id} />
                           <span className="truncate text-[0.625rem] text-ink3">{m.position ?? ''}{m.dept ? ` · ${m.dept}` : ''}</span>
                         </button>
                         <div className="flex shrink-0 items-center gap-1">
                           {p && <PresenceBadge presence={p} showMessage={false} size="xs" />}
-                          {kickable && (
+                          {canKick && m.id !== me && (
                             <button
                               type="button"
-                              onClick={(e) => {
-                                const r = e.currentTarget.getBoundingClientRect();
-                                setMemberMenu(menuOpenHere ? null : { id: m.id, right: r.right, top: r.top, bottom: r.bottom });
-                                setConfirming(null);
+                              onClick={() => {
+                                setMemberMenu(menuOpenHere ? null : m.id);
+                                setConfirmKick(false);
                               }}
                               aria-label={`${m.name} 더보기`}
                               className="grid h-6 w-6 place-items-center rounded-md text-ink3 hover:bg-panel-alt hover:text-ink"
@@ -1197,17 +789,21 @@ function MessengerThread({
                           )}
                         </div>
                         {/* 케밥 메뉴 — 내보내기는 한 번 더 확인 */}
-                        {menuOpenHere && memberMenu && (
-                          <MemberMenuLayer anchor={memberMenu}>
-                            {!confirming ? (
-                              <button type="button" onClick={() => setConfirming('kick')} className="block w-full rounded-md px-2.5 py-1.5 text-left text-[0.75rem] text-danger hover:bg-panel-alt">
+                        {menuOpenHere && (
+                          <div className="absolute right-1 top-full z-10 mt-0.5 w-44 rounded-lg border border-border bg-panel p-1 shadow-lg">
+                            {!confirmKick ? (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmKick(true)}
+                                className="block w-full rounded-md px-2.5 py-1.5 text-left text-[0.75rem] text-danger hover:bg-panel-alt"
+                              >
                                 내보내기
                               </button>
                             ) : (
                               <div className="px-2 py-1.5">
-                                <div className="text-[0.71875rem] text-ink">{`${m.name}님을 내보낼까요?`}</div>
+                                <div className="text-[0.71875rem] text-ink">{m.name}님을 내보낼까요?</div>
                                 <div className="mt-1.5 flex justify-end gap-1">
-                                  <button type="button" onClick={closeMemberMenu} className="rounded-md px-2 py-1 text-[0.6875rem] text-ink2 hover:bg-panel-alt">
+                                  <button type="button" onClick={() => setMemberMenu(null)} className="rounded-md px-2 py-1 text-[0.6875rem] text-ink2 hover:bg-panel-alt">
                                     취소
                                   </button>
                                   <button
@@ -1221,7 +817,7 @@ function MessengerThread({
                                 </div>
                               </div>
                             )}
-                          </MemberMenuLayer>
+                          </div>
                         )}
                       </div>
                     );
@@ -1231,46 +827,40 @@ function MessengerThread({
             )}
             <button onClick={onBack} title="목록" className="grid h-7 w-7 place-items-center rounded-lg text-[1rem] text-ink2 hover:bg-panel-alt">←</button>
             <div className="relative shrink-0">
-              {/* 방 사진 — 단체방은 방 명함, 1:1은 상대 명함, 나와의 채팅은 내 명함(참여자 목록은 'N명 ▼') */}
+              {/* 방 사진 — 단체방은 참여자 목록 열고 닫기, 1:1은 상대 명함 */}
               <button
                 type="button"
                 onClick={(e) => {
-                  if (isSelf) openProfile?.(me, e.currentTarget, meName);
-                  else if (hasRoomInfo(room)) openRoomCard?.(room.id, e.currentTarget, { inRoom: true });
-                  else if (!isDirect) setShowMemberList((prev) => !prev); // 공지방 등 — 예전처럼 참여자 목록
+                  if (!isDirect) setShowMemberList((prev) => !prev);
                   else if (otherId) openProfile?.(otherId, e.currentTarget, displayName);
                 }}
-                title={isSelf ? '내 프로필' : isDirect ? `${displayName} 프로필` : hasRoomInfo(room) ? '방 정보' : '참여자 목록 보기'}
+                title={isDirect ? `${displayName} 프로필` : showMemberList ? '참여자 목록 닫기' : '참여자 목록 보기'}
                 className="relative overflow-hidden grid h-8 w-8 cursor-pointer place-items-center rounded-[0.625rem] text-[0.875rem] font-bold hover:ring-2 hover:ring-[#4ea8de]/50"
-                style={thumbCss(headerThumb)}
+                style={{ background: room.color + '22', color: room.color }}
               >
-                {isSelf ? '나' : isDirect ? displayName[0] : headerAvatar.label}
-                <ChatAvatarPhoto userId={isDirect ? otherId : isSelf ? me : null} />
-                {!isDirect && !isSelf && <RoomAvatarPhoto url={room.photoUrl} />}
+                {isDirect ? displayName[0] : '👥'}
+                <ChatAvatarPhoto userId={isDirect ? otherId : null} />
               </button>
               {isDirect && <PresenceDot presence={otherPresence} size="md" />}
             </div>
             <div className="min-w-0 flex-1 ml-0.5">
               <div className="flex items-center gap-1.5 min-w-0">
-                <RoomTag room={room} />
                 <span className="truncate text-[0.78125rem] font-bold text-ink">{displayName}</span>
                 {isDirect && <BirthdayMark userId={otherId} />}
                 {isDirect && otherPresence && (
                   <PresenceBadge presence={otherPresence} showMessage={false} size="xs" />
                 )}
-                {showRoomInfo && canEditRoomInfo(infoAccess) && (
+                {room.type === 'group' && room.createdBy === me && (
                   <button
-                    onClick={() => setInfoOpen(true)}
-                    title="방 정보"
+                    onClick={handleRenameRoom}
+                    title="대화방 이름 변경"
                     className="opacity-60 hover:opacity-100 hover:text-teal transition-all shrink-0 cursor-pointer p-0.5"
                   >
                     <Pencil size={11} />
                   </button>
                 )}
               </div>
-              {isSelf ? (
-                <div className="text-[0.625rem] text-ink3">나만 보는 대화방</div>
-              ) : room.type !== 'direct' ? (
+              {room.type !== 'direct' ? (
                 <button
                   onClick={() => setShowMemberList((prev) => !prev)}
                   className="text-[0.625rem] text-ink3 hover:text-teal font-semibold hover:underline transition-colors flex items-center gap-0.5"
@@ -1283,9 +873,6 @@ function MessengerThread({
                 </div>
               ) : null}
             </div>
-            {/* 오른쪽 단추 묶음 — 서로 붙여 두어 방 이름 자리를 넓힌다 */}
-            <div className="flex shrink-0 items-center">
-            {!isSelf && ticketsButton}
             <button
               onClick={() => {
                 setShowSearch((prev) => !prev);
@@ -1305,24 +892,16 @@ function MessengerThread({
             >
               📁
             </button>
-            {(isGroupLike(room.type) || room.type === 'dept') && (
-              <button onClick={() => setInviting(true)} title="참여자 초대" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[1.0625rem] leading-none text-ink2 hover:bg-panel-alt">＋</button>
+            {(room.type === 'group' || room.type === 'dept') && (
+              <button onClick={() => setInviting(true)} title="멤버 초대" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[1.0625rem] leading-none text-ink2 hover:bg-panel-alt">＋</button>
             )}
-            {(canLeave || canDelete || showRoomInfo || room.type === 'direct') && (
+            {(canLeave || canDelete || room.type === 'direct') && (
               <div className="relative shrink-0">
                 <button onClick={() => setMenuOpen((v) => !v)} title="더보기" className="grid h-7 w-7 place-items-center rounded-lg text-[1rem] leading-none text-ink2 hover:bg-panel-alt">⋮</button>
                 {menuOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
                     <div className="absolute right-0 top-8 z-20 w-32 overflow-hidden rounded-lg border border-border bg-panel py-1 shadow-lg">
-                      {showRoomInfo && (
-                        <button onClick={() => { setMenuOpen(false); setInfoOpen(true); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-ink hover:bg-panel-alt">
-                          방 정보
-                        </button>
-                      )}
-                      {isProjectRoom(room) && infoAccess.info && (
-                        <button onClick={() => { setMenuOpen(false); endProject.toggle(room); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-ink hover:bg-panel-alt">{endProject.label(room)}</button>
-                      )}
                       {canLeave && (
                         <button onClick={() => { setMenuOpen(false); onLeave(); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-ink hover:bg-panel-alt">방 나가기</button>
                       )}
@@ -1330,19 +909,16 @@ function MessengerThread({
                         <button onClick={() => { setMenuOpen(false); onDelete(); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-danger hover:bg-panel-alt">방 삭제</button>
                       )}
                       {room.type === 'direct' && (
-                        <button onClick={() => { setMenuOpen(false); onDeleteDirect(); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-danger hover:bg-panel-alt">대화방 숨기기</button>
+                        <button onClick={() => { setMenuOpen(false); onDeleteDirect(); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-danger hover:bg-panel-alt">채팅방 삭제</button>
                       )}
                     </div>
                   </>
                 )}
               </div>
             )}
-            </div>
           </div>
         );
       })()}
-
-      {room.type === 'project' && <ProjectInfoBar room={room} me={me} onOpenInfo={() => setInfoOpen(true)} />}
 
       {showSearch && (
         <div className="shrink-0 border-b border-border bg-panel px-4 py-2 flex items-center gap-2">
@@ -1388,7 +964,7 @@ function MessengerThread({
         </div>
       )}
 
-      <div ref={scrollRef} onScroll={handleScroll} className="content-scroll flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
+      <div ref={scrollRef} onScroll={handleScroll} className="menu-scroll flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
         {nav.loadingOlder && <div className="py-2 text-center text-[0.65625rem] text-ink3">이전 대화를 불러오는 중…</div>}
         {processedItems.length === 0 && (
           <div className="py-12 text-center text-[0.71875rem] text-ink3">{searchQuery ? '검색된 메시지가 없습니다' : '대화 내용이 없습니다'}</div>
@@ -1459,11 +1035,9 @@ function MessengerThread({
                     <CompositeMessageBubble
                       item={item}
                       me={me}
-                      group={isGroupLike(room.type)}
-                      roomMembers={audienceOf(room, m)}
-                      role={roles[m.senderId ?? '']}
+                      group={room.type === 'group'}
+                      roomMembers={room.members}
                       onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
-                      locked={ended}
                       onReply={setReplyTo}
                       onJumpToMessage={jumpToMessage}
                       onToggleEmoji={handleToggleEmoji}
@@ -1483,18 +1057,14 @@ function MessengerThread({
                   <MessageBubble
                     m={m}
                     me={me}
-                    group={isGroupLike(room.type)}
-                    roomMembers={audienceOf(room, m)}
-                    role={roles[m.senderId ?? '']}
+                    group={room.type === 'group'}
+                    roomMembers={room.members}
                     // 서식 메시지는 본문 속 사진들을 함께 넘긴다 — 넘겨 보기·전체 저장(휴대폰과 같게)
                     onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
-                    locked={ended}
                     onReply={setReplyTo}
-                    onRegisterTicket={isSelfRoom(room) || ended ? undefined : setTicketFor}
                     onJumpToMessage={jumpToMessage}
                     isEditing={editingMsgId === m.id}
                     mentionMembers={mentionCandidates}
-                    editAttachRef={editAttachRef}
                     onStartEdit={() => setEditingMsgId(m.id)}
                     onCancelEdit={() => setEditingMsgId(null)}
                     onToggleEmoji={handleToggleEmoji}
@@ -1515,7 +1085,7 @@ function MessengerThread({
             </div>
           );
         })}
-        {!searchQuery && <OutboxBubbles roomId={room.id} me={me} noRetry={ended} />}
+        {!searchQuery && <OutboxBubbles roomId={room.id} me={me} />}
         {filteredMessages.length === 0 && searchQuery && (
           <div className="py-12 text-center text-[0.71875rem] text-ink3">검색된 메시지가 없습니다</div>
         )}
@@ -1537,9 +1107,7 @@ function MessengerThread({
       </div>
 
 
-      {ended ? (
-        infoAccess.info ? <EndedComposerNotice onReopen={() => endProject.toggle(room)} pending={endProject.pending} /> : <div className="shrink-0 border-t border-border bg-panel-alt px-4 py-3 text-center text-[0.6875rem] text-ink3">종료된 과제방입니다</div>
-      ) : readonly ? (
+      {readonly ? (
         <div className="shrink-0 border-t border-border bg-panel-alt px-4 py-3 text-center text-[0.6875rem] text-ink3">공지 전용 방입니다</div>
       ) : (
         <ChatComposer
@@ -1557,20 +1125,15 @@ function MessengerThread({
       )}
       {/* 사진 크게 보기 — 대화 화면 바깥에 둔다(안에 두면 파일함을 연 동안엔 그려지지 않아, 파일함을 닫아야 사진이 떴다) */}
       {viewer && <ImageViewer attachments={viewer.attachments} initialIdx={viewer.initialIdx} saveAll={viewer.saveAll} onClose={() => setViewer(null)} />}
-      {ticketFor && <TicketRegisterModal message={ticketFor} room={room} me={me} meName={meName} variant="dialog" onClose={() => setTicketFor(null)} />}
-      {ticketEdit && <TicketRegisterModal ticket={ticketEdit} room={room} me={me} meName={meName} variant="dialog" onClose={() => setTicketEdit(null)} />}
       {activeMenu && (
         <MessageContextMenuPortal
           activeMenu={activeMenu}
           me={me}
-          locked={ended}
           onClose={() => setActiveMenu(null)}
           onToggleEmoji={handleToggleEmoji}
           onReply={(msg) => setReplyTo(msg)}
           onForward={(msg) => setForwardMessage(msg)}
           onStartEdit={(msgId) => setEditingMsgId(msgId)}
-          onRegisterTicket={isSelfRoom(room) ? undefined : setTicketFor}
-          onEditTicket={setTicketEdit}
           onDownload={(att) => downloadAttachment(att)}
           onDelete={(msg) => void handleDeleteMessage(msg)}
           onShowReadStatus={(msg) => setReadStatusMsgId(msg.id)}
@@ -1579,7 +1142,7 @@ function MessengerThread({
       {readStatusMsg && (
         <ReadStatusDialog
           message={readStatusMsg}
-          roomMembers={audienceOf(room, readStatusMsg)}
+          roomMembers={room.members}
           me={me}
           meName={meName}
           onClose={() => setReadStatusMsgId(null)}
@@ -1603,9 +1166,6 @@ function MessengerThread({
           }}
         />,
         document.body
-      )}
-      {infoOpen && (
-        <EditRoomInfoModal room={room} me={me} isAdmin={isAdmin} variant="dialog" onClose={() => setInfoOpen(false)} />
       )}
     </div>
   );
@@ -1662,53 +1222,27 @@ function ReadStatusDialog({
 function MessageContextMenuPortal({
   activeMenu,
   me,
-  locked = false,
   onClose,
   onToggleEmoji,
   onReply,
   onForward,
   onStartEdit,
-  onRegisterTicket,
-  onEditTicket,
   onDownload,
   onDelete,
   onShowReadStatus,
 }: {
   activeMenu: { m: ChatMessage; x: number; y: number; mine: boolean };
   me: string;
-  /** 읽을 수만 있는 방(종료된 과제) — 반응·답장·수정·업무·삭제를 빼고 복사·전달·읽음 확인·다운로드만 둔다 */
-  locked?: boolean;
   onClose: () => void;
   onToggleEmoji: (msgId: string, emoji: string) => void;
   onReply: (m: ChatMessage) => void;
   onForward: (m: ChatMessage) => void;
   onStartEdit: (msgId: string) => void;
-  /** [업무로 등록] — 내가 보낸 메시지에만, 아직 업무가 아닐 때만 보인다. 없으면(나와의 채팅) 메뉴에 두지 않는다 */
-  onRegisterTicket?: (m: ChatMessage) => void;
-  /** [업무 수정] — 내가 보낸, 끝나지 않은 업무의 메시지에만 */
-  onEditTicket: (t: ChatTicket) => void;
   onDownload: (att: Attachment) => void;
   onDelete: (m: ChatMessage) => void;
   onShowReadStatus: (m: ChatMessage) => void;
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
-  const ticket = useTicketOfMessage(activeMenu.m.id);
-  const ticketButton =
-    onRegisterTicket && !ticket && !registerBlock(activeMenu.m, me) ? (
-      <button
-        onClick={() => { onClose(); onRegisterTicket(activeMenu.m); }}
-        className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors text-[#2279ac] cursor-pointer"
-      >
-        업무로 등록
-      </button>
-    ) : ticket && ticket.issuerId === me && isOpenTicket(ticket) ? (
-      <button
-        onClick={() => { onClose(); onEditTicket(ticket); }}
-        className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors text-[#2279ac] cursor-pointer"
-      >
-        업무 수정
-      </button>
-    ) : null;
   const readStatusButton = (
     <button
       onClick={() => onShowReadStatus(activeMenu.m)}
@@ -1719,7 +1253,7 @@ function MessageContextMenuPortal({
   );
   // 삭제 가능 여부는 공용 규칙 하나로 판단(본인·24시간·일반/사진/파일)
   const canDelete = canDeleteMessage(activeMenu.m, me, new Date()).allowed;
-  const deleteButton = canDelete && !locked ? (
+  const deleteButton = canDelete ? (
     <button
       onClick={() => { onClose(); onDelete(activeMenu.m); }}
       className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors text-danger cursor-pointer"
@@ -1772,7 +1306,7 @@ function MessageContextMenuPortal({
       onClick={onClose}
     >
       {/* 이모지 리액션 단축 5종 */}
-      <div className={`flex items-center justify-around border-b border-border/40 px-2 py-1 bg-panel-alt/30 ${locked ? 'hidden' : ''}`} onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center justify-around border-b border-border/40 px-2 py-1 bg-panel-alt/30" onClick={(e) => e.stopPropagation()}>
         {['👍', '❤️', '😄', '😮', '😢'].map((emoji) => {
           const list = (activeMenu.m.reactions as Record<string, string[]> | undefined)?.[emoji] ?? [];
           const active = list.includes(me);
@@ -1802,14 +1336,12 @@ function MessageContextMenuPortal({
           >
             메시지 복사
           </button>
-          {!locked && (
-            <button
-              onClick={() => onReply(activeMenu.m)}
-              className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
-            >
-              답장
-            </button>
-          )}
+          <button
+            onClick={() => onReply(activeMenu.m)}
+            className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
+          >
+            답장
+          </button>
           <button
             onClick={() => onForward(activeMenu.m)}
             className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
@@ -1817,7 +1349,7 @@ function MessageContextMenuPortal({
             전달
           </button>
           {readStatusButton}
-          {activeMenu.mine && !locked && (
+          {activeMenu.mine && (
             <button
               onClick={() => onStartEdit(activeMenu.m.id)}
               className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors text-teal cursor-pointer"
@@ -1825,19 +1357,16 @@ function MessageContextMenuPortal({
               수정
             </button>
           )}
-          {!locked && ticketButton}
           {deleteButton}
         </>
       ) : (
         <>
-          {!locked && (
-            <button
-              onClick={() => onReply(activeMenu.m)}
-              className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
-            >
-              답장
-            </button>
-          )}
+          <button
+            onClick={() => onReply(activeMenu.m)}
+            className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
+          >
+            답장
+          </button>
           <button
             onClick={() => onForward(activeMenu.m)}
             className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors cursor-pointer"
@@ -1853,7 +1382,6 @@ function MessageContextMenuPortal({
               다운로드
             </button>
           )}
-          {!locked && ticketButton}
           {deleteButton}
         </>
       )}
@@ -1867,9 +1395,7 @@ function CompositeMessageBubble({
   me,
   group,
   roomMembers,
-  role,
   onOpenImage,
-  locked = false,
   onReply,
   onJumpToMessage,
   onContextMenu,
@@ -1882,11 +1408,7 @@ function CompositeMessageBubble({
   me: string;
   group: boolean;
   roomMembers: string[];
-  /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
-  role: RoomRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
-  /** 읽을 수만 있는 방(종료된 과제) — 답장·업무·반응 단추를 숨긴다 */
-  locked?: boolean;
   onReply: (m: ChatMessage) => void;
   onJumpToMessage?: (messageId: string) => void;
   onContextMenu: (e: React.MouseEvent) => void;
@@ -1957,7 +1479,6 @@ function CompositeMessageBubble({
               className="mb-0.5 block cursor-pointer text-[0.625rem] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
             >
               {m.senderName}
-              <RoleTag role={role} />
             </button>
           )}
           {m.replyTo && (
@@ -1988,7 +1509,7 @@ function CompositeMessageBubble({
               onContextMenu={onContextMenu}
             />
             {bubbleMeta}
-            <div className={`flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 ${locked ? 'hidden' : ''}`}>
+            <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
               <button
                 onClick={() => onReply(m)}
                 title="답글"
@@ -1999,14 +1520,13 @@ function CompositeMessageBubble({
             </div>
           </div>
           {m.reactions && Object.keys(m.reactions as Record<string, string[]>).length > 0 && (
-            <div data-reactions className={`mt-1 flex flex-wrap gap-1 [[data-ticket-mark]+&]:mb-3 ${mine ? 'justify-end' : 'justify-start'}`}>
+            <div className={`mt-1 flex flex-wrap gap-1 ${mine ? 'justify-end' : 'justify-start'}`}>
               {Object.entries(m.reactions as Record<string, string[]>).map(([emoji, uids]) => {
                 if (!uids || uids.length === 0) return null;
                 const active = uids.includes(me);
                 return (
                   <button
                     key={emoji}
-                    disabled={locked}
                     onClick={() => onToggleEmoji?.(m.id, emoji)}
                     className="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[0.59375rem] font-bold shadow-3xs transition-all hover:scale-105"
                     style={active
@@ -2038,15 +1558,11 @@ function MessageBubble({
   me,
   group,
   roomMembers,
-  role,
   onOpenImage,
-  locked = false,
   onReply,
-  onRegisterTicket,
   onJumpToMessage,
   isEditing,
   mentionMembers,
-  editAttachRef,
   onStartEdit: _onStartEdit,
   onCancelEdit,
   onContextMenu,
@@ -2061,20 +1577,13 @@ function MessageBubble({
   me: string;
   group: boolean;
   roomMembers: string[];
-  /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
-  role: RoomRole | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
-  /** 읽을 수만 있는 방(종료된 과제) — 답장·업무·반응 단추를 숨긴다 */
-  locked?: boolean;
   onReply: (m: ChatMessage) => void;
-  /** 말풍선 옆 [업무로 등록] 단추 — 없으면(나와의 채팅) 두지 않는다 */
-  onRegisterTicket?: (m: ChatMessage) => void;
   /** 답장 인용 클릭 → 원본 메시지로 이동 */
   onJumpToMessage?: (messageId: string) => void;
   isEditing: boolean;
   /** 수정 창의 @멘션 후보 — 입력창과 같게 */
   mentionMembers?: MentionCandidate[];
-  editAttachRef?: MutableRefObject<EditAttach | null>;
   onStartEdit: () => void;
   onCancelEdit: () => void;
   onContextMenu: (e: React.MouseEvent) => void;
@@ -2121,11 +1630,11 @@ function MessageBubble({
   let body: ReactNode;
   if (isEditing) {
     // 글·서식 메시지 모두 입력창과 같은 편집기로 — 사진·파일 추가·빼기, 말풍선 크기로 연다
-    body = <RichEditBox message={m} onDone={onCancelEdit} fitTo={editSizeRef.current} members={mentionMembers} attachRef={editAttachRef} />;
+    body = <RichEditBox message={m} onDone={onCancelEdit} fitTo={editSizeRef.current} members={mentionMembers} />;
   } else if (m.type === 'image' && att) {
     body = (
       <div className="flex flex-col gap-1.5" onContextMenu={handleContextMenu}>
-        <button onClick={() => onOpenImage(att, [att])} title="크게 보기" data-ticket-frame className="block cursor-zoom-in overflow-hidden rounded-xl border border-border">
+        <button onClick={() => onOpenImage(att, [att])} title="크게 보기" className="block cursor-zoom-in overflow-hidden rounded-xl border border-border">
           <img src={att.url} alt={att.name} className="max-h-52 w-auto max-w-full object-cover" />
         </button>
         {m.text && (
@@ -2145,7 +1654,6 @@ function MessageBubble({
           type="button"
           onClick={() => downloadAttachment(att)}
           title={`${att.name} 다운로드`}
-          data-bubble
           style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
           className={`flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left shadow-[0_1px_0.125rem_rgba(16,24,48,0.05)] transition-[filter] hover:brightness-95 select-text min-w-0 max-w-full ${mine ? '' : 'border border-border bg-panel text-ink'}`}
         >
@@ -2181,7 +1689,6 @@ function MessageBubble({
     const richFiles = atts.length > 1 ? atts.filter((a) => !allImages.includes(a)) : [];
     body = (
       <div
-        data-bubble
         style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
         className={`max-w-full min-w-0 rounded-xl px-3 py-2.5 shadow-[0_1px_0.125rem_rgba(16,24,48,0.05)] cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'} ${isSearchActive ? 'ring-2 ring-amber' : ''}`}
         onContextMenu={handleContextMenu}
@@ -2198,7 +1705,6 @@ function MessageBubble({
   } else {
     body = (
       <div
-        data-bubble
         style={mine ? { backgroundColor: '#bae0ff', color: '#1c2536' } : undefined}
         className={`whitespace-pre-wrap break-words [word-break:break-word] max-w-full min-w-0 rounded-xl px-3 py-2.5 text-[0.75rem] leading-relaxed shadow-[0_1px_0.125rem_rgba(16,24,48,0.05)] select-text cursor-text ${mine ? '' : 'border border-border bg-panel text-ink'}`}
         onContextMenu={handleContextMenu}
@@ -2257,7 +1763,6 @@ function MessageBubble({
               className="mb-0.5 block cursor-pointer text-[0.625rem] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
             >
               {m.senderName}
-              <RoleTag role={role} />
             </button>
           )}
           {m.replyTo && (
@@ -2274,14 +1779,13 @@ function MessageBubble({
               <div className="truncate text-[0.65625rem] text-ink3">{m.replyTo.text}</div>
             </button>
           )}
-          <TicketMark messageId={m.id} me={me} mine={mine} locked={locked}>
           <div
             ref={rowRef}
             className={`flex items-end gap-1 ${mine ? 'flex-row-reverse' : 'flex-row'}`}
           >
             {body}
             {bubbleMeta}
-            <div className={`flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 ${isDeletedMessage(m) || locked ? 'hidden' : ''}`}>
+            <div className={`flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 ${isDeletedMessage(m) ? 'hidden' : ''}`}>
               <button
                 onClick={() => onReply(m)}
                 title="답글"
@@ -2289,19 +1793,16 @@ function MessageBubble({
               >
                 ↩
               </button>
-              {onRegisterTicket && <RegisterTicketButton message={m} me={me} onClick={onRegisterTicket} />}
             </div>
           </div>
-          </TicketMark>
           {m.reactions && Object.keys(m.reactions as Record<string, string[]>).length > 0 && (
-            <div data-reactions className={`mt-1 flex flex-wrap gap-1 [[data-ticket-mark]+&]:mb-3 ${mine ? 'justify-end' : 'justify-start'}`}>
+            <div className={`mt-1 flex flex-wrap gap-1 ${mine ? 'justify-end' : 'justify-start'}`}>
               {Object.entries(m.reactions as Record<string, string[]>).map(([emoji, uids]) => {
                 if (!uids || uids.length === 0) return null;
                 const active = uids.includes(me);
                 return (
                   <button
                     key={emoji}
-                    disabled={locked}
                     onClick={() => onToggleEmoji?.(m.id, emoji)}
                     className="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[0.59375rem] font-bold shadow-3xs transition-all hover:scale-105"
                     style={active
@@ -2561,10 +2062,7 @@ function OrgTreeNode({
                 className="flex items-center gap-3 py-1.5 px-2 rounded-lg text-left hover:bg-panel-alt transition-colors w-full"
               >
                 <div className="relative shrink-0">
-                  <span
-                    style={{ backgroundColor: getAvatarStyle(u.id).bg, color: getAvatarStyle(u.id).text }}
-                    className="relative overflow-hidden grid h-7 w-7 place-items-center rounded-full text-[0.6875rem] font-bold"
-                  >
+                  <span className="relative overflow-hidden grid h-7 w-7 place-items-center rounded-full bg-teal-soft text-[0.6875rem] font-bold text-teal">
                     {u.name[0]}
                     <ChatAvatarPhoto userId={u.id} />
                   </span>
@@ -2639,43 +2137,21 @@ function MemberPicker({ exclude, selected, onToggle }: { exclude: string[]; sele
 function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => void; onCreated: (id: string) => void }) {
   const { data: users = [] } = useUsers();
   const create = useCreateRoom();
-  const createGroup = useCreateGroupRoom();
   const [selected, setSelected] = useState<string[]>([]);
-  /** 여럿을 고르면 방 정보 창(종류·사진·이름)을 띄운다 — 1:1은 바로 시작 */
-  const [infoOpen, setInfoOpen] = useState(false);
+  const [name, setName] = useState('');
   const isGroup = selected.length >= 2;
-  const pending = create.isPending || createGroup.isPending;
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const pickedNames = users.filter((u) => selected.includes(u.id)).map((u) => u.name);
 
-  const startDirect = async () => {
-    if (selected.length !== 1 || pending) return;
-    const room = await create.mutateAsync({ name: pickedNames[0] ?? '새 대화', type: 'direct', members: [me, ...selected] });
+  const submit = async () => {
+    if (!selected.length || create.isPending) return;
+    const roomName = isGroup ? (name.trim() || pickedNames.join(', ')) : (pickedNames[0] ?? '새 대화');
+    const room = await create.mutateAsync({
+      name: roomName,
+      type: isGroup ? 'group' : 'direct',
+      members: [me, ...selected],
+    });
     onCreated(room.id);
-  };
-
-  const createGroupRoom = async (v: RoomInfoValues) => {
-    if (pending) return;
-    try {
-      const { room, photoError, plError } = await createGroup.mutateAsync({
-        name: v.name || pickedNames.join(', '),
-        type: v.kind,
-        members: [me, ...selected],
-        photo: v.photo ?? null,
-        pls: v.pls,
-        bizYear: v.bizYear,
-        projectNo: v.projectNo,
-        companyName: v.companyName,
-        bizPart: v.bizPart,
-      });
-      if (photoError) window.alert(`방은 만들었지만 사진을 올리지 못했습니다: ${photoError}
-[방 정보]에서 다시 넣어 주세요.`);
-      if (plError) window.alert(`방은 만들었지만 과제 정보(PL·사업 연도·과제번호·사업구분)를 저장하지 못했습니다: ${plError}
-[방 정보]에서 다시 지정해 주세요.`);
-      onCreated(room.id);
-    } catch (e) {
-      window.alert(`방을 만들지 못했습니다: ${(e as Error)?.message || e}`);
-    }
   };
 
   return (
@@ -2684,28 +2160,26 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
         <button onClick={onCancel} title="취소" className="grid h-7 w-7 place-items-center rounded-lg text-[1rem] text-ink2 hover:bg-panel-alt">←</button>
         <div className="flex-1 text-[0.78125rem] font-bold text-ink">새 대화</div>
         <button
-          onClick={() => (isGroup ? setInfoOpen(true) : void startDirect())}
-          disabled={!selected.length || pending}
+          onClick={submit}
+          disabled={!selected.length || create.isPending}
           className="rounded-lg bg-amber px-3 py-1.5 text-[0.71875rem] font-bold text-white transition-opacity disabled:opacity-40"
         >
-          {isGroup ? `다음 (${selected.length})` : '대화 시작'}
+          {isGroup ? `그룹 만들기 (${selected.length})` : '대화 시작'}
         </button>
       </div>
+      {isGroup && (
+        <div className="shrink-0 border-b border-border bg-panel px-4 py-2.5">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={pickedNames.join(', ')}
+            className="w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.75rem] text-ink outline-none placeholder:text-ink3"
+          />
+        </div>
+      )}
       <div className="menu-scroll min-h-0 flex-1 overflow-y-auto">
         <MemberPicker exclude={[me]} selected={selected} onToggle={toggle} />
       </div>
-      {infoOpen && isGroup && (
-        <RoomInfoModal
-          variant="dialog"
-          mode="create"
-          access={newRoomAccess()}
-          namePlaceholder={pickedNames.join(', ')}
-          memberIds={[me, ...selected]}
-          pending={createGroup.isPending}
-          onSubmit={(v) => void createGroupRoom(v)}
-          onClose={() => setInfoOpen(false)}
-        />
-      )}
     </div>
   );
 }
@@ -2728,7 +2202,7 @@ function InviteView({ room, meName, onCancel, onDone }: { room: ChatRoom; meName
       <div className="flex shrink-0 items-center gap-2.5 border-b border-border bg-panel px-3 py-2.5">
         <button onClick={onCancel} title="취소" className="grid h-7 w-7 place-items-center rounded-lg text-[1rem] text-ink2 hover:bg-panel-alt">←</button>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[0.78125rem] font-bold text-ink">참여자 초대</div>
+          <div className="truncate text-[0.78125rem] font-bold text-ink">멤버 초대</div>
           <div className="text-[0.625rem] text-ink3">{room.name}</div>
         </div>
         <button
@@ -2800,7 +2274,6 @@ function DesktopForwardModal({
     // 1. 방 검색
     const filteredRooms: DesktopForwardTarget[] = rooms
       .filter((r) => {
-        if (isEndedProject(r)) return false; // 종료된 과제방에는 보낼 수 없다
         const displayName = getRoomDisplayName(r, me, users);
         return displayName.toLowerCase().includes(q);
       })
@@ -2844,7 +2317,7 @@ function DesktopForwardModal({
     }
     setSending(true);
     try {
-      const at = serverNowLocalIso();
+      const at = nowLocalIso();
       for (const target of selectedTargets) {
         let targetRoomId = '';
         
@@ -2873,7 +2346,7 @@ function DesktopForwardModal({
         if (comment.trim()) {
           const forwardPreview = msg.text || (msg.type === 'image' ? '📷 사진' : `📎 ${msg.attachment?.name ?? '파일'}`);
           const newMsg: ChatMessage = {
-            id: `${targetRoomId}-${serverNowMs()}`,
+            id: `${targetRoomId}-${Date.now()}`,
             roomId: targetRoomId,
             senderId: me,
             senderName: meName,
@@ -2899,7 +2372,7 @@ function DesktopForwardModal({
           });
         } else {
           const newMsg: ChatMessage = {
-            id: `${targetRoomId}-${serverNowMs()}`,
+            id: `${targetRoomId}-${Date.now()}`,
             roomId: targetRoomId,
             senderId: me,
             senderName: meName,
@@ -3237,76 +2710,5 @@ function DesktopFileBoxPanel({
       </div>
       <FileBoxSelectBar sel={sel} kind={tab === 'photo' ? 'photo' : 'file'} target="zip" />
     </div>
-  );
-}
-
-/** 참여자 목록에서 ⋮ 를 누른 사람과 그 버튼의 화면 위치 */
-interface MemberMenuAnchor {
-  id: string;
-  right: number;
-  top: number;
-  bottom: number;
-}
-
-/**
- * 참여자 ⋮ 메뉴 — 목록 안이 아니라 화면 위에 띄운다. 목록은 높이가 정해져 굴러가는 창이라,
- * 안에 띄우면 아래쪽 사람의 메뉴가 잘려 목록을 굴려야 보였다. 아래 자리가 모자라면 버튼 위로 띄운다.
- */
-function MemberMenuLayer({ anchor, children }: { anchor: MemberMenuAnchor; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [top, setTop] = useState(anchor.bottom + 2);
-  // 그리기 전에 자리를 맞춘다 — 내용(내보내기 ↔ 확인)에 따라 높이가 달라져 매번 다시 잰다
-  useLayoutEffect(() => {
-    const h = ref.current?.offsetHeight ?? 0;
-    const below = anchor.bottom + 2;
-    setTop(below + h > window.innerHeight - 8 ? Math.max(8, anchor.top - 2 - h) : below);
-  });
-  return createPortal(
-    <div
-      ref={ref}
-      role="menu"
-      onMouseDown={(e) => e.stopPropagation()}
-      style={{ top, right: Math.max(8, window.innerWidth - anchor.right) }}
-      className="fixed z-[200] w-44 rounded-lg border border-border bg-panel p-1 shadow-lg"
-    >
-      {children}
-    </div>,
-    document.body,
-  );
-}
-
-/** [업무] 단추 — 목록 머리는 글자 단추, 대화방 머리는 다른 단추와 같은 크기의 아이콘(수는 모서리 점). 수는 끝나지 않은 업무(목록: 받은 업무, 대화방: 이 방) */
-function TicketsButton({ count, on, small = false, title, onClick }: { count: number; on: boolean; small?: boolean; title: string; onClick: () => void }) {
-  const n = count > 99 ? '99+' : String(count);
-  if (small) {
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        title={title}
-        aria-label="업무 모아보기"
-        aria-pressed={on}
-        className={`relative grid h-7 w-7 shrink-0 place-items-center rounded-lg select-none ${on ? 'bg-[#4ea8de] text-white' : 'text-ink2 hover:bg-panel-alt'}`}
-      >
-        <ClipboardList size={15} />
-        {count > 0 && (
-          <span className="absolute -right-1 -top-1 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-[#4ea8de] px-0.5 text-[0.5rem] font-extrabold text-white ring-2 ring-white">{n}</span>
-        )}
-      </button>
-    );
-  }
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={title}
-      aria-label="업무 모아보기"
-      aria-pressed={on}
-      className={`flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[0.75rem] font-bold select-none transition-colors ${on ? 'bg-[#4ea8de] text-white' : 'bg-black/5 text-ink2 hover:bg-black/10'}`}
-    >
-      <ClipboardList size={14} />
-      업무
-      {count > 0 && <span className={`rounded-full px-1 text-[0.625rem] leading-4 ${on ? 'bg-white text-[#2279ac]' : 'bg-[#4ea8de] text-white'}`}>{n}</span>}
-    </button>
   );
 }

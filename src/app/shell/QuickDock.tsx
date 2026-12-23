@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Bell, X, ArrowLeft, User } from 'lucide-react';
 import { MenuGlyph } from '@/shared/ui/MenuGlyph';
 import { GroupwarePanel } from '@/features/gw/desktop/GroupwarePanel';
@@ -137,11 +137,8 @@ export function QuickDock({ open, setOpen }: { open: string | null; setOpen: (v:
         style={{
           width: rem(panelW),
           right: open ? 0 : rem(-(panelW + 12)),
-          backgroundColor: open === 'gw' ? '#f2faf3' : open === 'bot' ? '#eaf2ff' : open === 'msg' ? '#f2f8fc' : '#f3f6fa',
-          // 말풍선 속 사진의 너비 한도(index.css .chat-rich img) — 말풍선이 쓸 수 있는 너비(줄의 82%에서 얼굴·시각·안쪽 여백을 뺀 값).
-          // %가 아닌 값으로 줘야 말풍선이 사진 크기에 맞게 줄어든다
-          ...(open === 'msg' ? { '--chat-img-max': rem(msgWidth.width * 0.82 - 152) } : {}),
-        } as CSSProperties}
+          backgroundColor: open === 'gw' ? '#f2faf3' : open === 'bot' ? '#eaf2ff' : open === 'msg' ? '#f2f8fc' : '#f3f6fa'
+        }}
         className="dock-panel fixed bottom-0 top-0 z-[73] flex flex-col shadow-[-0.75rem_0_2.5rem_rgba(16,24,48,0.25)] transition-[right] duration-300"
       >
         {open === 'msg' && (

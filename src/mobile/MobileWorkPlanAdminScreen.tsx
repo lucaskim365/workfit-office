@@ -21,8 +21,6 @@ import { useAllUserPresences } from '@/features/userPresence/useUserPresence';
 import { workPlanPolicy } from '@/domain/security/policy/workPlanPolicy';
 import MobileCommonHeader from './MobileCommonHeader';
 import { WorkPlanInlineText } from '@/modules/gw/task/components/WorkPlanInlineText';
-import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
-import { UserPhoto } from '@/features/user/UserPhoto';
 
 const pad = (v: number) => String(v).padStart(2, '0');
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -208,9 +206,8 @@ export default function MobileWorkPlanAdminScreen() {
               {/* 사원 정보 헤더 & 진척률 */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="relative grid h-8 w-8 place-items-center overflow-hidden rounded-xl text-[0.75rem] font-bold" style={{ backgroundColor: getAvatarStyle(item.userId).bg, color: getAvatarStyle(item.userId).text }}>
-                    {initialOf(item.name)}
-                    <UserPhoto userId={item.userId} />
+                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-panel-alt text-[0.75rem] font-bold text-ink">
+                    {item.name.slice(-2)}
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">

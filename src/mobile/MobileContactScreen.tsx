@@ -17,7 +17,6 @@ import { BirthdayMark } from '@/features/birthday/BirthdayProvider';
 import { useChatRooms, useCreateRoom } from '@/features/chat/useChatRooms';
 import MobileCommonHeader from './MobileCommonHeader';
 import { smallPhotoOf } from '@/domain/user/schema';
-import { getAvatarStyle, initialOf } from '@/features/user/avatarStyle';
 
 export default function MobileContactScreen() {
   const { user } = useAuth();
@@ -173,7 +172,7 @@ export default function MobileContactScreen() {
           filteredUsers.map((u) => {
             const presence = presenceMap[u.id];
             const isMe = u.id === me;
-            const initials = initialOf(u.name);
+            const initials = u.name.slice(-2);
             const personalEmail = personalEmailMap.get(u.id) ?? '';
             const showBothEmails = Boolean(u.email && personalEmail && u.email !== personalEmail);
 
@@ -193,8 +192,8 @@ export default function MobileContactScreen() {
                         />
                       ) : (
                         <div
-                          className="grid h-10 w-10 place-items-center rounded-full text-[0.75rem] font-bold shadow-xs"
-                          style={{ backgroundColor: getAvatarStyle(u.id).bg, color: getAvatarStyle(u.id).text }}
+                          className="grid h-10 w-10 place-items-center rounded-full text-[0.75rem] font-bold text-white shadow-xs"
+                          style={{ background: '#17a89a' }}
                         >
                           {initials}
                         </div>

@@ -1,4 +1,3 @@
-import { notificationBody } from '@/domain/liveNotification/schema';
 import { useEffect, useRef, useState } from 'react';
 import { registerToastListener } from '@/features/notification/useNotifications';
 
@@ -66,7 +65,7 @@ export function ToastFeed() {
               <span className="truncate text-[0.71875rem] font-bold text-ink">{it.data.who}</span>
             </div>
             <div className="text-[0.71875rem] leading-snug text-ink2">
-              {notificationBody(it.data)}
+              {it.data.type === '메신저' ? '새로운 메시지가 도착했습니다.' : it.data.text}
             </div>
           </div>
           <button onClick={() => close(it.id)} className="grid h-5 w-5 shrink-0 place-items-center rounded-md text-[0.8125rem] text-ink3 hover:text-ink">

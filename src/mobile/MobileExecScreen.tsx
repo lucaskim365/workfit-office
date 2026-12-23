@@ -1,4 +1,3 @@
-import { MOBILE_FRAME } from '@/shared/ui/mobileFrame';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, LayoutGrid, Maximize2, Minimize2, Minus, X } from 'lucide-react';
@@ -76,7 +75,7 @@ function WidgetSheet({ layout, onAdd, onClose }: { layout: Slot[]; onAdd: (id: W
         role="dialog"
         aria-label="위젯"
         onClick={(e) => e.stopPropagation()}
-        className={`mx-auto flex max-h-[82vh] w-full flex-col rounded-t-[1.625rem] bg-panel ${MOBILE_FRAME}`}
+        className="mx-auto flex max-h-[82vh] w-full max-w-[30rem] flex-col rounded-t-[1.625rem] bg-panel"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="flex items-center justify-between px-5 pt-4 pb-2">
