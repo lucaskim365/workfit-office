@@ -35,6 +35,7 @@ import { RoomTag } from '@/features/chat/RoomTag';
 import { TicketBox } from '@/features/chat/tickets/TicketBox';
 import { useChatTickets } from '@/features/chat/tickets/useChatTickets';
 import { inBox, isPending } from '@/domain/chatTicket/rules';
+import { confirmDialog } from '@/shared/ui/dialog';
 
 /** 모바일 채팅방 목록 — 검색·상대 이름·상단 고정·숨김·새 대화. */
 export default function MobileChatList() {
@@ -98,7 +99,7 @@ export default function MobileChatList() {
   const handleLeaveRoom = async (roomId: string) => {
     const room = rooms.find((r) => r.id === roomId);
     if (!room) return;
-    if (!window.confirm(`'${room.name || '대화방'}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`)) return;
+    if (!(await confirmDialog(`'${room.name || '대화방'}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`))) return;
     try {
       await leave.mutateAsync({ roomId, userId: me, userName: user?.name || '' });
       setSheetRoom(null);

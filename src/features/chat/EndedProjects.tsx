@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { isEndedProject, splitEndedRooms } from '@/domain/chatRoom/roomKinds';
 import { useSetProjectEnded } from '@/features/chat/useChatRooms';
+import { confirmDialog } from '@/shared/ui/dialog';
 
 /**
  * 종료된 과제방 — 목록 맨 아래 '종료된 과제 N개' 한 줄에 접어 두고, 대화방에서는 입력창 자리에 안내를 보인다.
@@ -66,13 +67,13 @@ export function EndedFoldRow({ fold, mobile = false }: { fold: Pick<EndedFold, '
 /** 과제 종료·다시 진행 — 묻고 나서 바꾼다. 대화방에 "○○님이 과제를 종료하였습니다"가 남는다 */
 export function useEndProject(me: { id: string; name: string; isAdmin: boolean }) {
   const save = useSetProjectEnded();
-  const toggle = (room: Pick<ChatRoom, 'id' | 'type' | 'endedAt'>) => {
+  const toggle = async (room: Pick<ChatRoom, 'id' | 'type' | 'endedAt'>) => {
     if (save.isPending) return;
     const ended = !isEndedProject(room);
     const ask = ended
       ? '이 과제를 종료할까요?\n종료하면 이 방에서 메시지를 보낼 수 없고, 목록 맨 아래 [종료된 과제]로 옮겨집니다.\n(대화 내용은 그대로 볼 수 있고, 참여자 누구나 다시 진행 중으로 바꿀 수 있습니다.)'
       : '이 과제를 다시 진행 중으로 바꿀까요?\n메시지를 다시 보낼 수 있게 됩니다.';
-    if (!window.confirm(ask)) return;
+    if (!(await confirmDialog(ask))) return;
     save.mutate({ roomId: room.id, ended, by: me }, { onError: (e) => window.alert(e instanceof Error ? e.message : '바꾸지 못했습니다.') });
   };
   return { toggle, pending: save.isPending, label: (room: Pick<ChatRoom, 'type' | 'endedAt'>) => (isEndedProject(room) ? '다시 진행 중으로' : '과제 종료') };

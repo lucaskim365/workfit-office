@@ -172,6 +172,7 @@ import { ActiveFilterLine, RoomFilterButton, RoomFilterPanel, useRoomListFilter 
 import { NameSuggestMenu, useNameSuggest } from '@/features/chat/NameSuggest';
 import { DetailResultCount, PersonSummaries, ProjectPeopleLine, useProjectSearch } from '@/features/chat/ProjectSearch';
 import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
+import { confirmDialog } from '@/shared/ui/dialog';
 
 /** 메신저 패널 — 방 목록 ↔ 대화 뷰 2-state 전환. */
 export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
@@ -764,7 +765,7 @@ function MessengerThread({
       .map((m) => m.id);
     const messageIds = own.length ? own : [msg.id];
     // 업무로 등록된 메시지면 업무도 취소된다고 알린다
-    if (!window.confirm(deleteConfirm(messageIds))) return;
+    if (!(await confirmDialog(deleteConfirm(messageIds)))) return;
     try {
       await deleteMessage.mutateAsync({ messageIds, actor: { id: me, name: meName } });
     } catch (err) {
@@ -974,18 +975,18 @@ function MessengerThread({
 
   const onLeave = async () => {
     if (leave.isPending) return;
-    if (!window.confirm(`'${room.name}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`)) return;
+    if (!(await confirmDialog(`'${room.name}' 방에서 나가시겠어요?\n대화 내용은 보존됩니다.`))) return;
     await leave.mutateAsync({ roomId: room.id, userId: me, userName: meName });
     onBack();
   };
   const onDelete = async () => {
     if (remove.isPending) return;
-    if (!window.confirm(`'${room.name}' 방을 삭제하시겠어요?\n목록에서 숨겨지지만 대화 내용은 보존되어 관리자가 조회할 수 있습니다.`)) return;
+    if (!(await confirmDialog(`'${room.name}' 방을 삭제하시겠어요?\n목록에서 숨겨지지만 대화 내용은 보존되어 관리자가 조회할 수 있습니다.`))) return;
     await remove.mutateAsync({ roomId: room.id, adminId: me, adminName: meName });
     onBack();
   };
-  const onDeleteDirect = () => {
-    if (!window.confirm('이 대화방을 목록에서 숨길까요?\n(새 메시지가 오면 다시 보입니다.)')) return;
+  const onDeleteDirect = async () => {
+    if (!(await confirmDialog('이 대화방을 목록에서 숨길까요?\n(새 메시지가 오면 다시 보입니다.)'))) return;
     hideRoom(me, room.id);
     onBack();
   };

@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 import { TICKET_STATUS_LABEL, type ChatTicket, type TicketStatus } from '@/domain/chatTicket/schema';
 import { doneAtOf, dueLabel, hasDone, isImportant, isOverdue, progressOf, ticketActions, type TicketAction } from '@/domain/chatTicket/rules';
 import { useChangeTicketStatus } from './useChatTickets';
+import { confirmDialog } from '@/shared/ui/dialog';
 
 /**
  * 업무 화면 공용 조각 — 상태 글자, 기한 표시, 누가 완료했나, 완료·취소 누르기.
@@ -72,7 +73,7 @@ export function useTicketAction(ticket: ChatTicket, me: string, meName: string) 
   const change = useChangeTicketStatus();
   const run = async (to: TicketAction) => {
     const ask = to === 'done' ? '완료하시겠습니까?\n완료하면 되돌릴 수 없습니다.' : '취소하시겠습니까?\n취소하면 되돌릴 수 없습니다.';
-    if (!window.confirm(`'${ticket.title}' 업무를 ${ask}`)) return;
+    if (!(await confirmDialog(`'${ticket.title}' 업무를 ${ask}`))) return;
     try {
       await change.mutateAsync({ id: ticket.id, to, actor: { id: me, name: meName } });
     } catch (e) {
