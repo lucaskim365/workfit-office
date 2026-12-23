@@ -1,5 +1,5 @@
 import { useAuthz } from '@/features/authz/useAuthz';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { useCanDesignate } from '@/features/auth/useCanDesignate';
 import type { MouseEvent, MutableRefObject, PointerEvent, ReactNode, WheelEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -9,6 +9,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useCreateRoom, useCreateGroupRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useKickMember, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useHideRoom } from '@/features/chat/useHideRoom';
+import { EndedComposerNotice, EndedFoldRow, useEndProject, useEndedFold } from '@/features/chat/EndedProjects';
 import { keepScrollForReturn, useKeepScroll } from '@/features/chat/useKeepScroll';
 import { usePinnedRooms, togglePinnedRoom, movePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort, type RoomSort } from '@/features/chat/roomSort';
@@ -44,7 +45,7 @@ import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { SELF_ROOM_NAME, isSelfRoom, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal, RoomInfoModal, type RoomInfoValues } from '@/features/chat/RoomInfoModal';
-import { ROOM_FILTERS, canEditRoomInfo, canKickMember, hasRoomInfo, isGroupLike, isProjectRoom, projectAvatar, roomAvatar, newRoomAccess, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, canEditRoomInfo, canKickMember, hasRoomInfo, isEndedProject, isGroupLike, isProjectRoom, projectAvatar, roomAvatar, newRoomAccess, roomInfoAccess, unreadByFilter, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { MAX_ATTACHMENT_BYTES, type ChatMessage, type Attachment } from '@/domain/chatMessage/schema';
 import { chatRoomRepo } from '@/data/chatRoom/chatRoom.repo';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
@@ -313,6 +314,9 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     .filter((r) => projectSearch.matchesSearch(r, getRoomDisplayName(r, me, users)));
   // 고정한 방을 맨 위로(고정한 순서), 나머지는 고른 정렬(최신순·안읽은순)
   const visibleRooms = sortPinnedFirst(sortRooms(searchedRooms.filter(lf.matchesPerson), roomSort, unreadMap), pinnedIds);
+  // 종료된 과제방은 맨 아래 접는 줄에 — 찾는 중(검색어·필터)에는 결과에 섞는다
+  const endedFold = useEndedFold(me, visibleRooms, !!q.trim() || lf.conds.length > 0, unreadMap);
+  const endProject = useEndProject({ id: me, name: meName, isAdmin });
 
   // 우클릭 메뉴는 바깥을 누르거나 Esc·스크롤하면 닫는다
   useEffect(() => {
@@ -453,7 +457,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
         {visibleRooms.length === 0 ? (
           <div className="py-12 text-center text-[0.78125rem] text-ink3">{q.trim() ? '검색 결과가 없습니다.' : lf.conds.length ? '조건에 맞는 방이 없습니다.' : roomFilter === 'project' ? projectEmptyText(lf.filter.project) : '대화방이 없습니다.'}</div>
         ) : (
-          visibleRooms.map((r) => {
+          <>
+          {endedFold.rows.map((r, i) => {
             const display = getRoomDisplayName(r, me, users);
             // 방을 찾는 중인 과제방 — 최근 메시지 대신 총괄PL·PL·개발PL
             const people = projectSearch.peopleLineOf(r);
@@ -471,8 +476,9 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             const dropHere = dropPinId === r.id && dragPinId !== null && dragPinId !== r.id;
             const dropBelow = dropHere && pinnedIds.indexOf(dragPinId!) < pinnedIds.indexOf(r.id);
             return (
+              <Fragment key={r.id}>
+              {i === endedFold.foldAt && <EndedFoldRow fold={endedFold} />}
               <div
-                key={r.id}
                 draggable={pinned}
                 title={pinned ? '끌어서 고정 순서 바꾸기' : undefined}
                 onDragStart={(e) => {
@@ -500,7 +506,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                   e.preventDefault();
                   setRoomMenu({ roomId: r.id, x: e.clientX, y: e.clientY });
                 }}
-                className={`group relative flex items-center gap-3 border-b border-border px-4 py-3 hover:bg-panel-alt cursor-pointer ${pinned ? 'bg-amber-50/60 dark:bg-amber-500/5' : ''} ${dragPinId === r.id ? 'opacity-40' : ''}`}
+                className={`group relative flex items-center gap-3 border-b border-border px-4 py-3 hover:bg-panel-alt cursor-pointer ${pinned ? 'bg-amber-50/60 dark:bg-amber-500/5' : ''} ${dragPinId === r.id ? 'opacity-40' : isEndedProject(r) ? 'opacity-60' : ''}`}
               >
                 {dropHere && (
                   <div className={`pointer-events-none absolute inset-x-0 h-0.5 bg-[#4ea8de] ${dropBelow ? 'bottom-0' : 'top-0'}`} />
@@ -588,8 +594,12 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                   </button>
                 )}
               </div>
+              </Fragment>
             );
-          })
+          })}
+          {/* 접혀 있으면 맨 끝에 접는 줄만 */}
+          {endedFold.foldAt === endedFold.rows.length && <EndedFoldRow fold={endedFold} />}
+          </>
         )}
       </div>
       {roomMenu && createPortal(
@@ -637,6 +647,20 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             >
               <span>⚙️</span>
               {canEditRoomInfo(roomInfoAccess(menuRoom, me, isAdmin)) ? '방 정보 수정' : '방 정보'}
+            </button>
+          )}
+          {menuRoom && isProjectRoom(menuRoom) && roomInfoAccess(menuRoom, me, isAdmin).info && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setRoomMenu(null);
+                endProject.toggle(menuRoom);
+              }}
+              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
+            >
+              <span>🏁</span>
+              {endProject.label(menuRoom)}
             </button>
           )}
           <button
@@ -812,7 +836,10 @@ function MessengerThread({
   const scrollRef = useRef<HTMLDivElement>(null);
   /** 입력창(PC·모바일 공용) — 끌어놓기·붙여넣기 파일을 넘긴다 */
   const composerRef = useRef<ChatComposerHandle>(null);
-  const readonly = room.type === 'notice';
+  // 종료된 과제방은 읽을 수만 있다 — 입력창 자리에 안내와 [다시 진행 중으로]
+  const ended = isEndedProject(room);
+  const endProject = useEndProject({ id: me, name: meName, isAdmin });
+  const readonly = room.type === 'notice' || ended;
 
   const handleScroll = () => {
     const el = scrollRef.current;
@@ -1268,6 +1295,9 @@ function MessengerThread({
                           {canEditRoomInfo(infoAccess) ? '방 정보 수정' : '방 정보'}
                         </button>
                       )}
+                      {isProjectRoom(room) && infoAccess.info && (
+                        <button onClick={() => { setMenuOpen(false); endProject.toggle(room); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-ink hover:bg-panel-alt">{endProject.label(room)}</button>
+                      )}
                       {canLeave && (
                         <button onClick={() => { setMenuOpen(false); onLeave(); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-ink hover:bg-panel-alt">방 나가기</button>
                       )}
@@ -1480,7 +1510,9 @@ function MessengerThread({
       </div>
 
 
-      {readonly ? (
+      {ended ? (
+        infoAccess.info ? <EndedComposerNotice onReopen={() => endProject.toggle(room)} pending={endProject.pending} /> : <div className="shrink-0 border-t border-border bg-panel-alt px-4 py-3 text-center text-[0.6875rem] text-ink3">종료된 과제방입니다</div>
+      ) : readonly ? (
         <div className="shrink-0 border-t border-border bg-panel-alt px-4 py-3 text-center text-[0.6875rem] text-ink3">공지 전용 방입니다</div>
       ) : (
         <ChatComposer

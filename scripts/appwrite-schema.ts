@@ -175,6 +175,7 @@ const COLLECTIONS: CollectionDef[] = [
       S('bizYear', 4), // 과제방 사업 연도('2027') — 선택 지정
       S('projectNo', 64), // 과제방 과제번호(정부 과제번호 그대로) — 선택 입력
       S('bizPart', 64), // 과제방 사업구분 — 사업구분 번호(bizCategories, 상위든 하위든). 선택 입력
+      S('endedAt', 40), // 과제 종료 시각 — 비면 진행 중. 종료된 과제방은 읽을 수만 있다
       S('joinedAt', 20000), // 나중에 초대된 사람의 초대 시각 JSON — 초대 전 메시지를 안 읽음으로 세지 않게
     ],
     indexes: [IX('type', ['type'])],

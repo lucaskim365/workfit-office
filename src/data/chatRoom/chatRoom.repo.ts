@@ -11,7 +11,7 @@ import { userRepo } from '@/data/user/user.repo';
 import { deptIdOfRoom, isDeptRoomSyncDue, planDeptRoomSync } from '@/domain/chatRoom/deptRoom';
 import { appendSystemMessage } from '@/data/chatMessage/systemMessage';
 import { SELF_ROOM_NAME, selfRoomIdOf } from '@/domain/chatRoom/selfRoom';
-import { canKickMember, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import { canKickMember, isProjectRoom, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { roomLogChanges } from '@/domain/chatRoom/roomLog';
 import { chatRoomLogRepo } from './chatRoomLog.repo';
 import { NO_PLS, PL_ROLES, changedPlFields, mergePls, plsOf, type RoomPls } from '@/domain/chatRoom/projectRoles';
@@ -51,7 +51,7 @@ interface ChatRoomBackend {
 }
 
 /** 부분 저장할 수 있는 칸 */
-type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'bizPart' | 'joinedAt'>>;
+type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'bizPart' | 'endedAt' | 'joinedAt'>>;
 
 const roomExists = (id: string) => new Error(`이미 있는 방 번호입니다: ${id}`);
 
@@ -65,8 +65,8 @@ class MemoryBackend implements ChatRoomBackend {
     const i = this.rows.findIndex((x) => x.id === room.id);
     // 방 사진·PL·사업 연도·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(다른 백엔드와 같게)
     if (i >= 0) {
-      const { photoUrl, plId, midPlId, devPlId, bizYear, projectNo, bizPart, joinedAt } = this.rows[i];
-      this.rows[i] = { ...room, photoUrl, plId, midPlId, devPlId, bizYear, projectNo, bizPart, joinedAt };
+      const { photoUrl, plId, midPlId, devPlId, bizYear, projectNo, bizPart, endedAt, joinedAt } = this.rows[i];
+      this.rows[i] = { ...room, photoUrl, plId, midPlId, devPlId, bizYear, projectNo, bizPart, endedAt, joinedAt };
     }
     else this.rows = [...this.rows, room];
   }
@@ -95,7 +95,7 @@ class FirestoreBackend implements ChatRoomBackend {
   }
   async save(room: ChatRoom) {
     // 방 사진·PL·사업 연도·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(merge 라 빠진 칸은 남는다)
-    const { photoUrl: _photo, plId: _pl, midPlId: _midPl, devPlId: _devPl, bizYear: _year, projectNo: _no, bizPart: _part, joinedAt: _joined, ...rest } = room;
+    const { photoUrl: _photo, plId: _pl, midPlId: _midPl, devPlId: _devPl, bizYear: _year, projectNo: _no, bizPart: _part, endedAt: _ended, joinedAt: _joined, ...rest } = room;
     await setDoc(doc(db!, COLL, room.id), rest, { merge: true });
   }
   async createIfAbsent(room: ChatRoom) {
@@ -131,7 +131,7 @@ class AppwriteBackend implements ChatRoomBackend {
       deletedAt: r.deletedAt,
       deletedBy: r.deletedBy,
       lastMessage: r.lastMessage ? JSON.stringify(r.lastMessage) : null,
-      // photoUrl·plId·midPlId·devPlId·bizYear·projectNo·bizPart·joinedAt 은 싣지 않는다 — patch 로만 쓴다(방 전체 저장이 옛 값으로 덮지 않게, 칸이 아직 없는 DB 에서도 저장되게)
+      // photoUrl·plId·midPlId·devPlId·bizYear·projectNo·bizPart·endedAt·joinedAt 은 싣지 않는다 — patch 로만 쓴다(방 전체 저장이 옛 값으로 덮지 않게, 칸이 아직 없는 DB 에서도 저장되게)
     };
   }
   private fromRow(row: AppwriteRow): ChatRoom | null {
@@ -154,6 +154,7 @@ class AppwriteBackend implements ChatRoomBackend {
       bizYear: typeof row.bizYear === 'string' ? row.bizYear : '',
       projectNo: typeof row.projectNo === 'string' ? row.projectNo : '',
       bizPart: typeof row.bizPart === 'string' ? row.bizPart : '',
+      endedAt: typeof row.endedAt === 'string' ? row.endedAt : '',
       joinedAt: parseJson(row.joinedAt) ?? {},
     });
   }
@@ -213,6 +214,7 @@ class AppwriteBackend implements ChatRoomBackend {
     if (fields.bizYear !== undefined) attrs.bizYear = fields.bizYear;
     if (fields.projectNo !== undefined) attrs.projectNo = fields.projectNo;
     if (fields.bizPart !== undefined) attrs.bizPart = fields.bizPart;
+    if (fields.endedAt !== undefined) attrs.endedAt = fields.endedAt;
     if (fields.joinedAt !== undefined) attrs.joinedAt = JSON.stringify(fields.joinedAt);
     await this.dbs.updateDocument(APPWRITE_DATABASE_ID, COLL, assertAppwriteId(id), attrs);
   }
@@ -451,6 +453,7 @@ export const chatRoomRepo = {
       if (room.bizYear) fields.bizYear = '';
       if (room.projectNo) fields.projectNo = '';
       if (room.bizPart) fields.bizPart = '';
+      if (room.endedAt) fields.endedAt = ''; // 종료도 과제방의 것
     } else {
       if (assigned.some((m) => !room.members.includes(m))) throw new Error('PL은 이 방 참여자 중에서 지정해 주세요.');
       if (pick) {
@@ -481,6 +484,23 @@ export const chatRoomRepo = {
     // 사람이 바꾼 것은 방의 변경 기록에 남긴다(방을 새로 만들 때·관리자 일괄 작업은 by 가 없어 남기지 않는다).
     // 방 정보는 이미 바뀌었으니 기록이 실패해도 저장을 실패로 만들지 않는다
     if (by) await chatRoomLogRepo.add(id, by.id, roomLogChanges(room, fields)).catch((e) => console.warn('[chat] 변경 기록 실패', e));
+  },
+
+  /**
+   * 과제 종료·다시 진행 — 과제방에서, 참여자 누구나와 관리자(방 정보와 같은 권한). 종료된 방은 읽을 수만 있다.
+   * 이미 그 상태면 아무것도 하지 않고 false 를 돌려준다(두 사람이 거의 같이 눌렀을 때 안내 글이 두 번 남지 않게).
+   * 변경 기록에 남긴다. 대화방 안내 글은 부르는 쪽(useSetProjectEnded)이 남긴다.
+   */
+  async setProjectEnded(id: string, ended: boolean, by: { id: string; isAdmin: boolean }): Promise<boolean> {
+    const room = await this.get(id);
+    if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
+    if (!isProjectRoom(room)) throw new Error('과제방만 종료할 수 있습니다.');
+    if (!roomInfoAccess(room, by.id, by.isAdmin).info) throw new Error('이 방의 과제를 종료할 권한이 없습니다. 방에서 나갔을 수 있으니 창을 닫고 다시 열어 주세요.');
+    if (!!room.endedAt === ended) return false;
+    const fields: RoomPatch = { endedAt: ended ? serverNowLocalIso() : '' };
+    await backend.patch(id, fields);
+    await chatRoomLogRepo.add(id, by.id, roomLogChanges(room, fields)).catch((e) => console.warn('[chat] 변경 기록 실패', e));
+    return true;
   },
 
   /** 그룹초대 — 기존 방 members 에 userIds 추가(중복 제거). */

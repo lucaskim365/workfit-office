@@ -208,6 +208,27 @@ export function useLeaveRoom() {
 }
 
 /**
+ * 과제 종료·다시 진행 — 대화방에 "○○님이 과제를 종료하였습니다" 한 줄을 남긴다(방 정보 변경 가운데 이것만 — 그 뒤로 입력창이 막히는 까닭을 알려야 한다).
+ * 이미 그 상태였으면(다른 사람이 먼저 누름) 글을 남기지 않는다.
+ */
+export function useSetProjectEnded() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ roomId, ended, by }: { roomId: string; ended: boolean; by: { id: string; name: string; isAdmin: boolean } }) => {
+      const changed = await chatRoomRepo.setProjectEnded(roomId, ended, by);
+      if (changed) {
+        await postRoomNotice(roomId, ended ? `${by.name}님이 과제를 종료하였습니다` : `${by.name}님이 과제를 다시 진행 중으로 바꿨습니다`).catch((e) => console.warn('[chat] 과제 종료 안내 실패', e));
+      }
+    },
+    onSettled: (_d, _e, { roomId }) => {
+      qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
+      qc.invalidateQueries({ queryKey: [ROOM_LOG_KEY, roomId] });
+      qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
+    },
+  });
+}
+
+/**
  * 단체방 내보내기 — 참여자 누구나와 관리자, 부서방은 관리자(canKickMember).
  * 초대·나가기와 같이 "○○님이 △△님을 내보냈습니다" 시스템 메시지를 남긴다. 대화는 보존.
  */

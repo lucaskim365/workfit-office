@@ -11,7 +11,7 @@ import { useChatThread, useMarkRead, useUpdateMessageReactions, useDeleteMessage
 import { useThreadNavigator } from '@/features/chat/useThreadNavigator';
 import { canDeleteMessage, DELETED_MESSAGE_TEXT, isDeletedMessage } from '@/domain/chatMessage/deletion';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useDeleteRoom, useInviteMembers, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
-import { canEditRoomInfo, hasRoomInfo, isGroupLike, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
+import { canEditRoomInfo, hasRoomInfo, isEndedProject, isGroupLike, isProjectRoom, roomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
 import { RoleTag } from '@/features/chat/RoleTag';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
@@ -63,6 +63,7 @@ import { getAvatarStyle, roomThumbStyle } from '@/features/chat/avatarStyle';
 import { useMobileBack } from './useMobileBack';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomTag } from '@/features/chat/RoomTag';
+import { EndedComposerNotice, useEndProject } from '@/features/chat/EndedProjects';
 import { keepScrollForReturn } from '@/features/chat/useKeepScroll';
 
 /** 방 진입 시 숨김(삭제) 해제 — 데스크톱과 동일 규칙. */
@@ -249,7 +250,10 @@ export default function MobileChatThread() {
     }
   };
 
-  const readonly = room?.type === 'notice';
+  // 종료된 과제방은 읽을 수만 있다 — 입력창 자리에 안내와 [다시 진행 중으로]
+  const ended = !!room && isEndedProject(room);
+  const endProject = useEndProject({ id: me, name: meName, isAdmin });
+  const readonly = room?.type === 'notice' || ended;
   /** @멘션 후보 — 나를 뺀 방 참여자 */
   const mentionCandidates = useMemo<MentionCandidate[]>(
     () =>
@@ -355,6 +359,7 @@ export default function MobileChatThread() {
         { label: '파일함 모아보기 (📁)', onClick: () => { setMenuOpen(false); setShowFileBox(true); } },
         { label: '글자 크기', onClick: () => setTextSizeOpen(true) },
         ...(hasRoomInfo(room) ? [{ label: canEditInfo ? '방 정보 수정' : '방 정보', onClick: () => setInfoOpen(true) }] : []),
+        ...(isProjectRoom(room) && roomInfoAccess(room, me, isAdmin).info ? [{ label: endProject.label(room), onClick: () => { setMenuOpen(false); endProject.toggle(room); } }] : []),
         ...(isGroupLike(room.type) || room.type === 'dept' ? [{ label: '방 나가기', danger: true, onClick: onLeave }] : []),
         ...(isAdmin && room.type !== 'dept' && room.type !== 'self' ? [{ label: '방 삭제 (관리자)', danger: true, onClick: onDelete }] : []),
         ...(room.type === 'direct' ? [{ label: '대화방 숨기기', danger: true, onClick: onDeleteDirect }] : []),
@@ -605,9 +610,11 @@ export default function MobileChatThread() {
         )}
       </div>
 
-      {readonly ? (
+      {ended && room && roomInfoAccess(room, me, isAdmin).info ? (
+        <EndedComposerNotice mobile onReopen={() => endProject.toggle(room)} pending={endProject.pending} />
+      ) : readonly ? (
         <div className="shrink-0 border-t border-black/10 bg-black/[0.03] px-4 py-3 text-center text-[0.71875rem] text-ink3" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-          공지 전용 방입니다
+          {ended ? '종료된 과제방입니다' : '공지 전용 방입니다'}
         </div>
       ) : (
         <ChatComposer

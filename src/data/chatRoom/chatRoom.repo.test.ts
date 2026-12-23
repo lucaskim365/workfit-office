@@ -270,3 +270,27 @@ test('방 정보 저장 — 사람이 바꾸면 변경 기록이 남고(옛 것�
   ], '같은 값만 다시 저장하면 남지 않는다');
   assert.deepEqual(await chatRoomLogRepo.listByRoom('RM-OTHER'), [], '다른 방 기록은 섞이지 않는다');
 });
+
+test('과제 종료 — 과제방에서 참여자·관리자가, 변경 기록이 남고 같은 상태로는 다시 바꾸지 않는다. 일반 대화방이 되면 풀린다', async () => {
+  await save({ id: 'RM-END1', type: 'project', members: ['E1', 'E2'] });
+  await save({ id: 'RM-END2', type: 'group', members: ['E1'] });
+  const e1 = { id: 'E1', isAdmin: false };
+  await assert.rejects(chatRoomRepo.setProjectEnded('RM-END2', true, e1), /과제방만/);
+  await assert.rejects(chatRoomRepo.setProjectEnded('RM-END1', true, { id: 'OUT', isAdmin: false }), /권한/);
+
+  assert.equal(await chatRoomRepo.setProjectEnded('RM-END1', true, e1), true);
+  assert.ok((await find('RM-END1')).endedAt);
+  assert.equal(await chatRoomRepo.setProjectEnded('RM-END1', true, { id: 'E2', isAdmin: false }), false, '이미 종료');
+  // 방 전체 저장(이름 바꾸기 등)이 종료를 지우지 않는다
+  await chatRoomRepo.save({ ...(await find('RM-END1')), endedAt: '' });
+  assert.ok((await find('RM-END1')).endedAt);
+
+  assert.equal(await chatRoomRepo.setProjectEnded('RM-END1', false, { id: 'ADMIN', isAdmin: true }), true);
+  assert.equal((await find('RM-END1')).endedAt, '');
+  const logs = await chatRoomLogRepo.listByRoom('RM-END1');
+  assert.deepEqual(logs.map((l) => [l.by, l.changes[0].field, !!l.changes[0].to]), [['E1', 'ended', true], ['ADMIN', 'ended', false]]);
+
+  await chatRoomRepo.setProjectEnded('RM-END1', true, e1);
+  await chatRoomRepo.updateInfo('RM-END1', { type: 'group' });
+  assert.equal((await find('RM-END1')).endedAt, '');
+});

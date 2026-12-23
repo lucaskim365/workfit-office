@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chatRoomSchema } from './schema';
-import { canKickMember, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, unreadByFilter } from './roomKinds';
+import { canKickMember, isEndedProject, matchesRoomFilter, projectAvatar, roomAvatar, roomInfoAccess, roomInfoChangeOf, splitEndedRooms, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -103,4 +103,17 @@ test('방 정보 창 — 과제번호·사업구분은 바뀐 것만, 일반 대
   assert.deepEqual(roomInfoChangeOf(room, { ...all, info: false }, { ...v, projectNo: 'RS-2' }), {}, '권한이 없으면 뺀다');
   assert.deepEqual(roomInfoChangeOf(room, { ...none, kind: true }, { ...v, kind: 'group' }), { kind: 'group', projectNo: '', bizPart: '' });
   assert.deepEqual(roomInfoChangeOf({ ...room, projectNo: '', bizPart: '' }, all, { ...v, name: room.name }), { projectNo: 'RS-1', bizPart: '정부일반' }, '처음 적기');
+});
+
+test('종료된 과제방 — 과제방이면서 종료 시각이 있는 방, 목록에서는 맨 아래로 모은다(순서는 그대로)', () => {
+  const rooms = [
+    { id: 'a', type: 'project' as const, endedAt: '2026-12-01T09:00:00' },
+    { id: 'b', type: 'group' as const, endedAt: '' },
+    { id: 'c', type: 'project' as const, endedAt: '' },
+    { id: 'd', type: 'project' as const, endedAt: '2026-12-02T09:00:00' },
+    { id: 'e', type: 'group' as const, endedAt: '2026-12-02T09:00:00' }, // 일반 대화방에는 종료가 없다
+  ];
+  assert.deepEqual(rooms.map((r) => isEndedProject(r)), [true, false, false, true, false]);
+  const { active, ended } = splitEndedRooms(rooms);
+  assert.deepEqual([active.map((r) => r.id), ended.map((r) => r.id)], [['b', 'c', 'e'], ['a', 'd']]);
 });

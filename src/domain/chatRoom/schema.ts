@@ -62,6 +62,8 @@ export const chatRoomSchema = z.object({
   projectNo: z.string().default(''),
   /** 과제방 사업구분('정부일반'·'K방산' 등, 회사마다 자유롭게). 빈 문자열 = 없음. bizYear 처럼 patch 로만 쓴다 */
   bizPart: z.string().default(''),
+  /** 과제 종료 시각(현지 시각). 빈 문자열 = 진행 중. 과제방에서만, patch 로만 쓴다. 종료된 과제방은 읽을 수만 있다(메시지를 보내지 못한다) */
+  endedAt: z.string().default(''),
   /**
    * 나중에 초대된 사람의 초대 시각(users.id → 메시지 at 과 같은 형식). 처음부터 있던 사람은 없다.
    * 초대 전 메시지를 안 읽음으로 세지 않는 데 쓴다. photoUrl 처럼 patch 로만 쓴다.

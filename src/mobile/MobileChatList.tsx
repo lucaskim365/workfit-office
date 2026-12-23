@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Pin, MessageSquare, ClipboardList, X } from 'lucide-react';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useOpenSelfRoom } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useHideRoom } from '@/features/chat/useHideRoom';
+import { EndedFoldRow, useEndProject, useEndedFold } from '@/features/chat/EndedProjects';
 import { useKeepScroll } from '@/features/chat/useKeepScroll';
 import { usePinnedRooms, togglePinnedRoom, shiftPinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort } from '@/features/chat/roomSort';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
-import { ROOM_FILTERS, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, roomInfoAccess, projectAvatar, unreadByFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, canEditRoomInfo, hasRoomInfo, isEndedProject, isGroupLike, isProjectRoom, roomInfoAccess, projectAvatar, unreadByFilter } from '@/domain/chatRoom/roomKinds';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { useFailedOutboxRooms } from '@/features/chat/chatOutbox';
 import { useMarkRead } from '@/features/chat/useChatThread';
@@ -150,6 +151,9 @@ export default function MobileChatList() {
     return bt - at;
   });
   const sortedRooms = sortPinnedFirst(sortRooms(byRecent, roomSort, unread), pinnedIds);
+  // 종료된 과제방은 맨 아래 접는 줄에 — 찾는 중(검색어·필터)에는 결과에 섞는다
+  const endedFold = useEndedFold(me, sortedRooms, !!kw || lf.conds.length > 0, unread);
+  const endProject = useEndProject({ id: me, name: user!.name, isAdmin });
 
   const sheetFull = sheetRoom ? rooms.find((r) => r.id === sheetRoom.id) ?? null : null;
   // 방을 열지 않고 읽음 처리(길게 누른 메뉴) — 안 읽은 메시지가 있는 방에만 보인다
@@ -168,6 +172,9 @@ export default function MobileChatList() {
           : []),
         ...(sheetFull && hasRoomInfo(sheetFull)
           ? [{ label: canEditRoomInfo(roomInfoAccess(sheetFull, me, isAdmin)) ? '방 정보 수정' : '방 정보', onClick: () => setInfoRoomId(sheetFull.id) }]
+          : []),
+        ...(sheetFull && isProjectRoom(sheetFull) && roomInfoAccess(sheetFull, me, isAdmin).info
+          ? [{ label: endProject.label(sheetFull), onClick: () => endProject.toggle(sheetFull) }]
           : []),
         ...(sheetRoom.type === 'direct'
           ? [{ label: '대화방 숨기기', danger: true, onClick: () => hideRoom(sheetRoom.id) }]
@@ -273,7 +280,7 @@ export default function MobileChatList() {
         {sortedRooms.length === 0 && (
           <div className="py-16 text-center chat-text-[0.75rem] text-ink3">{kw ? '검색 결과가 없습니다.' : lf.conds.length ? '조건에 맞는 방이 없습니다.' : roomFilter === 'project' ? projectEmptyText(lf.filter.project) : '대화방이 없습니다.'}</div>
         )}
-        {sortedRooms.map((r) => {
+        {endedFold.rows.map((r, i) => {
           const n = unread[r.id] ?? 0;
           const isPinned = pinnedIds.includes(r.id);
           const isDirect = r.type === 'direct';
@@ -287,9 +294,10 @@ export default function MobileChatList() {
           const people = projectSearch.peopleLineOf(r);
 
           return (
+            <Fragment key={r.id}>
+            {i === endedFold.foldAt && <EndedFoldRow mobile fold={endedFold} />}
             <div
-              key={r.id}
-              className={`flex items-center border-b border-black/5 bg-white active:bg-black/5 ${isPinned ? 'bg-[#f2f8fc]' : ''}`}
+              className={`flex items-center border-b border-black/5 bg-white active:bg-black/5 ${isPinned ? 'bg-[#f2f8fc]' : ''} ${isEndedProject(r) ? 'opacity-60' : ''}`}
             >
               <button
                 onPointerDown={(e) => { prefetchThread(r.id); pressStart(e, r); }}
@@ -360,8 +368,11 @@ export default function MobileChatList() {
                 ⋮
               </button>
             </div>
+            </Fragment>
           );
         })}
+        {/* 접혀 있으면 맨 끝에 접는 줄만 */}
+        {endedFold.foldAt === endedFold.rows.length && <EndedFoldRow mobile fold={endedFold} />}
       </div>
 
       {sheetRoom && <MobileActionSheet actions={sheetActions} onClose={() => setSheetRoom(null)} />}

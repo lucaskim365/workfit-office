@@ -6,11 +6,11 @@ import type { RoomInfoChange } from './roomKinds';
 /**
  * 방 변경 기록(`chatRoomLogs`) — 방 정보를 누가 언제 무엇을 바꿨는지 방마다 모아 둔다.
  * 대화방에는 알리지 않고, 방 정보 창의 [변경 기록]을 누른 사람만 본다(채팅처럼 옛 기록이 위, 최신이 맨 아래).
- * 남기는 것: 방 이름·종류·사진·사업구분·과제번호·사업 연도·총괄PL·PL·개발PL.
+ * 남기는 것: 방 이름·종류·사진·사업구분·과제번호·사업 연도·총괄PL·PL·개발PL·과제 종료(종료·다시 진행은 대화방에도 한 줄 남는다).
  * 남기지 않는 것: 초대·나감·내보냄(대화방에 글로 남는다), 방을 새로 만들 때 적은 값, 관리자 일괄 작업.
  */
 
-export const ROOM_LOG_FIELDS = ['name', 'type', 'photo', 'bizPart', 'projectNo', 'bizYear', 'lead', 'mid', 'dev'] as const;
+export const ROOM_LOG_FIELDS = ['name', 'type', 'photo', 'bizPart', 'projectNo', 'bizYear', 'lead', 'mid', 'dev', 'ended'] as const;
 export type RoomLogField = (typeof ROOM_LOG_FIELDS)[number];
 
 /** 한 칸의 바뀜 — 사람은 users.id, 사업구분은 기준정보 번호, 사진은 주소(예전 사진은 지우지 않으므로 나중에 보여 줄 수 있다) */
@@ -33,7 +33,7 @@ export const chatRoomLogSchema = z.object({
 });
 export type ChatRoomLog = z.infer<typeof chatRoomLogSchema>;
 
-type LogRoom = Pick<ChatRoom, 'name' | 'type' | 'photoUrl' | 'bizPart' | 'projectNo' | 'bizYear' | 'plId' | 'midPlId' | 'devPlId'>;
+type LogRoom = Pick<ChatRoom, 'name' | 'type' | 'photoUrl' | 'bizPart' | 'projectNo' | 'bizYear' | 'plId' | 'midPlId' | 'devPlId'> & Partial<Pick<ChatRoom, 'endedAt'>>;
 
 /** 기록할 칸 ↔ 방 문서의 칸 */
 const COLUMN: Record<RoomLogField, keyof LogRoom> = {
@@ -46,6 +46,7 @@ const COLUMN: Record<RoomLogField, keyof LogRoom> = {
   lead: 'plId',
   mid: 'midPlId',
   dev: 'devPlId',
+  ended: 'endedAt',
 };
 
 /** 저장 전 방과 저장할 칸(patch)을 견줘 실제로 바뀐 것만 — 같은 값을 다시 적은 것은 빼고, 순서는 ROOM_LOG_FIELDS */
@@ -76,6 +77,8 @@ export function describeRoomLogChange(c: RoomLogChange, names: RoomLogNames): st
       return `방 이름 '${from}' → '${to}'`;
     case 'type':
       return to === 'project' ? '과제방으로 바꿈' : '일반 대화방으로 바꿈';
+    case 'ended':
+      return to ? '과제 종료' : '과제를 다시 진행 중으로 바꿈';
     case 'photo':
       return !from ? '방 사진 넣음' : !to ? '방 사진 지움' : '방 사진 바꿈';
     case 'lead':
@@ -112,7 +115,7 @@ export function plannedRoomLogChanges(room: LogRoom, change: RoomInfoChange): Ro
   if (change.kind) fields.type = change.kind;
   if (change.photo) fields.photoUrl = change.photo === 'set' ? NEW_PHOTO : '';
   if ((change.kind ?? room.type) !== 'project') {
-    Object.assign(fields, { plId: '', midPlId: '', devPlId: '', bizYear: '', projectNo: '', bizPart: '' });
+    Object.assign(fields, { plId: '', midPlId: '', devPlId: '', bizYear: '', projectNo: '', bizPart: '', endedAt: '' });
   } else {
     if (change.pls) {
       const next = mergePls(plsOf(room), change.pls);

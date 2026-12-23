@@ -39,3 +39,8 @@ test('저장 전 확인 — 고른 것을 실제로 바뀔 칸으로, 일반 대
   assert.equal(planned({ photo: 'cleared' }, { ...room, photoUrl: 'a.jpg' }), '방 사진 지움');
   assert.equal(planned({ kind: 'project', bizPart: 'BCT-GOV' }, { ...room, type: 'group', bizPart: '', bizYear: '', plId: '', devPlId: '' }), '과제방으로 바꿈 · 사업구분 정부일반');
 });
+
+test('변경 기록 — 과제 종료·다시 진행', () => {
+  assert.equal(describeRoomLog({ changes: roomLogChanges(room, { endedAt: '2026-12-23T10:00:00' }) }, names), '과제 종료');
+  assert.equal(describeRoomLog({ changes: roomLogChanges({ ...room, endedAt: '2026-12-23T10:00:00' }, { endedAt: '' }) }, names), '과제를 다시 진행 중으로 바꿈');
+});

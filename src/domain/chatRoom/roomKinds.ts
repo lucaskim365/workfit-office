@@ -7,6 +7,17 @@ import { NO_PLS, PL_ROLES, mergePls, plsOf, type RoomPls } from './projectRoles'
  */
 export const isProjectRoom = (room: Pick<ChatRoom, 'type'>): boolean => room.type === 'project';
 
+/**
+ * 종료된 과제방 — 과제가 끝나 읽을 수만 있다. 참여자 누구나(와 관리자) 종료하고 다시 진행 중으로 되돌린다.
+ * 목록에서는 맨 아래 '종료된 과제'에 모이고 새 메시지를 보낼 수 없다(초대·나가기·업무 완료는 된다).
+ */
+export const isEndedProject = (room: Pick<ChatRoom, 'type' | 'endedAt'>): boolean => room.type === 'project' && !!room.endedAt;
+
+/** 목록 순서 — 종료된 과제방을 맨 아래로(그 안의 순서는 그대로) */
+export function splitEndedRooms<T extends Pick<ChatRoom, 'type' | 'endedAt'>>(rooms: readonly T[]): { active: T[]; ended: T[] } {
+  return { active: rooms.filter((r) => !isEndedProject(r)), ended: rooms.filter(isEndedProject) };
+}
+
 /** 여럿이 쓰는 일반 단체방처럼 다루는 방 — 단체방·과제방 */
 export const isGroupLike = (type: ChatRoomType | string | undefined): boolean => type === 'group' || type === 'project';
 
