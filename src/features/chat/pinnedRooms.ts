@@ -49,12 +49,19 @@ export function movePinned(ids: string[], roomId: string, targetId: string): str
   return next;
 }
 
-/** 고정한 방을 한 칸 위(-1)·아래(+1)로 — 휴대폰 메뉴 */
-export function shiftPinned(ids: string[], roomId: string, step: -1 | 1): string[] {
-  const i = ids.indexOf(roomId);
-  const j = i + step;
-  if (i < 0 || j < 0 || j >= ids.length) return ids;
-  return movePinned(ids, roomId, ids[j]);
+/**
+ * 손잡이로 끄는 중(휴대폰) — 손가락 높이(y)가 바로 위·아래 고정방의 가운데를 넘었으면 그 방 번호(그 자리로 옮긴다), 아니면 null.
+ * rows 는 화면에 보이는 고정방 줄을 위에서부터.
+ */
+export function pinDragTarget(rows: { id: string; top: number; height: number }[], dragId: string, y: number): string | null {
+  const i = rows.findIndex((r) => r.id === dragId);
+  if (i < 0) return null;
+  const mid = (r: { top: number; height: number }) => r.top + r.height / 2;
+  const prev = rows[i - 1];
+  const next = rows[i + 1];
+  if (prev && y < mid(prev)) return prev.id;
+  if (next && y > mid(next)) return next.id;
+  return null;
 }
 
 function writePinned(me: string, next: string[]): void {
@@ -74,11 +81,6 @@ export function togglePinnedRoom(me: string, roomId: string): void {
 /** 끌어 놓기 — roomId 를 targetId 자리로 */
 export function movePinnedRoom(me: string, roomId: string, targetId: string): void {
   writePinned(me, movePinned(readPinnedRooms(me), roomId, targetId));
-}
-
-/** 한 칸 위·아래로 */
-export function shiftPinnedRoom(me: string, roomId: string, step: -1 | 1): void {
-  writePinned(me, shiftPinned(readPinnedRooms(me), roomId, step));
 }
 
 function subscribe(onChange: () => void): () => void {

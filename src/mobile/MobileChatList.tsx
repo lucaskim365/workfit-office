@@ -1,13 +1,14 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Pin, MessageSquare, ClipboardList, X } from 'lucide-react';
+import { Search, Pin, MessageSquare, ClipboardList, X, GripVertical } from 'lucide-react';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useOpenSelfRoom } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useHideRoom } from '@/features/chat/useHideRoom';
 import { EndedFoldRow, useEndProject, useEndedFold } from '@/features/chat/EndedProjects';
 import { useKeepScroll } from '@/features/chat/useKeepScroll';
-import { usePinnedRooms, togglePinnedRoom, shiftPinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
+import { usePinnedRooms, togglePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
+import { usePinDrag } from './usePinDrag';
 import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort } from '@/features/chat/roomSort';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
 import { ROOM_FILTERS, hasRoomInfo, kindSwitchLabel, isEndedProject, isGroupLike, isProjectRoom, roomInfoAccess, projectAvatar, unreadByFilter } from '@/domain/chatRoom/roomKinds';
@@ -93,6 +94,8 @@ export default function MobileChatList() {
 
   // 상단 고정 — 웹 메신저와 같은 저장소(features/chat/pinnedRooms)
   const pinnedIds = usePinnedRooms(me);
+  /** 고정한 방의 손잡이를 잡고 끌어 순서 바꾸기 */
+  const pinDrag = usePinDrag(me);
   /** 목록 정렬 — 최신순·안읽은순(고정한 방은 언제나 맨 위). PC 와 같은 저장 키 */
   const roomSort = useRoomSort(me);
 
@@ -167,11 +170,6 @@ export default function MobileChatList() {
         { label: pinnedIds.includes(sheetRoom.id) ? '고정 해제' : '상단 고정', onClick: () => togglePin(sheetRoom.id) },
         ...(sheetFull && (unread[sheetFull.id] ?? 0) > 0
           ? [{ label: '읽음 처리', onClick: () => markRoomRead.mutate({ roomId: sheetFull.id, userId: me, since: sheetFull.joinedAt[me] }) }]
-          : []),
-        // 고정 순서 — 한 칸씩(끝에 있으면 그쪽은 안 보인다)
-        ...(pinnedIds.indexOf(sheetRoom.id) > 0 ? [{ label: '고정 순서 위로', onClick: () => shiftPinnedRoom(me, sheetRoom.id, -1) }] : []),
-        ...(pinnedIds.includes(sheetRoom.id) && pinnedIds.indexOf(sheetRoom.id) < pinnedIds.length - 1
-          ? [{ label: '고정 순서 아래로', onClick: () => shiftPinnedRoom(me, sheetRoom.id, 1) }]
           : []),
         ...(sheetFull && hasRoomInfo(sheetFull)
           ? [{ label: '방 정보', onClick: () => { setInfoSwitch(false); setInfoRoomId(sheetFull.id); } }]
@@ -304,8 +302,22 @@ export default function MobileChatList() {
             <Fragment key={r.id}>
             {i === endedFold.foldAt && <EndedFoldRow mobile fold={endedFold} />}
             <div
-              className={`flex items-center border-b border-black/5 bg-white active:bg-black/5 ${isEndedProject(r) ? 'opacity-60' : ''}`}
+              data-pin-row={isPinned ? r.id : undefined}
+              className={`flex items-center border-b border-black/5 ${pinDrag.dragId === r.id ? 'relative z-[1] bg-[#eef5fb] shadow-md' : 'bg-white active:bg-black/5'} ${isEndedProject(r) ? 'opacity-60' : ''}`}
             >
+              {/* 고정한 방 — 손잡이를 잡고 위아래로 끌어 순서를 바꾼다(고정방이 둘 이상일 때) */}
+              {isPinned && pinnedIds.length > 1 && (
+                <span
+                  role="button"
+                  aria-label={`${r.displayName} 고정 순서 바꾸기 — 잡고 위아래로 끌기`}
+                  title="잡고 끌어서 순서 바꾸기"
+                  onPointerDown={(e) => pinDrag.start(e, r.id)}
+                  onContextMenu={(e) => e.preventDefault()}
+                  className="grid w-8 shrink-0 cursor-grab touch-none select-none place-items-center self-stretch text-ink3 [-webkit-touch-callout:none]"
+                >
+                  <GripVertical size={16} aria-hidden />
+                </span>
+              )}
               <button
                 onPointerDown={(e) => { prefetchThread(r.id); pressStart(e, r); }}
                 onPointerMove={pressMove}
@@ -314,7 +326,7 @@ export default function MobileChatList() {
                 onPointerCancel={pressEnd}
                 onContextMenu={(e) => { e.preventDefault(); pressEnd(); press.current.fired = true; setSheetRoom({ id: r.id, type: r.type }); }}
                 onClick={() => { if (press.current.fired) { press.current.fired = false; return; } nav(`/m/room/${r.id}`); }}
-                className="flex min-w-0 flex-1 select-none items-center gap-3 py-3 pl-4 text-left [-webkit-touch-callout:none]"
+                className={`flex min-w-0 flex-1 select-none items-center gap-3 py-3 text-left [-webkit-touch-callout:none] ${isPinned && pinnedIds.length > 1 ? 'pl-0.5' : 'pl-4'}`}
               >
                 <div className="relative shrink-0">
                   <span
