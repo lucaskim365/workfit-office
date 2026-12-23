@@ -469,7 +469,7 @@ export default function MobileChatThread() {
         );
       })()}
 
-      {room?.type === 'project' && <ProjectInfoBar room={room} me={me} mobile />}
+      {room?.type === 'project' && <ProjectInfoBar room={room} me={me} mobile onOpenInfo={() => setInfoOpen(true)} />}
       {ticketBoxOpen && <TicketBox me={me} meName={meName} room={room} onClose={() => setTicketBoxOpen(false)} onOpenMessage={openTicketMessage} />}
 
       {showSearch && (

@@ -1323,7 +1323,7 @@ function MessengerThread({
         );
       })()}
 
-      {room.type === 'project' && <ProjectInfoBar room={room} me={me} />}
+      {room.type === 'project' && <ProjectInfoBar room={room} me={me} onOpenInfo={() => setInfoOpen(true)} />}
 
       {showSearch && (
         <div className="shrink-0 border-b border-border bg-panel px-4 py-2 flex items-center gap-2">
