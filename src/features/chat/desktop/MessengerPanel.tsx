@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useCreateRoom, useCreateGroupRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useKickMember, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
+import { useHideRoom } from '@/features/chat/useHideRoom';
 import { usePinnedRooms, togglePinnedRoom, movePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort, type RoomSort } from '@/features/chat/roomSort';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
@@ -265,6 +266,8 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
   /** 방 우클릭 메뉴 */
   const [roomMenu, setRoomMenu] = useState<{ roomId: string; x: number; y: number } | null>(null);
   const menuRoom = roomMenu ? rooms.find((r) => r.id === roomMenu.roomId) ?? null : null;
+  // 방을 열지 않고 읽음 처리(우클릭 메뉴) — 안 읽은 메시지가 있는 방에만 보인다
+  const markRoomRead = useMarkRead();
   /** 우클릭 [방 정보] 로 연 방 — 이름·종류·사진을 한 창에서 */
   const [infoRoomId, setInfoRoomId] = useState<string | null>(null);
   const infoRoom = infoRoomId ? rooms.find((r) => r.id === infoRoomId) ?? null : null;
@@ -280,9 +283,10 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     setOpenRoomId(id);
   };
 
+  const hideRoomAsking = useHideRoom(me);
   const handleHideRoom = (roomId: string) => {
-    if (!window.confirm('이 대화방을 목록에서 숨길까요?\n(새 메시지가 오면 다시 보입니다.)')) return;
-    hideRoom(me, roomId);
+    const room = rooms.find((r) => r.id === roomId);
+    if (room) hideRoomAsking(room, unreadMap[roomId] ?? 0);
   };
 
   // 방에 들어가면(알림 클릭 포함) 숨김 해제
@@ -436,7 +440,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
       <ActiveFilterLine lf={lf} />
       <RoomFilterPanel lf={lf} search={projectSearch} count={visibleRooms.length} />
 
-      <div className="menu-scroll flex-1 overflow-y-auto">
+      <div className="content-scroll flex-1 overflow-y-auto">
         {/* 역할 숫자는 과제 조건 — [대화]를 보고 있었으면 [전체]로 */}
         <PersonSummaries search={projectSearch} rooms={searchedRooms} onPick={() => { if (lf.tab === 'talk') lf.setTab('all'); }} />
         {lf.conds.length > 0 && <DetailResultCount count={visibleRooms.length} />}
@@ -601,6 +605,20 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
             <span>📌</span>
             {pinnedIds.includes(roomMenu.roomId) ? '고정 해제' : '상단 고정'}
           </button>
+          {menuRoom && (unreadMap[menuRoom.id] ?? 0) > 0 && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                markRoomRead.mutate({ roomId: menuRoom.id, userId: me, since: menuRoom.joinedAt[me] });
+                setRoomMenu(null);
+              }}
+              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
+            >
+              <span>✓</span>
+              읽음 처리
+            </button>
+          )}
           {menuRoom && hasRoomInfo(menuRoom) && (
             <button
               type="button"
@@ -1309,7 +1327,7 @@ function MessengerThread({
         </div>
       )}
 
-      <div ref={scrollRef} onScroll={handleScroll} className="menu-scroll flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
+      <div ref={scrollRef} onScroll={handleScroll} className="content-scroll flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
         {nav.loadingOlder && <div className="py-2 text-center text-[0.65625rem] text-ink3">이전 대화를 불러오는 중…</div>}
         {processedItems.length === 0 && (
           <div className="py-12 text-center text-[0.71875rem] text-ink3">{searchQuery ? '검색된 메시지가 없습니다' : '대화 내용이 없습니다'}</div>

@@ -3,13 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Pin, MessageSquare, ClipboardList, X } from 'lucide-react';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useLeaveRoom, useOpenSelfRoom } from '@/features/chat/useChatRooms';
-import { useHiddenRooms, hideRoom as hideRoomFor, unhideRooms } from '@/features/chat/hiddenRooms';
+import { useHiddenRooms, unhideRooms } from '@/features/chat/hiddenRooms';
+import { useHideRoom } from '@/features/chat/useHideRoom';
 import { usePinnedRooms, togglePinnedRoom, shiftPinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort } from '@/features/chat/roomSort';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
 import { ROOM_FILTERS, canEditRoomInfo, hasRoomInfo, isGroupLike, isProjectRoom, roomInfoAccess, projectAvatar, unreadByFilter } from '@/domain/chatRoom/roomKinds';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { useFailedOutboxRooms } from '@/features/chat/chatOutbox';
+import { useMarkRead } from '@/features/chat/useChatThread';
 import { usePrefetchChatThread } from '@/features/chat/useChatThread';
 import { useUsers } from '@/features/user/useUsers';
 import { getRoomDisplayName, fmtTime } from './chatUtils';
@@ -105,9 +107,11 @@ export default function MobileChatList() {
 
   const togglePin = (roomId: string) => togglePinnedRoom(me, roomId);
 
-  // PC 와 같이 묻는다 — 지워지는 것이 아니라 숨기는 것임을 알린다
+  // PC 와 같이 묻는다 — 지워지는 것이 아니라 숨기는 것임을 알린다. 안 읽은 방은 읽음으로 처리하고 숨긴다
+  const hideRoomAsking = useHideRoom(me);
   const hideRoom = (roomId: string) => {
-    if (window.confirm('이 대화방을 목록에서 숨길까요?\n(새 메시지가 오면 다시 보입니다.)')) hideRoomFor(me, roomId);
+    const room = rooms.find((r) => r.id === roomId);
+    if (room) hideRoomAsking(room, unread[roomId] ?? 0);
   };
 
   // 나와의 채팅 — 처음 누를 때 방을 만들고, 목록이 그 방을 받은 뒤 연다
@@ -124,7 +128,7 @@ export default function MobileChatList() {
 
   // 새 메시지(미읽음)가 도착한 숨김 방은 자동으로 숨김 해제
   useEffect(() => {
-    const arrived = hiddenIds.filter((id) => (unread[id] ?? 0) > 0);
+    const arrived = hiddenIds.filter((id: string) => (unread[id] ?? 0) > 0);
     if (arrived.length > 0) unhideRooms(me, arrived);
   }, [hiddenIds, unread, me]);
 
@@ -145,10 +149,15 @@ export default function MobileChatList() {
   const sortedRooms = sortPinnedFirst(sortRooms(byRecent, roomSort, unread), pinnedIds);
 
   const sheetFull = sheetRoom ? rooms.find((r) => r.id === sheetRoom.id) ?? null : null;
+  // 방을 열지 않고 읽음 처리(길게 누른 메뉴) — 안 읽은 메시지가 있는 방에만 보인다
+  const markRoomRead = useMarkRead();
   const infoRoom = infoRoomId ? rooms.find((r) => r.id === infoRoomId) ?? null : null;
   const sheetActions: SheetAction[] = sheetRoom
     ? [
         { label: pinnedIds.includes(sheetRoom.id) ? '고정 해제' : '상단 고정', onClick: () => togglePin(sheetRoom.id) },
+        ...(sheetFull && (unread[sheetFull.id] ?? 0) > 0
+          ? [{ label: '읽음 처리', onClick: () => markRoomRead.mutate({ roomId: sheetFull.id, userId: me, since: sheetFull.joinedAt[me] }) }]
+          : []),
         // 고정 순서 — 한 칸씩(끝에 있으면 그쪽은 안 보인다)
         ...(pinnedIds.indexOf(sheetRoom.id) > 0 ? [{ label: '고정 순서 위로', onClick: () => shiftPinnedRoom(me, sheetRoom.id, -1) }] : []),
         ...(pinnedIds.includes(sheetRoom.id) && pinnedIds.indexOf(sheetRoom.id) < pinnedIds.length - 1
