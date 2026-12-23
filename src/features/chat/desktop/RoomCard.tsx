@@ -13,12 +13,14 @@ import { MeTag } from '@/features/chat/MeTag';
 import { RoleTag } from '@/features/chat/RoleTag';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
 import { RoomTag } from '@/features/chat/RoomTag';
+import { useBizCats } from '@/features/chat/useBizCats';
+import { bizPartLabel } from '@/domain/chatRoom/projectSearch';
 
 const KIND_LABEL: Record<string, string> = { project: '과제방', dept: '부서방', group: '단체방' };
 
 /**
  * 방 명함(PC) — 단체방·과제방·부서방 썸네일을 누르면 사람 명함 자리에 뜬다.
- * 사진(크게 보기)·이름·종류·사업 연도, 참여자 한 줄씩(사진·이름·과제방 역할·직급·💬 1:1 대화, 많으면 스크롤),
+ * 사진(크게 보기)·이름·종류·사업 연도, 과제방이면 기업명·사업구분·과제번호, 참여자 한 줄씩(사진·이름·과제방 역할·직급·💬 1:1 대화, 많으면 스크롤),
  * [대화하기](목록에서 열었을 때), [방 정보 수정](고칠 수 있는 사람).
  */
 export function RoomCardContent({
@@ -47,6 +49,7 @@ export function RoomCardContent({
   const [photoOpen, setPhotoOpen] = useState(false);
   const direct = useStartDirect(me, meName, onOpenRoom);
   const { rolesIn } = useProjectRoles();
+  const cats = useBizCats();
   const room = rooms.find((r) => r.id === roomId);
   if (!room) return <div className="px-4 py-6 text-center text-[0.75rem] text-ink3">방 정보를 찾을 수 없습니다.</div>;
 
@@ -88,6 +91,18 @@ export function RoomCardContent({
           </div>
         </div>
       </div>
+
+      {/* 과제 정보 — 과제방만. 연도는 위 머리에, PL 은 아래 참여자 줄의 역할 표식에 있다 */}
+      {room.type === 'project' && (
+        <dl className="border-b border-border px-4 py-2 text-[0.71875rem]">
+          {([['기업명', room.companyName], ['사업구분', room.bizPart ? bizPartLabel(room.bizPart, cats) || '알 수 없는 사업구분' : ''], ['과제번호', room.projectNo]] as const).map(([label, value]) => (
+            <div key={label} className="flex items-baseline gap-2 py-0.5">
+              <dt className="w-[3.25rem] shrink-0 text-ink3">{label}</dt>
+              <dd className={`min-w-0 flex-1 truncate ${value ? 'font-semibold text-ink' : 'text-ink3'}`} title={value || undefined}>{value || '없음'}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {/* 참여자 — 한 줄에 한 사람. 줄을 누르면 그 사람 명함, 💬는 바로 1:1 대화 */}
       <ul className="menu-scroll max-h-[15rem] overflow-y-auto py-1">

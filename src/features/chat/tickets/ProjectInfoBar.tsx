@@ -17,7 +17,7 @@ const readOpen = () => {
 };
 
 /**
- * 과제방 머리 아래 과제 정보 — 접으면 한 줄(총괄PL·PL·개발PL), 펴면 한 줄 더(과제번호·사업구분·연도).
+ * 과제방 머리 아래 과제 정보 — 접으면 한 줄(총괄PL·PL·개발PL), 펴면 한 줄 더(기업명·사업구분·연도·과제번호).
  * 참여자 수는 바로 위 머리에 있으니 두지 않는다. 업무도 여기 두지 않는다(머리의 [업무] 단추 → 옆 창).
  */
 export function ProjectInfoBar({ room, me, mobile = false }: { room: ChatRoom; me: string; mobile?: boolean }) {
@@ -34,7 +34,7 @@ export function ProjectInfoBar({ room, me, mobile = false }: { room: ChatRoom; m
   const cats = useBizCats();
   const pls = plsOf(room);
   const person = (id: string) => (id && room.members.includes(id) ? users.find((u) => u.id === id)?.name || '알 수 없음' : '');
-  const facts = [room.companyName, room.projectNo || '과제번호 미입력', room.bizPart && bizPartLabel(room.bizPart, cats), room.bizYear && `${room.bizYear}년`].filter(Boolean).join(' · ');
+  const facts = [room.companyName, room.bizPart && bizPartLabel(room.bizPart, cats), room.bizYear && `${room.bizYear}년`, room.projectNo || '과제번호 미입력'].filter(Boolean).join(' · ');
   const text = mobile ? 'chat-text-[0.6875rem]' : 'text-[0.6875rem]';
 
   return (

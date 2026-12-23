@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { History, Pencil } from 'lucide-react';
+import { History, Pencil, X } from 'lucide-react';
 import { isEndedProject, isProjectRoom, roomAvatar } from '@/domain/chatRoom/roomKinds';
 import { PL_ROLES, ROOM_ROLE_LABEL, plsOf } from '@/domain/chatRoom/projectRoles';
 import { bizPartLabel } from '@/domain/chatRoom/projectSearch';
@@ -56,12 +56,15 @@ export function RoomInfoView({ room, variant, canEdit, onEdit, onClose }: { room
         className={`relative max-h-[92dvh] w-full overflow-y-auto bg-panel shadow-xl ${sheet ? 'rounded-t-2xl px-5 pt-4' : 'max-w-[26.5rem] rounded-2xl px-5 pt-5'}`}
         style={sheet ? { paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' } : { paddingBottom: '1rem' }}
       >
+        <button type="button" onClick={onClose} aria-label="닫기" title="닫기" className="absolute right-3 top-3 z-[2] grid h-8 w-8 place-items-center rounded-lg text-ink3 hover:bg-panel-alt hover:text-ink">
+          <X size={17} />
+        </button>
         {showLog ? (
           <RoomLogView roomId={room.id} users={users} cats={cats} onBack={() => setShowLog(false)} />
         ) : (
           <>
             {/* 머리 — 방 사진 · 이름 · 종류 */}
-            <div className="mb-4 flex items-center gap-3.5">
+            <div className="mb-4 flex items-center gap-3.5 pr-8">
               <div
                 className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl text-[1.5rem] font-bold"
                 style={{ background: avatar.color + '22', color: avatar.color }}
@@ -83,9 +86,9 @@ export function RoomInfoView({ room, variant, canEdit, onEdit, onClose }: { room
               <>
                 <dl className="mb-3 divide-y divide-border rounded-xl border border-border bg-panel-alt/50 px-3.5 py-1">
                   <Row label="기업명">{room.companyName}</Row>
-                  <Row label="과제번호">{room.projectNo}</Row>
                   <Row label="사업구분">{room.bizPart && (bizPartLabel(room.bizPart, cats) || '알 수 없는 사업구분')}</Row>
                   <Row label="사업 연도">{room.bizYear && `${room.bizYear}년`}</Row>
+                  <Row label="과제번호">{room.projectNo}</Row>
                 </dl>
                 <dl className="mb-3 divide-y divide-border rounded-xl border border-border bg-panel-alt/50 px-3.5 py-1">
                   {PL_ROLES.map((role) => <Row key={role} label={ROOM_ROLE_LABEL[role]}>{person(pls[role])}</Row>)}

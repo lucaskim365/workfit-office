@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { History } from 'lucide-react';
+import { History, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
 import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
@@ -122,6 +122,7 @@ export function RoomInfoModal({
   pending,
   onSubmit,
   onClose,
+  onCancel,
 }: {
   variant: 'dialog' | 'sheet';
   mode: 'create' | 'edit';
@@ -135,7 +136,10 @@ export function RoomInfoModal({
   memberIds: string[];
   pending: boolean;
   onSubmit: (v: RoomInfoValues) => void;
+  /** 창 닫기 — 오른쪽 위 X, 바깥 누르기 */
   onClose: () => void;
+  /** [취소] — 없으면 창 닫기와 같다. 방 정보에서는 보는 화면으로 돌아간다 */
+  onCancel?: () => void;
 }) {
   const [name, setName] = useState(room?.name ?? '');
   const [kind, setKind] = useState<'group' | 'project'>(room?.type === 'project' ? 'project' : 'group');
@@ -528,7 +532,12 @@ export function RoomInfoModal({
           <RoomLogView roomId={room.id} users={users} cats={cats} onBack={() => setShowLog(false)} />
         ) : (
         <>
-        <div className="mb-4 text-[0.9375rem] font-bold text-ink">{title}</div>
+        <div className="mb-4 flex items-center justify-between">
+          <div className="text-[0.9375rem] font-bold text-ink">{title}</div>
+          <button type="button" disabled={pending || adding} onClick={onClose} aria-label="닫기" title="닫기" className="-mr-1.5 -mt-1 grid h-8 w-8 place-items-center rounded-lg text-ink3 hover:bg-panel-alt hover:text-ink disabled:opacity-50">
+            <X size={17} />
+          </button>
+        </div>
 
         {/* 사진 — 없으면 목록에 보일 기본 표시 */}
         <div className="mb-4 flex items-center gap-3">
@@ -635,7 +644,7 @@ export function RoomInfoModal({
           <button
             type="button"
             disabled={pending || adding}
-            onClick={onClose}
+            onClick={onCancel ?? onClose}
             className="rounded-lg px-3.5 py-2 text-[0.78125rem] font-semibold text-ink2 hover:bg-panel-alt disabled:opacity-50"
           >
             {editable ? '취소' : '닫기'}
@@ -662,7 +671,7 @@ export function RoomInfoModal({
 
 /**
  * 지금 방의 정보 창(PC·휴대폰 공용) — 먼저 보는 화면(RoomInfoView)이 뜨고, [수정]을 누르면 고치는 화면으로 바뀐다.
- * 고치는 화면은 권한을 가려 열고 바뀐 것만 저장한다. 저장하거나 취소하면 보는 화면으로 돌아온다.
+ * 고치는 화면은 권한을 가려 열고 바뀐 것만 저장한다. 저장하면 창이 닫히고, 취소하면 보는 화면으로 돌아온다.
  */
 export function EditRoomInfoModal({
   room,
@@ -696,7 +705,7 @@ export function EditRoomInfoModal({
     }
     try {
       await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, by: { id: me, isAdmin }, pick: { headIds, leadIds } });
-      back();
+      onClose(); // 저장하면 창을 닫는다(취소는 보는 화면으로)
     } catch (e) {
       window.alert(`방 정보를 저장하지 못했습니다: ${(e as Error)?.message || e}`);
     }
@@ -712,7 +721,8 @@ export function EditRoomInfoModal({
       memberIds={room.members}
       pending={save.isPending}
       onSubmit={(v) => void onSubmit(v)}
-      onClose={back}
+      onClose={onClose}
+      onCancel={back}
     />
   );
 }
