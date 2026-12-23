@@ -507,7 +507,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
                   e.preventDefault();
                   setRoomMenu({ roomId: r.id, x: e.clientX, y: e.clientY });
                 }}
-                className={`group relative flex items-center gap-3 border-b border-border px-4 py-3 hover:bg-panel-alt cursor-pointer ${pinned ? 'bg-amber-50/60 dark:bg-amber-500/5' : ''} ${dragPinId === r.id ? 'opacity-40' : isEndedProject(r) ? 'opacity-60' : ''}`}
+                className={`group relative flex items-center gap-3 border-b border-border px-4 py-3 hover:bg-panel-alt cursor-pointer ${dragPinId === r.id ? 'opacity-40' : isEndedProject(r) ? 'opacity-60' : ''}`}
               >
                 {dropHere && (
                   <div className={`pointer-events-none absolute inset-x-0 h-0.5 bg-[#4ea8de] ${dropBelow ? 'bottom-0' : 'top-0'}`} />

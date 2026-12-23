@@ -298,7 +298,7 @@ export default function MobileChatList() {
             <Fragment key={r.id}>
             {i === endedFold.foldAt && <EndedFoldRow mobile fold={endedFold} />}
             <div
-              className={`flex items-center border-b border-black/5 bg-white active:bg-black/5 ${isPinned ? 'bg-[#f2f8fc]' : ''} ${isEndedProject(r) ? 'opacity-60' : ''}`}
+              className={`flex items-center border-b border-black/5 bg-white active:bg-black/5 ${isEndedProject(r) ? 'opacity-60' : ''}`}
             >
               <button
                 onPointerDown={(e) => { prefetchThread(r.id); pressStart(e, r); }}
