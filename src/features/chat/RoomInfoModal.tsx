@@ -16,6 +16,7 @@ import { useAddBizSubCategory } from '@/features/company/useCompanies';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useBizCats } from './useBizCats';
 import { RoomLogView } from './RoomLogView';
+import { RoomInfoView } from './RoomInfoView';
 import { describeRoomLogChange, plannedRoomLogChanges } from '@/domain/chatRoom/roomLog';
 import { bizPartLabel } from '@/domain/chatRoom/projectSearch';
 import { COMPANY_NAME_MAX, PROJECT_NO_MAX } from '@/domain/chatRoom/schema';
@@ -192,6 +193,8 @@ export function RoomInfoModal({
     const typed = subTyping ? subText.trim() : '';
     setName(!company.trim() ? '' : typed ? `${company.trim()}_${typed}` : projectRoomName(company, bizPart, cats));
   }, [autoName, nameTyped, company, bizPart, cats, subTyping, subText]);
+  // 자동으로 채우는 동안에는 이름 칸을 잠근다 — [직접 입력]을 누르면 풀린다
+  const nameLocked = autoName && !nameTyped;
   const editable = canEditRoomInfo(access);
 
   // 고른 사진 미리보기 — 창을 닫거나 다른 사진을 고르면 주소를 돌려준다
@@ -330,21 +333,29 @@ export function RoomInfoModal({
   };
 
   const sheet = variant === 'sheet';
-  const title = mode === 'create' ? (kind === 'project' ? '새 과제방' : '새 단체방') : '방 정보';
+  const title = mode === 'create' ? (kind === 'project' ? '새 과제방' : '새 단체방') : '방 정보 수정';
 
   const nameField = (
         <div className="mb-4">
-          <div className={LABEL_CLASS}>이름</div>
+          <div className="flex items-center justify-between">
+            <div className={LABEL_CLASS}>이름</div>
+            {/* 새 과제방 — 이름은 기업명·사업구분으로 채워지고 잠겨 있다. 다른 이름을 쓰려면 [직접 입력]으로 푼다 */}
+            {autoName && (
+              <button type="button" disabled={pending} onClick={() => setNameTyped((v) => !v)} className="mb-1 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-semibold text-[#2279ac] hover:bg-panel-alt disabled:opacity-50">
+                {nameLocked ? '직접 입력' : '자동으로 채우기'}
+              </button>
+            )}
+          </div>
           <input
             value={name}
-            onChange={(e) => { setName(e.target.value); setNameTyped(!!e.target.value.trim()); }}
+            onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit(); }}
-            readOnly={!access.name}
-            placeholder={kind === 'project' ? '기업명_사업구분 (예: 다우텔레콤_K방산)' : namePlaceholder || '방 이름'}
+            readOnly={!access.name || nameLocked}
+            placeholder={nameLocked ? '기업명을 적으면 채워집니다' : kind === 'project' ? '기업명_사업구분 (예: 다우텔레콤_K방산)' : namePlaceholder || '방 이름'}
             className="w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none placeholder:text-ink3 read-only:bg-panel-alt read-only:text-ink2 focus:border-[#4ea8de]"
           />
           {isDept && <div className="mt-1 text-[0.6875rem] text-ink3">부서방 이름은 부서 이름을 따라갑니다.</div>}
-          {autoName && <div className="mt-1 text-[0.6875rem] text-ink3">기업명과 사업구분으로 채워집니다. 고쳐 써도 됩니다.</div>}
+          {autoName && <div className="mt-1 text-[0.6875rem] text-ink3">{nameLocked ? '기업명과 사업구분으로 자동으로 채워집니다. (기업명_사업구분)' : '직접 적은 이름을 씁니다. 기업명·사업구분을 바꿔도 이름은 그대로입니다.'}</div>}
         </div>
   );
   /* 과제번호·사업구분 — 목록에서 찾을 때 쓴다(검색창·상세 검색) */
@@ -559,8 +570,9 @@ export function RoomInfoModal({
           </div>
         )}
 
-        {/* 새 과제방은 기업명·사업구분을 먼저 적고 그것으로 방 이름을 채운다. 그 밖에는 이름이 먼저 */}
-        {autoName ? <>{projectInfoField}{nameField}</> : <>{nameField}{showProjectInfo && projectInfoField}</>}
+        {/* 이름이 늘 먼저 — 새 과제방은 이름이 잠겨 있고 아래 기업명·사업구분으로 채워진다 */}
+        {nameField}
+        {showProjectInfo && projectInfoField}
 
         {/* 사업 연도(목록에서 연도별로 골라 볼 때 쓴다)와 총괄PL·PL·개발PL — 이름표를 왼쪽에 둔 줄로 한 묶음 */}
         {showProject && (
@@ -642,7 +654,10 @@ export function RoomInfoModal({
   );
 }
 
-/** 지금 방의 정보 창 — 권한을 가려 열고, 바뀐 것만 저장한다(PC·휴대폰 공용) */
+/**
+ * 지금 방의 정보 창(PC·휴대폰 공용) — 먼저 보는 화면(RoomInfoView)이 뜨고, [수정]을 누르면 고치는 화면으로 바뀐다.
+ * 고치는 화면은 권한을 가려 열고 바뀐 것만 저장한다. 저장하거나 취소하면 보는 화면으로 돌아온다.
+ */
 export function EditRoomInfoModal({
   room,
   me,
@@ -658,19 +673,24 @@ export function EditRoomInfoModal({
 }) {
   const save = useSaveRoomInfo();
   const { headIds, leadIds } = usePlCandidateRules();
-  // 연 때의 방과 비교한다 — 창을 연 사이 다른 사람이 바꾼 이름·종류를, 내가 안 건드렸으면 되돌리지 않게
-  const [opened] = useState(room);
+  // 고치기 시작한 때의 방과 비교한다 — 고치는 사이 다른 사람이 바꾼 이름·종류를, 내가 안 건드렸으면 되돌리지 않게.
+  // null = 보는 화면
+  const [opened, setOpened] = useState<ChatRoom | null>(null);
+  if (!opened) {
+    return <RoomInfoView room={room} variant={variant} canEdit={canEditRoomInfo(roomInfoAccess(room, me, isAdmin))} onEdit={() => setOpened(room)} onClose={onClose} />;
+  }
   const access = roomInfoAccess(opened, me, isAdmin);
+  const back = () => setOpened(null);
 
   const onSubmit = async (v: RoomInfoValues) => {
     const change = roomInfoChangeOf(opened, access, { ...v, photo: v.photo ? 'set' : v.photo === null ? 'clear' : 'keep' });
     if (Object.keys(change).length === 0) {
-      onClose();
+      back();
       return;
     }
     try {
       await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, by: { id: me, isAdmin }, pick: { headIds, leadIds } });
-      onClose();
+      back();
     } catch (e) {
       window.alert(`방 정보를 저장하지 못했습니다: ${(e as Error)?.message || e}`);
     }
@@ -686,7 +706,7 @@ export function EditRoomInfoModal({
       memberIds={room.members}
       pending={save.isPending}
       onSubmit={(v) => void onSubmit(v)}
-      onClose={onClose}
+      onClose={back}
     />
   );
 }

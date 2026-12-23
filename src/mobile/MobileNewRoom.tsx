@@ -49,7 +49,7 @@ export default function MobileNewRoom() {
         companyName: v.companyName,
         bizPart: v.bizPart,
       });
-      if (photoError) window.alert(`방은 만들었지만 사진을 올리지 못했습니다: ${photoError}\n방 정보 수정에서 다시 넣어 주세요.`);
+      if (photoError) window.alert(`방은 만들었지만 사진을 올리지 못했습니다: ${photoError}\n[방 정보]에서 다시 넣어 주세요.`);
       if (plError) window.alert(`방은 만들었지만 과제 정보(PL·사업 연도·과제번호·사업구분)를 저장하지 못했습니다: ${plError}\n방 정보 수정에서 다시 지정해 주세요.`);
       nav(`/m/room/${room.id}`, { replace: true });
     } catch (e) {

@@ -160,7 +160,7 @@ export function RoomCardContent({
               onClick={onEdit}
               className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border py-2 text-[0.75rem] font-bold text-ink transition-all hover:bg-panel-alt active:scale-[0.98]"
             >
-              <Settings size={14} /> 방 정보 수정
+              <Settings size={14} /> 방 정보
             </button>
           )}
         </div>

@@ -360,7 +360,7 @@ export default function MobileChatThread() {
     ? [
         { label: '파일함 모아보기 (📁)', onClick: () => { setMenuOpen(false); setShowFileBox(true); } },
         { label: '글자 크기', onClick: () => setTextSizeOpen(true) },
-        ...(hasRoomInfo(room) ? [{ label: canEditInfo ? '방 정보 수정' : '방 정보', onClick: () => setInfoOpen(true) }] : []),
+        ...(hasRoomInfo(room) ? [{ label: '방 정보', onClick: () => setInfoOpen(true) }] : []),
         ...(isProjectRoom(room) && roomInfoAccess(room, me, isAdmin).info ? [{ label: endProject.label(room), onClick: () => { setMenuOpen(false); endProject.toggle(room); } }] : []),
         ...(isGroupLike(room.type) || room.type === 'dept' ? [{ label: '방 나가기', danger: true, onClick: onLeave }] : []),
         ...(isAdmin && room.type !== 'dept' && room.type !== 'self' ? [{ label: '방 삭제 (관리자)', danger: true, onClick: onDelete }] : []),
@@ -419,7 +419,7 @@ export default function MobileChatThread() {
                 {room && hasRoomInfo(room) && canEditInfo && (
                   <button
                     onClick={() => setInfoOpen(true)}
-                    title="방 정보 수정"
+                    title="방 정보"
                     className="opacity-70 hover:opacity-100 transition-all shrink-0 cursor-pointer p-0.5"
                   >
                     <Pencil size={12} />

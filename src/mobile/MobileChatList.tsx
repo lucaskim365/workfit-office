@@ -10,7 +10,7 @@ import { useKeepScroll } from '@/features/chat/useKeepScroll';
 import { usePinnedRooms, togglePinnedRoom, shiftPinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort } from '@/features/chat/roomSort';
 import { isSelfRoom } from '@/domain/chatRoom/selfRoom';
-import { ROOM_FILTERS, canEditRoomInfo, hasRoomInfo, isEndedProject, isGroupLike, isProjectRoom, roomInfoAccess, projectAvatar, unreadByFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, hasRoomInfo, isEndedProject, isGroupLike, isProjectRoom, roomInfoAccess, projectAvatar, unreadByFilter } from '@/domain/chatRoom/roomKinds';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
 import { useFailedOutboxRooms } from '@/features/chat/chatOutbox';
 import { useMarkRead } from '@/features/chat/useChatThread';
@@ -172,7 +172,7 @@ export default function MobileChatList() {
           ? [{ label: '고정 순서 아래로', onClick: () => shiftPinnedRoom(me, sheetRoom.id, 1) }]
           : []),
         ...(sheetFull && hasRoomInfo(sheetFull)
-          ? [{ label: canEditRoomInfo(roomInfoAccess(sheetFull, me, isAdmin)) ? '방 정보 수정' : '방 정보', onClick: () => setInfoRoomId(sheetFull.id) }]
+          ? [{ label: '방 정보', onClick: () => setInfoRoomId(sheetFull.id) }]
           : []),
         ...(sheetFull && isProjectRoom(sheetFull) && roomInfoAccess(sheetFull, me, isAdmin).info
           ? [{ label: endProject.label(sheetFull), onClick: () => endProject.toggle(sheetFull) }]

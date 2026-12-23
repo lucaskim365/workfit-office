@@ -647,7 +647,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
               className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-ink hover:bg-panel-alt"
             >
               <span>⚙️</span>
-              {canEditRoomInfo(roomInfoAccess(menuRoom, me, isAdmin)) ? '방 정보 수정' : '방 정보'}
+              방 정보
             </button>
           )}
           {menuRoom && isProjectRoom(menuRoom) && roomInfoAccess(menuRoom, me, isAdmin).info && (
@@ -1242,7 +1242,7 @@ function MessengerThread({
                 {showRoomInfo && canEditRoomInfo(infoAccess) && (
                   <button
                     onClick={() => setInfoOpen(true)}
-                    title="방 정보 수정"
+                    title="방 정보"
                     className="opacity-60 hover:opacity-100 hover:text-teal transition-all shrink-0 cursor-pointer p-0.5"
                   >
                     <Pencil size={11} />
@@ -1298,7 +1298,7 @@ function MessengerThread({
                     <div className="absolute right-0 top-8 z-20 w-32 overflow-hidden rounded-lg border border-border bg-panel py-1 shadow-lg">
                       {showRoomInfo && (
                         <button onClick={() => { setMenuOpen(false); setInfoOpen(true); }} className="block w-full px-3 py-2 text-left text-[0.75rem] text-ink hover:bg-panel-alt">
-                          {canEditRoomInfo(infoAccess) ? '방 정보 수정' : '방 정보'}
+                          방 정보
                         </button>
                       )}
                       {isProjectRoom(room) && infoAccess.info && (
@@ -2650,9 +2650,9 @@ function NewRoomView({ me, onCancel, onCreated }: { me: string; onCancel: () => 
         bizPart: v.bizPart,
       });
       if (photoError) window.alert(`방은 만들었지만 사진을 올리지 못했습니다: ${photoError}
-방 정보 수정에서 다시 넣어 주세요.`);
+[방 정보]에서 다시 넣어 주세요.`);
       if (plError) window.alert(`방은 만들었지만 과제 정보(PL·사업 연도·과제번호·사업구분)를 저장하지 못했습니다: ${plError}
-방 정보 수정에서 다시 지정해 주세요.`);
+[방 정보]에서 다시 지정해 주세요.`);
       onCreated(room.id);
     } catch (e) {
       window.alert(`방을 만들지 못했습니다: ${(e as Error)?.message || e}`);
