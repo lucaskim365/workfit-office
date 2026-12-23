@@ -24,6 +24,7 @@ export type LastMessage = z.infer<typeof lastMessageSchema>;
 /** 과제번호·사업구분 글자 수 한도 — DB 칸 길이(64)와 같다 */
 export const PROJECT_NO_MAX = 64;
 export const BIZ_PART_MAX = 64;
+export const COMPANY_NAME_MAX = 64;
 
 export const chatRoomSchema = z.object({
   id: z.string().min(1),
@@ -60,6 +61,11 @@ export const chatRoomSchema = z.object({
   bizYear: z.string().default(''),
   /** 과제방 과제번호(정부 과제번호를 그대로, 예: 'RS-2027-00123414'). 빈 문자열 = 없음. bizYear 처럼 patch 로만 쓴다 */
   projectNo: z.string().default(''),
+  /**
+   * 과제방 기업명(도입기업) — 지금은 글자 그대로 적는다. 빈 문자열 = 없음. 과제방에서만 쓰고 patch 로만 쓴다.
+   * 나중에 기업관리(companies)가 붙으면 등록된 기업에서 고르게 바꾼다(그때 기업 번호 칸을 따로 둔다)
+   */
+  companyName: z.string().default(''),
   /** 과제방 사업구분('정부일반'·'K방산' 등, 회사마다 자유롭게). 빈 문자열 = 없음. bizYear 처럼 patch 로만 쓴다 */
   bizPart: z.string().default(''),
   /** 과제 종료 시각(현지 시각). 빈 문자열 = 진행 중. 과제방에서만, patch 로만 쓴다. 종료된 과제방은 읽을 수만 있다(메시지를 보내지 못한다) */

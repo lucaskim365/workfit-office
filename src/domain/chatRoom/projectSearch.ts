@@ -8,7 +8,7 @@ import { PL_ROLES, ROOM_ROLES, plsOf, roomRoles, type RoomRole } from './project
  * 기본 필터(사업 연도·내 역할)는 projectFilter. 화면은 features/chat/ProjectSearch(필터 창)·ProjectFilterBar(저장해 두는 기본 필터).
  */
 
-type SearchRoom = Pick<ChatRoom, 'type' | 'members' | 'projectNo'>;
+type SearchRoom = Pick<ChatRoom, 'type' | 'members' | 'projectNo'> & Partial<Pick<ChatRoom, 'companyName'>>;
 
 /** 검색어를 빈칸으로 나눈 낱말 — 낱말마다 모두 맞아야 한다(두 사람 이름을 넣으면 둘 다 있는 방) */
 export const searchTokens = (q: string): string[] => q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -18,16 +18,18 @@ const compactNo = (s: string) => s.toLowerCase().replace(/[\s-]/g, '');
 
 /**
  * 검색창에 맞는 방 — 낱말마다 방 이름(목록에 보이는 이름)에 있거나,
- * 과제방이면 과제번호(일부만 적어도)나 참여자 이름에 있어야 한다. 낱말이 없으면 모두.
+ * 과제방이면 기업명·과제번호(일부만 적어도)나 참여자 이름에 있어야 한다. 낱말이 없으면 모두.
  * nameOf: users.id → 이름(모르면 빈 문자열)
  */
 export function matchesRoomSearch(room: SearchRoom, tokens: string[], displayName: string, nameOf: (id: string) => string): boolean {
   const title = displayName.toLowerCase();
   const project = isProjectRoom(room);
   const no = project ? compactNo(room.projectNo) : '';
+  const company = project ? (room.companyName ?? '').toLowerCase() : '';
   return tokens.every((t) => {
     if (title.includes(t)) return true;
     if (!project) return false;
+    if (company.includes(t)) return true;
     const c = compactNo(t);
     if (c && no.includes(c)) return true;
     return room.members.some((id) => nameOf(id).toLowerCase().includes(t));

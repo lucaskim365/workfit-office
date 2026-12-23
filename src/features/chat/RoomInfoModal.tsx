@@ -18,7 +18,7 @@ import { useBizCats } from './useBizCats';
 import { RoomLogView } from './RoomLogView';
 import { describeRoomLogChange, plannedRoomLogChanges } from '@/domain/chatRoom/roomLog';
 import { bizPartLabel } from '@/domain/chatRoom/projectSearch';
-import { PROJECT_NO_MAX } from '@/domain/chatRoom/schema';
+import { COMPANY_NAME_MAX, PROJECT_NO_MAX } from '@/domain/chatRoom/schema';
 
 /** 세부 구분 고르는 칸의 '직접 입력' 값 */
 const SUB_TYPING = '__typing';
@@ -34,6 +34,8 @@ export interface RoomInfoValues {
   bizYear: string;
   /** 과제방 과제번호(정부 과제번호). 빈 문자열 = 없음 */
   projectNo: string;
+  /** 과제방 기업명. 빈 문자열 = 없음 */
+  companyName: string;
   /** 과제방 사업구분. 빈 문자열 = 없음 */
   bizPart: string;
 }
@@ -165,7 +167,7 @@ export function RoomInfoModal({
   const pickBiz = (id: string) => { setSubTyping(false); setSubText(''); setBizPart(id); };
   const pickSub = (id: string) => pickBiz(id || bizTop);
   // 새 과제방 — 기업명과 사업구분으로 방 이름을 채운다(이름 칸을 직접 고치면 그때부터는 건드리지 않는다)
-  const [company, setCompany] = useState('');
+  const [company, setCompany] = useState(room?.companyName ?? '');
   const [nameTyped, setNameTyped] = useState(false);
   const { data: users = [] } = useUsers();
   /** 변경 기록을 보는 중 — 적던 값은 그대로 두고 창 안의 내용만 바꾼다 */
@@ -182,7 +184,7 @@ export function RoomInfoModal({
   const showProject = kind === 'project' && !isDept && (mode === 'edit' || access.pl);
   // 과제번호·사업구분 — 과제방이면 만들 때도 고칠 때도 보인다(못 고치는 사람에게는 잠겨서)
   const showProjectInfo = kind === 'project' && !isDept;
-  // 새 과제방을 만들 때만 기업명 칸을 두고 이름을 채운다
+  // 새 과제방을 만들 때는 기업명·사업구분으로 방 이름을 채운다(기업명 칸은 고칠 때도 있다)
   const autoName = mode === 'create' && showProjectInfo && access.info && access.name;
   useEffect(() => {
     if (!autoName || nameTyped) return;
@@ -280,7 +282,7 @@ export function RoomInfoModal({
       const lines = plannedLines();
       if (lines.length) {
         const project = room.type === 'project' && kind === 'group';
-        const filled = !!(room.plId || room.midPlId || room.devPlId || room.bizYear || room.projectNo || room.bizPart);
+        const filled = !!(room.plId || room.midPlId || room.devPlId || room.bizYear || room.projectNo || room.companyName || room.bizPart);
         setConfirming({ lines, wipes: project && filled });
         return;
       }
@@ -301,6 +303,7 @@ export function RoomInfoModal({
       pls,
       bizYear,
       projectNo,
+      companyName: company,
       bizPart: typed ? NEW_SUB : bizPart,
     });
     const names = {
@@ -323,7 +326,7 @@ export function RoomInfoModal({
     }
     if (subTyping) pickSub(part === bizTop ? '' : part);
     // 일반 대화방이면 PL·사업 연도를 지우는 규칙은 roomInfoChangeOf 가 맡는다
-    onSubmit({ name: name.trim(), kind, photo, pls, bizYear, projectNo: projectNo.trim(), bizPart: part });
+    onSubmit({ name: name.trim(), kind, photo, pls, bizYear, projectNo: projectNo.trim(), companyName: kind === 'project' ? company.trim() : '', bizPart: part });
   };
 
   const sheet = variant === 'sheet';
@@ -348,14 +351,15 @@ export function RoomInfoModal({
   const projectInfoField = (
           <div className={GROUP_CLASS}>
             <GroupTitle>과제 정보</GroupTitle>
-          {autoName && (
+          {/* 기업명 — 방마다 따로 저장한다. 새 과제방에서는 적는 대로 방 이름도 채운다(고칠 때는 방 이름을 건드리지 않는다) */}
+          {(
             <label className="mb-2 block">
               <div className={LABEL_CLASS}>기업명</div>
               <input
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                readOnly={pending}
-                maxLength={40}
+                readOnly={!access.info || pending}
+                maxLength={COMPANY_NAME_MAX}
                 placeholder="예: 다우텔레콤"
                 aria-label="기업명"
                 className={INPUT_CLASS}
@@ -467,7 +471,7 @@ export function RoomInfoModal({
               ))}
             </ul>
             {confirming.wipes && (
-              <div className="mb-2 text-[0.75rem] font-semibold text-danger">일반 대화방으로 바꾸면 적어 둔 PL·사업 연도·과제번호·사업구분이 지워집니다.</div>
+              <div className="mb-2 text-[0.75rem] font-semibold text-danger">일반 대화방으로 바꾸면 적어 둔 기업명·PL·사업 연도·과제번호·사업구분이 지워집니다.</div>
             )}
             <div className="mb-4 text-[0.75rem] text-ink2">이 방의 모든 사람에게 바로 보이고, [변경 기록]에 내 이름으로 남습니다.</div>
             <div className="flex justify-end gap-2">

@@ -6,11 +6,11 @@ import type { RoomInfoChange } from './roomKinds';
 /**
  * 방 변경 기록(`chatRoomLogs`) — 방 정보를 누가 언제 무엇을 바꿨는지 방마다 모아 둔다.
  * 대화방에는 알리지 않고, 방 정보 창의 [변경 기록]을 누른 사람만 본다(채팅처럼 옛 기록이 위, 최신이 맨 아래).
- * 남기는 것: 방 이름·종류·사진·사업구분·과제번호·사업 연도·총괄PL·PL·개발PL·과제 종료(종료·다시 진행은 대화방에도 한 줄 남는다).
+ * 남기는 것: 방 이름·종류·사진·기업명·사업구분·과제번호·사업 연도·총괄PL·PL·개발PL·과제 종료(종료·다시 진행은 대화방에도 한 줄 남는다).
  * 남기지 않는 것: 초대·나감·내보냄(대화방에 글로 남는다), 방을 새로 만들 때 적은 값, 관리자 일괄 작업.
  */
 
-export const ROOM_LOG_FIELDS = ['name', 'type', 'photo', 'bizPart', 'projectNo', 'bizYear', 'lead', 'mid', 'dev', 'ended'] as const;
+export const ROOM_LOG_FIELDS = ['name', 'type', 'photo', 'company', 'bizPart', 'projectNo', 'bizYear', 'lead', 'mid', 'dev', 'ended'] as const;
 export type RoomLogField = (typeof ROOM_LOG_FIELDS)[number];
 
 /** 한 칸의 바뀜 — 사람은 users.id, 사업구분은 기준정보 번호, 사진은 주소(예전 사진은 지우지 않으므로 나중에 보여 줄 수 있다) */
@@ -33,7 +33,7 @@ export const chatRoomLogSchema = z.object({
 });
 export type ChatRoomLog = z.infer<typeof chatRoomLogSchema>;
 
-type LogRoom = Pick<ChatRoom, 'name' | 'type' | 'photoUrl' | 'bizPart' | 'projectNo' | 'bizYear' | 'plId' | 'midPlId' | 'devPlId'> & Partial<Pick<ChatRoom, 'endedAt'>>;
+type LogRoom = Pick<ChatRoom, 'name' | 'type' | 'photoUrl' | 'bizPart' | 'projectNo' | 'bizYear' | 'plId' | 'midPlId' | 'devPlId'> & Partial<Pick<ChatRoom, 'endedAt' | 'companyName'>>;
 
 /** 기록할 칸 ↔ 방 문서의 칸 */
 const COLUMN: Record<RoomLogField, keyof LogRoom> = {
@@ -42,6 +42,7 @@ const COLUMN: Record<RoomLogField, keyof LogRoom> = {
   photo: 'photoUrl',
   bizPart: 'bizPart',
   projectNo: 'projectNo',
+  company: 'companyName',
   bizYear: 'bizYear',
   lead: 'plId',
   mid: 'midPlId',
@@ -90,7 +91,7 @@ export function describeRoomLogChange(c: RoomLogChange, names: RoomLogNames): st
       return `${role} ${names.person(from)} → ${names.person(to)}`;
     }
     default: {
-      const label = c.field === 'bizPart' ? '사업구분' : c.field === 'projectNo' ? '과제번호' : '사업 연도';
+      const label = c.field === 'bizPart' ? '사업구분' : c.field === 'projectNo' ? '과제번호' : c.field === 'company' ? '기업명' : '사업 연도';
       const show = (v: string) => (c.field === 'bizPart' ? names.bizPart(v) || v : v);
       if (!to) return `${label} 지움`;
       if (!from) return `${label} ${show(to)}`;
@@ -126,7 +127,7 @@ export function roomLogChangeParts(c: RoomLogChange, names: RoomLogNames): RoomL
     case 'dev':
       return { label: ROOM_ROLE_LABEL[c.field], from: from ? names.person(from) : '', to: to ? names.person(to) : '', note: to ? '' : '해제' };
     default: {
-      const label = c.field === 'bizPart' ? '사업구분' : c.field === 'projectNo' ? '과제번호' : '사업 연도';
+      const label = c.field === 'bizPart' ? '사업구분' : c.field === 'projectNo' ? '과제번호' : c.field === 'company' ? '기업명' : '사업 연도';
       const show = (v: string) => (v && c.field === 'bizPart' ? names.bizPart(v) || v : v);
       return { label, from: show(from), to: show(to), note: to ? '' : '지움' };
     }
@@ -149,7 +150,7 @@ export function plannedRoomLogChanges(room: LogRoom, change: RoomInfoChange): Ro
   if (change.kind) fields.type = change.kind;
   if (change.photo) fields.photoUrl = change.photo === 'set' ? NEW_PHOTO : '';
   if ((change.kind ?? room.type) !== 'project') {
-    Object.assign(fields, { plId: '', midPlId: '', devPlId: '', bizYear: '', projectNo: '', bizPart: '', endedAt: '' });
+    Object.assign(fields, { plId: '', midPlId: '', devPlId: '', bizYear: '', projectNo: '', companyName: '', bizPart: '', endedAt: '' });
   } else {
     if (change.pls) {
       const next = mergePls(plsOf(room), change.pls);
@@ -157,6 +158,7 @@ export function plannedRoomLogChanges(room: LogRoom, change: RoomInfoChange): Ro
     }
     if (change.year !== undefined) fields.bizYear = change.year;
     if (change.projectNo !== undefined) fields.projectNo = change.projectNo;
+    if (change.companyName !== undefined) fields.companyName = change.companyName;
     if (change.bizPart !== undefined) fields.bizPart = change.bizPart;
   }
   return roomLogChanges(room, fields);

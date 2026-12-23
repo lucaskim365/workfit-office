@@ -58,3 +58,12 @@ test('기록 한 칸을 무엇·예전 값·새 값으로 나눈다(화면용)',
   assert.deepEqual(parts('ended', '', '2026-12-23T10:00:00'), { label: '과제', from: '', to: '', note: '종료' });
   assert.deepEqual(parts('ended', '2026-12-23T10:00:00', ''), { label: '과제', from: '', to: '', note: '다시 진행 중으로' });
 });
+
+test('기업명 — 바뀐 것만 기록하고, 일반 대화방이 되면 지운다', () => {
+  const room = { name: 'A_K방산', type: 'project' as const, photoUrl: '', bizPart: '', projectNo: '', bizYear: '', plId: '', midPlId: '', devPlId: '', companyName: '' };
+  assert.deepEqual(roomLogChanges(room, { companyName: '다우텔레콤' }), [{ field: 'company', from: '', to: '다우텔레콤' }]);
+  assert.deepEqual(roomLogChanges({ ...room, companyName: '다우텔레콤' }, { companyName: '다우텔레콤' }), []);
+  assert.equal(describeRoomLog({ changes: [{ field: 'company', from: 'A', to: 'B' }] }, names), '기업명 A → B');
+  assert.deepEqual(roomLogChangeParts({ field: 'company', from: 'A', to: '' }, names), { label: '기업명', from: 'A', to: '', note: '지움' });
+  assert.deepEqual(plannedRoomLogChanges({ ...room, companyName: '다우텔레콤' }, { kind: 'group' }).map((c) => c.field), ['type', 'company']);
+});

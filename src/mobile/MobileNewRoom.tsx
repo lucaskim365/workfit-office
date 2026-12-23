@@ -46,6 +46,7 @@ export default function MobileNewRoom() {
         pls: v.pls,
         bizYear: v.bizYear,
         projectNo: v.projectNo,
+        companyName: v.companyName,
         bizPart: v.bizPart,
       });
       if (photoError) window.alert(`방은 만들었지만 사진을 올리지 못했습니다: ${photoError}\n방 정보 수정에서 다시 넣어 주세요.`);

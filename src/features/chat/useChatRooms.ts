@@ -97,9 +97,10 @@ export function useCreateGroupRoom() {
       pls,
       bizYear,
       projectNo,
+      companyName,
       bizPart,
       ...input
-    }: CreateRoomInput & { photo?: File | null; pls?: RoomPls; bizYear?: string; projectNo?: string; bizPart?: string }) => {
+    }: CreateRoomInput & { photo?: File | null; pls?: RoomPls; bizYear?: string; projectNo?: string; companyName?: string; bizPart?: string }) => {
       const room = await chatRoomRepo.create(input);
       let photoError: string | null = null;
       if (photo) {
@@ -110,9 +111,9 @@ export function useCreateGroupRoom() {
         }
       }
       let plError: string | null = null;
-      if (input.type === 'project' && (bizYear || projectNo?.trim() || bizPart?.trim() || Object.values(pls ?? {}).some(Boolean))) {
+      if (input.type === 'project' && (bizYear || projectNo?.trim() || companyName?.trim() || bizPart?.trim() || Object.values(pls ?? {}).some(Boolean))) {
         try {
-          await chatRoomRepo.updateInfo(room.id, { pls, bizYear, projectNo, bizPart }, undefined, { headIds, leadIds });
+          await chatRoomRepo.updateInfo(room.id, { pls, bizYear, projectNo, companyName, bizPart }, undefined, { headIds, leadIds });
         } catch (e) {
           plError = (e as Error)?.message || String(e);
         }
@@ -156,6 +157,7 @@ export function useSaveRoomInfo() {
         pls: change.pls,
         bizYear: change.year,
         projectNo: change.projectNo,
+        companyName: change.companyName,
         bizPart: change.bizPart,
       }, by, pick);
       // 방 정보를 바꿔도 대화방에는 알리지 않는다(사람이 들고 나는 일만 남긴다)

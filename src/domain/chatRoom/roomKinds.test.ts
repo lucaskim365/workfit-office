@@ -117,3 +117,14 @@ test('종료된 과제방 — 과제방이면서 종료 시각이 있는 방, �
   const { active, ended } = splitEndedRooms(rooms);
   assert.deepEqual([active.map((r) => r.id), ended.map((r) => r.id)], [['b', 'c', 'e'], ['a', 'd']]);
 });
+
+test('기업명 — 바뀐 것만, 권한이 없으면 빼고, 일반 대화방이 되면 지운다', () => {
+  const all = { name: true, kind: true, photo: true, pl: true, info: true };
+  const room = { type: 'project' as const, name: '해찬_정부일반', photoUrl: '', companyName: '해찬' };
+  const v = { name: room.name, kind: 'project' as const, photo: 'keep' as const };
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, companyName: ' 해찬 ' }), {}, '같은 값');
+  assert.deepEqual(roomInfoChangeOf(room, all, v), {}, '안 주면 그대로');
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, companyName: '해찬산업' }), { companyName: '해찬산업' });
+  assert.deepEqual(roomInfoChangeOf(room, { ...all, info: false }, { ...v, companyName: '해찬산업' }), {});
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, kind: 'group' }), { kind: 'group', companyName: '' });
+});

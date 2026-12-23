@@ -108,6 +108,8 @@ export interface RoomInfoChange {
   year?: string;
   /** 새 과제번호. 빈 문자열 = 지움 */
   projectNo?: string;
+  /** 새 기업명. 빈 문자열 = 지움 */
+  companyName?: string;
   /** 새 사업구분. 빈 문자열 = 지움 */
   bizPart?: string;
 }
@@ -115,12 +117,12 @@ export interface RoomInfoChange {
 /**
  * 방 정보 창에서 고친 값 중 바뀐 것만 — 권한 없는 칸과 안 바뀐 칸은 뺀다.
  * photo: keep=그대로, set=새 사진, clear=지움(사진이 있을 때만 바뀐 것)
- * pls·bizYear·projectNo·bizPart: 고른 값(비었으면 없음, 안 주면 그대로). 일반 대화방이 되면 지운다(과제방에만 있다).
+ * pls·bizYear·projectNo·companyName·bizPart: 고른 값(비었으면 없음, 안 주면 그대로). 일반 대화방이 되면 지운다(과제방에만 있다).
  */
 export function roomInfoChangeOf(
-  room: Pick<ChatRoom, 'type' | 'name' | 'photoUrl'> & Partial<Pick<ChatRoom, 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'bizPart'>>,
+  room: Pick<ChatRoom, 'type' | 'name' | 'photoUrl'> & Partial<Pick<ChatRoom, 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'companyName' | 'bizPart'>>,
   access: RoomInfoAccess,
-  v: { name: string; kind: 'group' | 'project'; photo: 'keep' | 'set' | 'clear'; pls?: RoomPls; bizYear?: string; projectNo?: string; bizPart?: string },
+  v: { name: string; kind: 'group' | 'project'; photo: 'keep' | 'set' | 'clear'; pls?: RoomPls; bizYear?: string; projectNo?: string; companyName?: string; bizPart?: string },
 ): RoomInfoChange {
   const change: RoomInfoChange = {};
   const name = v.name.trim();
@@ -138,8 +140,8 @@ export function roomInfoChangeOf(
   const curYear = room.bizYear ?? '';
   const wantYear = project ? v.bizYear ?? curYear : '';
   if (access.pl && wantYear !== curYear) change.year = wantYear;
-  // 과제번호·사업구분 — 앞뒤 빈칸은 뺀다. 일반 대화방이 되면 권한과 상관없이 지운다(종류를 바꾼 사람이 지우는 것)
-  for (const key of ['projectNo', 'bizPart'] as const) {
+  // 과제번호·기업명·사업구분 — 앞뒤 빈칸은 뺀다. 일반 대화방이 되면 권한과 상관없이 지운다(종류를 바꾼 사람이 지우는 것)
+  for (const key of ['projectNo', 'companyName', 'bizPart'] as const) {
     const cur = room[key] ?? '';
     const want = project ? (v[key] ?? cur).trim() : '';
     if (want !== cur && (access.info || !project)) change[key] = want;

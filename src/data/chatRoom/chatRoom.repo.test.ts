@@ -190,6 +190,12 @@ test('과제방 과제번호·사업구분 — 앞뒤 빈칸을 빼고 저장, �
   await chatRoomRepo.addMembers('RM-NO1', ['N4']);
   assert.deepEqual(await infoIn(), ['RS-2027-00123414', '정부일반']);
   await assert.rejects(chatRoomRepo.updateInfo('RM-NO1', { projectNo: 'x'.repeat(65) }));
+  // 기업명 — 앞뒤 빈칸을 빼고 저장, 방 전체 저장으로는 지워지지 않고, 너무 길면 거절
+  await chatRoomRepo.updateInfo('RM-NO1', { companyName: ' 다우텔레콤 ' });
+  assert.equal((await find('RM-NO1')).companyName, '다우텔레콤');
+  await chatRoomRepo.save({ ...(await find('RM-NO1')), companyName: '' });
+  assert.equal((await find('RM-NO1')).companyName, '다우텔레콤');
+  await assert.rejects(chatRoomRepo.updateInfo('RM-NO1', { companyName: 'x'.repeat(65) }));
   await chatRoomRepo.updateInfo('RM-NO1', { type: 'group' });
   assert.deepEqual(await infoIn(), ['', '']);
   await assert.rejects(chatRoomRepo.updateInfo('RM-NO1', { bizPart: 'K방산' }), '일반 대화방에는 적지 않는다');

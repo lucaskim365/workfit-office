@@ -34,7 +34,7 @@ export function ProjectInfoBar({ room, me, mobile = false }: { room: ChatRoom; m
   const cats = useBizCats();
   const pls = plsOf(room);
   const person = (id: string) => (id && room.members.includes(id) ? users.find((u) => u.id === id)?.name || '알 수 없음' : '');
-  const facts = [room.projectNo || '과제번호 미입력', room.bizPart && bizPartLabel(room.bizPart, cats), room.bizYear && `${room.bizYear}년`].filter(Boolean).join(' · ');
+  const facts = [room.companyName, room.projectNo || '과제번호 미입력', room.bizPart && bizPartLabel(room.bizPart, cats), room.bizYear && `${room.bizYear}년`].filter(Boolean).join(' · ');
   const text = mobile ? 'chat-text-[0.6875rem]' : 'text-[0.6875rem]';
 
   return (

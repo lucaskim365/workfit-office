@@ -4,7 +4,7 @@ import { databases, APPWRITE_DATABASE_ID, Query, assertAppwriteId } from '@/shar
 import { dbDriver } from '@/shared/lib/dbDriver';
 import { nowLocalIso } from '@/shared/lib/datetime';
 import { serverNowLocalIso } from '@/shared/lib/serverClock';
-import { BIZ_PART_MAX, PROJECT_NO_MAX, chatRoomSchema, type ChatRoom, type ChatRoomType, type LastMessage } from '@/domain/chatRoom/schema';
+import { BIZ_PART_MAX, COMPANY_NAME_MAX, PROJECT_NO_MAX, chatRoomSchema, type ChatRoom, type ChatRoomType, type LastMessage } from '@/domain/chatRoom/schema';
 import { CHAT_ROOM_SEED } from '@/data/seeds/chatRoom.seed';
 import { departmentRepo } from '@/data/department/department.repo';
 import { userRepo } from '@/data/user/user.repo';
@@ -51,7 +51,7 @@ interface ChatRoomBackend {
 }
 
 /** 부분 저장할 수 있는 칸 */
-type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'bizPart' | 'endedAt' | 'joinedAt'>>;
+type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'companyName' | 'bizPart' | 'endedAt' | 'joinedAt'>>;
 
 const roomExists = (id: string) => new Error(`이미 있는 방 번호입니다: ${id}`);
 
@@ -65,8 +65,8 @@ class MemoryBackend implements ChatRoomBackend {
     const i = this.rows.findIndex((x) => x.id === room.id);
     // 방 사진·PL·사업 연도·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(다른 백엔드와 같게)
     if (i >= 0) {
-      const { photoUrl, plId, midPlId, devPlId, bizYear, projectNo, bizPart, endedAt, joinedAt } = this.rows[i];
-      this.rows[i] = { ...room, photoUrl, plId, midPlId, devPlId, bizYear, projectNo, bizPart, endedAt, joinedAt };
+      const { photoUrl, plId, midPlId, devPlId, bizYear, projectNo, companyName, bizPart, endedAt, joinedAt } = this.rows[i];
+      this.rows[i] = { ...room, photoUrl, plId, midPlId, devPlId, bizYear, projectNo, companyName, bizPart, endedAt, joinedAt };
     }
     else this.rows = [...this.rows, room];
   }
@@ -95,7 +95,7 @@ class FirestoreBackend implements ChatRoomBackend {
   }
   async save(room: ChatRoom) {
     // 방 사진·PL·사업 연도·초대 시각은 patch 로만 — 방 전체 저장은 저장돼 있던 값을 그대로 둔다(merge 라 빠진 칸은 남는다)
-    const { photoUrl: _photo, plId: _pl, midPlId: _midPl, devPlId: _devPl, bizYear: _year, projectNo: _no, bizPart: _part, endedAt: _ended, joinedAt: _joined, ...rest } = room;
+    const { photoUrl: _photo, plId: _pl, midPlId: _midPl, devPlId: _devPl, bizYear: _year, projectNo: _no, companyName: _company, bizPart: _part, endedAt: _ended, joinedAt: _joined, ...rest } = room;
     await setDoc(doc(db!, COLL, room.id), rest, { merge: true });
   }
   async createIfAbsent(room: ChatRoom) {
@@ -153,6 +153,7 @@ class AppwriteBackend implements ChatRoomBackend {
       devPlId: typeof row.devPlId === 'string' ? row.devPlId : '',
       bizYear: typeof row.bizYear === 'string' ? row.bizYear : '',
       projectNo: typeof row.projectNo === 'string' ? row.projectNo : '',
+      companyName: typeof row.companyName === 'string' ? row.companyName : '',
       bizPart: typeof row.bizPart === 'string' ? row.bizPart : '',
       endedAt: typeof row.endedAt === 'string' ? row.endedAt : '',
       joinedAt: parseJson(row.joinedAt) ?? {},
@@ -213,6 +214,7 @@ class AppwriteBackend implements ChatRoomBackend {
     if (fields.devPlId !== undefined) attrs.devPlId = fields.devPlId;
     if (fields.bizYear !== undefined) attrs.bizYear = fields.bizYear;
     if (fields.projectNo !== undefined) attrs.projectNo = fields.projectNo;
+    if (fields.companyName !== undefined) attrs.companyName = fields.companyName;
     if (fields.bizPart !== undefined) attrs.bizPart = fields.bizPart;
     if (fields.endedAt !== undefined) attrs.endedAt = fields.endedAt;
     if (fields.joinedAt !== undefined) attrs.joinedAt = JSON.stringify(fields.joinedAt);
@@ -412,7 +414,7 @@ export const chatRoomRepo = {
    */
   async updateInfo(
     id: string,
-    info: { name?: string; type?: 'group' | 'project'; photoUrl?: string; pls?: Partial<RoomPls>; bizYear?: string; projectNo?: string; bizPart?: string },
+    info: { name?: string; type?: 'group' | 'project'; photoUrl?: string; pls?: Partial<RoomPls>; bizYear?: string; projectNo?: string; companyName?: string; bizPart?: string },
     by?: { id: string; isAdmin: boolean },
     pick?: PlPick,
   ): Promise<void> {
@@ -425,7 +427,7 @@ export const chatRoomRepo = {
         (info.type !== undefined && !can.kind) ||
         (info.photoUrl !== undefined && !can.photo) ||
         ((info.pls !== undefined || info.bizYear !== undefined) && !can.pl) ||
-        ((info.projectNo !== undefined || info.bizPart !== undefined) && !can.info);
+        ((info.projectNo !== undefined || info.companyName !== undefined || info.bizPart !== undefined) && !can.info);
       if (denied) throw new Error('이 방 정보를 바꿀 권한이 없습니다. 방에서 나갔을 수 있으니 창을 닫고 다시 열어 주세요.');
     }
     const fields: RoomPatch = {};
@@ -446,12 +448,13 @@ export const chatRoomRepo = {
     const pls = plsOf(room);
     const assigned = Object.values(info.pls ?? {}).filter(Boolean);
     if (nextType !== 'project') {
-      if (assigned.length || info.bizYear || info.projectNo?.trim() || info.bizPart?.trim()) {
-        throw new Error('PL·사업 연도·과제번호·사업구분은 과제방에서만 지정할 수 있습니다.');
+      if (assigned.length || info.bizYear || info.projectNo?.trim() || info.companyName?.trim() || info.bizPart?.trim()) {
+        throw new Error('PL·사업 연도·기업명·과제번호·사업구분은 과제방에서만 지정할 수 있습니다.');
       }
       Object.assign(fields, changedPlFields(pls, NO_PLS));
       if (room.bizYear) fields.bizYear = '';
       if (room.projectNo) fields.projectNo = '';
+      if (room.companyName) fields.companyName = '';
       if (room.bizPart) fields.bizPart = '';
       if (room.endedAt) fields.endedAt = ''; // 종료도 과제방의 것
     } else {
@@ -472,6 +475,11 @@ export const chatRoomRepo = {
       if (projectNo !== undefined && projectNo !== room.projectNo) {
         if (projectNo.length > PROJECT_NO_MAX) throw new Error(`과제번호는 ${PROJECT_NO_MAX}자까지 적을 수 있습니다.`);
         fields.projectNo = projectNo;
+      }
+      const companyName = info.companyName?.trim();
+      if (companyName !== undefined && companyName !== room.companyName) {
+        if (companyName.length > COMPANY_NAME_MAX) throw new Error(`기업명은 ${COMPANY_NAME_MAX}자까지 적을 수 있습니다.`);
+        fields.companyName = companyName;
       }
       const bizPart = info.bizPart?.trim();
       if (bizPart !== undefined && bizPart !== room.bizPart) {
