@@ -110,7 +110,7 @@ export default function MobileChatList() {
 
   // PC 와 같이 묻는다 — 지워지는 것이 아니라 숨기는 것임을 알린다. 안 읽은 방은 읽음으로 처리하고 숨긴다
   const hideRoomAsking = useHideRoom(me);
-  // 방에 들어갔다 나와도 목록은 보던 자리에서
+  // 방에 들어갔다 나와도 목록은 보던 자리에서(다른 메뉴에 갔다 오면 맨 위) — 표시는 대화방 화면이 한다
   const listScroll = useKeepScroll(`m-rooms-${me}`, rooms.length > 0);
   const hideRoom = (roomId: string) => {
     const room = rooms.find((r) => r.id === roomId);

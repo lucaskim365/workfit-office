@@ -9,7 +9,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { useChatRooms, useUnreadCounts, useCreateRoom, useCreateGroupRoom, useInviteMembers, useLeaveRoom, useDeleteRoom, useKickMember, useOpenSelfRoom, CHAT_ROOMS_KEY, CHAT_UNREAD_KEY } from '@/features/chat/useChatRooms';
 import { useHiddenRooms, hideRoom, unhideRooms } from '@/features/chat/hiddenRooms';
 import { useHideRoom } from '@/features/chat/useHideRoom';
-import { useKeepScroll } from '@/features/chat/useKeepScroll';
+import { keepScrollForReturn, useKeepScroll } from '@/features/chat/useKeepScroll';
 import { usePinnedRooms, togglePinnedRoom, movePinnedRoom, sortPinnedFirst } from '@/features/chat/pinnedRooms';
 import { ROOM_SORTS, setRoomSort, sortRooms, useRoomSort, type RoomSort } from '@/features/chat/roomSort';
 import { useChatDrafts, draftPreview } from '@/features/chat/chatDrafts';
@@ -284,8 +284,11 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
     setOpenRoomId(id);
   };
 
-  // 방에 들어갔다 나와도 목록은 보던 자리에서
+  // 방에 들어갔다 나와도 목록은 보던 자리에서(메신저를 닫았다 열면 맨 위)
   const listScroll = useKeepScroll(`pc-rooms-${me}`, rooms.length > 0);
+  useEffect(() => {
+    if (openRoomId) keepScrollForReturn(`pc-rooms-${me}`);
+  }, [openRoomId, me]);
   const hideRoomAsking = useHideRoom(me);
   const handleHideRoom = (roomId: string) => {
     const room = rooms.find((r) => r.id === roomId);

@@ -63,6 +63,7 @@ import { getAvatarStyle, roomThumbStyle } from '@/features/chat/avatarStyle';
 import { useMobileBack } from './useMobileBack';
 import { ChatAvatarPhoto } from '@/features/chat/ChatAvatarPhoto';
 import { RoomTag } from '@/features/chat/RoomTag';
+import { keepScrollForReturn } from '@/features/chat/useKeepScroll';
 
 /** 방 진입 시 숨김(삭제) 해제 — 데스크톱과 동일 규칙. */
 function unhideRoom(me: string, roomId: string) {
@@ -268,6 +269,7 @@ export default function MobileChatThread() {
 
   useEffect(() => {
     unhideRoom(me, roomId);
+    keepScrollForReturn(`m-rooms-${me}`); // 목록으로 돌아가면 보던 자리에서
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId, me]);
 
