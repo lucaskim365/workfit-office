@@ -1707,9 +1707,11 @@ function MessageContextMenuPortal({
         onClick={() => { onClose(); onEditTicket(ticket); }}
         className="w-full px-3 py-1.5 text-left hover:bg-black/5 transition-colors text-[#2279ac] cursor-pointer"
       >
-        업무 수정
+        수정
       </button>
     ) : null;
+  /** 글 메시지는 [수정] 하나로 글과 업무(받는 사람·기한)를 함께 고친다 — 같은 뜻의 항목을 둘 두지 않는다 */
+  const editsInPlace = activeMenu.m.type === 'text' && activeMenu.mine && !!ticket;
   const readStatusButton = (
     <button
       onClick={() => onShowReadStatus(activeMenu.m)}
@@ -1826,7 +1828,7 @@ function MessageContextMenuPortal({
               수정
             </button>
           )}
-          {!locked && ticketButton}
+          {!locked && !editsInPlace && ticketButton}
           {deleteButton}
         </>
       ) : (

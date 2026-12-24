@@ -759,7 +759,8 @@ export default function MobileChatThread() {
               {/* 내가 보낸 업무 — 끝나기 전이면 받는 사람·기한·중요 표시를 고친다 */}
               {(() => {
                 const t = tickets.find((x) => x.messageId === sheetMessage.id);
-                return !ended && t && t.issuerId === me && isOpenTicket(t) ? (
+                // 글 메시지는 아래 [수정] 하나로 글과 업무를 함께 고친다(PC 와 같은 글자)
+                return !ended && t && t.issuerId === me && isOpenTicket(t) && sheetMessage.type !== 'text' ? (
                   <button
                     onClick={() => {
                       setTicketEdit(t);
@@ -767,7 +768,7 @@ export default function MobileChatThread() {
                     }}
                     className="w-full py-3.5 text-center text-[0.875rem] font-semibold border-b border-black/5 text-[#2279ac] active:bg-black/5"
                   >
-                    업무 수정
+                    수정
                   </button>
                 ) : null;
               })()}
@@ -779,7 +780,7 @@ export default function MobileChatThread() {
                   }}
                   className="w-full py-3.5 text-center text-[0.875rem] font-semibold text-ink active:bg-black/5"
                 >
-                  메시지 수정
+                  수정
                 </button>
               )}
               {/* 삭제 가능 여부는 공용 규칙 하나로 판단(본인·24시간·일반/사진/파일) */}

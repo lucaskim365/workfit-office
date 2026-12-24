@@ -219,7 +219,10 @@ export function TicketRegisterModal({
         <div className="mb-3 text-[0.9375rem] font-bold text-ink">{ticket ? '업무 수정' : '업무로 등록'}</div>
 
         <div className="mb-3">
-          <span className={LABEL}>{ticket ? '업무 내용' : '내가 보낸 메시지'}</span>
+          <span className={LABEL}>
+            {ticket ? '업무 내용' : '내가 보낸 메시지'}
+            {ticket && <span className="ml-1.5 font-normal text-ink3">- 업무 내용 수정은 채팅방 안에서 해주세요.</span>}
+          </span>
           <p className="line-clamp-4 whitespace-pre-wrap break-words rounded-lg border-l-[3px] border-[#4ea8de] bg-[#f4f9fc] px-3 py-2 text-[0.78125rem] leading-relaxed text-ink">
             {body || title}
           </p>
