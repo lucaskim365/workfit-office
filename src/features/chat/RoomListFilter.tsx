@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Funnel, X } from 'lucide-react';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
-import { ROOM_FILTERS, type RoomFilter } from '@/domain/chatRoom/roomKinds';
+import { ROOM_FILTERS, roomFilterOf, type RoomFilter } from '@/domain/chatRoom/roomKinds';
 import { ROOM_ROLES, ROOM_ROLE_LABEL } from '@/domain/chatRoom/projectRoles';
 import { MY_ROLES, NO_YEAR, PROJECT_FILTER_ALL } from '@/domain/chatRoom/projectFilter';
 import { NO_BIZ_PART, PROJECT_DETAIL_ALL, bizCatName, bizPartLabel, bizTopOf } from '@/domain/chatRoom/projectSearch';
@@ -31,7 +31,9 @@ import { modalStack } from '@/shared/ui/modalStack';
  * PC(MessengerPanel)·휴대폰(MobileChatList) 공용.
  */
 export function useRoomListFilter(me: string, shownRooms: ChatRoom[], search: ProjectSearch, hasProjectRooms: boolean) {
-  const [tab, setTabState] = useState<RoomFilter>('all');
+  // 고른 보기 — 고르기 전에는 [대화], 과제방이 하나도 없으면 [전체](탭과 과제 구역이 보이지 않는다)
+  const [pickedTab, setTabState] = useState<RoomFilter | null>(null);
+  const tab = roomFilterOf(pickedTab, hasProjectRooms);
   const [kind, setKindState] = useState<TalkKind | ''>('');
   const { filter: project, setFilter: setProject, years } = useProjectFilter(shownRooms);
   const { detail, setDetail, nameOf, cats } = search;
@@ -60,10 +62,8 @@ export function useRoomListFilter(me: string, shownRooms: ChatRoom[], search: Pr
   useEffect(() => {
     if (kindLeft !== kind) setKindState(kindLeft);
   }, [kindLeft, kind]);
-  // 과제방이 하나도 없으면 [전체]로 — 탭과 과제 구역이 보이지 않는다
-  useEffect(() => {
-    if (!hasProjectRooms) setTabState('all');
-  }, [hasProjectRooms]);
+  /** [과제]를 볼 때 탭 아래에 사업 연도 줄(ProjectYearBar)이 보이나 — 연도를 정한 과제방이 있을 때만 */
+  const yearBarOn = tab === 'project' && years.length > 0;
 
   const people = useMemo(() => memberChoices(shownRooms, me, nameOf), [shownRooms, me, nameOf]);
 
@@ -74,7 +74,8 @@ export function useRoomListFilter(me: string, shownRooms: ChatRoom[], search: Pr
     conds.push({ key: 'person', label: detail.personRole ? `${who} · ${ROOM_ROLE_LABEL[detail.personRole]}` : `${who} 님이 있는 방`, clear: () => setDetail((d) => ({ ...d, person: '', personRole: '' })) });
   }
   if (kind) conds.push({ key: 'kind', label: `${TALK_KINDS.find((k) => k.key === kind)?.label}만`, clear: () => setKind('') });
-  if (project.year) conds.push({ key: 'year', label: project.year === NO_YEAR ? '연도 미지정' : `${project.year}년`, clear: () => setProject({ ...project, year: '' }) });
+  // 연도 줄이 보이면 고른 연도가 거기 나와 있어 켠 조건 줄에는 넣지 않는다
+  if (project.year && !yearBarOn) conds.push({ key: 'year', label: project.year === NO_YEAR ? '연도 미지정' : `${project.year}년`, clear: () => setProject({ ...project, year: '' }) });
   if (project.roles[0]) conds.push({ key: 'role', label: `내가 ${ROOM_ROLE_LABEL[project.roles[0]]}`, clear: () => setProject({ ...project, roles: [] }) });
   if (detail.bizPart) conds.push({ key: 'biz', label: detail.bizPart === NO_BIZ_PART ? '사업구분 미입력' : bizPartLabel(detail.bizPart, cats), clear: () => setDetail((d) => ({ ...d, bizPart: '' })) });
   if (detail.plMissing) conds.push({ key: 'pl', label: 'PL이 없는 방', clear: () => setDetail((d) => ({ ...d, plMissing: false })) });
@@ -92,6 +93,7 @@ export function useRoomListFilter(me: string, shownRooms: ChatRoom[], search: Pr
     setKind,
     setProject,
     years,
+    yearBarOn,
     people,
     conds,
     clearAll,
@@ -172,6 +174,37 @@ export function ActiveFilterLine({ lf, count, mobile = false }: { lf: RoomListFi
         </span>
       ))}
       <button type="button" onClick={clearAll} className="ml-auto font-semibold text-ink3 hover:text-ink2 hover:underline">모두 지우기</button>
+    </div>
+  );
+}
+
+/**
+ * [과제]를 볼 때 탭 아래 한 줄 — 사업 연도만 바로 고른다(다른 조건은 필터 창). 필터 창의 사업 연도와 같은 값.
+ * 연도를 정한 과제방이 없으면 보이지 않는다.
+ */
+export function ProjectYearBar({ lf, mobile = false }: { lf: RoomListFilter; mobile?: boolean }) {
+  if (!lf.yearBarOn) return null;
+  const { project } = lf.filter;
+  const chip = (year: string, label: string) => {
+    const on = project.year === year;
+    return (
+      <button
+        key={year}
+        type="button"
+        aria-pressed={on}
+        onClick={() => lf.setProject({ ...project, year })}
+        className={`shrink-0 rounded-full border font-semibold ${mobile ? 'px-3 py-1 chat-text-[0.71875rem]' : 'px-2.5 py-0.5 text-[0.6875rem] transition-colors'} ${
+          on ? 'border-[#4ea8de]/50 bg-[#e6f3fb] text-[#2279ac]' : `border-transparent text-ink3 ${mobile ? 'active:bg-black/5' : 'hover:bg-panel-alt hover:text-ink2'}`
+        }`}
+      >
+        {label}
+      </button>
+    );
+  };
+  return (
+    <div role="group" aria-label="사업 연도" className={`flex shrink-0 flex-wrap items-center gap-1 border-b bg-white px-4 py-1.5 select-none ${mobile ? 'border-black/5' : 'border-border'}`}>
+      {chip('', '전체 연도')}
+      {lf.years.map((y) => chip(y, y === NO_YEAR ? '연도 미지정' : `${y}년`))}
     </div>
   );
 }

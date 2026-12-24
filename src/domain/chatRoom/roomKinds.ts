@@ -29,6 +29,13 @@ export const ROOM_FILTERS = [
 ] as const;
 export type RoomFilter = (typeof ROOM_FILTERS)[number]['key'];
 
+/**
+ * 지금 보기 — 메신저를 열면 누구나 [대화]부터 본다(고른 뒤에는 고른 것).
+ * 과제방이 하나도 없으면 탭이 보이지 않으므로 [전체](대화방이 곧 전부다).
+ */
+export const DEFAULT_ROOM_FILTER: RoomFilter = 'talk';
+export const roomFilterOf = (picked: RoomFilter | null, hasProjectRooms: boolean): RoomFilter => (hasProjectRooms ? picked ?? DEFAULT_ROOM_FILTER : 'all');
+
 export function matchesRoomFilter(room: Pick<ChatRoom, 'type'>, filter: RoomFilter): boolean {
   if (filter === 'project') return isProjectRoom(room);
   if (filter === 'talk') return !isProjectRoom(room);

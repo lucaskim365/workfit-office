@@ -168,7 +168,7 @@ import { RoleTag } from '@/features/chat/RoleTag';
 import { useProjectRoles } from '@/features/chat/useProjectRoles';
 import { orderMembers, type RoomRole } from '@/domain/chatRoom/projectRoles';
 import { projectEmptyText } from '@/features/chat/ProjectFilterBar';
-import { ActiveFilterLine, RoomFilterButton, RoomFilterPanel, useRoomListFilter } from '@/features/chat/RoomListFilter';
+import { ActiveFilterLine, ProjectYearBar, RoomFilterButton, RoomFilterPanel, useRoomListFilter } from '@/features/chat/RoomListFilter';
 import { NameSuggestMenu, useNameSuggest } from '@/features/chat/NameSuggest';
 import { DetailResultCount, PersonSummaries, ProjectPeopleLine, useProjectSearch } from '@/features/chat/ProjectSearch';
 import { audienceOf, isUnreadFor } from '@/domain/chatMessage/unread';
@@ -450,6 +450,7 @@ export function MessengerPanel({ isVisible = true }: { isVisible?: boolean }) {
       </div>
 
       <RoomFilterChips value={roomFilter} onChange={lf.setTab} unread={filterUnread} chips={hasProjectRooms} sort={roomSort} onSort={(v) => setRoomSort(me, v)} />
+      <ProjectYearBar lf={lf} />
       <ActiveFilterLine lf={lf} />
       <RoomFilterPanel lf={lf} search={projectSearch} count={visibleRooms.length} />
 

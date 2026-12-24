@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chatRoomSchema } from './schema';
-import { PROJECT_COLOR, canKickMember, kindSwitchLabel, isEndedProject, matchesRoomFilter, projectAvatar, roomAvatar, roomAvatarPaint, roomInfoAccess, roomInfoChangeOf, splitEndedRooms, unreadByFilter } from './roomKinds';
+import { PROJECT_COLOR, canKickMember, kindSwitchLabel, isEndedProject, matchesRoomFilter, projectAvatar, roomAvatar, roomAvatarPaint, roomInfoAccess, roomFilterOf, roomInfoChangeOf, splitEndedRooms, unreadByFilter } from './roomKinds';
 
 const rooms = [
   { id: 'a', type: 'group' as const },
@@ -136,4 +136,12 @@ test('메뉴의 종류 전환 — 단체방·과제방 참여자와 관리자만
   assert.equal(kindSwitchLabel(room('group'), 'Z', true), '과제방으로 전환', '관리자');
   assert.equal(kindSwitchLabel(room('dept'), 'A', true), null);
   assert.equal(kindSwitchLabel(room('direct'), 'A', true), null);
+});
+
+test('메신저를 열면 [대화]부터 — 고른 뒤에는 고른 보기, 과제방이 없으면 [전체]', () => {
+  assert.equal(roomFilterOf(null, true), 'talk');
+  assert.equal(roomFilterOf('all', true), 'all');
+  assert.equal(roomFilterOf('project', true), 'project');
+  assert.equal(roomFilterOf(null, false), 'all');
+  assert.equal(roomFilterOf('project', false), 'all');
 });

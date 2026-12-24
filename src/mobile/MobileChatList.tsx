@@ -29,7 +29,7 @@ import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { EditRoomInfoModal } from '@/features/chat/RoomInfoModal';
 import { useAuthz } from '@/features/authz/useAuthz';
 import { projectEmptyText } from '@/features/chat/ProjectFilterBar';
-import { ActiveFilterLine, RoomFilterButton, RoomFilterPanel, useRoomListFilter } from '@/features/chat/RoomListFilter';
+import { ActiveFilterLine, ProjectYearBar, RoomFilterButton, RoomFilterPanel, useRoomListFilter } from '@/features/chat/RoomListFilter';
 import { NameSuggestMenu, useNameSuggest } from '@/features/chat/NameSuggest';
 import { PersonSummaries, ProjectPeopleLine, useProjectSearch } from '@/features/chat/ProjectSearch';
 import { RoomTag } from '@/features/chat/RoomTag';
@@ -276,6 +276,7 @@ export default function MobileChatList() {
           ))}
         </div>
       </div>
+      <ProjectYearBar mobile lf={lf} />
       <ActiveFilterLine mobile lf={lf} count={sortedRooms.length} />
       <RoomFilterPanel mobile lf={lf} search={projectSearch} count={sortedRooms.length} />
 
