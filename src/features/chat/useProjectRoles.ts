@@ -3,7 +3,7 @@ import { useOrgTree } from '@/features/gw/useOrgTree';
 import { toAuthzOrg, useAuthAssignmentsQuery, useAuthRolesQuery } from '@/features/authz/useAuthzDraft';
 import { grantedByRole, resolveGrants, type AuthzUser } from '@/domain/authz/engine';
 import { LEAD_PL_KEY } from '@/domain/authz/permissions';
-import { divisionHeadIds, roomRoles, type RoomRole } from '@/domain/chatRoom/projectRoles';
+import { aboveDivisionIds, divisionHeadIds, roomRoles, type RoomRole } from '@/domain/chatRoom/projectRoles';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 
 const NO_IDS: ReadonlySet<string> = new Set();
@@ -19,16 +19,18 @@ function useRoleSource() {
     const org = toAuthzOrg({ depts, positions });
     return (u: AuthzUser) => grantedByRole(resolveGrants(u, roles, assignments, org), LEAD_PL_KEY);
   }, [depts, positions, roles, assignments, isLoading]);
-  return { users, headIds, isLead, orgReady: !isLoading };
+  /** 본부보다 위 조직 사람(대표이사 등) — 과제방에서 '팀원'으로 보이지 않게 */
+  const aboveIds = useMemo(() => (isLoading ? new Set<string>() : aboveDivisionIds(depts, users, headIds)), [depts, users, headIds, isLoading]);
+  return { users, headIds, aboveIds, isLead, orgReady: !isLoading };
 }
 
 /** 과제방 역할의 기준 — 누가 본부장인지(조직도), 참여자마다 이름 옆에 보일 역할 */
 export function useProjectRoles() {
-  const { headIds, orgReady } = useRoleSource();
+  const { headIds, aboveIds, orgReady } = useRoleSource();
   /** 그 방 참여자마다 이름 옆에 보일 역할 — 조직도를 읽기 전에는 비워 둔다(본부장이 잠깐 팀원으로 보이지 않게) */
   const rolesIn = useCallback(
-    (room: ChatRoom | undefined): Record<string, RoomRole> => (room && orgReady ? roomRoles(room, headIds) : {}),
-    [headIds, orgReady],
+    (room: ChatRoom | undefined): Record<string, RoomRole> => (room && orgReady ? roomRoles(room, headIds, aboveIds) : {}),
+    [headIds, aboveIds, orgReady],
   );
   /** 본부장(users.id) — 조직도를 읽기 전에는 비어 있다 */
   const shownHeadIds = orgReady ? headIds : NO_IDS;

@@ -53,11 +53,18 @@ export function roomPlRoles(room: RoleRoom): Record<string, PlRole> {
   return out;
 }
 
-/** 참여자마다 이름 옆에 보일 역할 — 과제방이 아니면 빈 값. 본부장은 언제나 본부장 */
-export function roomRoles(room: RoleRoom, headIds: ReadonlySet<string>): Record<string, RoomRole> {
+const NO_IDS: ReadonlySet<string> = new Set();
+
+/**
+ * 참여자마다 이름 옆에 보일 역할 — 과제방이 아니면 빈 값. 본부장은 언제나 본부장.
+ * aboveIds(본부보다 위 조직 사람 — 대표이사 등, aboveDivisionIds)는 역할을 붙이지 않는다 — '팀원'으로 보이면 안 되는 사람들.
+ */
+export function roomRoles(room: RoleRoom, headIds: ReadonlySet<string>, aboveIds: ReadonlySet<string> = NO_IDS): Record<string, RoomRole> {
   if (room.type !== 'project') return {};
   const pls = roomPlRoles(room);
-  return Object.fromEntries(room.members.map((id) => [id, headIds.has(id) ? 'head' : pls[id] ?? 'member']));
+  return Object.fromEntries(
+    room.members.filter((id) => headIds.has(id) || pls[id] || !aboveIds.has(id)).map((id) => [id, headIds.has(id) ? 'head' : pls[id] ?? 'member']),
+  );
 }
 
 /**
@@ -83,3 +90,27 @@ export function divisionHeadIds(
   return out;
 }
 
+/**
+ * 본부보다 위 조직에 속한 사람(대표이사·위원회 등) — 과제방에서 '팀원' 표식을 붙이지 않는다.
+ * 위 조직 = 본부의 상위 부서들, 아래에 다른 부서를 둔 맨 위 부서, 그리고 위원회(종류가 위원회이거나 이름에 '위원회').
+ * 사람의 소속은 인사정보의 부서 이름으로 찾는다.
+ * 본부장은 본부장으로 보이니 여기서 뺀다. 조직도가 임시로 만든 부서('dept:')는 보지 않는다.
+ */
+export function aboveDivisionIds(
+  depts: { id: string; name: string; parentId?: string | null; deptType?: string | null }[],
+  users: { id: string; dept?: string | null }[],
+  headIds: ReadonlySet<string>,
+): Set<string> {
+  const real = depts.filter((d) => !d.id.startsWith('dept:'));
+  const byId = new Map(real.map((d) => [d.id, d]));
+  const above = new Set<string>();
+  for (const d of real) {
+    if (!(d.deptType === '본부' || d.name.trim().endsWith('본부'))) continue;
+    // 본부의 상위 부서를 맨 위까지(돌고 도는 잘못된 자료에 멈추게 본 것은 다시 안 본다)
+    for (let p = d.parentId ? byId.get(d.parentId) : undefined; p && !above.has(p.id); p = p.parentId ? byId.get(p.parentId) : undefined) above.add(p.id);
+  }
+  for (const d of real) if (!d.parentId && real.some((c) => c.parentId === d.id)) above.add(d.id);
+  for (const d of real) if (d.deptType === '위원회' || d.name.includes('위원회')) above.add(d.id);
+  const aboveNames = new Set(real.filter((d) => above.has(d.id)).map((d) => d.name.trim()));
+  return new Set(users.filter((u) => !headIds.has(u.id) && aboveNames.has((u.dept ?? '').trim())).map((u) => u.id));
+}

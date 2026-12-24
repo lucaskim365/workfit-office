@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { divisionHeadIds, mergePls, orderMembers, roomPlRoles, roomRoles } from './projectRoles';
+import { aboveDivisionIds, divisionHeadIds, mergePls, orderMembers, roomPlRoles, roomRoles } from './projectRoles';
 
 const room = { type: 'project' as const, members: ['H', 'A', 'B', 'C'], plId: 'A', midPlId: 'GONE', devPlId: 'B' };
 
@@ -42,4 +42,27 @@ test('참여자 순서 — 나 → 본부장·총괄PL·PL·개발PL → 이름 
   assert.deepEqual(orderMembers(people, 'me', roles).map((p) => p.id), ['me', 'u3', 'u5', 'u4', 'u2', 'u1']);
   assert.deepEqual(orderMembers(people, 'me', {}).map((p) => p.id), ['me', 'u2', 'u4', 'u3', 'u5', 'u1']);
   assert.deepEqual(orderMembers(people, 'nobody', {}).map((p) => p.id)[0], 'u2', '내가 없는 방은 이름 순');
+});
+
+test('본부보다 위 조직 사람은 팀원 표식이 없다 — 대표이사·위원회, 본부장과 PL 은 그대로', () => {
+  const depts = [
+    { id: 'R', name: '대표이사', parentId: null, deptType: '본사' },
+    { id: 'C', name: '기술경영전략위원회', parentId: 'R', deptType: '본사' },
+    { id: 'P', name: '경영기획팀', parentId: 'C', deptType: '팀' },
+    { id: 'D', name: 'AX지능화본부', parentId: 'C', deptType: '본사' },
+    { id: 'T', name: '개발팀', parentId: 'D', deptType: '팀' },
+    { id: 'dept:임시', name: '임시', parentId: null, deptType: '본사' },
+  ];
+  const users = [{ id: 'CEO', dept: '대표이사' }, { id: 'VICE', dept: '기술경영전략위원회' }, { id: 'HEAD', dept: '기술경영전략위원회' }, { id: 'PLAN', dept: '경영기획팀' }, { id: 'DEV', dept: '개발팀' }, { id: 'TMP', dept: '임시' }];
+  const above = aboveDivisionIds(depts, users, new Set(['HEAD']));
+  assert.deepEqual([...above].sort(), ['CEO', 'VICE']);
+  const room = { type: 'project' as const, members: ['CEO', 'VICE', 'HEAD', 'PLAN', 'DEV'], plId: '', midPlId: 'DEV', devPlId: '' };
+  assert.deepEqual(roomRoles(room, new Set(['HEAD']), above), { HEAD: 'head', PLAN: 'member', DEV: 'mid' });
+  assert.equal(roomRoles({ ...room, plId: 'VICE' }, new Set(['HEAD']), above).VICE, 'lead', 'PL 로 지정하면 그 역할은 보인다');
+  // 위원회가 본부의 위가 아니라 옆에 있어도(대표이사 아래 나란히) 위원회 사람은 표식이 없다
+  const side = [{ id: 'R', name: '대표이사', parentId: null }, { id: 'D', name: 'AX지능화본부', parentId: 'R' }, { id: 'C', name: '기술경영전략위원회', parentId: 'R' }, { id: 'P', name: '경영기획실', parentId: 'C' }];
+  assert.deepEqual([...aboveDivisionIds(side, users, new Set(['HEAD']))].sort(), ['CEO', 'VICE']);
+  // 본부가 없는 회사 — 아래에 부서를 둔 맨 위 부서 사람만
+  assert.deepEqual([...aboveDivisionIds([{ id: 'A', name: '회사', parentId: null }, { id: 'B', name: '개발팀', parentId: 'A' }], [{ id: 'X', dept: '회사' }, { id: 'Y', dept: '개발팀' }], new Set())], ['X']);
+  assert.deepEqual([...aboveDivisionIds([{ id: 'A', name: '회사', parentId: null }], [{ id: 'X', dept: '회사' }], new Set())], [], '부서가 하나뿐이면 모두 팀원');
 });
