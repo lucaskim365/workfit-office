@@ -86,7 +86,8 @@ test('방 정보 창 — PL 은 바뀐 역할만 저장하고, 일반 대화방�
   assert.deepEqual(roomInfoChangeOf(room, all, v), {}, '그대로');
   assert.deepEqual(roomInfoChangeOf(room, all, { ...v, pls: { lead: '', mid: 'B', dev: 'C' }, bizYear: '2026' }), { pls: { lead: '', dev: 'C' }, year: '2026' });
   assert.deepEqual(roomInfoChangeOf(room, all, { ...v, kind: 'group' }), { kind: 'group', pls: { lead: '', mid: '' }, year: '' });
-  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, pls: { lead: 'A', mid: '', dev: 'B' } }), { pls: { dev: 'B' } }, '옮겨서 빈 역할은 보내지 않는다');
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, pls: { lead: 'A', mid: '', dev: 'B' } }), { pls: { mid: '', dev: 'B' } }, '비운 역할과 새로 지정한 역할을 그대로 보낸다');
+  assert.deepEqual(roomInfoChangeOf(room, all, { ...v, pls: { lead: 'A', mid: 'A', dev: '' } }), { pls: { mid: 'A' } }, '한 사람을 두 역할에 — 앞 역할은 건드리지 않는다');
   assert.deepEqual(roomInfoChangeOf({ ...room, type: 'group', plId: '', midPlId: '', bizYear: '' }, all, v), { kind: 'project', pls: { lead: 'A', mid: 'B' }, year: '2027' }, '과제방으로 바꾸며 함께 지정');
   assert.deepEqual(roomInfoChangeOf(room, { ...all, pl: false }, { ...v, pls: { lead: '', mid: '', dev: '' }, bizYear: '' }), {}, '권한이 없으면 뺀다');
   assert.deepEqual(roomInfoChangeOf({ ...room, plId: 'GONE' }, all, { ...v, name: '새 이름', pls: { ...pls, lead: 'GONE' } }), { name: '새 이름' }, '방을 나간 PL 도 그대로 둔다');

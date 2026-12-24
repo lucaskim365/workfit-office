@@ -171,7 +171,7 @@ test('과제방 PL·사업 연도 — 참여자 중에서 한 명씩, 다른 저
   await chatRoomRepo.updateInfo('RM-PL1', { pls: { dev: '' } });
   assert.deepEqual(await plsIn(), ['L1', 'L2', '', '2027'], '준 역할만 바꾼다');
   await chatRoomRepo.updateInfo('RM-PL1', { pls: { dev: 'L2' } });
-  assert.deepEqual(await plsIn(), ['L1', '', 'L2', '2027'], '한 사람은 한 역할만');
+  assert.deepEqual(await plsIn(), ['L1', 'L2', 'L2', '2027'], '한 사람이 여러 역할을 맡을 수 있다');
   await assert.rejects(chatRoomRepo.updateInfo('RM-PL1', { pls: { mid: 'NOT-MEMBER' } }));
   await assert.rejects(chatRoomRepo.updateInfo('RM-PL1', { bizYear: '27' }));
   await chatRoomRepo.updateInfo('RM-PL1', { type: 'group' });

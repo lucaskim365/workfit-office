@@ -770,7 +770,7 @@ function MessengerThread({
   const leave = useLeaveRoom();
   const remove = useDeleteRoom();
   // 방 정보(이름·종류·사진) — 방 목록 우클릭 메뉴와 같은 창·같은 규칙
-  const { rolesIn } = useProjectRoles();
+  const { rolesIn, tagsIn } = useProjectRoles();
   const infoAccess = roomInfoAccess(room, me, isAdmin);
   const [infoOpen, setInfoOpen] = useState(false);
   const updateReactions = useUpdateMessageReactions(room.id);
@@ -928,6 +928,7 @@ function MessengerThread({
   };
   const kick = useKickMember();
   const roles = rolesIn(room);
+  const roleTags = tagsIn(room);
   /** 그 사람을 내보낼 수 있는지 — 대화방에 "○○님이 △△님을 내보냈습니다" 로 남는다 */
   const canKick = (targetId: string) => canKickMember(room, me, isAdmin, targetId);
   const closeMemberMenu = () => {
@@ -1174,7 +1175,7 @@ function MessengerThread({
                           {m.id === me && <MeTag />}
                           <span className="flex min-w-0 items-center">
                             <span className="font-semibold text-ink truncate">{m.name}</span>
-                            <RoleTag role={roles[m.id]} />
+                            <RoleTag roles={roleTags[m.id]} />
                           </span>
                           <BirthdayMark userId={m.id} />
                           <span className="truncate text-[0.625rem] text-ink3">{m.position ?? ''}{m.dept ? ` · ${m.dept}` : ''}</span>
@@ -1461,7 +1462,7 @@ function MessengerThread({
                       me={me}
                       group={isGroupLike(room.type)}
                       roomMembers={audienceOf(room, m)}
-                      role={roles[m.senderId ?? '']}
+                      role={roleTags[m.senderId ?? '']}
                       onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                       locked={ended}
                       onReply={setReplyTo}
@@ -1485,7 +1486,7 @@ function MessengerThread({
                     me={me}
                     group={isGroupLike(room.type)}
                     roomMembers={audienceOf(room, m)}
-                    role={roles[m.senderId ?? '']}
+                    role={roleTags[m.senderId ?? '']}
                     // 서식 메시지는 본문 속 사진들을 함께 넘긴다 — 넘겨 보기·전체 저장(휴대폰과 같게)
                     onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                     locked={ended}
@@ -1883,7 +1884,7 @@ function CompositeMessageBubble({
   group: boolean;
   roomMembers: string[];
   /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
-  role: RoomRole | undefined;
+  role: RoomRole[] | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   /** 읽을 수만 있는 방(종료된 과제) — 답장·업무·반응 단추를 숨긴다 */
   locked?: boolean;
@@ -1957,7 +1958,7 @@ function CompositeMessageBubble({
               className="mb-0.5 block cursor-pointer text-[0.625rem] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
             >
               {m.senderName}
-              <RoleTag role={role} />
+              <RoleTag roles={role} />
             </button>
           )}
           {m.replyTo && (
@@ -2062,7 +2063,7 @@ function MessageBubble({
   group: boolean;
   roomMembers: string[];
   /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
-  role: RoomRole | undefined;
+  role: RoomRole[] | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   /** 읽을 수만 있는 방(종료된 과제) — 답장·업무·반응 단추를 숨긴다 */
   locked?: boolean;
@@ -2257,7 +2258,7 @@ function MessageBubble({
               className="mb-0.5 block cursor-pointer text-[0.625rem] text-ink3 hover:text-ink hover:underline disabled:cursor-default disabled:no-underline"
             >
               {m.senderName}
-              <RoleTag role={role} />
+              <RoleTag roles={role} />
             </button>
           )}
           {m.replyTo && (

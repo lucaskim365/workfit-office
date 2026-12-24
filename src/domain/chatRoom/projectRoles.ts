@@ -2,7 +2,7 @@ import type { ChatRoom } from './schema';
 
 /**
  * 과제방에서 맡은 일 — 본부장(조직도에서 자동) · 총괄PL · PL · 개발PL(과제마다 한 명씩 지정) · 팀원(나머지).
- * 한 사람은 한 역할만 맡는다. 지정은 그 방 참여자 누구나 한다(roomKinds.roomInfoAccess).
+ * 한 사람이 여러 역할을 함께 맡을 수 있다(총괄PL 이면서 PL). 지정은 그 방 참여자 누구나 한다(roomKinds.roomInfoAccess).
  * 총괄PL 은 '과제방 총괄PL' 권한을 받은 사람 중에서 고르고, 본부장은 PL 로 고르지 않는다(features/chat/useProjectRoles).
  */
 
@@ -32,28 +32,44 @@ export function changedPlFields(cur: RoomPls, next: RoomPls): Partial<PlFields> 
   return out;
 }
 
-/** 바꿀 역할만 덮어쓴다 — 새로 지정한 사람이 다른 역할을 맡고 있었으면 그 역할은 비운다 */
+/** 바꿀 역할만 덮어쓴다 — 한 사람이 여러 역할을 맡아도 된다(다른 역할은 건드리지 않는다) */
 export function mergePls(cur: RoomPls, change: Partial<RoomPls>): RoomPls {
-  const next = { ...cur, ...change };
-  for (const r of PL_ROLES) {
-    if (!change[r] || !next[r]) continue;
-    for (const other of PL_ROLES) if (other !== r && next[other] === next[r]) next[other] = '';
-  }
-  return next;
+  return { ...cur, ...change };
 }
 
 type RoleRoom = Pick<ChatRoom, 'type' | 'members'> & PlFields;
 
-/** 지금 PL 인 사람들(users.id → 역할) — 과제방에 아직 있는 사람만. 방을 나가도 저장된 값은 두어서, 다시 들어오면 그대로 PL */
-export function roomPlRoles(room: RoleRoom): Record<string, PlRole> {
-  const out: Record<string, PlRole> = {};
+/** 지금 PL 인 사람들이 맡은 역할 전부(users.id → 역할들, 총괄PL·PL·개발PL 순) — 과제방에 아직 있는 사람만. 방을 나가도 저장된 값은 두어서, 다시 들어오면 그대로 PL */
+export function roomPlRoleList(room: RoleRoom): Record<string, PlRole[]> {
+  const out: Record<string, PlRole[]> = {};
   if (room.type !== 'project') return out;
   const pls = plsOf(room);
-  for (const r of PL_ROLES) if (pls[r] && room.members.includes(pls[r])) out[pls[r]] ??= r;
+  for (const r of PL_ROLES) if (pls[r] && room.members.includes(pls[r])) (out[pls[r]] ??= []).push(r);
   return out;
 }
 
+/** 지금 PL 인 사람들의 대표 역할(users.id → 맡은 것 중 가장 앞선 역할) — 순서를 매기거나 한 가지로 셀 때 */
+export function roomPlRoles(room: RoleRoom): Record<string, PlRole> {
+  return Object.fromEntries(Object.entries(roomPlRoleList(room)).map(([id, list]) => [id, list[0]]));
+}
+
 const NO_IDS: ReadonlySet<string> = new Set();
+
+/**
+ * 참여자마다 이름 옆에 보일 표식 전부 — 여러 역할을 맡은 사람은 맡은 만큼(총괄PL·PL). 본부장은 본부장만, 지정 안 된 사람은 팀원,
+ * aboveIds(본부보다 위 조직 사람)는 없다. 과제방이 아니면 빈 값.
+ */
+export function roomRoleTags(room: RoleRoom, headIds: ReadonlySet<string>, aboveIds: ReadonlySet<string> = NO_IDS): Record<string, RoomRole[]> {
+  if (room.type !== 'project') return {};
+  const pls = roomPlRoleList(room);
+  const out: Record<string, RoomRole[]> = {};
+  for (const id of room.members) {
+    if (headIds.has(id)) out[id] = ['head'];
+    else if (pls[id]) out[id] = pls[id];
+    else if (!aboveIds.has(id)) out[id] = ['member'];
+  }
+  return out;
+}
 
 /**
  * 참여자마다 이름 옆에 보일 역할 — 과제방이 아니면 빈 값. 본부장은 언제나 본부장.

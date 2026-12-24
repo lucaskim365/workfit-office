@@ -48,7 +48,7 @@ export function RoomCardContent({
   const { data: users = [] } = useUsers();
   const [photoOpen, setPhotoOpen] = useState(false);
   const direct = useStartDirect(me, meName, onOpenRoom);
-  const { rolesIn } = useProjectRoles();
+  const { rolesIn, tagsIn } = useProjectRoles();
   const cats = useBizCats();
   const room = rooms.find((r) => r.id === roomId);
   if (!room) return <div className="px-4 py-6 text-center text-[0.75rem] text-ink3">방 정보를 찾을 수 없습니다.</div>;
@@ -57,6 +57,7 @@ export function RoomCardContent({
   const paint = roomAvatarPaint(room);
   const userOf = (id: string) => users.find((u) => u.id === id);
   const roles = rolesIn(room);
+  const roleTags = tagsIn(room);
   // 나를 맨 앞에, 그다음 본부장·총괄PL·PL·개발PL, 나머지는 이름 순 — 사람이 많아도 찾기 쉽게
   const members = orderMembers(
     room.members.map((id) => ({ id, name: userOf(id)?.name ?? (id === me ? meName : '알 수 없음') })),
@@ -130,7 +131,7 @@ export function RoomCardContent({
                 {id === me && <MeTag />}
                 <span className="flex min-w-0 items-center">
                   <span className="truncate text-[0.75rem] font-semibold text-ink">{name}</span>
-                  <RoleTag role={roles[id]} />
+                  <RoleTag roles={roleTags[id]} />
                 </span>
                 {sub && <span className="shrink-0 text-[0.65625rem] text-ink3">{sub}</span>}
               </button>

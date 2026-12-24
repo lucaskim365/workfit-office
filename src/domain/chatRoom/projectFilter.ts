@@ -1,6 +1,6 @@
 import type { ChatRoom } from './schema';
 import { isProjectRoom } from './roomKinds';
-import { PL_ROLES, roomPlRoles } from './projectRoles';
+import { PL_ROLES, roomPlRoleList } from './projectRoles';
 
 /** 내 역할로 고르는 칩 — 본부장은 어느 방에서나 본부장이라 고를 것이 없다 */
 export const MY_ROLES = [...PL_ROLES, 'member'] as const;
@@ -27,7 +27,9 @@ export function projectYearsOf(rooms: FilterRoom[]): string[] {
 }
 
 export function matchesProjectFilter(room: FilterRoom, f: ProjectFilter, me: string): boolean {
-  if (f.roles.length && !f.roles.includes(roomPlRoles(room)[me] ?? 'member')) return false;
+  // 여러 역할을 맡았으면 그중 하나만 맞아도 된다
+  const mine: readonly MyRole[] = roomPlRoleList(room)[me] ?? ['member'];
+  if (f.roles.length && !f.roles.some((r) => mine.includes(r))) return false;
   if (!f.year) return true;
   return f.year === NO_YEAR ? !room.bizYear : room.bizYear === f.year;
 }

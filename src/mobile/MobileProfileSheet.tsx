@@ -53,14 +53,17 @@ export function MobileMemberSheet({
   memberIds,
   me,
   roles = {},
+  roleTags = {},
   onPick,
   onClose,
 }: {
   memberIds: string[];
   /** 내 users.id — 이름 왼쪽에 [나] */
   me: string;
-  /** 과제방 역할(users.id → 역할) — 이름 옆 표식 */
+  /** 과제방 대표 역할(users.id → 역할) — 순서를 매길 때 */
   roles?: Record<string, RoomRole>;
+  /** 이름 옆에 그릴 표식 전부(여러 역할을 맡았으면 맡은 만큼) */
+  roleTags?: Record<string, RoomRole[]>;
   onPick: (userId: string, name: string) => void;
   onClose: () => void;
 }) {
@@ -109,7 +112,7 @@ export function MobileMemberSheet({
                     {m.id === me && <MeTag />}
                     <span className="flex min-w-0 items-center">
                       <span className="truncate text-[0.8125rem] font-semibold text-ink">{m.name}</span>
-                      <RoleTag role={roles[m.id]} />
+                      <RoleTag roles={roleTags[m.id]} />
                     </span>
                     <BirthdayMark userId={m.id} />
                     <span className="shrink-0 text-[0.6875rem] text-ink3">{m.position ?? ''}</span>

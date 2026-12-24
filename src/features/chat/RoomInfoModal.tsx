@@ -612,7 +612,7 @@ export function RoomInfoModal({
           <div className={GROUP_CLASS}>
             <GroupTitle>담당</GroupTitle>
             <div className="space-y-2">
-        {/* 총괄PL·PL·개발PL — 한 명씩. 한 사람은 한 역할만이라, 다른 역할을 맡은 사람을 고르면 그 역할은 비워진다 */}
+        {/* 총괄PL·PL·개발PL — 한 명씩. 한 사람이 여러 역할을 함께 맡아도 된다 */}
         {PL_ROLES.map((role) => {
           const candidates = candidatesOf(role);
           const label = ROOM_ROLE_LABEL[role];

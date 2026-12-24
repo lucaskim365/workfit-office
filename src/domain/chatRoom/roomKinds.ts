@@ -139,9 +139,8 @@ export function roomInfoChangeOf(
   const project = (change.kind ?? room.type) === 'project';
   const curPls = plsOf(room);
   const wantPls = project ? mergePls(curPls, v.pls ?? {}) : NO_PLS;
-  // 역할을 옮겨서 빈 칸은 보내지 않는다 — 저장할 때 mergePls 가 비운다. 보내면 그사이 다른 사람이 그 역할에 지정한 사람을 지운다
-  const moved = (id: string) => !!id && PL_ROLES.some((r) => wantPls[r] === id);
-  const changed = PL_ROLES.filter((r) => wantPls[r] !== curPls[r] && !(wantPls[r] === '' && moved(curPls[r])));
+  // 바뀐 역할만 보낸다 — 한 사람이 여러 역할을 맡을 수 있어 다른 역할은 건드리지 않는다
+  const changed = PL_ROLES.filter((r) => wantPls[r] !== curPls[r]);
   if (access.pl && changed.length) change.pls = Object.fromEntries(changed.map((r) => [r, wantPls[r]]));
   const curYear = room.bizYear ?? '';
   const wantYear = project ? v.bizYear ?? curYear : '';

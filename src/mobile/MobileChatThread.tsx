@@ -94,8 +94,9 @@ export default function MobileChatThread() {
   const { data: users = [] } = useUsers();
   const presenceMap = useAllUserPresences();
   const room = rooms.find((r) => r.id === roomId);
-  const { rolesIn } = useProjectRoles();
+  const { rolesIn, tagsIn } = useProjectRoles();
   const roles = rolesIn(room);
+  const roleTags = tagsIn(room);
   useLayoutEffect(() => {
     if (!room) return;
     return registerViewedChatRoom(room.id);
@@ -560,7 +561,7 @@ export default function MobileChatThread() {
                   me={me}
                   group={isGroupLike(room?.type)}
                   roomMembers={audienceOf(room, m)}
-                  role={roles[m.senderId ?? '']}
+                  role={roleTags[m.senderId ?? '']}
                   onOpenImage={(att, list) => setViewer({ attachments: list, initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}
                   showProfile={!groupedWithPrev}
@@ -576,7 +577,7 @@ export default function MobileChatThread() {
                   me={me}
                   group={isGroupLike(room?.type)}
                   roomMembers={audienceOf(room, m)}
-                  role={roles[m.senderId ?? '']}
+                  role={roleTags[m.senderId ?? '']}
                   onOpenImage={(att, list) => setViewer({ attachments: list.length ? list : [att], initialIdx: Math.max(0, list.indexOf(att)), saveAll: true })}
                   showTime={showTime}
                   showProfile={!groupedWithPrev}
@@ -644,6 +645,7 @@ export default function MobileChatThread() {
           memberIds={room.members}
           me={me}
           roles={roles}
+          roleTags={roleTags}
           onClose={() => setShowMembers(false)}
           onPick={(userId, name) => {
             setShowMembers(false);
@@ -902,7 +904,7 @@ function CompositeMessageBubble({
   group?: boolean;
   roomMembers: string[];
   /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
-  role: RoomRole | undefined;
+  role: RoomRole[] | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   showTime: boolean;
   showProfile?: boolean;
@@ -997,7 +999,7 @@ function CompositeMessageBubble({
               className="mb-0.5 block text-left chat-text-[0.65625rem] text-ink3"
             >
               {m.senderName}
-              <RoleTag role={role} />
+              <RoleTag roles={role} />
             </button>
           )}
           {m.replyTo && (
@@ -1085,7 +1087,7 @@ function MessageBubble({
   group?: boolean;
   roomMembers: string[];
   /** 과제방에서 보낸 사람의 역할 — 이름 옆 표식 */
-  role: RoomRole | undefined;
+  role: RoomRole[] | undefined;
   onOpenImage: (att: Attachment, list: Attachment[]) => void;
   showTime: boolean;
   /** 앞 말풍선과 이어지면 false — 프로필 사진·이름을 숨기고 자리만 둔다 */
@@ -1262,7 +1264,7 @@ function MessageBubble({
               className="mb-0.5 block text-left chat-text-[0.625rem] text-ink3"
             >
               {m.senderName}
-              <RoleTag role={role} />
+              <RoleTag roles={role} />
             </button>
           )}
           {m.replyTo && (

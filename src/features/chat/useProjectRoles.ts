@@ -3,7 +3,7 @@ import { useOrgTree } from '@/features/gw/useOrgTree';
 import { toAuthzOrg, useAuthAssignmentsQuery, useAuthRolesQuery } from '@/features/authz/useAuthzDraft';
 import { grantedByRole, resolveGrants, type AuthzUser } from '@/domain/authz/engine';
 import { LEAD_PL_KEY } from '@/domain/authz/permissions';
-import { aboveDivisionIds, divisionHeadIds, roomRoles, type RoomRole } from '@/domain/chatRoom/projectRoles';
+import { aboveDivisionIds, divisionHeadIds, roomRoleTags, roomRoles, type RoomRole } from '@/domain/chatRoom/projectRoles';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 
 const NO_IDS: ReadonlySet<string> = new Set();
@@ -32,9 +32,14 @@ export function useProjectRoles() {
     (room: ChatRoom | undefined): Record<string, RoomRole> => (room && orgReady ? roomRoles(room, headIds, aboveIds) : {}),
     [headIds, aboveIds, orgReady],
   );
+  /** 그 방 참여자마다 이름 옆에 그릴 표식 전부(여러 역할을 맡았으면 맡은 만큼) — RoleTag 에 넘긴다 */
+  const tagsIn = useCallback(
+    (room: ChatRoom | undefined): Record<string, RoomRole[]> => (room && orgReady ? roomRoleTags(room, headIds, aboveIds) : {}),
+    [headIds, aboveIds, orgReady],
+  );
   /** 본부장(users.id) — 조직도를 읽기 전에는 비어 있다 */
   const shownHeadIds = orgReady ? headIds : NO_IDS;
-  return { rolesIn, headIds: shownHeadIds };
+  return { rolesIn, tagsIn, headIds: shownHeadIds };
 }
 
 /** PL 을 고르는 창에서만 — 본부장(PL 로 고르지 않는다)과 총괄PL 이 될 수 있는 사람(읽기 전에는 null) */

@@ -1,7 +1,7 @@
 import type { ChatRoom } from './schema';
 import { isProjectRoom } from './roomKinds';
 import { bizShortName, isBizCategoryId, sortMasters, type BizCategory } from '../company/masters';
-import { PL_ROLES, ROOM_ROLES, plsOf, roomRoles, type RoomRole } from './projectRoles';
+import { PL_ROLES, ROOM_ROLES, plsOf, roomPlRoleList, roomRoleTags, roomRoles, type RoomRole } from './projectRoles';
 
 /**
  * 과제방 찾기 — 검색창(방 이름·참여자 이름·과제번호)과 상세 검색(사업구분·PL 미지정·사람 : 역할).
@@ -77,7 +77,7 @@ export function matchesProjectDetail(room: DetailRoom, d: ProjectDetail, headIds
   if (d.plMissing && missingPlRoles(room).length === 0) return false;
   if (d.person) {
     if (!room.members.includes(d.person)) return false;
-    if (d.personRole && roomRoles(room, headIds)[d.person] !== d.personRole) return false;
+    if (d.personRole && !(roomRoleTags(room, headIds)[d.person] ?? []).includes(d.personRole)) return false;
   }
   return true;
 }
@@ -158,7 +158,9 @@ export function projectPeopleLine(
 ): PeopleEntry[] {
   const roles = roomRoles(room, headIds);
   const pls = plsOf(room);
-  const line: PeopleEntry[] = PL_ROLES.map((r) => ({ role: r, id: pls[r] && roles[pls[r]] === r ? pls[r] : '' }));
+  // 한 사람이 여러 역할을 맡았으면 맡은 역할마다 이름이 나온다. 본부장·방을 나간 사람은 비운다
+  const plRoles = roomPlRoleList(room);
+  const line: PeopleEntry[] = PL_ROLES.map((r) => ({ role: r, id: pls[r] && roles[pls[r]] !== 'head' && plRoles[pls[r]]?.includes(r) ? pls[r] : '' }));
   const extra = room.members
     .filter((id) => highlighted.has(id) && (roles[id] === 'head' || roles[id] === 'member'))
     .map((id) => ({ role: roles[id], id }))

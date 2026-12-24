@@ -32,7 +32,7 @@ test('저장 전 확인 — 고른 것을 실제로 바뀔 칸으로, 일반 대
   const planned = (change: Parameters<typeof plannedRoomLogChanges>[1], r = room) => describeRoomLog({ changes: plannedRoomLogChanges(r, change) }, names) || '(없음)';
   assert.equal(planned({}), '(없음)');
   assert.equal(planned({ pls: { mid: 'U2' }, year: '2027' }), '사업 연도 2026 → 2027 · PL 김철수 지정');
-  assert.equal(planned({ pls: { mid: 'U1' } }), '총괄PL 홍길동 해제 · PL 홍길동 지정', '다른 역할로 옮기면 앞 역할은 비운다');
+  assert.equal(planned({ pls: { mid: 'U1' } }), 'PL 홍길동 지정', '다른 역할을 맡은 사람을 지정해도 앞 역할은 그대로');
   assert.equal(planned({ kind: 'group' }), '일반 대화방으로 바꿈 · 사업구분 지움 · 사업 연도 지움 · 총괄PL 홍길동 해제 · 개발PL 이영희 해제');
   assert.equal(planned({ photo: 'set' }), '방 사진 넣음');
   assert.equal(planned({ photo: 'set' }, { ...room, photoUrl: 'a.jpg' }), '방 사진 바꿈');

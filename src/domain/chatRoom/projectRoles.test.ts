@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aboveDivisionIds, divisionHeadIds, mergePls, orderMembers, roomPlRoles, roomRoles } from './projectRoles';
+import { aboveDivisionIds, divisionHeadIds, mergePls, orderMembers, roomPlRoleList, roomPlRoles, roomRoleTags, roomRoles } from './projectRoles';
 
 const room = { type: 'project' as const, members: ['H', 'A', 'B', 'C'], plId: 'A', midPlId: 'GONE', devPlId: 'B' };
 
@@ -11,11 +11,16 @@ test('이름 옆 역할 — 본부장은 언제나 본부장, 지정 안 된 사
   assert.deepEqual(roomPlRoles(room), { A: 'lead', B: 'dev' }, '방을 나간 사람은 PL 로 보이지 않는다');
 });
 
-test('한 사람은 한 역할만 — 다른 역할로 옮기면 앞 역할은 비운다', () => {
+test('한 사람이 여러 역할을 맡을 수 있다 — 지정해도 다른 역할은 그대로, 표식은 맡은 만큼', () => {
   const cur = { lead: 'A', mid: 'B', dev: 'C' };
-  assert.deepEqual(mergePls(cur, { mid: 'A' }), { lead: '', mid: 'A', dev: 'C' });
-  assert.deepEqual(mergePls(cur, { lead: 'B', mid: 'A' }), { lead: 'B', mid: 'A', dev: 'C' }, '서로 맞바꾸기');
+  assert.deepEqual(mergePls(cur, { mid: 'A' }), { lead: 'A', mid: 'A', dev: 'C' });
   assert.deepEqual(mergePls(cur, { dev: '' }), { lead: 'A', mid: 'B', dev: '' });
+  const both = { type: 'project' as const, members: ['H', 'A', 'C'], plId: 'A', midPlId: 'A', devPlId: 'GONE' };
+  assert.deepEqual(roomPlRoleList(both), { A: ['lead', 'mid'] });
+  assert.deepEqual(roomPlRoles(both), { A: 'lead' }, '대표 역할은 가장 앞선 것');
+  assert.deepEqual(roomRoleTags(both, new Set(['H'])), { H: ['head'], A: ['lead', 'mid'], C: ['member'] });
+  assert.deepEqual(roomRoleTags(both, new Set(['H']), new Set(['C'])), { H: ['head'], A: ['lead', 'mid'] }, '본부보다 위 사람은 표식 없음');
+  assert.deepEqual(roomRoleTags({ ...both, type: 'group' }, new Set()), {});
 });
 
 test('본부장 — 본부의 부서장이거나 직책이 본부장', () => {
