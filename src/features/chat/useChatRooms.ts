@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ROOM_LOG_KEY } from './useRoomLog';
 import { chatRoomRepo, type CreateRoomInput, type PlPick } from '@/data/chatRoom/chatRoom.repo';
-import { usePlCandidateRules } from './useProjectRoles';
+import { useProjectRoles } from './useProjectRoles';
 import { chatMessageRepo } from '@/data/chatMessage/chatMessage.repo';
 import { fileStorage } from '@/shared/lib/storage';
 import { dataUrlToBlob, resizeImage } from '@/features/user/useUploadAvatar';
@@ -90,7 +90,7 @@ async function uploadRoomPhoto(roomId: string, file: File): Promise<string> {
 /** 새 단체방·과제방 — 방을 만든 뒤 사진을 올리고 PL·사업 연도·과제번호·사업구분(과제방)을 지정한다. 둘이 실패해도 방은 남고, photoError·plError 로 알린다. */
 export function useCreateGroupRoom() {
   const qc = useQueryClient();
-  const { headIds, leadIds } = usePlCandidateRules();
+  const { plBlockedIds } = useProjectRoles();
   return useMutation({
     mutationFn: async ({
       photo,
@@ -101,7 +101,9 @@ export function useCreateGroupRoom() {
       bizPart,
       ...input
     }: CreateRoomInput & { photo?: File | null; pls?: RoomPls; bizYear?: string; projectNo?: string; companyName?: string; bizPart?: string }) => {
-      const room = await chatRoomRepo.create(input);
+      // 과제방 PL 로 고른 사람은 방에 없어도 함께 넣는다(PL 은 그 방 참여자여야 한다)
+      const members = input.type === 'project' ? [...new Set([...input.members, ...Object.values(pls ?? {}).filter(Boolean)])] : input.members;
+      const room = await chatRoomRepo.create({ ...input, members });
       let photoError: string | null = null;
       if (photo) {
         try {
@@ -113,7 +115,7 @@ export function useCreateGroupRoom() {
       let plError: string | null = null;
       if (input.type === 'project' && (bizYear || projectNo?.trim() || companyName?.trim() || bizPart?.trim() || Object.values(pls ?? {}).some(Boolean))) {
         try {
-          await chatRoomRepo.updateInfo(room.id, { pls, bizYear, projectNo, companyName, bizPart }, undefined, { headIds, leadIds });
+          await chatRoomRepo.updateInfo(room.id, { pls, bizYear, projectNo, companyName, bizPart }, undefined, { blockedIds: plBlockedIds });
         } catch (e) {
           plError = (e as Error)?.message || String(e);
         }
@@ -134,23 +136,27 @@ export interface SaveRoomInfoVars {
   photoFile?: File | null;
   /** 저장하는 사람 — 저장 직전에 최신 방으로 권한을 다시 본다 */
   by: { id: string; isAdmin: boolean };
-  /** 총괄PL·PL 고르는 규칙 — 저장소에서도 한 번 더 본다 */
+  /** PL 고르는 규칙 — 저장소에서도 한 번 더 본다 */
   pick: PlPick;
+  /** PL 로 정한 사람이 방에 없을 때 — 저장하면서 함께 초대한다(초대 안내 글도 남긴다). nameOf: 초대한 사람 이름 */
+  invite?: { userIds: string[]; inviterName: string; nameOf: (id: string) => string };
 }
 
 /**
- * 방 정보 저장(이름·종류·사진·PL·사업 연도·과제번호·사업구분) — 바뀐 것만 한 번에 저장한다. 대화방에는 알리지 않는다.
+ * 방 정보 저장(이름·종류·사진·PL·사업 연도·과제번호·사업구분) — 바뀐 것만 한 번에 저장한다.
+ * 방 정보를 바꾼 것은 대화방에 알리지 않고, 방에 없는 사람을 PL 로 정해 함께 초대한 것만 알린다("○○님이 △△님을 초대했습니다").
+ * 초대는 저장소가 권한을 다시 본 뒤에 한다.
  */
 export function useSaveRoomInfo() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ roomId, change, photoFile, by, pick }: SaveRoomInfoVars) => {
+    mutationFn: async ({ roomId, change, photoFile, by, pick, invite }: SaveRoomInfoVars) => {
       let photoUrl: string | undefined;
       if (change.photo === 'set') {
         if (!photoFile) throw new Error('올릴 사진이 없습니다.');
         photoUrl = await uploadRoomPhoto(roomId, photoFile);
       } else if (change.photo === 'cleared') photoUrl = '';
-      await chatRoomRepo.updateInfo(roomId, {
+      const invited = await chatRoomRepo.updateInfo(roomId, {
         name: change.name,
         type: change.kind,
         photoUrl,
@@ -159,13 +165,17 @@ export function useSaveRoomInfo() {
         projectNo: change.projectNo,
         companyName: change.companyName,
         bizPart: change.bizPart,
-      }, by, pick);
-      // 방 정보를 바꿔도 대화방에는 알리지 않는다(사람이 들고 나는 일만 남긴다)
+      }, by, pick, invite?.userIds);
+      // 방 정보를 바꿔도 대화방에는 알리지 않는다(사람이 들고 나는 일만 남긴다). 방 정보는 이미 저장됐으니 안내 글이 실패해도 저장을 실패로 만들지 않는다
+      if (invite && invited.length) {
+        await postRoomNotice(roomId, `${invite.inviterName}님이 ${invited.map(invite.nameOf).join(', ')}님을 초대했습니다`).catch((e) => console.warn('[chat] 초대 안내 글 실패', e));
+      }
     },
-    onSuccess: (_data, { roomId }) => {
-      // 대화방에는 글을 남기지 않으므로 대화는 다시 읽지 않는다
+    // 저장이 중간에 실패해도 일부는 바뀌었을 수 있어 늘 다시 읽는다. 대화는 초대 안내 글이 생겼을 수 있을 때만
+    onSettled: (_data, _error, { roomId, invite }) => {
       qc.invalidateQueries({ queryKey: [ROOM_LOG_KEY, roomId] });
       qc.invalidateQueries({ queryKey: [CHAT_ROOMS_KEY] });
+      if (invite?.userIds.length) qc.invalidateQueries({ queryKey: [CHAT_THREAD_KEY, roomId] });
     },
   });
 }

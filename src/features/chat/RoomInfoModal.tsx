@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { History, X } from 'lucide-react';
+import { History, Search, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { RoomKindPicker } from '@/features/chat/RoomKindPicker';
 import { thumbCss } from './avatarStyle';
@@ -7,8 +7,11 @@ import { RoomAvatarPhoto } from '@/features/chat/RoomAvatarPhoto';
 import { useSaveRoomInfo } from '@/features/chat/useChatRooms';
 import { canEditRoomInfo, roomAvatar, roomAvatarPaint, roomInfoAccess, roomInfoChangeOf, type RoomInfoAccess } from '@/domain/chatRoom/roomKinds';
 import { bizYearChoices } from '@/domain/chatRoom/projectFilter';
-import { PL_ROLES, ROOM_ROLE_LABEL, mergePls, plsOf, type PlRole, type RoomPls } from '@/domain/chatRoom/projectRoles';
-import { usePlCandidateRules } from '@/features/chat/useProjectRoles';
+import { PL_ROLES, ROOM_ROLE_LABEL, mergePls, plInvitees, plsOf, type PlRole, type RoomPls } from '@/domain/chatRoom/projectRoles';
+import { useProjectRoles } from '@/features/chat/useProjectRoles';
+import { useOrgTree } from '@/features/gw/useOrgTree';
+import { confirmDialog } from '@/shared/ui/dialog';
+import { PlPersonPicker } from './PlPersonPicker';
 import type { ChatRoom } from '@/domain/chatRoom/schema';
 import { useUsers } from '@/features/user/useUsers';
 import { bizCatChoices, bizCatName, bizTopOf, projectRoomName } from '@/domain/chatRoom/projectSearch';
@@ -42,35 +45,8 @@ export interface RoomInfoValues {
   bizPart: string;
 }
 
-/** PL 로 고를 수 있는 사람 — 이 방 참여자 */
-interface PlCandidate {
-  id: string;
-  /** 고르는 칸에 보일 글 — 이름 직급 */
-  label: string;
-}
-
-/**
- * 한 역할의 후보 — 참여자 중 고를 수 있는(allowed) 재직자, 이름 순. keepId(이미 지정된 사람)는 퇴직했거나 방에 없어도 남긴다
- * — 고르는 칸이 '지정 안 함'으로 잘못 보이지 않게.
- */
-function plCandidatesOf(
-  memberIds: string[],
-  allowed: (id: string) => boolean,
-  users: { id: string; name: string; position?: string | null; status?: string }[],
-  keepId: string,
-): PlCandidate[] {
-  const list = memberIds
-    .filter((id) => id === keepId || allowed(id))
-    .map((id) => users.find((u) => u.id === id))
-    .filter((u): u is NonNullable<typeof u> => !!u && (u.status === '사용' || u.id === keepId))
-    .map((u) => ({ id: u.id, label: [u.name, u.position].filter(Boolean).join(' ') }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'ko'));
-  if (keepId && !list.some((c) => c.id === keepId)) {
-    const name = users.find((u) => u.id === keepId)?.name ?? '알 수 없음';
-    list.push({ id: keepId, label: memberIds.includes(keepId) ? name : `${name} (방에 없음)` });
-  }
-  return list;
-}
+/** 조직도를 읽기 전 — 고르는 화면이 '불러오는 중'이라 아무도 고를 수 없다 */
+const NO_BLOCKED: ReadonlySet<string> = new Set();
 
 const INPUT_CLASS =
   'w-full rounded-lg border border-border-hi bg-panel px-3 py-2 text-[0.8125rem] text-ink outline-none placeholder:text-ink3 read-only:bg-panel-alt read-only:text-ink2 focus:border-[#4ea8de]';
@@ -136,7 +112,7 @@ export function RoomInfoModal({
   access: RoomInfoAccess;
   /** 이름을 비워 둘 때 쓸 이름(만들 때 — 참여자 이름들) */
   namePlaceholder?: string;
-  /** 지금 참여자(만들 때는 나와 고른 사람들) — PL 은 이 중에서 고른다 */
+  /** 지금 참여자(만들 때는 나와 고른 사람들) — PL 로 고른 사람이 여기 없으면 저장할 때 함께 초대된다 */
   memberIds: string[];
   pending: boolean;
   onSubmit: (v: RoomInfoValues) => void;
@@ -148,7 +124,7 @@ export function RoomInfoModal({
   const [name, setName] = useState(room?.name ?? '');
   const [kind, setKind] = useState<'group' | 'project'>(startKind ?? (room?.type === 'project' ? 'project' : 'group'));
   const [photo, setPhoto] = useState<File | null | undefined>(undefined);
-  // 저장된 값 그대로 — 방을 나간 PL 도 그대로 두어야 이름만 고칠 때 PL 을 지우지 않는다(후보에 '방에 없음'으로 보인다)
+  // 저장된 값 그대로 — 방을 나간 PL 도 그대로 두어야 이름만 고칠 때 PL 을 지우지 않는다('방에 없음'으로 보인다)
   const [pls, setPls] = useState<RoomPls>(() => plsOf(room ?? {}));
   const [bizYear, setBizYear] = useState(room?.bizYear ?? '');
   const [projectNo, setProjectNo] = useState(room?.projectNo ?? '');
@@ -183,10 +159,25 @@ export function RoomInfoModal({
   const [showLog, setShowLog] = useState(false);
   /** 저장 전 확인 — 바뀌는 것(변경 기록과 같은 말)과, 일반 대화방이 되어 과제 정보가 지워지는지 */
   const [confirming, setConfirming] = useState<{ lines: string[]; wipes: boolean } | null>(null);
-  const { headIds, leadIds } = usePlCandidateRules();
-  // 총괄PL 은 대상자 중에서만. 본부장은 언제나 본부장으로 보여 PL 로 고르지 않는다
-  const candidatesOf = (role: PlRole) =>
-    plCandidatesOf(memberIds, (id) => !headIds.has(id) && (role !== 'lead' || !!leadIds?.has(id)), users, room ? plsOf(room)[role] : '');
+  // 담당은 조직도에서 고른다 — 본부장과 본부보다 위 조직 사람(대표이사·위원회)은 빼고
+  const { plBlockedIds } = useProjectRoles();
+  const org = useOrgTree();
+  /** 담당을 고르는 중인 역할 — 창 안의 내용이 조직도로 바뀐다 */
+  const [picking, setPicking] = useState<PlRole | null>(null);
+  const personOf = (id: string) => org.userById(id) ?? users.find((u) => u.id === id);
+  const personName = (id: string) => personOf(id)?.name ?? '알 수 없음';
+  /** 이번에 새로 정한 담당 중 방에 없는 사람 — 저장할 때 함께 초대된다 */
+  const savedPls = plsOf(room ?? {});
+  const inviteIds = plInvitees(Object.fromEntries(PL_ROLES.filter((r) => pls[r] !== savedPls[r]).map((r) => [r, pls[r]])), memberIds);
+  /** 고른 사람을 담당으로 — 방에 없는 사람이면 초대된다고 먼저 묻는다(이미 초대하기로 한 사람은 다시 묻지 않는다) */
+  const pickPl = async (role: PlRole, id: string) => {
+    if (!memberIds.includes(id) && !inviteIds.includes(id) && id !== savedPls[role]) {
+      const when = mode === 'create' ? '방을 만들 때 함께 초대됩니다.' : '저장하면 이 방에 초대됩니다.';
+      if (!(await confirmDialog(`${personName(id)} 님은 이 방에 없습니다.\n${ROOM_ROLE_LABEL[role]}(으)로 지정하고 ${when}`, { okLabel: '지정' }))) return;
+    }
+    setPls((cur) => mergePls(cur, { [role]: id }));
+    setPicking(null);
+  };
   const fileRef = useRef<HTMLInputElement>(null);
   const isDept = room?.type === 'dept';
   // 과제방 칸(사업 연도·PL) — 고칠 때는 언제나, 만들 때는 지정할 수 있으면(새 방은 만드는 사람이 다 정한다) 보인다
@@ -219,7 +210,7 @@ export function RoomInfoModal({
 
   // 사진 끌어 넣기 — 창 어디에 놓아도 된다. 사진을 못 바꾸는 사람이 놓아도 여기서 막는다
   // (안 막으면 뒤의 대화창 입력칸으로 들어가거나, 브라우저가 그 파일을 열어 버린다)
-  const canDropPhoto = access.photo && !pending && !showLog && !confirming; // 변경 기록·저장 확인 중에는 받지 않는다
+  const canDropPhoto = access.photo && !pending && !showLog && !confirming && !picking; // 변경 기록·저장 확인·담당 고르기 중에는 받지 않는다
   const [dragging, setDragging] = useState(false);
   const onDragOver = (e: DragEvent) => {
     e.stopPropagation();
@@ -256,10 +247,11 @@ export function RoomInfoModal({
   useEffect(() => {
     // 한글 입력 중 Esc 는 글자 조합만 끝낸다 — 창을 닫아 입력을 잃지 않게
     // 확인 중이면 Esc 는 확인만 닫는다(고르던 값은 그대로)
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !pending && !adding) { if (confirming) setConfirming(null); else onClose(); } };
+    // 담당을 고르는 중이면 고르는 화면만 닫는다
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !pending && !adding) { if (confirming) setConfirming(null); else if (picking) setPicking(null); else onClose(); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, pending, adding, confirming]);
+  }, [onClose, pending, adding, confirming, picking]);
 
   /** 빠르게 두 번 눌러도 한 번만 — pending 은 다음 그리기 때에야 바뀐다 */
   const submittedRef = useRef(false);
@@ -320,10 +312,11 @@ export function RoomInfoModal({
       bizPart: typed ? NEW_SUB : bizPart,
     });
     const names = {
-      person: (id: string) => users.find((u) => u.id === id)?.name ?? '알 수 없음',
+      person: personName,
       bizPart: (id: string) => (id === NEW_SUB ? `${bizName(bizTop)} · ${subText.trim()} (새로 추가)` : bizPartLabel(id, cats)),
     };
-    return plannedRoomLogChanges(room, change).map((c) => describeRoomLogChange(c, names));
+    // 방에 없는 사람을 담당으로 정했으면 함께 초대된다는 것도 알린다
+    return [...plannedRoomLogChanges(room, change).map((c) => describeRoomLogChange(c, names)), ...plInvitees(change.pls, memberIds).map((id) => `${personName(id)} 님을 이 방에 초대`)];
   };
 
   const save = async () => {
@@ -534,6 +527,15 @@ export function RoomInfoModal({
               </button>
             </div>
           </div>
+        ) : picking ? (
+          <PlPersonPicker
+            title={`${ROOM_ROLE_LABEL[picking]} 지정`}
+            memberIds={memberIds}
+            blockedIds={plBlockedIds ?? NO_BLOCKED}
+            currentId={pls[picking]}
+            onPick={(id) => void pickPl(picking, id)}
+            onBack={() => setPicking(null)}
+          />
         ) : showLog && room ? (
           <RoomLogView roomId={room.id} users={users} cats={cats} onBack={() => setShowLog(false)} />
         ) : (
@@ -612,29 +614,50 @@ export function RoomInfoModal({
           <div className={GROUP_CLASS}>
             <GroupTitle>담당</GroupTitle>
             <div className="space-y-2">
-        {/* 총괄PL·PL·개발PL — 한 명씩. 한 사람이 여러 역할을 함께 맡아도 된다 */}
+        {/* 총괄PL·PL·개발PL — 한 명씩, 조직도에서 고른다. 한 사람이 여러 역할을 함께 맡아도 된다 */}
         {PL_ROLES.map((role) => {
-          const candidates = candidatesOf(role);
+          const id = pls[role];
           const label = ROOM_ROLE_LABEL[role];
+          const who = id ? personOf(id) : undefined;
+          const outside = !!id && !memberIds.includes(id);
           return (
             <FieldRow key={role} label={label}>
-              <select
-                value={pls[role]}
-                onChange={(e) => setPls(mergePls(pls, { [role]: e.target.value }))}
-                disabled={!access.pl || pending}
-                aria-label={label}
-                className={SELECT_CLASS}
-              >
-                <option value="">지정 안 함</option>
-                {candidates.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-              </select>
-              {role === 'lead' && access.pl && leadIds && candidates.length === 0 && (
-                <div className="mt-1 text-[0.6875rem] text-ink3">총괄PL이 될 수 있는 사람이 이 방에 없어요. 먼저 초대해 주세요.</div>
-              )}
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setPicking(role)}
+                  disabled={!access.pl || pending}
+                  aria-label={`${label} 고르기`}
+                  className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-border-hi bg-panel px-3 py-2 text-left text-[0.8125rem] text-ink outline-none hover:border-[#4ea8de] focus:border-[#4ea8de] disabled:bg-panel-alt disabled:text-ink2 disabled:hover:border-border-hi"
+                >
+                  {id ? (
+                    <span className="min-w-0 truncate">{[who?.name ?? '알 수 없음', who?.position].filter(Boolean).join(' ')}</span>
+                  ) : (
+                    <span className="text-ink3">지정 안 함</span>
+                  )}
+                  {/* 새로 고른 사람은 저장할 때 초대되고, 전부터 있던 담당이 방을 나간 것이면 그대로 둔다 */}
+                  {outside && (
+                    inviteIds.includes(id)
+                      ? <span className="shrink-0 rounded-full border border-[#4ea8de]/40 bg-[#f2f8fc] px-1.5 py-px text-[0.625rem] font-semibold text-[#2279ac]">초대 예정</span>
+                      : <span className="shrink-0 text-[0.6875rem] text-ink3">(방에 없음)</span>
+                  )}
+                  {access.pl && <Search size={13} className="ml-auto shrink-0 text-ink3" aria-hidden />}
+                </button>
+                {id && access.pl && (
+                  <button type="button" disabled={pending} onClick={() => setPls(mergePls(pls, { [role]: '' }))} aria-label={`${label} 지정 해제`} title="지정 해제" className="grid h-8 w-7 shrink-0 place-items-center rounded-lg text-ink3 hover:bg-panel-alt hover:text-ink disabled:opacity-50">
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
             </FieldRow>
           );
         })}
             </div>
+            {inviteIds.length > 0 && (
+              <div className="mt-2 text-[0.6875rem] text-[#2279ac]">
+                {inviteIds.map(personName).join(', ')} 님은 {mode === 'create' ? '방을 만들 때 함께 초대됩니다.' : '저장하면 이 방에 초대됩니다.'}
+              </div>
+            )}
           </div>
         )}
 
@@ -696,7 +719,9 @@ export function EditRoomInfoModal({
   onClose: () => void;
 }) {
   const save = useSaveRoomInfo();
-  const { headIds, leadIds } = usePlCandidateRules();
+  const { plBlockedIds } = useProjectRoles();
+  const { user } = useAuth();
+  const { data: users = [] } = useUsers();
   // 고치기 시작한 때의 방과 비교한다 — 고치는 사이 다른 사람이 바꾼 이름·종류를, 내가 안 건드렸으면 되돌리지 않게.
   // null = 보는 화면
   const [opened, setOpened] = useState<ChatRoom | null>(switchKind ? room : null);
@@ -713,7 +738,11 @@ export function EditRoomInfoModal({
       return;
     }
     try {
-      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, by: { id: me, isAdmin }, pick: { headIds, leadIds } });
+      // 담당으로 정한 사람이 방에 없으면 저장하면서 함께 초대한다(최신 참여자 기준)
+      const inviteIds = plInvitees(change.pls, room.members);
+      const nameOf = (id: string) => users.find((u) => u.id === id)?.name ?? '알 수 없음';
+      const invite = inviteIds.length ? { userIds: inviteIds, inviterName: user?.name ?? nameOf(me), nameOf } : undefined;
+      await save.mutateAsync({ roomId: room.id, change, photoFile: v.photo ?? null, by: { id: me, isAdmin }, pick: { blockedIds: plBlockedIds }, invite });
       onClose(); // 저장하면 창을 닫는다(취소는 보는 화면으로)
     } catch (e) {
       window.alert(`방 정보를 저장하지 못했습니다: ${(e as Error)?.message || e}`);
@@ -726,7 +755,7 @@ export function EditRoomInfoModal({
       mode="edit"
       room={opened}
       access={access}
-      // 그사이 초대된 사람도 고를 수 있게 최신 방 기준
+      // 그사이 초대된 사람을 '초대 예정'으로 잘못 보이지 않게 최신 방 기준
       memberIds={room.members}
       pending={save.isPending}
       onSubmit={(v) => void onSubmit(v)}

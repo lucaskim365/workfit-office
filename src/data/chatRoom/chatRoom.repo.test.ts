@@ -247,16 +247,22 @@ test('방 정보 저장 — 저장하는 사람을 주면 최신 방으로 권�
   assert.equal((await find('RM-ACC')).type, 'group', '참여자도 종류를 바꾼다');
 });
 
-test('방 정보 저장 — pick 을 주면 새로 정한 본부장·총괄PL 비대상자를 거절, 있던 담당은 그대로 둔다', async () => {
+test('방 정보 저장 — pick 을 주면 새로 정한 본부장(과 대표이사·위원회 사람)을 거절, 총괄PL 은 누구나, 있던 담당은 그대로 둔다', async () => {
   await save({ id: 'RM-PICK', type: 'project', members: ['P1', 'P2', 'P3', 'PH'], createdBy: 'P1' });
   await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P3' } });
   const by = { id: 'P2', isAdmin: false };
-  const pick = { headIds: new Set(['PH']), leadIds: new Set(['P1']) };
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { mid: 'PH' } }, by, pick), /본부장은/);
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P2' } }, by, pick), /총괄PL 권한/);
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P1' } }, undefined, { headIds: pick.headIds, leadIds: null }), /아직 읽지 못했습니다/, '대상자 목록을 못 읽었으면 새 총괄PL 은 거절');
-  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { dev: 'PH' } }, undefined, { headIds: pick.headIds, leadIds: null }), /본부장은/, '방을 만들 때(by 없음)도 본다');
-  await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P3', mid: 'P2' } }, by, { headIds: pick.headIds, leadIds: null });
+  const pick = { blockedIds: new Set(['PH']) };
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { mid: 'P2' } }, by, { blockedIds: null }), /조직도를 아직/, '조직도를 못 읽었으면 새 PL 은 거절');
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { mid: 'PH' } }, by, pick), /본부보다 위 조직/);
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { dev: 'PH' } }, undefined, pick), /본부보다 위 조직/, '방을 만들 때(by 없음)도 본다');
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'PX' } }, by, pick), /참여자 중에서/, '방에 없는 사람은 먼저 초대해야 한다');
+  await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P3', mid: 'P2' } }, by, pick);
+  // 함께 초대 — 검사를 통과해야 참여자로 넣는다. 방에서 나간 사람이 저장하면 초대도 되지 않는다
+  await assert.rejects(chatRoomRepo.updateInfo('RM-PICK', { pls: { dev: 'PX' } }, { id: 'GONE', isAdmin: false }, pick, ['PX']), /권한이 없습니다/);
+  assert.ok(!(await find('RM-PICK')).members.includes('PX'), '거절되면 초대도 없다');
+  assert.deepEqual(await chatRoomRepo.updateInfo('RM-PICK', { pls: { dev: 'PX' } }, by, pick, ['PX', 'PY', 'P1']), ['PX'], 'PL 로 정한, 방에 없는 사람만 초대한다');
+  const joined = await find('RM-PICK');
+  assert.deepEqual([joined.devPlId, joined.members.includes('PX'), joined.members.includes('PY'), !!joined.joinedAt.PX], ['PX', true, false, true]);
   await chatRoomRepo.updateInfo('RM-PICK', { pls: { lead: 'P1' } }, by, pick);
   const r = await find('RM-PICK');
   assert.deepEqual([r.plId, r.midPlId], ['P1', 'P2']);

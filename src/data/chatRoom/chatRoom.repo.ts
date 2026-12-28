@@ -51,7 +51,7 @@ interface ChatRoomBackend {
 }
 
 /** 부분 저장할 수 있는 칸 */
-type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'companyName' | 'bizPart' | 'endedAt' | 'joinedAt'>>;
+type RoomPatch = Partial<Pick<ChatRoom, 'name' | 'type' | 'lastMessage' | 'photoUrl' | 'plId' | 'midPlId' | 'devPlId' | 'bizYear' | 'projectNo' | 'companyName' | 'bizPart' | 'endedAt' | 'joinedAt' | 'members'>>;
 
 const roomExists = (id: string) => new Error(`이미 있는 방 번호입니다: ${id}`);
 
@@ -218,6 +218,7 @@ class AppwriteBackend implements ChatRoomBackend {
     if (fields.bizPart !== undefined) attrs.bizPart = fields.bizPart;
     if (fields.endedAt !== undefined) attrs.endedAt = fields.endedAt;
     if (fields.joinedAt !== undefined) attrs.joinedAt = JSON.stringify(fields.joinedAt);
+    if (fields.members !== undefined) attrs.members = fields.members;
     await this.dbs.updateDocument(APPWRITE_DATABASE_ID, COLL, assertAppwriteId(id), attrs);
   }
 }
@@ -241,13 +242,18 @@ const backend: ChatRoomBackend = selectBackend();
 async function recordJoin(room: ChatRoom, userIds: string[]): Promise<void> {
   const added = userIds.filter((uid) => !room.members.includes(uid));
   if (added.length === 0) return;
-  const now = serverNowLocalIso();
-  const kept = Object.entries(room.joinedAt).filter(([uid]) => room.members.includes(uid));
   try {
-    await backend.patch(room.id, { joinedAt: Object.fromEntries([...kept, ...added.map((uid) => [uid, now])]) });
+    await backend.patch(room.id, { joinedAt: joinedAtWith(room, added) });
   } catch (e) {
     console.warn('[chat] 초대 시각을 적지 못함 — 초대 전 메시지도 안 읽음으로 보일 수 있습니다', e);
   }
+}
+
+/** 새로 들어오는 사람(added)의 초대 시각을 더한 기록 — 나간 사람의 옛 기록은 치운다 */
+function joinedAtWith(room: ChatRoom, added: readonly string[]): ChatRoom['joinedAt'] {
+  const now = serverNowLocalIso();
+  const kept = Object.entries(room.joinedAt).filter(([uid]) => room.members.includes(uid));
+  return Object.fromEntries([...kept, ...added.map((uid) => [uid, now])]);
 }
 
 /** 참여자 집합이 같은지(순서 무관) — 1:1 방 중복 판정용. */
@@ -284,10 +290,9 @@ export interface CreateRoomInput {
 // 부서방 동기화 마지막 실행 시각 — 접속 때 한 번, 그 뒤 30분마다(isDeptRoomSyncDue)
 let lastDeptSyncAt = 0;
 
-/** 총괄PL·PL 을 고를 때의 규칙 — 본부장(PL 로 고르지 않음)과 총괄PL 대상자(아직 못 읽었으면 null) */
+/** 총괄PL·PL·개발PL 을 고를 때의 규칙 — 본부장과 본부보다 위 조직 사람(대표이사·위원회 등)은 PL 로 고르지 않는다. 조직도를 아직 못 읽었으면 null */
 export interface PlPick {
-  headIds: ReadonlySet<string>;
-  leadIds: ReadonlySet<string> | null;
+  blockedIds: ReadonlySet<string> | null;
 }
 
 export const chatRoomRepo = {
@@ -409,15 +414,18 @@ export const chatRoomRepo = {
    * PL(총괄PL·PL·개발PL)은 과제방에서 참여자 중에 한 명씩(비우면 해제), 한 사람이 여러 역할을 맡아도 된다. 일반 대화방으로 바꾸면 PL·사업 연도·과제번호·사업구분도 지운다.
    * 예전 사진 파일은 지우지 않는다. 누가 바꿀 수 있는지는 화면이 roomInfoAccess 로 가리고,
    * by 를 주면 최신 방으로 한 번 더 본다(창을 열어 둔 사이 방에서 나갔을 수 있다). 방을 새로 만들 때는 by 없이 쓴다.
-   * pick 을 주면 새로 정한 PL 이 본부장이 아닌지, 총괄PL 이 총괄PL 대상자인지도 본다(화면의 plCandidatesOf 와 같은 규칙).
-   * 총괄PL 대상자 목록을 아직 못 읽었으면(leadIds=null) 새 총괄PL 지정은 거절한다. 방을 만들 때도 pick 을 준다.
+   * pick 을 주면 새로 정한 PL 이 본부장이나 본부보다 위 조직 사람이 아닌지도 본다(화면의 고르는 창과 같은 규칙). 방을 만들 때도 pick 을 준다.
+   * 조직도를 아직 못 읽었으면(blockedIds=null) 새 PL 지정은 거절한다.
+   * invite: 새 PL 로 정한 사람 중 방에 없어 함께 초대할 사람 — 권한·종류·PL 검사를 모두 통과한 뒤에, 참여자와 PL 을 한 번에 저장한다
+   * (창을 열어 둔 사이 방에서 나간 사람이 초대만 해 놓거나, 초대만 되고 PL 은 빠지는 일이 없게). 실제로 초대한 사람을 돌려준다 — 안내 글은 부르는 쪽이 남긴다.
    */
   async updateInfo(
     id: string,
     info: { name?: string; type?: 'group' | 'project'; photoUrl?: string; pls?: Partial<RoomPls>; bizYear?: string; projectNo?: string; companyName?: string; bizPart?: string },
     by?: { id: string; isAdmin: boolean },
     pick?: PlPick,
-  ): Promise<void> {
+    invite: readonly string[] = [],
+  ): Promise<string[]> {
     const room = await this.get(id);
     if (!room) throw new Error(`대화방을 찾을 수 없습니다: ${id}`);
     if (by) {
@@ -447,6 +455,8 @@ export const chatRoomRepo = {
     const nextType = fields.type ?? room.type;
     const pls = plsOf(room);
     const assigned = Object.values(info.pls ?? {}).filter(Boolean);
+    // 함께 초대할 사람 — 이번에 PL 로 정한, 방에 없는 사람만(그 밖의 사람은 이 길로 넣지 않는다)
+    const joining = [...new Set(invite.filter((m) => assigned.includes(m) && !room.members.includes(m)))];
     if (nextType !== 'project') {
       if (assigned.length || info.bizYear || info.projectNo?.trim() || info.companyName?.trim() || info.bizPart?.trim()) {
         throw new Error('PL·사업 연도·기업명·과제번호·사업구분은 과제방에서만 지정할 수 있습니다.');
@@ -458,13 +468,12 @@ export const chatRoomRepo = {
       if (room.bizPart) fields.bizPart = '';
       if (room.endedAt) fields.endedAt = ''; // 종료도 과제방의 것
     } else {
-      if (assigned.some((m) => !room.members.includes(m))) throw new Error('PL은 이 방 참여자 중에서 지정해 주세요.');
+      if (assigned.some((m) => !room.members.includes(m) && !joining.includes(m))) throw new Error('PL은 이 방 참여자 중에서 지정해 주세요.');
       if (pick) {
         // 이미 있던 담당은 그대로 두고, 이번에 새로 정한 사람만 본다
         const fresh = PL_ROLES.filter((r) => info.pls?.[r] && info.pls[r] !== pls[r]);
-        if (fresh.some((r) => pick.headIds.has(info.pls![r]!))) throw new Error('본부장은 PL로 지정하지 않습니다.');
-        if (fresh.includes('lead') && !pick.leadIds) throw new Error('총괄PL을 고를 수 있는 사람 목록을 아직 읽지 못했습니다. 잠시 뒤 다시 저장해 주세요.');
-        if (fresh.includes('lead') && !pick.leadIds?.has(info.pls!.lead!)) throw new Error('총괄PL은 과제방 총괄PL 권한이 있는 사람만 지정할 수 있습니다.');
+        if (fresh.length && !pick.blockedIds) throw new Error('조직도를 아직 읽지 못했습니다. 잠시 뒤 다시 저장해 주세요.');
+        if (fresh.some((r) => pick.blockedIds!.has(info.pls![r]!))) throw new Error('본부장과 본부보다 위 조직(대표이사·위원회 등) 소속은 PL로 지정하지 않습니다.');
       }
       Object.assign(fields, changedPlFields(pls, mergePls(pls, info.pls ?? {})));
       if (info.bizYear !== undefined && info.bizYear !== room.bizYear) {
@@ -487,11 +496,16 @@ export const chatRoomRepo = {
         fields.bizPart = bizPart;
       }
     }
-    if (Object.keys(fields).length === 0) return;
+    if (Object.keys(fields).length === 0) return [];
+    if (joining.length) {
+      fields.members = [...room.members, ...joining];
+      fields.joinedAt = joinedAtWith(room, joining);
+    }
     await backend.patch(id, fields);
     // 사람이 바꾼 것은 방의 변경 기록에 남긴다(방을 새로 만들 때·관리자 일괄 작업은 by 가 없어 남기지 않는다).
     // 방 정보는 이미 바뀌었으니 기록이 실패해도 저장을 실패로 만들지 않는다
     if (by) await chatRoomLogRepo.add(id, by.id, roomLogChanges(room, fields)).catch((e) => console.warn('[chat] 변경 기록 실패', e));
+    return joining;
   },
 
   /**

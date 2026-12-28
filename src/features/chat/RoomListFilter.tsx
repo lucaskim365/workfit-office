@@ -13,6 +13,7 @@ import {
   matchesListBase,
   matchesListPerson,
   memberChoices,
+  projectConditionsOn,
   projectSectionOn,
   talkSectionOn,
   withKind,
@@ -42,13 +43,45 @@ export function useRoomListFilter(me: string, shownRooms: ChatRoom[], search: Pr
   const filter: ListFilter = { tab, kind, project, detail };
 
   /** 보기 바꾸기 — 그 보기에서 못 쓰는 구역은 지운다(사람은 둔다) */
-  const setTab = (t: RoomFilter) => {
+  const applyTab = (t: RoomFilter) => {
     const next = withTab(filter, t);
     setTabState(t);
     setKindState(next.kind);
     if (next.project !== project) setProject(next.project);
     // 사람 카드에서 역할을 고르는 것과 같이 불릴 수 있어 사람 칸은 그때 값을 둔다
     if (!projectSectionOn(t)) setDetail((d) => ({ ...PROJECT_DETAIL_ALL, person: d.person }));
+  };
+  /**
+   * [대화]를 보다가 검색하면 [전체]에서 찾는다 — 메신저를 열자마자 과제방 이름·과제번호를 쳐도 나오게.
+   * [과제]는 골라서 들어온 보기라 그 안에서만 찾는다(연도 줄도 그대로).
+   * 검색어를 지우면 보던 보기로 돌아간다. 검색 중에 탭을 직접 고르면 그 보기에서 찾고, 지운 뒤에도 그대로 둔다.
+   * 검색 중에 과제 조건(사람 카드의 역할·연도 등)을 골랐으면 돌아가지 않는다 — [대화]로 가면 그 조건이 지워진다.
+   */
+  const searching = search.tokens.length > 0;
+  /** 검색으로 넓히기 전에 보던 보기 */
+  const tabBeforeSearch = useRef<RoomFilter | null>(null);
+  /** 이번 검색 중에 탭을 직접 골랐다 — 다시 넓히지 않는다 */
+  const pickedWhileSearching = useRef(false);
+  const live = useRef({ applyTab, filter });
+  live.current = { applyTab, filter };
+  useEffect(() => {
+    if (searching) {
+      // 방 목록을 늦게 읽어 탭이 뒤늦게 [대화]가 되어도 넓힌다
+      if (tab === 'talk' && !pickedWhileSearching.current) {
+        tabBeforeSearch.current = tab;
+        live.current.applyTab('all');
+      }
+      return;
+    }
+    pickedWhileSearching.current = false;
+    const back = tabBeforeSearch.current;
+    tabBeforeSearch.current = null;
+    if (back && !projectConditionsOn(live.current.filter)) live.current.applyTab(back);
+  }, [searching, tab]);
+  const setTab = (t: RoomFilter) => {
+    tabBeforeSearch.current = null;
+    if (searching) pickedWhileSearching.current = true;
+    applyTab(t);
   };
   /** 종류 고르기 — 과제 구역에 고른 것은 지운다(같이 걸면 늘 0개) */
   const setKind = (k: TalkKind | '') => {

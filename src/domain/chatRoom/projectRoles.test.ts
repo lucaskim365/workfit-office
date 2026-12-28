@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aboveDivisionIds, divisionHeadIds, mergePls, orderMembers, roomPlRoleList, roomPlRoles, roomRoleTags, roomRoles } from './projectRoles';
+import { aboveDivisionIds, divisionHeadIds, mergePls, orderMembers, roomPlRoleList, roomPlRoles, roomRoleTags, roomRoles, plInvitees } from './projectRoles';
 
 const room = { type: 'project' as const, members: ['H', 'A', 'B', 'C'], plId: 'A', midPlId: 'GONE', devPlId: 'B' };
 
@@ -70,4 +70,14 @@ test('본부보다 위 조직 사람은 팀원 표식이 없다 — 대표이사
   // 본부가 없는 회사 — 아래에 부서를 둔 맨 위 부서 사람만
   assert.deepEqual([...aboveDivisionIds([{ id: 'A', name: '회사', parentId: null }, { id: 'B', name: '개발팀', parentId: 'A' }], [{ id: 'X', dept: '회사' }, { id: 'Y', dept: '개발팀' }], new Set())], ['X']);
   assert.deepEqual([...aboveDivisionIds([{ id: 'A', name: '회사', parentId: null }], [{ id: 'X', dept: '회사' }], new Set())], [], '부서가 하나뿐이면 모두 팀원');
+  // 대표이사 부서 없이 본부가 맨 위인 회사 — 본부 소속은 위 조직 사람이 아니다(PL 로 고를 수 있다)
+  assert.deepEqual([...aboveDivisionIds([{ id: 'A', name: 'AX본부', parentId: null }, { id: 'B', name: '개발팀', parentId: 'A' }], [{ id: 'X', dept: 'AX본부' }, { id: 'Y', dept: '개발팀' }], new Set())], []);
+});
+
+test('담당으로 새로 정한 사람 중 방에 없는 사람만 초대한다 — 여러 역할을 맡겨도 한 번, 해제(빈 값)는 뺀다', () => {
+  const members = ['A', 'B'];
+  assert.deepEqual(plInvitees({ lead: 'C', mid: 'A', dev: 'C' }, members), ['C']);
+  assert.deepEqual(plInvitees({ lead: '', mid: 'D' }, members), ['D']);
+  assert.deepEqual(plInvitees({ lead: 'A' }, members), []);
+  assert.deepEqual(plInvitees(undefined, members), []);
 });
