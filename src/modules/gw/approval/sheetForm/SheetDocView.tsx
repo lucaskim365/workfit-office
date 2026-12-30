@@ -9,7 +9,7 @@ import { approvalCellProps, completedDateRows, conditionHiddenRows, draftInfoVal
 import { SHEET_ROWS_KEY, expandRepeats, readRowExtras } from '@/domain/approvalForm/sheet/repeatRows';
 import { withoutExternalRows } from '@/domain/approvalForm/sheet/sheetHeader';
 import { extrasCell, extrasHiddenRows, hasExtrasPlace, isExtrasDrawCell, withExtrasRow } from '@/domain/approvalForm/sheet/docExtras';
-import { SHEET_OWN_KEY, readOwnSheet } from '@/domain/approvalForm/sheet/ownSheet';
+import { SHEET_GENERATED_KEY, SHEET_OWN_KEY, readOwnSheet } from '@/domain/approvalForm/sheet/ownSheet';
 import { SheetFormTitle, SlotCell } from './SheetDraftForm';
 import { SealMarkProvider } from '../components/CompanySeal';
 import { LogoMarkProvider } from '../components/CompanyLetterhead';
@@ -242,7 +242,7 @@ export function SheetDocView({
     </>
   );
   // 결재자가 알아보게 — 기안자가 서식의 표 모양(열·행·수식)을 고친 문서. 인쇄·대외 문서에는 안 나옴
-  if (!own || external) return body;
+  if (!own || external || fieldValues[SHEET_GENERATED_KEY] === true) return body;
   return (
     <>
       <div className="mb-1 text-right text-[0.65625rem] font-semibold text-amber-700 print:hidden">기안자가 표 모양을 고친 문서입니다</div>

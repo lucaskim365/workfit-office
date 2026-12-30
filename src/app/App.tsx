@@ -78,6 +78,7 @@ const GwSurvey = lazy(() => import('@/modules/gw/survey/SurveyScreen'));
 // const GwMail = lazy(() => import('@/modules/gw/mail/MailScreen'));
 const GwCommute = lazy(() => import('@/modules/gw/commute/CommuteScreen'));
 const GwMealTicket = lazy(() => import('@/modules/gw/mealTicket/MealTicketScreen'));
+const GwWeeklyMeeting = lazy(() => import('@/modules/gw/weeklyMeeting/WeeklyMeetingScreen'));
 const GwGallery = lazy(() => import('@/modules/gw/gallery/GalleryScreen'));
 const GwComingSoon = lazy(() => import('@/modules/gw/common/GwComingSoon'));
 const ProfileScreen = lazy(() => import('@/modules/profile/ProfileScreen'));
@@ -269,6 +270,8 @@ export default function App() {
       <Route path="/gw/gallery" element={<ProtectedRoute url="/gw/gallery"><GwGallery /></ProtectedRoute>} />
       {/* 식권 대장 — 메뉴에 없고 주소로만 들어온다. 권한 없이 로그인한 누구나 보고 고칠 수 있다 */}
       <Route path="/gw/meal-ticket" element={<GwMealTicket />} />
+      {/* 주간 회의 — 부서장 이상·발표자·권한 받은 사람만. 들어올 수 있는지는 화면이 직접 본다(useWeeklyMeetingAccess) */}
+      <Route path="/gw/weekly-meeting" element={<GwWeeklyMeeting />} />
       <Route path="/gw/:app" element={<GwComingSoon />} />
       {/* 개인 프로필 설정 */}
       <Route path="/profile" element={<ProfileScreen />} />

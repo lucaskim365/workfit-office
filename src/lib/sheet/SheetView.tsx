@@ -9,7 +9,19 @@
  */
 import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { DEFAULT_COL_WIDTH, DEFAULT_ROW_HEIGHT, type Merge, type Sheet } from './model';
+import { cellMarks, textRuns } from './rich';
 import { cellCss, defaultAlign, displayValue, renderStyle, sheetRem, sheetScreenScale, shrinkFontSize, stretchedColWidths } from './style';
+
+/** 글의 일부만 굵게·기울임·취소선으로 꾸민 칸(rich.ts) — 꾸밈이 없으면 undefined(보통처럼 값) */
+function richContent(sheet: Sheet, r: number, col: string): ReactNode | undefined {
+  const marks = cellMarks(sheet, r, col);
+  if (!marks.length) return undefined;
+  return textRuns(String(sheet.rows[r]?.[col] ?? ''), marks).map((run, k) => (
+    <span key={k} style={{ fontWeight: run.b ? 700 : undefined, fontStyle: run.i ? 'italic' : undefined, textDecoration: run.x ? 'line-through' : undefined }}>
+      {run.text}
+    </span>
+  ));
+}
 
 export interface SheetViewProps {
   /** 계산까지 끝난 시트(값이 rows 에 들어 있어야 한다) */
@@ -176,7 +188,7 @@ export function SheetView({
                 const rr = m ? m.startRow : r;
                 const rowSpan = vm ? vm.span : 1;
                 const secret = hidden?.(rr, c) ?? false;
-                const content = secret ? <span className="italic text-[#999]">{hiddenText}</span> : (renderCell?.(rr, c) ?? displayValue(sheet, rr, col));
+                const content = secret ? <span className="italic text-[#999]">{hiddenText}</span> : (renderCell?.(rr, c) ?? richContent(sheet, rr, col) ?? displayValue(sheet, rr, col));
                 const overlay = renderOverlay?.(rr, c);
                 return (
                   <td

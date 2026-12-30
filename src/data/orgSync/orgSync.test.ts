@@ -174,3 +174,22 @@ test('필요한 직책이 직책 목록에 없으면 부서장도 직책도 바�
     if (removed) await jobTitleRepo.save(removed);
   }
 });
+
+test('소장도 부서장 직책이다 — 소장으로 발령하면 부서장이 되고, 부서장으로 다시 지정해도 팀장으로 바뀌지 않는다', async () => {
+  await jobTitleRepo.save({ id: 'JX9', name: '소장' });
+  await headDept('DH9', 'H9연구소');
+  await person('UH9', { dept: 'H9연구소', position: '과장', jobTitle: '팀원' });
+
+  await setPersonJobTitle('UH9', '소장');
+  await syncDeptHeadFromTitle('UH9', 'DH9', '팀원', '소장');
+  assert.equal((await departmentRepo.get('DH9'))?.headUserId, 'UH9');
+  assert.equal((await employeeProfileRepo.get('UH9'))?.jobTitle, '소장');
+
+  await assignDeptHead('DH9', 'UH9');
+  assert.equal((await employeeProfileRepo.get('UH9'))?.jobTitle, '소장');
+
+  // 소장을 팀원으로 바꾸면 부서장이 비워진다
+  await setPersonJobTitle('UH9', '팀원');
+  await syncDeptHeadFromTitle('UH9', 'DH9', '소장', '팀원');
+  assert.equal((await departmentRepo.get('DH9'))?.headUserId, null);
+});

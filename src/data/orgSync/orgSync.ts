@@ -32,7 +32,9 @@ export async function setPersonJobTitle(userId: string, jobTitle: string): Promi
 }
 
 /** 부서장으로 보는 직책 — 같은 부서에 이 직책이 둘이면 부서장이 둘로 보이므로 지정 때 하나만 남긴다. */
-export const DEPT_HEAD_TITLES = ['팀장', '본부장', '위원장'] as const;
+export const DEPT_HEAD_TITLES = ['팀장', '본부장', '위원장', '소장'] as const;
+/** 부서장으로 지정할 때 프로그램이 넣는 직책(headJobTitleFor) — 이 밖의 부서장 직책(소장 등)은 사람이 정한 것이라 지정 때 덮어쓰지 않는다 */
+const AUTO_HEAD_TITLES: readonly string[] = ['팀장', '본부장'];
 export const isDeptHeadTitle = (title?: string | null) => (DEPT_HEAD_TITLES as readonly string[]).includes(title ?? '');
 
 /** 부서장이 받는 직책 — 본부는 본부장, 그 외는 직급 순위 3(이사) 이하면 팀장·위로는 임원. 위원회는 직책을 두지 않는다. */
@@ -50,6 +52,7 @@ const formerHeadJobTitle = (rank: number) => (rank >= 3 ? '팀원' : '임원');
  * - 새 부서장이 그 부서 본직이면 본직 직책을, 다른 부서 사람이면 그 부서 겸직(없으면 만든다) 직책을 바꾼다.
  * - 기존 부서장과 그 부서에서 부서장 직책을 가진 다른 사람은 그 부서에서의 직책만 내린다(본직 부서 직책은 그대로).
  * - 위원회는 직책을 두지 않으므로 headUserId 만 바꾼다.
+ * - 새 부서장이 그 부서에서 이미 '소장'처럼 따로 정한 부서장 직책을 갖고 있으면 그 직책을 그대로 둔다(팀장으로 바꾸지 않는다).
  * 필요한 직책이 직책 목록에 없으면 아무것도 저장하지 않고 알린다.
  * headUserId 가 이미 같아도 직책을 다시 맞추므로, 어긋난 부서는 다시 저장하면 바로잡힌다.
  */
@@ -76,7 +79,10 @@ export async function assignDeptHead(deptId: string, headUserId: string | null):
   const changes: { userId: string; title: string }[] = [];
   if (!committee) {
     if (headUserId) {
-      const title = headJobTitleFor(dept, rankOf(headUserId));
+      // 그 부서에서 지금 가진 직책 — 본직이면 인명관리 직책, 아니면 그 부서 겸직 행
+      const current = profileOf(headUserId)?.deptId === dept.id ? profileOf(headUserId)?.jobTitle : members.find((m) => !m.isPrimary && m.userId === headUserId && m.deptId === dept.id)?.jobTitle;
+      const keep = isDeptHeadTitle(current) && !AUTO_HEAD_TITLES.includes(current ?? '');
+      const title = keep ? current : headJobTitleFor(dept, rankOf(headUserId));
       if (title) changes.push({ userId: headUserId, title });
     }
     for (const uid of holders) changes.push({ userId: uid, title: formerHeadJobTitle(rankOf(uid)) });

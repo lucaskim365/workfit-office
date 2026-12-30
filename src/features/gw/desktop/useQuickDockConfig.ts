@@ -13,6 +13,7 @@ export const DEFAULT_NORMAL_MODULE_KEYS = [
   'survey',     // 전자설문
   'orgchart',   // 조직도
   'document',   // 문서관리
+  'weekly-meeting', // 주간 회의 — 팀장급 이상에게만 보인다
 ] as const;
 
 const STORAGE_PREFIX = 'workfit_quickdock_normal_order_';

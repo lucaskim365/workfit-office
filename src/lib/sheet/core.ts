@@ -51,6 +51,7 @@ export {
   type BorderPreset,
   type PasteOptions,
 } from './ops';
-export { cellCss, cellBorder, renderStyle, displayValue, defaultAlign, shrinkFontSize, stretchedColWidths, SHEET_COLORS } from './style';
+export { RICH_NS, cellMarks, withCellMarks, textRuns, marksOfRuns, normalizeMarks, type TextMark, type TextRun } from './rich';
+export { cellCss, cellBorder, renderStyle, displayValue, defaultAlign, shrinkFontSize, stretchedColWidths, SHEET_COLORS, sheetScreenScale } from './style';
 export { importXlsx, xlsxSheetImages, xlsxDefinedNames, XlsxError, type XlsxImage, type XlsxImport, type XlsxNames, type XlsxOptions } from './xlsx';
 export { exportXlsx, downloadXlsx, type XlsxExportOptions, type XlsxPicture, type XlsxDefinedName } from './xlsxWrite';

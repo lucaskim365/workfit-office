@@ -8,6 +8,7 @@ import { usePermission } from '@/features/auth/usePermission';
 import { useGwSummary } from '@/features/gw/useGwSummary';
 import { useNotifications, useMarkNotificationRead, useMarkAllNotificationsRead } from '@/features/notification/useNotifications';
 import { isGwAppReady } from '@/app/shell/gw-screens';
+import { useWeeklyMeetingAccess } from '@/features/weeklyMeeting/useWeeklyMeeting';
 import { useGwNewCounts } from '@/features/gw/useGwNewCounts';
 import { formatBadgeCount } from '@/domain/gwNew/gwNew';
 import { NOTIFICATION_TYPE_META, notificationBody } from '@/domain/liveNotification/schema';
@@ -48,6 +49,8 @@ export function GroupwarePanel({ onClose, onNavigate }: { onClose: () => void; o
   const nav = useNavigate();
   const { user } = useAuth();
   const { canAccess } = usePermission();
+  // 주간 회의 타일은 화면 권한표가 아니라 조직도로 가린다(팀장급 이상)
+  const weeklyMeeting = useWeeklyMeetingAccess();
   const summary = useGwSummary(user?.id);
   const notis = useNotifications(user?.id);
   const unreadCount = notis.filter((n) => !n.read).length;
@@ -96,6 +99,7 @@ export function GroupwarePanel({ onClose, onNavigate }: { onClose: () => void; o
       { l: '전자설문', icon: '📋', to: 'survey', badge: formatBadgeCount(newCounts.survey) },
       { l: '조직도', icon: '🏢', to: 'orgchart' },
       { l: '문서관리', icon: '🗂️', to: 'document' },
+      { l: '주간 회의', icon: '📒', to: 'weekly-meeting' },
     ],
     [newCounts.approval, newCounts.mail, newCounts.survey]
   );
@@ -113,8 +117,8 @@ export function GroupwarePanel({ onClose, onNavigate }: { onClose: () => void; o
   const normalApps = useMemo(() => {
     return normalOrder
       .map((key) => rawApps.find((a) => a.to === key))
-      .filter((a): a is AppItem => a !== undefined && canAccess('/gw/' + a.to));
-  }, [normalOrder, rawApps, canAccess]);
+      .filter((a): a is AppItem => a !== undefined && (a.to === 'weekly-meeting' ? weeklyMeeting.allowed : canAccess('/gw/' + a.to)));
+  }, [normalOrder, rawApps, canAccess, weeklyMeeting.allowed]);
 
   const { data: allBoardPosts = [] } = useBoardPosts();
   const noticePosts = useMemo(() => {

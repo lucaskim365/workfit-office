@@ -487,6 +487,34 @@ const COLLECTIONS: CollectionDef[] = [
     indexes: [UQ('date', ['date'])],
   },
   {
+    // 주간 회의(/gw/weekly-meeting) 팀 표 — 주 × 부서마다 문서 하나($id = WM-YYYYMMDD-부서). sheet 는 시트 모듈의 JSON 글자
+    id: 'weeklyMeetingSheets',
+    name: '주간 회의 팀 표',
+    attributes: [S('weekStart', 10, true), S('deptId', 64, true), S('deptName', 200), S('sheet', 400000, true), S('updatedBy', 64), S('updatedByName', 100), S('updatedAt', 40)],
+    indexes: [IX('weekStart', ['weekStart'])],
+  },
+  {
+    // 주간 회의 저장 기록 — 팀 표를 저장할 때마다 한 줄(그때 저장된 내용). 화면에는 없고 문제가 생겼을 때 DB 에서 되짚어 본다
+    id: 'weeklyMeetingLogs',
+    name: '주간 회의 저장 기록',
+    attributes: [S('weekStart', 10, true), S('deptId', 64, true), S('deptName', 200), S('sheet', 400000, true), S('savedBy', 64), S('savedByName', 100), S('savedAt', 40)],
+    indexes: [IX('weekStart', ['weekStart'])],
+  },
+  {
+    // 주간 회의를 결재에 올린 기록 — 주마다 문서 하나($id = WR-YYYYMMDD). 다시 올리면 마지막 문서로 바뀐다
+    id: 'weeklyMeetingReports',
+    name: '주간 회의 결재 기록',
+    attributes: [S('weekStart', 10, true), S('docId', 64, true), S('submittedBy', 64), S('submittedByName', 100), S('submittedAt', 40)],
+    indexes: [UQ('weekStart', ['weekStart'])],
+  },
+  {
+    // 주간 회의 팀 설정 — 회의에서 부르는 이름·순서·발표자. 부서마다 문서 하나($id = 부서 id)
+    id: 'weeklyMeetingTeams',
+    name: '주간 회의 팀 설정',
+    attributes: [S('deptId', 64, true), S('label', 100), INT('order'), S('reporterId', 64), S('updatedBy', 64), S('updatedAt', 40)],
+    indexes: [],
+  },
+  {
     id: 'companySites',
     name: '사업장',
     attributes: [S('name', 128, true), S('kind', 32, true), S('addr', 256), S('tel', 32), S('mgr', 64), BOOL('active', true)],

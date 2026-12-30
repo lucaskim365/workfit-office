@@ -43,6 +43,7 @@ import {
   PhoneCall,
   Check,
   Ticket,
+  Table2,
   Briefcase,
   Banknote,
 } from 'lucide-react';
@@ -91,6 +92,8 @@ const LUCIDE_GLYPHS: Record<string, ComponentType<LucideProps>> = {
   'work-plan': CalendarDays,
   '🎫': Ticket,
   'meal-ticket': Ticket,
+  '📒': Table2,
+  'weekly-meeting': Table2,
 
   // 자원예약, 설문, 업무 서브 탭
   '🧾': Receipt,

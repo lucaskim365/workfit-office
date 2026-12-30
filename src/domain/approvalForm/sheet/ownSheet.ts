@@ -15,6 +15,11 @@ import { APPROVAL_NS, coveredKeys, isStructureLocked, setApprovalCellValue } fro
 
 /** 문서가 가진 시트(JSON). 빈 값이면 서식 버전의 틀을 쓴다 */
 export const SHEET_OWN_KEY = '__sheet';
+/**
+ * 화면이 만들어 올린 문서(주간 회의 등) 표시 — 값 true. 문서가 자기 시트를 갖지만 기안자가 서식을 고친 것이 아니므로
+ * '표 모양을 고친 문서' 안내를 붙이지 않는다. 저장 데이터의 키이므로 바꾸지 말 것
+ */
+export const SHEET_GENERATED_KEY = '__generated';
 
 /** 지우거나 바꾸면 안 되는 칸의 이름공간 */
 const PROTECTED_NS = [APPROVAL_NS.name, APPROVAL_NS.bind, APPROVAL_NS.seal, APPROVAL_NS.autoNo, APPROVAL_NS.secret, APPROVAL_NS.lock] as const;
