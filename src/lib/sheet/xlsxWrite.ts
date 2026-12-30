@@ -7,6 +7,7 @@
  */
 import { colLetter, parseNumber } from './formula';
 import { DEFAULT_COL_WIDTH, DEFAULT_ROW_HEIGHT, cellKey, type CellStyle, type Sheet } from './model';
+import { cellMarks, textRuns } from './rich';
 import { textWidth } from './style';
 import { zip } from './zip';
 
@@ -234,6 +235,31 @@ export function listFormulaOf(options: readonly string[]): string | null {
   return joined.length > LIST_FORMULA_MAX ? null : `"${joined.replace(/"/g, '""')}"`;
 }
 
+/**
+ * 부분 꾸밈이 있는 칸의 글 — 꾸밈이 같은 조각마다 <r>. 조각의 글꼴은 칸 서식(크기·색·굵게 등) 위에 꾸밈을 얹은 것.
+ * 꾸밈이 없으면 null(보통 글로 쓴다)
+ */
+function richRunsXml(text: string, s: Sheet, r: number, col: string, style: CellStyle | undefined): string | null {
+  const marks = cellMarks(s, r, col);
+  if (!marks.length) return null;
+  const color = argb(style?.color);
+  return textRuns(text, marks)
+    .filter((run) => run.text)
+    .map((run) => {
+      // 요소 순서는 엑셀 규격(CT_RPrElt)대로
+      const props =
+        `<rFont val="${EXCEL_FONT}"/><family val="2"/>` +
+        (run.b || style?.bold ? '<b/>' : '') +
+        (run.i || style?.italic ? '<i/>' : '') +
+        (run.x ? '<strike/>' : '') +
+        (color ? `<color rgb="${color}"/>` : '') +
+        `<sz val="${style?.fontSize ?? DEFAULT_PT}"/>` +
+        (style?.underline ? '<u/>' : '');
+      return `<r><rPr>${props}</rPr><t xml:space="preserve">${esc(run.text)}</t></r>`;
+    })
+    .join('');
+}
+
 /** 시트 → 엑셀 파일 바이트(.xlsx) */
 export async function exportXlsx(s: Sheet, opts: XlsxExportOptions = {}): Promise<Uint8Array> {
   const book = new StyleBook();
@@ -317,7 +343,9 @@ export async function exportXlsx(s: Sheet, opts: XlsxExportOptions = {}): Promis
       } else if (n !== null) {
         cells.push(`<c r="${ref}"${sAttr}><v>${n}</v></c>`);
       } else {
-        cells.push(`<c r="${ref}"${sAttr} t="inlineStr"><is><t xml:space="preserve">${esc(text)}</t></is></c>`);
+        // 칸 글의 부분 꾸밈(굵게·기울임·취소선) — 글을 바꿔 넣은 칸(cellText)은 구간이 맞지 않으므로 꾸밈 없이
+        const rich = text === String(s.rows[src]?.[col] ?? '') ? richRunsXml(text, s, src, col, style) : null;
+        cells.push(`<c r="${ref}"${sAttr} t="inlineStr"><is>${rich ?? `<t xml:space="preserve">${esc(text)}</t>`}</is></c>`);
       }
     });
     const ht = ` ht="${Math.round(heightOf(r) * 0.75 * 10) / 10}" customHeight="1"`;

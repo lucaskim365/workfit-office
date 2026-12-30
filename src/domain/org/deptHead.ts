@@ -10,7 +10,17 @@ export interface DeptMemberLike {
   isConcurrent?: boolean;
 }
 
-const LEADER_TITLES = ['팀장', '본부장', '소장', '대표'];
+/**
+ * 부서장 직책 — 조직 동기화(orgSync)·결재(팀장 전결)·일정이 이 목록을 본다(조직도 화면의 정렬은 자기 목록을 따로 쓴다).
+ * 팀 단위 부서장: 팀장, 그리고 연구소의 소장처럼 팀장 자리에 있는 직책.
+ */
+export const TEAM_HEAD_TITLES: readonly string[] = ['팀장', '소장'];
+/** 부서장으로 보는 직책 모두 — 팀 단위 + 본부장·위원장 */
+export const DEPT_HEAD_TITLES: readonly string[] = [...TEAM_HEAD_TITLES, '본부장', '위원장'];
+export const isTeamHeadTitle = (title?: string | null) => TEAM_HEAD_TITLES.includes((title ?? '').trim());
+export const isDeptHeadTitle = (title?: string | null) => DEPT_HEAD_TITLES.includes((title ?? '').trim());
+
+const LEADER_TITLES = [...TEAM_HEAD_TITLES, '본부장', '대표'];
 
 export function pickDeptHeadId(members: DeptMemberLike[], rankOf: (position: string) => number): string | null {
   const leader = members.find((m) => LEADER_TITLES.some((t) => m.jobTitle?.includes(t)));

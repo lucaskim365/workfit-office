@@ -14,10 +14,12 @@ import {
   Megaphone,
   Network,
   ShieldCheck,
+  Table2,
   Users,
 } from 'lucide-react';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useSecurityContext } from '@/features/auth/useSecurityContext';
+import { useWeeklyMeetingAccess } from '@/features/weeklyMeeting/useWeeklyMeeting';
 import { commutePolicy } from '@/domain/security/policy/commutePolicy';
 import { workPlanPolicy } from '@/domain/security/policy/workPlanPolicy';
 import GroupwareMenu, { type GroupwareMenuItem } from './GroupwareMenu';
@@ -29,6 +31,7 @@ export default function MobileGroupwareScreen() {
   const nav = useNavigate();
   const { viewMode, pendingApprovals } = useOutletContext<MobileTabContext>();
   const securityContext = useSecurityContext();
+  const weeklyMeeting = useWeeklyMeetingAccess();
 
   const items = useMemo<GroupwareMenuItem[]>(() => {
     const list: GroupwareMenuItem[] = [
@@ -45,6 +48,10 @@ export default function MobileGroupwareScreen() {
       { id: 'orgchart', name: '조직도', desc: '부서 계층 및 임직원 배치도', path: '/m/orgchart', icon: Network },
       { id: 'contacts', name: '인명관리', desc: '임직원 연락처 검색', path: '/m/contacts', icon: Users },
     ];
+    // 주간 회의 — 부서장 이상·발표자·권한 받은 사람에게만 보인다(PC 와 같은 기준)
+    if (weeklyMeeting.allowed) {
+      list.push({ id: 'weekly-meeting', name: '주간 회의', desc: '팀별 주간업무 보기·쓰기', path: '/m/weekly-meeting', icon: Table2 });
+    }
     if (commutePolicy.canAccessCommuteAdmin(securityContext)) {
       list.push({ id: 'commute-admin', name: '근태 관제', desc: '전사·부서 출퇴근 현황, 이상근태, 연차 대장', path: '/m/commute-admin', icon: ShieldCheck });
     }
@@ -52,7 +59,7 @@ export default function MobileGroupwareScreen() {
       list.push({ id: 'work-plan-admin', name: '업무 종합', desc: '팀·전사 주간 업무 취합과 진척률', path: '/m/work-plan-admin', icon: ListTodo });
     }
     return list;
-  }, [pendingApprovals, securityContext]);
+  }, [pendingApprovals, securityContext, weeklyMeeting.allowed]);
 
   return <GroupwareMenu userId={user!.id} items={items} mode={viewMode} onOpen={(item) => nav(item.path)} />;
 }

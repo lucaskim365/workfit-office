@@ -7,7 +7,7 @@ const step = (seq: number, approverId: string, over: Partial<ApprovalStep> = {})
   seq, parallelGroup: null, executionType: 'sequential', kind: '결재', approverId, delegatedFromId: null,
   decision: '승인', decidedAt: '2026-12-01T00:00:00Z', comment: '', ...over,
 });
-const titles: Record<string, string> = { T1: '팀장', E1: '임원', M1: '팀원' };
+const titles: Record<string, string> = { T1: '팀장', E1: '임원', M1: '팀원', S1: '소장', H1: '본부장' };
 const titleOf = (id: string) => titles[id];
 
 test('수신참조함은 손승원 상무이사(U003)만', () => {
@@ -22,6 +22,12 @@ test('팀장 전결 — 완료이고 마지막 승인자가 팀장', () => {
   assert.equal(isTeamLeadFinalDoc({ status: '완료', steps: [step(1, 'T1'), step(2, 'E1')] }, titleOf), false);
   // 결재가 끝나지 않았으면 아님
   assert.equal(isTeamLeadFinalDoc({ status: '진행중', steps: [step(1, 'T1')] }, titleOf), false);
+});
+
+test('소장도 팀장 전결로 본다 — 본부장은 아니다', () => {
+  assert.equal(isTeamLeadFinalDoc({ status: '완료', steps: [step(1, 'M1'), step(2, 'S1')] }, titleOf), true);
+  assert.equal(isTeamLeadFinalDoc({ status: '완료', steps: [step(1, 'M1', { approverTitle: '소장' })] }, titleOf), true);
+  assert.equal(isTeamLeadFinalDoc({ status: '완료', steps: [step(1, 'T1'), step(2, 'H1')] }, titleOf), false);
 });
 
 test('승인 때 남긴 직책이 먼저 — 지금 직책이 바뀌어도 그때 팀장이면 팀장 전결', () => {

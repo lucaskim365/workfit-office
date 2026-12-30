@@ -26,7 +26,7 @@ export const GW_APP_META: Record<string, GwAppMeta> = {
   'work-plan': { name: '업무계획', icon: '🗓️', desc: '개인 업무 계획 & 실무 로스터: 직원별 일일 업무 계획(To-Do) 작성 및 부서별 일일 실무 진행 현황을 공유합니다.' },
   commute: { name: '근태·휴가', icon: '⏱️', desc: '출퇴근 기록 및 개인 연차·휴가 잔여 조회와 신청 내역을 통합 관리합니다.' },
   gallery: { name: '회사 갤러리', icon: '🖼️', desc: '사내 행사, 전사 이벤트 및 프로젝트 활동 기록을 공유하는 회사 갤러리입니다.' },
-  'weekly-meeting': { name: '주간 회의', icon: '📒', desc: '팀별 주간업무(이번 주 업무 요약·다음 주 예정 업무)를 한 화면에 모아 보고 결재에 올립니다.' },
+  'weekly-meeting': { name: '주간 회의', icon: '📒', desc: '팀별 주간업무(금주 업무 내역·차주 업무 계획)를 한 화면에 모아 보고 결재에 올립니다.' },
   'meal-ticket': { name: '식권 대장', icon: '🎫', desc: '날짜별 식권 받은 사람을 체크하고 입고·발행·남은 식권을 관리합니다.' },
 };
 

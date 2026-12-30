@@ -1,3 +1,4 @@
+import { DEPT_HEAD_TITLES, isDeptHeadTitle } from '@/domain/org/deptHead';
 import { userRepo } from '@/data/user/user.repo';
 import { employeeProfileRepo } from '@/data/employeeProfile/employeeProfile.repo';
 import { departmentMemberRepo } from '@/data/departmentMember/departmentMember.repo';
@@ -31,11 +32,10 @@ export async function setPersonJobTitle(userId: string, jobTitle: string): Promi
   }
 }
 
-/** 부서장으로 보는 직책 — 같은 부서에 이 직책이 둘이면 부서장이 둘로 보이므로 지정 때 하나만 남긴다. */
-export const DEPT_HEAD_TITLES = ['팀장', '본부장', '위원장', '소장'] as const;
+// 부서장으로 보는 직책(DEPT_HEAD_TITLES) — 같은 부서에 이 직책이 둘이면 부서장이 둘로 보이므로 지정 때 하나만 남긴다. 목록은 domain/org/deptHead 한 곳에 있다
+export { DEPT_HEAD_TITLES, isDeptHeadTitle };
 /** 부서장으로 지정할 때 프로그램이 넣는 직책(headJobTitleFor) — 이 밖의 부서장 직책(소장 등)은 사람이 정한 것이라 지정 때 덮어쓰지 않는다 */
 const AUTO_HEAD_TITLES: readonly string[] = ['팀장', '본부장'];
-export const isDeptHeadTitle = (title?: string | null) => (DEPT_HEAD_TITLES as readonly string[]).includes(title ?? '');
 
 /** 부서장이 받는 직책 — 본부는 본부장, 그 외는 직급 순위 3(이사) 이하면 팀장·위로는 임원. 위원회는 직책을 두지 않는다. */
 export function headJobTitleFor(dept: Pick<Department, 'name' | 'deptType'>, rank: number): string | null {

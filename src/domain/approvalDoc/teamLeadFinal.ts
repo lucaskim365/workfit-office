@@ -1,3 +1,4 @@
+import { isTeamHeadTitle } from '@/domain/org/deptHead';
 import type { ApprovalDoc, ApprovalStep } from './schema';
 
 /*
@@ -26,7 +27,7 @@ export function lastApprovedStep(doc: Pick<ApprovalDoc, 'steps'>): ApprovalStep 
 }
 
 /**
- * 팀장 전결 문서 — 결재 완료이고 마지막 승인자의 직책이 팀장.
+ * 팀장 전결 문서 — 결재 완료이고 마지막 승인자의 직책이 팀장(연구소의 소장처럼 팀장 자리에 있는 직책 포함, 본부장은 아님).
  * 직책은 승인 때 남긴 값(approverTitle), 예전 문서처럼 없으면 그 사람의 지금 직책(jobTitleOf).
  */
 export function isTeamLeadFinalDoc(
@@ -37,5 +38,5 @@ export function isTeamLeadFinalDoc(
   const step = lastApprovedStep(doc);
   if (!step) return false;
   const title = step.approverTitle ?? jobTitleOf(step.approverId) ?? '';
-  return title.trim() === '팀장';
+  return isTeamHeadTitle(title);
 }

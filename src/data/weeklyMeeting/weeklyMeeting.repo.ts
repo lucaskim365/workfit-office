@@ -1,7 +1,8 @@
 import { createCrudBackend, Query } from '@/data/_backend/crudBackend';
-import { approvalDocRepo } from '@/data/approvalDoc/approvalDoc.repo';
+import { approvalDocRepo, type ApprovalDraftInput } from '@/data/approvalDoc/approvalDoc.repo';
 import { notificationRepo } from '@/data/notification/notification.repo';
-import type { ApprovalStep } from '@/domain/approvalDoc/schema';
+import { approvalDocSchema, type ApprovalDoc, type ApprovalStep } from '@/domain/approvalDoc/schema';
+import { TITLE_MODE_JOB_TITLE } from '@/domain/approvalDoc/stampTitle';
 import { SHEET_GENERATED_KEY, SHEET_OWN_KEY } from '@/domain/approvalForm/sheet/ownSheet';
 import { SHEET_VALUES_KEY, SHEET_VERSION_KEY } from '@/domain/approvalForm/sheet/approvalSheet';
 import { versionKey } from '@/domain/approvalForm/sheetVersion';
@@ -16,6 +17,7 @@ import {
   weeklySheetSchema,
   type WeeklyLog,
   type WeeklyReport,
+  type TeamSettingChange,
   type WeeklyTeam,
   type WeeklySheet,
 } from '@/domain/weeklyMeeting/engine';
@@ -26,7 +28,7 @@ import { nowLocalIso } from '@/shared/lib/datetime';
  * - weeklyMeetingSheets: 주 × 부서마다 문서 하나(`WM-YYYYMMDD-부서`) — 팀 표를 따로 저장해 서로 덮어쓰지 않는다
  * - weeklyMeetingReports: 주마다 문서 하나(`WR-YYYYMMDD`) — 그 주를 올린 결재 문서
  * - weeklyMeetingLogs: 팀 표를 저장할 때마다 한 줄 — 누가·언제·무엇을 저장했는지(화면에는 없고 DB 에서만 본다)
- * - weeklyMeetingTeams: 팀 설정(회의에서 부르는 이름·순서·발표자) — 부서마다 문서 하나($id = 부서 id)
+ * - weeklyMeetingTeams: 팀 설정(회의에서 부르는 이름·순서·발표자·그림 글자) — 부서마다 문서 하나($id = 부서 id)
  * 결재 문서는 새로 만들기만 한다(기존 결재 문서·서식은 건드리지 않는다).
  */
 const sheets = createCrudBackend<WeeklySheet>({
@@ -88,6 +90,13 @@ export class WeeklySheetConflictError extends Error {
   }
 }
 
+/** 팀 설정 창을 열어 둔 사이 다른 사람이 팀 설정을 바꿨다 */
+export class WeeklyTeamsConflictError extends Error {
+  constructor() {
+    super('그사이 다른 사람이 팀 설정을 바꿨습니다.');
+  }
+}
+
 /**
  * 결재 올리기가 도중에 멈췄다 — 문서는 이미 만들어져 있다.
  * stage: 'submit' 상신 실패(임시저장함에 남음) · 'approve' 승인 실패(결재 대기함에 남음) · 'record' 문서는 결재 완료, 주간 회의 화면의 기록만 실패
@@ -119,16 +128,47 @@ const step = (seq: number, kind: ApprovalStep['kind'], approverId: string): Appr
   comment: '',
 });
 
+/** 결재에 올릴 내용 — 그 주, 이어 붙인 표, 참조로 넣을 사람(없으면 null), 올리는 사람의 부서 */
+export interface ReportInput {
+  weekStart: string;
+  sheet: Sheet;
+  referenceId: string | null;
+  drafterDept: string;
+}
+
+/** 주간업무보고 결재 문서의 내용 — 올릴 때와 미리 볼 때 같은 것을 쓴다 */
+const reportDraft = (input: ReportInput, drafterId: string): ApprovalDraftInput => ({
+  docType: WEEKLY_REPORT_DOC_TYPE,
+  title: `주간업무보고 (${weekRangeText(input.weekStart)})`,
+  drafterId,
+  drafterDept: input.drafterDept,
+  steps: [step(1, '결재', drafterId), ...(input.referenceId ? [step(2, '참조', input.referenceId)] : [])],
+  visibility: '비공개',
+  fieldValues: {
+    [SHEET_VERSION_KEY]: versionKey(WEEKLY_REPORT_DOC_TYPE, 1),
+    [SHEET_OWN_KEY]: serializeSheet(input.sheet),
+    [SHEET_VALUES_KEY]: '{}',
+    [SHEET_GENERATED_KEY]: true,
+  },
+});
+
 export const weeklyMeetingRepo = {
   /** 팀 설정(정해 둔 팀만) */
   async listTeams(): Promise<WeeklyTeam[]> {
     return teams.loadAll();
   },
 
-  /** 팀 설정을 한꺼번에 저장한다 */
-  async saveTeams(rows: readonly Pick<WeeklyTeam, 'deptId' | 'label' | 'order' | 'reporterId'>[], actor: Actor): Promise<void> {
+  /**
+   * 팀 설정 저장 — 바뀐 줄만 받는다(teamSettingChanges).
+   * 창을 열어 둔 사이 다른 사람이 그 줄을 바꿨으면(저장 시각이 다르면) 아무것도 저장하지 않고 WeeklyTeamsConflictError.
+   */
+  async saveTeams(rows: readonly TeamSettingChange[], actor: Actor): Promise<void> {
+    if (!rows.length) return;
+    // 방금 읽어 둔 결과를 나눠 쓰지 않게 새로 읽는다
+    const latest = new Map((await teams.loadWithQueries([])).map((t) => [t.deptId, t]));
+    if (rows.some((r) => (latest.get(r.deptId)?.updatedAt ?? '') !== r.baseUpdatedAt)) throw new WeeklyTeamsConflictError();
     const at = nowLocalIso();
-    for (const r of rows) await teams.save({ id: r.deptId, deptId: r.deptId, label: r.label.trim(), order: r.order ?? null, reporterId: r.reporterId, updatedBy: actor.id, updatedAt: at });
+    for (const r of rows) await teams.save({ id: r.deptId, deptId: r.deptId, label: r.label.trim(), order: r.order, reporterId: r.reporterId, icon: r.icon.trim(), updatedBy: actor.id, updatedAt: at });
   },
 
   /** 그 주의 팀 표들 */
@@ -180,28 +220,45 @@ export const weeklyMeetingRepo = {
   },
 
   /**
+   * 올리기 전에 보여 줄 문서 — 올리면 만들어질 결재 문서와 같은 내용을 저장하지 않고 만든다(문서 번호만 아직 없다).
+   * drafter: 기안자 칸에 적을 이름·직급·직책(인사정보 기준).
+   */
+  previewReportDoc(input: ReportInput, drafter: { id: string; name: string; position: string; jobTitle: string }): ApprovalDoc {
+    return approvalDocSchema.parse({
+      ...reportDraft(input, drafter.id),
+      id: 'weekly-report-preview',
+      docNo: '(올릴 때 정해집니다)',
+      status: '임시저장',
+      createdAt: new Date().toISOString(),
+      drafterName: drafter.name,
+      drafterPos: drafter.position,
+      drafterTitle: drafter.jobTitle,
+      titleMode: TITLE_MODE_JOB_TITLE,
+    });
+  },
+
+  /**
+   * 올린 결재 문서가 아직 살아 있는가 — 취소 결재가 끝났거나(취소완료) 지워진 문서면 false.
+   * 그런 주는 올리지 않은 주로 본다(화면의 '이미 올렸습니다' 안내를 지운다). 문서를 못 읽으면 살아 있는 것으로 둔다.
+   */
+  async isReportDocLive(docId: string): Promise<boolean> {
+    try {
+      const doc = await approvalDocRepo.get(docId);
+      return Boolean(doc) && doc!.status !== '취소완료' && !doc!.cancelledByDocId;
+    } catch {
+      return true;
+    }
+  },
+
+  /**
    * 결재에 올리기 — 이어 붙인 표를 담은 결재 문서를 새로 만들어 상신하고, 올리는 사람 본인의 결재 칸을 바로 승인한다(자가결재).
    * referenceId: 참조로 넣을 사람(대표이사 등) — 없으면 참조 없이.
    * 문서는 그 순간의 표 사본을 들고 있으므로 뒤에 팀 표를 고쳐도 바뀌지 않는다.
    * 공개 범위는 비공개 — 팀장급만 보는 내용이라 올린 사람 부서의 부서 문서함에 나오면 안 된다(결재선의 사람만 본다).
    * 문서를 만든 뒤 멈추면 WeeklyReportPartialError(문서 번호·멈춘 단계)를 던진다.
    */
-  async submitReport(input: { weekStart: string; sheet: Sheet; referenceId: string | null; drafterDept: string }, actor: Actor): Promise<WeeklyReport> {
-    const steps = [step(1, '결재', actor.id), ...(input.referenceId ? [step(2, '참조', input.referenceId)] : [])];
-    const draft = await approvalDocRepo.createDraft({
-      docType: WEEKLY_REPORT_DOC_TYPE,
-      title: `주간업무보고 (${weekRangeText(input.weekStart)})`,
-      drafterId: actor.id,
-      drafterDept: input.drafterDept,
-      steps,
-      visibility: '비공개',
-      fieldValues: {
-        [SHEET_VERSION_KEY]: versionKey(WEEKLY_REPORT_DOC_TYPE, 1),
-        [SHEET_OWN_KEY]: serializeSheet(input.sheet),
-        [SHEET_VALUES_KEY]: '{}',
-        [SHEET_GENERATED_KEY]: true,
-      },
-    });
+  async submitReport(input: ReportInput, actor: Actor): Promise<WeeklyReport> {
+    const draft = await approvalDocRepo.createDraft(reportDraft(input, actor.id));
     const stage = async (name: 'submit' | 'approve' | 'record', run: () => Promise<unknown>) => {
       try {
         await run();

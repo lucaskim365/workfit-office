@@ -1,3 +1,4 @@
+import { isTeamHeadTitle } from '@/domain/org/deptHead';
 import type { CalendarEvent } from './schema';
 import type { Department } from '@/domain/department/schema';
 import type { User } from '@/domain/user/schema';
@@ -165,7 +166,7 @@ export function resolveCalendarSupervisor(
 
   const headed = departments.filter((dept) => dept.headUserId === user.id).map((dept) => dept.name);
   if (headed.length > 0) return { kind: 'depts', deptNames: headed };
-  if (user.jobTitle.trim() === '팀장' && user.dept) {
+  if (isTeamHeadTitle(user.jobTitle) && user.dept) {
     const own = departments.find((dept) => dept.name === user.dept);
     // 부서 레코드가 없는 것도 데이터 미비다 — 안전망 취지대로 부여한다.
     if (!own || !own.headUserId) return { kind: 'depts', deptNames: [user.dept] };

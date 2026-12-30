@@ -508,10 +508,10 @@ const COLLECTIONS: CollectionDef[] = [
     indexes: [UQ('weekStart', ['weekStart'])],
   },
   {
-    // 주간 회의 팀 설정 — 회의에서 부르는 이름·순서·발표자. 부서마다 문서 하나($id = 부서 id)
+    // 주간 회의 팀 설정 — 회의에서 부르는 이름·순서·발표자·그림 글자. 부서마다 문서 하나($id = 부서 id)
     id: 'weeklyMeetingTeams',
     name: '주간 회의 팀 설정',
-    attributes: [S('deptId', 64, true), S('label', 100), INT('order'), S('reporterId', 64), S('updatedBy', 64), S('updatedAt', 40)],
+    attributes: [S('deptId', 64, true), S('label', 100), INT('order'), S('reporterId', 64), S('icon', 16), S('updatedBy', 64), S('updatedAt', 40)],
     indexes: [],
   },
   {

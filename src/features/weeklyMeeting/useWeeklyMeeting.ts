@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useAuthz } from '@/features/authz/useAuthz';
 import { useOrgTree } from '@/features/gw/useOrgTree';
-import { weeklyMeetingRepo, type Actor } from '@/data/weeklyMeeting/weeklyMeeting.repo';
+import { weeklyMeetingRepo, type Actor, type ReportInput } from '@/data/weeklyMeeting/weeklyMeeting.repo';
 import { leaderIds } from '@/domain/weeklyMeeting/engine';
 import { WEEKLY_MEETING_KEY } from '@/domain/authz/permissions';
 import type { Sheet } from '@/lib/sheet/core';
@@ -15,7 +15,7 @@ const TEAMS_KEY = 'weeklyMeetingTeams';
 const REFRESH_MS = 20_000;
 
 /**
- * 주간 회의에 들어올 수 있는가 — 팀장급 이상(조직도의 부서장, 아래에 부서를 둔 조직에 속한 사람)과
+ * 주간 회의에 들어와 표를 고칠 수 있는가(결재 올리기는 따로 — submitterDepts) — 팀장급 이상(조직도의 부서장, 아래에 부서를 둔 조직에 속한 사람)과
  * '주간 회의' 권한을 받은 사람(팀장은 아니지만 회의에 들어오는 사람), 팀의 발표자로 정해진 사람.
  */
 export function useWeeklyMeetingAccess() {
@@ -53,7 +53,13 @@ export function useWeeklySheets(weekStart: string, enabled = true, live = true) 
 }
 
 export function useWeeklyReport(weekStart: string, enabled = true) {
-  return useQuery({ queryKey: [REPORT_KEY, weekStart], queryFn: () => weeklyMeetingRepo.getReport(weekStart), enabled });
+  // 다른 사람(본부장)이 올린 것도 화면을 띄워 둔 채로 알 수 있게 표와 같은 간격으로 다시 읽는다
+  return useQuery({ queryKey: [REPORT_KEY, weekStart], queryFn: () => weeklyMeetingRepo.getReport(weekStart), enabled, refetchInterval: REFRESH_MS });
+}
+
+/** 올린 결재 문서가 아직 살아 있는가(취소·삭제되지 않았는가) — 화면을 열 때와 창으로 돌아올 때 읽는다 */
+export function useReportDocLive(docId: string | undefined) {
+  return useQuery({ queryKey: [REPORT_KEY, 'doc', docId], queryFn: () => weeklyMeetingRepo.isReportDocLive(docId!), enabled: Boolean(docId) });
 }
 
 export function useSaveWeeklySheet() {
@@ -68,7 +74,7 @@ export function useSaveWeeklySheet() {
 export function useSubmitWeeklyReport() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (v: { input: { weekStart: string; sheet: Sheet; referenceId: string | null; drafterDept: string }; actor: Actor }) =>
+    mutationFn: (v: { input: ReportInput; actor: Actor }) =>
       weeklyMeetingRepo.submitReport(v.input, v.actor),
     onSettled: (_d, _e, v) => {
       void qc.invalidateQueries({ queryKey: [REPORT_KEY, v.input.weekStart] });

@@ -11,8 +11,11 @@ export const TEAM_COLS = 2;
 export const TEAM_COL_WIDTH = 368;
 /** 내용 칸의 가장 낮은 높이(px) */
 const BODY_MIN_HEIGHT = 120;
-const LEFT_HEAD = '이번 주 업무 요약';
-const RIGHT_HEAD = '다음 주 예정 업무';
+const LEFT_HEAD = '금주 업무 내역';
+const RIGHT_HEAD = '차주 업무 계획';
+/** 예전에 쓰던 머리 글 — 그때 저장한 표도 머리 줄을 알아보게 */
+const LEFT_HEADS = [LEFT_HEAD, '이번 주 업무 요약'];
+const RIGHT_HEADS = [RIGHT_HEAD, '다음 주 예정 업무'];
 const HEAD_BG = '#eef2f6';
 const TITLE_BG = '#33475b';
 const TITLE_COLOR = '#ffffff';
@@ -57,10 +60,42 @@ export const weeklyTeamSchema = z.object({
   label: z.string().default(''),
   order: z.number().int().nullish(),
   reporterId: z.string().default(''),
+  /** 팀 이름 앞의 그림 글자 — 비면 이름에 든 낱말로 고른다(teamIcon) */
+  icon: z.string().nullish().transform((v) => v ?? ''),
   updatedBy: z.string().default(''),
   updatedAt: z.string().default(''),
 });
 export type WeeklyTeam = z.infer<typeof weeklyTeamSchema>;
+
+/** 팀 설정 창에서 고치는 값 */
+export interface TeamSettingValue {
+  deptId: string;
+  label: string;
+  reporterId: string;
+  icon: string;
+}
+/** 창을 열 때 저장되어 있던 값 — order·updatedAt 은 저장한 적 없는 팀이면 null·'' */
+export interface TeamSettingBase extends TeamSettingValue {
+  order: number | null;
+  updatedAt: string;
+}
+export type TeamSettingChange = TeamSettingValue & { order: number | null; baseUpdatedAt: string };
+
+/**
+ * 팀 설정 창에서 바뀐 줄만 고른다(base·next 모두 화면 순서대로).
+ * 순서를 옮겼으면 모든 팀에 새 순서를 매기고(정하지 않은 팀은 뒤로 밀리므로), 안 옮겼으면 순서는 저장된 그대로 둔다.
+ */
+export function teamSettingChanges(base: readonly TeamSettingBase[], next: readonly TeamSettingValue[]): TeamSettingChange[] {
+  const before = new Map(base.map((b) => [b.deptId, b]));
+  const moved = base.map((b) => b.deptId).join('|') !== next.map((n) => n.deptId).join('|');
+  const out: TeamSettingChange[] = [];
+  next.forEach((n, i) => {
+    const b = before.get(n.deptId);
+    const row = { deptId: n.deptId, label: n.label.trim(), reporterId: n.reporterId, icon: n.icon.trim(), order: moved ? i : (b?.order ?? null), baseUpdatedAt: b?.updatedAt ?? '' };
+    if (!b || row.order !== b.order || row.label !== b.label.trim() || row.reporterId !== b.reporterId || row.icon !== b.icon.trim()) out.push(row);
+  });
+  return out;
+}
 
 /** 팀 설정의 순서대로 다시 줄 세운다 — 순서를 정하지 않은 팀은 원래 순서(조직도)대로 뒤에 */
 export function orderTeams<T extends { deptId: string }>(blocks: readonly T[], teams: readonly Pick<WeeklyTeam, 'deptId' | 'order'>[]): T[] {
@@ -215,6 +250,32 @@ export function leaderIds(depts: readonly DeptLike[], users: readonly { id: stri
 }
 
 /**
+ * 결재에 올리는 부서장이 맡은 조직 — 주간업무를 쓰는 팀들 위 조직(본부 등). 그 조직의 부서장이 올린다.
+ * - 팀마다 위로 올라가며 부서장이 있는 첫 조직을 찾는다. 하나뿐인 맨 위 조직(대표이사 등)은 참조로 받는 쪽이라 올리는 쪽으로 치지 않는다.
+ * - 그런 조직이 하나도 없으면(본부장 자리가 비었거나, 팀들이 맨 위 조직 바로 아래에 있거나, 팀만 있는 회사) 팀의 부서장 누구나 올린다.
+ * 위 조직이 여럿이면(본부 여럿) 각 부서장이 회사 전체 표를 올릴 수 있다.
+ */
+export function submitterDepts<T extends DeptLike>(depts: readonly T[]): T[] {
+  const real = depts.filter(isReal);
+  const byId = new Map(real.map((d) => [d.id, d]));
+  const teams = reportDepts(real);
+  const tops = real.filter((d) => !d.parentId || !byId.has(d.parentId));
+  // 참조로 받는 맨 위 조직 — topHeadId 와 같은 기준(맨 위가 하나일 때만). 그 조직이 직접 표를 쓰는 회사(부서가 하나)는 해당 없음
+  const receiver = tops.length === 1 && !teams.includes(tops[0]) ? tops[0] : null;
+  /** 위로 올라가며 부서장이 있는 첫 조직(참조로 받는 조직은 건너뛴다) */
+  const headedAbove = (t: T): T | undefined => {
+    const seen = new Set<string>([t.id]);
+    for (let d = t.parentId ? byId.get(t.parentId) : undefined; d && !seen.has(d.id); d = d.parentId ? byId.get(d.parentId) : undefined) {
+      if (d.headUserId && d !== receiver) return d;
+      seen.add(d.id);
+    }
+    return undefined;
+  };
+  const uppers = [...new Set(teams.map(headedAbove).filter((d): d is T => Boolean(d)))];
+  return uppers.length ? uppers : teams.filter((d) => d.headUserId && d !== receiver);
+}
+
+/**
  * 결재 문서의 참조자로 넣을 사람 — 맨 위 부서(대표이사 등)의 부서장. 올리는 사람 본인이면 없음.
  * 맨 위 부서가 여럿이면(본부 없이 팀만 나란히 있는 회사) 누구인지 정할 수 없으므로 넣지 않는다.
  */
@@ -263,10 +324,11 @@ export function teamSheet(weekStart: string, texts: TeamTexts = { left: '', righ
   return withCellMarks(withCellMarks(withTeamWidths(s), 1, left, texts.leftMarks ?? []), 1, right, texts.rightMarks ?? []);
 }
 
-/** 머리 줄인가 — 왼쪽 칸이 '이번 주 업무 요약…' 이거나 오른쪽 칸이 '다음 주 예정 업무…' */
+/** 머리 줄인가 — 왼쪽 칸이 '금주 업무 내역…' 이거나 오른쪽 칸이 '차주 업무 계획…'(예전 머리 글 포함) */
 function isHeadRow(s: Sheet, r: number): boolean {
   const row = s.rows[r];
-  return String(row[s.cols[0]] ?? '').trim().startsWith(LEFT_HEAD) || String(row[s.cols[TEAM_COLS - 1]] ?? '').trim().startsWith(RIGHT_HEAD);
+  const starts = (col: string, heads: readonly string[]) => heads.some((h) => String(row[col] ?? '').trim().startsWith(h));
+  return starts(s.cols[0], LEFT_HEADS) || starts(s.cols[TEAM_COLS - 1], RIGHT_HEADS);
 }
 
 /**

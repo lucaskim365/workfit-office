@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cellKey, createSheet, recalculate, type Sheet } from './model';
 import { applyBorder, applyStyle, mergeRange, setCellValue } from './ops';
+import { withCellMarks } from './rich';
 import { importXlsx } from './xlsx';
 import { exportXlsx, listFormulaOf } from './xlsxWrite';
 import { unzip } from './zip';
@@ -157,4 +158,22 @@ test('목록 칸 — 엑셀이 받지 못하는 목록(쉼표가 든 항목, 255
   assert.equal(listFormulaOf(Array.from({ length: 40 }, (_, i) => `항목이름${i}`)), null);
   const bytes = await exportXlsx(createSheet(2, 1), { listCell: () => ({ options: ['가,나'] }) });
   assert.doesNotMatch(new TextDecoder().decode((await unzip(bytes)).get('xl/worksheets/sheet1.xml')), /dataValidation/);
+});
+
+test('칸 글의 부분 꾸밈 — 굵게·기울임·취소선 조각으로 담기고, 다시 불러와도 글은 그대로', async () => {
+  let s = createSheet(1, 2);
+  s = setCellValue(s, 0, 0, '가나다\n라마');
+  s = setCellValue(s, 0, 1, '꾸밈 없음');
+  s = applyStyle(s, { r1: 0, c1: 0, r2: 0, c2: 0 }, { fontSize: 8, color: '#c62828' });
+  s = withCellMarks(s, 0, s.cols[0], [{ s: 0, e: 2, b: true }, { s: 4, e: 6, i: true, x: true }]);
+  const bytes = await exportXlsx(s);
+  const xml = new TextDecoder().decode((await unzip(bytes)).get('xl/worksheets/sheet1.xml')!);
+  const runs = [...xml.matchAll(/<r><rPr>(.*?)<\/rPr><t xml:space="preserve">(.*?)<\/t><\/r>/gs)].map((m) => [m[2], /<b\/>/.test(m[1]), /<i\/>/.test(m[1]), /<strike\/>/.test(m[1])]);
+  assert.deepEqual(runs, [['가나', true, false, false], ['다\n', false, false, false], ['라마', false, true, true]]);
+  // 조각의 글꼴은 칸 서식(크기·색)을 따른다
+  assert.match(xml, /<color rgb="FFC62828"\/><sz val="8"\/><\/rPr>/);
+  // 꾸밈 없는 칸은 보통 글
+  assert.match(xml, /<is><t xml:space="preserve">꾸밈 없음<\/t><\/is>/);
+  const back = await importXlsx(bytes);
+  assert.equal(back.sheet.rows[0][back.sheet.cols[0]], '가나다\n라마');
 });

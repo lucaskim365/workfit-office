@@ -12,6 +12,8 @@ import {
   stackReport,
   teamSheet,
   teamTexts,
+  submitterDepts,
+  teamSettingChanges,
   topHeadId,
   weekRangeText,
   weekStartOf,
@@ -73,8 +75,13 @@ test('참조자 — 맨 위 부서의 부서장, 본인이면 없음', () => {
 test('팀 표 — 머리 줄에 두 주의 기간, 그 아래 큰 칸 하나씩, 두 열 폭이 고정', () => {
   const s = teamSheet('2026-12-28', { left: '가\n나', right: '다' });
   assert.equal(s.rows.length, 2);
-  assert.equal(s.rows[0][s.cols[0]], '이번 주 업무 요약 (12/28~1/1)');
-  assert.equal(s.rows[0][s.cols[1]], '다음 주 예정 업무 (1/4~1/8)');
+  assert.equal(s.rows[0][s.cols[0]], '금주 업무 내역 (12/28~1/1)');
+  assert.equal(s.rows[0][s.cols[1]], '차주 업무 계획 (1/4~1/8)');
+  // 예전 머리 글로 저장된 표도 머리 줄을 빼고 글만 읽는다
+  const old = teamSheet('2026-12-28', { left: '가', right: '나' });
+  old.rows[0][old.cols[0]] = '이번 주 업무 요약 (12/28~1/1)';
+  old.rows[0][old.cols[1]] = '다음 주 예정 업무 (1/4~1/8)';
+  assert.deepEqual(teamTexts(old), { left: '가', right: '나' });
   assert.equal(s.rows[1][s.cols[0]], '가\n나');
   assert.deepEqual(Object.values(s.colWidths), [TEAM_COL_WIDTH, TEAM_COL_WIDTH]);
   assert.deepEqual(teamTexts(s), { left: '가\n나', right: '다' });
@@ -164,4 +171,48 @@ test('팀 순서 — 정한 순서대로, 정하지 않은 팀은 원래 순서�
   const blocks = ['A', 'B', 'C', 'D'].map((deptId) => ({ deptId }));
   const out = orderTeams(blocks, [{ deptId: 'C', order: 0 }, { deptId: 'A', order: 1 }, { deptId: 'D', order: null }]);
   assert.deepEqual(out.map((b) => b.deptId), ['C', 'A', 'B', 'D']);
+});
+
+test('결재에 올리는 사람 — 팀들 위 조직(본부)의 부서장, 없으면 팀의 부서장 누구나', () => {
+  const d = (id: string, parentId: string | null, headUserId: string | null = null) => ({ id, name: id, parentId, headUserId });
+  const heads = (depts: ReturnType<typeof d>[]) => submitterDepts(depts).map((x) => x.headUserId);
+  // 대표이사 → 본부(부서장 있음)·위원회(부서장 없음) → 팀들: 본부장만
+  assert.deepEqual(heads([d('TOP', null, 'CEO'), d('HQ', 'TOP', 'HEAD'), d('CM', 'TOP'), d('T1', 'HQ', 'L1'), d('T2', 'HQ', 'L2'), d('LAB', 'CM', 'L3')]), ['HEAD']);
+  // 본부장 자리가 비면 팀장 누구나 — 참조로 받는 대표이사가 스스로 올리지는 않는다
+  assert.deepEqual(heads([d('TOP', null, 'CEO'), d('HQ', 'TOP'), d('T1', 'HQ', 'L1'), d('T2', 'HQ', 'L2')]), ['L1', 'L2']);
+  // 본부 여럿 — 본부장마다
+  assert.deepEqual(heads([d('TOP', null, 'CEO'), d('H1', 'TOP', 'A'), d('H2', 'TOP', 'B'), d('T1', 'H1', 'L1'), d('T2', 'H2', 'L2')]), ['A', 'B']);
+  // 맨 위 조직이 여럿(본부만 나란히) — 각 본부장
+  assert.deepEqual(heads([d('H1', null, 'A'), d('H2', null, 'B'), d('T1', 'H1', 'L1'), d('T2', 'H2', 'L2')]), ['A', 'B']);
+  // 팀들이 맨 위 조직 바로 아래 — 팀의 부서장
+  assert.deepEqual(heads([d('TOP', null, 'CEO'), d('T1', 'TOP', 'L1'), d('T2', 'TOP', 'L2')]), ['L1', 'L2']);
+  // 위 조직이 없는 회사 — 팀의 부서장
+  assert.deepEqual(heads([d('T1', null, 'L1'), d('T2', null, 'L2')]), ['L1', 'L2']);
+  // 부서가 하나뿐인 회사 — 그 부서장(참조 없이 스스로 올린다)
+  assert.deepEqual(heads([d('T1', null, 'L1')]), ['L1']);
+  // 조직도가 임시로 만든 부서(dept:)는 보지 않는다
+  assert.deepEqual(heads([d('TOP', null, 'CEO'), d('T1', 'TOP', 'L1'), d('dept:임시', 'TOP', 'X')]), ['L1']);
+});
+
+test('팀 설정 — 바뀐 줄만 저장한다, 순서를 옮기면 모든 팀에 새 순서', () => {
+  const base = [
+    { deptId: 'A', label: '', reporterId: '', icon: '', order: null, updatedAt: '' },
+    { deptId: 'B', label: '비', reporterId: '', icon: '', order: null, updatedAt: 't1' },
+    { deptId: 'C', label: '', reporterId: '', icon: '', order: null, updatedAt: '' },
+  ];
+  const val = (b: (typeof base)[number]) => ({ deptId: b.deptId, label: b.label, reporterId: b.reporterId, icon: b.icon });
+  // 아무것도 안 고쳤으면 저장할 것이 없다
+  assert.deepEqual(teamSettingChanges(base, base.map(val)), []);
+  // 한 줄만 고치면 그 줄만 — 순서는 저장된 그대로(null)
+  assert.deepEqual(teamSettingChanges(base, [val(base[0]), { ...val(base[1]), icon: ' 🚀 ' }, val(base[2])]), [
+    { deptId: 'B', label: '비', reporterId: '', icon: '🚀', order: null, baseUpdatedAt: 't1' },
+  ]);
+  // 순서를 옮기면 모든 팀에 새 순서
+  assert.deepEqual(
+    teamSettingChanges(base, [val(base[2]), val(base[0]), val(base[1])]).map((r) => [r.deptId, r.order]),
+    [['C', 0], ['A', 1], ['B', 2]],
+  );
+  // 이미 순서가 있는 팀은 자리가 그대로면 건너뛴다
+  const ordered = base.map((b, i) => ({ ...b, order: i }));
+  assert.deepEqual(teamSettingChanges(ordered, [val(base[0]), val(base[2]), val(base[1])]).map((r) => r.deptId), ['C', 'B']);
 });

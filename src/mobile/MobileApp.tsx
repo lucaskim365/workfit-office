@@ -27,6 +27,7 @@ import MobileCommuteAdminScreen from './MobileCommuteAdminScreen';
 import MobileCalendarScreen from './MobileCalendarScreen';
 import MobileTaskScreen from './MobileTaskScreen';
 import MobileWorkPlanAdminScreen from './MobileWorkPlanAdminScreen';
+import MobileWeeklyMeetingScreen from './MobileWeeklyMeetingScreen';
 import MobileContactScreen from './MobileContactScreen';
 import { MobileFileViewerHost } from './MobileFileViewer';
 import MobileBoardScreen from './MobileBoardScreen';
@@ -189,6 +190,7 @@ export default function MobileApp() {
             <Route path="calendar" element={<MobileCalendarScreen />} />
             <Route path="task" element={<MobileTaskScreen />} />
             <Route path="work-plan-admin" element={<MobileWorkPlanAdminScreen />} />
+            <Route path="weekly-meeting" element={<MobileWeeklyMeetingScreen />} />
             <Route path="contacts" element={<MobileContactScreen />} />
 
             {/* 전사 모듈 모바일 전용 화면 라우트 */}

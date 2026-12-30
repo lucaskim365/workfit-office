@@ -1,5 +1,6 @@
 import { useImperativeHandle, useLayoutEffect, useRef, type ClipboardEvent, type KeyboardEvent, type Ref } from 'react';
 import { marksOfRuns, normalizeMarks, textRuns, type TextMark, type TextRun } from '@/lib/sheet';
+import type { CellText } from '@/domain/weeklyMeeting/cellEdit';
 
 /** 글자 꾸밈 — 굵게·기울임·취소선 */
 export type Flags = Pick<TextRun, 'b' | 'i' | 'x'>;
@@ -55,14 +56,13 @@ function readRuns(root: HTMLElement): TextRun[] {
 /** 줄을 바꾼다 — 브라우저가 문단(div)을 만들지 않게 br 로 */
 const lineBreak = () => document.execCommand('insertLineBreak');
 
-export interface CellText {
-  text: string;
-  marks: TextMark[];
-}
-
 export interface CellTextEditorHandle {
   /** 고른 글자(또는 이제부터 쓸 글자)의 꾸밈을 켜고 끈다 */
   toggle: (flag: keyof Flags) => void;
+  /** 쓴 글로 마친다(단추로 마칠 때 — 휴대폰) */
+  commit: () => void;
+  /** 쓴 글을 버린다 */
+  cancel: () => void;
 }
 
 /**
@@ -138,7 +138,12 @@ export function CellTextEditor({
     onDirty();
     syncActive();
   };
-  useImperativeHandle(ref, () => ({ toggle }));
+  const cancel = () => {
+    if (done.current) return;
+    done.current = true;
+    onCancel();
+  };
+  useImperativeHandle(ref, () => ({ toggle, commit: () => commit('key'), cancel }));
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     // 칸 선택용 단축키(바깥 상자)로 새지 않게
@@ -157,8 +162,7 @@ export function CellTextEditor({
       commit('tab');
     } else if (e.key === 'Escape') {
       e.preventDefault();
-      done.current = true;
-      onCancel();
+      cancel();
     } else if (mod && e.shiftKey && e.key.toLowerCase() === 'x') {
       e.preventDefault();
       toggle('x');
