@@ -14,6 +14,22 @@ function remember(): void {
   try { localStorage.setItem(INTRO_KEY, 'done'); } catch { /* 저장 제한 환경 */ }
 }
 
+/** 어느 브라우저에서 돌고 있는가 — 권한을 관리하는 쪽이 브라우저마다 달라 안내·진단에 쓴다 */
+function browserName(): string {
+  const ua = navigator.userAgent;
+  const pick = (re: RegExp, name: string) => { const m = ua.match(re); return m ? `${name} ${m[1]}` : ''; };
+  return pick(/SamsungBrowser\/(\d+)/, '삼성 인터넷') || pick(/EdgA?\/(\d+)/, 'Edge') || pick(/Whale\/(\d+)/, '웨일') || pick(/CriOS\/(\d+)/, 'Chrome(iOS)') || pick(/Chrome\/(\d+)/, 'Chrome') || pick(/Version\/(\d+).*Safari/, 'Safari') || '알 수 없는 브라우저';
+}
+
+/** 알림 연결이 멈췄을 때 화면에 함께 보여 줄 진단 글 — 관리자가 원인을 가리는 데 쓴다 */
+async function pushDiagnosis(): Promise<string> {
+  let queried = '확인 불가';
+  try { queried = (await navigator.permissions.query({ name: 'notifications' })).state; } catch { /* 지원하지 않는 브라우저 */ }
+  const android = navigator.userAgent.match(/Android (\d+)/)?.[1];
+  const env = checkDeviceEnvironment();
+  return `진단: ${browserName()} · ${android ? `Android ${android}` : env.isIos ? 'iOS' : '기타 기기'} · 설치형 ${env.isStandalone ? '예' : '아니오'} · 권한 ${notificationPermission()}/${queried}`;
+}
+
 /** 지금 요청해 봐야 소용없는 상태면 그 안내(앱 안 브라우저·설치 전 아이폰·이미 차단). 요청해도 되면 null. */
 function currentGuide(): PushGuide | null {
   return pushUnavailableGuide() ?? (notificationPermission() === 'denied' ? pushBlockedGuide() : null);
@@ -54,19 +70,26 @@ export default function MobilePushPermissionPrompt({ userId }: { userId: string 
     setError('');
     try {
       // 브라우저 권한 요청은 사용자가 누른 이 버튼에서 실행한다.
-      const permission = await withPushTimeout('알림 권한 창', PERMISSION_WAIT_MS, Notification.requestPermission());
+      let permission: NotificationPermission;
+      try {
+        permission = await withPushTimeout('알림 권한 창', PERMISSION_WAIT_MS, Notification.requestPermission());
+      } catch (e) {
+        // 창에 답이 없었어도 그사이 설정에서 허용했으면 그대로 이어 간다
+        if (!(e instanceof PushStepTimeoutError) || notificationPermission() !== 'granted') throw e;
+        permission = 'granted';
+      }
       if (permission === 'denied') { setGuide(pushBlockedGuide()); return; }
       if (permission !== 'granted') { setError('알림 요청 창에서 "허용"을 선택해 주세요. 창이 뜨지 않았다면 잠시 후 다시 시도해 주세요.'); return; }
       const result = await enablePushForUser(userId);
       // 원인을 알 수 있게 실제 오류를 함께 보여 준다(관리자에게 전달용)
-      if (!result.ok) { setError(`알림 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.${result.error ? `\n(원인: ${result.error})` : ''}`); return; }
+      if (!result.ok) { setError(`알림 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.${result.error ? `\n(원인: ${result.error})` : ''}\n${await pushDiagnosis()}`); return; }
       remember();
       setGuide(null);
       setOpen(false);
       window.dispatchEvent(new CustomEvent('workfit-push-enabled'));
     } catch (e) {
       // 권한 창이 뜨지 않은 채 기다리기만 한 경우 — 브라우저가 요청을 조용히 숨겼을 수 있다
-      if (e instanceof PushStepTimeoutError) setError('알림 권한 창에 응답이 없습니다. 창이 보이지 않았다면 기기의 [설정 > 앱 > 이 앱(또는 Chrome) > 알림]을 허용으로 바꾼 뒤 다시 시도해 주세요.');
+      if (e instanceof PushStepTimeoutError) setError(`알림 권한 창에 응답이 없습니다. 창이 보이지 않았다면 기기의 [설정 > 앱]에서 이 앱과, 이 앱을 설치한 브라우저(${browserName()})의 알림을 허용으로 바꾼 뒤 다시 시도해 주세요.\n${await pushDiagnosis()}`);
       else setError('알림을 켜지 못했습니다. 다시 시도해 주세요.');
     }
     finally { setBusy(false); }

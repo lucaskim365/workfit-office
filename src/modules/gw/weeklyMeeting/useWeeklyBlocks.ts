@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useOrgTree } from '@/features/gw/useOrgTree';
 import { useWeeklySheets, useWeeklyTeams } from '@/features/weeklyMeeting/useWeeklyMeeting';
-import { carryTexts, orderTeams, reportDepts, shiftWeek, teamIcon, teamLabel, teamSheet, teamTexts, type TeamTexts, type WeeklySheet } from '@/domain/weeklyMeeting/engine';
+import { orderTeams, reportDepts, shiftWeek, teamIcon, teamLabel, teamSheet, teamTexts, type TeamTexts, type WeeklySheet } from '@/domain/weeklyMeeting/engine';
 import type { CellText } from '@/domain/weeklyMeeting/cellEdit';
 import { parseSheet, type Sheet } from '@/lib/sheet';
 
@@ -19,7 +19,7 @@ export interface Block {
   /** 발표자로 정해 둔 사람(없으면 '' — 부서장) */
   reporterId: string;
   saved: WeeklySheet | null;
-  /** 쓴 글 — 저장된 것, 없으면 지난주 예정 업무를 왼쪽에 채운 새 글 */
+  /** 쓴 글 — 저장된 것, 없으면 빈 글(지난주 계획은 [지난주 계획 불러오기]를 눌러야 들어온다) */
   texts: TeamTexts;
   /** 팀 표 — 결재 문서에 이 표가 담긴다(화면에는 열 너비만 넓혀 그린다) */
   sheet: Sheet;
@@ -72,9 +72,8 @@ export function useWeeklyBlocks(week: string, enabled: boolean) {
         // 발표자로 정한 사람이 지금 없는 사람(퇴사 등)이면 부서장으로
         const reporterId = org.userById(team?.reporterId)?.id ?? '';
         const label = team?.label.trim() || teamLabel(deptName);
-        // 저장한 적 없는 팀은 지난주 '차주 업무 계획'을 이번 주 왼쪽 칸에 미리 채운다(저장 전까지는 화면에만)
         const last = textsOf(prev.get(deptId)?.sheet);
-        const texts = textsOf(s?.sheet) ?? (last ? carryTexts(last) : { left: '', right: '' });
+        const texts = textsOf(s?.sheet) ?? { left: '', right: '' };
         return {
           deptId,
           deptName,

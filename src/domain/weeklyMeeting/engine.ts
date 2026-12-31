@@ -365,11 +365,6 @@ export function teamTexts(s: Sheet): TeamTexts {
   };
 }
 
-/** 지난주 글에서 이번 주로 넘길 글 — 지난주 '다음 주 예정 업무'가 이번 주 왼쪽 칸으로(꾸밈도 함께) */
-export function carryTexts(prev: TeamTexts): TeamTexts {
-  return { left: prev.right, right: '', ...(prev.rightMarks?.length ? { leftMarks: prev.rightMarks } : {}) };
-}
-
 /** 쓴 글이 없는가 */
 export const isBlankTeam = (t: TeamTexts) => !t.left.trim() && !t.right.trim();
 

@@ -5,7 +5,6 @@ import {
   reportTeamOfRow,
   weeksOfMonth,
   TEAM_COL_WIDTH,
-  carryTexts,
   isBlankTeam,
   leaderIds,
   reportDayOf,
@@ -136,11 +135,9 @@ test('결재용 표 — 팀마다 짙은 이름 줄, 팀 사이에 빈 줄, 값�
   assert.deepEqual(Object.values(out.colWidths), [TEAM_COL_WIDTH, TEAM_COL_WIDTH]);
 });
 
-test('글 꾸밈 — 표에 담았다 꺼내도 그대로, 지난주 예정 업무는 꾸밈과 함께 이번 주 왼쪽으로', () => {
+test('글 꾸밈 — 표에 담았다 꺼내도 그대로', () => {
   const texts = { left: '한 일', right: '할 일 둘', rightMarks: [{ s: 0, e: 3, i: true as const }] };
   assert.deepEqual(teamTexts(teamSheet('2026-12-21', texts)), texts);
-  assert.deepEqual(carryTexts(texts), { left: '할 일 둘', right: '', leftMarks: [{ s: 0, e: 3, i: true }] });
-  assert.deepEqual(carryTexts({ left: '가', right: '나' }), { left: '나', right: '' });
 });
 
 test('문서 번호 — 주와 부서로', () => {
