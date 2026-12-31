@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Bell, BellOff } from 'lucide-react';
-import { enablePushForUser, isPushConfigured, notificationPermission } from '@/shared/lib/messaging';
+import { enablePushForUser, isPushConfigured, notificationPermission, PushStepTimeoutError, withPushTimeout } from '@/shared/lib/messaging';
 import { checkDeviceEnvironment } from './IosPwaGuideModal';
 import { pushBlockedGuide, pushUnavailableGuide, type PushGuide } from './pushGuide';
 
 const INTRO_KEY = 'workfit.push-intro.v1';
+/** 기기의 알림 권한 창에 답할 때까지 기다리는 시간 — 넘으면 창이 안 뜬 것으로 보고 안내한다(단추가 '설정 중…'에 멈추지 않게) */
+const PERMISSION_WAIT_MS = 30_000;
 function dismissed(): boolean {
   try { return localStorage.getItem(INTRO_KEY) === 'done'; } catch { return false; }
 }
@@ -52,7 +54,7 @@ export default function MobilePushPermissionPrompt({ userId }: { userId: string 
     setError('');
     try {
       // 브라우저 권한 요청은 사용자가 누른 이 버튼에서 실행한다.
-      const permission = await Notification.requestPermission();
+      const permission = await withPushTimeout('알림 권한 창', PERMISSION_WAIT_MS, Notification.requestPermission());
       if (permission === 'denied') { setGuide(pushBlockedGuide()); return; }
       if (permission !== 'granted') { setError('알림 요청 창에서 "허용"을 선택해 주세요. 창이 뜨지 않았다면 잠시 후 다시 시도해 주세요.'); return; }
       const result = await enablePushForUser(userId);
@@ -62,7 +64,11 @@ export default function MobilePushPermissionPrompt({ userId }: { userId: string 
       setGuide(null);
       setOpen(false);
       window.dispatchEvent(new CustomEvent('workfit-push-enabled'));
-    } catch { setError('알림을 켜지 못했습니다. 다시 시도해 주세요.'); }
+    } catch (e) {
+      // 권한 창이 뜨지 않은 채 기다리기만 한 경우 — 브라우저가 요청을 조용히 숨겼을 수 있다
+      if (e instanceof PushStepTimeoutError) setError('알림 권한 창에 응답이 없습니다. 창이 보이지 않았다면 기기의 [설정 > 앱 > 이 앱(또는 Chrome) > 알림]을 허용으로 바꾼 뒤 다시 시도해 주세요.');
+      else setError('알림을 켜지 못했습니다. 다시 시도해 주세요.');
+    }
     finally { setBusy(false); }
   };
 

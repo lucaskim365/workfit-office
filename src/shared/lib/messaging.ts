@@ -12,12 +12,37 @@ import { getWiddyToken } from '@/data/widdyChat/widdyAuth';
  */
 const VAPID_KEY = import.meta.env.VITE_FB_VAPID_KEY as string | undefined;
 
+/** 알림 연결의 한 단계가 응답 없이 멈췄다 — 어느 단계인지 담는다(화면에 그대로 보여 준다) */
+export class PushStepTimeoutError extends Error {
+  constructor(readonly step: string) {
+    super(`'${step}' 단계에서 응답이 없습니다`);
+    this.name = 'PushStepTimeoutError';
+  }
+}
+
+/**
+ * 한 단계를 ms 안에 끝내지 못하면 PushStepTimeoutError 로 끊는다.
+ * 브라우저의 알림·서비스워커 호출은 실패 대신 끝없이 기다리는 경우가 있어(첫 설치, 권한 창이 안 뜸 등) 단추가 '설정 중…'에 멈춘다.
+ */
+export function withPushTimeout<T>(step: string, ms: number, run: Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new PushStepTimeoutError(step)), ms);
+    run.then(
+      (v) => { clearTimeout(timer); resolve(v); },
+      (e) => { clearTimeout(timer); reject(e); },
+    );
+  });
+}
+const STEP_MS = 15_000;
+
 let _messaging: Messaging | null = null;
 async function getMsg(): Promise<Messaging | null> {
   if (!isFirebaseConfigured || !app) return null;
   try {
-    if (!(await isSupported())) return null;
-  } catch {
+    if (!(await withPushTimeout('브라우저 지원 확인', STEP_MS, isSupported()))) return null;
+  } catch (e) {
+    // 응답 없이 멈춘 것은 '미지원'과 다르다 — 부른 쪽이 단계 이름을 보여 줄 수 있게 넘긴다
+    if (e instanceof PushStepTimeoutError) throw e;
     return null;
   }
   if (!_messaging) _messaging = getMessaging(app);
@@ -160,11 +185,12 @@ export async function closeReadChatNotifications(unread: Record<string, number>,
 }
 
 async function registerPushServiceWorker(): Promise<ServiceWorkerRegistration> {
-  const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { updateViaCache: 'none' });
-  // 화면을 다시 열지 않아도 최신 표시 코드를 설치한다. 실패해도 기존 푸시는 유지한다.
-  try { await registration.update(); }
+  const registration = await withPushTimeout('알림 프로그램 등록', STEP_MS, navigator.serviceWorker.register('/firebase-messaging-sw.js', { updateViaCache: 'none' }));
+  // 화면을 다시 열지 않아도 최신 표시 코드를 설치한다. 실패하거나 늦어도 기존 푸시는 유지한다.
+  try { await withPushTimeout('알림 프로그램 업데이트 확인', STEP_MS, registration.update()); }
   catch (error) { console.warn('[push] 서비스워커 업데이트 확인 실패', error); }
-  await navigator.serviceWorker.ready;
+  // 처음 설치하는 기기는 프로그램이 켜질 때까지 기다린다 — 설치가 늦거나 실패하면 끝없이 기다리므로 끊는다
+  await withPushTimeout('알림 프로그램 설치', 20_000, navigator.serviceWorker.ready);
   return registration;
 }
 
@@ -174,18 +200,18 @@ async function registerPushServiceWorker(): Promise<ServiceWorkerRegistration> {
  */
 export async function enablePushForUser(userId: string): Promise<{ ok: boolean; error?: string }> {
   if (!VAPID_KEY) return { ok: false, error: 'VAPID 키(VITE_FB_VAPID_KEY) 미설정' };
-  const msg = await getMsg();
-  if (!msg) return { ok: false, error: '이 브라우저는 웹 푸시 미지원(iOS는 홈 화면 추가 후)' };
   try {
-    const permission = await Notification.requestPermission();
+    const msg = await getMsg();
+    if (!msg) return { ok: false, error: '이 브라우저는 웹 푸시 미지원(iOS는 홈 화면 추가 후)' };
+    const permission = await withPushTimeout('알림 권한 확인', STEP_MS, Notification.requestPermission());
     if (permission !== 'granted') return { ok: false, error: `알림 권한: ${permission}` };
 
     const swReg = await registerPushServiceWorker();
     signalClientMode(swReg);
-    const token = await getToken(msg, { vapidKey: VAPID_KEY, serviceWorkerRegistration: swReg });
+    const token = await withPushTimeout('기기 토큰 발급', 20_000, getToken(msg, { vapidKey: VAPID_KEY, serviceWorkerRegistration: swReg }));
     if (!token) return { ok: false, error: '토큰 발급 실패(null)' };
 
-    await userRepo.updateFcmToken(userId, token, acceptsRecall());
+    await withPushTimeout('계정에 기기 저장', STEP_MS, userRepo.updateFcmToken(userId, token, acceptsRecall()));
     rememberDeviceToken(token);
     console.log('[push] 토큰 저장 완료', token.slice(0, 20) + '…');
     return { ok: true };
@@ -204,12 +230,12 @@ export async function enablePushForUser(userId: string): Promise<{ ok: boolean; 
 export async function syncPushToken(userId: string): Promise<void> {
   if (!userId || !VAPID_KEY) return;
   if (!isPushConfigured() || Notification.permission !== 'granted') return;
-  const msg = await getMsg();
-  if (!msg) return;
   try {
+    const msg = await getMsg();
+    if (!msg) return;
     const swReg = await registerPushServiceWorker();
     signalClientMode(swReg);
-    const token = await getToken(msg, { vapidKey: VAPID_KEY, serviceWorkerRegistration: swReg });
+    const token = await withPushTimeout('기기 토큰 발급', 20_000, getToken(msg, { vapidKey: VAPID_KEY, serviceWorkerRegistration: swReg }));
     if (token) {
       await userRepo.updateFcmToken(userId, token, acceptsRecall());
       rememberDeviceToken(token);
