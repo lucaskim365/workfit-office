@@ -160,12 +160,10 @@ export default function WeeklyMeetingScreen() {
               </button>
             ))}
           </div>
-          {report.canSubmit ? (
+          {report.canSubmit && (
             <Button variant="primary" onClick={() => void report.open()} disabled={busy || loading || blocks.length === 0} title={cells.editing ? '쓰던 칸을 마친 뒤에 올릴 수 있습니다' : undefined}>
               <FileCheck2 size={14} /> 결재 올리기
             </Button>
-          ) : (
-            <span className="text-xs text-ink3">{report.submitterText ? `결재는 ${report.submitterText} 님이 올립니다` : '결재를 올릴 부서장이 조직도에 지정되어 있지 않습니다'}</span>
           )}
         </div>
         {blocks.length > 1 && (

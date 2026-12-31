@@ -180,7 +180,6 @@ export default function MobileWeeklyMeetingScreen() {
             </div>
             <p className="mt-1.5 text-[0.6875rem] text-ink3">
               {reportDay ? `결재 올리는 날 ${dayText(reportDay)}${reportDay === today ? ' — 오늘' : ''}` : '이 주는 일하는 날이 없습니다'}
-              {!report.canSubmit && report.submitterText ? ` · 결재는 ${report.submitterText} 님이 올립니다` : ''}
             </p>
             {blocks.length > 1 && (
               <nav className="-mx-3 mt-2 flex gap-1.5 overflow-x-auto px-3 pb-0.5" aria-label="팀 바로가기">

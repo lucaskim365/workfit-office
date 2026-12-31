@@ -49,14 +49,6 @@ export function useReportSubmit({
   const submitters = useMemo(() => submitterDepts(org.depts), [org.depts]);
   const isHead = Boolean(user) && submitters.some((d) => d.headUserId === user!.id);
   const canSubmit = isHead || (import.meta.env.DEV && Boolean(user) && authz.isSuperAdmin);
-  // 다른 부서의 부서장을 겸하는 사람은 본직 직책('임원')이 나오므로, 맡은 조직 이름과 함께 적는다
-  const submitterText = submitters
-    .map((d) => {
-      const u = org.userById(d.headUserId);
-      return u ? `${d.name} ${u.name}` : '';
-    })
-    .filter(Boolean)
-    .join(', ');
   /** 인사정보의 나(부서·직급·직책) */
   const me = org.userById(user?.id);
   // 부서장으로 적힌 사람이 지금 없는 사람(퇴사 등)이면 참조 없이 올린다
@@ -90,8 +82,6 @@ export function useReportSubmit({
 
   return {
     canSubmit,
-    /** 올리는 사람 안내 — 'AX지능화본부 홍길동'. 올릴 부서장이 없으면 '' */
-    submitterText,
     /** 이 주에 이미 올린 기록(없으면 null) */
     report,
     pending: mutation.isPending,
