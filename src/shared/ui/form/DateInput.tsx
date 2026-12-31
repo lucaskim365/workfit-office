@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type InputHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { useHolidays } from '@/features/holiday/useHolidays';
 import { buildMonthGrid, dayTone, isDateSelectable, isRestDay, shiftMonth, toDateStr, type DayTone } from './datePickerGrid';
 import { rem, uiScale } from '@/shared/lib/uiScale';
@@ -74,7 +74,11 @@ function commitValue(input: HTMLInputElement, value: string) {
   input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-function DatePopup({ input, onClose, restDaysOnly }: { input: React.RefObject<HTMLInputElement | null>; onClose: () => void; restDaysOnly: boolean }) {
+/**
+ * 달력 창 — input(날짜 입력칸) 아래에 뜨고, 날짜를 누르면 그 칸의 값을 바꾼 뒤 닫힌다(달·해를 넘기는 동안에는 값이 바뀌지 않는다).
+ * 입력칸 없이 단추로 여는 곳(주 고르기 등)은 보이지 않는 입력칸을 두고 이 창만 쓴다.
+ */
+export function DatePopup({ input, onClose, restDaysOnly = false }: { input: React.RefObject<HTMLInputElement | null>; onClose: () => void; restDaysOnly?: boolean }) {
   const el = input.current;
   const value = el?.value ?? '';
   const min = el?.min || undefined;
@@ -139,15 +143,21 @@ function DatePopup({ input, onClose, restDaysOnly }: { input: React.RefObject<HT
       style={{ left: rem(pos.left), top: rem(pos.top), width: rem(POPUP_W) }}
       className="fixed z-[1000001] rounded-xl border border-border bg-panel p-2.5 shadow-xl"
     >
-      <div className="mb-1.5 flex items-center justify-between">
-        <button type="button" aria-label="이전 달" onClick={() => move(-1)} className="grid h-7 w-7 place-items-center rounded-md text-ink2 hover:bg-panel-alt">
+      <div className="mb-1.5 flex items-center">
+        <button type="button" aria-label="이전 해" title="이전 해" onClick={() => move(-12)} className="grid h-7 w-7 place-items-center rounded-md text-ink3 hover:bg-panel-alt">
+          <ChevronsLeft size={15} />
+        </button>
+        <button type="button" aria-label="이전 달" title="이전 달" onClick={() => move(-1)} className="grid h-7 w-7 place-items-center rounded-md text-ink2 hover:bg-panel-alt">
           <ChevronLeft size={15} />
         </button>
-        <span className="text-[0.8125rem] font-bold text-ink">
+        <span className="flex-1 text-center text-[0.8125rem] font-bold text-ink">
           {view.year}년 {view.month}월
         </span>
-        <button type="button" aria-label="다음 달" onClick={() => move(1)} className="grid h-7 w-7 place-items-center rounded-md text-ink2 hover:bg-panel-alt">
+        <button type="button" aria-label="다음 달" title="다음 달" onClick={() => move(1)} className="grid h-7 w-7 place-items-center rounded-md text-ink2 hover:bg-panel-alt">
           <ChevronRight size={15} />
+        </button>
+        <button type="button" aria-label="다음 해" title="다음 해" onClick={() => move(12)} className="grid h-7 w-7 place-items-center rounded-md text-ink3 hover:bg-panel-alt">
+          <ChevronsRight size={15} />
         </button>
       </div>
       <div className="grid grid-cols-7 text-center">

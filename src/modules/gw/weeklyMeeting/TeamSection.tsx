@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Bold, Italic, Strikethrough } from 'lucide-react';
+import { Bold, ClipboardPaste, Italic, Strikethrough } from 'lucide-react';
 import { teamSheet, type TeamTexts } from '@/domain/weeklyMeeting/engine';
 import { SIDES, type CellText, type TeamSide } from '@/domain/weeklyMeeting/cellEdit';
 import { DOC_SHEET_VIEW } from '@/domain/approvalForm/sheet/approvalSheet';
@@ -49,6 +49,8 @@ export function TeamSection({
   onCancel,
   onDirty,
   onHistory,
+  onLoadLastPlan,
+  disabled,
 }: {
   block: Block;
   week: string;
@@ -70,6 +72,10 @@ export function TeamSection({
   onCancel: () => void;
   onDirty: () => void;
   onHistory: (dir: 'undo' | 'redo') => void;
+  /** 지난주 '차주 업무 계획'을 금주 업무 내역에 넣어 달라 */
+  onLoadLastPlan: () => void;
+  /** 저장·올리기 중 — 단추를 끈다 */
+  disabled: boolean;
 }) {
   const [active, setActive] = useState<Flags>(PLAIN);
   const editorRef = useRef<CellTextEditorHandle>(null);
@@ -92,6 +98,18 @@ export function TeamSection({
         {b.headText && <span className="text-xs text-[#667085]">{b.headText}</span>}
         {b.mine && <span className="rounded-full bg-teal px-2 py-0.5 text-[0.625rem] font-bold text-white">내 부서</span>}
         {editing && <span className="rounded-full bg-[#1a73e8] px-2 py-0.5 text-[0.625rem] font-bold text-white">입력 중</span>}
+        {b.lastPlan && (
+          <button
+            type="button"
+            data-weekly-keep
+            onClick={onLoadLastPlan}
+            disabled={disabled}
+            className="flex h-6 items-center gap-1 rounded-md border border-[#d0d5dd] bg-white px-1.5 text-[0.6875rem] font-semibold text-[#475467] hover:bg-[#f2f4f7] disabled:opacity-40"
+            title="지난주에 쓴 '차주 업무 계획'을 금주 업무 내역에 넣습니다"
+          >
+            <ClipboardPaste size={12} /> 지난주 계획 불러오기
+          </button>
+        )}
         <span className="ml-auto text-[0.6875rem] text-[#98a2b3]">{pendingTexts ? '저장 중…' : editing ? '' : b.saved ? `${fmtDateTime(b.saved.updatedAt)} 저장` : '아직 저장한 적 없음'}</span>
       </header>
       {/* 꾸밈 단추 — 쓰는 칸 바로 위에 뜨고, 글이 길어 스크롤하면 화면 위(붙는 띠 아래)에 붙어 따라온다. 높이 0 이라 표를 밀지 않는다 */}

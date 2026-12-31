@@ -38,9 +38,10 @@ export function useReportSubmit({
   const org = useOrgTree();
   const navigate = useNavigate();
   const reportQ = useWeeklyReport(week, enabled);
-  // 올린 문서가 취소 결재로 취소됐으면(또는 지워졌으면) 올리지 않은 주로 본다
+  // 올린 문서가 취소 결재로 취소됐으면(또는 지워졌으면) 올리지 않은 주로 본다.
+  // 문서를 확인한 뒤에만 올린 주로 친다 — 확인 전에 안내가 잠깐 떴다 사라지지 않게
   const live = useReportDocLive(reportQ.data?.docId);
-  const report = reportQ.data && live.data !== false ? reportQ.data : null;
+  const report = reportQ.data && live.data === true ? reportQ.data : null;
   const mutation = useSubmitWeeklyReport();
   /** 확인 창에 보여 줄 문서(올리면 만들어질 모양, 저장하지 않은 것) — 닫혀 있으면 null */
   const [preview, setPreview] = useState<ApprovalDoc | null>(null);

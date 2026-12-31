@@ -38,6 +38,7 @@ interface HistoryStep extends Picked {
  * 칸 고르기·쓰기·저장·되돌리기 — 시트처럼: 칸을 벗어나면 그 칸만 저장한다.
  * - 다른 사람이 그사이 같은 팀 표를 저장했어도 서로 다른 칸이면 묻지 않고 합친다(mergeCell). 같은 칸일 때만 덮어쓸지 묻는다.
  * - 저장하는 동안 다른 칸을 열려고 하면 기억해 두었다가 저장이 끝나면 연다.
+ * - [지난주 계획 불러오기]는 지난주 '차주 업무 계획'을 금주 업무 내역 칸에 넣어 저장한다.
  * - 되돌리기·다시 실행은 이 화면에서 내가 저장한 칸만(새로고침·주 이동으로 사라진다).
  */
 export function useCellEditing({ week, blocks, actor }: { week: string; blocks: readonly Block[]; actor: Actor }) {
@@ -208,5 +209,22 @@ export function useCellEditing({ week, blocks, actor }: { week: string; blocks: 
     else from.push(step);
   };
 
-  return { picked, setPicked, editing, pending, busy, requestEdit, commitEdit, cancelEdit, markDirty, stepHistory };
+  /** 지난주 '차주 업무 계획'을 금주 업무 내역에 넣는다 — 이미 쓴 글이 있으면 바꿀지 묻는다. 저장한 것은 되돌리기(Ctrl+Z)로 돌아간다 */
+  const loadLastPlan = async (b: Block) => {
+    if (busy || saving.current || !b.lastPlan) return;
+    const before = sideText(b.texts, 'left');
+    if (sameText(before, b.lastPlan) && b.saved) return;
+    if (before.text.trim() && !sameText(before, b.lastPlan)) {
+      const ok = await confirmDialog(`${b.label}의 금주 업무 내역에 쓴 내용이 지난주 '차주 업무 계획'으로 바뀝니다. 불러올까요?`, { okLabel: '불러오기' });
+      if (!ok) return;
+    }
+    const saved = await persistCell(b, 'left', b.lastPlan, before, b.saved?.updatedAt ?? '', b.texts);
+    settleQueued(saved);
+    if (saved) {
+      history.current.undo.push({ deptId: b.deptId, side: 'left', before, after: b.lastPlan });
+      history.current.redo = [];
+    }
+  };
+
+  return { picked, setPicked, editing, pending, busy, requestEdit, commitEdit, cancelEdit, markDirty, stepHistory, loadLastPlan };
 }

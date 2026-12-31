@@ -6,13 +6,14 @@ import { useOrgTree } from '@/features/gw/useOrgTree';
 import { useHolidayDates } from '@/features/holiday/useHolidays';
 import { useSaveWeeklyTeams, useWeeklyMeetingAccess } from '@/features/weeklyMeeting/useWeeklyMeeting';
 import { WeeklyTeamsConflictError } from '@/data/weeklyMeeting/weeklyMeeting.repo';
-import { dayText, reportDayOf, shiftWeek, teamSettingChanges, weekRangeText, weekStartOf } from '@/domain/weeklyMeeting/engine';
+import { dayText, reportDayOf, shiftWeek, teamSettingChanges, weekStartOf } from '@/domain/weeklyMeeting/engine';
 import { calendarToday } from '@/domain/calendarEvent/calendarDate';
 import { GwHead, fmtDateTime } from '@/modules/gw/_gw';
 import { Button } from '@/shared/ui/Button';
 import { alertDialog } from '@/shared/ui/dialog';
 import { ReportPreviewModal } from './ReportPreviewModal';
 import { TeamSection } from './TeamSection';
+import { WeekPicker } from './WeekPicker';
 import { TeamSettingsModal, type TeamSettingRow } from './TeamSettingsModal';
 import { useCellEditing } from './useCellEditing';
 import { useFitWidth, useStickyBar } from './useFitLayout';
@@ -124,7 +125,7 @@ export default function WeeklyMeetingScreen() {
             <button type="button" onClick={() => setWeek(shiftWeek(week, -1))} disabled={busy} className={navBtn} title="지난주" aria-label="지난주">
               <ChevronLeft size={16} />
             </button>
-            <span className="w-32 text-center text-sm font-bold text-ink">{weekRangeText(week)}</span>
+            <WeekPicker week={week} onPick={setWeek} disabled={busy} />
             <button type="button" onClick={() => setWeek(shiftWeek(week, 1))} disabled={busy} className={navBtn} title="다음 주" aria-label="다음 주">
               <ChevronRight size={16} />
             </button>
@@ -217,6 +218,8 @@ export default function WeeklyMeetingScreen() {
                 onCommit={(side, next) => void cells.commitEdit(b, side, next)}
                 onCancel={cells.cancelEdit}
                 onDirty={cells.markDirty}
+                onLoadLastPlan={() => void cells.loadLastPlan(b)}
+                disabled={busy}
                 onHistory={(dir) => {
                   if (!report.pending) void cells.stepHistory(dir);
                 }}

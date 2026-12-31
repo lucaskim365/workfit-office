@@ -3,6 +3,7 @@ import { useAuth } from '@/app/auth/AuthProvider';
 import { useOrgTree } from '@/features/gw/useOrgTree';
 import { useWeeklySheets, useWeeklyTeams } from '@/features/weeklyMeeting/useWeeklyMeeting';
 import { carryTexts, orderTeams, reportDepts, shiftWeek, teamIcon, teamLabel, teamSheet, teamTexts, type TeamTexts, type WeeklySheet } from '@/domain/weeklyMeeting/engine';
+import type { CellText } from '@/domain/weeklyMeeting/cellEdit';
 import { parseSheet, type Sheet } from '@/lib/sheet';
 
 /** 화면에 쌓는 팀 상자 하나 */
@@ -22,6 +23,8 @@ export interface Block {
   texts: TeamTexts;
   /** 팀 표 — 결재 문서에 이 표가 담긴다(화면에는 열 너비만 넓혀 그린다) */
   sheet: Sheet;
+  /** 지난주에 쓴 '차주 업무 계획' — [지난주 계획 불러오기]가 금주 업무 내역에 넣는 글. 지난주에 쓴 것이 없으면 null */
+  lastPlan: CellText | null;
   /** 내 부서인가 */
   mine: boolean;
 }
@@ -82,6 +85,7 @@ export function useWeeklyBlocks(week: string, enabled: boolean) {
           saved: s,
           texts,
           sheet: teamSheet(week, texts),
+          lastPlan: last?.right.trim() ? { text: last.right, marks: last.rightMarks ?? [] } : null,
           mine: Boolean(myDept) && deptName.trim() === myDept,
         };
       };

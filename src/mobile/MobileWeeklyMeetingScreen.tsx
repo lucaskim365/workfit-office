@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bold, ChevronLeft, ChevronRight, FileCheck2, Italic, Pencil, Strikethrough } from 'lucide-react';
+import { Bold, ChevronLeft, ChevronRight, ClipboardPaste, FileCheck2, Italic, Pencil, Strikethrough } from 'lucide-react';
 import { useAuth } from '@/app/auth/AuthProvider';
 import { useHolidayDates } from '@/features/holiday/useHolidays';
 import { useWeeklyMeetingAccess } from '@/features/weeklyMeeting/useWeeklyMeeting';
-import { dayText, reportDayOf, shiftWeek, weekRangeText, weekStartOf } from '@/domain/weeklyMeeting/engine';
+import { dayText, reportDayOf, shiftWeek, weekStartOf } from '@/domain/weeklyMeeting/engine';
 import { SIDES, sideText, type CellText, type TeamSide } from '@/domain/weeklyMeeting/cellEdit';
 import { calendarToday } from '@/domain/calendarEvent/calendarDate';
 import { textRuns } from '@/lib/sheet';
@@ -12,6 +12,7 @@ import { fmtDateTime } from '@/modules/gw/_gw';
 import { CellTextEditor, PLAIN, type CellTextEditorHandle, type Flags } from '@/modules/gw/weeklyMeeting/CellTextEditor';
 import { ReportPreviewModal } from '@/modules/gw/weeklyMeeting/ReportPreviewModal';
 import { useCellEditing } from '@/modules/gw/weeklyMeeting/useCellEditing';
+import { WeekPicker } from '@/modules/gw/weeklyMeeting/WeekPicker';
 import { useReportSubmit } from '@/modules/gw/weeklyMeeting/useReportSubmit';
 import { useWeeklyBlocks, type Block } from '@/modules/gw/weeklyMeeting/useWeeklyBlocks';
 import MobileCommonHeader from './MobileCommonHeader';
@@ -72,6 +73,17 @@ export default function MobileWeeklyMeetingScreen() {
       <div key={side} className="border-t border-[#eaecf0] px-3 py-2.5">
         <div className="mb-1.5 flex items-center gap-2">
           <h3 className="min-w-0 flex-1 truncate text-xs font-bold text-[#475467]">{title}</h3>
+          {!editing && side === 'left' && b.lastPlan && (
+            <button
+              type="button"
+              onClick={() => void cells.loadLastPlan(b)}
+              disabled={busy}
+              className="flex h-7 shrink-0 items-center gap-1 rounded-lg border border-[#d0d5dd] bg-white px-2 text-[0.6875rem] font-semibold text-[#475467] active:scale-95 disabled:opacity-40"
+              aria-label={`${b.label} 지난주 계획 불러오기`}
+            >
+              <ClipboardPaste size={12} /> 지난주 계획
+            </button>
+          )}
           {!editing && (
             <button
               type="button"
@@ -141,7 +153,7 @@ export default function MobileWeeklyMeetingScreen() {
               <button type="button" onClick={() => setWeek(shiftWeek(week, -1))} disabled={busy} className={navBtn} aria-label="지난주">
                 <ChevronLeft size={16} />
               </button>
-              <span className="min-w-[5.5rem] text-center text-[0.8125rem] font-bold text-ink">{weekRangeText(week)}</span>
+              <WeekPicker week={week} onPick={setWeek} disabled={busy} />
               <button type="button" onClick={() => setWeek(shiftWeek(week, 1))} disabled={busy} className={navBtn} aria-label="다음 주">
                 <ChevronRight size={16} />
               </button>
