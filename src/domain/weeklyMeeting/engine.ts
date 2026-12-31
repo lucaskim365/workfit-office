@@ -144,6 +144,18 @@ export function weekStartOf(date: string): string {
 
 export const shiftWeek = (weekStart: string, n: number) => addDays(weekStart, n * 7);
 
+/** 그 달의 주들(월요일 날짜) — 월~금 가운데 하루라도 그 달에 든 주. 달이 화요일에 시작하면 앞 달 월요일의 주부터 */
+export function weeksOfMonth(year: number, month: number): string[] {
+  const first = `${year}-${pad(month)}-01`;
+  const out: string[] = [];
+  for (let w = weekStartOf(first); ; w = shiftWeek(w, 1)) {
+    const inMonth = [0, 1, 2, 3, 4].some((n) => addDays(w, n).slice(0, 7) === first.slice(0, 7));
+    if (inMonth) out.push(w);
+    else if (w > first) break;
+  }
+  return out;
+}
+
 /** '12/28' */
 const md = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
@@ -375,6 +387,13 @@ const DOC_BODY_FONT_PT = 8;
  * 값·서식·병합·줄 높이·글 꾸밈을 줄 번호만 옮겨 담는다(수식은 계산된 값만). 열은 앞의 두 열.
  * 팀과 팀 사이에는 테두리 없는 빈 줄을 두고, 부서 이름 줄은 짙은 바탕으로 — 어느 칸이 어느 팀인지 한눈에 갈리게.
  */
+/** 이어 붙인 표에서 팀 하나가 차지하는 줄 — 부서 이름 줄·머리 줄·내용 줄, 그리고 팀 사이의 빈 줄 */
+const STACK_BODY_OFFSET = 2;
+const STACK_STEP = 4;
+
+/** 이어 붙인 표(stackReport)의 줄이 몇 번째 팀의 내용 줄인가 — 내용 줄이 아니면 -1. 팀 표가 머리 줄 + 내용 한 줄(teamSheet)일 때 */
+export const reportTeamOfRow = (row: number): number => (row >= STACK_BODY_OFFSET && (row - STACK_BODY_OFFSET) % STACK_STEP === 0 ? (row - STACK_BODY_OFFSET) / STACK_STEP : -1);
+
 export function stackReport(blocks: readonly ReportBlock[]): Sheet {
   const out = createSheet(0, TEAM_COLS);
   const cols = out.cols;

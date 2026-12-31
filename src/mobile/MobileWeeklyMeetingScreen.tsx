@@ -56,6 +56,11 @@ export default function MobileWeeklyMeetingScreen() {
   const { blocks, makeBlocks, sheetsQ, isLoading } = useWeeklyBlocks(week, access.allowed);
   const cells = useCellEditing({ week, blocks, actor: { id: user?.id ?? '', name: user?.name ?? '' } });
   const report = useReportSubmit({ week, enabled: access.allowed, blocks, makeBlocks, refetchSheets: sheetsQ.refetch, docPath: (id) => `/m/approval/${id}` });
+  /** 결재 미리 보기 창에서 칸을 고침 — 팀 표에 저장하고 문서를 다시 만든다 */
+  const editFromPreview = async (b: Block, side: TeamSide, next: CellText) => {
+    await cells.replaceCell(b, side, next);
+    await report.refresh();
+  };
   const reportDay = reportDayOf(week, (d) => holidays.has(d));
   const loading = access.isLoading || isLoading;
   const busy = cells.busy || report.pending;
@@ -233,7 +238,7 @@ export default function MobileWeeklyMeetingScreen() {
           </div>
         </>
       )}
-      {report.preview && <ReportPreviewModal week={week} doc={report.preview} note={report.note} submitting={report.pending} onClose={report.close} onSubmit={() => void report.submit()} />}
+      {report.preview && <ReportPreviewModal week={week} doc={report.preview} note={report.note} blocks={blocks} submitting={report.pending} onClose={report.close} onSubmit={() => void report.submit()} onEdit={editFromPreview} />}
     </div>
   );
 }

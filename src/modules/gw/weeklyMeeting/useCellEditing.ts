@@ -209,6 +209,18 @@ export function useCellEditing({ week, blocks, actor }: { week: string; blocks: 
     else from.push(step);
   };
 
+  /** 칸을 열지 않고 한 칸의 글을 바꿔 저장한다(불러오기·결재 미리 보기에서 고치기). 저장했으면 true — 되돌리기(Ctrl+Z)로 돌아간다 */
+  const replaceCell = async (b: Block, side: TeamSide, next: CellText): Promise<boolean> => {
+    if (editingState || saving.current) return false;
+    const before = sideText(b.texts, side);
+    const saved = await persistCell(b, side, next, before, b.saved?.updatedAt ?? '', b.texts);
+    settleQueued(saved);
+    if (!saved) return false;
+    history.current.undo.push({ deptId: b.deptId, side, before, after: next });
+    history.current.redo = [];
+    return true;
+  };
+
   /** 지난주 '차주 업무 계획'을 금주 업무 내역에 넣는다 — 이미 쓴 글이 있으면 바꿀지 묻는다. 저장한 것은 되돌리기(Ctrl+Z)로 돌아간다 */
   const loadLastPlan = async (b: Block) => {
     if (busy || saving.current || !b.lastPlan) return;
@@ -218,13 +230,8 @@ export function useCellEditing({ week, blocks, actor }: { week: string; blocks: 
       const ok = await confirmDialog(`${b.label}의 금주 업무 내역에 쓴 내용이 지난주 '차주 업무 계획'으로 바뀝니다. 불러올까요?`, { okLabel: '불러오기' });
       if (!ok) return;
     }
-    const saved = await persistCell(b, 'left', b.lastPlan, before, b.saved?.updatedAt ?? '', b.texts);
-    settleQueued(saved);
-    if (saved) {
-      history.current.undo.push({ deptId: b.deptId, side: 'left', before, after: b.lastPlan });
-      history.current.redo = [];
-    }
+    await replaceCell(b, 'left', b.lastPlan);
   };
 
-  return { picked, setPicked, editing, pending, busy, requestEdit, commitEdit, cancelEdit, markDirty, stepHistory, loadLastPlan };
+  return { picked, setPicked, editing, pending, busy, requestEdit, commitEdit, cancelEdit, markDirty, stepHistory, loadLastPlan, replaceCell };
 }

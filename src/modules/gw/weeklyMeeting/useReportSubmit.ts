@@ -99,6 +99,8 @@ export function useReportSubmit({
     /** 확인 창의 안내 글 */
     note: user ? reportConfirmText({ week, drafterName: user.name, referenceText: reference ? personLabel(reference) : '', blocks, earlierDocId: report?.docId ?? null }) : '',
     open,
+    /** 확인 창의 문서를 지금 저장된 표로 다시 만든다(창에서 칸을 고친 뒤) */
+    refresh: open,
     close: () => setPreview(null),
     submit,
   };

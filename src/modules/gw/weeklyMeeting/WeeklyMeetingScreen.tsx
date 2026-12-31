@@ -18,7 +18,8 @@ import { TeamSettingsModal, type TeamSettingRow } from './TeamSettingsModal';
 import { useCellEditing } from './useCellEditing';
 import { useFitWidth, useStickyBar } from './useFitLayout';
 import { useReportSubmit } from './useReportSubmit';
-import { memberLabel, personLabel, useWeeklyBlocks } from './useWeeklyBlocks';
+import { memberLabel, personLabel, useWeeklyBlocks, type Block } from './useWeeklyBlocks';
+import type { CellText, TeamSide } from '@/domain/weeklyMeeting/cellEdit';
 
 /** 회의 때 크게 보기 — 글씨를 키우고 표 폭은 화면에 맞게 줄인다(줄바꿈이 늘어난다) */
 const ZOOMS = [1, 1.25, 1.5, 2] as const;
@@ -49,6 +50,11 @@ export default function WeeklyMeetingScreen() {
   /** 팀 설정 창 — 열 때의 줄(저장할 때 무엇이 바뀌었는지 가리는 기준). 닫혀 있으면 null */
   const [settings, setSettings] = useState<TeamSettingRow[] | null>(null);
 
+  /** 결재 미리 보기 창에서 칸을 고침 — 팀 표에 저장하고 문서를 다시 만든다 */
+  const editFromPreview = async (b: Block, side: TeamSide, next: CellText) => {
+    await cells.replaceCell(b, side, next);
+    await report.refresh();
+  };
   const reportDay = reportDayOf(week, (d) => holidays.has(d));
   const loading = access.isLoading || isLoading;
   const busy = cells.busy || report.pending;
@@ -228,7 +234,7 @@ export default function WeeklyMeetingScreen() {
           </div>
         </div>
       )}
-      {report.preview && <ReportPreviewModal week={week} doc={report.preview} note={report.note} submitting={report.pending} onClose={report.close} onSubmit={() => void report.submit()} />}
+      {report.preview && <ReportPreviewModal week={week} doc={report.preview} note={report.note} blocks={blocks} submitting={report.pending} onClose={report.close} onSubmit={() => void report.submit()} onEdit={editFromPreview} />}
       {settings && <TeamSettingsModal initial={settings} saving={saveTeams.isPending} onClose={() => setSettings(null)} onSave={saveSettings} />}
     </div>
   );

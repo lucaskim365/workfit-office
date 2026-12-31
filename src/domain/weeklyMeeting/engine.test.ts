@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cellMarks, deleteRow, insertCol, insertRow } from '@/lib/sheet/core';
 import {
+  reportTeamOfRow,
+  weeksOfMonth,
   TEAM_COL_WIDTH,
   carryTexts,
   isBlankTeam,
@@ -215,4 +217,23 @@ test('팀 설정 — 바뀐 줄만 저장한다, 순서를 옮기면 모든 팀�
   // 이미 순서가 있는 팀은 자리가 그대로면 건너뛴다
   const ordered = base.map((b, i) => ({ ...b, order: i }));
   assert.deepEqual(teamSettingChanges(ordered, [val(base[0]), val(base[2]), val(base[1])]).map((r) => r.deptId), ['C', 'B']);
+});
+
+test('그 달의 주들 — 월~금 가운데 하루라도 그 달에 든 주', () => {
+  // 2026년 12월 1일은 화요일 — 11/30 주부터, 12/28 주(1/1 금)까지
+  assert.deepEqual(weeksOfMonth(2026, 12), ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28']);
+  // 2026년 8월 1일은 토요일 — 주말만 걸친 7/27 주는 빼고 8/3 주부터. 8/31(월) 주 포함
+  assert.deepEqual(weeksOfMonth(2026, 8), ['2026-08-03', '2026-08-10', '2026-08-17', '2026-08-24', '2026-08-31']);
+  // 2027년 1월 1일은 금요일 — 12/28 주부터
+  assert.equal(weeksOfMonth(2027, 1)[0], '2026-12-28');
+});
+
+test('이어 붙인 표의 줄 → 팀 — 내용 줄만 팀 번호를 낸다', () => {
+  const stacked = stackReport([
+    { title: 'A', sheet: teamSheet('2026-12-28', { left: 'a1', right: 'a2' }) },
+    { title: 'B', sheet: teamSheet('2026-12-28', { left: 'b1', right: 'b2' }) },
+    { title: 'C', sheet: teamSheet('2026-12-28', { left: 'c1', right: 'c2' }) },
+  ]);
+  const found = stacked.rows.map((row, r) => [reportTeamOfRow(r), row[stacked.cols[0]]] as const).filter(([k]) => k >= 0);
+  assert.deepEqual(found, [[0, 'a1'], [1, 'b1'], [2, 'c1']]);
 });

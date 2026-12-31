@@ -74,11 +74,7 @@ function commitValue(input: HTMLInputElement, value: string) {
   input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-/**
- * 달력 창 — input(날짜 입력칸) 아래에 뜨고, 날짜를 누르면 그 칸의 값을 바꾼 뒤 닫힌다(달·해를 넘기는 동안에는 값이 바뀌지 않는다).
- * 입력칸 없이 단추로 여는 곳(주 고르기 등)은 보이지 않는 입력칸을 두고 이 창만 쓴다.
- */
-export function DatePopup({ input, onClose, restDaysOnly = false }: { input: React.RefObject<HTMLInputElement | null>; onClose: () => void; restDaysOnly?: boolean }) {
+function DatePopup({ input, onClose, restDaysOnly }: { input: React.RefObject<HTMLInputElement | null>; onClose: () => void; restDaysOnly: boolean }) {
   const el = input.current;
   const value = el?.value ?? '';
   const min = el?.min || undefined;
