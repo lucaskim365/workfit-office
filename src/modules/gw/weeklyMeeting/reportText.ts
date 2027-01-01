@@ -3,11 +3,11 @@ import { isBlankTeam, weekRangeText } from '@/domain/weeklyMeeting/engine';
 import type { Block } from './useWeeklyBlocks';
 
 /** [결재 올리기] 확인 창의 안내 글(문서 미리 보기 위에 적는다) */
-export function reportConfirmText(v: { week: string; drafterName: string; referenceText: string; blocks: readonly Block[]; earlierDocId: string | null }): string {
+export function reportConfirmText(v: { week: string; drafterName: string; approverText: string; referenceText: string; blocks: readonly Block[]; earlierDocId: string | null }): string {
   const empty = v.blocks.filter((b) => isBlankTeam(b.texts)).map((b) => b.label);
   const lines = [
     `${weekRangeText(v.week)} 주간업무를 아래 모양의 결재 문서로 올립니다.`,
-    `결재: ${v.drafterName} (자가결재 — 올리면 바로 결재 완료)`,
+    v.approverText ? `결재: ${v.approverText} (승인하면 결재 완료)` : `결재: ${v.drafterName} (자가결재 — 올리면 바로 결재 완료)`,
     `참조: ${v.referenceText || '없음'}`,
     '올리는 순간에 저장되어 있는 내용이 문서에 담깁니다. 누가 칸을 쓰는 중이면 아직 저장하지 않은 글은 빠집니다.',
     '올린 뒤 표를 고쳐도 문서는 바뀌지 않습니다.',

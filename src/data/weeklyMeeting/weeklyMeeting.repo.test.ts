@@ -45,7 +45,7 @@ test('결재에 올리면 표 사본을 담은 문서가 만들어지고 본인 
   assert.equal(await weeklyMeetingRepo.getReport(WEEK), null);
   const t = teamSheet(WEEK);
   t.rows[1][t.cols[0]] = '이번 주 한 일';
-  const report = await weeklyMeetingRepo.submitReport({ weekStart: WEEK, sheet: stackReport([{ title: '1팀', sheet: t }]), referenceId: 'U-CEO', drafterDept: '본부' }, A);
+  const report = await weeklyMeetingRepo.submitReport({ weekStart: WEEK, sheet: stackReport([{ title: '1팀', sheet: t }]), approverId: null, referenceId: 'U-CEO', drafterDept: '본부' }, A);
 
   const doc = (await approvalDocRepo.get(report.docId))!;
   assert.equal(doc.status, '완료');
@@ -67,13 +67,25 @@ test('결재에 올리면 표 사본을 담은 문서가 만들어지고 본인 
   assert.equal((await weeklyMeetingRepo.getReport(WEEK))?.docId, report.docId);
 });
 
+test('결재할 사람을 정하면 그 사람의 결재를 기다린다 — 올린 사람이 승인하지 않는다', async () => {
+  const week = '2027-03-01';
+  const report = await weeklyMeetingRepo.submitReport({ weekStart: week, sheet: stackReport([{ title: '1팀', sheet: teamSheet(week) }]), approverId: 'U-CEO', referenceId: 'U-VC', drafterDept: '본부' }, A);
+  const doc = (await approvalDocRepo.get(report.docId))!;
+  assert.notEqual(doc.status, '완료');
+  assert.deepEqual(doc.steps.map((s) => [s.kind, s.approverId, s.decision]), [
+    ['결재', 'U-CEO', '대기'],
+    ['참조', 'U-VC', '대기'],
+  ]);
+  assert.equal((await weeklyMeetingRepo.getReport(week))?.docId, report.docId);
+});
+
 test('참조자가 없으면 결재선에 본인만 — 다시 올리면 그 주의 기록이 새 문서로 바뀐다', async () => {
   const week = '2027-01-04';
-  const first = await weeklyMeetingRepo.submitReport({ weekStart: week, sheet: stackReport([{ title: '1팀', sheet: teamSheet(week) }]), referenceId: null, drafterDept: '' }, A);
+  const first = await weeklyMeetingRepo.submitReport({ weekStart: week, sheet: stackReport([{ title: '1팀', sheet: teamSheet(week) }]), approverId: null, referenceId: null, drafterDept: '' }, A);
   const doc = (await approvalDocRepo.get(first.docId))!;
   assert.equal(doc.steps.length, 1);
   assert.equal(doc.status, '완료');
-  const second = await weeklyMeetingRepo.submitReport({ weekStart: week, sheet: stackReport([{ title: '1팀', sheet: teamSheet(week) }]), referenceId: null, drafterDept: '' }, B);
+  const second = await weeklyMeetingRepo.submitReport({ weekStart: week, sheet: stackReport([{ title: '1팀', sheet: teamSheet(week) }]), approverId: null, referenceId: null, drafterDept: '' }, B);
   assert.notEqual(second.docId, first.docId);
   assert.equal((await weeklyMeetingRepo.getReport(week))?.docId, second.docId);
 });
@@ -87,7 +99,7 @@ test('문서를 만든 뒤 멈추면 문서 번호와 멈춘 단계를 알린다
   };
   try {
     await assert.rejects(
-      () => weeklyMeetingRepo.submitReport({ weekStart: week, sheet, referenceId: null, drafterDept: '1팀' }, A),
+      () => weeklyMeetingRepo.submitReport({ weekStart: week, sheet, approverId: null, referenceId: null, drafterDept: '1팀' }, A),
       (e: unknown) => {
         assert.ok(e instanceof WeeklyReportPartialError);
         assert.equal(e.stage, 'approve');

@@ -128,10 +128,11 @@ const step = (seq: number, kind: ApprovalStep['kind'], approverId: string): Appr
   comment: '',
 });
 
-/** 결재에 올릴 내용 — 그 주, 이어 붙인 표, 참조로 넣을 사람(없으면 null), 올리는 사람의 부서 */
+/** 결재에 올릴 내용 — 그 주, 이어 붙인 표, 결재할 사람(없거나 올리는 본인이면 자가결재), 참조로 넣을 사람(없으면 null), 올리는 사람의 부서 */
 export interface ReportInput {
   weekStart: string;
   sheet: Sheet;
+  approverId: string | null;
   referenceId: string | null;
   drafterDept: string;
 }
@@ -142,7 +143,7 @@ const reportDraft = (input: ReportInput, drafterId: string): ApprovalDraftInput 
   title: `주간업무보고 (${weekRangeText(input.weekStart)})`,
   drafterId,
   drafterDept: input.drafterDept,
-  steps: [step(1, '결재', drafterId), ...(input.referenceId ? [step(2, '참조', input.referenceId)] : [])],
+  steps: [step(1, '결재', input.approverId || drafterId), ...(input.referenceId ? [step(2, '참조', input.referenceId)] : [])],
   visibility: '비공개',
   fieldValues: {
     [SHEET_VERSION_KEY]: versionKey(WEEKLY_REPORT_DOC_TYPE, 1),
@@ -251,8 +252,9 @@ export const weeklyMeetingRepo = {
   },
 
   /**
-   * 결재에 올리기 — 이어 붙인 표를 담은 결재 문서를 새로 만들어 상신하고, 올리는 사람 본인의 결재 칸을 바로 승인한다(자가결재).
-   * referenceId: 참조로 넣을 사람(대표이사 등) — 없으면 참조 없이.
+   * 결재에 올리기 — 이어 붙인 표를 담은 결재 문서를 새로 만들어 상신한다. 결재할 사람(approverId)이 승인하면 끝난다.
+   * 결재할 사람이 없거나 올리는 본인이면 본인의 결재 칸을 바로 승인한다(자가결재).
+   * referenceId: 참조로 넣을 사람 — 없으면 참조 없이.
    * 문서는 그 순간의 표 사본을 들고 있으므로 뒤에 팀 표를 고쳐도 바뀌지 않는다.
    * 공개 범위는 비공개 — 팀장급만 보는 내용이라 올린 사람 부서의 부서 문서함에 나오면 안 된다(결재선의 사람만 본다).
    * 문서를 만든 뒤 멈추면 WeeklyReportPartialError(문서 번호·멈춘 단계)를 던진다.
@@ -267,9 +269,11 @@ export const weeklyMeetingRepo = {
       }
     };
     await stage('submit', () => approvalDocRepo.submit(draft.id, actor.id));
-    await stage('approve', () => approvalDocRepo.approve(draft.id, 1, actor.id));
-    // 상신 때 본인에게 간 '결재 요청' 알림 — 자가결재라 필요 없다(못 지워도 올리기는 끝난 것)
-    await notificationRepo.removePendingRequests(draft.id).catch(() => undefined);
+    if (!input.approverId || input.approverId === actor.id) {
+      await stage('approve', () => approvalDocRepo.approve(draft.id, 1, actor.id));
+      // 상신 때 본인에게 간 '결재 요청' 알림 — 자가결재라 필요 없다(못 지워도 올리기는 끝난 것)
+      await notificationRepo.removePendingRequests(draft.id).catch(() => undefined);
+    }
     const report: WeeklyReport = {
       id: weeklyReportId(input.weekStart),
       weekStart: input.weekStart,

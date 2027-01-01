@@ -14,8 +14,18 @@ import { blockTitle, personLabel, type Block } from './useWeeklyBlocks';
 /**
  * 결재 올리기 — PC·휴대폰 화면이 함께 쓴다.
  * 올릴 수 있는 사람은 팀들 위 조직의 부서장(submitterDepts). 개발 서버에서는 확인용으로 최고 관리자도 올릴 수 있다(운영 빌드에서는 부서장만).
- * 순서: open() 이 올릴 문서 본문을 만들어 확인 창(미리 보기)을 띄우고, submit() 이 그 순간에 저장되어 있는 표로 문서를 올린다(본인 자가결재, 맨 위 부서장 참조).
+ * 순서: open() 이 올릴 문서 본문을 만들어 확인 창(미리 보기)을 띄우고, submit() 이 그 순간에 저장되어 있는 표로 문서를 올린다(맨 위 부서장 결재, REPORT_REFERENCE_ID 참조).
  */
+
+/** 결재할 사람 표기 — 이름 + 직책. 이름에 직책이 이미 들어 있으면('대표이사') 이름만 */
+const lineLabel = (u: Parameters<typeof personLabel>[0]) => {
+  const title = (u.jobTitle ?? '').trim() || u.position;
+  return title && u.name.includes(title) ? u.name : personLabel(u);
+};
+
+/** 참조로 넣는 사람(부위원장)의 사용자 id — 사용자 지시로 고정해 둔 값(조직도에 그 사람이 없으면 참조 없이 올린다) */
+const REPORT_REFERENCE_ID = 'U019';
+
 export function useReportSubmit({
   week,
   enabled,
@@ -51,14 +61,16 @@ export function useReportSubmit({
   const canSubmit = isHead || (import.meta.env.DEV && Boolean(user) && authz.isSuperAdmin);
   /** 인사정보의 나(부서·직급·직책) */
   const me = org.userById(user?.id);
-  // 부서장으로 적힌 사람이 지금 없는 사람(퇴사 등)이면 참조 없이 올린다
-  const reference = user ? org.userById(topHeadId(org.depts, user.id)) : undefined;
+  // 결재는 맨 위 조직의 부서장(대표이사) — 없거나 지금 없는 사람(퇴사 등)이거나 올리는 본인이면 자가결재
+  const top = user ? org.userById(topHeadId(org.depts, user.id)) : undefined;
+  const approver = top && top.id !== user?.id ? top : undefined;
+  const reference = REPORT_REFERENCE_ID !== user?.id && REPORT_REFERENCE_ID !== approver?.id ? org.userById(REPORT_REFERENCE_ID) : undefined;
 
   /** 올릴 내용 — 다른 사람이 방금 저장한 것까지 담기게 표를 한 번 더 읽어 만든다(못 읽으면 화면의 내용으로) */
   const buildInput = async (): Promise<ReportInput> => {
     const fresh = (await refetchSheets()).data;
     const sheet = stackReport((fresh ? makeBlocks(fresh) : blocks).map((b) => ({ title: blockTitle(b), sheet: b.sheet })));
-    return { weekStart: week, sheet, referenceId: reference?.id ?? null, drafterDept: me?.dept ?? user?.dept ?? '' };
+    return { weekStart: week, sheet, approverId: approver?.id ?? null, referenceId: reference?.id ?? null, drafterDept: me?.dept ?? user?.dept ?? '' };
   };
 
   const open = async () => {
@@ -87,7 +99,7 @@ export function useReportSubmit({
     pending: mutation.isPending,
     preview,
     /** 확인 창의 안내 글 */
-    note: user ? reportConfirmText({ week, drafterName: user.name, referenceText: reference ? personLabel(reference) : '', blocks, earlierDocId: report?.docId ?? null }) : '',
+    note: user ? reportConfirmText({ week, drafterName: user.name, approverText: approver ? lineLabel(approver) : '', referenceText: reference?.name ?? '', blocks, earlierDocId: report?.docId ?? null }) : '',
     open,
     /** 확인 창의 문서를 지금 저장된 표로 다시 만든다(창에서 칸을 고친 뒤) */
     refresh: open,
